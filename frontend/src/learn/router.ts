@@ -3,13 +3,17 @@ import type { StepId } from "./curriculum";
 
 const STEPS: StepId[] = ["learn", "quiz", "practice"];
 
+/** Practice's areas; "data-engineer" is the Data Engineer track (spec 066). */
+export type PracticeArea = "modeling" | "interviews" | "data-engineer";
+const AREAS: PracticeArea[] = ["modeling", "interviews", "data-engineer"];
+
 /** The screens of the learning platform (spec 040). */
 export type Route =
   | { name: "home" }
   | { name: "course"; course: string; tab: "outline" | "map" }
   | { name: "unit"; unit: string; step: StepId | null }
   | { name: "draft-preview"; lesson: string; step?: StepId | null }
-  | { name: "practice"; area: "modeling" | "interviews"; item?: string }
+  | { name: "practice"; area: PracticeArea; item?: string }
   | { name: "sandbox" }
   | { name: "pricing" }
   | { name: "profile" };
@@ -26,10 +30,11 @@ export function parseRoute(hash: string, pathname = "/"): Route {
   if (parts[0] === "sandbox") return { name: "sandbox" };
   if (parts[0] === "pricing") return { name: "pricing" };
   if (parts[0] === "profile") return { name: "profile" };
-  if (parts[0] === "practice" && (parts[1] === "modeling" || parts[1] === "interviews")) {
+  if (parts[0] === "practice" && AREAS.includes(parts[1] as PracticeArea)) {
+    const area = parts[1] as PracticeArea;
     // Modeling and interview exercises each have a stable address of their own.
-    if (parts[2]) return { name: "practice", area: parts[1], item: parts[2] };
-    return { name: "practice", area: parts[1] };
+    if (parts[2]) return { name: "practice", area, item: parts[2] };
+    return { name: "practice", area };
   }
   if (parts[0] === "course" && parts[1]) {
     return {

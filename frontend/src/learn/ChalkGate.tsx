@@ -36,7 +36,11 @@ export function ChalkGate({
         {label}
       </button>
     );
-  const cost = rewards?.prices[what] ?? (what === "solution" ? 5 : 3);
+  // A Data Engineer track question's answer is cheaper than a problem's (spec 066).
+  const question = item.startsWith("de-") && what === "solution";
+  const cost =
+    (question ? rewards?.prices.question : rewards?.prices[what]) ??
+    (question ? 2 : what === "solution" ? 5 : 3);
   if (!rewards?.personal)
     return (
       <p className="chalk-gate meta">

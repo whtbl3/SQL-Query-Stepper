@@ -49,7 +49,7 @@ def test_a_new_learner_gets_the_welcome_chalk_once():
     first = call("GET", "/api/rewards", cookies=cookies).json()
     again = call("GET", "/api/rewards", cookies=cookies).json()
     assert first["balance"] == again["balance"] == rewards.WELCOME
-    assert first["prices"] == {"hidden": 3, "solution": 5}
+    assert first["prices"] == {"hidden": 3, "solution": 5, "question": 2}
     assert first["profile"]["email"] == "sub-mai@example.com" and first["profile"]["since"] > 0
     anonymous = call("GET", "/api/rewards").json()
     assert anonymous["signed_in"] is False and anonymous["balance"] == 0

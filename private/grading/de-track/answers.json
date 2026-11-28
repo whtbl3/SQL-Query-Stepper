@@ -1,0 +1,728 @@
+{
+ "de-child-join-fanout": {
+  "kind": "mcq",
+  "explain": {
+   "en": "Two independent child tables multiply each other's rows. Bring each one to the parent's grain (one row per shipment) before the join. DISTINCT would also merge two invoices that happen to have the same amount.",
+   "vi": "Hai bảng con độc lập nhân số dòng của nhau. Hãy đưa từng bảng về đúng grain của bảng cha (một dòng mỗi lô hàng) trước khi join. DISTINCT còn gộp nhầm hai hóa đơn tình cờ có cùng số tiền."
+  },
+  "correct": [
+   1
+  ]
+ },
+ "de-columnar-projection": {
+  "kind": "mcq",
+  "explain": {
+   "en": "Parquet stores each column in its own chunks, so a reader fetches only the columns it asks for. Compression makes row formats smaller but still makes you read every column.",
+   "vi": "Parquet lưu mỗi cột thành các khối riêng, nên chỉ cần đọc những cột được hỏi. Nén làm định dạng theo dòng nhỏ đi nhưng vẫn phải đọc mọi cột."
+  },
+  "correct": [
+   2
+  ]
+ },
+ "de-pruning-wrong-date": {
+  "kind": "mcq",
+  "explain": {
+   "en": "A condition on event_day says nothing about which ingest partitions hold the rows. With a known one-week bound you can add ingest_day BETWEEN event_day AND event_day + 7, and only then do the extra partitions get skipped.",
+   "vi": "Điều kiện trên event_day không cho biết dòng nằm ở partition ingest_day nào. Khi biết độ trễ tối đa một tuần, bạn thêm ingest_day BETWEEN event_day AND event_day + 7, lúc đó mới bỏ qua được các partition thừa."
+  },
+  "correct": [
+   3
+  ]
+ },
+ "de-builtins-over-udf": {
+  "kind": "mcq",
+  "explain": {
+   "en": "Built-in expressions stay inside the engine, where the planner can optimise them. A Python UDF is a black box and pays to move every row to Python and back. Neither changes joins, shuffles or null rules.",
+   "vi": "Hàm có sẵn chạy ngay trong engine, nơi bộ lập kế hoạch tối ưu được. Python UDF là hộp đen và tốn chi phí đưa từng dòng sang Python rồi trả về. Cả hai đều không thay đổi join, shuffle hay quy tắc null."
+  },
+  "correct": [
+   0
+  ]
+ },
+ "de-groupby-exchange": {
+  "kind": "mcq",
+  "explain": {
+   "en": "All rows of one customer must meet in one place to be summed, so Spark does a partial sum per partition and then exchanges (shuffles) by key. Filters, renames and selects work on each partition alone.",
+   "vi": "Mọi dòng của một khách hàng phải gặp nhau ở một chỗ mới cộng được, nên Spark cộng một phần ở từng partition rồi trao đổi (shuffle) theo khóa. Lọc, đổi tên và chọn cột chạy riêng trên từng partition."
+  },
+  "correct": [
+   1
+  ]
+ },
+ "de-left-join-filter": {
+  "kind": "mcq",
+  "explain": {
+   "en": "Filtering the right side (in ON or before the join) keeps deliveries without an active depot, with nulls. A WHERE on the right side's columns drops those rows, which silently turns the left join into an inner one.",
+   "vi": "Lọc phía bên phải (trong ON hoặc trước khi join) vẫn giữ các lần giao không có kho hoạt động, với giá trị null. WHERE trên cột bên phải sẽ loại các dòng đó, âm thầm biến left join thành inner join."
+  },
+  "correct": [
+   2
+  ]
+ },
+ "de-explode-outer": {
+  "kind": "mcq",
+  "explain": {
+   "en": "explode returns no row for an empty or null array, so the parent disappears. explode_outer keeps one row with a null child, which you then handle on purpose.",
+   "vi": "explode không trả dòng nào cho mảng rỗng hoặc null, nên dòng cha biến mất. explode_outer giữ một dòng với phần tử con null, rồi bạn xử lý dòng đó một cách có chủ đích."
+  },
+  "correct": [
+   0
+  ]
+ },
+ "de-logical-interval": {
+  "kind": "mcq",
+  "explain": {
+   "en": "The scheduler gives each run a logical data interval. Using it, not the clock, fixes the input slice whenever the run happens.",
+   "vi": "Bộ lập lịch giao cho mỗi lần chạy một khoảng dữ liệu logic. Dùng khoảng đó thay vì đồng hồ thì dữ liệu đầu vào cố định, bất kể chạy lúc nào."
+  },
+  "correct": [
+   3
+  ]
+ },
+ "de-batch-or-stream": {
+  "kind": "mcq",
+  "explain": {
+   "en": "The data arrives daily and is read daily, so a batch matches both ends and keeps operations simple. Streaming would add state, monitoring and cost for no gain.",
+   "vi": "Dữ liệu về mỗi ngày và được đọc mỗi ngày, nên batch khớp cả hai đầu và vận hành đơn giản. Streaming chỉ thêm state, giám sát và chi phí mà không được gì."
+  },
+  "correct": [
+   1
+  ]
+ },
+ "de-union-by-name": {
+  "kind": "mcq",
+  "explain": {
+   "en": "union matches columns by position, so swapped columns swap values without an error. unionByName matches by name; an explicit schema also fixes types and missing fields.",
+   "vi": "union ghép cột theo vị trí, nên cột bị đảo thì giá trị cũng bị đảo mà không báo lỗi. unionByName ghép theo tên; schema khai báo rõ còn cố định kiểu và cột thiếu."
+  },
+  "correct": [
+   2
+  ]
+ },
+ "de-green-but-incomplete": {
+  "kind": "mcq",
+  "explain": {
+   "en": "A task succeeding means the code ran, not that the data is complete. Compare what landed with what the source says it sent, and watch volumes.",
+   "vi": "Task thành công nghĩa là code đã chạy, không có nghĩa dữ liệu đầy đủ. Hãy so dữ liệu đã nạp với số nguồn báo đã gửi, và theo dõi khối lượng."
+  },
+  "correct": [
+   3
+  ]
+ },
+ "de-surrogate-key-rename": {
+  "kind": "mcq",
+  "explain": {
+   "en": "A stable key lets a descriptive change touch one dimension row while every fact stays linked. Keying facts on the name would mean rewriting all of them.",
+   "vi": "Khóa ổn định cho phép thay đổi mô tả chỉ chạm vào một dòng dimension, mọi fact vẫn liên kết. Nếu fact dùng tên làm khóa thì phải viết lại toàn bộ."
+  },
+  "correct": [
+   0
+  ]
+ },
+ "de-count-nonnull-child": {
+  "kind": "mcq",
+  "explain": {
+   "en": "count(column) skips nulls, so the placeholder row counts as 0. count(*) counts it and reports 1 child for a parent that has none.",
+   "vi": "count(cột) bỏ qua null, nên dòng giữ chỗ được tính là 0. count(*) vẫn đếm nó và báo 1 con cho dòng cha không có con nào."
+  },
+  "correct": [
+   1
+  ]
+ },
+ "de-kafka-partition-order": {
+  "kind": "mcq",
+  "explain": {
+   "en": "Kafka keeps order inside a partition only. Events in different partitions can arrive in any order relative to each other; event-time order needs event time.",
+   "vi": "Kafka chỉ giữ thứ tự bên trong một partition. Sự kiện ở các partition khác nhau có thể đến theo bất kỳ thứ tự nào; muốn theo thời gian sự kiện thì phải dùng event time."
+  },
+  "correct": [
+   2
+  ]
+ },
+ "de-broadcast-small-side": {
+  "kind": "mcq",
+  "explain": {
+   "en": "A broadcast hash join copies the small side to every executor, so the large side stays where it is. Check the physical plan and memory: a lookup that grows later can stop fitting.",
+   "vi": "Broadcast hash join sao chép bảng nhỏ tới mọi executor, nên bảng lớn giữ nguyên chỗ. Hãy kiểm tra physical plan và bộ nhớ: bảng tra cứu lớn dần có thể không còn vừa."
+  },
+  "correct": [
+   0
+  ]
+ },
+ "de-hot-key-skew": {
+  "kind": "mcq",
+  "explain": {
+   "en": "Hashing sends all rows of one key to one partition however many partitions there are. Adaptive skew splitting, or salting done carefully, divides that key's work.",
+   "vi": "Hàm băm luôn gửi mọi dòng của một khóa vào một partition, dù có bao nhiêu partition. Tách skew tự động, hoặc thêm salt cẩn thận, mới chia được công việc của khóa đó."
+  },
+  "correct": [
+   1,
+   2
+  ]
+ },
+ "de-coalesce-one": {
+  "kind": "mcq",
+  "explain": {
+   "en": "coalesce(1) merges everything into one partition, so one task does the whole write (and often the stage before it). Fewer files cost parallelism.",
+   "vi": "coalesce(1) gộp mọi thứ vào một partition, nên một task phải làm toàn bộ việc ghi (thường cả stage trước đó). Ít file hơn thì mất tính song song."
+  },
+  "correct": [
+   2
+  ]
+ },
+ "de-retry-safe-replace": {
+  "kind": "mcq",
+  "explain": {
+   "en": "Replacing exactly that date's slice gives the same visible result however many times it runs, and atomic publication means readers never see a half-written day.",
+   "vi": "Thay đúng phần dữ liệu của ngày đó cho cùng một kết quả dù chạy bao nhiêu lần, và ghi nguyên tử nghĩa là người đọc không bao giờ thấy một ngày ghi dở."
+  },
+  "correct": [
+   3
+  ]
+ },
+ "de-cursor-misses-updates": {
+  "kind": "mcq",
+  "explain": {
+   "en": "The filter never reads rows from old dates, so their changes are lost. A merge key can only apply changes that were extracted; use an updated_at cursor or a lookback window.",
+   "vi": "Điều kiện lọc không bao giờ đọc dòng của ngày cũ, nên thay đổi của chúng bị mất. Khóa merge chỉ áp dụng được thay đổi đã được trích; hãy dùng con trỏ updated_at hoặc cửa sổ nhìn lại."
+  },
+  "correct": [
+   0
+  ]
+ },
+ "de-merge-duplicate-source": {
+  "kind": "mcq",
+  "explain": {
+   "en": "Choose the whole latest row by a declared order (a sequence number or change time). Mixing columns from different rows creates a record that never existed.",
+   "vi": "Chọn nguyên dòng mới nhất theo một thứ tự đã khai báo (số thứ tự hoặc thời điểm thay đổi). Ghép cột từ nhiều dòng tạo ra một bản ghi chưa từng tồn tại."
+  },
+  "correct": [
+   1
+  ]
+ },
+ "de-scd2-half-open": {
+  "kind": "mcq",
+  "explain": {
+   "en": "Half-open intervals [from, to) put an event at exactly 10:00 in the new version only. BETWEEN includes both ends, so that event matches both versions.",
+   "vi": "Khoảng nửa mở [from, to) đặt sự kiện đúng 10:00 vào riêng phiên bản mới. BETWEEN bao gồm cả hai đầu, nên sự kiện đó khớp cả hai phiên bản."
+  },
+  "correct": [
+   2
+  ]
+ },
+ "de-watermark-policy": {
+  "kind": "mcq",
+  "explain": {
+   "en": "A watermark tracks event-time progress so stateful operators know when to finalize and drop state. It does not delay events, and late-row handling varies by operator.",
+   "vi": "Watermark theo dõi tiến độ event time để các toán tử có state biết khi nào chốt kết quả và bỏ state. Nó không làm trễ sự kiện, và cách xử lý dòng trễ khác nhau tùy toán tử."
+  },
+  "correct": [
+   3
+  ]
+ },
+ "de-dedupe-event-id": {
+  "kind": "mcq",
+  "explain": {
+   "en": "The event's own id identifies one logical event, so retries collapse while the three different events of one parcel survive. parcel_id would keep only one.",
+   "vi": "Id của chính sự kiện xác định một sự kiện logic, nên các lần retry gộp lại còn ba sự kiện khác nhau của một kiện hàng vẫn được giữ. Dùng parcel_id thì chỉ còn một."
+  },
+  "correct": [
+   0
+  ]
+ },
+ "de-watermark-before-agg": {
+  "kind": "mcq",
+  "explain": {
+   "en": "The aggregation can only drop old windows if it sees event-time progress on the column it groups by. More memory just postpones the failure.",
+   "vi": "Bước gộp chỉ bỏ được cửa sổ cũ khi thấy tiến độ event time trên đúng cột nó dùng để nhóm. Thêm bộ nhớ chỉ làm lỗi đến chậm hơn."
+  },
+  "correct": [
+   1
+  ]
+ },
+ "de-cdc-current-state": {
+  "kind": "mcq",
+  "explain": {
+   "en": "Before images describe what a row used to be; they serve audits and retractions. The current state comes from inserts and after images, and deletes must remove (or tombstone) the key.",
+   "vi": "Ảnh trước mô tả dòng trước khi đổi, dùng cho kiểm toán và rút lại. Trạng thái hiện tại đến từ insert và ảnh sau, còn delete phải xóa (hoặc đánh dấu xóa) khóa đó."
+  },
+  "correct": [
+   2
+  ]
+ },
+ "de-backfill-capacity": {
+  "kind": "mcq",
+  "explain": {
+   "en": "Explicit limits (pools, concurrency caps, a separate queue) keep historical work from taking every slot. Schedulers do not assume old runs matter less.",
+   "vi": "Giới hạn rõ ràng (pool, trần song song, hàng đợi riêng) giữ cho việc chạy lại dữ liệu cũ không chiếm hết slot. Scheduler không tự cho rằng lần chạy cũ kém quan trọng hơn."
+  },
+  "correct": [
+   3
+  ]
+ },
+ "de-unenforced-pk": {
+  "kind": "mcq",
+  "explain": {
+   "en": "Informational constraints are hints for the optimizer. Only a test that runs and stops the release proves the grain.",
+   "vi": "Ràng buộc chỉ mang tính thông tin là gợi ý cho bộ tối ưu. Chỉ có bài kiểm tra thực sự chạy và chặn việc phát hành mới chứng minh được grain."
+  },
+  "correct": [
+   0
+  ]
+ },
+ "de-small-files": {
+  "kind": "mcq",
+  "explain": {
+   "en": "Compaction fixes the files you have; a better write pattern stops new ones. Both must go through the table format so its metadata stays correct.",
+   "vi": "Gộp file sửa những file đang có; cách ghi tốt hơn ngăn file nhỏ mới. Cả hai phải đi qua định dạng bảng để metadata luôn đúng."
+  },
+  "correct": [
+   1,
+   2
+  ]
+ },
+ "de-one-heavy-task": {
+  "kind": "mcq",
+  "explain": {
+   "en": "Uneven data per task points straight at uneven distribution. Look at the key's frequency and at what the adaptive plan did with that stage.",
+   "vi": "Lượng dữ liệu mỗi task chênh lệch chỉ thẳng vào việc phân phối không đều. Hãy xem tần suất của khóa và adaptive plan đã làm gì với stage đó."
+  },
+  "correct": [
+   2
+  ]
+ },
+ "de-when-to-cache": {
+  "kind": "mcq",
+  "explain": {
+   "en": "Caching trades memory and a one-time materialisation for avoided recomputation. It helps only when the same expensive lineage is reused, and it should be released after.",
+   "vi": "Cache đổi bộ nhớ và một lần tính sẵn lấy việc không phải tính lại. Nó chỉ có lợi khi cùng một chuỗi tính toán đắt được dùng lại, và nên giải phóng sau khi dùng."
+  },
+  "correct": [
+   3
+  ]
+ },
+ "de-xcom-reference": {
+  "kind": "mcq",
+  "explain": {
+   "en": "XCom is for small coordination values. The data lives in object storage or a table every worker can reach, and XCom carries where to find it.",
+   "vi": "XCom dành cho giá trị điều phối nhỏ. Dữ liệu nằm ở object storage hoặc một bảng mà mọi worker truy cập được, còn XCom chỉ mang thông tin để tìm tới nó."
+  },
+  "correct": [
+   0
+  ]
+ },
+ "de-timezone-days": {
+  "kind": "mcq",
+  "explain": {
+   "en": "The local date depends on the zone, and daylight saving can change the offset through the year. A named zone, not a fixed offset, gives the right day.",
+   "vi": "Ngày địa phương phụ thuộc múi giờ, và giờ mùa hè có thể làm độ lệch thay đổi trong năm. Dùng tên múi giờ, không dùng độ lệch cố định, mới ra đúng ngày."
+  },
+  "correct": [
+   1
+  ]
+ },
+ "de-new-column-history": {
+  "kind": "mcq",
+  "explain": {
+   "en": "Changing the schema and recomputing history are separate steps. Until you backfill, null means 'not computed', not 'no band'.",
+   "vi": "Đổi schema và tính lại lịch sử là hai bước riêng. Chưa backfill thì null nghĩa là 'chưa tính', không phải 'không có hạng'."
+  },
+  "correct": [
+   2
+  ]
+ },
+ "de-trigger-not-latency": {
+  "kind": "mcq",
+  "explain": {
+   "en": "A trigger says when to start a batch, not how fast data gets through. Processing time, queueing, source delay and the sink all add to freshness.",
+   "vi": "Trigger cho biết khi nào bắt đầu một batch, không cho biết dữ liệu đi qua nhanh thế nào. Thời gian xử lý, hàng đợi, độ trễ nguồn và đích ghi đều cộng vào độ tươi."
+  },
+  "correct": [
+   3
+  ]
+ },
+ "de-external-side-effect": {
+  "kind": "mcq",
+  "explain": {
+   "en": "Consistent internal state cannot undo a charge that already happened outside. The external call needs its own replay-safe boundary, such as an idempotency key that stays the same across retries.",
+   "vi": "State nội bộ nhất quán không thể hoàn tác một lần trừ tiền đã xảy ra bên ngoài. Lệnh gọi ra ngoài cần ranh giới an toàn khi chạy lại riêng, như một khóa idempotency giữ nguyên qua các lần retry."
+  },
+  "correct": [
+   0
+  ]
+ },
+ "de-partition-evolution": {
+  "kind": "mcq",
+  "explain": {
+   "en": "Partition evolution changes how future data is laid out; old files keep their old spec and stay readable through table metadata. Rewriting them is optional.",
+   "vi": "Partition evolution thay đổi cách sắp xếp dữ liệu từ nay về sau; file cũ giữ spec cũ và vẫn đọc được qua metadata của bảng. Ghi lại chúng là tùy chọn."
+  },
+  "correct": [
+   1
+  ]
+ },
+ "de-time-travel-retention": {
+  "kind": "mcq",
+  "explain": {
+   "en": "Reading the past needs both the snapshot metadata and the data files it points to. Retention for both must cover the 30 days.",
+   "vi": "Đọc dữ liệu quá khứ cần cả metadata của snapshot lẫn các file dữ liệu nó trỏ tới. Thời hạn giữ của cả hai phải phủ đủ 30 ngày."
+  },
+  "correct": [
+   2
+  ]
+ },
+ "de-compaction-storage": {
+  "kind": "mcq",
+  "explain": {
+   "en": "Compaction writes replacement files and commits them atomically. Older snapshots still point at the originals, which stay until those snapshots expire.",
+   "vi": "Gộp file ghi các file thay thế và commit một cách nguyên tử. Các snapshot cũ vẫn trỏ tới file gốc, nên chúng còn đó cho tới khi snapshot hết hạn."
+  },
+  "correct": [
+   3
+  ]
+ },
+ "de-erasure-copies": {
+  "kind": "mcq",
+  "explain": {
+   "en": "Deleting from the current state is one step. Erasure has to find every retained copy and version, handle replays so the data does not return, and prove it was done.",
+   "vi": "Xóa khỏi trạng thái hiện tại chỉ là một bước. Việc xóa phải tìm mọi bản sao và phiên bản còn giữ, xử lý việc chạy lại để dữ liệu không quay về, và chứng minh đã làm xong."
+  },
+  "correct": [
+   0
+  ]
+ },
+ "de-commit-conflict": {
+  "kind": "mcq",
+  "explain": {
+   "en": "Optimistic concurrency expects conflicts. A retry must keep the change that committed and recheck that its own rewrite still makes sense.",
+   "vi": "Cơ chế đồng thời lạc quan vốn chấp nhận xung đột. Lần thử lại phải giữ thay đổi đã commit và kiểm tra lại việc ghi lại của chính nó còn hợp lệ không."
+  },
+  "correct": [
+   1
+  ]
+ },
+ "de-cost-per-success": {
+  "kind": "mcq",
+  "explain": {
+   "en": "A pipeline is judged by the service it delivers for what it costs. A faster run that fails more and arrives late is not an improvement.",
+   "vi": "Pipeline được đánh giá bằng dịch vụ nó mang lại so với chi phí. Chạy nhanh hơn mà lỗi nhiều hơn và đến trễ thì không phải cải thiện."
+  },
+  "correct": [
+   2
+  ]
+ },
+ "de-join-state-size": {
+  "kind": "mcq",
+  "explain": {
+   "en": "State holds every row still inside the horizon, so its size follows rates, row size and how far the watermark lags. An idle input can hold the watermark back and let state grow.",
+   "vi": "State giữ mọi dòng còn nằm trong khoảng thời gian đó, nên kích thước phụ thuộc tốc độ, kích thước dòng và độ trễ của watermark. Một đầu vào ngừng gửi có thể giữ watermark đứng yên và làm state phình ra."
+  },
+  "correct": [
+   3
+  ]
+ },
+ "de-migration-reconcile": {
+  "kind": "mcq",
+  "explain": {
+   "en": "Counts can match while values, keys and update or delete behaviour differ. Compare at the same cutoff, and prove the new pipeline handles changes and recovery.",
+   "vi": "Số dòng có thể khớp trong khi giá trị, khóa và cách xử lý cập nhật hoặc xóa khác nhau. Hãy so ở cùng mốc cắt, và chứng minh pipeline mới xử lý đúng thay đổi và khôi phục."
+  },
+  "correct": [
+   0,
+   1
+  ]
+ },
+ "de-semantic-contract": {
+  "kind": "mcq",
+  "explain": {
+   "en": "A compatible type says nothing about meaning. Every report that summed gross revenue changes silently unless the change is announced and versioned.",
+   "vi": "Kiểu tương thích không nói gì về ý nghĩa. Mọi báo cáo đang cộng doanh thu gộp sẽ âm thầm thay đổi nếu thay đổi không được thông báo và đánh phiên bản."
+  },
+  "correct": [
+   1
+  ]
+ },
+ "de-kafka-txn-scope": {
+  "kind": "mcq",
+  "explain": {
+   "en": "Kafka's transaction covers Kafka topics and offsets only. Any other store needs idempotent writes keyed by a stable id, or its own transaction tied to the same progress.",
+   "vi": "Giao dịch Kafka chỉ bao phủ topic và offset của Kafka. Bất kỳ nơi lưu trữ nào khác đều cần ghi idempotent theo một id ổn định, hoặc giao dịch riêng gắn với cùng tiến độ."
+  },
+  "correct": [
+   2
+  ]
+ },
+ "de-match-file-formats": {
+  "kind": "matching",
+  "explain": {
+   "en": "Pick the format by how it is read: columnar for analytics, row formats with a schema for pipelines, plain text for exchange.",
+   "vi": "Chọn định dạng theo cách dữ liệu được đọc: dạng cột cho phân tích, dạng dòng có schema cho pipeline, text thuần cho trao đổi."
+  },
+  "pairs": [
+   0,
+   2,
+   1,
+   3
+  ]
+ },
+ "de-match-operations": {
+  "kind": "matching",
+  "explain": {
+   "en": "Knowing which steps move data tells you where a job spends its time.",
+   "vi": "Biết bước nào di chuyển dữ liệu cho bạn biết job tốn thời gian ở đâu."
+  },
+  "pairs": [
+   2,
+   0,
+   3,
+   1
+  ]
+ },
+ "de-match-orchestration": {
+  "kind": "matching",
+  "explain": {
+   "en": "Each of these removes one ambiguity from a scheduled pipeline.",
+   "vi": "Mỗi khái niệm loại bỏ một điểm mơ hồ trong pipeline chạy theo lịch."
+  },
+  "pairs": [
+   1,
+   2,
+   3,
+   0
+  ]
+ },
+ "de-match-scd": {
+  "kind": "matching",
+  "explain": {
+   "en": "Choose by what the reports must answer about the past.",
+   "vi": "Chọn theo những gì báo cáo cần trả lời về quá khứ."
+  },
+  "pairs": [
+   2,
+   4,
+   1,
+   0,
+   3
+  ]
+ },
+ "de-match-join-strategies": {
+  "kind": "matching",
+  "explain": {
+   "en": "These are conditions under which the optimizer may choose a strategy, not promises that it will.",
+   "vi": "Đây là điều kiện để bộ tối ưu có thể chọn một chiến lược, không phải cam kết rằng nó sẽ chọn."
+  },
+  "pairs": [
+   3,
+   1,
+   0,
+   2
+  ]
+ },
+ "de-match-progress": {
+  "kind": "matching",
+  "explain": {
+   "en": "These are often confused; each answers a different recovery question.",
+   "vi": "Các cơ chế này hay bị nhầm; mỗi cái trả lời một câu hỏi khôi phục khác nhau."
+  },
+  "pairs": [
+   0,
+   4,
+   1,
+   3,
+   2
+  ]
+ },
+ "de-match-quality": {
+  "kind": "matching",
+  "explain": {
+   "en": "Name the failure first; the check follows from it.",
+   "vi": "Gọi đúng tên lỗi trước; bài kiểm tra sẽ suy ra từ đó."
+  },
+  "pairs": [
+   3,
+   2,
+   0,
+   4,
+   1
+  ]
+ },
+ "de-match-table-maintenance": {
+  "kind": "matching",
+  "explain": {
+   "en": "Each action protects a different property of the table; none of them changes the rows.",
+   "vi": "Mỗi thao tác bảo vệ một đặc tính khác của bảng; không thao tác nào thay đổi dữ liệu."
+  },
+  "pairs": [
+   1,
+   3,
+   0,
+   4,
+   2
+  ]
+ },
+ "de-match-failure-windows": {
+  "kind": "matching",
+  "explain": {
+   "en": "Reliability is a list of specific windows, each closed by a specific mechanism.",
+   "vi": "Độ tin cậy là danh sách các kẽ hở cụ thể, mỗi kẽ hở được bịt bằng một cơ chế cụ thể."
+  },
+  "pairs": [
+   3,
+   0,
+   1,
+   2,
+   4
+  ]
+ },
+ "de-match-governance": {
+  "kind": "matching",
+  "explain": {
+   "en": "Each record answers one operational question quickly when something goes wrong.",
+   "vi": "Mỗi hồ sơ giúp trả lời nhanh một câu hỏi vận hành khi có sự cố."
+  },
+  "pairs": [
+   3,
+   1,
+   0,
+   2,
+   4
+  ]
+ },
+ "de-order-daily-release": {
+  "kind": "ordering",
+  "explain": {
+   "en": "Inputs are fixed before building, checks need the built result, and only checked data is published.",
+   "vi": "Đầu vào phải cố định trước khi dựng, kiểm tra cần kết quả đã dựng, và chỉ dữ liệu đã kiểm tra mới được phát hành."
+  },
+  "order": [
+   3,
+   2,
+   0,
+   1
+  ]
+ },
+ "de-order-bad-records": {
+  "kind": "ordering",
+  "explain": {
+   "en": "Keeping raw data is what makes this possible; original ids keep the recovery from creating duplicates.",
+   "vi": "Giữ dữ liệu thô mới làm được việc này; giữ id gốc giúp khôi phục không sinh bản trùng."
+  },
+  "order": [
+   1,
+   0,
+   2,
+   3
+  ]
+ },
+ "de-order-cdc-bootstrap": {
+  "kind": "ordering",
+  "explain": {
+   "en": "The log position ties the snapshot to the changes, so nothing is lost or applied twice.",
+   "vi": "Vị trí log gắn snapshot với các thay đổi, nên không mất gì và không áp dụng hai lần."
+  },
+  "order": [
+   3,
+   2,
+   1,
+   0
+  ]
+ },
+ "de-order-scoped-backfill": {
+  "kind": "ordering",
+  "explain": {
+   "en": "Approval needs the comparison, and the old version stays until the repair is proven.",
+   "vi": "Việc duyệt cần kết quả so sánh, và phiên bản cũ được giữ cho tới khi bản sửa được chứng minh."
+  },
+  "order": [
+   1,
+   2,
+   3,
+   0,
+   4
+  ]
+ },
+ "de-order-rename-field": {
+  "kind": "ordering",
+  "explain": {
+   "en": "Expand, migrate, then contract: nobody ever reads a field that is gone.",
+   "vi": "Mở rộng, chuyển đổi, rồi thu hẹp: không ai phải đọc một trường đã biến mất."
+  },
+  "order": [
+   4,
+   2,
+   0,
+   3,
+   1
+  ]
+ },
+ "de-order-incident": {
+  "kind": "ordering",
+  "explain": {
+   "en": "Contain first, then understand the scope, then repair, prove and release.",
+   "vi": "Khoanh vùng trước, rồi xác định phạm vi, rồi sửa, chứng minh và phát hành."
+  },
+  "order": [
+   0,
+   3,
+   4,
+   2,
+   1
+  ]
+ },
+ "de-order-scd2-rollover": {
+  "kind": "ordering",
+  "explain": {
+   "en": "Both halves of the change land in one transaction, so readers never see zero or two current rows.",
+   "vi": "Hai nửa của thay đổi được ghi trong một giao dịch, nên người đọc không bao giờ thấy không có hoặc có hai dòng hiện tại."
+  },
+  "order": [
+   3,
+   4,
+   0,
+   2,
+   1
+  ]
+ },
+ "de-order-cursor": {
+  "kind": "ordering",
+  "explain": {
+   "en": "Moving the cursor last means a failure anywhere earlier simply repeats the same range.",
+   "vi": "Dịch con trỏ sau cùng nghĩa là lỗi ở bất kỳ bước nào trước đó chỉ cần chạy lại đúng khoảng cũ."
+  },
+  "order": [
+   3,
+   4,
+   0,
+   2,
+   1
+  ]
+ },
+ "de-order-orphan-cleanup": {
+  "kind": "ordering",
+  "explain": {
+   "en": "A file written seconds ago looks like an orphan until its commit lands; the cutoff protects it.",
+   "vi": "Một file vừa ghi vài giây trông như file mồ côi cho tới khi commit xong; mốc cắt bảo vệ nó."
+  },
+  "order": [
+   4,
+   3,
+   0,
+   1,
+   2
+  ]
+ },
+ "de-order-stateful-upgrade": {
+  "kind": "ordering",
+  "explain": {
+   "en": "Prove compatibility before stopping anything, and keep a way back until the new job is trusted.",
+   "vi": "Chứng minh tương thích trước khi dừng bất cứ thứ gì, và giữ đường lui cho tới khi job mới đáng tin."
+  },
+  "order": [
+   3,
+   2,
+   4,
+   0,
+   1
+  ]
+ }
+}

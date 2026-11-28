@@ -1,0 +1,112 @@
+"""The Data Engineer track's questions (spec 066): no answer reaches the browser before it
+is earned; checking happens on the server; a first right answer earns once."""
+
+import asyncio
+
+import httpx
+import pytest
+
+from sqlstepper import auth, de_track, rewards
+from sqlstepper.app import app
+
+
+@pytest.fixture(autouse=True)
+def fresh(tmp_path, monkeypatch):
+    monkeypatch.setenv("CHALKLINE_ACCOUNTS_DB", str(tmp_path / "accounts.sqlite3"))
+    monkeypatch.delenv("CHALKLINE_OWNER_EMAILS", raising=False)
+
+
+def call(method, path, cookies=None, **kwargs):
+    async def go():
+        transport = httpx.ASGITransport(app=app)
+        async with httpx.AsyncClient(
+            transport=transport, base_url="http://test", cookies=cookies or {}
+        ) as client:
+            return await client.request(method, path, **kwargs)
+
+    return asyncio.run(go())
+
+
+def learner(sub="sub-an"):
+    user = auth.google_user(sub, f"{sub}@example.com", "An")
+    return {auth.COOKIE: auth.open_session("An", user)}
+
+
+def first(kind):
+    return next(i for i in de_track.catalog()["items"] if i["kind"] == kind)
+
+
+def right(item):
+    key = de_track.answers()[item["id"]]
+    return {
+        "mcq": {"choice": key.get("correct")},
+        "matching": {"pairs": key.get("pairs")},
+        "ordering": {"order": key.get("order")},
+    }[item["kind"]]
+
+
+def test_the_catalog_carries_no_answers_and_every_level():
+    body = call("GET", "/api/de-track").json()
+    assert len(body["items"]) >= 65 and body["solved"] == []
+    assert {i["level"] for i in body["items"]} == {"Junior", "Middle", "Senior"}
+    allowed = {"id", "kind", "level", "topic", "title", "prompt", "options", "multiple"}
+    allowed |= {"left", "right", "steps"}
+    for item in body["items"]:
+        assert set(item) <= allowed, set(item) - allowed
+    for item in body["items"]:
+        assert item["title"]["vi"] and item["title"]["en"]
+
+
+def test_matching_and_ordering_are_never_shown_in_the_answers_order():
+    for item in de_track.catalog()["items"]:
+        key = de_track.answers()[item["id"]]
+        if item["kind"] == "matching":
+            assert key["pairs"] != list(range(len(item["left"])))
+        if item["kind"] == "ordering":
+            assert key["order"] != list(range(len(item["steps"])))
+
+
+@pytest.mark.parametrize("kind", ["mcq", "matching", "ordering"])
+def test_a_right_answer_earns_once_and_explains(kind):
+    item = first(kind)
+    cookies = learner()
+    url = f"/api/de-track/{item['id']}/check"
+    got = call("POST", url, cookies=cookies, json=right(item)).json()
+    assert got["correct"] is True and got["explain"]["vi"]
+    assert got["earned"] == {"xp": de_track.XP[item["level"]], "chalk": 1}
+    again = call("POST", url, cookies=cookies, json=right(item)).json()
+    assert again["earned"] is False
+    assert call("GET", "/api/de-track", cookies=cookies).json()["solved"] == [item["id"]]
+    # Solved: its answer is open without chalk.
+    assert call("GET", f"/api/de-track/{item['id']}/answer", cookies=cookies).status_code == 200
+
+
+def test_a_wrong_order_says_how_many_are_placed_but_not_which():
+    item = first("ordering")
+    key = de_track.answers()[item["id"]]["order"]
+    wrong = key[1:] + key[:1]
+    got = call("POST", f"/api/de-track/{item['id']}/check", json={"order": wrong}).json()
+    assert got["correct"] is False and got["total"] == len(key)
+    assert set(got) == {"correct", "placed", "total"}
+
+
+def test_bad_answers_are_refused():
+    item = first("ordering")
+    url = f"/api/de-track/{item['id']}/check"
+    assert call("POST", url, json={"order": [0, 0, 1, 2]}).status_code == 422
+    assert call("POST", url, json={"order": [True, 1, 2, 3]}).status_code == 422
+    mcq = first("mcq")
+    assert call("POST", f"/api/de-track/{mcq['id']}/check", json={"choice": [9]}).status_code == 422
+    assert call("POST", "/api/de-track/de-nope/check", json={"choice": [0]}).status_code == 404
+
+
+def test_the_answer_costs_two_chalk_without_solving():
+    item = first("mcq")
+    cookies = learner("sub-binh")
+    assert call("GET", f"/api/de-track/{item['id']}/answer", cookies=cookies).status_code == 402
+    call("GET", "/api/rewards", cookies=cookies)  # the welcome chalk
+    body = {"item": item["id"], "what": "solution"}
+    paid = call("POST", "/api/rewards/unlock", cookies=cookies, json=body).json()
+    assert paid["balance"] == rewards.WELCOME - rewards.QUESTION_PRICE
+    opened = call("GET", f"/api/de-track/{item['id']}/answer", cookies=cookies).json()
+    assert opened["correct"] == de_track.answers()[item["id"]]["correct"]

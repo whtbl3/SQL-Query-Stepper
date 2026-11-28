@@ -40,6 +40,9 @@ const UnitPage = lazy(() => import("./learn/UnitPage").then((m) => ({ default: m
 const PricingPage = lazy(() =>
   import("./learn/premium/Premium").then((m) => ({ default: m.PricingPage })),
 );
+const DeTrackPage = lazy(() =>
+  import("./learn/detrack/DeTrackPage").then((m) => ({ default: m.DeTrackPage })),
+);
 const InterviewPage = lazy(() =>
   import("./learn/interviews/InterviewPage").then((m) => ({ default: m.InterviewPage })),
 );
@@ -80,7 +83,7 @@ export function Shell() {
       route.name === "sandbox"
         ? "Sandbox, Chalkline"
         : route.name === "practice"
-          ? `${route.area === "modeling" ? "Data modeling" : "Interviews"}, Chalkline`
+          ? `${route.area === "modeling" ? "Data modeling" : route.area === "data-engineer" ? "Data Engineer" : "Interviews"}, Chalkline`
           : route.name === "profile"
             ? "Your profile, Chalkline"
             : "Chalkline: learn data step by step";
@@ -149,7 +152,11 @@ export function Shell() {
           />
         )}
         {route.name === "practice" &&
-          (route.area === "interviews" ? (
+          (route.area === "data-engineer" ? (
+            <Suspense fallback={<main className="ui page" aria-busy="true" />}>
+              <DeTrackPage itemId={route.item} />
+            </Suspense>
+          ) : route.area === "interviews" ? (
             <Suspense fallback={<main className="ui page" aria-busy="true" />}>
               <InterviewPage caseId={route.item} />
             </Suspense>

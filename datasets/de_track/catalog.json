@@ -1,0 +1,2391 @@
+{
+ "schema_version": 1,
+ "levels": [
+  "Junior",
+  "Middle",
+  "Senior"
+ ],
+ "items": [
+  {
+   "id": "de-child-join-fanout",
+   "kind": "mcq",
+   "level": "Junior",
+   "topic": "Join cardinality",
+   "title": {
+    "en": "Two child tables, one total",
+    "vi": "Hai bảng con, một tổng"
+   },
+   "prompt": {
+    "en": "A shipment has three parcel rows and two invoice rows. Joining both child tables to the shipment and then summing invoice amounts counts each invoice three times. Which change gives correct parcel and invoice totals?",
+    "vi": "Một lô hàng có ba dòng kiện hàng và hai dòng hóa đơn. Join cả hai bảng con vào lô hàng rồi cộng tiền hóa đơn thì mỗi hóa đơn bị đếm ba lần. Cách nào cho tổng kiện hàng và tổng hóa đơn đúng?"
+   },
+   "options": [
+    {
+     "en": "Add DISTINCT to the final totals",
+     "vi": "Thêm DISTINCT vào các tổng cuối"
+    },
+    {
+     "en": "Aggregate each child table to shipment_id first, then join",
+     "vi": "Gộp từng bảng con theo shipment_id trước, rồi mới join"
+    },
+    {
+     "en": "Make both joins inner joins",
+     "vi": "Đổi cả hai phép join thành inner join"
+    },
+    {
+     "en": "Sort the invoice rows before joining",
+     "vi": "Sắp xếp các dòng hóa đơn trước khi join"
+    }
+   ],
+   "multiple": false
+  },
+  {
+   "id": "de-columnar-projection",
+   "kind": "mcq",
+   "level": "Junior",
+   "topic": "File formats",
+   "title": {
+    "en": "Reading four columns of two hundred",
+    "vi": "Đọc bốn cột trong hai trăm cột"
+   },
+   "prompt": {
+    "en": "A dashboard reads 4 numeric columns from a 200-column table that is written once and never updated. Which storage format lets the reader skip the other 196 columns?",
+    "vi": "Một dashboard đọc 4 cột số từ một bảng 200 cột, ghi một lần và không bao giờ cập nhật. Định dạng lưu trữ nào cho phép bỏ qua 196 cột còn lại khi đọc?"
+   },
+   "options": [
+    {
+     "en": "One gzip-compressed JSON document per row",
+     "vi": "Mỗi dòng một tài liệu JSON nén gzip"
+    },
+    {
+     "en": "CSV with shorter column headers",
+     "vi": "CSV với tên cột ngắn hơn"
+    },
+    {
+     "en": "Parquet with sensibly sized row groups",
+     "vi": "Parquet với row group có kích thước hợp lý"
+    },
+    {
+     "en": "A text file sorted by row number",
+     "vi": "Một file text sắp theo số thứ tự dòng"
+    }
+   ],
+   "multiple": false
+  },
+  {
+   "id": "de-pruning-wrong-date",
+   "kind": "mcq",
+   "level": "Junior",
+   "topic": "Partitioning",
+   "title": {
+    "en": "Partitioned by one date, filtered by another",
+    "vi": "Partition theo ngày này, lọc theo ngày kia"
+   },
+   "prompt": {
+    "en": "A table is partitioned by ingest_day, but queries filter on event_day, and events can arrive up to a week late. Which statement is safe?",
+    "vi": "Một bảng được partition theo ingest_day nhưng các truy vấn lại lọc theo event_day, và sự kiện có thể đến trễ tới một tuần. Nhận định nào an toàn?"
+   },
+   "options": [
+    {
+     "en": "A filter on event_day always prunes ingest_day partitions",
+     "vi": "Lọc theo event_day luôn loại bớt được partition ingest_day"
+    },
+    {
+     "en": "Event day and ingest day are interchangeable",
+     "vi": "Ngày xảy ra và ngày nạp là như nhau"
+    },
+    {
+     "en": "Partitioning removes the need to think about late data",
+     "vi": "Đã partition thì không cần lo dữ liệu đến trễ"
+    },
+    {
+     "en": "Skipping ingest partitions needs a known arrival bound or an extra filter on ingest_day",
+     "vi": "Muốn bỏ qua partition ingest_day thì cần biết giới hạn độ trễ hoặc thêm điều kiện lọc trên ingest_day"
+    }
+   ],
+   "multiple": false
+  },
+  {
+   "id": "de-builtins-over-udf",
+   "kind": "mcq",
+   "level": "Junior",
+   "topic": "DataFrames",
+   "title": {
+    "en": "Built-in expressions or a Python UDF",
+    "vi": "Hàm có sẵn hay Python UDF"
+   },
+   "prompt": {
+    "en": "A per-row label can be written with when, coalesce and arithmetic. Why prefer those over a Python UDF?",
+    "vi": "Một nhãn cho từng dòng có thể viết bằng when, coalesce và phép tính. Vì sao nên dùng chúng thay vì một Python UDF?"
+   },
+   "options": [
+    {
+     "en": "The optimizer can see them, and no row has to cross into a Python process",
+     "vi": "Bộ tối ưu nhìn thấy được chúng, và không dòng nào phải chuyển sang tiến trình Python"
+    },
+    {
+     "en": "They deduplicate business keys automatically",
+     "vi": "Chúng tự loại trùng khóa nghiệp vụ"
+    },
+    {
+     "en": "They guarantee the whole pipeline has no shuffle",
+     "vi": "Chúng đảm bảo cả pipeline không shuffle"
+    },
+    {
+     "en": "They make all nulls compare equal",
+     "vi": "Chúng làm mọi giá trị null so sánh bằng nhau"
+    }
+   ],
+   "multiple": false
+  },
+  {
+   "id": "de-groupby-exchange",
+   "kind": "mcq",
+   "level": "Junior",
+   "topic": "Execution",
+   "title": {
+    "en": "Which step moves data between machines",
+    "vi": "Bước nào chuyển dữ liệu giữa các máy"
+   },
+   "prompt": {
+    "en": "A job filters out invalid rows, then groups by customer_code to sum charges. Which step normally redistributes rows by key across the cluster?",
+    "vi": "Một job lọc bỏ dòng không hợp lệ, rồi group by customer_code để cộng tiền. Bước nào thường phân phối lại các dòng theo khóa trên toàn cụm?"
+   },
+   "options": [
+    {
+     "en": "The row filter",
+     "vi": "Bước lọc dòng"
+    },
+    {
+     "en": "The groupBy aggregation",
+     "vi": "Bước groupBy gộp nhóm"
+    },
+    {
+     "en": "Renaming the output column",
+     "vi": "Đổi tên cột kết quả"
+    },
+    {
+     "en": "Selecting a subset of columns",
+     "vi": "Chọn một số cột"
+    }
+   ],
+   "multiple": false
+  },
+  {
+   "id": "de-left-join-filter",
+   "kind": "mcq",
+   "level": "Junior",
+   "topic": "Null semantics",
+   "title": {
+    "en": "Where the filter goes in a left join",
+    "vi": "Đặt điều kiện lọc ở đâu trong left join"
+   },
+   "prompt": {
+    "en": "A left join must keep every delivery and attach only active depots. Where should active = true go?",
+    "vi": "Một left join phải giữ mọi lần giao hàng và chỉ gắn các kho đang hoạt động. Nên đặt active = true ở đâu?"
+   },
+   "options": [
+    {
+     "en": "In a final WHERE on the depot columns",
+     "vi": "Trong WHERE cuối cùng, trên cột của kho"
+    },
+    {
+     "en": "Turn the join into an inner join",
+     "vi": "Đổi phép join thành inner join"
+    },
+    {
+     "en": "In the join condition, or in a subquery that filters depots first",
+     "vi": "Trong điều kiện join, hoặc trong subquery lọc kho trước"
+    },
+    {
+     "en": "Replace null depot_id values with a made-up key first",
+     "vi": "Thay depot_id null bằng một khóa bịa ra trước"
+    }
+   ],
+   "multiple": false
+  },
+  {
+   "id": "de-explode-outer",
+   "kind": "mcq",
+   "level": "Junior",
+   "topic": "Arrays",
+   "title": {
+    "en": "Keeping parents with no children",
+    "vi": "Giữ dòng cha không có con"
+   },
+   "prompt": {
+    "en": "When flattening an array column, parents whose array is empty or null must still appear. Which approach fits?",
+    "vi": "Khi làm phẳng một cột mảng, các dòng cha có mảng rỗng hoặc null vẫn phải xuất hiện. Cách nào phù hợp?"
+   },
+   "options": [
+    {
+     "en": "explode_outer, then decide what a null child means",
+     "vi": "explode_outer, rồi quy định ý nghĩa của dòng con null"
+    },
+    {
+     "en": "explode, then DISTINCT",
+     "vi": "explode, rồi DISTINCT"
+    },
+    {
+     "en": "Cross join with every known child id",
+     "vi": "Cross join với mọi id con đã biết"
+    },
+    {
+     "en": "dropDuplicates on parent_id before explode",
+     "vi": "dropDuplicates theo parent_id trước khi explode"
+    }
+   ],
+   "multiple": false
+  },
+  {
+   "id": "de-logical-interval",
+   "kind": "mcq",
+   "level": "Junior",
+   "topic": "Orchestration",
+   "title": {
+    "en": "Rerunning last month's day",
+    "vi": "Chạy lại một ngày của tháng trước"
+   },
+   "prompt": {
+    "en": "A daily task is rerun today for a date last month. Which way of choosing its input gives the same result as the original run?",
+    "vi": "Một task chạy hằng ngày được chạy lại hôm nay cho một ngày của tháng trước. Cách chọn dữ liệu đầu vào nào cho cùng kết quả với lần chạy gốc?"
+   },
+   "options": [
+    {
+     "en": "Take today's newest file",
+     "vi": "Lấy file mới nhất của hôm nay"
+    },
+    {
+     "en": "Pick files by the machine's current date",
+     "vi": "Chọn file theo ngày hiện tại của máy"
+    },
+    {
+     "en": "Read the partition with the most rows",
+     "vi": "Đọc partition có nhiều dòng nhất"
+    },
+    {
+     "en": "Read the data interval the run was assigned",
+     "vi": "Đọc đúng khoảng dữ liệu (data interval) được giao cho lần chạy đó"
+    }
+   ],
+   "multiple": false
+  },
+  {
+   "id": "de-batch-or-stream",
+   "kind": "mcq",
+   "level": "Junior",
+   "topic": "Batch versus streaming",
+   "title": {
+    "en": "A report read once a day",
+    "vi": "Báo cáo đọc mỗi ngày một lần"
+   },
+   "prompt": {
+    "en": "A billing report is read once a day, its source lands once a night, and no alert depends on it. What is the best starting design?",
+    "vi": "Một báo cáo thanh toán được đọc mỗi ngày một lần, dữ liệu nguồn về mỗi đêm một lần, và không có cảnh báo nào dựa vào nó. Thiết kế khởi đầu nào hợp lý nhất?"
+   },
+   "options": [
+    {
+     "en": "Continuous streaming, because it scales better",
+     "vi": "Streaming liên tục, vì dễ mở rộng hơn"
+    },
+    {
+     "en": "A scheduled batch with validation and safe reruns",
+     "vi": "Batch chạy theo lịch, có kiểm tra dữ liệu và chạy lại an toàn"
+    },
+    {
+     "en": "Drop the raw data to cut latency",
+     "vi": "Bỏ dữ liệu thô để giảm độ trễ"
+    },
+    {
+     "en": "One HTTP call per row from the dashboard",
+     "vi": "Mỗi dòng một lệnh gọi HTTP từ dashboard"
+    }
+   ],
+   "multiple": false
+  },
+  {
+   "id": "de-union-by-name",
+   "kind": "mcq",
+   "level": "Junior",
+   "topic": "Schema alignment",
+   "title": {
+    "en": "Same columns, different order",
+    "vi": "Cùng cột, khác thứ tự"
+   },
+   "prompt": {
+    "en": "Two DataFrames have the same column names, in opposite order, with compatible types. What stops values landing in the wrong columns when you stack them?",
+    "vi": "Hai DataFrame có cùng tên cột nhưng thứ tự ngược nhau, kiểu dữ liệu tương thích. Điều gì ngăn giá trị rơi nhầm cột khi ghép chồng chúng?"
+   },
+   "options": [
+    {
+     "en": "union, then sort the rows",
+     "vi": "union, rồi sắp xếp các dòng"
+    },
+    {
+     "en": "dropDuplicates before the union",
+     "vi": "dropDuplicates trước khi union"
+    },
+    {
+     "en": "unionByName, against an explicit target schema",
+     "vi": "unionByName, theo một schema đích khai báo rõ"
+    },
+    {
+     "en": "Join on every column",
+     "vi": "Join trên mọi cột"
+    }
+   ],
+   "multiple": false
+  },
+  {
+   "id": "de-green-but-incomplete",
+   "kind": "mcq",
+   "level": "Junior",
+   "topic": "Data quality",
+   "title": {
+    "en": "A green run with half the rows",
+    "vi": "Chạy xanh mà thiếu nửa dữ liệu"
+   },
+   "prompt": {
+    "en": "Every task in the DAG succeeded, but today's table has half its usual rows. Which addition catches this kind of failure?",
+    "vi": "Mọi task trong DAG đều thành công, nhưng bảng hôm nay chỉ có một nửa số dòng thường ngày. Bổ sung nào phát hiện được loại lỗi này?"
+   },
+   "options": [
+    {
+     "en": "Remove retries",
+     "vi": "Bỏ cơ chế retry"
+    },
+    {
+     "en": "Rename the success state",
+     "vi": "Đổi tên trạng thái success"
+    },
+    {
+     "en": "Log more task start times",
+     "vi": "Ghi log thêm thời điểm bắt đầu task"
+    },
+    {
+     "en": "Check completeness against source control totals and alert on unusual volume",
+     "vi": "Kiểm tra độ đầy đủ so với tổng kiểm soát của nguồn và cảnh báo khi khối lượng bất thường"
+    }
+   ],
+   "multiple": false
+  },
+  {
+   "id": "de-surrogate-key-rename",
+   "kind": "mcq",
+   "level": "Junior",
+   "topic": "Keys",
+   "title": {
+    "en": "A depot changes its name",
+    "vi": "Kho đổi tên"
+   },
+   "prompt": {
+    "en": "A depot changes its display name. Facts join to depot_key. What keeps a simple Type 1 correction simple?",
+    "vi": "Một kho đổi tên hiển thị. Bảng fact join tới depot_key. Điều gì giữ cho việc sửa theo kiểu Type 1 đơn giản?"
+   },
+   "options": [
+    {
+     "en": "Update the name in the dimension row and keep depot_key",
+     "vi": "Cập nhật tên trong dòng dimension và giữ nguyên depot_key"
+    },
+    {
+     "en": "Give every old shipment a new fact id",
+     "vi": "Cấp id fact mới cho mọi lô hàng cũ"
+    },
+    {
+     "en": "Use the name itself as the facts' foreign key",
+     "vi": "Dùng chính tên làm khóa ngoại của fact"
+    },
+    {
+     "en": "Delete the depot's old facts",
+     "vi": "Xóa các fact cũ của kho"
+    }
+   ],
+   "multiple": false
+  },
+  {
+   "id": "de-count-nonnull-child",
+   "kind": "mcq",
+   "level": "Junior",
+   "topic": "Aggregation",
+   "title": {
+    "en": "Counting children after explode_outer",
+    "vi": "Đếm phần tử con sau explode_outer"
+   },
+   "prompt": {
+    "en": "After explode_outer, a parent with no children has one row whose child_id is null. How do you count real children per parent?",
+    "vi": "Sau explode_outer, dòng cha không có con còn một dòng với child_id null. Đếm số con thật của mỗi dòng cha thế nào?"
+   },
+   "options": [
+    {
+     "en": "count(*)",
+     "vi": "count(*)"
+    },
+    {
+     "en": "count(child_id), since real child ids are never null",
+     "vi": "count(child_id), vì id con thật không bao giờ null"
+    },
+    {
+     "en": "sum(parent_id)",
+     "vi": "sum(parent_id)"
+    },
+    {
+     "en": "countDistinct(parent_id)",
+     "vi": "countDistinct(parent_id)"
+    }
+   ],
+   "multiple": false
+  },
+  {
+   "id": "de-kafka-partition-order",
+   "kind": "mcq",
+   "level": "Junior",
+   "topic": "Kafka ordering",
+   "title": {
+    "en": "Order across Kafka partitions",
+    "vi": "Thứ tự giữa các partition Kafka"
+   },
+   "prompt": {
+    "en": "A topic has six partitions. A consumer receives a later event from partition 2 before an earlier event from partition 1. What does this tell you?",
+    "vi": "Một topic có sáu partition. Consumer nhận một sự kiện muộn hơn từ partition 2 trước một sự kiện sớm hơn từ partition 1. Điều này cho biết gì?"
+   },
+   "options": [
+    {
+     "en": "Kafka lost the order within partition 2",
+     "vi": "Kafka đã làm mất thứ tự trong partition 2"
+    },
+    {
+     "en": "Offsets can be compared across partitions",
+     "vi": "Offset so sánh được giữa các partition"
+    },
+    {
+     "en": "Nothing is wrong: Kafka only orders events within a partition",
+     "vi": "Không có gì sai: Kafka chỉ giữ thứ tự trong từng partition"
+    },
+    {
+     "en": "Adding consumers would sort events globally",
+     "vi": "Thêm consumer sẽ sắp xếp sự kiện toàn cục"
+    }
+   ],
+   "multiple": false
+  },
+  {
+   "id": "de-broadcast-small-side",
+   "kind": "mcq",
+   "level": "Middle",
+   "topic": "Join strategy",
+   "title": {
+    "en": "A 2 TiB fact and a 3 MiB lookup",
+    "vi": "Fact 2 TiB và bảng tra 3 MiB"
+   },
+   "prompt": {
+    "en": "A 2 TiB fact table equi-joins a lookup measured at 3 MiB, which fits comfortably on every executor. Which change can avoid shuffling the fact?",
+    "vi": "Một bảng fact 2 TiB equi-join với bảng tra cứu đo được 3 MiB, vừa thoải mái trên mọi executor. Thay đổi nào tránh được việc shuffle bảng fact?"
+   },
+   "options": [
+    {
+     "en": "Broadcast the lookup, after checking the plan and memory headroom",
+     "vi": "Broadcast bảng tra cứu, sau khi kiểm tra plan và dư địa bộ nhớ"
+    },
+    {
+     "en": "Broadcast the 2 TiB fact",
+     "vi": "Broadcast bảng fact 2 TiB"
+    },
+    {
+     "en": "Add duplicates to the lookup",
+     "vi": "Thêm dòng trùng vào bảng tra cứu"
+    },
+    {
+     "en": "Force a Cartesian join",
+     "vi": "Ép dùng Cartesian join"
+    }
+   ],
+   "multiple": false
+  },
+  {
+   "id": "de-hot-key-skew",
+   "kind": "mcq",
+   "level": "Middle",
+   "topic": "Skew",
+   "title": {
+    "en": "One key holds 70% of the rows",
+    "vi": "Một khóa chiếm 70% số dòng"
+   },
+   "prompt": {
+    "en": "One key holds 70% of a join's rows. Doubling shuffle partitions still leaves one slow task. Which measures address the hot key? Select all that apply.",
+    "vi": "Một khóa chiếm 70% số dòng của phép join. Tăng gấp đôi số partition shuffle vẫn còn một task chậm. Biện pháp nào xử lý được khóa nóng này? Chọn tất cả đáp án đúng."
+   },
+   "options": [
+    {
+     "en": "Add partitions and expect the key to split",
+     "vi": "Thêm partition và chờ khóa tự tách ra"
+    },
+    {
+     "en": "Turn on AQE skew join splitting",
+     "vi": "Bật tính năng tách skew join của AQE"
+    },
+    {
+     "en": "Salt the hot key and replicate its lookup rows",
+     "vi": "Thêm salt cho khóa nóng và nhân bản dòng tra cứu của nó"
+    },
+    {
+     "en": "Cache every input",
+     "vi": "Cache mọi đầu vào"
+    }
+   ],
+   "multiple": true
+  },
+  {
+   "id": "de-coalesce-one",
+   "kind": "mcq",
+   "level": "Middle",
+   "topic": "Partitioning",
+   "title": {
+    "en": "Why coalesce(1) is slow",
+    "vi": "Vì sao coalesce(1) chậm"
+   },
+   "prompt": {
+    "en": "A large DataFrame has 300 balanced partitions. Adding coalesce(1) makes the final write slow. What is the most direct explanation?",
+    "vi": "Một DataFrame lớn có 300 partition cân bằng. Thêm coalesce(1) làm bước ghi cuối chậm. Giải thích trực tiếp nhất là gì?"
+   },
+   "options": [
+    {
+     "en": "Parquet cannot be written in parallel",
+     "vi": "Parquet không ghi song song được"
+    },
+    {
+     "en": "coalesce rebalances partitions by bytes",
+     "vi": "coalesce cân bằng lại partition theo dung lượng"
+    },
+    {
+     "en": "All the final work now runs in a single task",
+     "vi": "Toàn bộ công việc cuối giờ chạy trong một task duy nhất"
+    },
+    {
+     "en": "One output file always finishes sooner",
+     "vi": "Một file kết quả luôn xong nhanh hơn"
+    }
+   ],
+   "multiple": false
+  },
+  {
+   "id": "de-retry-safe-replace",
+   "kind": "mcq",
+   "level": "Middle",
+   "topic": "Idempotency",
+   "title": {
+    "en": "A daily load that can be retried",
+    "vi": "Lần nạp hằng ngày có thể chạy lại"
+   },
+   "prompt": {
+    "en": "A daily load writes all rows for one date and may be retried after a lost acknowledgement. How should it publish so a retry never duplicates rows?",
+    "vi": "Một lần nạp hằng ngày ghi mọi dòng của một ngày và có thể bị chạy lại khi mất xác nhận. Nên ghi kết quả thế nào để chạy lại không bao giờ nhân đôi dòng?"
+   },
+   "options": [
+    {
+     "en": "Append each attempt with a fresh random run_id",
+     "vi": "Append mỗi lần chạy với một run_id ngẫu nhiên mới"
+    },
+    {
+     "en": "Turn off retries",
+     "vi": "Tắt retry"
+    },
+    {
+     "en": "Drop the whole table before each attempt",
+     "vi": "Xóa cả bảng trước mỗi lần chạy"
+    },
+    {
+     "en": "Atomically replace that date's slice from fixed, validated input",
+     "vi": "Thay thế nguyên tử phần dữ liệu của ngày đó, từ đầu vào cố định đã kiểm tra"
+    }
+   ],
+   "multiple": false
+  },
+  {
+   "id": "de-cursor-misses-updates",
+   "kind": "mcq",
+   "level": "Middle",
+   "topic": "Incremental loads",
+   "title": {
+    "en": "A cursor on event date",
+    "vi": "Con trỏ theo ngày sự kiện"
+   },
+   "prompt": {
+    "en": "An incremental model loads rows where event_day > max(target.event_day). Old transactions can be corrected today. What goes wrong?",
+    "vi": "Một model incremental nạp các dòng có event_day > max(target.event_day). Giao dịch cũ có thể được sửa vào hôm nay. Điều gì sai?"
+   },
+   "options": [
+    {
+     "en": "Corrections to older dates are never picked up",
+     "vi": "Các bản sửa của ngày cũ không bao giờ được lấy"
+    },
+    {
+     "en": "Late corrections update the target by themselves",
+     "vi": "Bản sửa đến muộn tự cập nhật bảng đích"
+    },
+    {
+     "en": "A unique_key means changed rows need not be extracted",
+     "vi": "Có unique_key thì không cần trích các dòng đã đổi"
+    },
+    {
+     "en": "Changing Parquet compression fixes it",
+     "vi": "Đổi kiểu nén Parquet sẽ sửa được"
+    }
+   ],
+   "multiple": false
+  },
+  {
+   "id": "de-merge-duplicate-source",
+   "kind": "mcq",
+   "level": "Middle",
+   "topic": "MERGE",
+   "title": {
+    "en": "Two updates for one key in one batch",
+    "vi": "Hai bản cập nhật cho một khóa trong một batch"
+   },
+   "prompt": {
+    "en": "A MERGE source holds two different updates for the same target key in one batch. What should happen before a merge that keeps the latest image?",
+    "vi": "Nguồn của MERGE có hai bản cập nhật khác nhau cho cùng một khóa đích trong một batch. Cần làm gì trước khi merge để giữ bản mới nhất?"
+   },
+   "options": [
+    {
+     "en": "Let partition order decide",
+     "vi": "Để thứ tự partition quyết định"
+    },
+    {
+     "en": "Keep one row per key by an explicit ordering, and fail on unresolved ties",
+     "vi": "Giữ một dòng mỗi khóa theo một thứ tự rõ ràng, và báo lỗi khi hòa không phân xử được"
+    },
+    {
+     "en": "Take the max of each column separately",
+     "vi": "Lấy max của từng cột riêng rẽ"
+    },
+    {
+     "en": "Drop a random row per key",
+     "vi": "Bỏ ngẫu nhiên một dòng mỗi khóa"
+    }
+   ],
+   "multiple": false
+  },
+  {
+   "id": "de-scd2-half-open",
+   "kind": "mcq",
+   "level": "Middle",
+   "topic": "SCD2",
+   "title": {
+    "en": "The 10:00 boundary",
+    "vi": "Ranh giới 10:00"
+   },
+   "prompt": {
+    "en": "A customer's region changes at 10:00. The old version ends at 10:00 and the new one starts at 10:00. Which predicate matches an event to exactly one version?",
+    "vi": "Vùng của một khách hàng đổi lúc 10:00. Phiên bản cũ kết thúc lúc 10:00 và phiên bản mới bắt đầu lúc 10:00. Điều kiện nào ghép một sự kiện với đúng một phiên bản?"
+   },
+   "options": [
+    {
+     "en": "event_at BETWEEN valid_from AND valid_to",
+     "vi": "event_at BETWEEN valid_from AND valid_to"
+    },
+    {
+     "en": "event_at <= valid_from",
+     "vi": "event_at <= valid_from"
+    },
+    {
+     "en": "valid_from <= event_at AND (event_at < valid_to OR valid_to IS NULL)",
+     "vi": "valid_from <= event_at AND (event_at < valid_to OR valid_to IS NULL)"
+    },
+    {
+     "en": "current_flag = true for every event",
+     "vi": "current_flag = true cho mọi sự kiện"
+    }
+   ],
+   "multiple": false
+  },
+  {
+   "id": "de-watermark-policy",
+   "kind": "mcq",
+   "level": "Middle",
+   "topic": "Watermarks",
+   "title": {
+    "en": "What a ten-minute watermark promises",
+    "vi": "Watermark mười phút hứa hẹn điều gì"
+   },
+   "prompt": {
+    "en": "A query uses a ten-minute event-time watermark. Without knowing the operator or output mode, which statement holds?",
+    "vi": "Một truy vấn dùng watermark mười phút theo event time. Khi chưa biết toán tử hay output mode, nhận định nào đúng?"
+   },
+   "options": [
+    {
+     "en": "Every event is delayed exactly ten minutes",
+     "vi": "Mọi sự kiện bị trễ đúng mười phút"
+    },
+    {
+     "en": "No earlier event can ever arrive",
+     "vi": "Không sự kiện sớm hơn nào có thể đến nữa"
+    },
+    {
+     "en": "Events older than ten minutes are always accepted",
+     "vi": "Sự kiện cũ hơn mười phút luôn được nhận"
+    },
+    {
+     "en": "It bounds state and finalization; what happens to a late row depends on the operator and engine",
+     "vi": "Nó giới hạn state và thời điểm chốt kết quả; dòng đến trễ được xử lý ra sao tùy toán tử và engine"
+    }
+   ],
+   "multiple": false
+  },
+  {
+   "id": "de-dedupe-event-id",
+   "kind": "mcq",
+   "level": "Middle",
+   "topic": "Deduplication",
+   "title": {
+    "en": "Packed, loaded, delivered",
+    "vi": "Đóng gói, xếp xe, đã giao"
+   },
+   "prompt": {
+    "en": "A parcel legitimately emits packed, loaded and delivered events, and retries resend the same event_id. Which dedupe key keeps all three transitions?",
+    "vi": "Một kiện hàng phát ra các sự kiện đóng gói, xếp xe, đã giao, và khi retry thì gửi lại cùng event_id. Khóa loại trùng nào giữ được cả ba bước?"
+   },
+   "options": [
+    {
+     "en": "event_id (with the tenant, if ids are only unique per tenant)",
+     "vi": "event_id (kèm tenant, nếu id chỉ duy nhất trong từng tenant)"
+    },
+    {
+     "en": "parcel_id alone",
+     "vi": "Chỉ parcel_id"
+    },
+    {
+     "en": "status alone",
+     "vi": "Chỉ status"
+    },
+    {
+     "en": "A processing timestamp set on each retry",
+     "vi": "Thời điểm xử lý gán ở mỗi lần retry"
+    }
+   ],
+   "multiple": false
+  },
+  {
+   "id": "de-watermark-before-agg",
+   "kind": "mcq",
+   "level": "Middle",
+   "topic": "State",
+   "title": {
+    "en": "State that never shrinks",
+    "vi": "State không bao giờ giảm"
+   },
+   "prompt": {
+    "en": "A streaming aggregation groups by an event-time window and its state keeps growing. The watermark is declared on a different column, after the aggregation. What is needed?",
+    "vi": "Một phép gộp streaming nhóm theo cửa sổ event time và state cứ tăng mãi. Watermark lại khai báo trên một cột khác, sau bước gộp. Cần làm gì?"
+   },
+   "options": [
+    {
+     "en": "Only more executor memory",
+     "vi": "Chỉ cần thêm bộ nhớ executor"
+    },
+    {
+     "en": "A watermark on the grouping event-time column, before the aggregation, with a compatible output mode",
+     "vi": "Watermark trên đúng cột event time dùng để nhóm, đặt trước bước gộp, với output mode tương thích"
+    },
+    {
+     "en": "Sort the output before writing",
+     "vi": "Sắp xếp kết quả trước khi ghi"
+    },
+    {
+     "en": "DISTINCT on every emitted total",
+     "vi": "DISTINCT trên mọi tổng được phát ra"
+    }
+   ],
+   "multiple": false
+  },
+  {
+   "id": "de-cdc-current-state",
+   "kind": "mcq",
+   "level": "Middle",
+   "topic": "CDC",
+   "title": {
+    "en": "Before images in a change feed",
+    "vi": "Ảnh trước trong luồng thay đổi"
+   },
+   "prompt": {
+    "en": "A change feed sends insert, update-before, update-after and delete records. The target holds the current state. How should they be applied?",
+    "vi": "Một luồng thay đổi gửi bản ghi insert, update-before, update-after và delete. Bảng đích lưu trạng thái hiện tại. Nên áp dụng chúng thế nào?"
+   },
+   "options": [
+    {
+     "en": "Append all four kinds as current rows",
+     "vi": "Append cả bốn loại như dòng hiện tại"
+    },
+    {
+     "en": "Ignore deletes, since they have no after image",
+     "vi": "Bỏ qua delete vì chúng không có ảnh sau"
+    },
+    {
+     "en": "Apply after images and deletes in source order; never treat a before image as a new current row",
+     "vi": "Áp dụng ảnh sau và delete theo đúng thứ tự nguồn; không bao giờ coi ảnh trước là dòng hiện tại mới"
+    },
+    {
+     "en": "Apply update-before last, to keep an audit",
+     "vi": "Áp dụng update-before sau cùng để lưu vết"
+    }
+   ],
+   "multiple": false
+  },
+  {
+   "id": "de-backfill-capacity",
+   "kind": "mcq",
+   "level": "Middle",
+   "topic": "Backfills",
+   "title": {
+    "en": "A backfill beside hourly loads",
+    "vi": "Backfill chạy cạnh các lần nạp hằng giờ"
+   },
+   "prompt": {
+    "en": "A 90-day backfill shares fixed compute with hourly production loads. What protects the hourly data's freshness first?",
+    "vi": "Một đợt backfill 90 ngày dùng chung tài nguyên cố định với các lần nạp production hằng giờ. Điều gì bảo vệ độ tươi của dữ liệu hằng giờ trước tiên?"
+   },
+   "options": [
+    {
+     "en": "Let the backfill run with unlimited concurrency",
+     "vi": "Cho backfill chạy song song không giới hạn"
+    },
+    {
+     "en": "Stop production without telling anyone",
+     "vi": "Dừng production mà không báo ai"
+    },
+    {
+     "en": "Trust the scheduler to deprioritise old runs",
+     "vi": "Tin rằng scheduler tự hạ ưu tiên lần chạy cũ"
+    },
+    {
+     "en": "Cap the backfill's concurrency and reserve capacity for scheduled runs",
+     "vi": "Giới hạn mức song song của backfill và giữ sẵn tài nguyên cho các lần chạy theo lịch"
+    }
+   ],
+   "multiple": false
+  },
+  {
+   "id": "de-unenforced-pk",
+   "kind": "mcq",
+   "level": "Middle",
+   "topic": "Data quality",
+   "title": {
+    "en": "A primary key nobody enforces",
+    "vi": "Khóa chính không ai kiểm tra"
+   },
+   "prompt": {
+    "en": "The warehouse accepts primary key declarations but does not enforce them. What protects a one-row-per-invoice model?",
+    "vi": "Kho dữ liệu chấp nhận khai báo khóa chính nhưng không kiểm tra chúng. Điều gì bảo vệ model mỗi hóa đơn một dòng?"
+   },
+   "options": [
+    {
+     "en": "Not-null and uniqueness tests that block publishing on failure",
+     "vi": "Kiểm tra not null và duy nhất, chặn việc publish khi thất bại"
+    },
+    {
+     "en": "The declared primary key alone",
+     "vi": "Chỉ cần khóa chính đã khai báo"
+    },
+    {
+     "en": "Sorting by invoice id",
+     "vi": "Sắp xếp theo id hóa đơn"
+    },
+    {
+     "en": "Changing the key from string to bigint",
+     "vi": "Đổi kiểu khóa từ string sang bigint"
+    }
+   ],
+   "multiple": false
+  },
+  {
+   "id": "de-small-files",
+   "kind": "mcq",
+   "level": "Middle",
+   "topic": "File sizing",
+   "title": {
+    "en": "Millions of tiny files",
+    "vi": "Hàng triệu file nhỏ"
+   },
+   "prompt": {
+    "en": "A table has millions of 40 KiB files but only a few terabytes. CPUs sit idle while queries plan and open files. Which actions address this? Select all that apply.",
+    "vi": "Một bảng có hàng triệu file 40 KiB nhưng chỉ vài terabyte dữ liệu. CPU gần như rảnh trong khi truy vấn lập kế hoạch và mở file. Biện pháp nào xử lý được? Chọn tất cả đáp án đúng."
+   },
+   "options": [
+    {
+     "en": "Duplicate records to make files bigger",
+     "vi": "Nhân bản bản ghi cho file to hơn"
+    },
+    {
+     "en": "Compact the small files with table-aware operations",
+     "vi": "Gộp file nhỏ bằng thao tác hiểu cấu trúc bảng"
+    },
+    {
+     "en": "Change how and how often writers write, so fewer tiny files appear",
+     "vi": "Đổi cách và tần suất ghi để ít sinh file nhỏ hơn"
+    },
+    {
+     "en": "Delete random files in the object store console",
+     "vi": "Xóa ngẫu nhiên file trong giao diện object store"
+    }
+   ],
+   "multiple": true
+  },
+  {
+   "id": "de-one-heavy-task",
+   "kind": "mcq",
+   "level": "Middle",
+   "topic": "Spark diagnostics",
+   "title": {
+    "en": "One task reads 60 times the median",
+    "vi": "Một task đọc gấp 60 lần trung vị"
+   },
+   "prompt": {
+    "en": "In one stage, a single task reads 60 times the median shuffle bytes, and the others finish quickly. What is the strongest first hypothesis?",
+    "vi": "Trong một stage, một task đọc lượng dữ liệu shuffle gấp 60 lần trung vị, các task khác xong nhanh. Giả thuyết đầu tiên mạnh nhất là gì?"
+   },
+   "options": [
+    {
+     "en": "Every executor is short of memory",
+     "vi": "Mọi executor đều thiếu bộ nhớ"
+    },
+    {
+     "en": "The driver logs too much",
+     "vi": "Driver ghi log quá nhiều"
+    },
+    {
+     "en": "Key or partition skew in that stage",
+     "vi": "Lệch dữ liệu theo khóa hoặc partition ở stage đó"
+    },
+    {
+     "en": "CSV header parsing",
+     "vi": "Việc đọc header CSV"
+    }
+   ],
+   "multiple": false
+  },
+  {
+   "id": "de-when-to-cache",
+   "kind": "mcq",
+   "level": "Middle",
+   "topic": "Caching",
+   "title": {
+    "en": "When caching pays",
+    "vi": "Khi nào cache có lợi"
+   },
+   "prompt": {
+    "en": "An expensive cleaned DataFrame feeds three actions. What evidence supports caching it?",
+    "vi": "Một DataFrame đã làm sạch, tốn nhiều công tính, được dùng cho ba action. Bằng chứng nào ủng hộ việc cache nó?"
+   },
+   "options": [
+    {
+     "en": "Every DataFrame benefits from caching",
+     "vi": "DataFrame nào cũng có lợi khi cache"
+    },
+    {
+     "en": "Caching removes join shuffles forever",
+     "vi": "Cache xóa bỏ shuffle của join mãi mãi"
+    },
+    {
+     "en": "Cached data survives any application failure",
+     "vi": "Dữ liệu đã cache sống sót qua mọi lỗi ứng dụng"
+    },
+    {
+     "en": "Recomputing it dominates the runtime, and the cache fits (or spills acceptably)",
+     "vi": "Việc tính lại chiếm phần lớn thời gian chạy, và cache vừa bộ nhớ (hoặc tràn ra đĩa ở mức chấp nhận được)"
+    }
+   ],
+   "multiple": false
+  },
+  {
+   "id": "de-xcom-reference",
+   "kind": "mcq",
+   "level": "Middle",
+   "topic": "Orchestration",
+   "title": {
+    "en": "Passing 5 GiB between tasks",
+    "vi": "Truyền 5 GiB giữa các task"
+   },
+   "prompt": {
+    "en": "An upstream task produces a 5 GiB extract that a task on another worker needs. What should it pass through XCom?",
+    "vi": "Một task phía trước tạo ra bản trích 5 GiB mà một task trên worker khác cần dùng. Nên truyền gì qua XCom?"
+   },
+   "options": [
+    {
+     "en": "A reference to durable storage, plus small control metadata",
+     "vi": "Một tham chiếu tới nơi lưu trữ bền vững, kèm ít metadata điều khiển"
+    },
+    {
+     "en": "The whole DataFrame, serialized into the metadata database",
+     "vi": "Cả DataFrame, tuần tự hóa vào database metadata"
+    },
+    {
+     "en": "A local temp path on its own worker",
+     "vi": "Một đường dẫn tạm trên chính worker của nó"
+    },
+    {
+     "en": "Its process memory address",
+     "vi": "Địa chỉ bộ nhớ của tiến trình"
+    }
+   ],
+   "multiple": false
+  },
+  {
+   "id": "de-timezone-days",
+   "kind": "mcq",
+   "level": "Middle",
+   "topic": "Timezones",
+   "title": {
+    "en": "Local business days from UTC",
+    "vi": "Ngày làm việc địa phương từ giờ UTC"
+   },
+   "prompt": {
+    "en": "UTC timestamps near midnight must be grouped into each tenant's local business day. What must be specified?",
+    "vi": "Các mốc thời gian UTC gần nửa đêm phải được nhóm theo ngày làm việc địa phương của từng tenant. Cần chỉ định rõ điều gì?"
+   },
+   "options": [
+    {
+     "en": "Only the server's locale",
+     "vi": "Chỉ locale của máy chủ"
+    },
+    {
+     "en": "The tenant's time zone, and that the timestamps are instants, before deriving the date",
+     "vi": "Múi giờ của tenant, và việc các mốc thời gian là thời điểm tuyệt đối, trước khi suy ra ngày"
+    },
+    {
+     "en": "The order executors start in",
+     "vi": "Thứ tự khởi động executor"
+    },
+    {
+     "en": "One fixed offset valid everywhere",
+     "vi": "Một độ lệch cố định đúng ở mọi nơi"
+    }
+   ],
+   "multiple": false
+  },
+  {
+   "id": "de-new-column-history",
+   "kind": "mcq",
+   "level": "Middle",
+   "topic": "Schema evolution",
+   "title": {
+    "en": "A new column on old rows",
+    "vi": "Cột mới trên các dòng cũ"
+   },
+   "prompt": {
+    "en": "A nullable loyalty_band column is added to an incremental model, and historical rows stay null. Which statement is correct?",
+    "vi": "Cột loyalty_band (cho phép null) được thêm vào một model incremental, và các dòng cũ vẫn null. Nhận định nào đúng?"
+   },
+   "options": [
+    {
+     "en": "Adding the column reruns all historical logic",
+     "vi": "Thêm cột sẽ chạy lại toàn bộ logic cho dữ liệu cũ"
+    },
+    {
+     "en": "Null means those customers had no band",
+     "vi": "Null nghĩa là các khách hàng đó không có hạng"
+    },
+    {
+     "en": "Old rows need an explicit backfill, with a decided meaning for the past",
+     "vi": "Các dòng cũ cần backfill rõ ràng, với ý nghĩa đã thống nhất cho quá khứ"
+    },
+    {
+     "en": "Dropping the contract computes the old values",
+     "vi": "Bỏ data contract sẽ tính ra giá trị cũ"
+    }
+   ],
+   "multiple": false
+  },
+  {
+   "id": "de-trigger-not-latency",
+   "kind": "mcq",
+   "level": "Middle",
+   "topic": "Streaming triggers",
+   "title": {
+    "en": "A 5-second trigger, 18-second batches",
+    "vi": "Trigger 5 giây, batch chạy 18 giây"
+   },
+   "prompt": {
+    "en": "A micro-batch trigger is set to five seconds, but each batch takes 18 seconds. What follows?",
+    "vi": "Trigger micro-batch đặt năm giây nhưng mỗi batch mất 18 giây. Điều gì xảy ra?"
+   },
+   "options": [
+    {
+     "en": "Events still finish within five seconds",
+     "vi": "Sự kiện vẫn xong trong năm giây"
+    },
+    {
+     "en": "The watermark delay becomes zero",
+     "vi": "Độ trễ watermark tự thành 0"
+    },
+    {
+     "en": "A higher input rate clears the backlog",
+     "vi": "Tăng tốc độ đầu vào sẽ giải quyết tồn đọng"
+    },
+    {
+     "en": "The trigger alone cannot meet a five-second freshness target",
+     "vi": "Riêng trigger không thể đạt mục tiêu độ tươi năm giây"
+    }
+   ],
+   "multiple": false
+  },
+  {
+   "id": "de-external-side-effect",
+   "kind": "mcq",
+   "level": "Senior",
+   "topic": "Exactly once",
+   "title": {
+    "en": "Exactly-once state, one HTTP charge",
+    "vi": "State exactly-once, một lệnh trừ tiền HTTP"
+   },
+   "prompt": {
+    "en": "A streaming job checkpoints its state exactly once but calls an ordinary HTTP payment API. It fails after the API succeeded and before the checkpoint completed. What prevents a second charge on replay?",
+    "vi": "Một job streaming checkpoint state theo kiểu exactly once nhưng gọi một API thanh toán HTTP thông thường. Job lỗi sau khi API đã thành công và trước khi checkpoint hoàn tất. Điều gì ngăn việc trừ tiền lần hai khi chạy lại?"
+   },
+   "options": [
+    {
+     "en": "A stable idempotency key the API enforces durably, or a transactional protocol for the effect",
+     "vi": "Một khóa idempotency ổn định được API kiểm tra bền vững, hoặc một giao thức giao dịch cho tác động đó"
+    },
+    {
+     "en": "The exactly-once state alone",
+     "vi": "Chỉ cần state exactly-once"
+    },
+    {
+     "en": "A bigger checkpoint directory",
+     "vi": "Thư mục checkpoint lớn hơn"
+    },
+    {
+     "en": "A fresh random request id on each retry",
+     "vi": "Một request id ngẫu nhiên mới mỗi lần retry"
+    }
+   ],
+   "multiple": false
+  },
+  {
+   "id": "de-partition-evolution",
+   "kind": "mcq",
+   "level": "Senior",
+   "topic": "Table formats",
+   "title": {
+    "en": "Monthly to daily partitions",
+    "vi": "Từ partition tháng sang partition ngày"
+   },
+   "prompt": {
+    "en": "An Iceberg table changes from monthly to daily partitioning. What should a correct plan assume?",
+    "vi": "Một bảng Iceberg đổi từ partition theo tháng sang theo ngày. Kế hoạch đúng nên giả định điều gì?"
+   },
+   "options": [
+    {
+     "en": "The change rewrites every old file at once",
+     "vi": "Thay đổi này ghi lại mọi file cũ ngay lập tức"
+    },
+    {
+     "en": "Old and new partition specs coexist, and metadata tells readers which is which",
+     "vi": "Spec partition cũ và mới cùng tồn tại, và metadata cho người đọc biết file nào theo spec nào"
+    },
+    {
+     "en": "Queries must union the two directory layouts by hand",
+     "vi": "Truy vấn phải tự union hai kiểu thư mục"
+    },
+    {
+     "en": "Rows vanish unless copied into the new layout",
+     "vi": "Dòng sẽ biến mất nếu không chép sang bố cục mới"
+    }
+   ],
+   "multiple": false
+  },
+  {
+   "id": "de-time-travel-retention",
+   "kind": "mcq",
+   "level": "Senior",
+   "topic": "Retention",
+   "title": {
+    "en": "30-day reproducibility, 2-day retention",
+    "vi": "Tái lập 30 ngày, giữ lại 2 ngày"
+   },
+   "prompt": {
+    "en": "A team promises results reproducible for 30 days, but it expires snapshots and deletes unreferenced files after two days. What must change?",
+    "vi": "Một nhóm cam kết tái lập được kết quả trong 30 ngày, nhưng lại hết hạn snapshot và xóa file không còn tham chiếu sau hai ngày. Cần thay đổi điều gì?"
+   },
+   "options": [
+    {
+     "en": "Nothing: snapshot ids rebuild deleted bytes",
+     "vi": "Không gì cả: id snapshot dựng lại được dữ liệu đã xóa"
+    },
+    {
+     "en": "Only add executors",
+     "vi": "Chỉ cần thêm executor"
+    },
+    {
+     "en": "Make snapshot and file retention, and protected references, match the promise",
+     "vi": "Làm cho thời hạn giữ snapshot, giữ file và các tham chiếu được bảo vệ khớp với cam kết"
+    },
+    {
+     "en": "Delete objects from storage faster",
+     "vi": "Xóa object trong storage nhanh hơn"
+    }
+   ],
+   "multiple": false
+  },
+  {
+   "id": "de-compaction-storage",
+   "kind": "mcq",
+   "level": "Senior",
+   "topic": "Table formats",
+   "title": {
+    "en": "Storage grows after compaction",
+    "vi": "Dung lượng tăng sau khi gộp file"
+   },
+   "prompt": {
+    "en": "Compacting an Iceberg table speeds up scans, but storage briefly goes up. Why?",
+    "vi": "Gộp file một bảng Iceberg làm truy vấn nhanh hơn, nhưng dung lượng lưu trữ tạm thời tăng lên. Vì sao?"
+   },
+   "options": [
+    {
+     "en": "Compaction duplicates rows permanently",
+     "vi": "Gộp file nhân bản dòng vĩnh viễn"
+    },
+    {
+     "en": "Readers always read every historical file",
+     "vi": "Người đọc luôn đọc mọi file lịch sử"
+    },
+    {
+     "en": "Compaction turns metadata tracking off",
+     "vi": "Gộp file tắt việc theo dõi metadata"
+    },
+    {
+     "en": "The new files sit beside old files that retained snapshots still reference, until retention allows cleanup",
+     "vi": "File mới nằm cạnh file cũ mà các snapshot còn giữ vẫn tham chiếu, cho tới khi hết hạn giữ mới dọn được"
+    }
+   ],
+   "multiple": false
+  },
+  {
+   "id": "de-erasure-copies",
+   "kind": "mcq",
+   "level": "Senior",
+   "topic": "Privacy",
+   "title": {
+    "en": "Deleted from the table, still in the copies",
+    "vi": "Đã xóa khỏi bảng, vẫn còn trong bản sao"
+   },
+   "prompt": {
+    "en": "A GDPR request removes a person from the current table, but old snapshots, raw copies and serving caches still hold their data. What is missing?",
+    "vi": "Một yêu cầu GDPR đã xóa một người khỏi bảng hiện tại, nhưng snapshot cũ, bản sao dữ liệu thô và cache phục vụ vẫn còn dữ liệu của họ. Còn thiếu gì?"
+   },
+   "options": [
+    {
+     "en": "An erasure workflow across copies, retained versions and replay paths, with verification",
+     "vi": "Một quy trình xóa trên mọi bản sao, phiên bản đang giữ và đường chạy lại, có kiểm chứng"
+    },
+    {
+     "en": "A dashboard refresh",
+     "vi": "Làm mới dashboard"
+    },
+    {
+     "en": "A new index on person_id",
+     "vi": "Một index mới trên person_id"
+    },
+    {
+     "en": "Nothing: ACID means the bytes are erased",
+     "vi": "Không gì cả: ACID nghĩa là dữ liệu đã bị xóa vật lý"
+    }
+   ],
+   "multiple": false
+  },
+  {
+   "id": "de-commit-conflict",
+   "kind": "mcq",
+   "level": "Senior",
+   "topic": "Concurrency",
+   "title": {
+    "en": "A compactor loses the commit race",
+    "vi": "Tiến trình gộp file thua cuộc đua commit"
+   },
+   "prompt": {
+    "en": "A compactor and an updater both change the same files, and the compactor loses the optimistic commit. What is the sound response?",
+    "vi": "Một tiến trình gộp file và một tiến trình cập nhật cùng sửa các file giống nhau, và tiến trình gộp file thua lượt commit lạc quan. Phản ứng đúng là gì?"
+   },
+   "options": [
+    {
+     "en": "Publish its old file list anyway",
+     "vi": "Vẫn publish danh sách file cũ của nó"
+    },
+    {
+     "en": "Revalidate against the current snapshot, then retry or give up",
+     "vi": "Kiểm tra lại với snapshot hiện tại, rồi thử lại hoặc bỏ cuộc"
+    },
+    {
+     "en": "Delete the updater's files",
+     "vi": "Xóa các file của tiến trình cập nhật"
+    },
+    {
+     "en": "Treat the conflict as proof of corruption",
+     "vi": "Coi xung đột là bằng chứng dữ liệu hỏng"
+    }
+   ],
+   "multiple": false
+  },
+  {
+   "id": "de-cost-per-success",
+   "kind": "mcq",
+   "level": "Senior",
+   "topic": "Cost",
+   "title": {
+    "en": "30% faster, but at what cost",
+    "vi": "Nhanh hơn 30%, nhưng đổi lại gì"
+   },
+   "prompt": {
+    "en": "A change cuts runtime by 30% by doubling compute, and it also adds failures and misses freshness targets. Which evaluation is most useful?",
+    "vi": "Một thay đổi giảm 30% thời gian chạy bằng cách tăng gấp đôi tài nguyên, đồng thời tăng lỗi và trễ mục tiêu độ tươi. Cách đánh giá nào hữu ích nhất?"
+   },
+   "options": [
+    {
+     "en": "Runtime alone",
+     "vi": "Chỉ thời gian chạy"
+    },
+    {
+     "en": "Executor count alone",
+     "vi": "Chỉ số executor"
+    },
+    {
+     "en": "Cost per successful run, with freshness, correctness and failure rate",
+     "vi": "Chi phí cho mỗi lần chạy thành công, cùng độ tươi, độ đúng và tỉ lệ lỗi"
+    },
+    {
+     "en": "Total bytes stored",
+     "vi": "Tổng dung lượng lưu trữ"
+    }
+   ],
+   "multiple": false
+  },
+  {
+   "id": "de-join-state-size",
+   "kind": "mcq",
+   "level": "Senior",
+   "topic": "State",
+   "title": {
+    "en": "Sizing a one-hour join state",
+    "vi": "Ước lượng state của phép join một giờ"
+   },
+   "prompt": {
+    "en": "A stream-stream join keeps each row for one hour of event time at 50,000 rows a second. What do you need to know before sizing its state?",
+    "vi": "Một phép join giữa hai luồng giữ mỗi dòng trong một giờ event time, với 50.000 dòng mỗi giây. Cần biết gì trước khi ước lượng state của nó?"
+   },
+   "options": [
+    {
+     "en": "Only the number of source topics",
+     "vi": "Chỉ số topic nguồn"
+    },
+    {
+     "en": "Only the JVM heap limit",
+     "vi": "Chỉ giới hạn heap của JVM"
+    },
+    {
+     "en": "Nothing: the watermark equals wall-clock time",
+     "vi": "Không gì cả: watermark luôn bằng giờ thực"
+    },
+    {
+     "en": "Row sizes, both input rates, watermark lag and what happens when an input goes idle",
+     "vi": "Kích thước dòng, tốc độ của cả hai đầu vào, độ trễ watermark và điều gì xảy ra khi một đầu vào ngừng gửi"
+    }
+   ],
+   "multiple": false
+  },
+  {
+   "id": "de-migration-reconcile",
+   "kind": "mcq",
+   "level": "Senior",
+   "topic": "Migration",
+   "title": {
+    "en": "Same row counts after a migration",
+    "vi": "Cùng số dòng sau khi chuyển đổi"
+   },
+   "prompt": {
+    "en": "The old and new pipelines produce the same row counts, so the migration is called done. Which checks would actually test correctness? Select all that apply.",
+    "vi": "Pipeline cũ và mới cho cùng số dòng, nên việc chuyển đổi được coi là xong. Kiểm tra nào thực sự kiểm chứng độ đúng? Chọn tất cả đáp án đúng."
+   },
+   "options": [
+    {
+     "en": "Reconcile values and duplicates key by key, at matching source cutoffs",
+     "vi": "Đối chiếu giá trị và số bản sao theo từng khóa, ở cùng mốc cắt dữ liệu nguồn"
+    },
+    {
+     "en": "Test deletes, late updates and replays, with a rollback point",
+     "vi": "Kiểm thử delete, cập nhật trễ và chạy lại, kèm một điểm rollback"
+    },
+    {
+     "en": "Compare table names",
+     "vi": "So sánh tên bảng"
+    },
+    {
+     "en": "Compare average CPU per task",
+     "vi": "So sánh CPU trung bình mỗi task"
+    }
+   ],
+   "multiple": true
+  },
+  {
+   "id": "de-semantic-contract",
+   "kind": "mcq",
+   "level": "Senior",
+   "topic": "Contracts",
+   "title": {
+    "en": "Same type, different meaning",
+    "vi": "Cùng kiểu, khác ý nghĩa"
+   },
+   "prompt": {
+    "en": "An amount column stays decimal(12,2) but changes from gross to net revenue. What protects the consumers?",
+    "vi": "Cột amount vẫn là decimal(12,2) nhưng đổi từ doanh thu gộp sang doanh thu thuần. Điều gì bảo vệ những bên dùng dữ liệu?"
+   },
+   "options": [
+    {
+     "en": "Nothing needed: the types match",
+     "vi": "Không cần gì: kiểu dữ liệu vẫn khớp"
+    },
+    {
+     "en": "Treat it as a contract change: review impact, version it, plan the migration",
+     "vi": "Coi đó là thay đổi hợp đồng dữ liệu: đánh giá ảnh hưởng, đánh phiên bản, lên kế hoạch chuyển đổi"
+    },
+    {
+     "en": "Rename the source file",
+     "vi": "Đổi tên file nguồn"
+    },
+    {
+     "en": "Turn off quality checks",
+     "vi": "Tắt các kiểm tra chất lượng"
+    }
+   ],
+   "multiple": false
+  },
+  {
+   "id": "de-kafka-txn-scope",
+   "kind": "mcq",
+   "level": "Senior",
+   "topic": "Kafka transactions",
+   "title": {
+    "en": "What a Kafka transaction covers",
+    "vi": "Giao dịch Kafka bao phủ những gì"
+   },
+   "prompt": {
+    "en": "A Kafka read-process-write transaction commits output topics and consumed offsets atomically. The job also writes to a separate database. Which claim holds?",
+    "vi": "Một giao dịch Kafka đọc-xử lý-ghi commit nguyên tử cả topic đầu ra và offset đã đọc. Job còn ghi vào một database riêng. Nhận định nào đúng?"
+   },
+   "options": [
+    {
+     "en": "The database write is covered too",
+     "vi": "Lệnh ghi database cũng được bao phủ"
+    },
+    {
+     "en": "Consumers see aborted records as committed",
+     "vi": "Consumer thấy bản ghi bị hủy như đã commit"
+    },
+    {
+     "en": "The database needs its own idempotent or transactional integration",
+     "vi": "Database cần cơ chế idempotent hoặc giao dịch riêng của nó"
+    },
+    {
+     "en": "Deleting checkpoints makes the database exactly once",
+     "vi": "Xóa checkpoint sẽ làm database thành exactly once"
+    }
+   ],
+   "multiple": false
+  },
+  {
+   "id": "de-match-file-formats",
+   "kind": "matching",
+   "level": "Junior",
+   "topic": "File formats",
+   "title": {
+    "en": "File formats and their strengths",
+    "vi": "Định dạng file và điểm mạnh"
+   },
+   "prompt": {
+    "en": "Match each storage format to what it does best.",
+    "vi": "Nối mỗi định dạng lưu trữ với điều nó làm tốt nhất."
+   },
+   "left": [
+    {
+     "en": "Parquet",
+     "vi": "Parquet"
+    },
+    {
+     "en": "Avro container file",
+     "vi": "File container Avro"
+    },
+    {
+     "en": "JSON Lines",
+     "vi": "JSON Lines"
+    },
+    {
+     "en": "CSV",
+     "vi": "CSV"
+    }
+   ],
+   "right": [
+    {
+     "en": "Reading only some columns, with typed column chunks",
+     "vi": "Chỉ đọc một số cột, với các khối cột có kiểu"
+    },
+    {
+     "en": "Text records, one per line, each readable on its own",
+     "vi": "Bản ghi dạng text, mỗi dòng một bản ghi đọc độc lập được"
+    },
+    {
+     "en": "Row records carrying the schema they were written with",
+     "vi": "Bản ghi theo dòng mang theo schema lúc ghi"
+    },
+    {
+     "en": "Simple flat text whose types are agreed outside the file",
+     "vi": "Text phẳng đơn giản, kiểu dữ liệu được thống nhất bên ngoài file"
+    }
+   ]
+  },
+  {
+   "id": "de-match-operations",
+   "kind": "matching",
+   "level": "Junior",
+   "topic": "DataFrames",
+   "title": {
+    "en": "Operations and data movement",
+    "vi": "Thao tác và việc di chuyển dữ liệu"
+   },
+   "prompt": {
+    "en": "Match each operation to how it usually runs across the cluster.",
+    "vi": "Nối mỗi thao tác với cách nó thường chạy trên cụm máy."
+   },
+   "left": [
+    {
+     "en": "filter on a row's own columns",
+     "vi": "filter trên cột của chính dòng đó"
+    },
+    {
+     "en": "groupBy a key, then sum",
+     "vi": "groupBy theo một khóa rồi sum"
+    },
+    {
+     "en": "Join with a small broadcast side",
+     "vi": "Join với bảng nhỏ được broadcast"
+    },
+    {
+     "en": "Global orderBy without a limit",
+     "vi": "orderBy toàn cục không có limit"
+    }
+   ],
+   "right": [
+    {
+     "en": "Partial sums, then rows move by key",
+     "vi": "Cộng một phần, rồi dữ liệu chuyển theo khóa"
+    },
+    {
+     "en": "Range exchange and a distributed sort",
+     "vi": "Phân phối theo khoảng và sắp xếp phân tán"
+    },
+    {
+     "en": "Stays inside each partition",
+     "vi": "Chạy ngay trong từng partition"
+    },
+    {
+     "en": "The small table is copied to every worker",
+     "vi": "Bảng nhỏ được sao chép tới mọi worker"
+    }
+   ]
+  },
+  {
+   "id": "de-match-orchestration",
+   "kind": "matching",
+   "level": "Junior",
+   "topic": "Orchestration",
+   "title": {
+    "en": "Orchestration words and what they settle",
+    "vi": "Khái niệm điều phối và điều chúng giải quyết"
+   },
+   "prompt": {
+    "en": "Match each orchestration idea to the question it answers.",
+    "vi": "Nối mỗi khái niệm điều phối với câu hỏi nó trả lời."
+   },
+   "left": [
+    {
+     "en": "Logical data interval",
+     "vi": "Khoảng dữ liệu logic"
+    },
+    {
+     "en": "Retry attempt",
+     "vi": "Lần retry"
+    },
+    {
+     "en": "Dependency edge",
+     "vi": "Cạnh phụ thuộc"
+    },
+    {
+     "en": "Durable artifact reference",
+     "vi": "Tham chiếu tới dữ liệu lưu bền"
+    }
+   ],
+   "right": [
+    {
+     "en": "How another worker finds a task's output",
+     "vi": "Cách worker khác tìm thấy kết quả của một task"
+    },
+    {
+     "en": "Which slice of history this run is for",
+     "vi": "Lần chạy này dành cho phần dữ liệu lịch sử nào"
+    },
+    {
+     "en": "Running the same unit again after a failure",
+     "vi": "Chạy lại cùng một đơn vị công việc sau khi lỗi"
+    },
+    {
+     "en": "Which upstream task must finish first",
+     "vi": "Task phía trước nào phải xong trước"
+    }
+   ]
+  },
+  {
+   "id": "de-match-scd",
+   "kind": "matching",
+   "level": "Middle",
+   "topic": "SCD",
+   "title": {
+    "en": "History patterns",
+    "vi": "Các kiểu lưu lịch sử"
+   },
+   "prompt": {
+    "en": "Match each dimensional pattern to how it behaves.",
+    "vi": "Nối mỗi kiểu dimension với cách nó hoạt động."
+   },
+   "left": [
+    {
+     "en": "Type 1",
+     "vi": "Type 1"
+    },
+    {
+     "en": "Type 2",
+     "vi": "Type 2"
+    },
+    {
+     "en": "Type 3",
+     "vi": "Type 3"
+    },
+    {
+     "en": "Inferred member",
+     "vi": "Inferred member"
+    },
+    {
+     "en": "Periodic snapshot",
+     "vi": "Periodic snapshot"
+    }
+   ],
+   "right": [
+    {
+     "en": "Reserve the key before its attributes arrive",
+     "vi": "Giữ chỗ khóa trước khi thuộc tính của nó đến"
+    },
+    {
+     "en": "Keep one previous value beside the current one",
+     "vi": "Giữ một giá trị trước đó bên cạnh giá trị hiện tại"
+    },
+    {
+     "en": "Overwrite the attributes in the same row",
+     "vi": "Ghi đè thuộc tính ngay trên dòng cũ"
+    },
+    {
+     "en": "Store a balance or status for every period",
+     "vi": "Lưu số dư hoặc trạng thái cho từng kỳ"
+    },
+    {
+     "en": "Add a new keyed version with a validity interval",
+     "vi": "Thêm phiên bản mới có khóa riêng và khoảng hiệu lực"
+    }
+   ]
+  },
+  {
+   "id": "de-match-join-strategies",
+   "kind": "matching",
+   "level": "Middle",
+   "topic": "Join strategy",
+   "title": {
+    "en": "Join strategies and when they fit",
+    "vi": "Chiến lược join và khi nào phù hợp"
+   },
+   "prompt": {
+    "en": "Match each join strategy to the situation that makes it possible.",
+    "vi": "Nối mỗi chiến lược join với tình huống cho phép dùng nó."
+   },
+   "left": [
+    {
+     "en": "Broadcast hash join",
+     "vi": "Broadcast hash join"
+    },
+    {
+     "en": "Sort-merge join",
+     "vi": "Sort-merge join"
+    },
+    {
+     "en": "Broadcast nested-loop join",
+     "vi": "Broadcast nested-loop join"
+    },
+    {
+     "en": "Shuffle hash join",
+     "vi": "Shuffle hash join"
+    }
+   ],
+   "right": [
+    {
+     "en": "A small side with a non-equality condition",
+     "vi": "Bảng nhỏ với điều kiện không phải phép bằng"
+    },
+    {
+     "en": "Two large inputs, shuffled and sorted by the key",
+     "vi": "Hai đầu vào lớn, được shuffle và sắp xếp theo khóa"
+    },
+    {
+     "en": "Equi-join with a small build side per partition",
+     "vi": "Equi-join có phần build nhỏ trên mỗi partition"
+    },
+    {
+     "en": "Equi-join whose build side fits in each worker's memory",
+     "vi": "Equi-join có bảng build vừa bộ nhớ mỗi worker"
+    }
+   ]
+  },
+  {
+   "id": "de-match-progress",
+   "kind": "matching",
+   "level": "Middle",
+   "topic": "Streaming semantics",
+   "title": {
+    "en": "What each progress marker tracks",
+    "vi": "Mỗi dấu tiến độ theo dõi điều gì"
+   },
+   "prompt": {
+    "en": "Match each streaming mechanism to what it records.",
+    "vi": "Nối mỗi cơ chế streaming với điều nó ghi nhận."
+   },
+   "left": [
+    {
+     "en": "Event-time watermark",
+     "vi": "Watermark theo event time"
+    },
+    {
+     "en": "Checkpoint",
+     "vi": "Checkpoint"
+    },
+    {
+     "en": "Committed source offset",
+     "vi": "Offset nguồn đã commit"
+    },
+    {
+     "en": "Sink idempotency token",
+     "vi": "Token idempotency ở đích ghi"
+    },
+    {
+     "en": "Processing-time trigger",
+     "vi": "Trigger theo processing time"
+    }
+   ],
+   "right": [
+    {
+     "en": "How far event time has progressed, for state and finalization",
+     "vi": "Event time đã tiến tới đâu, dùng cho state và chốt kết quả"
+    },
+    {
+     "en": "A consumer group's position in a partition",
+     "vi": "Vị trí của một consumer group trong một partition"
+    },
+    {
+     "en": "When the engine starts its next batch of work",
+     "vi": "Khi nào engine bắt đầu đợt xử lý tiếp theo"
+    },
+    {
+     "en": "Whether one logical write already took effect",
+     "vi": "Một lệnh ghi logic đã có hiệu lực hay chưa"
+    },
+    {
+     "en": "A recoverable snapshot of operator and source progress",
+     "vi": "Ảnh chụp khôi phục được của tiến độ toán tử và nguồn"
+    }
+   ]
+  },
+  {
+   "id": "de-match-quality",
+   "kind": "matching",
+   "level": "Middle",
+   "topic": "Data quality",
+   "title": {
+    "en": "Symptoms and the check that finds them",
+    "vi": "Triệu chứng và bài kiểm tra phát hiện nó"
+   },
+   "prompt": {
+    "en": "Match each symptom to the most direct check.",
+    "vi": "Nối mỗi triệu chứng với bài kiểm tra trực tiếp nhất."
+   },
+   "left": [
+    {
+     "en": "Duplicate business rows",
+     "vi": "Dòng nghiệp vụ bị trùng"
+    },
+    {
+     "en": "Yesterday's data after a green run",
+     "vi": "Dữ liệu hôm qua sau một lần chạy xanh"
+    },
+    {
+     "en": "A partial batch accepted silently",
+     "vi": "Một batch thiếu được nhận âm thầm"
+    },
+    {
+     "en": "Foreign keys with no master row",
+     "vi": "Khóa ngoại không có dòng gốc"
+    },
+    {
+     "en": "Revenue doubled after enrichment",
+     "vi": "Doanh thu gấp đôi sau khi bổ sung dữ liệu"
+    }
+   ],
+   "right": [
+    {
+     "en": "Landed counts against source control totals",
+     "vi": "Số dòng đã nạp so với tổng kiểm soát của nguồn"
+    },
+    {
+     "en": "Row counts and totals before and after the join",
+     "vi": "Số dòng và tổng trước và sau phép join"
+    },
+    {
+     "en": "Freshness against expected source progress",
+     "vi": "Độ tươi so với tiến độ nguồn mong đợi"
+    },
+    {
+     "en": "Uniqueness on the declared grain",
+     "vi": "Kiểm tra duy nhất trên grain đã khai báo"
+    },
+    {
+     "en": "A referential anti-join",
+     "vi": "Một anti-join kiểm tra tham chiếu"
+    }
+   ]
+  },
+  {
+   "id": "de-match-table-maintenance",
+   "kind": "matching",
+   "level": "Senior",
+   "topic": "Table formats",
+   "title": {
+    "en": "Table maintenance actions",
+    "vi": "Các thao tác bảo trì bảng"
+   },
+   "prompt": {
+    "en": "Match each maintenance action to its main purpose.",
+    "vi": "Nối mỗi thao tác bảo trì với mục đích chính của nó."
+   },
+   "left": [
+    {
+     "en": "Rewrite small data files",
+     "vi": "Ghi lại các file dữ liệu nhỏ"
+    },
+    {
+     "en": "Expire snapshots",
+     "vi": "Hết hạn snapshot"
+    },
+    {
+     "en": "Remove orphan files",
+     "vi": "Xóa file mồ côi"
+    },
+    {
+     "en": "Evolve the partition spec",
+     "vi": "Thay đổi partition spec"
+    },
+    {
+     "en": "Rewrite manifests",
+     "vi": "Ghi lại manifest"
+    }
+   ],
+   "right": [
+    {
+     "en": "Reclaim files no table metadata points to",
+     "vi": "Thu hồi file không metadata nào trỏ tới"
+    },
+    {
+     "en": "Fewer files to open, same logical rows",
+     "vi": "Ít file phải mở hơn, dữ liệu logic không đổi"
+    },
+    {
+     "en": "Better-organised metadata for query planning",
+     "vi": "Metadata gọn hơn cho việc lập kế hoạch truy vấn"
+    },
+    {
+     "en": "End old history references under the retention policy",
+     "vi": "Chấm dứt tham chiếu lịch sử cũ theo chính sách lưu giữ"
+    },
+    {
+     "en": "Change future layout while old layouts stay readable",
+     "vi": "Đổi bố cục cho dữ liệu mới, bố cục cũ vẫn đọc được"
+    }
+   ]
+  },
+  {
+   "id": "de-match-failure-windows",
+   "kind": "matching",
+   "level": "Senior",
+   "topic": "Reliability",
+   "title": {
+    "en": "Failure windows and safeguards",
+    "vi": "Kẽ hở lỗi và biện pháp bảo vệ"
+   },
+   "prompt": {
+    "en": "Match each failure to the safeguard that covers it.",
+    "vi": "Nối mỗi tình huống lỗi với biện pháp bảo vệ nó."
+   },
+   "left": [
+    {
+     "en": "The sink succeeded but the ack was lost",
+     "vi": "Đích ghi đã thành công nhưng mất xác nhận"
+    },
+    {
+     "en": "Two writers propose conflicting rewrites",
+     "vi": "Hai tiến trình đề xuất ghi lại xung đột nhau"
+    },
+    {
+     "en": "A deploy changes the state format",
+     "vi": "Bản triển khai đổi định dạng state"
+    },
+    {
+     "en": "A replay runs after a privacy erasure",
+     "vi": "Chạy lại dữ liệu sau khi đã xóa vì quyền riêng tư"
+    },
+    {
+     "en": "Input expired before recovery finished",
+     "vi": "Dữ liệu đầu vào hết hạn trước khi khôi phục xong"
+    }
+   ],
+   "right": [
+    {
+     "en": "Optimistic conflict detection and revalidation",
+     "vi": "Phát hiện xung đột lạc quan và kiểm tra lại"
+    },
+    {
+     "en": "An explicit state migration, or state rebuilt separately",
+     "vi": "Chuyển đổi state rõ ràng, hoặc dựng lại state riêng"
+    },
+    {
+     "en": "An erasure barrier that covers derived outputs",
+     "vi": "Rào chắn xóa bao phủ cả dữ liệu dẫn xuất"
+    },
+    {
+     "en": "A replay-safe write keyed by a stable operation id",
+     "vi": "Lệnh ghi an toàn khi chạy lại, theo id thao tác ổn định"
+    },
+    {
+     "en": "Retention sized for outage plus replay time",
+     "vi": "Thời hạn giữ đủ cho thời gian sự cố cộng thời gian chạy lại"
+    }
+   ]
+  },
+  {
+   "id": "de-match-governance",
+   "kind": "matching",
+   "level": "Senior",
+   "topic": "Governance",
+   "title": {
+    "en": "Governance records and their questions",
+    "vi": "Hồ sơ quản trị và câu hỏi của chúng"
+   },
+   "prompt": {
+    "en": "Match each governance record to the question it answers.",
+    "vi": "Nối mỗi hồ sơ quản trị với câu hỏi nó trả lời."
+   },
+   "left": [
+    {
+     "en": "Column lineage",
+     "vi": "Lineage theo cột"
+    },
+    {
+     "en": "Data contract",
+     "vi": "Data contract"
+    },
+    {
+     "en": "Access policy",
+     "vi": "Chính sách truy cập"
+    },
+    {
+     "en": "Erasure ledger",
+     "vi": "Sổ theo dõi việc xóa"
+    },
+    {
+     "en": "Owner and escalation record",
+     "vi": "Hồ sơ chủ sở hữu và leo thang"
+    }
+   ],
+   "right": [
+    {
+     "en": "Who may use which data, and for what?",
+     "vi": "Ai được dùng dữ liệu nào, cho mục đích gì?"
+    },
+    {
+     "en": "What schema, meaning and quality do both sides agree on?",
+     "vi": "Hai bên thống nhất schema, ý nghĩa và chất lượng nào?"
+    },
+    {
+     "en": "Which copies have verified deletions?",
+     "vi": "Những bản sao nào đã được xác nhận xóa?"
+    },
+    {
+     "en": "Which upstream fields can affect this field?",
+     "vi": "Những trường nào phía trước ảnh hưởng tới trường này?"
+    },
+    {
+     "en": "Who resolves incidents and approves breaking changes?",
+     "vi": "Ai xử lý sự cố và duyệt thay đổi gây vỡ?"
+    }
+   ]
+  },
+  {
+   "id": "de-order-daily-release",
+   "kind": "ordering",
+   "level": "Junior",
+   "topic": "Orchestration",
+   "title": {
+    "en": "Releasing a daily table",
+    "vi": "Phát hành một bảng hằng ngày"
+   },
+   "prompt": {
+    "en": "Put the steps of a daily batch release in order. Each step depends on the one before.",
+    "vi": "Sắp xếp các bước phát hành một batch hằng ngày theo thứ tự. Mỗi bước phụ thuộc bước trước."
+   },
+   "steps": [
+    {
+     "en": "Run completeness and key checks on the staged result",
+     "vi": "Chạy kiểm tra độ đầy đủ và khóa trên kết quả ở staging"
+    },
+    {
+     "en": "Atomically point consumers at the validated result",
+     "vi": "Chuyển người dùng sang kết quả đã kiểm tra một cách nguyên tử"
+    },
+    {
+     "en": "Build the output in a staging location for this run",
+     "vi": "Dựng kết quả ở một vùng staging riêng cho lần chạy này"
+    },
+    {
+     "en": "Fix the run's input interval and source version",
+     "vi": "Cố định khoảng dữ liệu đầu vào và phiên bản nguồn của lần chạy"
+    }
+   ]
+  },
+  {
+   "id": "de-order-bad-records",
+   "kind": "ordering",
+   "level": "Junior",
+   "topic": "Data quality",
+   "title": {
+    "en": "Recovering rejected records",
+    "vi": "Khôi phục bản ghi bị từ chối"
+   },
+   "prompt": {
+    "en": "A parser bug rejected records and the source cannot resend them. Order the recovery.",
+    "vi": "Một lỗi parser đã từ chối nhiều bản ghi và nguồn không gửi lại được. Sắp xếp các bước khôi phục."
+   },
+   "steps": [
+    {
+     "en": "Reparse exactly those raw payloads with the fixed parser into staging",
+     "vi": "Phân tích lại đúng những dữ liệu thô đó bằng parser đã sửa, vào staging"
+    },
+    {
+     "en": "Find the parser version and the retained raw delivery ids affected",
+     "vi": "Tìm phiên bản parser và id các lần nhận dữ liệu thô bị ảnh hưởng"
+    },
+    {
+     "en": "Reconcile recovered and still-invalid records against the chosen raw ids",
+     "vi": "Đối chiếu bản ghi đã khôi phục và bản ghi vẫn lỗi với các id thô đã chọn"
+    },
+    {
+     "en": "Publish the recovered records with their original event ids",
+     "vi": "Phát hành bản ghi đã khôi phục với event id gốc"
+    }
+   ]
+  },
+  {
+   "id": "de-order-cdc-bootstrap",
+   "kind": "ordering",
+   "level": "Junior",
+   "topic": "CDC",
+   "title": {
+    "en": "Starting a CDC pipeline",
+    "vi": "Khởi động một pipeline CDC"
+   },
+   "prompt": {
+    "en": "Order the first load of a table that will then follow the change log.",
+    "vi": "Sắp xếp lần nạp đầu tiên của một bảng mà sau đó sẽ theo dõi log thay đổi."
+   },
+   "steps": [
+    {
+     "en": "Apply the kept log changes after the position, in source order",
+     "vi": "Áp dụng các thay đổi đã giữ sau vị trí đó, theo thứ tự nguồn"
+    },
+    {
+     "en": "Validate the snapshot and publish it as the baseline",
+     "vi": "Kiểm tra snapshot và phát hành nó làm mốc ban đầu"
+    },
+    {
+     "en": "Load the snapshot while keeping log changes after that position",
+     "vi": "Nạp snapshot, đồng thời giữ lại thay đổi trong log sau vị trí đó"
+    },
+    {
+     "en": "Take a consistent snapshot and record the matching log position",
+     "vi": "Chụp snapshot nhất quán và ghi lại vị trí log tương ứng"
+    }
+   ]
+  },
+  {
+   "id": "de-order-scoped-backfill",
+   "kind": "ordering",
+   "level": "Middle",
+   "topic": "Backfills",
+   "title": {
+    "en": "A scoped historical repair",
+    "vi": "Sửa dữ liệu lịch sử trong phạm vi"
+   },
+   "prompt": {
+    "en": "Order a repair of past dates that must not disturb current production data.",
+    "vi": "Sắp xếp việc sửa dữ liệu các ngày cũ mà không được ảnh hưởng dữ liệu production hiện tại."
+   },
+   "steps": [
+    {
+     "en": "Atomically replace only the approved dates",
+     "vi": "Thay thế nguyên tử chỉ những ngày đã được duyệt"
+    },
+    {
+     "en": "Freeze the date range, source versions and code version",
+     "vi": "Chốt khoảng ngày, phiên bản nguồn và phiên bản code"
+    },
+    {
+     "en": "Build replacement partitions in an isolated staging target",
+     "vi": "Dựng các partition thay thế ở một đích staging riêng biệt"
+    },
+    {
+     "en": "Compare staged keys, totals and checks with independent controls",
+     "vi": "So khóa, tổng và các kiểm tra ở staging với số liệu kiểm soát độc lập"
+    },
+    {
+     "en": "Check downstream freshness and keep the old version for rollback",
+     "vi": "Kiểm tra độ tươi phía sau và giữ phiên bản cũ để rollback"
+    }
+   ]
+  },
+  {
+   "id": "de-order-rename-field",
+   "kind": "ordering",
+   "level": "Middle",
+   "topic": "Schema migration",
+   "title": {
+    "en": "Renaming a field without breaking anyone",
+    "vi": "Đổi tên một trường mà không làm hỏng ai"
+   },
+   "prompt": {
+    "en": "A required field must be renamed while old consumers are still running. Order the migration.",
+    "vi": "Một trường bắt buộc phải đổi tên trong khi các bên dùng cũ vẫn đang chạy. Sắp xếp việc chuyển đổi."
+   },
+   "steps": [
+    {
+     "en": "Move every registered consumer to the new field and verify",
+     "vi": "Chuyển mọi bên dùng đã đăng ký sang trường mới và kiểm chứng"
+    },
+    {
+     "en": "Drop the old field after the rollback window ends",
+     "vi": "Xóa trường cũ khi hết thời hạn rollback"
+    },
+    {
+     "en": "Write both fields, and backfill the new one with checks",
+     "vi": "Ghi cả hai trường, và backfill trường mới có kiểm tra"
+    },
+    {
+     "en": "Stop writing the old field once all consumers have moved",
+     "vi": "Ngừng ghi trường cũ khi mọi bên dùng đã chuyển"
+    },
+    {
+     "en": "Add the new field beside the old one, with the same meaning",
+     "vi": "Thêm trường mới bên cạnh trường cũ, cùng ý nghĩa"
+    }
+   ]
+  },
+  {
+   "id": "de-order-incident",
+   "kind": "ordering",
+   "level": "Middle",
+   "topic": "Incident response",
+   "title": {
+    "en": "A bad run is already visible",
+    "vi": "Một lần chạy lỗi đã hiển thị cho người dùng"
+   },
+   "prompt": {
+    "en": "A faulty incremental run is already published. Order the response.",
+    "vi": "Một lần chạy incremental bị lỗi đã được phát hành. Sắp xếp các bước xử lý."
+   },
+   "steps": [
+    {
+     "en": "Pause downstream publishing and keep the failed run's evidence",
+     "vi": "Tạm dừng phát hành phía sau và giữ lại dấu vết lần chạy lỗi"
+    },
+    {
+     "en": "Publish the repair and resume consumers with monitoring",
+     "vi": "Phát hành bản sửa và cho các bên dùng chạy lại, có giám sát"
+    },
+    {
+     "en": "Validate the repair against source controls for that scope",
+     "vi": "Kiểm tra bản sửa với số liệu kiểm soát của nguồn trong phạm vi đó"
+    },
+    {
+     "en": "Find the last good version and the exact keys or partitions affected",
+     "vi": "Tìm phiên bản tốt gần nhất và đúng các khóa hoặc partition bị ảnh hưởng"
+    },
+    {
+     "en": "Build a repaired result in staging from the retained input",
+     "vi": "Dựng kết quả đã sửa ở staging từ dữ liệu đầu vào còn giữ"
+    }
+   ]
+  },
+  {
+   "id": "de-order-scd2-rollover",
+   "kind": "ordering",
+   "level": "Middle",
+   "topic": "SCD2",
+   "title": {
+    "en": "Rolling over an SCD2 row",
+    "vi": "Chuyển phiên bản một dòng SCD2"
+   },
+   "prompt": {
+    "en": "A tracked attribute changes for one key at a known time. Order the update.",
+    "vi": "Một thuộc tính được theo dõi của một khóa thay đổi tại một thời điểm đã biết. Sắp xếp các bước cập nhật."
+   },
+   "steps": [
+    {
+     "en": "Stage the new version, starting at that same time",
+     "vi": "Chuẩn bị phiên bản mới, bắt đầu đúng thời điểm đó"
+    },
+    {
+     "en": "Commit the expiry and the insert together",
+     "vi": "Commit việc kết thúc phiên bản cũ và thêm phiên bản mới cùng lúc"
+    },
+    {
+     "en": "Check there is no overlap and exactly one current version",
+     "vi": "Kiểm tra không chồng lấn và có đúng một phiên bản hiện tại"
+    },
+    {
+     "en": "Read the current version and confirm this is a real tracked change",
+     "vi": "Đọc phiên bản hiện tại và xác nhận đây là thay đổi thật cần theo dõi"
+    },
+    {
+     "en": "Stage the old version, ending at the change time",
+     "vi": "Chuẩn bị phiên bản cũ, kết thúc tại thời điểm thay đổi"
+    }
+   ]
+  },
+  {
+   "id": "de-order-cursor",
+   "kind": "ordering",
+   "level": "Middle",
+   "topic": "Incremental loads",
+   "title": {
+    "en": "Moving an extraction cursor safely",
+    "vi": "Dịch con trỏ trích xuất an toàn"
+   },
+   "prompt": {
+    "en": "Order one incremental extraction run. A retry must reuse the same frozen range.",
+    "vi": "Sắp xếp một lần trích xuất incremental. Nếu chạy lại phải dùng đúng khoảng đã chốt."
+   },
+   "steps": [
+    {
+     "en": "Extract and transform exactly that range into staging",
+     "vi": "Trích và biến đổi đúng khoảng đó vào staging"
+    },
+    {
+     "en": "Advance the success cursor only after that succeeds",
+     "vi": "Chỉ dịch con trỏ thành công sau khi bước trên thành công"
+    },
+    {
+     "en": "Publish the changes with replay-safe writes and validate",
+     "vi": "Phát hành thay đổi bằng lệnh ghi an toàn khi chạy lại và kiểm tra"
+    },
+    {
+     "en": "Read the last cursor that was successfully published",
+     "vi": "Đọc con trỏ gần nhất đã phát hành thành công"
+    },
+    {
+     "en": "Freeze an upper cursor and record the intended range",
+     "vi": "Chốt con trỏ trên và ghi lại khoảng dự định"
+    }
+   ]
+  },
+  {
+   "id": "de-order-orphan-cleanup",
+   "kind": "ordering",
+   "level": "Senior",
+   "topic": "Table formats",
+   "title": {
+    "en": "Cleaning up orphan files safely",
+    "vi": "Dọn file mồ côi an toàn"
+   },
+   "prompt": {
+    "en": "Order a storage cleanup that must not race active writers or protected history.",
+    "vi": "Sắp xếp việc dọn dung lượng mà không được tranh chấp với tiến trình đang ghi hay lịch sử được bảo vệ."
+   },
+   "steps": [
+    {
+     "en": "Dry-run orphan detection through the table format, with normalised paths",
+     "vi": "Chạy thử việc tìm file mồ côi qua định dạng bảng, với đường dẫn đã chuẩn hóa"
+    },
+    {
+     "en": "Review the candidates against current metadata and writer evidence",
+     "vi": "Rà soát danh sách ứng viên với metadata hiện tại và dấu vết của tiến trình ghi"
+    },
+    {
+     "en": "Delete only the confirmed orphans and record the outcome",
+     "vi": "Chỉ xóa những file mồ côi đã xác nhận và ghi lại kết quả"
+    },
+    {
+     "en": "Choose a cutoff older than any in-flight work and protection window",
+     "vi": "Chọn mốc cắt cũ hơn mọi công việc đang chạy và mọi thời hạn bảo vệ"
+    },
+    {
+     "en": "List active writers, their longest write time and protected snapshots",
+     "vi": "Liệt kê tiến trình đang ghi, thời gian ghi dài nhất và các snapshot được bảo vệ"
+    }
+   ]
+  },
+  {
+   "id": "de-order-stateful-upgrade",
+   "kind": "ordering",
+   "level": "Senior",
+   "topic": "Streaming migration",
+   "title": {
+    "en": "Upgrading a stateful streaming job",
+    "vi": "Nâng cấp một job streaming có state"
+   },
+   "prompt": {
+    "en": "Replace a stateful job with a compatible new version. Order the steps.",
+    "vi": "Thay một job có state bằng phiên bản mới tương thích. Sắp xếp các bước."
+   },
+   "steps": [
+    {
+     "en": "Check restored state, source progress and output before switching consumers",
+     "vi": "Kiểm tra state đã khôi phục, tiến độ nguồn và đầu ra trước khi chuyển người dùng"
+    },
+    {
+     "en": "Retire the old deployment after the rollback window",
+     "vi": "Gỡ bản triển khai cũ khi hết thời hạn rollback"
+    },
+    {
+     "en": "Stop the old job at a savepoint, so no two jobs write the sink",
+     "vi": "Dừng job cũ tại một savepoint, để không có hai job cùng ghi vào đích"
+    },
+    {
+     "en": "Rehearse a restore to check state and operator compatibility",
+     "vi": "Diễn tập khôi phục để kiểm tra state và toán tử có tương thích"
+    },
+    {
+     "en": "Start the new version from that savepoint with the same safe sink",
+     "vi": "Khởi động phiên bản mới từ savepoint đó với cùng cơ chế ghi an toàn"
+    }
+   ]
+  }
+ ]
+}

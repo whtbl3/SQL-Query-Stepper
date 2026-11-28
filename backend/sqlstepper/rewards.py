@@ -21,6 +21,8 @@ INTERVIEW = {"Easy": (20, 2), "Medium": (30, 3), "Hard": (50, 5)}
 # A lesson exercise the server graded correct: chalk only (its XP is the lesson step's).
 EXERCISE = (0, 1)
 PRICES = {"hidden": 3, "solution": 5}
+# A Data Engineer track question's answer (spec 066): a question is smaller than a problem.
+QUESTION_PRICE = 2
 # A new Google account starts with WELCOME chalk (kept, owner 2026-11-28): enough to try one
 # unlock before the first solve.
 WELCOME = 5
@@ -35,6 +37,8 @@ KINDS = {
     # A modeling draft the browser found complete: XP and the chart, never chalk (the check
     # runs in the browser, so the server cannot vouch for it).
     "modeling",
+    # A Data Engineer track question answered right (spec 066).
+    "de-quiz",
 }
 MODELING_XP = 30
 # The tool groups a SQL interview answer counts towards.
@@ -45,7 +49,7 @@ TOOLS = {
     "pandas": "pandas",
     "pyspark": "pyspark",
 }
-SOLVED = ("sql-interview", "python-interview")
+SOLVED = ("sql-interview", "python-interview", "de-quiz")
 
 
 class NotEnoughChalk(Exception):
@@ -60,6 +64,13 @@ class Wallet:
     balance: int
     earned: int
     spent: int
+
+
+def price(item: str, what: str) -> int:
+    """What opening an item costs: a track question's answer is cheaper than a problem's."""
+    if item.startswith("de-") and what == "solution":
+        return QUESTION_PRICE
+    return PRICES[what]
 
 
 def modeling_item(slug: str) -> str:
@@ -192,7 +203,7 @@ def unlock(account: Account, item: str, what: str) -> Wallet:
     user = _personal(account)
     if user is None or opened(account, item, what):
         return wallet(account)
-    cost = PRICES[what]
+    cost = price(item, what)
     with auth._db() as db:
         db.execute("BEGIN IMMEDIATE")
         try:

@@ -274,6 +274,7 @@ const KIND_LABEL: Record<RewardEvent["kind"], string> = {
   welcome: "Welcome chalk",
   skill: "Solved with a tool",
   modeling: "Data model",
+  "de-quiz": "Data Engineer question",
 };
 
 function itemName(item: string): string {

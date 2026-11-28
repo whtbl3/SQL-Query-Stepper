@@ -104,6 +104,10 @@ function PracticeMenu({ current }: { current: boolean }) {
           <strong>Interviews</strong>
           <small>SQL interview problems</small>
         </a>
+        <a href={hrefOf({ name: "practice", area: "data-engineer" })}>
+          <strong>Data Engineer</strong>
+          <small>Batch, streaming and Spark, Junior to Senior</small>
+        </a>
       </div>
     </details>
   );
@@ -285,6 +289,7 @@ export function LearnBar({
               <a href={hrefOf({ name: "home" })}>My learning</a>
               <a href={hrefOf({ name: "practice", area: "modeling" })}>Data modeling</a>
               <a href={hrefOf({ name: "practice", area: "interviews" })}>Interviews</a>
+              <a href={hrefOf({ name: "practice", area: "data-engineer" })}>Data Engineer</a>
               <a href={hrefOf({ name: "sandbox" })}>Sandbox</a>
               {premium?.enabled !== false && <a href={hrefOf({ name: "pricing" })}>Premium</a>}
               {signedIn && <a href={hrefOf({ name: "profile" })}>Profile</a>}

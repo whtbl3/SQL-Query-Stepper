@@ -19,6 +19,7 @@ from pydantic import BaseModel, Field
 from sqlstepper import auth, google_auth, interview_api, sandboxes
 from sqlstepper.check import check_answer
 from sqlstepper.csvfile import CsvError, parse_csv
+from sqlstepper.de_track_api import router as de_track_router
 from sqlstepper.engine import Engine, ParsedTable, TableError
 from sqlstepper.exercise_api import router as exercise_router
 from sqlstepper.i18n import speaking
@@ -50,6 +51,7 @@ app.include_router(interview_router)
 app.include_router(google_auth.router)
 app.include_router(premium_router)
 app.include_router(rewards_router)
+app.include_router(de_track_router)
 # A fixed engine for every Sandbox request (tests set one); None in the app, where each
 # browser has its own Sandbox (sandboxes.py).
 engine: Engine | None = None

@@ -11,7 +11,9 @@ export interface RewardEvent {
     | "welcome"
     /** "pandas:<problem>": the tool a SQL problem was solved with (the skills chart only). */
     | "skill"
-    | "modeling";
+    | "modeling"
+    /** A Data Engineer track question answered right (spec 066). */
+    | "de-quiz";
   item: string;
   /** Unix seconds. */
   at: number;
@@ -27,7 +29,7 @@ export interface Rewards {
   balance: number;
   earned: number;
   spent: number;
-  prices: { hidden: number; solution: number };
+  prices: { hidden: number; solution: number; question?: number };
   rates: {
     interview: Record<"Easy" | "Medium" | "Hard", { xp: number; chalk: number }>;
     exercise: number;
@@ -113,7 +115,9 @@ export function isOpen(rewards: Rewards | null, item: string, what: "hidden" | "
   return (
     rewards.unlocks.some((u) => u.item === item && u.what === what) ||
     rewards.events.some(
-      (e) => e.item === item && (e.kind === "sql-interview" || e.kind === "python-interview"),
+      (e) =>
+        e.item === item &&
+        (e.kind === "sql-interview" || e.kind === "python-interview" || e.kind === "de-quiz"),
     )
   );
 }

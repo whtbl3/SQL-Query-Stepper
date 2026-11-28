@@ -11,6 +11,10 @@ router = APIRouter(prefix="/api/rewards", tags=["rewards"])
 
 def _known(item: str) -> bool:
     """A real problem: chalk is never spent on a name that opens nothing."""
+    if item.startswith("de-"):
+        from sqlstepper import de_track
+
+        return any(i["id"] == item for i in de_track.catalog()["items"])
     if item.startswith("modeling-"):
         from sqlstepper import access
 
@@ -95,7 +99,7 @@ def mine(request: Request):
         "balance": found.balance,
         "earned": found.earned,
         "spent": found.spent,
-        "prices": rewards.PRICES,
+        "prices": {**rewards.PRICES, "question": rewards.QUESTION_PRICE},
         "rates": {
             "interview": {k: {"xp": v[0], "chalk": v[1]} for k, v in rewards.INTERVIEW.items()},
             "exercise": rewards.EXERCISE[1],

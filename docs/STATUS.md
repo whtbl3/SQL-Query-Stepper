@@ -16,6 +16,13 @@ _Last updated: 2026-11-28 (dashboard and chalk, spec 065; Premium off)._
   `CHALKLINE_OWNER_EMAILS` (the owner's two Google emails; always Premium).
 
 ## Done recently
+- **Data Engineer track, phase 1 (spec 066, live 2026-11-28)**: `#/practice/data-engineer`,
+  Junior / Middle / Senior; 65 questions (45 multiple choice, 10 matching, 10 ordering) in
+  Vietnamese and English, from the owner's crawl (`.local/imports/crawl/de_track_ideas.jsonl`,
+  200 ideas). Source `scripts/de_track_questions.py` → `python3 -I scripts/build_de_track.py`
+  → `datasets/de_track/catalog.json` (no answers) + `private/grading/de-track/answers.json`.
+  Checked on the server; a first right answer earns XP and 1 chalk; the answer costs 2 chalk.
+  Next phases (spec 066): streaming (35), Spark batch (50), modeling (30), debug/design (20).
 - **Dashboard and chalk (spec 065, live 2026-11-28)**: Home shows streak/XP-level/chalk/solved
   tiles, a year-of-days heatmap and the chalk panel. Chalk is earned on the server (first
   correct interview submit 2/3/5, lesson exercise 1, 5 to start) and opens an interview's
