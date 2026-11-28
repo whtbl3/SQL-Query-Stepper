@@ -611,4 +611,5 @@ async def run(case_id: str, request: Request):
         result["earned"] = rewards.solved_interview(
             viewer, "sql-interview", case_id, case.get("difficulty", "Medium")
         )
+        rewards.solved_with(viewer, case_id, body.engine)
     return JSONResponse(result, headers={"Cache-Control": "no-store"})

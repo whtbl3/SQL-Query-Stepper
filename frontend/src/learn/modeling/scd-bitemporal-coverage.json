@@ -356,5 +356,26 @@
       "Do not overwrite validity ranges on corrections"
     ],
     "bonus": ["Claims record the assertion used when approved"]
+  },
+  "fair": {
+    "columns": [
+      ["valid_from", "valid_to", "recorded_from", "recorded_to"],
+      ["service_date", "processed_at"],
+      ["full_name"],
+      ["policy_number"],
+      ["received_at", "sender"]
+    ],
+    "relationships": [0, 1, 2, 3],
+    "concepts": {
+      "bq1": [
+        "coverage_assertions.valid_from",
+        "coverage_assertions.valid_to",
+        "coverage_assertions.recorded_to"
+      ],
+      "bq2": ["coverage_assertions.recorded_from", "claims.processed_at"],
+      "bq3": ["claims.service_date", "coverage_assertions.source_id"],
+      "bq4": ["source_corrections.received_at", "source_corrections.sender"]
+    },
+    "linked": true
   }
 }

@@ -96,7 +96,9 @@ export function countDays(steps: Record<string, string>, events: RewardEvent[]) 
   const counts = new Map<string, number>();
   const add = (day: string) => counts.set(day, (counts.get(day) ?? 0) + 1);
   for (const day of Object.values(steps)) add(day);
-  for (const event of events) if (event.kind !== "welcome") add(dayOf(new Date(event.at * 1000)));
+  // The welcome chalk is a gift and a tool mark repeats its solve: neither is an activity.
+  for (const event of events)
+    if (event.kind !== "welcome" && event.kind !== "skill") add(dayOf(new Date(event.at * 1000)));
   return counts;
 }
 
@@ -270,6 +272,8 @@ const KIND_LABEL: Record<RewardEvent["kind"], string> = {
   "sql-exercise": "SQL exercise",
   "python-exercise": "Python exercise",
   welcome: "Welcome chalk",
+  skill: "Solved with a tool",
+  modeling: "Data model",
 };
 
 function itemName(item: string): string {
@@ -288,7 +292,14 @@ function ago(at: number): string {
 }
 
 function ChalkPanel({ rewards }: { rewards: Rewards | null | undefined }) {
-  const recent = useMemo(() => [...(rewards?.events ?? [])].reverse().slice(0, 6), [rewards]);
+  const recent = useMemo(
+    () =>
+      [...(rewards?.events ?? [])]
+        .filter((e) => e.kind !== "skill")
+        .reverse()
+        .slice(0, 6),
+    [rewards],
+  );
   const rates = rewards?.rates;
   return (
     <section className="dash-card dash-chalk" aria-labelledby="chalk-title">

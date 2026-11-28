@@ -22,7 +22,11 @@ _Last updated: 2026-11-28 (dashboard and chalk, spec 065; Premium off)._
   hidden tests (3) or answer (5); solving opens both. Interview answers are no longer free to
   everyone: sign in and spend chalk, or solve. Tables `reward_events`, `reward_unlocks`.
   Signed in, the bar shows an avatar menu; `#/profile` holds the Skills chart (six areas
-  0–99 and an Overall, like a player's attributes), the tiles, the year of days and chalk.
+  0–99 and an Overall, like a player's attributes: SQL, Python, pandas, PySpark, Data
+  modeling, Consistency), the tiles, the year of days and chalk. Modeling answers cost chalk
+  too: after changing a modeling exercise run `npx vite-node scripts/modeling-fair.ts` in
+  `frontend/` (then Biome format). VI | EN now sits in the top bar for the whole site; level
+  tags share one colour scheme (Easy mint, Medium lavender, Hard orange).
 - **Interview problems (233)**: every problem has a structured brief (task, each returned
   column, rules) in `datasets/interview_cases/briefs.json`; check with
   `python3 scripts/check_interview_briefs.py`.

@@ -530,5 +530,29 @@
       "Permissions include a scope field for resource-level granularity",
       "Design supports multi-level role inheritance (viewer → editor → admin → super_admin)"
     ]
+  },
+  "fair": {
+    "columns": [
+      ["name", "email"],
+      ["name"],
+      ["name", "parent_role_id"],
+      ["resource", "action"],
+      [],
+      []
+    ],
+    "relationships": [0, 1, 2, 3, 4, 5],
+    "concepts": {
+      "bq1": [
+        "user_roles.user_id",
+        "user_roles.role_id",
+        "role_permissions.permission_id",
+        "roles.parent_role_id"
+      ],
+      "bq2": ["user_roles.role_id", "user_roles.org_id", "roles.name"],
+      "bq3": ["roles.parent_role_id", "role_permissions.permission_id"],
+      "bq4": ["role_permissions.permission_id", "role_permissions.role_id"],
+      "bq5": ["permissions.resource", "permissions.action", "user_roles.user_id"]
+    },
+    "linked": true
   }
 }

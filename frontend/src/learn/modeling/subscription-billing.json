@@ -511,5 +511,28 @@
       "Includes tax field on invoices for accurate billing",
       "Tracks payment method (credit card, bank transfer, etc.)"
     ]
+  },
+  "fair": {
+    "columns": [
+      ["name", "email"],
+      ["effective_from", "effective_to", "is_current"],
+      ["name", "price"],
+      ["status"],
+      ["amount", "status"],
+      ["amount"]
+    ],
+    "relationships": [0, 1, 2, 3, 4],
+    "concepts": {
+      "bq1": ["subscriptions.effective_from", "subscriptions.effective_to", "plans.price"],
+      "bq2": ["subscriptions.status", "subscriptions.ended_at"],
+      "bq3": ["customers.customer_id", "invoices.amount", "payments.amount"],
+      "bq4": ["invoices.status", "invoices.amount", "payments.amount"],
+      "bq5": [
+        "customer_history.effective_from",
+        "customer_history.effective_to",
+        "invoices.issued_at"
+      ]
+    },
+    "linked": true
   }
 }

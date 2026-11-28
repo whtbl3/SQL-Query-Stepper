@@ -478,5 +478,17 @@
       "Listings reference a categories table for organization",
       "Constraint or note that buyer_id != seller_id on orders"
     ]
+  },
+  "fair": {
+    "columns": [["name", "email"], ["shop_name"], ["title", "price"], ["total_amount"]],
+    "relationships": [0, 1, 2, 3],
+    "concepts": {
+      "bq1": ["orders.buyer_id", "users.user_id"],
+      "bq2": ["orders.seller_id", "users.user_id"],
+      "bq3": ["orders.buyer_id", "orders.seller_id"],
+      "bq4": ["reviews.seller_id", "reviews.rating"],
+      "bq5": ["orders.seller_id", "orders.total_amount"]
+    },
+    "linked": true
   }
 }

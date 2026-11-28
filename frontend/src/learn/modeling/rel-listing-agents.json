@@ -372,5 +372,27 @@
       "A relisting must not reopen the old listing"
     ],
     "bonus": ["Representations carry a commission split"]
+  },
+  "fair": {
+    "columns": [
+      ["role", "valid_from", "valid_to"],
+      ["listed_on", "list_price"],
+      ["address"],
+      ["full_name"],
+      ["valid_from", "valid_to"],
+      ["agency_name"]
+    ],
+    "relationships": [0, 1, 2, 3],
+    "concepts": {
+      "bq1": [
+        "listing_representations.role",
+        "listing_representations.valid_from",
+        "listing_representations.valid_to"
+      ],
+      "bq2": ["listings.listed_on", "listings.closed_on"],
+      "bq3": ["listings.property_id"],
+      "bq4": ["agency_memberships.agency_id", "agency_memberships.valid_from"]
+    },
+    "linked": true
   }
 }

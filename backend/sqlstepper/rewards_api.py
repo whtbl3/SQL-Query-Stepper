@@ -10,7 +10,11 @@ router = APIRouter(prefix="/api/rewards", tags=["rewards"])
 
 
 def _known(item: str) -> bool:
-    """A real interview problem: chalk is never spent on a name that opens nothing."""
+    """A real problem: chalk is never spent on a name that opens nothing."""
+    if item.startswith("modeling-"):
+        from sqlstepper import access
+
+        return (access.MODELING / f"{item.removeprefix('modeling-')}.json").is_file()
     if item.startswith("pyi-"):
         from sqlstepper import python_interviews
 
@@ -20,28 +24,58 @@ def _known(item: str) -> bool:
     return any(case["id"] == item for case in interview_api.catalog()["cases"])
 
 
+LEVELS = ("Easy", "Medium", "Hard")
+
+
 def _library() -> dict[str, dict[str, str]]:
-    """Every interview problem's difficulty, by id, SQL and Python apart (the skills chart)."""
-    from sqlstepper import interview_api, python_interviews
+    """Every problem's level, by id: SQL interviews, Python interviews, modeling exercises."""
+    import json
+
+    from sqlstepper import access, interview_api, python_interviews
 
     return {
         "sql": {c["id"]: c.get("difficulty", "Medium") for c in interview_api.catalog()["cases"]},
         "python": {
             p["id"]: p.get("difficulty", "Medium") for p in python_interviews.catalog()["problems"]
         },
+        "modeling": {
+            path.stem: json.loads(path.read_text(encoding="utf-8")).get("level", "Medium")
+            for path in sorted(access.MODELING.glob("*.json"))
+        },
     }
 
 
-def _counts(library: dict, solved: set[str]) -> dict:
+def _skills(events: list[dict]) -> dict:
+    """By skill and level: how many problems there are and how many this viewer solved. A
+    SQL interview problem counts for the tool it was solved with (SQL, pandas, PySpark);
+    one solved before tools were remembered counts for SQL."""
+    library = _library()
+    tools: dict[str, set[str]] = {"sql": set(), "pandas": set(), "pyspark": set()}
+    for e in events:
+        if e["kind"] == "skill":
+            tool, _, item = e["item"].partition(":")
+            tools.setdefault(tool, set()).add(item)
+    remembered = set().union(*tools.values())
+    solved = {
+        **tools,
+        "python": {e["item"] for e in events if e["kind"] == "python-interview"},
+        "modeling": {e["item"] for e in events if e["kind"] == "modeling"},
+    }
+    solved["sql"] |= {
+        e["item"] for e in events if e["kind"] == "sql-interview" and e["item"] not in remembered
+    }
     out = {}
-    for area, problems in library.items():
-        total = {"Easy": 0, "Medium": 0, "Hard": 0}
-        done = dict(total)
+    for skill, items in solved.items():
+        problems = library[
+            "python" if skill == "python" else skill if skill == "modeling" else "sql"
+        ]
+        total = dict.fromkeys(LEVELS, 0)
+        done = dict.fromkeys(LEVELS, 0)
         for item, level in problems.items():
             level = level if level in total else "Medium"
             total[level] += 1
-            done[level] += item in solved
-        out[area] = {"total": total, "solved": done}
+            done[level] += item in items
+        out[skill] = {"total": total, "solved": done}
     return out
 
 
@@ -70,11 +104,8 @@ def mine(request: Request):
         # The profile page's head: only ever the viewer's own.
         "profile": auth.profile_of(account.user_id) if personal else None,
         "events": events,
-        # By area and difficulty: the library's size and what this viewer solved.
-        "interviews": _counts(
-            _library(),
-            {e["item"] for e in events if e["kind"] in rewards.SOLVED},
-        ),
+        # By skill and level: the library's size and what this viewer solved.
+        "skills": _skills(events),
         "unlocks": rewards.unlocks(account),
     }
     return JSONResponse(body, headers={"Cache-Control": "private, no-store"})
@@ -84,6 +115,22 @@ class UnlockIn(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
     item: str = Field(pattern=r"^[a-z0-9][a-z0-9_-]{0,99}$")
     what: str = Field(pattern=r"^(hidden|solution)$")
+
+
+class ModeledIn(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    slug: str = Field(pattern=r"^[a-z0-9][a-z0-9-]{0,80}$")
+
+
+@router.post("/modeling")
+def modeling(body: ModeledIn, request: Request):
+    """The browser found a modeling draft complete: XP and the skills chart, once."""
+    from sqlstepper import access
+
+    account = premium_api.viewer(request)
+    if not (access.MODELING / f"{body.slug}.json").is_file():
+        raise HTTPException(404, {"message": "No such exercise."})
+    return {"earned": rewards.modeled(account, body.slug)}
 
 
 @router.post("/unlock")

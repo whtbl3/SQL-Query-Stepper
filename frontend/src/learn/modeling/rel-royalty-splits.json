@@ -390,5 +390,23 @@
       "Do not overwrite shares on renegotiation"
     ],
     "bonus": ["Checks shares add up to 1 per version", "Shares by territory"]
+  },
+  "fair": {
+    "columns": [
+      ["played_at", "revenue"],
+      ["valid_from", "valid_to"],
+      ["share"],
+      ["holder_name"],
+      ["title"],
+      ["signed_on"]
+    ],
+    "relationships": [0, 1, 2, 3, 4],
+    "concepts": {
+      "bq1": ["allocation_shares.share", "fact_plays.revenue", "fact_plays.played_at"],
+      "bq2": ["fact_plays.recording_id"],
+      "bq3": ["allocation_versions.valid_from", "allocation_versions.valid_to"],
+      "bq4": ["allocation_versions.contract_id"]
+    },
+    "linked": true
   }
 }

@@ -634,5 +634,27 @@
       "Has at least two hospital-specific patient satellites",
       "Includes a satellite on the encounter link for visit details"
     ]
+  },
+  "fair": {
+    "columns": [
+      ["patient_hash_key", "load_date"],
+      ["provider_hash_key", "load_date"],
+      ["name", "load_date", "record_source"],
+      ["load_date"],
+      ["match_confidence", "load_date"]
+    ],
+    "relationships": [0, 1, 2, 3],
+    "concepts": {
+      "bq1": ["hub_patient.patient_hash_key", "sat_patient_hospital_a.name"],
+      "bq2": ["link_same_as_patient.patient_hash_key_1", "link_same_as_patient.match_confidence"],
+      "bq3": [
+        "link_encounter.patient_hash_key",
+        "link_encounter.provider_hash_key",
+        "link_encounter.record_source"
+      ],
+      "bq4": ["link_patient_diagnosis.diagnosis_hash_key", "link_patient_diagnosis.record_source"],
+      "bq5": ["sat_patient_hospital_a.load_date", "sat_patient_hospital_b.load_date"]
+    },
+    "linked": true
   }
 }

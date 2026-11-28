@@ -14,12 +14,7 @@ import {
   resolveContent,
   useLessonBody,
 } from "../content/index";
-import {
-  type ContentLang,
-  chapterTitle as chapterTitleIn,
-  localizeLesson,
-  useContentLang,
-} from "../content/lang";
+import { chapterTitle as chapterTitleIn, localizeLesson, useContentLang } from "../content/lang";
 import { LearnContents, sectionsOf } from "./LearnContents";
 import { LessonBlocks } from "./LessonBlocks";
 import { type CheckState, Practice } from "./Practice";
@@ -203,7 +198,7 @@ export function UnitPage({
   }, [unitId, previewLesson]);
   const sourceLesson = previewLesson ?? resolveContent(unitId);
   // Read in Vietnamese or English (spec 060); an untranslated lesson stays as written.
-  const [lang, setLang] = useContentLang();
+  const [lang] = useContentLang();
   // The lesson's text arrives on its own when it opens (2026-11-13).
   const bodyHere = useLessonBody(previewLesson ? undefined : sourceLesson);
   const fileLesson = sourceLesson ? localizeLesson(sourceLesson, lang) : undefined;
@@ -732,12 +727,11 @@ export function UnitPage({
             </div>
           </div>
         </div>
-        {/* The head's right side, as a modeling exercise's: the lesson's language (spec 060),
-            then, instead of the course's progress, the way back to the steps before this one. */}
-        {(sourceLesson?.en || (fileLesson && step !== "learn")) && (
+        {/* The head's right side: instead of the course's progress, the way back to the steps
+            before this one. The lesson's language is the bar's VI | EN (2026-11-28). */}
+        {fileLesson && step !== "learn" && (
           <nav className="unit-back" aria-label="Back">
-            {sourceLesson?.en && <LangSwitch lang={lang} onChange={setLang} />}
-            {(fileLesson && step !== "learn" ? unit.steps : [])
+            {unit.steps
               .slice(0, unit.steps.indexOf(step))
               .filter((s) => s !== "practice")
               .map((s) => (
@@ -788,32 +782,5 @@ export function UnitPage({
         )}
       </div>
     </main>
-  );
-}
-
-/** Vietnamese or English for a lesson that has both (spec 060). */
-function LangSwitch({
-  lang,
-  onChange,
-}: {
-  lang: ContentLang;
-  onChange: (lang: ContentLang) => void;
-}) {
-  return (
-    <fieldset className="lang-switch">
-      <legend className="visually-hidden">Lesson language</legend>
-      {(["vi", "en"] as const).map((code) => (
-        <button
-          key={code}
-          type="button"
-          aria-pressed={lang === code}
-          lang={code}
-          title={code === "vi" ? "Tiếng Việt" : "English"}
-          onClick={() => onChange(code)}
-        >
-          {code.toUpperCase()}
-        </button>
-      ))}
-    </fieldset>
   );
 }

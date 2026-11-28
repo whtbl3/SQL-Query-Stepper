@@ -396,5 +396,17 @@
       "Tags table includes a use_count column for fast trending queries",
       "Taggings has a unique constraint on (tag_id, taggable_type, taggable_id)"
     ]
+  },
+  "fair": {
+    "columns": [["name"], ["taggable_type", "taggable_id"], ["body"], ["url"], ["url"]],
+    "relationships": [0],
+    "concepts": {
+      "bq1": ["taggings.tag_id", "taggings.taggable_type", "taggings.taggable_id"],
+      "bq2": ["taggings.tagged_at", "tags.name"],
+      "bq3": ["taggings.taggable_id", "taggings.taggable_type", "tags.name"],
+      "bq4": ["taggings.taggable_type", "tags.tag_id"],
+      "bq5": ["taggings.tagged_by", "taggings.tag_id"]
+    },
+    "linked": true
   }
 }

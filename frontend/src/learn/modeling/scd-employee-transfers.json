@@ -329,5 +329,33 @@
       "Departments include office location for site-based analysis",
       "Employees include is_active flag for terminated employee handling"
     ]
+  },
+  "fair": {
+    "columns": [
+      ["name", "hire_date"],
+      ["department_name"],
+      ["title", "salary", "effective_from", "effective_to", "is_current"]
+    ],
+    "relationships": [0, 1],
+    "concepts": {
+      "bq1": [
+        "employee_assignments.department_id",
+        "employee_assignments.effective_from",
+        "employee_assignments.effective_to"
+      ],
+      "bq2": [
+        "employee_assignments.employee_id",
+        "employee_assignments.department_id",
+        "employee_assignments.title"
+      ],
+      "bq3": [
+        "employee_assignments.effective_from",
+        "employee_assignments.effective_to",
+        "departments.department_name"
+      ],
+      "bq4": ["employee_assignments.salary", "employee_assignments.effective_from"],
+      "bq5": ["employee_assignments.department_id", "employee_assignments.effective_to"]
+    },
+    "linked": true
   }
 }

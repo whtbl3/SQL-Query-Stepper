@@ -395,5 +395,27 @@
       "Do not mix order rows and aggregate rows"
     ],
     "bonus": ["The board has an estimated arrival time"]
+  },
+  "fair": {
+    "columns": [
+      ["status", "is_late", "due_at"],
+      ["hour_start", "delivered", "on_time"],
+      ["status", "occurred_at"],
+      ["due_at"],
+      ["depot_name"],
+      ["plate"]
+    ],
+    "relationships": [0, 1, 2],
+    "concepts": {
+      "bq1": ["dispatch_board.depot_id", "dispatch_board.is_late"],
+      "bq2": [
+        "depot_hourly_kpis.on_time",
+        "depot_hourly_kpis.delivered",
+        "depot_hourly_kpis.hour_start"
+      ],
+      "bq3": ["status_events.order_id", "status_events.status"],
+      "bq4": ["dispatch_board.vehicle_id"]
+    },
+    "linked": true
   }
 }

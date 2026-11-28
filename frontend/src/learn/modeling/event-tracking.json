@@ -574,5 +574,24 @@
       "Includes anonymous_id on users for pre-login identity stitching",
       "Includes a pre-computed daily aggregates table for dashboard performance"
     ]
+  },
+  "fair": {
+    "columns": [
+      ["anonymous_id"],
+      ["started_at", "ended_at"],
+      ["event_type", "timestamp"],
+      ["url", "category"],
+      ["conversion_type"],
+      ["event_date", "total_users", "total_sessions"]
+    ],
+    "relationships": [0, 1, 2, 3, 4],
+    "concepts": {
+      "bq1": ["page_views.page_id", "conversions.session_id", "pages.category"],
+      "bq2": ["sessions.duration_seconds", "sessions.page_count"],
+      "bq3": ["sessions.entry_page", "conversions.session_id"],
+      "bq4": ["daily_aggregates.event_date", "daily_aggregates.total_users"],
+      "bq5": ["page_views.load_time_ms", "pages.category"]
+    },
+    "linked": false
   }
 }

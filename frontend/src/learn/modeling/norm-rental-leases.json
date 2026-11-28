@@ -365,5 +365,22 @@
       "No list of phone numbers in one cell"
     ],
     "bonus": ["Marks the lease's primary tenant", "Records whether a contact was verified"]
+  },
+  "fair": {
+    "columns": [
+      ["start_date", "monthly_rent"],
+      ["full_name"],
+      ["moved_in", "moved_out"],
+      ["kind|type", "value"],
+      ["address"]
+    ],
+    "relationships": [0, 1, 2, 3],
+    "concepts": {
+      "bq1": ["lease_participants.tenant_id", "lease_participants.lease_id"],
+      "bq2": ["lease_participants.moved_in", "lease_participants.moved_out", "leases.property_id"],
+      "bq3": ["contact_methods.tenant_id", "contact_methods.value"],
+      "bq4": ["leases.monthly_rent", "properties.address"]
+    },
+    "linked": true
   }
 }

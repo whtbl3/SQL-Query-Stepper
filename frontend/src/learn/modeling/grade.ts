@@ -50,10 +50,16 @@ export interface ModelingExercise {
   questions: { id: string; text: string; concepts: string[] }[];
   constraints: string[];
   hints: string[];
-  alternatives: { name: string; description: string; tradeoff: string; valid: boolean }[];
-  editorial: string;
+  /** The answer (spec 065): the server sends these three only once chalk opened them. */
+  alternatives?: { name: string; description: string; tradeoff: string; valid: boolean }[];
+  editorial?: string;
+  reference?: { tables: { name: string; columns: ReferenceColumn[] }[] };
   rules: Rules;
-  reference: { tables: { name: string; columns: ReferenceColumn[] }[] };
+  /** The rules the reference meets, worked out at build time (scripts/modeling-fair.ts), so
+   *  a draft is checked without the reference in the browser. */
+  fair?: Fair;
+  /** Whether the answer was left out, and what opening it costs. */
+  solution_locked?: boolean;
   /** The brief in English, as LeetData wrote it (the page's EN/VI switch). */
   en?: {
     title: string;
@@ -61,8 +67,8 @@ export interface ModelingExercise {
     questions: string[];
     constraints: string[];
     hints: string[];
-    editorial: string;
-    alternatives: { name: string; description: string; tradeoff: string }[];
+    editorial?: string;
+    alternatives?: { name: string; description: string; tradeoff: string }[];
     /** The rules' descriptions, in the order of `rules.entities`, `rules.relationships`… */
     entities?: string[];
     relationships?: string[];
@@ -101,7 +107,7 @@ export function inLanguage(ex: ModelingExercise, lang: "en" | "vi"): ModelingExe
 
 /** The exercise's reference schema as draft tables. */
 export function referenceTables(ex: Pick<ModelingExercise, "reference">): Table[] {
-  return ex.reference.tables.map((t) => ({
+  return (ex.reference?.tables ?? []).map((t) => ({
     name: t.name,
     columns: t.columns.map((c) => ({
       name: c.name,
@@ -233,7 +239,18 @@ function keyed(t: Table): boolean {
   return fks >= 2 || (fks === 1 && when);
 }
 
-type Exercise = Pick<ModelingExercise, "rules" | "reference" | "questions">;
+type Exercise = Pick<ModelingExercise, "rules" | "reference" | "questions" | "fair">;
+
+/** What grading needs from the reference schema, and no more: the rules it meets, the
+ *  question concepts it has, and whether its tables are all linked. */
+export interface Fair {
+  /** Each entity's columns the reference has, by the entity's place in `rules.entities`. */
+  columns: string[][];
+  /** The places in `rules.relationships` the reference meets. */
+  relationships: number[];
+  concepts: Record<string, string[]>;
+  linked: boolean;
+}
 
 const IMPLICIT = "\0implicit";
 
@@ -290,6 +307,19 @@ const fair = new WeakMap<Exercise, Rules & { concepts: Map<string, string[]> }>(
 function fairRules(ex: Exercise): Rules & { concepts: Map<string, string[]> } {
   const known = fair.get(ex);
   if (known) return known;
+  if (ex.fair) {
+    // By place, so the rules' text stays in the brief's language (inLanguage).
+    const kept = new Set(ex.fair.relationships);
+    const columns = ex.fair.columns;
+    const rules = {
+      ...ex.rules,
+      entities: ex.rules.entities.map((e, i) => ({ ...e, columns: columns[i] ?? e.columns })),
+      relationships: ex.rules.relationships.filter((_r, i) => kept.has(i)),
+      concepts: new Map(Object.entries(ex.fair.concepts)),
+    };
+    fair.set(ex, rules);
+    return rules;
+  }
   const reference = referenceTables(ex);
   const { found, resolve } = resolver(ex.rules, reference, ex.questions);
   const rules = {
@@ -375,7 +405,7 @@ export function grade(ex: Exercise, tables: Table[]): Report {
 
   const automatic: CheckResult[] = [];
   const selfCheck: Report["selfCheck"] = [];
-  const reference = referenceTables(ex);
+  const linked = ex.fair ? ex.fair.linked : orphans(referenceTables(ex)).length === 0;
   for (const a of rules.antiPatterns) {
     if (a.id === "missing_primary_keys") {
       const without = tables.filter((t) => !keyed(t)).map((t) => t.name);
@@ -385,7 +415,7 @@ export function grade(ex: Exercise, tables: Table[]): Report {
         ok: tables.length > 0 && without.length === 0,
         ...(without.length ? { detail: `No primary key: ${without.join(", ")}` } : {}),
       });
-    } else if (a.id === "orphan_tables" && orphans(reference).length === 0) {
+    } else if (a.id === "orphan_tables" && linked) {
       const alone = orphans(tables);
       automatic.push({
         id: a.id,
@@ -400,6 +430,21 @@ export function grade(ex: Exercise, tables: Table[]): Report {
   for (const b of rules.bonus) selfCheck.push({ id: b.id, text: b.text, kind: "bonus" });
 
   return { entities, relationships, questions, automatic, selfCheck };
+}
+
+/** The build's work (scripts/modeling-fair.ts): the fair rules of an exercise that still
+ *  carries its reference, in a form JSON keeps. */
+export function fairOf(ex: Exercise): Fair {
+  const { fair: _old, ...whole } = ex;
+  const rules = fairRules(whole);
+  return {
+    columns: rules.entities.map((e) => e.columns),
+    relationships: ex.rules.relationships.flatMap((r, i) =>
+      rules.relationships.includes(r) ? [i] : [],
+    ),
+    concepts: Object.fromEntries(rules.concepts),
+    linked: orphans(referenceTables(whole)).length === 0,
+  };
 }
 
 /** How many of a report's machine checks pass, of how many. */

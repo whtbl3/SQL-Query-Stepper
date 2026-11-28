@@ -137,7 +137,11 @@ export function PracticePage({ area }: { area: PracticeArea }) {
           />
           <FilterSelect
             label="Difficulty"
-            options={LEVELS.map((id) => ({ id, label: levelName(id) }))}
+            options={LEVELS.map((id) => ({
+              id,
+              label: levelName(id),
+              tag: `exercise-tag level-${id.toLowerCase()}`,
+            }))}
             allLabel="All levels"
             countWord="levels"
             value={level}
@@ -169,7 +173,8 @@ export function PracticePage({ area }: { area: PracticeArea }) {
                     <span className="practice-index">
                       {about.index(e)} {two(i + 1)}
                     </span>
-                    <span className={`practice-level ${e.level.toLowerCase()}`}>
+                    {/* The same level tag as the interview library's (2026-11-28). */}
+                    <span className={`exercise-tag level-${e.level.toLowerCase()}`}>
                       {levelName(e.level)}
                     </span>
                   </span>

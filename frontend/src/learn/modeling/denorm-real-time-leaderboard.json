@@ -387,5 +387,29 @@
       "Player stats include percentile ranking",
       "Player stats include computed skill tier (Bronze, Silver, Gold, etc.)"
     ]
+  },
+  "fair": {
+    "columns": [
+      ["player_id", "total_score", "win_rate", "matches_played"],
+      ["rank", "score", "game_mode", "snapshot_date"],
+      ["player_name", "game_mode", "score", "result"]
+    ],
+    "relationships": [],
+    "concepts": {
+      "bq1": [
+        "leaderboard_snapshot.rank",
+        "leaderboard_snapshot.game_mode",
+        "leaderboard_snapshot.score"
+      ],
+      "bq2": ["player_stats.rank_score", "player_stats.rank_win_rate", "player_stats.percentile"],
+      "bq3": [
+        "leaderboard_snapshot.rank",
+        "leaderboard_snapshot.previous_rank",
+        "leaderboard_snapshot.snapshot_date"
+      ],
+      "bq4": ["player_stats.region", "player_stats.skill_tier"],
+      "bq5": ["player_stats.season_score", "leaderboard_snapshot.rank_delta"]
+    },
+    "linked": false
   }
 }

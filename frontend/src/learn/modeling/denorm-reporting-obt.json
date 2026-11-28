@@ -245,5 +245,17 @@
       "Includes is_enterprise classification flag",
       "Includes prior_plan_name for upgrade/downgrade analysis"
     ]
+  },
+  "fair": {
+    "columns": [["customer_name", "plan_name", "amount", "invoice_month"]],
+    "relationships": [],
+    "concepts": {
+      "bq1": ["obt_revenue.customer_segment", "obt_revenue.plan_tier", "obt_revenue.invoice_month"],
+      "bq2": ["obt_revenue.sales_region", "obt_revenue.amount"],
+      "bq3": ["obt_revenue.customer_name", "obt_revenue.amount"],
+      "bq4": ["obt_revenue.plan_name", "obt_revenue.amount", "obt_revenue.invoice_month"],
+      "bq5": ["obt_revenue.is_enterprise", "obt_revenue.amount", "obt_revenue.invoice_month"]
+    },
+    "linked": true
   }
 }

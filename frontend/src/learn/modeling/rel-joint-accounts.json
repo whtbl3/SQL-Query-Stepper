@@ -316,5 +316,25 @@
       "Removing a holder must not delete the participation row"
     ],
     "bonus": ["Checks that shares add up to 100% at every moment"]
+  },
+  "fair": {
+    "columns": [
+      ["share_pct", "valid_from", "valid_to", "role"],
+      ["balance", "balance_date"],
+      ["account_number"],
+      ["full_name"]
+    ],
+    "relationships": [0, 1, 2],
+    "concepts": {
+      "bq1": ["balance_snapshots.balance", "balance_snapshots.balance_date"],
+      "bq2": [
+        "account_holders.share_pct",
+        "account_holders.valid_from",
+        "account_holders.valid_to"
+      ],
+      "bq3": ["account_holders.person_id", "account_holders.account_id"],
+      "bq4": ["account_holders.role", "accounts.opened_on"]
+    },
+    "linked": true
   }
 }

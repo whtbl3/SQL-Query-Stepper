@@ -291,5 +291,21 @@
       "The fact does not point at driver_id"
     ],
     "bonus": ["Versions carry the rating at the time"]
+  },
+  "fair": {
+    "columns": [
+      ["driver_id", "valid_from", "valid_to", "is_current"],
+      ["started_at", "fare"],
+      ["city_name"],
+      ["tier_name"]
+    ],
+    "relationships": [0, 1, 2],
+    "concepts": {
+      "bq1": ["fact_trips.driver_key", "dim_driver.city_id", "fact_trips.fare"],
+      "bq2": ["dim_driver.driver_id"],
+      "bq3": ["dim_driver.is_current", "dim_driver.tier_id"],
+      "bq4": ["dim_driver.valid_from", "dim_driver.valid_to"]
+    },
+    "linked": true
   }
 }

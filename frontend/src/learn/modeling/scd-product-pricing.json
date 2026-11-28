@@ -392,5 +392,22 @@
       "Price history includes a reason field (promotion, competitor match, seasonal)",
       "Price history tracks both list price and cost for margin analysis"
     ]
+  },
+  "fair": {
+    "columns": [
+      ["name", "category"],
+      ["price", "effective_from", "effective_to", "is_current"],
+      ["order_date"],
+      ["quantity", "unit_price"]
+    ],
+    "relationships": [0, 1, 2],
+    "concepts": {
+      "bq1": ["price_history.price", "price_history.effective_from", "price_history.effective_to"],
+      "bq2": ["price_history.price", "price_history.effective_from", "order_items.quantity"],
+      "bq3": ["price_history.product_id", "price_history.effective_from"],
+      "bq4": ["price_history.price", "price_history.is_current", "products.category"],
+      "bq5": ["price_history.price", "price_history.is_current", "order_items.quantity"]
+    },
+    "linked": true
   }
 }

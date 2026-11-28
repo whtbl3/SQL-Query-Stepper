@@ -281,5 +281,20 @@
       "Do not drop the old columns before every client has moved"
     ],
     "bonus": ["Describes the accounts_v1 compatibility view"]
+  },
+  "fair": {
+    "columns": [
+      ["street", "city", "is_default"],
+      ["role_name"],
+      ["account_name"],
+      ["status", "migrated_at"]
+    ],
+    "relationships": [0, 1, 2],
+    "concepts": {
+      "bq1": ["addresses.role_id", "addresses.account_id"],
+      "bq2": ["addresses.is_default"],
+      "bq3": ["address_migration.status", "address_migration.migrated_at"]
+    },
+    "linked": true
   }
 }

@@ -413,5 +413,17 @@
       "Includes an alerts table linking readings to rule violations",
       "Sensor readings include unit of measure for multi-type support"
     ]
+  },
+  "fair": {
+    "columns": [["name"], ["zone_name"], ["sensor_type"], ["value", "recorded_at"]],
+    "relationships": [0, 1, 2],
+    "concepts": {
+      "bq1": ["sensor_readings.value", "sensors.sensor_type", "sensors.zone_id"],
+      "bq2": ["alerts.sensor_id", "alerts.alert_id"],
+      "bq3": ["sensor_readings.value", "zones.building_id", "sensor_readings.recorded_at"],
+      "bq4": ["sensors.sensor_type", "sensors.zone_id"],
+      "bq5": ["sensor_readings.recorded_at", "sensor_readings.sensor_id"]
+    },
+    "linked": true
   }
 }

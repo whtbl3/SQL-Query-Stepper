@@ -21,13 +21,24 @@ XP, and an earned currency (not a gem: our own) that opens interview hidden test
   sign-in. Opening hidden tests re-submits, so their data shows at once in the case view.
 - A first correct submit says "+chalk and XP for your first solve".
 
-## Skills (0–99 each)
+## Skills (0–99 each, revised 2026-11-28: by skill, not by course)
 
-- SQL basics, Advanced SQL (Intermediate + Advanced), Python: the share of the course's steps
-  finished.
-- SQL problems, Python problems: solved interview problems weighted Easy 1 / Medium 2 /
-  Hard 3, against the whole library's weight, under a square root (the first solves count).
+- SQL: the SQL courses (half) and SQL interview problems solved in a SQL engine (half).
+- Python: the Python courses (half) and the Python interview problems (half).
+- pandas, PySpark: SQL interview problems solved with that tool (the server remembers the
+  tool of each correct submit as a `skill` event, `pandas:<id>`).
+- Data modeling: exercises whose draft passed every check (the browser reports it to
+  `POST /api/rewards/modeling`; XP 30, never chalk, as the server cannot vouch for it).
 - Consistency: active days in the last 4 weeks; 20 is full marks.
+- Problems weigh Easy 1 / Medium 2 / Hard 3 against the whole library, under a square root.
+
+## Modeling answers (2026-11-28)
+
+A modeling exercise's editorial, reference schema and alternatives cost 5 chalk too. The
+browser grades a draft with `fair` (the rules the reference meets, by position), worked out
+at build time by `frontend/scripts/modeling-fair.ts`; the server leaves the answer out
+(`solution_locked`) until chalk opens `modeling-<slug>`. The vitest suite fails while a
+file's `fair` is stale and proves a draft grades the same without the answer.
 
 ## Rules
 

@@ -436,5 +436,27 @@
       "Do not mix movements and snapshots in one fact table"
     ],
     "bonus": ["Snapshots also hold the reserved quantity", "Snapshots hold the stock value"]
+  },
+  "fair": {
+    "columns": [
+      ["qty_change", "moved_at"],
+      ["on_hand_qty"],
+      ["sku"],
+      ["warehouse_name"],
+      ["movement_type"],
+      ["full_date"]
+    ],
+    "relationships": [0, 1, 2, 3, 4],
+    "concepts": {
+      "bq1": [
+        "fact_stock_daily.on_hand_qty",
+        "fact_stock_daily.warehouse_key",
+        "dim_date.full_date"
+      ],
+      "bq2": ["fact_stock_movement.qty_change", "dim_movement_type.movement_type"],
+      "bq3": ["fact_stock_daily.on_hand_qty", "dim_item.sku"],
+      "bq4": ["fact_stock_daily.on_hand_qty", "fact_stock_daily.date_key"]
+    },
+    "linked": true
   }
 }

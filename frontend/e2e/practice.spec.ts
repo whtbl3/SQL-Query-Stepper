@@ -87,7 +87,7 @@ test("Practice is an app page: open it from the nav, filter, search and open an 
   await expect(facts).toContainText("Missing");
   await expect(facts).toContainText("quantity");
   // The report reads in the brief's language and follows the switch without a new check.
-  const lang = page.getByRole("group", { name: "Language of the brief" });
+  const lang = page.getByRole("group", { name: "Content language" });
   await lang.getByRole("button", { name: "EN" }).click();
   await expect(facts).toContainText("Central fact table recording order line items");
   await lang.getByRole("button", { name: "VI" }).click();

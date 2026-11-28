@@ -3,6 +3,8 @@ import { useEffect, useId, useMemo, useRef, useState } from "react";
 export interface FilterOption {
   id: string;
   label: string;
+  /** A class the label wears, e.g. a level's coloured tag ("exercise-tag level-easy"). */
+  tag?: string;
 }
 
 /** Past this many options the panel gets a box to narrow the list. */
@@ -147,7 +149,7 @@ export function FilterSelect(props: Props) {
                       onChange={() => toggle(o.id)}
                     />
                     <span className="filter-box" aria-hidden="true" />
-                    <span>{o.label}</span>
+                    <span className={o.tag}>{o.label}</span>
                   </label>
                 </li>
               );

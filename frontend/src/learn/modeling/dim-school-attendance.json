@@ -462,5 +462,23 @@
       "Do not store absences only"
     ],
     "bonus": ["Records the minutes late", "Keeps the reason for an excused absence"]
+  },
+  "fair": {
+    "columns": [
+      ["status"],
+      ["starts_at|meeting_date"],
+      ["valid_from", "valid_to"],
+      ["full_name"],
+      ["school_name"],
+      ["district_name"]
+    ],
+    "relationships": [0, 1, 2, 3],
+    "concepts": {
+      "bq1": ["fact_attendance.status", "dim_school.school_name", "dim_date.month"],
+      "bq2": ["fact_attendance.learner_id", "dim_date.week_of_year"],
+      "bq3": ["enrollment.valid_from", "enrollment.valid_to", "enrollment.class_id"],
+      "bq4": ["dim_district.district_name"]
+    },
+    "linked": true
   }
 }

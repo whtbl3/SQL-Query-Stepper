@@ -24,7 +24,27 @@ PRICES = {"hidden": 3, "solution": 5}
 # A new Google account starts with WELCOME chalk (kept, owner 2026-11-28): enough to try one
 # unlock before the first solve.
 WELCOME = 5
-KINDS = {"sql-interview", "python-interview", "sql-exercise", "python-exercise", "welcome"}
+KINDS = {
+    "sql-interview",
+    "python-interview",
+    "sql-exercise",
+    "python-exercise",
+    "welcome",
+    # Which tool solved a SQL interview problem ("pandas:<id>"): the skills chart only.
+    "skill",
+    # A modeling draft the browser found complete: XP and the chart, never chalk (the check
+    # runs in the browser, so the server cannot vouch for it).
+    "modeling",
+}
+MODELING_XP = 30
+# The tool groups a SQL interview answer counts towards.
+TOOLS = {
+    "postgres": "sql",
+    "sqlite": "sql",
+    "duckdb": "sql",
+    "pandas": "pandas",
+    "pyspark": "pyspark",
+}
 SOLVED = ("sql-interview", "python-interview")
 
 
@@ -40,6 +60,11 @@ class Wallet:
     balance: int
     earned: int
     spent: int
+
+
+def modeling_item(slug: str) -> str:
+    """A modeling exercise's name in the wallet: apart from interview ids."""
+    return f"modeling-{slug}"
 
 
 def _personal(account: Account | None) -> int | None:
@@ -70,6 +95,15 @@ def _gain(new: bool, xp: int, chalk: int) -> dict | bool:
 def solved_interview(account: Account | None, kind: str, item: str, difficulty: str):
     xp, chalk = INTERVIEW.get(difficulty, INTERVIEW["Medium"])
     return _gain(record(account, kind, item, xp, chalk), xp, chalk)
+
+
+def solved_with(account: Account | None, item: str, engine: str) -> None:
+    """Remember the tool a SQL interview problem was solved with, once per tool."""
+    record(account, "skill", f"{TOOLS.get(engine, 'sql')}:{item}", 0, 0)
+
+
+def modeled(account: Account | None, slug: str):
+    return _gain(record(account, "modeling", slug, MODELING_XP, 0), MODELING_XP, 0)
 
 
 def solved_exercise(account: Account | None, kind: str, item: str):

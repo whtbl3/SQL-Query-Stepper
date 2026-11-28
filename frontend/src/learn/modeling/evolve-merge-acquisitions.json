@@ -375,5 +375,17 @@
       "Includes source-specific attribute tables for data that only one system has",
       "Documents how 'winning' attribute values are chosen when sources conflict"
     ]
+  },
+  "fair": {
+    "columns": [["name", "email"], ["source_system", "source_id"], ["amount", "order_date"]],
+    "relationships": [0, 1],
+    "concepts": {
+      "bq1": ["customers_unified.name", "customers_unified.email", "customers_unified.phone"],
+      "bq2": ["customer_source_mapping.source_system", "customer_source_mapping.unified_id"],
+      "bq3": ["customer_source_mapping.source_system", "customer_source_mapping.source_id"],
+      "bq4": ["customers_unified.unified_id"],
+      "bq5": ["orders_unified.unified_customer_id", "orders_unified.amount"]
+    },
+    "linked": true
   }
 }

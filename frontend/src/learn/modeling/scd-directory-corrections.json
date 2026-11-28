@@ -323,5 +323,21 @@
       "Edit history must not be stuffed into profile columns"
     ],
     "bonus": ["The audit keeps a reason for the change", "Email is unique on the profile"]
+  },
+  "fair": {
+    "columns": [
+      ["display_name", "email", "extension"],
+      ["field_name", "old_value", "new_value", "changed_by", "changed_at"],
+      ["employee_code"],
+      ["department_name"]
+    ],
+    "relationships": [0, 1, 2],
+    "concepts": {
+      "bq1": ["directory_profiles.display_name", "directory_profiles.extension"],
+      "bq2": ["profile_audit.field_name", "profile_audit.old_value", "profile_audit.changed_by"],
+      "bq3": ["profile_audit.changed_at"],
+      "bq4": ["directory_profiles.department_id", "departments.department_name"]
+    },
+    "linked": true
   }
 }

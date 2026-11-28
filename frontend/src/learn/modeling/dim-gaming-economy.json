@@ -492,5 +492,23 @@
       "Captures player level at time of transaction on the fact table",
       "Tracks the source of currency (quest, achievement, purchase) on virtual currency facts"
     ]
+  },
+  "fair": {
+    "columns": [
+      ["revenue_usd"],
+      ["amount"],
+      ["registration_date"],
+      ["item_name", "rarity"],
+      ["full_date", "month", "year"]
+    ],
+    "relationships": [0, 1, 2, 3],
+    "concepts": {
+      "bq1": ["fact_iap.revenue_usd", "dim_dates.full_date", "dim_players.player_id"],
+      "bq2": ["fact_currency.amount", "fact_currency.transaction_type", "dim_dates.full_date"],
+      "bq3": ["fact_iap.revenue_usd", "fact_currency.amount", "dim_items.item_name"],
+      "bq4": ["dim_players.first_iap_date", "dim_players.registration_date"],
+      "bq5": ["fact_iap.revenue_usd", "dim_players.player_id", "dim_players.vip_tier"]
+    },
+    "linked": true
   }
 }

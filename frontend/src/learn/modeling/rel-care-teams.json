@@ -321,5 +321,25 @@
       "No attending_id, nurse_id... columns on the encounter"
     ],
     "bonus": ["A handover note when someone is replaced"]
+  },
+  "fair": {
+    "columns": [
+      ["started_at", "ended_at"],
+      ["admitted_at"],
+      ["full_name"],
+      ["role_name"],
+      ["full_name"]
+    ],
+    "relationships": [0, 1, 2, 3],
+    "concepts": {
+      "bq1": [
+        "care_team_members.role_id",
+        "care_team_members.started_at",
+        "care_team_members.ended_at"
+      ],
+      "bq2": ["care_team_members.clinician_id", "care_roles.role_name"],
+      "bq3": ["care_team_members.encounter_id"]
+    },
+    "linked": true
   }
 }

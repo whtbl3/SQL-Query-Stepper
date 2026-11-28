@@ -55,13 +55,10 @@ describe("the skills chart (spec 065)", () => {
     const { skillsOf } = await import("./SkillRadar");
     const counts = (solved: Record<string, number>) =>
       ({
-        interviews: {
-          sql: { total: { Easy: 10, Medium: 10, Hard: 10 }, solved },
-          python: { total: { Easy: 0, Medium: 0, Hard: 0 }, solved: {} },
-        },
+        skills: { pandas: { total: { Easy: 10, Medium: 10, Hard: 10 }, solved } },
       }) as unknown as Rewards;
     const sql = (solved: Record<string, number>) =>
-      skillsOf(empty, counts(solved), new Set(), "2026-11-28").find((s) => s.id === "sql-problems")
+      skillsOf(empty, counts(solved), new Set(), "2026-11-28").find((s) => s.id === "pandas")
         ?.value;
     // 1 of 60 weighted points: sqrt(1/60) of 99.
     expect(sql({ Easy: 1 })).toBe(13);

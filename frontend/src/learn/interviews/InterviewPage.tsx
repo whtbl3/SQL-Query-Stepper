@@ -717,6 +717,7 @@ export function InterviewPage({ caseId }: { caseId?: string }) {
               options={(["Easy", "Medium", "Hard"] as const).map((id) => ({
                 id,
                 label: copy.levels[id],
+                tag: `exercise-tag level-${id.toLowerCase()}`,
               }))}
               value={difficulty}
               onChange={setDifficulty}

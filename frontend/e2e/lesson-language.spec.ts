@@ -9,7 +9,7 @@ test("the lesson switches between Vietnamese and English, quiz feedback included
   await page.goto("/#/lesson/basic-01/learn");
   const title = page.locator("#unit-title");
   await expect(title).toHaveText("Database là gì?");
-  const english = page.getByRole("group", { name: "Lesson language" }).getByRole("button", {
+  const english = page.getByRole("group", { name: "Content language" }).getByRole("button", {
     name: "EN",
   });
   await english.click();
@@ -37,7 +37,7 @@ test("the lesson switches between Vietnamese and English, quiz feedback included
 
   await page.goto("/#/lesson/basic-01/learn");
   await page
-    .getByRole("group", { name: "Lesson language" })
+    .getByRole("group", { name: "Content language" })
     .getByRole("button", { name: "VI" })
     .click();
   await expect(title).toHaveText("Database là gì?");
@@ -50,7 +50,7 @@ test.describe("a new visitor", () => {
     await page.goto("/#/lesson/basic-01/learn");
     await expect(page.locator("#unit-title")).toHaveText("What is a database?");
     await expect(
-      page.getByRole("group", { name: "Lesson language" }).getByRole("button", { name: "EN" }),
+      page.getByRole("group", { name: "Content language" }).getByRole("button", { name: "EN" }),
     ).toHaveAttribute("aria-pressed", "true");
     await page.goto("/#/practice/modeling");
     await expect(page.getByText("E-Commerce Star Schema")).toBeVisible();

@@ -324,5 +324,21 @@
       "Unique (seller_id, product_id) on offers",
       "Offers carry an item condition (new, used)"
     ]
+  },
+  "fair": {
+    "columns": [
+      ["price", "stock_qty", "seller_sku"],
+      ["product_name"],
+      ["seller_name"],
+      ["price", "valid_from"]
+    ],
+    "relationships": [0, 1, 2],
+    "concepts": {
+      "bq1": ["offers.product_id", "offers.price"],
+      "bq2": ["offers.seller_id"],
+      "bq3": ["offer_prices.offer_id", "offer_prices.valid_from"],
+      "bq4": ["offers.stock_qty"]
+    },
+    "linked": true
   }
 }

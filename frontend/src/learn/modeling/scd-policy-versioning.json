@@ -493,5 +493,23 @@
       "Policy versions include transaction_to for when a system record was superseded",
       "Coverages include deductible_amount alongside limit_amount"
     ]
+  },
+  "fair": {
+    "columns": [
+      ["name", "email"],
+      ["policy_number"],
+      ["premium", "effective_from", "effective_to", "transaction_from"],
+      ["coverage_type", "limit_amount"],
+      ["incident_date", "status"]
+    ],
+    "relationships": [0, 1, 2, 3],
+    "concepts": {
+      "bq1": ["policy_versions.effective_from", "policy_versions.effective_to"],
+      "bq2": ["policy_versions.transaction_from", "policy_versions.transaction_to"],
+      "bq3": ["policy_versions.premium", "endorsements.endorsement_type"],
+      "bq4": ["coverages.limit_amount", "claims.incident_date", "policy_versions.effective_from"],
+      "bq5": ["policy_versions.effective_from", "policy_versions.transaction_from"]
+    },
+    "linked": true
   }
 }

@@ -461,5 +461,17 @@
       "Books include ISBN for standard identification",
       "Copies include condition status (new, good, fair, worn)"
     ]
+  },
+  "fair": {
+    "columns": [["title", "genre"], ["name"], [], [], ["name", "email"], ["borrowed_at"]],
+    "relationships": [0, 1, 2, 3, 4, 5],
+    "concepts": {
+      "bq1": ["books.title", "loans.loan_id"],
+      "bq2": ["loans.borrowed_at", "loans.returned_at", "books.genre"],
+      "bq3": ["copies.branch_id", "loans.loan_id"],
+      "bq4": ["loans.due_date", "loans.returned_at", "branches.branch_name"],
+      "bq5": ["authors.name", "book_authors.book_id"]
+    },
+    "linked": true
   }
 }

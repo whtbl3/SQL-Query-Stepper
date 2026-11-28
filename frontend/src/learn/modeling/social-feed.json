@@ -428,5 +428,17 @@
       "Includes media_url or a separate media table for post attachments",
       "Includes created_at on likes and follows for time-based analytics"
     ]
+  },
+  "fair": {
+    "columns": [["username", "email"], ["content"], ["content"], [], []],
+    "relationships": [0, 1, 2, 3, 4, 5],
+    "concepts": {
+      "bq1": ["follows.follower_id", "follows.following_id", "posts.created_at"],
+      "bq2": ["likes.post_id", "comments.post_id"],
+      "bq3": ["posts.user_id", "likes.post_id", "comments.post_id"],
+      "bq4": ["follows.follower_id", "follows.following_id"],
+      "bq5": ["follows.follower_id", "follows.following_id"]
+    },
+    "linked": true
   }
 }

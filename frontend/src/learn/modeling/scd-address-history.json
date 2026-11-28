@@ -326,5 +326,25 @@
       "Distinguishes shipping vs. billing addresses",
       "Orders include total_amount for revenue analysis"
     ]
+  },
+  "fair": {
+    "columns": [
+      ["name", "email"],
+      ["street", "city", "state", "effective_from", "effective_to", "is_current"],
+      ["order_date"]
+    ],
+    "relationships": [0, 1],
+    "concepts": {
+      "bq1": ["customer_addresses.is_current"],
+      "bq2": [
+        "customer_addresses.effective_from",
+        "customer_addresses.effective_to",
+        "orders.order_date"
+      ],
+      "bq3": ["customer_addresses.customer_id"],
+      "bq4": ["customer_addresses.state", "orders.order_date"],
+      "bq5": ["customer_addresses.customer_id", "customer_addresses.effective_from"]
+    },
+    "linked": true
   }
 }

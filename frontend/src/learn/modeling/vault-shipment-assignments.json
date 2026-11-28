@@ -403,5 +403,26 @@
       "No updates or deletes in the vault"
     ],
     "bonus": ["Satellites carry a hash_diff for change detection"]
+  },
+  "fair": {
+    "columns": [
+      ["shipment_hk", "shipment_number", "load_date", "record_source"],
+      ["carrier_hk", "carrier_code"],
+      ["leg_hk", "leg_code"],
+      ["assignment_hk", "load_date", "record_source"],
+      ["effective_from", "effective_to", "load_date", "record_source"],
+      ["status", "load_date"]
+    ],
+    "relationships": [0, 1, 2, 3, 4],
+    "concepts": {
+      "bq1": [
+        "sat_assignment_effectivity.effective_from",
+        "sat_assignment_effectivity.effective_to"
+      ],
+      "bq2": ["link_shipment_assignment.shipment_hk", "link_shipment_assignment.carrier_hk"],
+      "bq3": ["sat_assignment_effectivity.record_source", "sat_assignment_effectivity.load_date"],
+      "bq4": ["sat_shipment_status.status"]
+    },
+    "linked": true
   }
 }

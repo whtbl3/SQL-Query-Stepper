@@ -308,5 +308,17 @@
       "Activities include a metadata/properties field for type-specific data",
       "Connections include created_at for follow/unfollow timeline"
     ]
+  },
+  "fair": {
+    "columns": [["username"], ["activity_type", "created_at"], []],
+    "relationships": [0, 1],
+    "concepts": {
+      "bq1": ["activities.user_id", "connections.follower_id", "activities.created_at"],
+      "bq2": ["activities.user_id", "activities.created_at"],
+      "bq3": ["activities.activity_type"],
+      "bq4": ["activities.target_id", "activities.created_at"],
+      "bq5": ["activities.user_id", "activities.created_at"]
+    },
+    "linked": true
   }
 }

@@ -394,5 +394,27 @@
       "No target_type + target_id without a foreign key"
     ],
     "bonus": ["A moderators table"]
+  },
+  "fair": {
+    "columns": [
+      ["target_type", "deleted_at"],
+      ["case_id", "target_id"],
+      ["opened_at", "status"],
+      ["target_id"],
+      ["target_id"],
+      ["target_id"]
+    ],
+    "relationships": [0, 1, 2, 3, 4],
+    "concepts": {
+      "bq1": ["case_targets.target_id", "players.target_id"],
+      "bq2": ["moderation_targets.target_type"],
+      "bq3": ["moderation_targets.deleted_at"],
+      "bq4": [
+        "moderation_cases.opened_at",
+        "moderation_cases.closed_at",
+        "moderation_cases.moderator_id"
+      ]
+    },
+    "linked": true
   }
 }

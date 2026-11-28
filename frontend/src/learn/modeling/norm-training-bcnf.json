@@ -269,5 +269,15 @@
       "The subject is not repeated on the assignments table"
     ],
     "bonus": ["States how 'one instructor per subject' is checked after the split"]
+  },
+  "fair": {
+    "columns": [["subject_id"], ["learner_id", "instructor_id"], ["subject_name"], ["full_name"]],
+    "relationships": [0, 1, 2],
+    "concepts": {
+      "bq1": ["instructors.subject_id"],
+      "bq2": ["learner_assignments.learner_id", "learner_assignments.instructor_id"],
+      "bq3": ["learner_assignments.instructor_id"]
+    },
+    "linked": true
   }
 }

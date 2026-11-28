@@ -409,5 +409,23 @@
       "Do not standardize statuses inside satellites"
     ],
     "bonus": ["An account hub and an account–subscription link"]
+  },
+  "fair": {
+    "columns": [
+      ["subscription_hk", "subscription_key"],
+      ["provider_code", "provider_subscription_id"],
+      ["load_date", "record_source"],
+      ["provider_status", "load_date"],
+      ["provider_status", "load_date"],
+      ["mrr", "source_provider", "standard_status"]
+    ],
+    "relationships": [0, 1, 2, 3],
+    "concepts": {
+      "bq1": ["link_provider_subscription.subscription_hk", "hub_provider_identity.provider_code"],
+      "bq2": ["sat_billing_provider_b.provider_status", "sat_billing_provider_a.provider_status"],
+      "bq3": ["subscription_periods.mrr", "subscription_periods.source_provider"],
+      "bq4": ["sat_billing_provider_b.load_date"]
+    },
+    "linked": true
   }
 }

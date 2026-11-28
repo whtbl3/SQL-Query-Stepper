@@ -360,5 +360,22 @@
       "Old months must not show today's plan"
     ],
     "bonus": ["The serving table has a built_at column"]
+  },
+  "fair": {
+    "columns": [
+      ["month_start", "opening_mrr", "closing_mrr", "movement", "plan_name"],
+      ["started_at"],
+      ["event_type", "amount"],
+      ["account_name"],
+      ["plan_name", "monthly_price"]
+    ],
+    "relationships": [0, 1, 2],
+    "concepts": {
+      "bq1": ["subscription_months.closing_mrr", "subscription_months.month_start"],
+      "bq2": ["subscription_months.movement", "subscription_months.opening_mrr"],
+      "bq3": ["subscription_months.plan_name", "subscription_months.region"],
+      "bq4": ["billing_events.subscription_id", "billing_events.event_type"]
+    },
+    "linked": false
   }
 }

@@ -3,6 +3,7 @@ import data from "../practice-data.json";
 import {
   type ModelingExercise,
   type Table,
+  fairOf,
   grade,
   inLanguage,
   referenceTables,
@@ -26,6 +27,31 @@ describe("Data Modeling content (spec 052)", () => {
       expect(ex.hints.length, ex.slug).toBeGreaterThan(0);
     }
   });
+});
+
+describe("grading without the answer (spec 065)", () => {
+  it.each(exercises.map((ex) => [ex.slug, ex] as const))(
+    "%s: its `fair` is current (npx vite-node scripts/modeling-fair.ts)",
+    (_slug, ex) => {
+      expect(ex.fair).toEqual(fairOf(ex));
+    },
+  );
+
+  it.each(exercises.map((ex) => [ex.slug, ex] as const))(
+    "%s: a draft grades the same once the answer is left out",
+    (_slug, ex) => {
+      const { reference: _r, editorial: _e, alternatives: _a, ...served } = ex;
+      const drafts = [
+        referenceTables(ex),
+        referenceTables(ex).slice(0, 1),
+        referenceTables(ex).map((t) => ({
+          ...t,
+          columns: t.columns.map((c) => ({ ...c, ref: undefined })),
+        })),
+      ];
+      for (const draft of drafts) expect(grade(served, draft)).toEqual(grade(ex, draft));
+    },
+  );
 });
 
 describe("grade", () => {
@@ -65,7 +91,7 @@ describe("grade", () => {
       const plural = (n: string) => (n.endsWith("s") ? n.slice(0, -1) : `${n}s`);
       for (const rename of [plural, (n: string) => n.toUpperCase()]) {
         const { passed, total } = score(grade(ex, renamed(ex, rename)));
-        expect(passed, rename(ex.reference.tables[0]?.name ?? "")).toBe(total);
+        expect(passed, rename(ex.reference?.tables[0]?.name ?? "")).toBe(total);
       }
     },
   );

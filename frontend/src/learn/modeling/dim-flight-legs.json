@@ -405,5 +405,26 @@
       "The fact keeps scheduled and actual departure/arrival times",
       "A delay-reason dimension"
     ]
+  },
+  "fair": {
+    "columns": [
+      ["departure_delay_min", "arrival_delay_min", "is_cancelled", "leg_sequence"],
+      ["iata_code", "city"],
+      ["flight_number"],
+      ["aircraft_type"],
+      ["month"]
+    ],
+    "relationships": [0, 1, 2, 3],
+    "concepts": {
+      "bq1": [
+        "fact_flight_leg.departure_delay_min",
+        "fact_flight_leg.departure_airport_key",
+        "dim_date.month"
+      ],
+      "bq2": ["fact_flight_leg.is_cancelled", "fact_flight_leg.arrival_airport_key"],
+      "bq3": ["fact_flight_leg.arrival_delay_min", "dim_aircraft.aircraft_type"],
+      "bq4": ["dim_flight.flight_number", "fact_flight_leg.leg_sequence"]
+    },
+    "linked": true
   }
 }

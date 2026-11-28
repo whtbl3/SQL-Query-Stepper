@@ -539,5 +539,24 @@
       "Includes lab orders with order and completion timestamps",
       "Patient records include insurance provider information"
     ]
+  },
+  "fair": {
+    "columns": [
+      ["name", "date_of_birth"],
+      ["name", "specialty"],
+      ["encounter_date"],
+      ["icd_code", "description"],
+      [],
+      ["dosage"]
+    ],
+    "relationships": [0, 1, 2, 3, 4],
+    "concepts": {
+      "bq1": ["diagnoses.icd_code", "providers.specialty", "encounter_diagnoses.encounter_id"],
+      "bq2": ["prescriptions.prescription_id", "encounters.provider_id"],
+      "bq3": ["lab_orders.ordered_at", "lab_orders.completed_at", "lab_orders.test_name"],
+      "bq4": ["patients.date_of_birth", "encounters.encounter_id"],
+      "bq5": ["encounter_diagnoses.encounter_id", "encounter_diagnoses.diagnosis_id"]
+    },
+    "linked": true
   }
 }

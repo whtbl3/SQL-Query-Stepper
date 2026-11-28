@@ -410,5 +410,22 @@
       "Includes a prerequisites self-referencing table for course dependencies",
       "Sections include schedule information (days, time, room)"
     ]
+  },
+  "fair": {
+    "columns": [
+      ["name", "major"],
+      ["course_name", "department", "credits"],
+      ["semester"],
+      ["grade"]
+    ],
+    "relationships": [0, 1, 2],
+    "concepts": {
+      "bq1": ["enrollments.grade", "courses.department", "sections.semester"],
+      "bq2": ["courses.course_name", "sections.semester", "enrollments.enrollment_id"],
+      "bq3": ["sections.instructor_id", "sections.semester", "enrollments.student_id"],
+      "bq4": ["prerequisites.course_id", "prerequisites.prerequisite_id"],
+      "bq5": ["students.student_id", "courses.credits", "sections.semester"]
+    },
+    "linked": true
   }
 }

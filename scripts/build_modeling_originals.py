@@ -6,6 +6,9 @@ Reads  scripts/modeling_originals_source.py   (each exercise in Vietnamese and E
 Writes frontend/src/learn/modeling/<slug>.json  (one exercise, the shape grade.ts reads)
        frontend/src/learn/practice-data.json    (its library card, added or replaced)
 
+After it: `cd frontend && npx vite-node scripts/modeling-fair.ts` (each exercise's `fair`,
+spec 065), then Biome format.
+
 The check that each reference schema passes its own rules is the vitest suite
 (frontend/src/learn/modeling/grade.test.ts); this script checks the shape: every rule's
 table exists in the reference, every concept names a real column, every foreign key lands.

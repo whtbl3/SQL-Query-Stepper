@@ -268,5 +268,19 @@
       "No two customer dimension tables"
     ],
     "bonus": ["Versions record why the segment changed"]
+  },
+  "fair": {
+    "columns": [
+      ["customer_id", "historical_segment_id", "current_segment_id", "valid_from", "valid_to"],
+      ["amount", "posted_at"],
+      ["segment_name"]
+    ],
+    "relationships": [0, 1],
+    "concepts": {
+      "bq1": ["dim_customer.historical_segment_id", "fact_transactions.amount"],
+      "bq2": ["dim_customer.current_segment_id"],
+      "bq3": ["dim_customer.valid_from", "dim_customer.customer_id"]
+    },
+    "linked": true
   }
 }

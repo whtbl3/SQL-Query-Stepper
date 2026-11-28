@@ -3,13 +3,19 @@ import { dayOf } from "./activity";
 import { type CourseId, canBeDone, courseUnits } from "./curriculum";
 import { hasContent, stepProgress } from "./lesson";
 import type { Progress } from "./progress";
-import type { Rewards } from "./rewards";
+import type { Rewards, SkillArea } from "./rewards";
 
 /** The learner's skills as a player's attributes (spec 065, owner: "like in football"): six
- *  areas, each rated 0–99, and the overall rating their mean. Courses count what share of
- *  their steps is finished; interviews count solved problems weighted by difficulty against
- *  the whole library, under a square root so the first solves move the needle; consistency
- *  counts active days in the last four weeks. */
+ *  skills, each rated 0–99, and the overall rating their mean.
+ *
+ *  - SQL: the SQL courses (half) and SQL interview problems solved in a SQL engine (half).
+ *  - Python: the Python courses (half) and the Python interview problems (half).
+ *  - pandas, PySpark: SQL interview problems solved with that tool.
+ *  - Data modeling: modeling exercises whose draft passed every check.
+ *  - Consistency: active days in the last four weeks; 20 is full marks.
+ *
+ *  Problems weigh Easy 1, Medium 2, Hard 3 against the whole library, under a square root
+ *  so the first solves move the needle. */
 
 export interface Skill {
   id: string;
@@ -34,10 +40,11 @@ function courseShare(ids: CourseId[], progress: Progress) {
   return { share: finished / units.length, done, total: units.length };
 }
 
-function solvedShare(counts?: {
-  total: Record<string, number>;
-  solved: Record<string, number>;
-}) {
+function solvedShare(
+  rewards: Rewards | null | undefined,
+  area: SkillArea,
+): { share: number; solved: number } {
+  const counts = rewards?.skills?.[area];
   if (!counts) return { share: 0, solved: 0 };
   let got = 0;
   let all = 0;
@@ -51,6 +58,7 @@ function solvedShare(counts?: {
 }
 
 const rate = (share: number) => Math.round(Math.min(1, Math.max(0, share)) * 99);
+const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
 export function skillsOf(
   progress: Progress,
@@ -58,41 +66,55 @@ export function skillsOf(
   activeDays: Set<string>,
   today: string,
 ): Skill[] {
-  const basic = courseShare(["basic"], progress);
-  const deeper = courseShare(["intermediate", "advanced"], progress);
-  const python = courseShare(["python-basic", "python-intermediate", "python-advanced"], progress);
-  const sql = solvedShare(rewards?.interviews?.sql);
-  const py = solvedShare(rewards?.interviews?.python);
+  const sqlCourses = courseShare(["basic", "intermediate", "advanced"], progress);
+  const pyCourses = courseShare(
+    ["python-basic", "python-intermediate", "python-advanced"],
+    progress,
+  );
+  const sql = solvedShare(rewards, "sql");
+  const python = solvedShare(rewards, "python");
+  const pandas = solvedShare(rewards, "pandas");
+  const pyspark = solvedShare(rewards, "pyspark");
+  const modeling = solvedShare(rewards, "modeling");
   const [y, m, d] = today.split("-").map(Number);
   let days = 0;
   for (let i = 0; i < 28; i++) if (activeDays.has(dayOf(new Date(y, m - 1, d - i)))) days += 1;
-  const lessons = (c: { done: number; total: number }) => `${c.done} of ${c.total} lessons done`;
   return [
-    { id: "sql-basic", label: "SQL basics", value: rate(basic.share), detail: lessons(basic) },
     {
-      id: "sql-deeper",
-      label: "Advanced SQL",
-      value: rate(deeper.share),
-      detail: `${lessons(deeper)} (Intermediate and Advanced)`,
-    },
-    { id: "python", label: "Python", value: rate(python.share), detail: lessons(python) },
-    {
-      id: "sql-problems",
-      label: "SQL problems",
-      value: rate(sql.share),
-      detail: `${sql.solved} interview problems solved, Hard counting 3×`,
+      id: "sql",
+      label: "SQL",
+      value: rate((sqlCourses.share + sql.share) / 2),
+      detail: `${sqlCourses.done} of ${sqlCourses.total} lessons, ${plural(sql.solved, "problem")} in SQL`,
     },
     {
-      id: "python-problems",
-      label: "Python problems",
-      value: rate(py.share),
-      detail: `${py.solved} interview problems solved, Hard counting 3×`,
+      id: "python",
+      label: "Python",
+      value: rate((pyCourses.share + python.share) / 2),
+      detail: `${pyCourses.done} of ${pyCourses.total} lessons, ${plural(python.solved, "Python problem")}`,
+    },
+    {
+      id: "pandas",
+      label: "pandas",
+      value: rate(pandas.share),
+      detail: `${plural(pandas.solved, "interview problem")} solved with pandas`,
+    },
+    {
+      id: "pyspark",
+      label: "PySpark",
+      value: rate(pyspark.share),
+      detail: `${plural(pyspark.solved, "interview problem")} solved with PySpark`,
+    },
+    {
+      id: "modeling",
+      label: "Data modeling",
+      value: rate(modeling.share),
+      detail: `${plural(modeling.solved, "exercise")} with every check passed`,
     },
     {
       id: "consistency",
       label: "Consistency",
       value: rate(days / 20),
-      detail: `${days} active days in the last 4 weeks (20 is full marks)`,
+      detail: `${plural(days, "active day")} in the last 4 weeks (20 is full marks)`,
     },
   ];
 }

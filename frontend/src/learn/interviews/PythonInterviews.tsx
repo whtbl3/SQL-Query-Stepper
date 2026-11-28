@@ -210,7 +210,11 @@ export function PythonInterviewLibrary({ switcher }: { switcher: ReactNode }) {
               label="Difficulty"
               allLabel="All levels"
               countWord="Difficulty"
-              options={(["Easy", "Medium", "Hard"] as const).map((id) => ({ id, label: id }))}
+              options={(["Easy", "Medium", "Hard"] as const).map((id) => ({
+                id,
+                label: id,
+                tag: `exercise-tag level-${id.toLowerCase()}`,
+              }))}
               value={difficulty}
               onChange={setDifficulty}
             />

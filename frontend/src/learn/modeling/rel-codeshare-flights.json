@@ -367,5 +367,22 @@
       "Do not treat every number as a flight"
     ],
     "bonus": ["An airlines table for operating and marketing carriers"]
+  },
+  "fair": {
+    "columns": [
+      ["flight_number"],
+      ["carrier_code", "flight_number"],
+      ["valid_from", "valid_to"],
+      ["departure_date"],
+      ["fare"]
+    ],
+    "relationships": [0, 1, 2, 3],
+    "concepts": {
+      "bq1": ["flight_occurrences.departure_date", "flight_occurrences.operating_service_id"],
+      "bq2": ["tickets.occurrence_id"],
+      "bq3": ["tickets.marketing_service_id", "marketing_services.carrier_code"],
+      "bq4": ["codeshare_agreements.valid_from", "codeshare_agreements.valid_to"]
+    },
+    "linked": true
   }
 }

@@ -316,5 +316,21 @@
       "A junction of which clinicians work at which clinics",
       "Appointment status has a defined value set (booked, done, no_show, cancelled)"
     ]
+  },
+  "fair": {
+    "columns": [
+      ["scheduled_at", "status"],
+      ["full_name", "phone"],
+      ["specialty"],
+      ["clinic_name", "address"]
+    ],
+    "relationships": [0, 1, 2],
+    "concepts": {
+      "bq1": ["appointments.patient_id", "patients.phone"],
+      "bq2": ["clinicians.specialty", "appointments.scheduled_at"],
+      "bq3": ["appointments.clinic_id", "clinics.address"],
+      "bq4": ["appointments.status", "clinics.clinic_name"]
+    },
+    "linked": true
   }
 }

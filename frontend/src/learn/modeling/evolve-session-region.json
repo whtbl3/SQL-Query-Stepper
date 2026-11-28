@@ -307,5 +307,20 @@
       "The region column must not be NOT NULL"
     ],
     "bonus": ["Events have both occurred_at and received_at", "A stable event id for deduplication"]
+  },
+  "fair": {
+    "columns": [
+      ["event_type", "client_version", "region_code", "schema_version"],
+      ["region_name"],
+      ["released_at"],
+      ["player_handle"]
+    ],
+    "relationships": [0, 1, 2],
+    "concepts": {
+      "bq1": ["session_events.region_code", "session_events.duration_sec"],
+      "bq2": ["session_events.client_version", "session_events.region_code"],
+      "bq3": ["session_events.schema_version", "schema_versions.released_at"]
+    },
+    "linked": true
   }
 }

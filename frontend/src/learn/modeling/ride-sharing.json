@@ -456,5 +456,23 @@
       "Includes vehicle_type on drivers for ride class analysis",
       "Includes zone or area classification on locations"
     ]
+  },
+  "fair": {
+    "columns": [
+      ["name", "email"],
+      ["name", "license_number"],
+      ["latitude", "longitude"],
+      ["fare", "distance"],
+      ["score"]
+    ],
+    "relationships": [0, 1, 2, 3],
+    "concepts": {
+      "bq1": ["trips.fare", "trips.distance", "locations.city"],
+      "bq2": ["ratings.score", "trips.driver_id", "trips.fare"],
+      "bq3": ["trips.started_at", "locations.city"],
+      "bq4": ["trips.started_at", "trips.completed_at"],
+      "bq5": ["trips.pickup_location_id", "trips.dropoff_location_id"]
+    },
+    "linked": true
   }
 }

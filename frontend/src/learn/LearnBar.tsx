@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { type ContentLang, useContentLang } from "../content/lang";
 import { type Theme, applyTheme, currentTheme } from "../theme";
 import { BrandLockup } from "./Brand";
 import { Avatar, ChalkIcon, useRewards } from "./Dashboard";
@@ -105,6 +106,30 @@ function PracticeMenu({ current }: { current: boolean }) {
         </a>
       </div>
     </details>
+  );
+}
+
+/** The language lessons, quizzes, modeling briefs and titles are read in (spec 060), once for
+ *  the whole site, beside the theme (2026-11-28; it was a switch on each lesson). Where a
+ *  lesson has no text in the chosen language it shows the one it has. */
+function ContentLangSwitch() {
+  const [lang, setLang] = useContentLang();
+  return (
+    <fieldset className="lang-switch bar-lang">
+      <legend className="visually-hidden">Content language</legend>
+      {(["vi", "en"] as ContentLang[]).map((code) => (
+        <button
+          key={code}
+          type="button"
+          aria-pressed={lang === code}
+          lang={code}
+          title={code === "vi" ? "Tiếng Việt" : "English"}
+          onClick={() => setLang(code)}
+        >
+          {code.toUpperCase()}
+        </button>
+      ))}
+    </fieldset>
   );
 }
 
@@ -236,6 +261,7 @@ export function LearnBar({
         <PracticeMenu current={route.name === "practice"} />
         <a href={hrefOf({ name: "sandbox" })}>Sandbox</a>
         <PremiumLink current={route.name === "pricing"} />
+        <ContentLangSwitch />
         <ThemeToggle />
         {compact && (
           <details

@@ -3,7 +3,15 @@
  *  Nothing here decides a balance: the page only shows what /api/rewards says. */
 
 export interface RewardEvent {
-  kind: "sql-interview" | "python-interview" | "sql-exercise" | "python-exercise" | "welcome";
+  kind:
+    | "sql-interview"
+    | "python-interview"
+    | "sql-exercise"
+    | "python-exercise"
+    | "welcome"
+    /** "pandas:<problem>": the tool a SQL problem was solved with (the skills chart only). */
+    | "skill"
+    | "modeling";
   item: string;
   /** Unix seconds. */
   at: number;
@@ -28,12 +36,25 @@ export interface Rewards {
   /** The viewer's own name, email and first sign-in (unix seconds); a Google account only. */
   profile: { name: string; email: string | null; since: number } | null;
   events: RewardEvent[];
-  /** By area and difficulty: the library's size and what this viewer solved. */
-  interviews?: Record<
-    "sql" | "python",
-    { total: Record<string, number>; solved: Record<string, number> }
+  /** By skill and level: the library's size and what this viewer solved. */
+  skills?: Partial<
+    Record<SkillArea, { total: Record<string, number>; solved: Record<string, number> }>
   >;
   unlocks: { item: string; what: "hidden" | "solution"; cost: number; at: number }[];
+}
+
+export type SkillArea = "sql" | "pandas" | "pyspark" | "python" | "modeling";
+
+/** The browser's check found a modeling draft complete: XP and the chart, once. */
+export async function modeled(slug: string): Promise<void> {
+  const response = await fetch("/api/rewards/modeling", {
+    method: "POST",
+    credentials: "same-origin",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ slug }),
+  }).catch(() => null);
+  const body = response?.ok ? await response.json().catch(() => null) : null;
+  announceEarned(body?.earned);
 }
 
 export const REWARDS_CHANGED = "chalkline:rewards";
@@ -65,7 +86,7 @@ export function announceEarned(earned: Earned): void {
 }
 
 export function earnedText(earned: { xp: number; chalk: number }): string {
-  return [`+${earned.chalk} chalk`, earned.xp ? `+${earned.xp} XP` : ""]
+  return [earned.chalk ? `+${earned.chalk} chalk` : "", earned.xp ? `+${earned.xp} XP` : ""]
     .filter(Boolean)
     .join(" · ");
 }

@@ -68,11 +68,12 @@ def test_a_correct_submit_earns_once_and_opens_the_answer():
     xp, chalk = rewards.INTERVIEW[interview_api.problem(CASE)["difficulty"]]
     # The welcome chalk arrives with the first wallet read, after the solve.
     assert mine["balance"] == chalk + rewards.WELCOME
-    assert [e["kind"] for e in mine["events"]] == ["sql-interview", "welcome"]
+    assert [e["kind"] for e in mine["events"]] == ["sql-interview", "skill", "welcome"]
     assert mine["events"][0]["xp"] == xp
     level = interview_api.problem(CASE)["difficulty"]
-    assert mine["interviews"]["sql"]["solved"][level] == 1
-    assert sum(mine["interviews"]["sql"]["total"].values()) == len(interview_api.catalog()["cases"])
+    assert mine["skills"]["sql"]["solved"][level] == 1
+    assert mine["skills"]["pandas"]["solved"][level] == 0
+    assert sum(mine["skills"]["sql"]["total"].values()) == len(interview_api.catalog()["cases"])
     # Solved: the answer and the hidden tests are the learner's without spending.
     assert call("GET", f"/api/interviews/{CASE}/solution", cookies=cookies).status_code == 200
     assert all("tables" in test for test in second["hidden"])
@@ -136,3 +137,33 @@ def test_spending_never_goes_below_zero():
             results.append(False)
     assert results == [True, False, False]
     assert rewards.wallet(account).balance == 2
+
+
+def test_a_modeling_answer_is_left_out_until_chalk_opens_it():
+    slug = "denorm-dashboard-tables"
+    cookies = learner("sub-lan")
+    locked = call("GET", f"/api/premium/modeling/{slug}", cookies=cookies).json()
+    assert locked["solution_locked"] is True
+    assert not {"editorial", "reference", "alternatives"} & set(locked)
+    assert "editorial" not in locked["en"] and locked["fair"]["columns"]
+    call("GET", "/api/rewards", cookies=cookies)  # the welcome chalk
+    body = {"item": rewards.modeling_item(slug), "what": "solution"}
+    assert call("POST", "/api/rewards/unlock", cookies=cookies, json=body).status_code == 200
+    opened = call("GET", f"/api/premium/modeling/{slug}", cookies=cookies).json()
+    assert opened["editorial"] and opened["reference"]["tables"]
+    assert "solution_locked" not in opened
+    missing = {"item": "modeling-no-such", "what": "solution"}
+    assert call("POST", "/api/rewards/unlock", cookies=cookies, json=missing).status_code == 404
+
+
+def test_a_modeling_pass_earns_xp_and_the_chart_but_no_chalk():
+    cookies = learner("sub-kim")
+    slug = "denorm-dashboard-tables"
+    first = call("POST", "/api/rewards/modeling", cookies=cookies, json={"slug": slug}).json()
+    again = call("POST", "/api/rewards/modeling", cookies=cookies, json={"slug": slug}).json()
+    assert first["earned"] == {"xp": rewards.MODELING_XP, "chalk": 0} and again["earned"] is False
+    mine = call("GET", "/api/rewards", cookies=cookies).json()
+    assert sum(mine["skills"]["modeling"]["solved"].values()) == 1
+    assert mine["balance"] == rewards.WELCOME
+    bad = call("POST", "/api/rewards/modeling", cookies=cookies, json={"slug": "nope"})
+    assert bad.status_code == 404
