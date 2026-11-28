@@ -9,7 +9,7 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 from starlette.concurrency import run_in_threadpool
 
-from sqlstepper import access, premium_api, python_interviews
+from sqlstepper import access, premium_api, python_interviews, rewards
 from sqlstepper.python_grading import (
     grade_program,
     load_python_keys,
@@ -59,7 +59,7 @@ async def _body(request: Request) -> bytes | None:
     return bytes(raw)
 
 
-async def _queued(work, *args):
+async def _queued(work, *args, after=None):
     """Run one grading job under the shared limits: the course and the interview problems
     share the two running slots and the waiting room."""
     global _waiting
@@ -73,7 +73,15 @@ async def _queued(work, *args):
         return _error(caught)
     finally:
         _waiting -= 1
+    if after is not None and result.get("status") == "correct":
+        # Spec 065: a correct grade earns, once per item.
+        result["earned"] = after()
     return JSONResponse(result, headers={"Cache-Control": "no-store"})
+
+
+def _difficulty(problem_id: str) -> str:
+    found = next((p for p in python_interviews.catalog()["problems"] if p["id"] == problem_id), {})
+    return found.get("difficulty", "Medium")
 
 
 def _locked_lesson(request: Request, index, lesson_id: str) -> JSONResponse | None:
@@ -106,8 +114,18 @@ async def grade(request: Request):
         return _error(caught)
     if refused := _locked_lesson(request, index, body.lesson_id):
         return refused
+    viewer = premium_api.viewer(request)
     return await _queued(
-        grade_program, index, keys, body.lesson_id, body.exercise_id, body.code, body.lang
+        grade_program,
+        index,
+        keys,
+        body.lesson_id,
+        body.exercise_id,
+        body.code,
+        body.lang,
+        after=lambda: rewards.solved_exercise(
+            viewer, "python-exercise", f"{body.lesson_id}/{body.exercise_id}"
+        ),
     )
 
 
@@ -156,7 +174,18 @@ async def interview_grade(request: Request):
     if refused := _locked_interview(request, body.id):
         return refused
     # Submit: every case, LeetCode's shape (2026-11-27).
-    return await _queued(python_interviews.run_function, body.id, body.code, True)
+    viewer = premium_api.viewer(request)
+    reveal = rewards.opened(viewer, body.id, "hidden")
+    return await _queued(
+        python_interviews.run_function,
+        body.id,
+        body.code,
+        True,
+        reveal,
+        after=lambda: rewards.solved_interview(
+            viewer, "python-interview", body.id, _difficulty(body.id)
+        ),
+    )
 
 
 @router.post("/api/python-interviews/run")
@@ -183,6 +212,11 @@ async def interview_solution(request: Request):
         body = InterviewSolutionIn.model_validate_json(raw)
         if refused := _locked_interview(request, body.id):
             return refused
+        if not rewards.opened(premium_api.viewer(request), body.id, "solution"):
+            return JSONResponse(
+                {"needs": "chalk", "what": "solution", "cost": rewards.PRICES["solution"]},
+                status_code=402,
+            )
         result = await run_in_threadpool(python_interviews.function_solution, body.id)
     except ValidationError:
         return _error(GradingError("INVALID_REQUEST", "The solution request is not valid."))

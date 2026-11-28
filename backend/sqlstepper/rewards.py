@@ -1,0 +1,176 @@
+"""Chalk (spec 065): what a Google account earns by solving, and spends to open what an
+interview keeps back: its hidden tests and its answer.
+
+Earning happens on the server only, when the server itself grades a submission correct, and
+once per item (the primary key): a problem solved twice pays once. Spending is one write
+transaction that checks the balance and records the unlock, so a double click spends once.
+The balance is never stored: it is what was earned minus what was spent.
+
+Who pays nothing: a viewer who already solved the problem (its answer and tests are theirs
+then), and the shared account and the owner (premium.always), as with Premium.
+"""
+
+import time
+from dataclasses import dataclass
+
+from sqlstepper import auth, premium
+from sqlstepper.auth import Account
+
+WELCOME = 5
+# What a first correct submit earns, by difficulty: (XP, chalk).
+INTERVIEW = {"Easy": (20, 2), "Medium": (30, 3), "Hard": (50, 5)}
+# A lesson exercise the server graded correct: chalk only (its XP is the lesson step's).
+EXERCISE = (0, 1)
+PRICES = {"hidden": 3, "solution": 5}
+KINDS = {"sql-interview", "python-interview", "sql-exercise", "python-exercise", "welcome"}
+SOLVED = ("sql-interview", "python-interview")
+
+
+class NotEnoughChalk(Exception):
+    def __init__(self, balance: int, cost: int):
+        super().__init__(f"This costs {cost} chalk; you have {balance}.")
+        self.balance = balance
+        self.cost = cost
+
+
+@dataclass(frozen=True)
+class Wallet:
+    balance: int
+    earned: int
+    spent: int
+
+
+def _personal(account: Account | None) -> int | None:
+    return account.user_id if account is not None and account.personal else None
+
+
+def record(account: Account | None, kind: str, item: str, xp: int, chalk: int) -> bool:
+    """Credit an item once; False when it was credited before or nobody is signed in."""
+    assert kind in KINDS
+    user = _personal(account)
+    if user is None:
+        return False
+    with auth._db() as db:
+        cursor = db.execute(
+            """INSERT INTO reward_events (user_id, kind, item, at, xp, chalk)
+               VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT DO NOTHING""",
+            (user, kind, item, int(time.time()), xp, chalk),
+        )
+        return cursor.rowcount == 1
+
+
+def solved_interview(account: Account | None, kind: str, item: str, difficulty: str) -> bool:
+    xp, chalk = INTERVIEW.get(difficulty, INTERVIEW["Medium"])
+    return record(account, kind, item, xp, chalk)
+
+
+def solved_exercise(account: Account | None, kind: str, item: str) -> bool:
+    return record(account, kind, item, *EXERCISE)
+
+
+def wallet(account: Account | None) -> Wallet:
+    user = _personal(account)
+    if user is None:
+        return Wallet(0, 0, 0)
+    with auth._db() as db:
+        earned = db.execute(
+            "SELECT COALESCE(SUM(chalk), 0) FROM reward_events WHERE user_id = ?", (user,)
+        ).fetchone()[0]
+        spent = db.execute(
+            "SELECT COALESCE(SUM(cost), 0) FROM reward_unlocks WHERE user_id = ?", (user,)
+        ).fetchone()[0]
+    return Wallet(earned - spent, earned, spent)
+
+
+def welcome(account: Account | None) -> None:
+    """The first chalk, given once, so a new learner can try an unlock."""
+    record(account, "welcome", "welcome", 0, WELCOME)
+
+
+def events(account: Account | None) -> list[dict]:
+    user = _personal(account)
+    if user is None:
+        return []
+    with auth._db() as db:
+        rows = db.execute(
+            """SELECT kind, item, at, xp, chalk FROM reward_events
+               WHERE user_id = ? ORDER BY at, rowid""",
+            (user,),
+        ).fetchall()
+    return [dict(zip(("kind", "item", "at", "xp", "chalk"), row, strict=True)) for row in rows]
+
+
+def unlocks(account: Account | None) -> list[dict]:
+    user = _personal(account)
+    if user is None:
+        return []
+    with auth._db() as db:
+        rows = db.execute(
+            "SELECT item, what, cost, at FROM reward_unlocks WHERE user_id = ? ORDER BY at, rowid",
+            (user,),
+        ).fetchall()
+    return [dict(zip(("item", "what", "cost", "at"), row, strict=True)) for row in rows]
+
+
+def solved(account: Account | None, item: str) -> bool:
+    user = _personal(account)
+    if user is None:
+        return False
+    with auth._db() as db:
+        return (
+            db.execute(
+                f"""SELECT 1 FROM reward_events WHERE user_id = ? AND item = ?
+                    AND kind IN ({",".join("?" * len(SOLVED))})""",
+                (user, item, *SOLVED),
+            ).fetchone()
+            is not None
+        )
+
+
+def opened(account: Account | None, item: str, what: str) -> bool:
+    """Whether this viewer sees an item's hidden tests or answer."""
+    if premium.always(account) or solved(account, item):
+        return True
+    user = _personal(account)
+    if user is None:
+        return False
+    with auth._db() as db:
+        return (
+            db.execute(
+                "SELECT 1 FROM reward_unlocks WHERE user_id = ? AND item = ? AND what = ?",
+                (user, item, what),
+            ).fetchone()
+            is not None
+        )
+
+
+def unlock(account: Account, item: str, what: str) -> Wallet:
+    """Spend chalk on an item's hidden tests or answer; free when already opened."""
+    assert what in PRICES
+    user = _personal(account)
+    if user is None or opened(account, item, what):
+        return wallet(account)
+    cost = PRICES[what]
+    with auth._db() as db:
+        db.execute("BEGIN IMMEDIATE")
+        try:
+            balance = (
+                db.execute(
+                    "SELECT COALESCE(SUM(chalk), 0) FROM reward_events WHERE user_id = ?", (user,)
+                ).fetchone()[0]
+                - db.execute(
+                    "SELECT COALESCE(SUM(cost), 0) FROM reward_unlocks WHERE user_id = ?", (user,)
+                ).fetchone()[0]
+            )
+            if balance < cost:
+                raise NotEnoughChalk(balance, cost)
+            db.execute(
+                """INSERT INTO reward_unlocks (user_id, item, what, cost, at)
+                   VALUES (?, ?, ?, ?, ?) ON CONFLICT DO NOTHING""",
+                (user, item, what, cost, int(time.time())),
+            )
+            db.execute("COMMIT")
+        except BaseException:
+            db.execute("ROLLBACK")
+            raise
+    return wallet(account)

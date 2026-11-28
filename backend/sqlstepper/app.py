@@ -30,6 +30,7 @@ from sqlstepper.pg_runner import RunnerError
 from sqlstepper.premium_api import router as premium_router
 from sqlstepper.python_api import router as python_router
 from sqlstepper.quiz_api import router as quiz_router
+from sqlstepper.rewards_api import router as rewards_router
 from sqlstepper.sources import tables_used
 from sqlstepper.steps import StepError, build_steps
 
@@ -48,6 +49,7 @@ app.include_router(exercise_router)
 app.include_router(interview_router)
 app.include_router(google_auth.router)
 app.include_router(premium_router)
+app.include_router(rewards_router)
 # A fixed engine for every Sandbox request (tests set one); None in the app, where each
 # browser has its own Sandbox (sandboxes.py).
 engine: Engine | None = None

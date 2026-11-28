@@ -23,6 +23,7 @@ from . import (
     interview_pg,
     pg_formats,  # noqa: F401  (PostgreSQL month and day names in TO_CHAR)
     premium_api,
+    rewards,
 )
 from .interview_engines import ENGINES, cell, matches, value_key  # noqa: F401
 
@@ -373,18 +374,23 @@ def test_sets(case):
     return case.get("hidden_tests") or generated_tests(case)
 
 
-def hidden_results(case, compiled, engine, session):
+def hidden_results(case, compiled, engine, session, reveal=False):
     """Each hidden data set of a case: its name (what it tries: "empty table") and whether the
     query's output matches. Its data, the output and the expected rows stay on the server
-    (2026-11-27, owner: hidden tests are for the learner to think out)."""
+    (2026-11-27, owner: hidden tests are for the learner to think out), unless the viewer
+    opened them with chalk or solved the problem (spec 065): then they come as the sample does."""
     results = []
     for test in test_sets(case):
         found = {"name": test["name"]}
+        if reveal:
+            found.update(tables=test["tables"], expected=test["expected"])
         try:
             columns, rows, truncated = session.run(test["tables"], compiled)
             found.update(
                 passed=not truncated and matches(columns, rows, test["expected"], case["ordered"]),
             )
+            if reveal:
+                found.update(columns=columns, rows=rows)
         except HTTPException as error:
             detail = error.detail
             found.update(
@@ -399,7 +405,7 @@ def hidden_results(case, compiled, engine, session):
     return results
 
 
-def execute(case_id, sql, grade=False, engine_name="duckdb"):
+def execute(case_id, sql, grade=False, engine_name="duckdb", reveal=False):
     case = problem(case_id)
     if case.get("runnable") is False:
         raise HTTPException(400, "This problem has no runnable sample data")
@@ -446,7 +452,7 @@ def execute(case_id, sql, grade=False, engine_name="duckdb"):
                 )
                 result["sample_passed"] = correct
                 # Every hidden data set runs, even when the sample misses, so the count is whole.
-                hidden = hidden_results(case, compiled, engine, session)
+                hidden = hidden_results(case, compiled, engine, session, reveal)
                 if hidden:
                     result["hidden"] = hidden
                     correct = correct and all(item["passed"] for item in result["hidden"])
@@ -564,6 +570,10 @@ def count_cases():
 def solution(case_id: str, request: Request):
     case = problem(case_id)
     require_case(case, request)
+    if not rewards.opened(premium_api.viewer(request), case_id, "solution"):
+        raise HTTPException(
+            402, {"needs": "chalk", "what": "solution", "cost": rewards.PRICES["solution"]}
+        )
     return {
         "sql": case["solution"],
         "explanation": case["explanation"],
@@ -591,6 +601,14 @@ async def run(case_id: str, request: Request):
         raise HTTPException(
             422, "Send SQL text, an optional grade boolean and an optional engine"
         ) from error
-    require_case(problem(case_id), request)
-    result = await run_in_threadpool(execute, case_id, body.sql, body.grade, body.engine)
+    case = problem(case_id)
+    require_case(case, request)
+    viewer = premium_api.viewer(request)
+    reveal = body.grade and rewards.opened(viewer, case_id, "hidden")
+    result = await run_in_threadpool(execute, case_id, body.sql, body.grade, body.engine, reveal)
+    if result.get("verdict") == "correct":
+        # Spec 065: the first correct submit earns XP and chalk, once per problem.
+        result["earned"] = rewards.solved_interview(
+            viewer, "sql-interview", case_id, case.get("difficulty", "Medium")
+        )
     return JSONResponse(result, headers={"Cache-Control": "no-store"})

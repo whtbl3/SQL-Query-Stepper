@@ -6,8 +6,11 @@ import { Verdict } from "../../content/Verdict";
 import type { PythonSolution } from "../../content/adapters";
 import type { PythonExercise } from "../../content/contract";
 import { Celebrate } from "../Celebrate";
+import { ChalkGate } from "../ChalkGate";
+import { ChalkIcon } from "../Dashboard";
 import { PythonCode } from "../PythonCode";
 import { Inline } from "../bits";
+import { rewardsChanged } from "../rewards";
 
 /** A Python interview problem as LeetCode and HackerRank show one (2026-11-27): write the
  *  function; Run checks it on the cases the brief shows, Submit on every case, both on the
@@ -37,6 +40,8 @@ export interface FunctionResult {
   verdict?: string;
   message: string;
   submitted?: boolean;
+  /** Spec 065: the first accepted submit earned XP and chalk. */
+  earned?: boolean;
   passed?: number;
   total?: number;
   cases: CaseReport[];
@@ -89,7 +94,15 @@ function CaseView({ report }: { report: CaseReport }) {
   );
 }
 
-function ResultView({ result }: { result: FunctionResult }) {
+function ResultView({
+  result,
+  item,
+  onResubmit,
+}: {
+  result: FunctionResult;
+  item: string;
+  onResubmit: () => void;
+}) {
   const firstFailed = result.cases.findIndex((report) => !report.passed);
   const [at, setAt] = useState(firstFailed < 0 ? 0 : firstFailed);
   const shown = result.cases[at];
@@ -98,7 +111,15 @@ function ResultView({ result }: { result: FunctionResult }) {
   return (
     <div className="pyf-result">
       {result.submitted && ok ? (
-        <p className="meta">Every test case passed, including the hidden ones.</p>
+        <p className="meta">
+          Every test case passed, including the hidden ones.
+          {result.earned && (
+            <span className="chalk-earned">
+              {" "}
+              +<ChalkIcon size={14} /> chalk and XP for your first solve
+            </span>
+          )}
+        </p>
       ) : (
         <>
           <div className="pyf-case-tabs" role="tablist" aria-label="Test cases">
@@ -121,7 +142,8 @@ function ResultView({ result }: { result: FunctionResult }) {
             )}
           </div>
           {shown &&
-            (shown.shown ? (
+            // A hidden case opened with chalk (spec 065) carries its input like a shown one.
+            (shown.shown || shown.args !== undefined ? (
               <CaseView report={shown} />
             ) : (
               <div className="pyf-case">
@@ -131,6 +153,12 @@ function ResultView({ result }: { result: FunctionResult }) {
                   cases the examples do not show (empty input, one element, duplicates, negative
                   numbers, a large input) and check your function against them.
                 </p>
+                <ChalkGate
+                  item={item}
+                  what="hidden"
+                  label="Show the hidden tests"
+                  onOpen={onResubmit}
+                />
               </div>
             ))}
         </>
@@ -149,6 +177,7 @@ export function PythonFunctionWorkspace({
   submit: submitWith,
   solution: solutionWith,
   next,
+  item,
 }: {
   exercise: PythonExercise;
   fn: FunctionSpec;
@@ -159,6 +188,8 @@ export function PythonFunctionWorkspace({
   submit: (code: string) => Promise<FunctionResult>;
   solution: () => Promise<PythonSolution>;
   next?: { label: string; go: () => void };
+  /** The problem id, for chalk (spec 065). */
+  item: string;
 }) {
   const [code, setCode] = useState(exercise.starter_code);
   const [busy, setBusy] = useState<"" | "run" | "submit">("");
@@ -206,6 +237,7 @@ export function PythonFunctionWorkspace({
       const value = await (kind === "run" ? runWith : submitWith)(sent);
       if (latest.current !== sent) return;
       setResult(value);
+      if (value.earned) rewardsChanged();
       if (kind === "submit" && value.status === "correct") {
         onSolved();
         setCelebrate((n) => n + 1);
@@ -290,15 +322,24 @@ export function PythonFunctionWorkspace({
             </div>
           )}
           <div className="python-answer">
-            <button
-              type="button"
-              className="btn btn-quiet btn-small"
-              aria-expanded={answerOpen}
-              aria-controls={`${exercise.id}-answer`}
-              onClick={() => setAnswerOpen((open) => !open)}
-            >
-              {answerOpen ? "Hide answer" : "Show answer"}
-            </button>
+            {answerOpen ? (
+              <button
+                type="button"
+                className="btn btn-quiet btn-small"
+                aria-expanded={answerOpen}
+                aria-controls={`${exercise.id}-answer`}
+                onClick={() => setAnswerOpen(false)}
+              >
+                Hide answer
+              </button>
+            ) : (
+              <ChalkGate
+                item={item}
+                what="solution"
+                label="Show answer"
+                onOpen={() => setAnswerOpen(true)}
+              />
+            )}
             <div id={`${exercise.id}-answer`} className="python-answer-body" hidden={!answerOpen}>
               {!answer && !answerProblem && <p className="meta">Loading answer…</p>}
               {answerProblem && (
@@ -478,7 +519,12 @@ export function PythonFunctionWorkspace({
                     {problem}
                   </p>
                 ) : result ? (
-                  <ResultView key={JSON.stringify(result)} result={result} />
+                  <ResultView
+                    key={JSON.stringify(result)}
+                    result={result}
+                    item={item}
+                    onResubmit={() => void go("submit")}
+                  />
                 ) : (
                   <>
                     <div className="pyf-case-tabs" role="tablist" aria-label="Cases">

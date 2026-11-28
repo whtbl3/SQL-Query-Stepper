@@ -14,7 +14,7 @@ app.include_router(router)
 
 
 class Client:
-    def request(self, method, path, **kwargs):
+    def request(self, method, path, cookies=None, **kwargs):
         async def call():
             async def heartbeat():
                 while True:
@@ -23,7 +23,9 @@ class Client:
             ticker = asyncio.create_task(heartbeat())
             try:
                 async with httpx.AsyncClient(
-                    transport=httpx.ASGITransport(app=app), base_url="http://test"
+                    transport=httpx.ASGITransport(app=app),
+                    base_url="http://test",
+                    cookies=cookies or {},
                 ) as client:
                     return await asyncio.wait_for(
                         client.request(method, path, **kwargs), timeout=10
@@ -34,14 +36,21 @@ class Client:
 
         return asyncio.run(call())
 
-    def get(self, path):
-        return self.request("GET", path)
+    def get(self, path, **kwargs):
+        return self.request("GET", path, **kwargs)
 
     def post(self, path, **kwargs):
         return self.request("POST", path, **kwargs)
 
 
 client = Client()
+
+
+def shared():
+    """The shared account opens answers without chalk (spec 065)."""
+    from sqlstepper import auth
+
+    return {auth.COOKIE: auth.open_session("admin")}
 
 
 @pytest.mark.parametrize("case", catalog()["cases"], ids=lambda case: case["id"])
@@ -85,7 +94,8 @@ def test_public_api_lists_cases_without_solutions_and_returns_real_results():
     assert len(cases) == total
     assert client.get("/api/interviews/count").json() == {"count": total}
     assert all("solution" not in case and "explanation" not in case for case in cases)
-    solution = client.get("/api/interviews/second-salary/solution").json()
+    assert client.get("/api/interviews/second-salary/solution").status_code == 402
+    solution = client.get("/api/interviews/second-salary/solution", cookies=shared()).json()
     result = client.post(
         "/api/interviews/second-salary/run", json={"sql": solution["sql"], "grade": True}
     )
@@ -153,7 +163,7 @@ def test_local_study_cases_are_merged_only_when_present_and_enabled(tmp_path, mo
     listed = client.get("/api/interviews").json()["cases"]
     assert len(listed) == 17 + len(json.loads(ORIGINALS.read_text())["cases"])
     assert "explanation_blocks" not in listed[-1] and "solution" not in listed[-1]
-    assert client.get("/api/interviews/dl-sample/solution").json()["blocks"]
+    assert client.get("/api/interviews/dl-sample/solution", cookies=shared()).json()["blocks"]
     # The case's own table shadows the catalogue's `orders`; PostgreSQL syntax and functions
     # outside the public allowlist are accepted for local copies only.
     result = execute("dl-sample", "SELECT TO_CHAR(placed, 'YYYY-MM') AS m FROM orders ORDER BY 1")

@@ -18,6 +18,9 @@ import type { MarkdownNode } from "../../content/contract";
 import { cellKey, cellText } from "../../content/resultComparison";
 import { speak, speaking } from "../../lang";
 import { Celebrate } from "../Celebrate";
+import { ChalkGate } from "../ChalkGate";
+import { ChalkIcon } from "../Dashboard";
+import { rewardsChanged } from "../rewards";
 import "../../content/practice-editor.css";
 import "../code-surface.css";
 import { ResetButton } from "../../content/ResetButton";
@@ -103,6 +106,8 @@ interface RunResult extends QueryResult {
   sample_passed?: boolean;
   /** sql-practice: every hidden data set, with its rows so a miss can be read. */
   hidden?: HiddenCase[];
+  /** Spec 065: this submit was the first correct one, so it earned XP and chalk. */
+  earned?: boolean;
 }
 interface HiddenCase {
   name: string;
@@ -314,10 +319,15 @@ function CaseResults({
   cases,
   ordered,
   onShowResult,
+  item,
+  onResubmit,
 }: {
   cases: HiddenCase[];
   ordered: boolean;
   onShowResult: () => void;
+  /** The problem, for opening its hidden tests with chalk (spec 065). */
+  item?: string;
+  onResubmit?: () => void;
 }) {
   const firstFailed = cases.findIndex((test) => !test.passed);
   const [at, setAt] = useState(firstFailed < 0 ? 0 : firstFailed);
@@ -349,15 +359,20 @@ function CaseResults({
               <span className="pyf-case-mark" aria-hidden="true">
                 <PracticeStatusIcon state={test.passed ? "correct" : "incorrect"} />
               </span>
-              {test.tables ? `Case ${index + 1}` : `Hidden ${index}`}
+              {test.name === "sample" ? `Case ${index + 1}` : `Hidden ${index}`}
             </button>
           ))}
         </div>
         {shown?.tables && shown.expected ? (
-          <CaseDetail
-            test={{ ...shown, tables: shown.tables, expected: shown.expected }}
-            ordered={ordered}
-          />
+          <>
+            {shown.name !== "sample" && (
+              <p className="iv-hidden-opened meta">Hidden test “{shown.name}”</p>
+            )}
+            <CaseDetail
+              test={{ ...shown, tables: shown.tables, expected: shown.expected }}
+              ordered={ordered}
+            />
+          </>
         ) : shown ? (
           // A hidden test: what it tries, never its data (2026-11-27).
           <div className="iv-case">
@@ -375,6 +390,14 @@ function CaseResults({
                 Its data stays hidden, as in an interview: think about what “{shown.name}” means for
                 your query, then submit again.
               </p>
+            )}
+            {!shown.passed && item && onResubmit && (
+              <ChalkGate
+                item={item}
+                what="hidden"
+                label="Show the hidden tests"
+                onOpen={onResubmit}
+              />
             )}
           </div>
         ) : null}
@@ -1101,6 +1124,7 @@ function InterviewWorkspace({
       setEdited(latest.current !== submitted);
       if (grade) setAttempt((n) => n + 1);
       if (grade && value.verdict === "correct" && latest.current === submitted) onPass();
+      if (value.earned) rewardsChanged();
     } catch (reason) {
       if (!abort.signal.aborted)
         setError(
@@ -1376,14 +1400,13 @@ function InterviewWorkspace({
                               )}
                             </>
                           ) : (
-                            <button
-                              type="button"
-                              className="btn btn-quiet btn-small"
-                              disabled={loadingSolution}
-                              onClick={() => (solution ? setAnswerOpen(true) : void reveal())}
-                            >
-                              {loadingSolution ? copy.loadingAnswer : copy.solution}
-                            </button>
+                            <ChalkGate
+                              item={exercise.id}
+                              what="solution"
+                              label={loadingSolution ? copy.loadingAnswer : copy.solution}
+                              busy={loadingSolution}
+                              onOpen={() => (solution ? setAnswerOpen(true) : void reveal())}
+                            />
                           )}
                           {solutionError && <p className="meta">{solutionError}</p>}
                         </div>
@@ -1489,6 +1512,11 @@ function InterviewWorkspace({
                             {verdict === "correct" && attempt > 0 && <Celebrate />}
                           </Verdict>
                         )}
+                        {verdict === "correct" && result?.earned && (
+                          <span className="chalk-earned">
+                            +<ChalkIcon size={14} /> chalk and XP for your first solve
+                          </span>
+                        )}
                         {verdict !== "correct" && (
                           <>
                             <button
@@ -1570,6 +1598,8 @@ function InterviewWorkspace({
                               cases={caseList}
                               ordered={exercise.ordered}
                               onShowResult={() => setWholeResult(true)}
+                              item={exercise.id}
+                              onResubmit={() => void run(true)}
                             />
                           ) : (
                             <ResultComparison

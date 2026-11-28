@@ -401,9 +401,6 @@ body {
 .member-continue .continue-progress {
   margin-bottom: 24px;
 }
-.member-continue .activity-card {
-  background: var(--color-surface);
-}
 .course-action {
   margin-left: auto;
   color: var(--color-accent);

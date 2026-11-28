@@ -3,7 +3,7 @@
 Read this first. Keep it current: when a piece of work lands or a plan changes, rewrite the
 part it touches (date it). Specs (`specs/NNN-*`) hold the detail; this page says where we are.
 
-_Last updated: 2026-11-27 (original problems from the idea crawl)._
+_Last updated: 2026-11-28 (dashboard and chalk, spec 065; Premium off)._
 
 ## Live
 - Site: https://chalklinedata.vercel.app (Vercel serves the static build, `/api/*` goes to the
@@ -16,6 +16,11 @@ _Last updated: 2026-11-27 (original problems from the idea crawl)._
   `CHALKLINE_OWNER_EMAILS` (the owner's two Google emails; always Premium).
 
 ## Done recently
+- **Dashboard and chalk (spec 065, live 2026-11-28)**: Home shows streak/XP-level/chalk/solved
+  tiles, a year-of-days heatmap and the chalk panel. Chalk is earned on the server (first
+  correct interview submit 2/3/5, lesson exercise 1, 5 to start) and opens an interview's
+  hidden tests (3) or answer (5); solving opens both. Interview answers are no longer free to
+  everyone: sign in and spend chalk, or solve. Tables `reward_events`, `reward_unlocks`.
 - **Interview problems (233)**: every problem has a structured brief (task, each returned
   column, rules) in `datasets/interview_cases/briefs.json`; check with
   `python3 scripts/check_interview_briefs.py`.

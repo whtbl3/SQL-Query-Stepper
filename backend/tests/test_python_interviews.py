@@ -21,13 +21,13 @@ def local_sandbox(monkeypatch):
     python_runner.interpreter.cache_clear()
 
 
-def call(method, url, body=None):
+def call(method, url, body=None, signed_in=True):
     async def go():
         transport = httpx.ASGITransport(app=app)
         async with httpx.AsyncClient(
             transport=transport,
             base_url="http://test",
-            cookies={auth.COOKIE: auth.open_session("admin")},
+            cookies={auth.COOKIE: auth.open_session("admin")} if signed_in else {},
         ) as client:
             return await client.request(method, url, json=body)
 
@@ -74,7 +74,7 @@ def test_every_reference_passes_and_every_starter_fails():
         assert p["examples"] and set(p["examples"][0]["args"]) == set(p["function"]["params"])
 
 
-def test_grade_and_solution_over_http():
+def test_grade_and_solution_over_http(monkeypatch):
     # Right on the first example only: Run (shown cases) and Submit (every case) both fail.
     code = "def two_sum(nums, target):\n    print('debug')\n    return [0, 1]\n"
     ran = call("POST", "/api/python-interviews/run", {"id": "pyi-two-sum", "code": code}).json()
@@ -90,7 +90,9 @@ def test_grade_and_solution_over_http():
     broken = call(
         "POST", "/api/python-interviews/run", {"id": "pyi-two-sum", "code": "def f(:\n"}
     ).json()
-    # A failed hidden case says only that it failed: no input, output or expected.
+    # A failed hidden case says only that it failed: no input, output or expected, to a
+    # viewer who has not opened the tests with chalk (the shared account opens them all).
+    monkeypatch.setenv("CHALKLINE_PREMIUM", "off")
     hidden = call(
         "POST",
         "/api/python-interviews/grade",
@@ -106,6 +108,7 @@ def test_grade_and_solution_over_http():
                 "                return [i, j]\n"
             ),
         },
+        signed_in=False,
     ).json()
     assert hidden["cases"][-1] == {"case": 4, "shown": False, "passed": False}
     for report in hidden["cases"]:

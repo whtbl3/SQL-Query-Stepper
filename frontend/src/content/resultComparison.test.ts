@@ -66,7 +66,7 @@ describe("values as the grader compares them (2026-11-27)", () => {
   it("treats float noise as the same number, and shows it without the noise", () => {
     expect(cellKey(221429.35999999987)).toBe(cellKey(221429.36));
     expect(cellKey("333")).toBe(cellKey(333));
-    expect(cellKey(2.71828)).not.toBe(cellKey(2.71));
+    expect(cellKey(1.23456)).not.toBe(cellKey(1.23));
     expect(cellText(221429.35999999987)).toBe("221429.36");
     expect(cellText(0.1 + 0.2)).toBe("0.3");
     expect(cellText(7)).toBe("7");

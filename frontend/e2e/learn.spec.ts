@@ -21,7 +21,8 @@ test("Home lists the SQL and Python courses and offers Basic on a fresh start", 
   // Signed in with nothing started: a course invitation without empty activity statistics.
   await expect(page.getByRole("heading", { name: "Pick a course to start" })).toBeVisible();
   await expect(page.locator(".member-start .home-intro")).toContainText("admin");
-  await expect(page.locator(".activity-card")).toHaveCount(0);
+  await expect(page.locator(".dash-tiles")).toHaveCount(0);
+  await expect(page.locator(".dashboard")).toHaveCount(0);
   const cards = page.locator(".course-card");
   // SQL's three courses, then Python's (spec 061).
   await expect(cards).toHaveCount(6);
@@ -256,18 +257,20 @@ test("My activity shows the learner, a streak and XP earned only by finished ste
   await page.evaluate(() => localStorage.removeItem("sqlstepper.days"));
   await fresh(page, "#/lesson/basic-04/learn");
   await page.goto("/#/");
-  const card = page.locator(".activity-card");
-  await expect(card.locator(".who-name")).toHaveText("admin");
-  await expect(card.locator(".avatar")).toHaveText("A");
+  // The dashboard's figures (spec 065): the streak and XP tiles beside the course card.
+  const streak = page.locator(".dash-tiles .tile-streak .tile-value");
+  const xp = page.locator(".dash-tiles .tile-xp .tile-value");
+  await expect(page.locator(".member-heading .home-intro")).toContainText("admin");
   // Opening a lesson earns nothing.
-  await expect(card).toContainText("0 days");
-  await expect(card).toContainText("0 XP");
-  // Finishing Learn: a day in the streak and 10 XP.
+  await expect(streak).toHaveText(/^0\s*days$/);
+  await expect(xp).toHaveText(/^0\s*XP$/);
+  // Finishing Learn: a day in the streak and 10 XP, and a lit day on the year's grid.
   await page.goto("/#/lesson/basic-04/learn");
   await page.getByRole("link", { name: /^Done reading/ }).click();
   await page.goto("/#/");
-  await expect(card).toContainText("1 day");
-  await expect(card).toContainText("10 XP");
+  await expect(streak).toHaveText(/^1\s*day$/);
+  await expect(xp).toHaveText(/^10\s*XP$/);
+  await expect(page.locator(".heat-grid .heat-cell[data-today]")).toHaveAttribute("data-heat", "1");
 });
 
 /** Every figure the lessons hold (spec 044), read from the lesson files. */

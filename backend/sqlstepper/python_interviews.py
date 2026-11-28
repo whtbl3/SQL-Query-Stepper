@@ -120,7 +120,7 @@ def _problem_line(stderr: str) -> str:
     return last
 
 
-def run_function(problem_id: str, code: str, submit: bool = False) -> dict:
+def run_function(problem_id: str, code: str, submit: bool = False, reveal: bool = False) -> dict:
     """Run the learner's function on the shown cases (Run) or every case (Submit)."""
     from sqlstepper import python_driver
     from sqlstepper.python_grading import same_output
@@ -144,7 +144,8 @@ def run_function(problem_id: str, code: str, submit: bool = False) -> dict:
         passed = ran.status == "ok" and same_output(ran.stdout, case.expected_stdout, entry)
         report: dict = {"case": number + 1, "shown": number < SHOWN, "passed": passed}
         # A hidden case says only that it failed and how (2026-11-27): its input stays hidden.
-        if number < SHOWN:
+        # Spec 065: opened with chalk, or solved, a hidden case shows as a shown one does.
+        if number < SHOWN or reveal:
             report.update(
                 args=dict(zip(params, call["args"], strict=False)) if call else None,
                 output=call["result"] if call else None,

@@ -92,7 +92,7 @@ test("the three Home states use the real sign-in and progress", async ({ page })
   await page.getByLabel("Password", { exact: true }).fill("admin");
   await page.locator(".sign-in-form").getByRole("button", { name: "Sign in", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Pick a course to start" })).toBeVisible();
-  await expect(page.locator(".activity-card")).toHaveCount(0);
+  await expect(page.locator(".dash-tiles")).toHaveCount(0);
   await expect(page.locator(".home-intro").first()).toContainText("admin");
   await page.mouse.move(0, 0);
   await page.evaluate(() => document.fonts.ready);
@@ -107,7 +107,7 @@ test("the three Home states use the real sign-in and progress", async ({ page })
     resume.getByRole("link", { name: "Continue learning", exact: true }),
   ).toHaveAttribute("href", /basic-01\/quiz$/);
   await expect(resume).toContainText("Quiz");
-  await expect(page.locator(".activity-card")).toContainText("10 XP");
+  await expect(page.locator(".dash-tiles .tile-xp .tile-value")).toHaveText(/^10\s*XP$/);
   await page.mouse.move(0, 0);
   await page.evaluate(() => document.fonts.ready);
   await page.screenshot({ path: "/tmp/home-learning.png", fullPage: true });

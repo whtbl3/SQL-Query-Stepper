@@ -11,14 +11,14 @@ test("Home, a Basic lesson and the sandbox open without signing in", async ({ pa
   await expect(page.getByRole("heading", { name: "Learn data. See how it works." })).toBeVisible();
   await expect(page.getByRole("button", { name: "Sign in" })).toBeVisible();
   // No activity card for nobody.
-  await expect(page.locator(".activity-card")).toHaveCount(0);
+  await expect(page.locator(".dash-tiles")).toHaveCount(0);
   await page.getByRole("button", { name: "Sign in" }).click();
   await page.getByLabel("Name").fill("admin");
   await page.getByLabel("Password").fill("admin");
   await page.locator(".sign-in-form").getByRole("button", { name: "Sign in" }).click();
   // Signed in for the first time: choose a course, without empty activity statistics.
   await expect(page.getByRole("heading", { name: "Pick a course to start" })).toBeVisible();
-  await expect(page.locator(".activity-card")).toHaveCount(0);
+  await expect(page.locator(".dash-tiles")).toHaveCount(0);
   await page.getByRole("button", { name: "Sign out" }).click();
   await page.goto("/#/lesson/basic-10/learn");
   await expect(page.locator(".unit-head h1, main h1").first()).toBeVisible();

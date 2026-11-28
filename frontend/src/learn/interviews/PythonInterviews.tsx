@@ -344,6 +344,7 @@ export function PythonInterviewProblem({ id }: { id: string }) {
             <div className="exercise-deck">
               <PythonFunctionWorkspace
                 key={problem.id}
+                item={problem.id}
                 exercise={problem.exercise}
                 fn={problem.function}
                 examples={problem.examples}

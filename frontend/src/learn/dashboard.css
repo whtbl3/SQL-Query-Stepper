@@ -1,0 +1,353 @@
+/* The learner's dashboard (spec 065): four figures beside the course card, a year of days,
+   and chalk. Colours come from the theme: mint for activity, yellow chalk for chalk. */
+
+/* Chalk's own colour: the yellow chalk on the slate, a deeper ochre on paper. */
+:root {
+  --color-coin: #9a6b0c;
+}
+:root[data-theme="dark"] {
+  --color-coin: var(--color-yellow-chalk);
+}
+
+.home .member-continue .continue-row {
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+}
+.home .member-start {
+  align-items: start;
+}
+.home .member-start > .dash-tiles {
+  grid-column: 1 / -1;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.dash-tiles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.dash-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  padding: 18px 20px;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  color: var(--color-text);
+  text-decoration: none;
+}
+a.dash-tile {
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+a.dash-tile:hover {
+  border-color: var(--color-line-2);
+  background: var(--color-surface-2);
+}
+a.dash-tile:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+.tile-label {
+  color: var(--color-muted);
+  font-size: 0.8rem;
+  font-weight: 500;
+}
+.tile-value {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  font-family: var(--font-display);
+  font-size: 2rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.05;
+}
+.tile-value small {
+  color: var(--color-text-2);
+  font-family: var(--font-body);
+  font-size: 0.85rem;
+}
+.tile-note {
+  margin-top: auto;
+  color: var(--color-faint);
+  font-size: 0.78rem;
+}
+.tile-streak .tile-value {
+  color: var(--color-text);
+}
+.tile-streak[data-on] {
+  border-color: color-mix(in oklab, var(--color-success) 55%, var(--color-line));
+}
+.tile-streak[data-on] .tile-note {
+  color: var(--color-success);
+}
+.tile-xp .progress {
+  width: 100%;
+  height: 6px;
+  margin-top: 4px;
+}
+.tile-chalk .tile-value {
+  align-items: center;
+  color: var(--color-coin);
+}
+.chalk-icon {
+  flex: none;
+  color: var(--color-coin);
+}
+
+/* Below the hero: the year of days, then chalk. */
+.home > section.dashboard {
+  display: grid;
+  gap: 16px;
+  padding-bottom: 56px;
+}
+.home :is(.member-start, .member-continue) + .dashboard {
+  margin-top: 16px;
+}
+.dash-card {
+  min-width: 0;
+  padding: 24px 28px;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+}
+.dash-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 16px;
+  margin-bottom: 18px;
+}
+.dash-card-head h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.dash-hover {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.heat-scroll {
+  overflow-x: auto;
+  padding-bottom: 4px;
+}
+.heat-frame {
+  --gap: 3px;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas:
+    ". months"
+    "days grid";
+  column-gap: 10px;
+  row-gap: 6px;
+  min-width: 640px;
+}
+.heat-months {
+  grid-area: months;
+  display: grid;
+  grid-template-columns: repeat(var(--weeks), minmax(0, 1fr));
+  gap: var(--gap);
+  color: var(--color-faint);
+  font-size: 0.7rem;
+  white-space: nowrap;
+}
+.heat-months span {
+  overflow: visible;
+}
+.heat-days {
+  grid-area: days;
+  display: grid;
+  grid-template-rows: repeat(7, minmax(0, 1fr));
+  gap: var(--gap);
+  color: var(--color-faint);
+  font-size: 0.68rem;
+}
+.heat-days span {
+  display: flex;
+  align-items: center;
+}
+.heat-grid {
+  grid-area: grid;
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-rows: repeat(7, auto);
+  grid-template-columns: repeat(var(--weeks), minmax(0, 1fr));
+  gap: var(--gap);
+}
+.heat-grid .heat-cell {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+}
+.heat-cell {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  background: color-mix(in oklab, var(--color-text) 7%, transparent);
+}
+.heat-cell[data-heat="1"] {
+  background: color-mix(in oklab, var(--color-success) 32%, var(--color-surface));
+}
+.heat-cell[data-heat="2"] {
+  background: color-mix(in oklab, var(--color-success) 55%, var(--color-surface));
+}
+.heat-cell[data-heat="3"] {
+  background: color-mix(in oklab, var(--color-success) 78%, var(--color-surface));
+}
+.heat-cell[data-heat="4"] {
+  background: var(--color-success);
+}
+.heat-cell.is-future {
+  background: transparent;
+}
+.heat-grid .heat-cell[data-today] {
+  outline: 1px solid var(--color-text-2);
+  outline-offset: 1px;
+}
+.heat-grid .heat-cell:hover {
+  outline: 1px solid var(--color-text);
+  outline-offset: 1px;
+}
+.heat-legend {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  margin-top: 12px;
+  color: var(--color-faint);
+  font-size: 0.72rem;
+}
+.heat-legend span:first-child {
+  margin-right: 4px;
+}
+.heat-legend span:last-child {
+  margin-left: 4px;
+}
+
+.chalk-cols {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  gap: 32px;
+}
+.dash-chalk h3 {
+  margin: 0 0 8px;
+  color: var(--color-muted);
+  font-family: var(--font-body);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.chalk-rates {
+  display: grid;
+  gap: 6px;
+  margin: 0 0 20px;
+  padding: 0;
+  list-style: none;
+  font-size: 0.875rem;
+}
+.chalk-rates li,
+.chalk-recent li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+.chalk-rates b {
+  color: var(--color-coin);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.chalk-recent {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.chalk-recent li {
+  padding: 10px 0;
+  border-top: 1px solid var(--color-line);
+}
+.chalk-recent li:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+.recent-what {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.recent-what b {
+  overflow: hidden;
+  font-size: 0.875rem;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.recent-what .meta {
+  font-size: 0.75rem;
+}
+.recent-gain {
+  color: var(--color-coin);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.recent-gain small {
+  color: var(--color-muted);
+}
+
+@media (max-width: 900px) {
+  .home .member-continue .continue-row,
+  .chalk-cols {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .home .member-start > .dash-tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 480px) {
+  .dash-card {
+    padding: 20px;
+  }
+  .heat-frame {
+    margin-inline: 0;
+  }
+}
+
+/* Chalk gates in the interview workspace. */
+.chalk-gate {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 0 0;
+  padding: 0;
+  border: 0;
+  font-size: 0.85rem;
+}
+.chalk-gate .chalk-icon,
+.chalk-gate-button .chalk-icon,
+.chalk-earned .chalk-icon {
+  vertical-align: -2px;
+}
+.chalk-gate-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.chalk-earned {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  color: var(--color-coin);
+  font-size: 0.8rem;
+}

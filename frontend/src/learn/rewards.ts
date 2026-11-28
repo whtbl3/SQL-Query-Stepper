@@ -1,0 +1,80 @@
+/** Chalk (spec 065): the wallet the server keeps for a Google account. It is earned by
+ *  submits the server graded correct and spent to open an interview's hidden tests or answer.
+ *  Nothing here decides a balance: the page only shows what /api/rewards says. */
+
+export interface RewardEvent {
+  kind: "sql-interview" | "python-interview" | "sql-exercise" | "python-exercise" | "welcome";
+  item: string;
+  /** Unix seconds. */
+  at: number;
+  xp: number;
+  chalk: number;
+}
+
+export interface Rewards {
+  signed_in: boolean;
+  personal: boolean;
+  /** The shared account and the owner: everything opens without chalk. */
+  free: boolean;
+  balance: number;
+  earned: number;
+  spent: number;
+  prices: { hidden: number; solution: number };
+  rates: {
+    interview: Record<"Easy" | "Medium" | "Hard", { xp: number; chalk: number }>;
+    exercise: number;
+    welcome: number;
+  };
+  events: RewardEvent[];
+  unlocks: { item: string; what: "hidden" | "solution"; cost: number; at: number }[];
+}
+
+export const REWARDS_CHANGED = "chalkline:rewards";
+
+let shared: Promise<Rewards | null> | null = null;
+
+export function fetchRewards(fresh = false): Promise<Rewards | null> {
+  if (fresh || !shared)
+    shared = fetch("/api/rewards", { credentials: "same-origin" })
+      .then((response) => (response.ok ? (response.json() as Promise<Rewards>) : null))
+      .catch(() => null);
+  return shared;
+}
+
+/** Ask the wallet again (after a solve or an unlock) and tell whoever shows it. */
+export function rewardsChanged(): void {
+  void fetchRewards(true).then(() => window.dispatchEvent(new Event(REWARDS_CHANGED)));
+}
+
+export class ChalkRefused extends Error {}
+
+export async function unlock(item: string, what: "hidden" | "solution"): Promise<number> {
+  const response = await fetch("/api/rewards/unlock", {
+    method: "POST",
+    credentials: "same-origin",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ item, what }),
+  });
+  const body = await response.json().catch(() => null);
+  if (!response.ok) throw new ChalkRefused(body?.detail?.message ?? "The unlock failed.");
+  rewardsChanged();
+  return body.balance as number;
+}
+
+/** Whether this viewer already sees an item's hidden tests or answer. */
+export function isOpen(rewards: Rewards | null, item: string, what: "hidden" | "solution") {
+  if (!rewards) return false;
+  if (rewards.free) return true;
+  return (
+    rewards.unlocks.some((u) => u.item === item && u.what === what) ||
+    rewards.events.some(
+      (e) => e.item === item && (e.kind === "sql-interview" || e.kind === "python-interview"),
+    )
+  );
+}
+
+/** XP levels: level n begins at 25·(n−1)² XP (0, 25, 100, 225, 400, 625…). */
+export function levelOf(xp: number): { level: number; from: number; to: number } {
+  const level = Math.floor(Math.sqrt(Math.max(xp, 0) / 25)) + 1;
+  return { level, from: 25 * (level - 1) ** 2, to: 25 * level ** 2 };
+}
