@@ -4,7 +4,7 @@ from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field
 
-from sqlstepper import premium, premium_api, rewards
+from sqlstepper import auth, premium, premium_api, rewards
 
 router = APIRouter(prefix="/api/rewards", tags=["rewards"])
 
@@ -20,6 +20,31 @@ def _known(item: str) -> bool:
     return any(case["id"] == item for case in interview_api.catalog()["cases"])
 
 
+def _library() -> dict[str, dict[str, str]]:
+    """Every interview problem's difficulty, by id, SQL and Python apart (the skills chart)."""
+    from sqlstepper import interview_api, python_interviews
+
+    return {
+        "sql": {c["id"]: c.get("difficulty", "Medium") for c in interview_api.catalog()["cases"]},
+        "python": {
+            p["id"]: p.get("difficulty", "Medium") for p in python_interviews.catalog()["problems"]
+        },
+    }
+
+
+def _counts(library: dict, solved: set[str]) -> dict:
+    out = {}
+    for area, problems in library.items():
+        total = {"Easy": 0, "Medium": 0, "Hard": 0}
+        done = dict(total)
+        for item, level in problems.items():
+            level = level if level in total else "Medium"
+            total[level] += 1
+            done[level] += item in solved
+        out[area] = {"total": total, "solved": done}
+    return out
+
+
 @router.get("")
 def mine(request: Request):
     account = premium_api.viewer(request)
@@ -27,6 +52,7 @@ def mine(request: Request):
     if personal:
         rewards.welcome(account)
     found = rewards.wallet(account)
+    events = rewards.events(account)
     body = {
         "signed_in": account is not None,
         "personal": personal,
@@ -41,7 +67,14 @@ def mine(request: Request):
             "exercise": rewards.EXERCISE[1],
             "welcome": rewards.WELCOME,
         },
-        "events": rewards.events(account),
+        # The profile page's head: only ever the viewer's own.
+        "profile": auth.profile_of(account.user_id) if personal else None,
+        "events": events,
+        # By area and difficulty: the library's size and what this viewer solved.
+        "interviews": _counts(
+            _library(),
+            {e["item"] for e in events if e["kind"] in rewards.SOLVED},
+        ),
         "unlocks": rewards.unlocks(account),
     }
     return JSONResponse(body, headers={"Cache-Control": "private, no-store"})

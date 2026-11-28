@@ -6,18 +6,33 @@ XP, and an earned currency (not a gem: our own) that opens interview hidden test
 ## What the learner sees
 
 - **Home, signed in**: beside the course card, four tiles: day streak (and the best), XP with
-  its level and the bar to the next, chalk, problems solved (SQL · Python). Below: a year of
-  days (53 weeks, Monday first, five shades), then the chalk panel (how to earn, what it
-  opens, the last six things earned).
+  its level and the bar to the next, chalk, problems solved (SQL · Python).
 - A fresh start (nothing done yet) still shows only the invitation: no empty statistics.
+- **The bar (2026-11-28)**: signed in, an avatar (the initial) replaces "Sign out"; its menu
+  shows the name and chalk, then Profile, My learning, Sign out.
+- **Profile, `#/profile` (2026-11-28)**: name, email, "Learning since", the chalk balance;
+  then **Skills**, a player's attribute chart (owner: "like in football"): six areas rated
+  0–99 and an Overall (their mean); then the four tiles, the year of days, chalk, and what
+  chalk opened. The year of days: 53 weeks, Monday first, five shades. Home keeps the course
+  card and the tiles; the year of days moved here.
 - **Interview workspace (SQL and Python)**: "Show answer" and, on a failed hidden test,
   "Show the hidden tests" carry their price. The first click asks once more ("Spend 3 of your
   N chalk?"). Without enough chalk it says how many are needed; signed out, it offers Google
   sign-in. Opening hidden tests re-submits, so their data shows at once in the case view.
 - A first correct submit says "+chalk and XP for your first solve".
 
+## Skills (0–99 each)
+
+- SQL basics, Advanced SQL (Intermediate + Advanced), Python: the share of the course's steps
+  finished.
+- SQL problems, Python problems: solved interview problems weighted Easy 1 / Medium 2 /
+  Hard 3, against the whole library's weight, under a square root (the first solves count).
+- Consistency: active days in the last 4 weeks; 20 is full marks.
+
 ## Rules
 
+- Kept by the owner (2026-11-28): the 5 welcome chalk, so a new account can buy one answer
+  before its first solve.
 - Earned only on the server, when the server graded a submission correct, once per item:
   interview Easy/Medium/Hard = 20/30/50 XP and 2/3/5 chalk; a lesson exercise (SQL or Python)
   = 1 chalk. A new Google account gets 5 chalk once (the first wallet read).
@@ -37,7 +52,9 @@ XP, and an earned currency (not a gem: our own) that opens interview hidden test
 
 ## API
 
-- `GET /api/rewards`: balance, earned, spent, prices, rates, events, unlocks, `free`.
+- `GET /api/rewards`: balance, earned, spent, prices, rates, events, unlocks, `free`,
+  `profile` (the viewer's own name, email, first sign-in), `interviews` (by area and
+  difficulty: the library's size and what the viewer solved).
 - `POST /api/rewards/unlock {item, what: hidden|solution}`: 401 signed out, 404 unknown
   problem, 409 not enough chalk.
 - `GET /api/interviews/{id}/solution`, `POST /api/python-interviews/solution`: 402
@@ -47,7 +64,8 @@ XP, and an earned currency (not a gem: our own) that opens interview hidden test
 ## Code
 
 `backend/sqlstepper/rewards.py`, `rewards_api.py`; `frontend/src/learn/Dashboard.tsx`,
-`ChalkGate.tsx`, `rewards.ts`, `dashboard.css`. Tests: `backend/tests/test_rewards.py`,
+`ChalkGate.tsx`, `SkillRadar.tsx`, `rewards.ts`, `dashboard.css`; the avatar menu in
+`LearnBar.tsx`. Tests: `backend/tests/test_rewards.py`,
 `frontend/src/learn/dashboard.test.ts`, `e2e/learn.spec.ts`.
 
 ## Later

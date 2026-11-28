@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { type Theme, applyTheme, currentTheme } from "../theme";
 import { BrandLockup } from "./Brand";
+import { Avatar, ChalkIcon, useRewards } from "./Dashboard";
 import { untilDate, usePremium } from "./premium/Premium";
 import { type Route, hrefOf } from "./router";
 
@@ -107,6 +108,68 @@ function PracticeMenu({ current }: { current: boolean }) {
   );
 }
 
+/** The avatar at the bar's end (spec 065): a menu with who is signed in, their chalk, their
+ *  profile and Sign out. It closes on a choice, Escape, a click elsewhere, or a new page. */
+function AvatarMenu({
+  name,
+  current,
+  route,
+  onSignOut,
+}: {
+  name: string;
+  current: boolean;
+  route: Route;
+  onSignOut: () => void;
+}) {
+  const menu = useRef<HTMLDetailsElement>(null);
+  const rewards = useRewards();
+  // biome-ignore lint/correctness/useExhaustiveDependencies: navigating closes the menu.
+  useEffect(() => {
+    if (menu.current) menu.current.open = false;
+  }, [route]);
+  useEffect(() => {
+    const away = (event: MouseEvent) => {
+      if (menu.current?.open && !menu.current.contains(event.target as Node))
+        menu.current.open = false;
+    };
+    document.addEventListener("click", away);
+    return () => document.removeEventListener("click", away);
+  }, []);
+  return (
+    <details
+      className="avatar-menu"
+      ref={menu}
+      onKeyDown={(event) => {
+        if (event.key === "Escape" && menu.current) {
+          menu.current.open = false;
+          menu.current.querySelector("summary")?.focus();
+        }
+      }}
+    >
+      <summary aria-label={`Account: ${name}`} data-current={current || undefined}>
+        <Avatar name={name} size={32} />
+      </summary>
+      <div className="avatar-panel">
+        <div className="avatar-who">
+          <Avatar name={name} size={40} />
+          <span>
+            <b>{name}</b>
+            <span className="meta">
+              <ChalkIcon size={13} />{" "}
+              {rewards?.free ? "Opens everything" : `${rewards?.balance ?? 0} chalk`}
+            </span>
+          </span>
+        </div>
+        <a href={hrefOf({ name: "profile" })}>Profile</a>
+        <a href={hrefOf({ name: "home" })}>My learning</a>
+        <button type="button" onClick={onSignOut}>
+          Sign out
+        </button>
+      </div>
+    </details>
+  );
+}
+
 /** The floating pill bar of the learning screens (spec 042): the wordmark, the two
  *  destinations. Continuing lives on Home and the course page; motion lives with the Stepper. */
 /** Premium in the bar (spec 063): the end date for an account that has it, else the way to
@@ -138,9 +201,12 @@ export function LearnBar({
   homeLanding = false,
   onSignIn,
   onSignOut,
+  name = null,
 }: {
   route: Route;
   signedIn: boolean;
+  /** Who is signed in, for the avatar (spec 065). */
+  name?: string | null;
   homeLanding?: boolean;
   onSignIn: () => void;
   onSignOut: () => void;
@@ -195,6 +261,7 @@ export function LearnBar({
               <a href={hrefOf({ name: "practice", area: "interviews" })}>Interviews</a>
               <a href={hrefOf({ name: "sandbox" })}>Sandbox</a>
               {premium?.enabled !== false && <a href={hrefOf({ name: "pricing" })}>Premium</a>}
+              {signedIn && <a href={hrefOf({ name: "profile" })}>Profile</a>}
               <button type="button" onClick={signedIn ? onSignOut : onSignIn}>
                 {signedIn ? "Sign out" : "Sign in"}
               </button>
@@ -202,9 +269,12 @@ export function LearnBar({
           </details>
         )}
         {signedIn ? (
-          <button type="button" className="sign-out" onClick={onSignOut}>
-            Sign out
-          </button>
+          <AvatarMenu
+            name={name ?? ""}
+            current={route.name === "profile"}
+            route={route}
+            onSignOut={onSignOut}
+          />
         ) : (
           <button type="button" className="sign-out sign-in-link" onClick={onSignIn}>
             Sign in

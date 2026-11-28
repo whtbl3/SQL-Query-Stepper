@@ -13,6 +13,7 @@ import "@fontsource/newsreader/500.css";
 import "./learn/learn.css";
 import { Suspense, lazy, useEffect, useState } from "react";
 import { CoursePage } from "./learn/CoursePage";
+import { ProfilePage } from "./learn/Dashboard";
 import { Home } from "./learn/Home";
 import { LearnBar } from "./learn/LearnBar";
 import { PracticePage } from "./learn/PracticePage";
@@ -80,7 +81,9 @@ export function Shell() {
         ? "Sandbox, Chalkline"
         : route.name === "practice"
           ? `${route.area === "modeling" ? "Data modeling" : "Interviews"}, Chalkline`
-          : "Chalkline: learn data step by step";
+          : route.name === "profile"
+            ? "Your profile, Chalkline"
+            : "Chalkline: learn data step by step";
   }, [route]);
 
   // A new screen starts at its top. The body is a statement: newer browsers return a
@@ -129,6 +132,7 @@ export function Shell() {
       <LearnBar
         route={route}
         signedIn={signedIn}
+        name={signedIn ? session.name : null}
         homeLanding={route.name === "home" && !signedIn}
         onSignIn={() => setAsked(true)}
         onSignOut={leave}
@@ -155,6 +159,13 @@ export function Shell() {
           ) : (
             <PracticePage area={route.area} />
           ))}
+        {route.name === "profile" && (
+          <ProfilePage
+            progress={progress}
+            name={signedIn ? session.name : null}
+            onSignIn={() => setAsked(true)}
+          />
+        )}
         {route.name === "pricing" && (
           <Suspense fallback={<main className="ui page" aria-busy="true" />}>
             <PricingPage />

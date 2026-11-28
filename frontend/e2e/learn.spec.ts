@@ -270,7 +270,13 @@ test("My activity shows the learner, a streak and XP earned only by finished ste
   await page.goto("/#/");
   await expect(streak).toHaveText(/^1\s*day$/);
   await expect(xp).toHaveText(/^10\s*XP$/);
+  // The profile page (spec 065): the same figures, a lit day on the year's grid, the skills.
+  await page.locator(".avatar-menu summary").click();
+  await page.locator(".avatar-panel").getByRole("link", { name: "Profile" }).click();
+  await expect(page).toHaveURL(/#\/profile$/);
   await expect(page.locator(".heat-grid .heat-cell[data-today]")).toHaveAttribute("data-heat", "1");
+  await expect(page.locator(".skill-radar")).toBeVisible();
+  await expect(page.locator(".skill-list li")).toHaveCount(6);
 });
 
 /** Every figure the lessons hold (spec 044), read from the lesson files. */

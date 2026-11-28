@@ -114,6 +114,7 @@ test("the three Home states use the real sign-in and progress", async ({ page })
   await resume.getByRole("link", { name: "Continue learning", exact: true }).click();
   await expect(page).toHaveURL(/basic-01\/quiz$/);
   await page.goto("/#/");
+  await page.locator(".avatar-menu summary").click();
   await page.getByRole("button", { name: "Sign out", exact: true }).click();
   await expect(page.getByRole("heading", { name: HOME_TITLE })).toBeVisible();
   // Signed out, progress is not shown (2026-11-13): no "resume" link for a guest.

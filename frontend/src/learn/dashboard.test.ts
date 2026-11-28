@@ -42,3 +42,38 @@ describe("the dashboard's figures (spec 065)", () => {
     expect(isOpen(null, "solved", "solution")).toBe(false);
   });
 });
+
+describe("the skills chart (spec 065)", () => {
+  const empty = { done: [], skipped: [], last: null };
+  it("rates a new learner 0 everywhere", async () => {
+    const { skillsOf, overall } = await import("./SkillRadar");
+    const skills = skillsOf(empty, null, new Set(), "2026-11-28");
+    expect(skills.map((s) => s.value)).toEqual([0, 0, 0, 0, 0, 0]);
+    expect(overall(skills)).toBe(0);
+  });
+  it("weights hard problems and lifts early solves with a square root", async () => {
+    const { skillsOf } = await import("./SkillRadar");
+    const counts = (solved: Record<string, number>) =>
+      ({
+        interviews: {
+          sql: { total: { Easy: 10, Medium: 10, Hard: 10 }, solved },
+          python: { total: { Easy: 0, Medium: 0, Hard: 0 }, solved: {} },
+        },
+      }) as unknown as Rewards;
+    const sql = (solved: Record<string, number>) =>
+      skillsOf(empty, counts(solved), new Set(), "2026-11-28").find((s) => s.id === "sql-problems")
+        ?.value;
+    // 1 of 60 weighted points: sqrt(1/60) of 99.
+    expect(sql({ Easy: 1 })).toBe(13);
+    expect(sql({ Hard: 1 })).toBeGreaterThan(sql({ Easy: 1 }) ?? 0);
+    expect(sql({ Easy: 10, Medium: 10, Hard: 10 })).toBe(99);
+  });
+  it("counts active days in the last four weeks, 20 for full marks", async () => {
+    const { skillsOf } = await import("./SkillRadar");
+    const days = new Set(["2026-11-28", "2026-11-27", "2026-10-01"]);
+    const consistency = skillsOf(empty, null, days, "2026-11-28").find(
+      (s) => s.id === "consistency",
+    );
+    expect(consistency?.value).toBe(Math.round((2 / 20) * 99));
+  });
+});

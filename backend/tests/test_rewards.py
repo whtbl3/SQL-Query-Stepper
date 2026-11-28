@@ -50,13 +50,13 @@ def test_a_new_learner_gets_the_welcome_chalk_once():
     again = call("GET", "/api/rewards", cookies=cookies).json()
     assert first["balance"] == again["balance"] == rewards.WELCOME
     assert first["prices"] == {"hidden": 3, "solution": 5}
+    assert first["profile"]["email"] == "sub-mai@example.com" and first["profile"]["since"] > 0
     anonymous = call("GET", "/api/rewards").json()
     assert anonymous["signed_in"] is False and anonymous["balance"] == 0
 
 
 def test_a_correct_submit_earns_once_and_opens_the_answer():
     cookies = learner()
-    call("GET", "/api/rewards", cookies=cookies)
     assert call("GET", f"/api/interviews/{CASE}/solution", cookies=cookies).status_code == 402
     run = {"sql": answer(), "grade": True}
     first = call("POST", f"/api/interviews/{CASE}/run", cookies=cookies, json=run).json()
@@ -65,9 +65,13 @@ def test_a_correct_submit_earns_once_and_opens_the_answer():
     assert second["earned"] is False
     mine = call("GET", "/api/rewards", cookies=cookies).json()
     xp, chalk = rewards.INTERVIEW[interview_api.problem(CASE)["difficulty"]]
-    assert mine["balance"] == rewards.WELCOME + chalk
-    assert [e["kind"] for e in mine["events"]] == ["welcome", "sql-interview"]
-    assert mine["events"][1]["xp"] == xp
+    # The welcome chalk arrives with the first wallet read, after the solve.
+    assert mine["balance"] == chalk + rewards.WELCOME
+    assert [e["kind"] for e in mine["events"]] == ["sql-interview", "welcome"]
+    assert mine["events"][0]["xp"] == xp
+    level = interview_api.problem(CASE)["difficulty"]
+    assert mine["interviews"]["sql"]["solved"][level] == 1
+    assert sum(mine["interviews"]["sql"]["total"].values()) == len(interview_api.catalog()["cases"])
     # Solved: the answer and the hidden tests are the learner's without spending.
     assert call("GET", f"/api/interviews/{CASE}/solution", cookies=cookies).status_code == 200
     assert all("tables" in test for test in second["hidden"])
@@ -83,12 +87,12 @@ def test_a_wrong_submit_earns_nothing_and_keeps_hidden_data_back():
 
 def test_unlocking_spends_once_and_then_shows_the_data():
     cookies = learner()
-    call("GET", "/api/rewards", cookies=cookies)
+    rewards.record(account_of(cookies), "sql-exercise", "earned/elsewhere", 0, 5)
     body = {"item": CASE, "what": "hidden"}
     spent = call("POST", "/api/rewards/unlock", cookies=cookies, json=body)
-    assert spent.status_code == 200 and spent.json()["balance"] == rewards.WELCOME - 3
+    assert spent.status_code == 200 and spent.json()["balance"] == 2
     again = call("POST", "/api/rewards/unlock", cookies=cookies, json=body)
-    assert again.json()["balance"] == rewards.WELCOME - 3
+    assert again.json()["balance"] == 2
     wrong = {"sql": "SELECT 1 AS x", "grade": True}
     result = call("POST", f"/api/interviews/{CASE}/run", cookies=cookies, json=wrong).json()
     assert all("tables" in t and "expected" in t for t in result["hidden"])
@@ -97,7 +101,7 @@ def test_unlocking_spends_once_and_then_shows_the_data():
         "POST", "/api/rewards/unlock", cookies=cookies, json={"item": CASE, "what": "solution"}
     )
     assert short.status_code == 409 and short.json()["detail"]["cost"] == 5
-    assert call("GET", "/api/rewards", cookies=cookies).json()["balance"] == 2
+    assert rewards.wallet(account_of(cookies)).balance == 2
 
 
 def test_unlocking_needs_an_account_and_a_real_problem():
@@ -120,7 +124,7 @@ def test_the_shared_account_opens_everything_without_chalk():
 def test_spending_never_goes_below_zero():
     cookies = learner("sub-hoa")
     account = account_of(cookies)
-    rewards.welcome(account)
+    rewards.record(account, "sql-exercise", "earned/elsewhere", 0, 5)
     cases = [c["id"] for c in interview_api.catalog()["cases"]][:3]
     results = []
     for item in cases:
@@ -130,4 +134,4 @@ def test_spending_never_goes_below_zero():
         except rewards.NotEnoughChalk:
             results.append(False)
     assert results == [True, False, False]
-    assert rewards.wallet(account).balance == rewards.WELCOME - 3
+    assert rewards.wallet(account).balance == 2

@@ -11,7 +11,8 @@ export type Route =
   | { name: "draft-preview"; lesson: string; step?: StepId | null }
   | { name: "practice"; area: "modeling" | "interviews"; item?: string }
   | { name: "sandbox" }
-  | { name: "pricing" };
+  | { name: "pricing" }
+  | { name: "profile" };
 
 /** The sandbox has a path of its own (`/sandbox`), so opening it always loads the page;
  *  the learning screens are hash routes on `/`. Anything unknown is Home. */
@@ -24,6 +25,7 @@ export function parseRoute(hash: string, pathname = "/"): Route {
     .map(decodeURIComponent);
   if (parts[0] === "sandbox") return { name: "sandbox" };
   if (parts[0] === "pricing") return { name: "pricing" };
+  if (parts[0] === "profile") return { name: "profile" };
   if (parts[0] === "practice" && (parts[1] === "modeling" || parts[1] === "interviews")) {
     // Modeling and interview exercises each have a stable address of their own.
     if (parts[2]) return { name: "practice", area: parts[1], item: parts[2] };
@@ -61,6 +63,8 @@ export function hrefOf(route: Route): string {
       return "/#/";
     case "pricing":
       return "/#/pricing";
+    case "profile":
+      return "/#/profile";
     case "practice":
       return `/#/practice/${route.area}${route.item ? `/${encodeURIComponent(route.item)}` : ""}`;
     case "course":

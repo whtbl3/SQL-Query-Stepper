@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { SkillRadar, skillsOf } from "./SkillRadar";
 import { dayOf, readDays, streakOf, xpOf } from "./activity";
 import { ProgressBar } from "./bits";
 import type { Progress } from "./progress";
@@ -159,7 +160,15 @@ function Heatmap({ counts, today }: { counts: Map<string, number>; today: string
 }
 
 /** The four figures beside the course card: streak, XP and level, chalk, solved problems. */
-export function StatTiles({ progress, rewards }: { progress: Progress; rewards?: Rewards | null }) {
+export function StatTiles({
+  progress,
+  rewards,
+  wide = false,
+}: {
+  progress: Progress;
+  rewards?: Rewards | null;
+  wide?: boolean;
+}) {
   const today = dayOf(new Date());
   const steps = readDays();
   const events = rewards?.events ?? [];
@@ -171,7 +180,7 @@ export function StatTiles({ progress, rewards }: { progress: Progress; rewards?:
   const solved = events.filter((e) => e.kind === "sql-interview" || e.kind === "python-interview");
   const activeToday = (counts.get(today) ?? 0) > 0;
   return (
-    <div className="dash-tiles">
+    <div className={`dash-tiles${wide ? " is-wide" : ""}`}>
       <div className="dash-tile tile-streak" data-on={activeToday || undefined}>
         <span className="tile-label">Day streak</span>
         <span className="tile-value">
@@ -194,7 +203,7 @@ export function StatTiles({ progress, rewards }: { progress: Progress; rewards?:
           {to - xp} XP to level {level + 1}
         </span>
       </div>
-      <a className="dash-tile tile-chalk" href="#chalk-title">
+      <a className="dash-tile tile-chalk" href={hrefOf({ name: "profile" })}>
         <span className="tile-label">Chalk</span>
         <span className="tile-value">
           <ChalkIcon size={22} />
@@ -226,10 +235,9 @@ const KIND_LABEL: Record<RewardEvent["kind"], string> = {
   welcome: "Welcome chalk",
 };
 
-function itemName(event: RewardEvent): string {
-  if (event.kind === "welcome") return "To start you off";
+function itemName(item: string): string {
   // A lesson exercise is "<lesson>/<exercise>": the lesson says more than the exercise's id.
-  const id = event.item.split("/")[0];
+  const id = item.split("/")[0];
   const words = id.replace(/^(pyi|cl|dl)-/, "").replace(/[-_]+/g, " ");
   return words.charAt(0).toUpperCase() + words.slice(1);
 }
@@ -295,7 +303,7 @@ function ChalkPanel({ rewards }: { rewards: Rewards | null | undefined }) {
               {recent.map((event) => (
                 <li key={`${event.kind}/${event.item}`}>
                   <span className="recent-what">
-                    <b>{itemName(event)}</b>
+                    <b>{event.kind === "welcome" ? "To start you off" : itemName(event.item)}</b>
                     <span className="meta">
                       {KIND_LABEL[event.kind]} · {ago(event.at)}
                     </span>
@@ -320,14 +328,101 @@ function ChalkPanel({ rewards }: { rewards: Rewards | null | undefined }) {
   );
 }
 
-/** Below the hero: the year of activity, then chalk. */
-export function Dashboard({ rewards }: { rewards: Rewards | null | undefined }) {
+/** The round mark of a learner: their initial, in the bar and on their page. */
+export function Avatar({ name, size = 32 }: { name: string; size?: number }) {
+  return (
+    <span
+      className="avatar-mark"
+      aria-hidden="true"
+      style={{ width: size, height: size, fontSize: size * 0.45 }}
+    >
+      {name.trim().charAt(0).toUpperCase() || "?"}
+    </span>
+  );
+}
+
+function memberSince(seconds: number) {
+  const day = new Date(seconds * 1000);
+  return `${MONTHS[day.getMonth()]} ${day.getFullYear()}`;
+}
+
+/** What chalk opened, newest first, each a link back to its problem. */
+function Opened({ rewards }: { rewards: Rewards }) {
+  if (!rewards.unlocks.length) return null;
+  return (
+    <section className="dash-card" aria-labelledby="opened-title">
+      <header className="dash-card-head">
+        <h2 id="opened-title">Opened with chalk</h2>
+      </header>
+      <ul className="chalk-recent">
+        {[...rewards.unlocks].reverse().map((unlock) => (
+          <li key={`${unlock.item}/${unlock.what}`}>
+            <span className="recent-what">
+              <a href={hrefOf({ name: "practice", area: "interviews", item: unlock.item })}>
+                <b>{itemName(unlock.item)}</b>
+              </a>
+              <span className="meta">
+                {unlock.what === "solution" ? "Answer" : "Hidden tests"} · {ago(unlock.at)}
+              </span>
+            </span>
+            <span className="recent-gain">−{unlock.cost}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+/** The learner's own page (#/profile): who, the four figures, a year of days, chalk. */
+export function ProfilePage({
+  progress,
+  name,
+  onSignIn,
+}: {
+  progress: Progress;
+  name: string | null;
+  onSignIn: () => void;
+}) {
+  const rewards = useRewards();
   const today = dayOf(new Date());
   const counts = countDays(readDays(), rewards?.events ?? []);
+  if (!name)
+    return (
+      <main className="ui page profile">
+        <section className="profile-empty">
+          <h1>Your profile</h1>
+          <p className="lead">Sign in to see your streak, XP and chalk.</p>
+          <button type="button" className="btn btn-primary" onClick={onSignIn}>
+            Sign in
+          </button>
+        </section>
+      </main>
+    );
+  const profile = rewards?.profile;
   return (
-    <section className="dashboard" aria-label="Your activity">
-      <Heatmap counts={counts} today={today} />
-      <ChalkPanel rewards={rewards} />
-    </section>
+    <main className="ui page profile">
+      <header className="profile-head">
+        <Avatar name={profile?.name ?? name} size={72} />
+        <div className="profile-who">
+          <h1>{profile?.name ?? name}</h1>
+          <p className="meta">
+            {profile?.email && <span>{profile.email}</span>}
+            {profile?.since ? <span>Learning since {memberSince(profile.since)}</span> : null}
+            {!rewards?.personal && <span>The shared account keeps no chalk.</span>}
+          </p>
+        </div>
+        <span className="profile-balance" title="Chalk">
+          <ChalkIcon size={22} />
+          {rewards?.free ? "∞" : (rewards?.balance ?? 0)}
+        </span>
+      </header>
+      <div className="dashboard">
+        <SkillRadar skills={skillsOf(progress, rewards, new Set(counts.keys()), today)} />
+        <StatTiles progress={progress} rewards={rewards} wide />
+        <Heatmap counts={counts} today={today} />
+        <ChalkPanel rewards={rewards} />
+        {rewards && <Opened rewards={rewards} />}
+      </div>
+    </main>
   );
 }

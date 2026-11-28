@@ -219,6 +219,15 @@ def google_user(sub: str, email: str | None, name: str) -> int:
         return db.execute("SELECT id FROM users WHERE google_sub = ?", (sub,)).fetchone()[0]
 
 
+def profile_of(user_id: int) -> dict | None:
+    """A Google account's name, email and first sign-in (unix seconds), for its own page."""
+    with _db() as db:
+        row = db.execute(
+            "SELECT name, email, created_at FROM users WHERE id = ?", (user_id,)
+        ).fetchone()
+    return dict(zip(("name", "email", "since"), row, strict=True)) if row else None
+
+
 def progress_of(user_id: int) -> dict[str, str]:
     with _db() as db:
         row = db.execute("SELECT data FROM progress WHERE user_id = ?", (user_id,)).fetchone()

@@ -1,7 +1,7 @@
 import { type CSSProperties, Suspense, lazy, useEffect, useRef, useState } from "react";
 import { unitTitleIn, useContentLang } from "../content/lang";
 import { ChalkPlot } from "./Brand";
-import { Dashboard, StatTiles, useRewards } from "./Dashboard";
+import { StatTiles, useRewards } from "./Dashboard";
 import { AreaIcon, SubjectIcon } from "./SubjectIcon";
 import { Lock, ProgressBar } from "./bits";
 import {
@@ -328,9 +328,6 @@ export function Home({
   return (
     <main className={`ui page home ${name ? "home-member" : "home-public"}`} ref={page}>
       <Hero progress={progress} name={name} personal={personal} rewards={rewards} />
-      {name && (continueTarget(hasContent, progress) || active(rewards)) && (
-        <Dashboard rewards={rewards} />
-      )}
       <section className="explore-areas" aria-labelledby="areas-title" data-reveal>
         <div className="area-heading">
           <h2 id="areas-title">

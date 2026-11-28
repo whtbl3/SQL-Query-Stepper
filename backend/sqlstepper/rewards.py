@@ -16,12 +16,14 @@ from dataclasses import dataclass
 from sqlstepper import auth, premium
 from sqlstepper.auth import Account
 
-WELCOME = 5
 # What a first correct submit earns, by difficulty: (XP, chalk).
 INTERVIEW = {"Easy": (20, 2), "Medium": (30, 3), "Hard": (50, 5)}
 # A lesson exercise the server graded correct: chalk only (its XP is the lesson step's).
 EXERCISE = (0, 1)
 PRICES = {"hidden": 3, "solution": 5}
+# A new Google account starts with WELCOME chalk (kept, owner 2026-11-28): enough to try one
+# unlock before the first solve.
+WELCOME = 5
 KINDS = {"sql-interview", "python-interview", "sql-exercise", "python-exercise", "welcome"}
 SOLVED = ("sql-interview", "python-interview")
 
@@ -68,6 +70,11 @@ def solved_exercise(account: Account | None, kind: str, item: str) -> bool:
     return record(account, kind, item, *EXERCISE)
 
 
+def welcome(account: Account | None) -> None:
+    """The first chalk, given once, so a new learner can try an unlock."""
+    record(account, "welcome", "welcome", 0, WELCOME)
+
+
 def wallet(account: Account | None) -> Wallet:
     user = _personal(account)
     if user is None:
@@ -80,11 +87,6 @@ def wallet(account: Account | None) -> Wallet:
             "SELECT COALESCE(SUM(cost), 0) FROM reward_unlocks WHERE user_id = ?", (user,)
         ).fetchone()[0]
     return Wallet(earned - spent, earned, spent)
-
-
-def welcome(account: Account | None) -> None:
-    """The first chalk, given once, so a new learner can try an unlock."""
-    record(account, "welcome", "welcome", 0, WELCOME)
 
 
 def events(account: Account | None) -> list[dict]:

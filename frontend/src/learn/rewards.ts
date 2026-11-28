@@ -25,7 +25,14 @@ export interface Rewards {
     exercise: number;
     welcome: number;
   };
+  /** The viewer's own name, email and first sign-in (unix seconds); a Google account only. */
+  profile: { name: string; email: string | null; since: number } | null;
   events: RewardEvent[];
+  /** By area and difficulty: the library's size and what this viewer solved. */
+  interviews?: Record<
+    "sql" | "python",
+    { total: Record<string, number>; solved: Record<string, number> }
+  >;
   unlocks: { item: string; what: "hidden" | "solution"; cost: number; at: number }[];
 }
 

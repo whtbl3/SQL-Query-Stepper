@@ -21,6 +21,8 @@ _Last updated: 2026-11-28 (dashboard and chalk, spec 065; Premium off)._
   correct interview submit 2/3/5, lesson exercise 1, 5 to start) and opens an interview's
   hidden tests (3) or answer (5); solving opens both. Interview answers are no longer free to
   everyone: sign in and spend chalk, or solve. Tables `reward_events`, `reward_unlocks`.
+  Signed in, the bar shows an avatar menu; `#/profile` holds the Skills chart (six areas
+  0–99 and an Overall, like a player's attributes), the tiles, the year of days and chalk.
 - **Interview problems (233)**: every problem has a structured brief (task, each returned
   column, rules) in `datasets/interview_cases/briefs.json`; check with
   `python3 scripts/check_interview_briefs.py`.
