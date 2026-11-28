@@ -133,11 +133,8 @@
   background: var(--color-bg);
   border-bottom-color: var(--color-line);
 }
-:root[data-theme="dark"] .brand-board {
-  fill: var(--color-yellow-chalk);
-}
-:root[data-theme="dark"] .brand-line {
-  stroke: var(--color-board-green);
+:root[data-theme="dark"] .brand-rim {
+  stroke: color-mix(in srgb, var(--color-chalk-white) 26%, transparent);
 }
 :root[data-theme="dark"] .brand-word {
   color: var(--color-text);

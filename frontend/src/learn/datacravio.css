@@ -59,7 +59,7 @@
   margin-right: auto;
   padding-left: 0;
 }
-/* The brand (Brand.tsx): a green board with one chalk line, and the wordmark beside it. */
+/* The brand (Brand.tsx): L and C drawn as a chart (axes and a donut) on a green board. */
 .brand-lockup {
   display: inline-flex;
   align-items: center;
@@ -75,20 +75,23 @@
 .brand-board {
   fill: var(--color-board-green);
 }
-.brand-line {
+.brand-rim {
+  stroke: color-mix(in srgb, var(--color-chalk-white) 16%, transparent);
+}
+.brand-axis {
+  stroke: var(--color-chalk-white);
+}
+.brand-ring {
   stroke: var(--color-yellow-chalk);
+}
+.brand-slice {
+  stroke: var(--color-pink-chalk);
 }
 .brand-word {
   color: var(--color-board-green);
   font-family: var(--font-body);
   font-weight: 800;
   letter-spacing: -0.045em;
-}
-.brand-lockup.on-dark .brand-board {
-  fill: var(--color-yellow-chalk);
-}
-.brand-lockup.on-dark .brand-line {
-  stroke: var(--color-board-green);
 }
 .brand-lockup.on-dark .brand-word {
   color: var(--color-chalk-white);
