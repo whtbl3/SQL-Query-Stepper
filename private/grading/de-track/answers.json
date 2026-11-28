@@ -724,5 +724,1125 @@
    0,
    1
   ]
+ },
+ "de-stream-event-day": {
+  "kind": "streaming",
+  "explain": {
+   "en": "A late scan still belongs to the day it happened, so it updates an earlier day's count. Counting by arrival would move it to the wrong day.",
+   "vi": "Lượt quét đến trễ vẫn thuộc về ngày nó xảy ra, nên nó cập nhật số đếm của ngày trước đó. Đếm theo lúc đến sẽ xếp nó vào nhầm ngày."
+  },
+  "reference": "def count_by_event_day(batches: list[list[list[str]]]) -> list[list[list]]:\n    counts: dict[str, int] = {}\n    out = []\n    for batch in batches:\n        for _event_id, event_at in batch:\n            day = event_at[:10]\n            counts[day] = counts.get(day, 0) + 1\n        out.append([[day, counts[day]] for day in sorted(counts)])\n    return out\n",
+  "name": "count_by_event_day",
+  "driver": "args = __import__(\"json\").loads(input())\nresult = count_by_event_day(*args)\nprint(__import__(\"json\").dumps(result, sort_keys=True))\n",
+  "cases": [
+   {
+    "stdin": "[[[[\"p1\", \"2026-01-11T23:59Z\"], [\"p2\", \"2026-01-12T00:01Z\"]], [[\"p3\", \"2026-01-11T23:58Z\"]]]]\n",
+    "expected": "[[[\"2026-01-11\", 1], [\"2026-01-12\", 1]], [[\"2026-01-11\", 2], [\"2026-01-12\", 1]]]"
+   },
+   {
+    "stdin": "[[[[\"a\", \"2026-03-01T10:00Z\"]], [], [[\"b\", \"2026-03-01T12:00Z\"]]]]\n",
+    "expected": "[[[\"2026-03-01\", 1]], [[\"2026-03-01\", 1]], [[\"2026-03-01\", 2]]]"
+   },
+   {
+    "stdin": "[[[[\"a\", \"2026-03-02T08:00Z\"], [\"b\", \"2026-02-28T23:59Z\"]], [[\"c\", \"2026-03-01T00:00Z\"]]]]\n",
+    "expected": "[[[\"2026-02-28\", 1], [\"2026-03-02\", 1]], [[\"2026-02-28\", 1], [\"2026-03-01\", 1], [\"2026-03-02\", 1]]]"
+   },
+   {
+    "stdin": "[[[]]]\n",
+    "expected": "[[]]"
+   },
+   {
+    "stdin": "[[[[\"x\", \"2026-05-01T00:00Z\"], [\"x\", \"2026-05-01T00:00Z\"]], [[\"y\", \"2026-04-30T23:59Z\"]]]]\n",
+    "expected": "[[[\"2026-05-01\", 2]], [[\"2026-04-30\", 1], [\"2026-05-01\", 2]]]"
+   },
+   {
+    "stdin": "[[[[\"a\", \"2025-12-31T23:59Z\"]], [[\"b\", \"2026-01-01T00:00Z\"], [\"c\", \"2025-12-31T00:00Z\"]]]]\n",
+    "expected": "[[[\"2025-12-31\", 1]], [[\"2025-12-31\", 2], [\"2026-01-01\", 1]]]"
+   }
+  ]
+ },
+ "de-stream-tumbling": {
+  "kind": "streaming",
+  "explain": {
+   "en": "Half-open windows give every instant exactly one window. A late row (s3) simply adds to the window it belongs to, because nothing has closed it.",
+   "vi": "Cửa sổ nửa mở cho mỗi thời điểm đúng một cửa sổ. Dòng đến trễ (s3) chỉ cộng vào cửa sổ của nó, vì chưa có gì đóng cửa sổ đó lại."
+  },
+  "reference": "def tumbling_totals(batches: list[list[list]]) -> list[list[list]]:\n    def minutes(t: str) -> int:\n        return int(t[:2]) * 60 + int(t[3:5])\n\n    def clock(m: int) -> str:\n        return f\"{m // 60:02d}:{m % 60:02d}\"\n\n    sums: dict[int, int] = {}\n    out = []\n    for batch in batches:\n        for _event_id, event_at, value in batch:\n            start = minutes(event_at) // 5 * 5\n            sums[start] = sums.get(start, 0) + value\n        out.append([[clock(s), clock(s + 5), sums[s]] for s in sorted(sums)])\n    return out\n",
+  "name": "tumbling_totals",
+  "driver": "args = __import__(\"json\").loads(input())\nresult = tumbling_totals(*args)\nprint(__import__(\"json\").dumps(result, sort_keys=True))\n",
+  "cases": [
+   {
+    "stdin": "[[[[\"s1\", \"10:04:59\", 2], [\"s2\", \"10:05:00\", 7]], [[\"s3\", \"10:00:00\", 3]]]]\n",
+    "expected": "[[[\"10:00\", \"10:05\", 2], [\"10:05\", \"10:10\", 7]], [[\"10:00\", \"10:05\", 5], [\"10:05\", \"10:10\", 7]]]"
+   },
+   {
+    "stdin": "[[[[\"a\", \"09:59:59\", 1], [\"b\", \"10:00:00\", 1]]]]\n",
+    "expected": "[[[\"09:55\", \"10:00\", 1], [\"10:00\", \"10:05\", 1]]]"
+   },
+   {
+    "stdin": "[[[[\"a\", \"10:14:00\", 5]], [[\"b\", \"10:10:30\", -2], [\"c\", \"10:15:00\", 4]]]]\n",
+    "expected": "[[[\"10:10\", \"10:15\", 5]], [[\"10:10\", \"10:15\", 3], [\"10:15\", \"10:20\", 4]]]"
+   },
+   {
+    "stdin": "[[[], []]]\n",
+    "expected": "[[], []]"
+   },
+   {
+    "stdin": "[[[[\"a\", \"00:00:00\", 3]], [[\"b\", \"00:04:59\", 4], [\"c\", \"23:54:59\", 1]]]]\n",
+    "expected": "[[[\"00:00\", \"00:05\", 3]], [[\"00:00\", \"00:05\", 7], [\"23:50\", \"23:55\", 1]]]"
+   },
+   {
+    "stdin": "[[[[\"a\", \"12:00:00\", 0], [\"b\", \"12:01:00\", 0]]]]\n",
+    "expected": "[[[\"12:00\", \"12:05\", 0]]]"
+   }
+  ]
+ },
+ "de-stream-sliding": {
+  "kind": "streaming",
+  "explain": {
+   "en": "With a slide smaller than the window, windows overlap and one row is counted in several of them. That is why a sliding total is not the same as a tumbling one.",
+   "vi": "Khi bước trượt nhỏ hơn độ dài cửa sổ, các cửa sổ chồng lên nhau và một dòng được tính ở nhiều cửa sổ. Vì vậy tổng theo cửa sổ trượt khác với tổng theo cửa sổ rời."
+  },
+  "reference": "def sliding_totals(batches: list[list[list]]) -> list[list[list]]:\n    def minutes(t: str) -> int:\n        return int(t[:2]) * 60 + int(t[3:5])\n\n    def clock(m: int) -> str:\n        return f\"{m // 60:02d}:{m % 60:02d}\"\n\n    sums: dict[int, int] = {}\n    out = []\n    for batch in batches:\n        for _event_id, event_at, value in batch:\n            t = minutes(event_at)\n            last = t // 5 * 5\n            for start in (last - 5, last):\n                if start >= 0 and start <= t < start + 10:\n                    sums[start] = sums.get(start, 0) + value\n        out.append([[clock(s), sums[s]] for s in sorted(sums)])\n    return out\n",
+  "name": "sliding_totals",
+  "driver": "args = __import__(\"json\").loads(input())\nresult = sliding_totals(*args)\nprint(__import__(\"json\").dumps(result, sort_keys=True))\n",
+  "cases": [
+   {
+    "stdin": "[[[[\"r1\", \"10:07\", 4]], [[\"r2\", \"10:10\", 6]]]]\n",
+    "expected": "[[[\"10:00\", 4], [\"10:05\", 4]], [[\"10:00\", 4], [\"10:05\", 10], [\"10:10\", 6]]]"
+   },
+   {
+    "stdin": "[[[[\"a\", \"00:02\", 3]]]]\n",
+    "expected": "[[[\"00:00\", 3]]]"
+   },
+   {
+    "stdin": "[[[[\"a\", \"10:05\", 1], [\"b\", \"10:09\", 2]], [[\"c\", \"10:14\", 5]]]]\n",
+    "expected": "[[[\"10:00\", 3], [\"10:05\", 3]], [[\"10:00\", 3], [\"10:05\", 8], [\"10:10\", 5]]]"
+   },
+   {
+    "stdin": "[[[]]]\n",
+    "expected": "[[]]"
+   },
+   {
+    "stdin": "[[[[\"a\", \"00:00\", 1]], [[\"b\", \"00:05\", 1], [\"c\", \"00:10\", 1]]]]\n",
+    "expected": "[[[\"00:00\", 1]], [[\"00:00\", 2], [\"00:05\", 2], [\"00:10\", 1]]]"
+   },
+   {
+    "stdin": "[[[[\"a\", \"23:58\", 2], [\"b\", \"23:50\", 3]]]]\n",
+    "expected": "[[[\"23:45\", 3], [\"23:50\", 5], [\"23:55\", 2]]]"
+   }
+  ]
+ },
+ "de-stream-first-wins": {
+  "kind": "streaming",
+  "explain": {
+   "en": "A stable event id is what makes retries harmless. Here the state never forgets, which is fine for a small exercise; real jobs bound it with a time-to-live.",
+   "vi": "Event id ổn định là thứ giúp retry vô hại. Ở đây state không bao giờ quên, ổn cho bài tập nhỏ; job thật sẽ giới hạn nó bằng thời hạn sống (TTL)."
+  },
+  "reference": "def first_copy_wins(batches: list[list[list]]) -> list[list[list]]:\n    kept: dict[str, int] = {}\n    out = []\n    for batch in batches:\n        for event_id, _event_at, value in batch:\n            if event_id not in kept:\n                kept[event_id] = value\n        out.append([[e, kept[e]] for e in sorted(kept)])\n    return out\n",
+  "name": "first_copy_wins",
+  "driver": "args = __import__(\"json\").loads(input())\nresult = first_copy_wins(*args)\nprint(__import__(\"json\").dumps(result, sort_keys=True))\n",
+  "cases": [
+   {
+    "stdin": "[[[[\"n1\", \"10:01\", 8], [\"n1\", \"10:01\", 80]], [[\"n2\", \"10:02\", 5], [\"n1\", \"10:01\", 8]]]]\n",
+    "expected": "[[[\"n1\", 8]], [[\"n1\", 8], [\"n2\", 5]]]"
+   },
+   {
+    "stdin": "[[[[\"a\", \"10:00\", 1]], [[\"a\", \"10:00\", 2]], [[\"a\", \"10:00\", 3]]]]\n",
+    "expected": "[[[\"a\", 1]], [[\"a\", 1]], [[\"a\", 1]]]"
+   },
+   {
+    "stdin": "[[[[\"b\", \"10:00\", 2], [\"a\", \"10:01\", 1]]]]\n",
+    "expected": "[[[\"a\", 1], [\"b\", 2]]]"
+   },
+   {
+    "stdin": "[[[], [[\"z\", \"11:00\", 0]]]]\n",
+    "expected": "[[], [[\"z\", 0]]]"
+   },
+   {
+    "stdin": "[[[[\"k\", \"09:00\", 5], [\"k\", \"09:30\", 6], [\"j\", \"09:00\", 7]]]]\n",
+    "expected": "[[[\"j\", 7], [\"k\", 5]]]"
+   }
+  ]
+ },
+ "de-stream-running-count": {
+  "kind": "streaming",
+  "explain": {
+   "en": "A streaming aggregation keeps state between micro-batches; resetting it per batch would report only the latest batch's counts.",
+   "vi": "Phép gộp streaming giữ state giữa các micro-batch; đặt lại state mỗi batch sẽ chỉ báo số đếm của batch mới nhất."
+  },
+  "reference": "def route_counts(batches: list[list[list[str]]]) -> list[list[list]]:\n    counts: dict[str, int] = {}\n    out = []\n    for batch in batches:\n        for _event_id, route_id, _event_at in batch:\n            counts[route_id] = counts.get(route_id, 0) + 1\n        out.append([[r, counts[r]] for r in sorted(counts)])\n    return out\n",
+  "name": "route_counts",
+  "driver": "args = __import__(\"json\").loads(input())\nresult = route_counts(*args)\nprint(__import__(\"json\").dumps(result, sort_keys=True))\n",
+  "cases": [
+   {
+    "stdin": "[[[[\"x1\", \"R\", \"10:01\"], [\"x2\", \"R\", \"10:02\"]], [[\"x3\", \"S\", \"10:03\"], [\"x4\", \"R\", \"10:04\"]]]]\n",
+    "expected": "[[[\"R\", 2]], [[\"R\", 3], [\"S\", 1]]]"
+   },
+   {
+    "stdin": "[[[], [[\"a\", \"Q\", \"10:00\"]]]]\n",
+    "expected": "[[], [[\"Q\", 1]]]"
+   },
+   {
+    "stdin": "[[[[\"a\", \"B\", \"10:00\"], [\"b\", \"A\", \"10:00\"]]]]\n",
+    "expected": "[[[\"A\", 1], [\"B\", 1]]]"
+   },
+   {
+    "stdin": "[[[]]]\n",
+    "expected": "[[]]"
+   },
+   {
+    "stdin": "[[[[\"a\", \"R\", \"10:00\"]], [], [[\"b\", \"R\", \"10:01\"]]]]\n",
+    "expected": "[[[\"R\", 1]], [[\"R\", 1]], [[\"R\", 2]]]"
+   }
+  ]
+ },
+ "de-stream-lookup-enrich": {
+  "kind": "streaming",
+  "explain": {
+   "en": "An inner join would silently drop scans from unknown depots; keeping them with a missing region makes the gap visible so it can be fixed upstream.",
+   "vi": "Inner join sẽ âm thầm bỏ các lượt quét của kho không xác định; giữ chúng với vùng trống làm lộ ra chỗ thiếu để sửa ở phía nguồn."
+  },
+  "reference": "def enrich_scans(depots: dict[str, str], batches: list[list[list[str]]]) -> list[list[list]]:\n    seen: dict[str, str | None] = {}\n    out = []\n    for batch in batches:\n        for event_id, depot_id, _event_at in batch:\n            seen[event_id] = depots.get(depot_id)\n        out.append([[e, seen[e]] for e in sorted(seen)])\n    return out\n",
+  "name": "enrich_scans",
+  "driver": "args = __import__(\"json\").loads(input())\nresult = enrich_scans(*args)\nprint(__import__(\"json\").dumps(result, sort_keys=True))\n",
+  "cases": [
+   {
+    "stdin": "[{\"d1\": \"North\"}, [[[\"a\", \"d1\", \"10:01\"], [\"b\", \"d9\", \"10:02\"]], [[\"c\", \"d1\", \"10:03\"]]]]\n",
+    "expected": "[[[\"a\", \"North\"], [\"b\", null]], [[\"a\", \"North\"], [\"b\", null], [\"c\", \"North\"]]]"
+   },
+   {
+    "stdin": "[{}, [[[\"a\", \"d1\", \"10:00\"]]]]\n",
+    "expected": "[[[\"a\", null]]]"
+   },
+   {
+    "stdin": "[{\"d1\": \"North\", \"d2\": \"South\"}, [[[\"b\", \"d2\", \"10:00\"]], [[\"a\", \"d1\", \"10:01\"]]]]\n",
+    "expected": "[[[\"b\", \"South\"]], [[\"a\", \"North\"], [\"b\", \"South\"]]]"
+   },
+   {
+    "stdin": "[{\"d1\": \"North\"}, [[]]]\n",
+    "expected": "[[]]"
+   },
+   {
+    "stdin": "[{\"d1\": \"East\"}, [[[\"z\", \"d1\", \"09:00\"], [\"y\", \"d3\", \"09:01\"]], [], [[\"x\", \"d1\", \"09:02\"]]]]\n",
+    "expected": "[[[\"y\", null], [\"z\", \"East\"]], [[\"y\", null], [\"z\", \"East\"]], [[\"x\", \"East\"], [\"y\", null], [\"z\", \"East\"]]]"
+   }
+  ]
+ },
+ "de-stream-processing-time": {
+  "kind": "streaming",
+  "explain": {
+   "en": "Processing-time results depend on when the job ran: the same event replayed later counts in a later window. Event time gives the same answer however often you replay.",
+   "vi": "Kết quả theo processing time phụ thuộc lúc job chạy: cùng một sự kiện chạy lại sau sẽ được đếm ở cửa sổ muộn hơn. Event time cho cùng một kết quả dù chạy lại bao nhiêu lần."
+  },
+  "reference": "def processing_time_counts(batches: list[list[list[str]]]) -> list[list[list]]:\n    def minutes(t: str) -> int:\n        return int(t[:2]) * 60 + int(t[3:5])\n\n    def clock(m: int) -> str:\n        return f\"{m // 60:02d}:{m % 60:02d}\"\n\n    counts: dict[int, int] = {}\n    out = []\n    for batch in batches:\n        for _event_id, _event_at, processed_at in batch:\n            start = minutes(processed_at) // 5 * 5\n            counts[start] = counts.get(start, 0) + 1\n        out.append([[clock(s), counts[s]] for s in sorted(counts)])\n    return out\n",
+  "name": "processing_time_counts",
+  "driver": "args = __import__(\"json\").loads(input())\nresult = processing_time_counts(*args)\nprint(__import__(\"json\").dumps(result, sort_keys=True))\n",
+  "cases": [
+   {
+    "stdin": "[[[[\"a\", \"10:01\", \"10:06\"], [\"b\", \"10:06\", \"10:06\"]], [[\"c\", \"10:02\", \"10:11\"]]]]\n",
+    "expected": "[[[\"10:05\", 2]], [[\"10:05\", 2], [\"10:10\", 1]]]"
+   },
+   {
+    "stdin": "[[[[\"a\", \"09:00\", \"10:04\"]]]]\n",
+    "expected": "[[[\"10:00\", 1]]]"
+   },
+   {
+    "stdin": "[[[[\"a\", \"10:00\", \"10:00\"]], [[\"a\", \"10:00\", \"10:20\"]]]]\n",
+    "expected": "[[[\"10:00\", 1]], [[\"10:00\", 1], [\"10:20\", 1]]]"
+   },
+   {
+    "stdin": "[[[]]]\n",
+    "expected": "[[]]"
+   },
+   {
+    "stdin": "[[[[\"a\", \"23:59\", \"00:01\"], [\"b\", \"00:00\", \"00:04\"]]]]\n",
+    "expected": "[[[\"00:00\", 2]]]"
+   }
+  ]
+ },
+ "de-stream-apply-cdc": {
+  "kind": "streaming",
+  "explain": {
+   "en": "Full images make updates simple: the latest change for a key is its state. Deletes must remove the row, or the target keeps entities the source no longer has.",
+   "vi": "Ảnh đầy đủ làm update đơn giản: thay đổi mới nhất của một khóa chính là trạng thái của nó. Delete phải xóa dòng, nếu không bảng đích giữ những thực thể mà nguồn không còn."
+  },
+  "reference": "def apply_changes(batches: list[list[list]]) -> list[list[list]]:\n    target: dict[str, str] = {}\n    out = []\n    for batch in batches:\n        for entity_id, op, label in batch:\n            if op == \"D\":\n                target.pop(entity_id, None)\n            else:\n                target[entity_id] = label\n        out.append([[e, target[e]] for e in sorted(target)])\n    return out\n",
+  "name": "apply_changes",
+  "driver": "args = __import__(\"json\").loads(input())\nresult = apply_changes(*args)\nprint(__import__(\"json\").dumps(result, sort_keys=True))\n",
+  "cases": [
+   {
+    "stdin": "[[[[\"v1\", \"I\", \"blue\"], [\"v2\", \"I\", \"green\"]], [[\"v1\", \"U\", \"red\"], [\"v2\", \"D\", null]]]]\n",
+    "expected": "[[[\"v1\", \"blue\"], [\"v2\", \"green\"]], [[\"v1\", \"red\"]]]"
+   },
+   {
+    "stdin": "[[[[\"a\", \"I\", \"x\"], [\"a\", \"D\", null], [\"a\", \"I\", \"y\"]]]]\n",
+    "expected": "[[[\"a\", \"y\"]]]"
+   },
+   {
+    "stdin": "[[[[\"a\", \"D\", null]], [[\"b\", \"I\", \"z\"]]]]\n",
+    "expected": "[[], [[\"b\", \"z\"]]]"
+   },
+   {
+    "stdin": "[[[]]]\n",
+    "expected": "[[]]"
+   },
+   {
+    "stdin": "[[[[\"a\", \"I\", \"1\"]], [[\"a\", \"U\", \"2\"]], [[\"a\", \"U\", \"3\"], [\"b\", \"I\", \"4\"]]]]\n",
+    "expected": "[[[\"a\", \"1\"]], [[\"a\", \"2\"]], [[\"a\", \"3\"], [\"b\", \"4\"]]]"
+   }
+  ]
+ },
+ "de-stream-update-mode": {
+  "kind": "streaming",
+  "explain": {
+   "en": "Update mode sends only changed keys; a consumer rebuilds the full table by upserting them. Complete mode would resend every key each time.",
+   "vi": "Update mode chỉ gửi các khóa thay đổi; bên nhận dựng lại cả bảng bằng cách upsert chúng. Complete mode sẽ gửi lại mọi khóa mỗi lần."
+  },
+  "reference": "def changed_lanes(batches: list[list[list[str]]]) -> list[list[list]]:\n    counts: dict[str, int] = {}\n    out = []\n    for batch in batches:\n        touched = set()\n        for _event_id, lane, _event_at in batch:\n            counts[lane] = counts.get(lane, 0) + 1\n            touched.add(lane)\n        out.append([[lane, counts[lane]] for lane in sorted(touched)])\n    return out\n",
+  "name": "changed_lanes",
+  "driver": "args = __import__(\"json\").loads(input())\nresult = changed_lanes(*args)\nprint(__import__(\"json\").dumps(result, sort_keys=True))\n",
+  "cases": [
+   {
+    "stdin": "[[[[\"a\", \"L1\", \"10:01\"], [\"b\", \"L2\", \"10:01\"]], [[\"c\", \"L1\", \"10:02\"]]]]\n",
+    "expected": "[[[\"L1\", 1], [\"L2\", 1]], [[\"L1\", 2]]]"
+   },
+   {
+    "stdin": "[[[], [[\"a\", \"L3\", \"10:00\"]], []]]\n",
+    "expected": "[[], [[\"L3\", 1]], []]"
+   },
+   {
+    "stdin": "[[[[\"a\", \"L1\", \"10:00\"], [\"b\", \"L1\", \"10:01\"]]]]\n",
+    "expected": "[[[\"L1\", 2]]]"
+   },
+   {
+    "stdin": "[[[[\"a\", \"Z\", \"09:00\"]], [[\"b\", \"A\", \"09:00\"], [\"c\", \"Z\", \"09:01\"]]]]\n",
+    "expected": "[[[\"Z\", 1]], [[\"A\", 1], [\"Z\", 2]]]"
+   }
+  ]
+ },
+ "de-stream-offset-replay": {
+  "kind": "streaming",
+  "explain": {
+   "en": "Offsets are only comparable inside one partition, so progress is kept per partition. A record at or below that progress was already applied.",
+   "vi": "Offset chỉ so sánh được trong một partition, nên tiến độ được giữ riêng cho từng partition. Bản ghi có offset không vượt quá tiến độ đó là đã được áp dụng."
+  },
+  "reference": "def skip_replayed(batches: list[list[list]]) -> list[list[str]]:\n    applied: dict[int, int] = {}\n    accepted: list[str] = []\n    out = []\n    for batch in batches:\n        for partition, offset, event_id in batch:\n            if offset > applied.get(partition, -1):\n                applied[partition] = offset\n                accepted.append(event_id)\n        out.append(sorted(accepted))\n    return out\n",
+  "name": "skip_replayed",
+  "driver": "args = __import__(\"json\").loads(input())\nresult = skip_replayed(*args)\nprint(__import__(\"json\").dumps(result, sort_keys=True))\n",
+  "cases": [
+   {
+    "stdin": "[[[[0, 0, \"a\"], [1, 0, \"b\"]], [[0, 0, \"a\"], [0, 1, \"c\"]]]]\n",
+    "expected": "[[\"a\", \"b\"], [\"a\", \"b\", \"c\"]]"
+   },
+   {
+    "stdin": "[[[[0, 5, \"x\"]], [[0, 5, \"x\"], [0, 4, \"w\"], [0, 6, \"y\"]]]]\n",
+    "expected": "[[\"x\"], [\"x\", \"y\"]]"
+   },
+   {
+    "stdin": "[[[[2, 0, \"a\"], [3, 0, \"b\"]]]]\n",
+    "expected": "[[\"a\", \"b\"]]"
+   },
+   {
+    "stdin": "[[[]]]\n",
+    "expected": "[[]]"
+   },
+   {
+    "stdin": "[[[[0, 0, \"m\"], [0, 1, \"n\"]], [[1, 0, \"o\"], [0, 1, \"n\"], [1, 0, \"o\"], [0, 0, \"m\"]]]]\n",
+    "expected": "[[\"m\", \"n\"], [\"m\", \"n\", \"o\"]]"
+   }
+  ]
+ },
+ "de-stream-watermark-admit": {
+  "kind": "streaming",
+  "explain": {
+   "en": "Advancing the watermark only between batches makes the result independent of row order inside a batch. This exact cutoff is this exercise's policy; engines differ in how strictly they drop late rows.",
+   "vi": "Chỉ dịch watermark giữa các batch làm kết quả không phụ thuộc thứ tự dòng trong batch. Ngưỡng chính xác này là quy ước của bài; các engine khác nhau ở mức độ chặt khi bỏ dòng trễ."
+  },
+  "reference": "def admit_by_watermark(batches: list[list[list[str]]]) -> list[list[str]]:\n    def minutes(t: str) -> int:\n        return int(t[:2]) * 60 + int(t[3:5])\n\n    watermark = None\n    latest = None\n    accepted: list[str] = []\n    out = []\n    for batch in batches:\n        for event_id, event_at in batch:\n            t = minutes(event_at)\n            if watermark is None or t > watermark:\n                accepted.append(event_id)\n                latest = t if latest is None else max(latest, t)\n        if latest is not None:\n            watermark = latest - 2\n        out.append(sorted(accepted))\n    return out\n",
+  "name": "admit_by_watermark",
+  "driver": "args = __import__(\"json\").loads(input())\nresult = admit_by_watermark(*args)\nprint(__import__(\"json\").dumps(result, sort_keys=True))\n",
+  "cases": [
+   {
+    "stdin": "[[[[\"a\", \"10:04\"], [\"b\", \"10:08\"]], [[\"c\", \"10:05\"], [\"d\", \"10:06\"], [\"e\", \"10:12\"]], [[\"f\", \"10:09\"]]]]\n",
+    "expected": "[[\"a\", \"b\"], [\"a\", \"b\", \"e\"], [\"a\", \"b\", \"e\"]]"
+   },
+   {
+    "stdin": "[[[[\"a\", \"10:00\"]], [[\"b\", \"09:58\"], [\"c\", \"09:59\"]]]]\n",
+    "expected": "[[\"a\"], [\"a\", \"c\"]]"
+   },
+   {
+    "stdin": "[[[], [[\"a\", \"08:00\"]], [[\"b\", \"07:59\"]]]]\n",
+    "expected": "[[], [\"a\"], [\"a\", \"b\"]]"
+   },
+   {
+    "stdin": "[[[[\"a\", \"10:10\"], [\"b\", \"10:00\"]], [[\"c\", \"10:08\"], [\"d\", \"10:09\"]]]]\n",
+    "expected": "[[\"a\", \"b\"], [\"a\", \"b\", \"d\"]]"
+   },
+   {
+    "stdin": "[[[[\"z\", \"12:00\"]], [[\"y\", \"11:58\"]], [[\"x\", \"11:59\"]]]]\n",
+    "expected": "[[\"z\"], [\"z\"], [\"x\", \"z\"]]"
+   }
+  ]
+ },
+ "de-stream-finalized-windows": {
+  "kind": "streaming",
+  "explain": {
+   "en": "Append mode only emits results that will never change, so a window waits for the watermark. A row that arrives after its window closed cannot change the published total.",
+   "vi": "Append mode chỉ phát kết quả không bao giờ thay đổi, nên cửa sổ phải đợi watermark. Dòng đến sau khi cửa sổ đã đóng không thể làm thay đổi tổng đã phát."
+  },
+  "reference": "def finalized_windows(batches: list[dict]) -> list[list[list]]:\n    def minutes(t: str) -> int:\n        return int(t[:2]) * 60 + int(t[3:5])\n\n    def clock(m: int) -> str:\n        return f\"{m // 60:02d}:{m % 60:02d}\"\n\n    open_sums: dict[int, int] = {}\n    final: dict[int, int] = {}\n    out = []\n    for batch in batches:\n        for _event_id, event_at, value in batch[\"rows\"]:\n            start = minutes(event_at) // 5 * 5\n            if start in final:\n                continue\n            open_sums[start] = open_sums.get(start, 0) + value\n        watermark = minutes(batch[\"watermark\"])\n        for start in sorted(open_sums):\n            if start + 5 <= watermark:\n                final[start] = open_sums.pop(start)\n        out.append([[clock(s), final[s]] for s in sorted(final)])\n    return out\n",
+  "name": "finalized_windows",
+  "driver": "args = __import__(\"json\").loads(input())\nresult = finalized_windows(*args)\nprint(__import__(\"json\").dumps(result, sort_keys=True))\n",
+  "cases": [
+   {
+    "stdin": "[[{\"rows\": [[\"a\", \"10:01\", 4], [\"b\", \"10:04\", 6]], \"watermark\": \"10:04\"}, {\"rows\": [[\"c\", \"10:03\", 2]], \"watermark\": \"10:05\"}, {\"rows\": [[\"d\", \"10:02\", 9]], \"watermark\": \"10:10\"}]]\n",
+    "expected": "[[], [[\"10:00\", 12]], [[\"10:00\", 12]]]"
+   },
+   {
+    "stdin": "[[{\"rows\": [[\"a\", \"10:00\", 1], [\"b\", \"10:06\", 2]], \"watermark\": \"10:20\"}]]\n",
+    "expected": "[[[\"10:00\", 1], [\"10:05\", 2]]]"
+   },
+   {
+    "stdin": "[[{\"rows\": [[\"a\", \"10:07\", 3]], \"watermark\": \"10:09\"}, {\"rows\": [[\"b\", \"10:08\", 4]], \"watermark\": \"10:10\"}]]\n",
+    "expected": "[[], [[\"10:05\", 7]]]"
+   },
+   {
+    "stdin": "[[{\"rows\": [], \"watermark\": \"10:00\"}]]\n",
+    "expected": "[[]]"
+   },
+   {
+    "stdin": "[[{\"rows\": [[\"a\", \"09:59\", 5]], \"watermark\": \"10:00\"}, {\"rows\": [[\"b\", \"09:56\", 1], [\"c\", \"10:01\", 1]], \"watermark\": \"10:04\"}, {\"rows\": [], \"watermark\": \"10:05\"}]]\n",
+    "expected": "[[[\"09:55\", 5]], [[\"09:55\", 5]], [[\"09:55\", 5], [\"10:00\", 1]]]"
+   }
+  ]
+ },
+ "de-stream-session-merge": {
+  "kind": "streaming",
+  "explain": {
+   "en": "Sessions are not fixed windows: a late event in the gap can merge two sessions that were reported apart, so session results must be allowed to change until they close.",
+   "vi": "Phiên không phải cửa sổ cố định: một sự kiện trễ rơi vào khoảng trống có thể gộp hai phiên đã được báo riêng, nên kết quả theo phiên phải được phép thay đổi cho tới khi đóng."
+  },
+  "reference": "def sessions(batches: list[list[list[str]]]) -> list[list[list]]:\n    def minutes(t: str) -> int:\n        return int(t[:2]) * 60 + int(t[3:5])\n\n    def clock(m: int) -> str:\n        return f\"{m // 60:02d}:{m % 60:02d}\"\n\n    times: dict[str, list[int]] = {}\n    out = []\n    for batch in batches:\n        for _event_id, user, event_at in batch:\n            times.setdefault(user, []).append(minutes(event_at))\n        table = []\n        for user in sorted(times):\n            merged: list[list[int]] = []\n            for t in sorted(times[user]):\n                if merged and t <= merged[-1][1]:\n                    merged[-1][1] = max(merged[-1][1], t + 5)\n                    merged[-1][2] += 1\n                else:\n                    merged.append([t, t + 5, 1])\n            table += [[user, clock(s), clock(e), n] for s, e, n in merged]\n        out.append(table)\n    return out\n",
+  "name": "sessions",
+  "driver": "args = __import__(\"json\").loads(input())\nresult = sessions(*args)\nprint(__import__(\"json\").dumps(result, sort_keys=True))\n",
+  "cases": [
+   {
+    "stdin": "[[[[\"a\", \"u\", \"10:00\"], [\"b\", \"u\", \"10:08\"]], [[\"c\", \"u\", \"10:04\"]]]]\n",
+    "expected": "[[[\"u\", \"10:00\", \"10:05\", 1], [\"u\", \"10:08\", \"10:13\", 1]], [[\"u\", \"10:00\", \"10:13\", 3]]]"
+   },
+   {
+    "stdin": "[[[[\"a\", \"u\", \"10:00\"], [\"b\", \"u\", \"10:05\"]]]]\n",
+    "expected": "[[[\"u\", \"10:00\", \"10:10\", 2]]]"
+   },
+   {
+    "stdin": "[[[[\"a\", \"v\", \"10:00\"], [\"b\", \"u\", \"10:00\"]], [[\"c\", \"v\", \"10:20\"]]]]\n",
+    "expected": "[[[\"u\", \"10:00\", \"10:05\", 1], [\"v\", \"10:00\", \"10:05\", 1]], [[\"u\", \"10:00\", \"10:05\", 1], [\"v\", \"10:00\", \"10:05\", 1], [\"v\", \"10:20\", \"10:25\", 1]]]"
+   },
+   {
+    "stdin": "[[[]]]\n",
+    "expected": "[[]]"
+   },
+   {
+    "stdin": "[[[[\"a\", \"u\", \"10:00\"], [\"b\", \"u\", \"10:06\"]], [[\"c\", \"u\", \"10:02\"], [\"d\", \"w\", \"09:00\"]]]]\n",
+    "expected": "[[[\"u\", \"10:00\", \"10:05\", 1], [\"u\", \"10:06\", \"10:11\", 1]], [[\"u\", \"10:00\", \"10:11\", 3], [\"w\", \"09:00\", \"09:05\", 1]]]"
+   },
+   {
+    "stdin": "[[[[\"a\", \"u\", \"10:00\"], [\"b\", \"u\", \"10:00\"]]]]\n",
+    "expected": "[[[\"u\", \"10:00\", \"10:05\", 2]]]"
+   }
+  ]
+ },
+ "de-stream-ttl-dedupe": {
+  "kind": "streaming",
+  "explain": {
+   "en": "Bounded state is the price of running forever. Once an id expires, a very late duplicate is accepted again, so the TTL must be longer than any retry you expect.",
+   "vi": "State có giới hạn là cái giá để chạy mãi mãi. Khi một id hết hạn, bản trùng đến rất muộn sẽ được nhận lại, nên TTL phải dài hơn mọi lần retry bạn dự kiến."
+  },
+  "reference": "def ttl_dedupe(batches: list[dict]) -> list[list[list]]:\n    def minutes(t: str) -> int:\n        return int(t[:2]) * 60 + int(t[3:5])\n\n    stored: dict[str, int] = {}\n    accepted: dict[str, int] = {}\n    out = []\n    for batch in batches:\n        for event_id, event_at in batch[\"rows\"]:\n            if event_id not in stored:\n                stored[event_id] = minutes(event_at)\n                accepted[event_id] = accepted.get(event_id, 0) + 1\n        watermark = minutes(batch[\"watermark\"])\n        stored = {e: t for e, t in stored.items() if t + 5 > watermark}\n        out.append([[e, accepted[e]] for e in sorted(accepted)])\n    return out\n",
+  "name": "ttl_dedupe",
+  "driver": "args = __import__(\"json\").loads(input())\nresult = ttl_dedupe(*args)\nprint(__import__(\"json\").dumps(result, sort_keys=True))\n",
+  "cases": [
+   {
+    "stdin": "[[{\"rows\": [[\"a\", \"10:00\"]], \"watermark\": \"10:02\"}, {\"rows\": [[\"b\", \"10:04\"]], \"watermark\": \"10:06\"}, {\"rows\": [[\"a\", \"10:07\"]], \"watermark\": \"10:07\"}]]\n",
+    "expected": "[[[\"a\", 1]], [[\"a\", 1], [\"b\", 1]], [[\"a\", 2], [\"b\", 1]]]"
+   },
+   {
+    "stdin": "[[{\"rows\": [[\"a\", \"10:00\"], [\"a\", \"10:00\"]], \"watermark\": \"10:01\"}]]\n",
+    "expected": "[[[\"a\", 1]]]"
+   },
+   {
+    "stdin": "[[{\"rows\": [[\"a\", \"10:00\"]], \"watermark\": \"10:04\"}, {\"rows\": [[\"a\", \"10:01\"]], \"watermark\": \"10:05\"}, {\"rows\": [[\"a\", \"10:02\"]], \"watermark\": \"10:05\"}]]\n",
+    "expected": "[[[\"a\", 1]], [[\"a\", 1]], [[\"a\", 2]]]"
+   },
+   {
+    "stdin": "[[{\"rows\": [], \"watermark\": \"10:00\"}]]\n",
+    "expected": "[[]]"
+   },
+   {
+    "stdin": "[[{\"rows\": [[\"x\", \"09:00\"], [\"y\", \"09:10\"]], \"watermark\": \"09:15\"}, {\"rows\": [[\"x\", \"09:01\"], [\"y\", \"09:11\"]], \"watermark\": \"09:15\"}]]\n",
+    "expected": "[[[\"x\", 1], [\"y\", 1]], [[\"x\", 2], [\"y\", 2]]]"
+   }
+  ]
+ },
+ "de-stream-latest-position": {
+  "kind": "streaming",
+  "explain": {
+   "en": "Last-write-wins by arrival lets a delayed message move a device back in time. Ordering by event time, with a deterministic tie-break, gives the same answer on every replay.",
+   "vi": "Ghi sau thắng theo thứ tự đến khiến một tin nhắn trễ kéo thiết bị lùi về quá khứ. Sắp theo event time, với quy tắc phân xử hòa rõ ràng, cho cùng kết quả mỗi lần chạy lại."
+  },
+  "reference": "def latest_positions(batches: list[list[list[str]]]) -> list[list[list[str]]]:\n    best: dict[str, tuple[str, str, str]] = {}\n    out = []\n    for batch in batches:\n        for device, event_id, event_at, location in batch:\n            current = best.get(device)\n            if current is None or (event_at, event_id) > (current[0], current[1]):\n                best[device] = (event_at, event_id, location)\n        out.append([[d, best[d][1], best[d][2]] for d in sorted(best)])\n    return out\n",
+  "name": "latest_positions",
+  "driver": "args = __import__(\"json\").loads(input())\nresult = latest_positions(*args)\nprint(__import__(\"json\").dumps(result, sort_keys=True))\n",
+  "cases": [
+   {
+    "stdin": "[[[[\"d\", \"e2\", \"10:05\", \"B\"]], [[\"d\", \"e1\", \"10:02\", \"A\"], [\"d\", \"e3\", \"10:05\", \"C\"]]]]\n",
+    "expected": "[[[\"d\", \"e2\", \"B\"]], [[\"d\", \"e3\", \"C\"]]]"
+   },
+   {
+    "stdin": "[[[[\"d\", \"e9\", \"10:00\", \"X\"], [\"d\", \"e1\", \"10:01\", \"Y\"]]]]\n",
+    "expected": "[[[\"d\", \"e1\", \"Y\"]]]"
+   },
+   {
+    "stdin": "[[[[\"a\", \"e1\", \"10:00\", \"P\"], [\"b\", \"e2\", \"09:00\", \"Q\"]], [[\"b\", \"e3\", \"08:00\", \"R\"]]]]\n",
+    "expected": "[[[\"a\", \"e1\", \"P\"], [\"b\", \"e2\", \"Q\"]], [[\"a\", \"e1\", \"P\"], [\"b\", \"e2\", \"Q\"]]]"
+   },
+   {
+    "stdin": "[[[]]]\n",
+    "expected": "[[]]"
+   },
+   {
+    "stdin": "[[[[\"d\", \"e5\", \"10:00\", \"A\"]], [[\"d\", \"e4\", \"10:00\", \"B\"]], [[\"d\", \"e6\", \"10:00\", \"C\"]]]]\n",
+    "expected": "[[[\"d\", \"e5\", \"A\"]], [[\"d\", \"e5\", \"A\"]], [[\"d\", \"e6\", \"C\"]]]"
+   }
+  ]
+ },
+ "de-stream-revision-upsert": {
+  "kind": "streaming",
+  "explain": {
+   "en": "Transport order is not change order. A revision (or log position) is the fence; the tombstone keeps that fence alive after a delete.",
+   "vi": "Thứ tự truyền không phải thứ tự thay đổi. Revision (hoặc vị trí log) là hàng rào; dấu xóa giữ hàng rào đó sau khi đã xóa."
+  },
+  "reference": "def revision_upserts(batches: list[list[list]]) -> list[list[list]]:\n    state: dict[str, list] = {}\n    out = []\n    for batch in batches:\n        for entity_id, revision, op, label in batch:\n            current = state.get(entity_id)\n            if current is not None and revision <= current[0]:\n                continue\n            if op == \"D\":\n                state[entity_id] = [revision, True, None]\n            else:\n                state[entity_id] = [revision, False, label]\n        out.append([[e, *state[e]] for e in sorted(state)])\n    return out\n",
+  "name": "revision_upserts",
+  "driver": "args = __import__(\"json\").loads(input())\nresult = revision_upserts(*args)\nprint(__import__(\"json\").dumps(result, sort_keys=True))\n",
+  "cases": [
+   {
+    "stdin": "[[[[\"q\", 3, \"U\", \"C\"], [\"q\", 1, \"I\", \"A\"]], [[\"q\", 4, \"D\", null], [\"q\", 2, \"U\", \"B\"]]]]\n",
+    "expected": "[[[\"q\", 3, false, \"C\"]], [[\"q\", 4, true, null]]]"
+   },
+   {
+    "stdin": "[[[[\"a\", 1, \"I\", \"x\"]], [[\"a\", 1, \"U\", \"y\"]]]]\n",
+    "expected": "[[[\"a\", 1, false, \"x\"]], [[\"a\", 1, false, \"x\"]]]"
+   },
+   {
+    "stdin": "[[[[\"a\", 2, \"D\", null], [\"b\", 1, \"I\", \"z\"]], [[\"a\", 3, \"I\", \"back\"]]]]\n",
+    "expected": "[[[\"a\", 2, true, null], [\"b\", 1, false, \"z\"]], [[\"a\", 3, false, \"back\"], [\"b\", 1, false, \"z\"]]]"
+   },
+   {
+    "stdin": "[[[]]]\n",
+    "expected": "[[]]"
+   },
+   {
+    "stdin": "[[[[\"m\", 5, \"U\", \"five\"], [\"n\", 1, \"I\", \"one\"]], [[\"m\", 4, \"U\", \"four\"], [\"n\", 2, \"D\", null]]]]\n",
+    "expected": "[[[\"m\", 5, false, \"five\"], [\"n\", 1, false, \"one\"]], [[\"m\", 5, false, \"five\"], [\"n\", 2, true, null]]]"
+   }
+  ]
+ },
+ "de-stream-batch-token": {
+  "kind": "streaming",
+  "explain": {
+   "en": "Committing the output and the token in one transaction means a replayed batch finds its token and changes nothing. Note case 3: the same row under a new token is a new batch.",
+   "vi": "Commit kết quả và token trong cùng một giao dịch nghĩa là batch chạy lại sẽ thấy token của nó và không thay đổi gì. Xem case 3: cùng một dòng nhưng token mới là một batch mới."
+  },
+  "reference": "def commit_with_token(batches: list[dict]) -> list[list[list]]:\n    total = 0\n    committed: set[str] = set()\n    out = []\n    for batch in batches:\n        if batch[\"token\"] not in committed:\n            total += sum(cents for _event_id, _event_at, cents in batch[\"rows\"])\n            committed.add(batch[\"token\"])\n        out.append([[\"cents\", total]])\n    return out\n",
+  "name": "commit_with_token",
+  "driver": "args = __import__(\"json\").loads(input())\nresult = commit_with_token(*args)\nprint(__import__(\"json\").dumps(result, sort_keys=True))\n",
+  "cases": [
+   {
+    "stdin": "[[{\"token\": \"t7\", \"rows\": [[\"a\", \"10:01\", 9], [\"b\", \"10:02\", 4]]}, {\"token\": \"t7\", \"rows\": [[\"a\", \"10:01\", 9], [\"b\", \"10:02\", 4]]}, {\"token\": \"t8\", \"rows\": [[\"c\", \"10:03\", 2]]}]]\n",
+    "expected": "[[[\"cents\", 13]], [[\"cents\", 13]], [[\"cents\", 15]]]"
+   },
+   {
+    "stdin": "[[{\"token\": \"x\", \"rows\": []}, {\"token\": \"x\", \"rows\": [[\"a\", \"10:00\", 5]]}]]\n",
+    "expected": "[[[\"cents\", 0]], [[\"cents\", 0]]]"
+   },
+   {
+    "stdin": "[[{\"token\": \"a\", \"rows\": [[\"p\", \"10:00\", 1]]}, {\"token\": \"b\", \"rows\": [[\"p\", \"10:00\", 1]]}]]\n",
+    "expected": "[[[\"cents\", 1]], [[\"cents\", 2]]]"
+   },
+   {
+    "stdin": "[[{\"token\": \"t1\", \"rows\": [[\"a\", \"09:00\", 100]]}, {\"token\": \"t2\", \"rows\": [[\"b\", \"09:01\", -30]]}, {\"token\": \"t1\", \"rows\": [[\"a\", \"09:00\", 100]]}]]\n",
+    "expected": "[[[\"cents\", 100]], [[\"cents\", 70]], [[\"cents\", 70]]]"
+   }
+  ]
+ },
+ "de-stream-retractions": {
+  "kind": "streaming",
+  "explain": {
+   "en": "Aggregates over mutable events need the previous image to retract. Without it a correction is counted twice, and a moved event stays in its old day.",
+   "vi": "Gộp trên các sự kiện có thể sửa cần ảnh cũ để rút lại. Không có nó thì bản sửa bị đếm hai lần, và sự kiện bị dời ngày vẫn nằm ở ngày cũ."
+  },
+  "reference": "def daily_totals(batches: list[list[list]]) -> list[list[list]]:\n    latest: dict[str, tuple[int, str, int]] = {}\n    totals: dict[str, int] = {}\n    out = []\n    for batch in batches:\n        for event_id, revision, event_at, cents in batch:\n            old = latest.get(event_id)\n            if old is not None and revision <= old[0]:\n                continue\n            if old is not None:\n                totals[old[1]] -= old[2]\n            day = event_at[:10]\n            totals[day] = totals.get(day, 0) + cents\n            latest[event_id] = (revision, day, cents)\n        out.append([[d, totals[d]] for d in sorted(totals)])\n    return out\n",
+  "name": "daily_totals",
+  "driver": "args = __import__(\"json\").loads(input())\nresult = daily_totals(*args)\nprint(__import__(\"json\").dumps(result, sort_keys=True))\n",
+  "cases": [
+   {
+    "stdin": "[[[[\"a\", 1, \"2026-01-11T23:00Z\", 10], [\"b\", 1, \"2026-01-12T01:00Z\", 5]], [[\"a\", 2, \"2026-01-12T00:30Z\", 12]]]]\n",
+    "expected": "[[[\"2026-01-11\", 10], [\"2026-01-12\", 5]], [[\"2026-01-11\", 0], [\"2026-01-12\", 17]]]"
+   },
+   {
+    "stdin": "[[[[\"a\", 2, \"2026-02-01T10:00Z\", 7]], [[\"a\", 1, \"2026-02-01T10:00Z\", 100]]]]\n",
+    "expected": "[[[\"2026-02-01\", 7]], [[\"2026-02-01\", 7]]]"
+   },
+   {
+    "stdin": "[[[[\"a\", 1, \"2026-02-01T10:00Z\", 7], [\"a\", 2, \"2026-02-01T11:00Z\", 9]]]]\n",
+    "expected": "[[[\"2026-02-01\", 9]]]"
+   },
+   {
+    "stdin": "[[[]]]\n",
+    "expected": "[[]]"
+   },
+   {
+    "stdin": "[[[[\"x\", 1, \"2026-03-01T00:00Z\", 4]], [[\"x\", 3, \"2026-03-02T00:00Z\", 4]], [[\"x\", 2, \"2026-03-01T00:00Z\", 1]]]]\n",
+    "expected": "[[[\"2026-03-01\", 4]], [[\"2026-03-01\", 0], [\"2026-03-02\", 4]], [[\"2026-03-01\", 0], [\"2026-03-02\", 4]]]"
+   }
+  ]
+ },
+ "de-stream-snapshot-lookup": {
+  "kind": "streaming",
+  "explain": {
+   "en": "A processing-time lookup joins to whatever the dimension says now, not what it said when the event happened (fact b at 09:30 gets South). That is cheap, but it is not a historical (temporal) join.",
+   "vi": "Tra cứu theo processing time join với những gì dimension đang nói lúc này, không phải lúc sự kiện xảy ra (fact b lúc 09:30 nhận South). Cách này rẻ, nhưng không phải join theo lịch sử (temporal join)."
+  },
+  "reference": "def enrich_at_processing_time(batches: list[dict]) -> list[list[list]]:\n    labels: dict[str, str] = {}\n    facts: dict[str, str | None] = {}\n    out = []\n    for batch in batches:\n        for depot_id, label in batch[\"dimension\"]:\n            labels[depot_id] = label\n        for fact_id, depot_id in batch[\"facts\"]:\n            facts[fact_id] = labels.get(depot_id)\n        out.append([[f, facts[f]] for f in sorted(facts)])\n    return out\n",
+  "name": "enrich_at_processing_time",
+  "driver": "args = __import__(\"json\").loads(input())\nresult = enrich_at_processing_time(*args)\nprint(__import__(\"json\").dumps(result, sort_keys=True))\n",
+  "cases": [
+   {
+    "stdin": "[[{\"dimension\": [[\"d\", \"North\"]], \"facts\": [[\"a\", \"d\"]]}, {\"dimension\": [[\"d\", \"South\"]], \"facts\": [[\"b\", \"d\"]]}]]\n",
+    "expected": "[[[\"a\", \"North\"]], [[\"a\", \"North\"], [\"b\", \"South\"]]]"
+   },
+   {
+    "stdin": "[[{\"dimension\": [], \"facts\": [[\"a\", \"d\"]]}, {\"dimension\": [[\"d\", \"East\"]], \"facts\": []}]]\n",
+    "expected": "[[[\"a\", null]], [[\"a\", null]]]"
+   },
+   {
+    "stdin": "[[{\"dimension\": [[\"d\", \"A\"], [\"d\", \"B\"]], \"facts\": [[\"x\", \"d\"]]}]]\n",
+    "expected": "[[[\"x\", \"B\"]]]"
+   },
+   {
+    "stdin": "[[{\"dimension\": [], \"facts\": []}]]\n",
+    "expected": "[[]]"
+   },
+   {
+    "stdin": "[[{\"dimension\": [[\"d1\", \"One\"]], \"facts\": [[\"f2\", \"d2\"], [\"f1\", \"d1\"]]}, {\"dimension\": [[\"d2\", \"Two\"]], \"facts\": [[\"f3\", \"d2\"]]}]]\n",
+    "expected": "[[[\"f1\", \"One\"], [\"f2\", null]], [[\"f1\", \"One\"], [\"f2\", null], [\"f3\", \"Two\"]]]"
+   }
+  ]
+ },
+ "de-stream-interval-join": {
+  "kind": "streaming",
+  "explain": {
+   "en": "A stream-stream join must remember both sides until no future match is possible. Here nothing is evicted; a real job uses watermarks so the time bound lets it drop old rows.",
+   "vi": "Join giữa hai luồng phải nhớ cả hai bên cho tới khi không còn khả năng khớp. Ở đây không xóa gì; job thật dùng watermark để điều kiện thời gian cho phép bỏ dòng cũ."
+  },
+  "reference": "def interval_join(batches: list[dict]) -> list[list[list[str]]]:\n    def minutes(t: str) -> int:\n        return int(t[:2]) * 60 + int(t[3:5])\n\n    requests: dict[str, int] = {}\n    acks: list[tuple[str, str, int]] = []\n    out = []\n    for batch in batches:\n        for request_id, at in batch[\"requests\"]:\n            requests[request_id] = minutes(at)\n        for ack_id, request_id, at in batch[\"acks\"]:\n            acks.append((ack_id, request_id, minutes(at)))\n        pairs = [\n            [request_id, ack_id]\n            for ack_id, request_id, at in acks\n            if request_id in requests and requests[request_id] <= at < requests[request_id] + 5\n        ]\n        out.append(sorted(pairs))\n    return out\n",
+  "name": "interval_join",
+  "driver": "args = __import__(\"json\").loads(input())\nresult = interval_join(*args)\nprint(__import__(\"json\").dumps(result, sort_keys=True))\n",
+  "cases": [
+   {
+    "stdin": "[[{\"requests\": [[\"r1\", \"10:00\"], [\"r2\", \"10:02\"]], \"acks\": []}, {\"requests\": [], \"acks\": [[\"k1\", \"r1\", \"10:04\"], [\"k2\", \"r2\", \"10:08\"]]}]]\n",
+    "expected": "[[], [[\"r1\", \"k1\"]]]"
+   },
+   {
+    "stdin": "[[{\"requests\": [], \"acks\": [[\"k9\", \"r9\", \"10:01\"]]}, {\"requests\": [[\"r9\", \"10:00\"]], \"acks\": []}]]\n",
+    "expected": "[[], [[\"r9\", \"k9\"]]]"
+   },
+   {
+    "stdin": "[[{\"requests\": [[\"r1\", \"10:00\"]], \"acks\": [[\"k1\", \"r1\", \"09:59\"], [\"k2\", \"r1\", \"10:05\"], [\"k3\", \"r1\", \"10:04\"]]}]]\n",
+    "expected": "[[[\"r1\", \"k3\"]]]"
+   },
+   {
+    "stdin": "[[{\"requests\": [], \"acks\": []}]]\n",
+    "expected": "[[]]"
+   },
+   {
+    "stdin": "[[{\"requests\": [[\"a\", \"10:00\"], [\"b\", \"10:00\"]], \"acks\": [[\"x\", \"a\", \"10:00\"], [\"y\", \"a\", \"10:03\"]]}]]\n",
+    "expected": "[[[\"a\", \"x\"], [\"a\", \"y\"]]]"
+   }
+  ]
+ },
+ "de-stream-late-quarantine": {
+  "kind": "streaming",
+  "explain": {
+   "en": "Published windows stay stable for consumers, and nothing is lost: the late rows are visible, so a batch job can restate the closed window (here to 10) later.",
+   "vi": "Cửa sổ đã phát giữ ổn định cho bên dùng, và không mất gì: dòng trễ được ghi lại, nên một job batch có thể tính lại cửa sổ đã đóng (ở đây thành 10) về sau."
+  },
+  "reference": "def quarantine_late(batches: list[dict]) -> list[list[list]]:\n    def minutes(t: str) -> int:\n        return int(t[:2]) * 60 + int(t[3:5])\n\n    def clock(m: int) -> str:\n        return f\"{m // 60:02d}:{m % 60:02d}\"\n\n    open_sums: dict[int, int] = {}\n    closed: dict[int, int] = {}\n    late: list[list] = []\n    out = []\n    for batch in batches:\n        for event_id, event_at, value in batch[\"rows\"]:\n            start = minutes(event_at) // 5 * 5\n            if start in closed:\n                late.append([\"late\", event_id, value])\n            else:\n                open_sums[start] = open_sums.get(start, 0) + value\n        watermark = minutes(batch[\"watermark\"])\n        for start in sorted(open_sums):\n            if start + 5 <= watermark:\n                closed[start] = open_sums.pop(start)\n        out.append(sorted([[\"closed\", clock(s), t] for s, t in closed.items()] + late))\n    return out\n",
+  "name": "quarantine_late",
+  "driver": "args = __import__(\"json\").loads(input())\nresult = quarantine_late(*args)\nprint(__import__(\"json\").dumps(result, sort_keys=True))\n",
+  "cases": [
+   {
+    "stdin": "[[{\"rows\": [[\"a\", \"10:01\", 6]], \"watermark\": \"10:05\"}, {\"rows\": [[\"b\", \"10:02\", 4]], \"watermark\": \"10:06\"}]]\n",
+    "expected": "[[[\"closed\", \"10:00\", 6]], [[\"closed\", \"10:00\", 6], [\"late\", \"b\", 4]]]"
+   },
+   {
+    "stdin": "[[{\"rows\": [[\"a\", \"10:00\", 1], [\"b\", \"10:05\", 2]], \"watermark\": \"10:05\"}]]\n",
+    "expected": "[[[\"closed\", \"10:00\", 1]]]"
+   },
+   {
+    "stdin": "[[{\"rows\": [[\"a\", \"10:00\", 1]], \"watermark\": \"10:10\"}, {\"rows\": [[\"b\", \"10:01\", 3], [\"c\", \"10:11\", 5]], \"watermark\": \"10:16\"}]]\n",
+    "expected": "[[[\"closed\", \"10:00\", 1]], [[\"closed\", \"10:00\", 1], [\"closed\", \"10:10\", 5], [\"late\", \"b\", 3]]]"
+   },
+   {
+    "stdin": "[[{\"rows\": [], \"watermark\": \"10:00\"}]]\n",
+    "expected": "[[]]"
+   },
+   {
+    "stdin": "[[{\"rows\": [[\"a\", \"09:58\", 2]], \"watermark\": \"10:00\"}, {\"rows\": [[\"b\", \"09:59\", 7], [\"c\", \"09:57\", 1]], \"watermark\": \"10:00\"}]]\n",
+    "expected": "[[[\"closed\", \"09:55\", 2]], [[\"closed\", \"09:55\", 2], [\"late\", \"b\", 7], [\"late\", \"c\", 1]]]"
+   }
+  ]
+ },
+ "de-stream-cdc-scd2": {
+  "kind": "streaming",
+  "explain": {
+   "en": "A no-op change (same tier) must not create a new version, or history fills with identical rows. Closing and opening at the same instant gives half-open intervals with no gap and no overlap.",
+   "vi": "Thay đổi không đổi gì (cùng tier) không được tạo phiên bản mới, nếu không lịch sử đầy các dòng giống hệt nhau. Đóng và mở tại cùng một thời điểm cho khoảng nửa mở không hở và không chồng."
+  },
+  "reference": "def to_scd2(batches: list[list[list]]) -> list[list[list]]:\n    last_revision: dict[str, int] = {}\n    versions: dict[str, list[list]] = {}\n    out = []\n    for batch in batches:\n        for entity_id, revision, event_at, tier in batch:\n            if revision <= last_revision.get(entity_id, -1):\n                continue\n            last_revision[entity_id] = revision\n            history = versions.setdefault(entity_id, [])\n            if history and history[-1][0] == tier:\n                continue\n            if history:\n                history[-1][2] = event_at\n            history.append([tier, event_at, None])\n        out.append([[e, *v] for e in sorted(versions) for v in versions[e]])\n    return out\n",
+  "name": "to_scd2",
+  "driver": "args = __import__(\"json\").loads(input())\nresult = to_scd2(*args)\nprint(__import__(\"json\").dumps(result, sort_keys=True))\n",
+  "cases": [
+   {
+    "stdin": "[[[[\"x\", 1, \"10:00\", \"basic\"], [\"x\", 2, \"10:03\", \"basic\"]], [[\"x\", 3, \"10:08\", \"plus\"]]]]\n",
+    "expected": "[[[\"x\", \"basic\", \"10:00\", null]], [[\"x\", \"basic\", \"10:00\", \"10:08\"], [\"x\", \"plus\", \"10:08\", null]]]"
+   },
+   {
+    "stdin": "[[[[\"x\", 1, \"10:00\", \"a\"]], [[\"x\", 1, \"10:05\", \"b\"]]]]\n",
+    "expected": "[[[\"x\", \"a\", \"10:00\", null]], [[\"x\", \"a\", \"10:00\", null]]]"
+   },
+   {
+    "stdin": "[[[[\"y\", 1, \"09:00\", \"a\"], [\"x\", 1, \"09:30\", \"a\"]], [[\"y\", 2, \"10:00\", \"b\"], [\"y\", 3, \"11:00\", \"a\"]]]]\n",
+    "expected": "[[[\"x\", \"a\", \"09:30\", null], [\"y\", \"a\", \"09:00\", null]], [[\"x\", \"a\", \"09:30\", null], [\"y\", \"a\", \"09:00\", \"10:00\"], [\"y\", \"b\", \"10:00\", \"11:00\"], [\"y\", \"a\", \"11:00\", null]]]"
+   },
+   {
+    "stdin": "[[[]]]\n",
+    "expected": "[[]]"
+   },
+   {
+    "stdin": "[[[[\"z\", 5, \"10:00\", \"gold\"]], [[\"z\", 4, \"10:30\", \"silver\"], [\"z\", 6, \"11:00\", \"silver\"]]]]\n",
+    "expected": "[[[\"z\", \"gold\", \"10:00\", null]], [[\"z\", \"gold\", \"10:00\", \"11:00\"], [\"z\", \"silver\", \"11:00\", null]]]"
+   }
+  ]
+ },
+ "de-stream-global-watermark": {
+  "kind": "streaming",
+  "explain": {
+   "en": "With several inputs, progress is the slowest input's progress. That protects correctness, but one idle or lagging source stalls every window; Senior problems deal with that.",
+   "vi": "Với nhiều đầu vào, tiến độ là tiến độ của đầu vào chậm nhất. Điều đó bảo vệ độ đúng, nhưng một nguồn ngừng gửi hoặc chậm sẽ làm mọi cửa sổ đứng lại; các bài Senior xử lý chuyện đó."
+  },
+  "reference": "def global_watermark(batches: list[list[list[str]]]) -> list[list[list[str]]]:\n    def minutes(t: str) -> int:\n        return int(t[:2]) * 60 + int(t[3:5])\n\n    def clock(m: int) -> str:\n        return f\"{m // 60:02d}:{m % 60:02d}\"\n\n    latest: dict[str, int] = {}\n    out = []\n    for batch in batches:\n        for source, event_at in batch:\n            latest[source] = max(latest.get(source, 0), minutes(event_at))\n        if not latest:\n            out.append([])\n            continue\n        rows = [[s, clock(t - 2)] for s, t in latest.items()]\n        rows.append([\"global\", clock(min(latest.values()) - 2)])\n        out.append(sorted(rows))\n    return out\n",
+  "name": "global_watermark",
+  "driver": "args = __import__(\"json\").loads(input())\nresult = global_watermark(*args)\nprint(__import__(\"json\").dumps(result, sort_keys=True))\n",
+  "cases": [
+   {
+    "stdin": "[[[[\"A\", \"10:12\"], [\"B\", \"10:04\"]], [[\"A\", \"10:15\"], [\"B\", \"10:09\"]]]]\n",
+    "expected": "[[[\"A\", \"10:10\"], [\"B\", \"10:02\"], [\"global\", \"10:02\"]], [[\"A\", \"10:13\"], [\"B\", \"10:07\"], [\"global\", \"10:07\"]]]"
+   },
+   {
+    "stdin": "[[[], [[\"A\", \"10:00\"]]]]\n",
+    "expected": "[[], [[\"A\", \"09:58\"], [\"global\", \"09:58\"]]]"
+   },
+   {
+    "stdin": "[[[[\"A\", \"10:10\"], [\"A\", \"10:05\"]], [[\"B\", \"10:30\"]]]]\n",
+    "expected": "[[[\"A\", \"10:08\"], [\"global\", \"10:08\"]], [[\"A\", \"10:08\"], [\"B\", \"10:28\"], [\"global\", \"10:08\"]]]"
+   },
+   {
+    "stdin": "[[[[\"B\", \"11:00\"], [\"A\", \"11:01\"], [\"C\", \"10:50\"]], [[\"C\", \"11:20\"]]]]\n",
+    "expected": "[[[\"A\", \"10:59\"], [\"B\", \"10:58\"], [\"C\", \"10:48\"], [\"global\", \"10:48\"]], [[\"A\", \"10:59\"], [\"B\", \"10:58\"], [\"C\", \"11:18\"], [\"global\", \"10:58\"]]]"
+   }
+  ]
+ },
+ "de-stream-variable-gap": {
+  "kind": "streaming",
+  "explain": {
+   "en": "Session windows depend on the data, not on the clock: one late event with a long timeout can bridge sessions already reported.",
+   "vi": "Cửa sổ phiên phụ thuộc dữ liệu, không phụ thuộc đồng hồ: một sự kiện trễ có thời gian chờ dài có thể nối các phiên đã được báo."
+  },
+  "reference": "def gap_sessions(batches: list[list[list]]) -> list[list[list]]:\n    def minutes(t: str) -> int:\n        return int(t[:2]) * 60 + int(t[3:5])\n\n    def clock(m: int) -> str:\n        return f\"{m // 60:02d}:{m % 60:02d}\"\n\n    spans: dict[str, list[tuple[int, int]]] = {}\n    out = []\n    for batch in batches:\n        for _event_id, actor, event_at, gap in batch:\n            t = minutes(event_at)\n            spans.setdefault(actor, []).append((t, t + gap))\n        table = []\n        for actor in sorted(spans):\n            merged: list[list[int]] = []\n            for start, end in sorted(spans[actor]):\n                if merged and start <= merged[-1][1]:\n                    merged[-1][1] = max(merged[-1][1], end)\n                    merged[-1][2] += 1\n                else:\n                    merged.append([start, end, 1])\n            table += [[actor, clock(s), clock(e), n] for s, e, n in merged]\n        out.append(table)\n    return out\n",
+  "name": "gap_sessions",
+  "driver": "args = __import__(\"json\").loads(input())\nresult = gap_sessions(*args)\nprint(__import__(\"json\").dumps(result, sort_keys=True))\n",
+  "cases": [
+   {
+    "stdin": "[[[[\"a\", \"u\", \"10:00\", 2], [\"b\", \"u\", \"10:04\", 5]], [[\"c\", \"u\", \"10:01\", 4]]]]\n",
+    "expected": "[[[\"u\", \"10:00\", \"10:02\", 1], [\"u\", \"10:04\", \"10:09\", 1]], [[\"u\", \"10:00\", \"10:09\", 3]]]"
+   },
+   {
+    "stdin": "[[[[\"a\", \"u\", \"10:00\", 30], [\"b\", \"u\", \"10:10\", 1]]]]\n",
+    "expected": "[[[\"u\", \"10:00\", \"10:30\", 2]]]"
+   },
+   {
+    "stdin": "[[[[\"a\", \"u\", \"10:00\", 2], [\"b\", \"u\", \"10:02\", 2]], [[\"c\", \"v\", \"10:00\", 1]]]]\n",
+    "expected": "[[[\"u\", \"10:00\", \"10:04\", 2]], [[\"u\", \"10:00\", \"10:04\", 2], [\"v\", \"10:00\", \"10:01\", 1]]]"
+   },
+   {
+    "stdin": "[[[]]]\n",
+    "expected": "[[]]"
+   },
+   {
+    "stdin": "[[[[\"a\", \"u\", \"10:00\", 1], [\"b\", \"u\", \"10:05\", 1]], [[\"c\", \"u\", \"10:01\", 4]]]]\n",
+    "expected": "[[[\"u\", \"10:00\", \"10:01\", 1], [\"u\", \"10:05\", \"10:06\", 1]], [[\"u\", \"10:00\", \"10:06\", 3]]]"
+   }
+  ]
+ },
+ "de-stream-validate-first": {
+  "kind": "streaming",
+  "explain": {
+   "en": "If dedupe ran first, an invalid first attempt would claim the id and the corrected resend would be thrown away as a duplicate.",
+   "vi": "Nếu loại trùng chạy trước, lần gửi đầu không hợp lệ sẽ chiếm id và bản gửi lại đã sửa sẽ bị vứt đi như một bản trùng."
+  },
+  "reference": "def validate_then_dedupe(batches: list[list[list]]) -> list[list[list]]:\n    kept: dict[str, int] = {}\n    out = []\n    for batch in batches:\n        for event_id, _event_at, units in batch:\n            if units is None or units < 0:\n                continue\n            if event_id not in kept:\n                kept[event_id] = units\n        out.append([[e, kept[e]] for e in sorted(kept)])\n    return out\n",
+  "name": "validate_then_dedupe",
+  "driver": "args = __import__(\"json\").loads(input())\nresult = validate_then_dedupe(*args)\nprint(__import__(\"json\").dumps(result, sort_keys=True))\n",
+  "cases": [
+   {
+    "stdin": "[[[[\"a\", \"10:00\", -3], [\"b\", \"10:01\", 2]], [[\"a\", \"10:00\", 3], [\"b\", \"10:01\", 9]]]]\n",
+    "expected": "[[[\"b\", 2]], [[\"a\", 3], [\"b\", 2]]]"
+   },
+   {
+    "stdin": "[[[[\"a\", \"10:00\", null], [\"a\", \"10:00\", 0]]]]\n",
+    "expected": "[[[\"a\", 0]]]"
+   },
+   {
+    "stdin": "[[[[\"a\", \"10:00\", 5]], [[\"a\", \"10:00\", -1], [\"c\", \"10:02\", null]]]]\n",
+    "expected": "[[[\"a\", 5]], [[\"a\", 5]]]"
+   },
+   {
+    "stdin": "[[[]]]\n",
+    "expected": "[[]]"
+   },
+   {
+    "stdin": "[[[[\"z\", \"09:00\", -1]], [[\"z\", \"09:00\", null]], [[\"z\", \"09:00\", 7], [\"z\", \"09:00\", 8]]]]\n",
+    "expected": "[[], [], [[\"z\", 7]]]"
+   }
+  ]
+ },
+ "de-stream-key-change": {
+  "kind": "streaming",
+  "explain": {
+   "en": "If the delete were skipped, the old key would live on beside the new one. Case 2 shows why replays need change ids: re-applying c1 would bring \"a\" back.",
+   "vi": "Nếu bỏ qua delete, khóa cũ sẽ còn sống bên cạnh khóa mới. Case 2 cho thấy vì sao bản gửi lại cần change id: áp dụng lại c1 sẽ làm \"a\" sống lại."
+  },
+  "reference": "def apply_key_changes(batches: list[list[list]]) -> list[list[list]]:\n    seen: set[str] = set()\n    target: dict[str, str] = {}\n    out = []\n    for batch in batches:\n        for change_id, entity_id, op, label in batch:\n            if change_id in seen:\n                continue\n            seen.add(change_id)\n            if op == \"D\":\n                target.pop(entity_id, None)\n            else:\n                target[entity_id] = label\n        out.append([[e, target[e]] for e in sorted(target)])\n    return out\n",
+  "name": "apply_key_changes",
+  "driver": "args = __import__(\"json\").loads(input())\nresult = apply_key_changes(*args)\nprint(__import__(\"json\").dumps(result, sort_keys=True))\n",
+  "cases": [
+   {
+    "stdin": "[[[[\"c1\", \"old\", \"I\", \"Oak\"]], [[\"c2\", \"old\", \"D\", null], [\"c3\", \"new\", \"I\", \"Oak\"]]]]\n",
+    "expected": "[[[\"old\", \"Oak\"]], [[\"new\", \"Oak\"]]]"
+   },
+   {
+    "stdin": "[[[[\"c1\", \"a\", \"I\", \"x\"]], [[\"c2\", \"a\", \"D\", null]], [[\"c1\", \"a\", \"I\", \"x\"]]]]\n",
+    "expected": "[[[\"a\", \"x\"]], [], []]"
+   },
+   {
+    "stdin": "[[[[\"c1\", \"a\", \"I\", \"x\"], [\"c2\", \"a\", \"U\", \"y\"]]]]\n",
+    "expected": "[[[\"a\", \"y\"]]]"
+   },
+   {
+    "stdin": "[[[]]]\n",
+    "expected": "[[]]"
+   },
+   {
+    "stdin": "[[[[\"k1\", \"p\", \"I\", \"1\"], [\"k2\", \"q\", \"I\", \"2\"]], [[\"k3\", \"p\", \"D\", null], [\"k4\", \"r\", \"I\", \"1\"], [\"k2\", \"q\", \"I\", \"2\"]]]]\n",
+    "expected": "[[[\"p\", \"1\"], [\"q\", \"2\"]], [[\"q\", \"2\"], [\"r\", \"1\"]]]"
+   }
+  ]
+ },
+ "de-stream-transactional-sink": {
+  "kind": "streaming",
+  "explain": {
+   "en": "Exactly-once here comes from the sink: progress and effect commit together, so a replay finds the progress and adds nothing. Kafka alone could not give this for an outside store.",
+   "vi": "Exactly-once ở đây đến từ đích ghi: tiến độ và tác động được commit cùng nhau, nên lần chạy lại thấy tiến độ và không cộng thêm gì. Riêng Kafka không làm được điều này cho một nơi lưu trữ bên ngoài."
+  },
+  "reference": "def transactional_sink(batches: list[list[list]]) -> list[list[list]]:\n    next_offset = 0\n    total = 0\n    out = []\n    for batch in batches:\n        for offset, _payment_id, cents in batch:\n            if offset < next_offset:\n                continue\n            total += cents\n            next_offset = offset + 1\n        out.append([[\"next_offset\", next_offset], [\"total_cents\", total]])\n    return out\n",
+  "name": "transactional_sink",
+  "driver": "args = __import__(\"json\").loads(input())\nresult = transactional_sink(*args)\nprint(__import__(\"json\").dumps(result, sort_keys=True))\n",
+  "cases": [
+   {
+    "stdin": "[[[[0, \"p1\", 7]], [[0, \"p1\", 7], [1, \"p2\", 5]]]]\n",
+    "expected": "[[[\"next_offset\", 1], [\"total_cents\", 7]], [[\"next_offset\", 2], [\"total_cents\", 12]]]"
+   },
+   {
+    "stdin": "[[[[0, \"a\", 1], [1, \"b\", 2], [2, \"c\", 3]], [[1, \"b\", 2], [2, \"c\", 3], [3, \"d\", 4]]]]\n",
+    "expected": "[[[\"next_offset\", 3], [\"total_cents\", 6]], [[\"next_offset\", 4], [\"total_cents\", 10]]]"
+   },
+   {
+    "stdin": "[[[], [[0, \"a\", 10]]]]\n",
+    "expected": "[[[\"next_offset\", 0], [\"total_cents\", 0]], [[\"next_offset\", 1], [\"total_cents\", 10]]]"
+   },
+   {
+    "stdin": "[[[[0, \"a\", 5]], [[0, \"a\", 5]], [[0, \"a\", 5], [1, \"b\", -5]]]]\n",
+    "expected": "[[[\"next_offset\", 1], [\"total_cents\", 5]], [[\"next_offset\", 1], [\"total_cents\", 5]], [[\"next_offset\", 2], [\"total_cents\", 0]]]"
+   }
+  ]
+ },
+ "de-stream-outer-join-emit": {
+  "kind": "streaming",
+  "explain": {
+   "en": "An outer join cannot emit \"no match\" early: a late ack could still arrive. The watermark is what makes the null side safe to emit and the state safe to drop (case 3: the late ack comes after r1 was retired and is ignored).",
+   "vi": "Outer join không thể phát \"không khớp\" sớm: một xác nhận trễ vẫn có thể đến. Watermark là thứ làm cho việc phát phía null và bỏ state trở nên an toàn (case 3: xác nhận trễ đến sau khi r1 đã bị bỏ và bị phớt lờ)."
+  },
+  "reference": "def outer_join_with_watermark(batches: list[dict]) -> list[list[list]]:\n    def minutes(t: str) -> int:\n        return int(t[:2]) * 60 + int(t[3:5])\n\n    pending: dict[str, int] = {}\n    matched: set[str] = set()\n    emitted: list[list] = []\n    out = []\n    for batch in batches:\n        for request_id, at in batch[\"requests\"]:\n            pending[request_id] = minutes(at)\n        for ack_id, request_id, at in batch[\"acks\"]:\n            start = pending.get(request_id)\n            if start is not None and start <= minutes(at) < start + 5:\n                emitted.append([request_id, ack_id])\n                matched.add(request_id)\n        watermark = minutes(batch[\"ack_watermark\"])\n        for request_id, start in list(pending.items()):\n            if start + 5 <= watermark:\n                if request_id not in matched:\n                    emitted.append([request_id, None])\n                del pending[request_id]\n        out.append(sorted(emitted, key=lambda row: (row[0], row[1] or \"\")))\n    return out\n",
+  "name": "outer_join_with_watermark",
+  "driver": "args = __import__(\"json\").loads(input())\nresult = outer_join_with_watermark(*args)\nprint(__import__(\"json\").dumps(result, sort_keys=True))\n",
+  "cases": [
+   {
+    "stdin": "[[{\"requests\": [[\"r1\", \"10:00\"], [\"r2\", \"10:01\"]], \"acks\": [], \"ack_watermark\": \"10:04\"}, {\"requests\": [], \"acks\": [[\"a\", \"r2\", \"10:03\"]], \"ack_watermark\": \"10:05\"}, {\"requests\": [], \"acks\": [], \"ack_watermark\": \"10:06\"}]]\n",
+    "expected": "[[], [[\"r1\", null], [\"r2\", \"a\"]], [[\"r1\", null], [\"r2\", \"a\"]]]"
+   },
+   {
+    "stdin": "[[{\"requests\": [[\"r1\", \"10:00\"]], \"acks\": [[\"a\", \"r1\", \"10:01\"], [\"b\", \"r1\", \"10:02\"]], \"ack_watermark\": \"10:10\"}]]\n",
+    "expected": "[[[\"r1\", \"a\"], [\"r1\", \"b\"]]]"
+   },
+   {
+    "stdin": "[[{\"requests\": [[\"r1\", \"10:00\"]], \"acks\": [], \"ack_watermark\": \"10:05\"}, {\"requests\": [], \"acks\": [[\"late\", \"r1\", \"10:02\"]], \"ack_watermark\": \"10:06\"}]]\n",
+    "expected": "[[[\"r1\", null]], [[\"r1\", null]]]"
+   },
+   {
+    "stdin": "[[{\"requests\": [], \"acks\": [], \"ack_watermark\": \"10:00\"}]]\n",
+    "expected": "[[]]"
+   },
+   {
+    "stdin": "[[{\"requests\": [[\"x\", \"10:00\"], [\"y\", \"10:03\"]], \"acks\": [[\"k\", \"x\", \"10:05\"]], \"ack_watermark\": \"10:07\"}, {\"requests\": [], \"acks\": [], \"ack_watermark\": \"10:08\"}]]\n",
+    "expected": "[[[\"x\", null]], [[\"x\", null], [\"y\", null]]]"
+   }
+  ]
+ },
+ "de-stream-idle-source": {
+  "kind": "streaming",
+  "explain": {
+   "en": "Marking a source idle lets the others make progress, at a price: when it returns, its old rows are already behind the watermark and are dropped (d in case 1).",
+   "vi": "Đánh dấu một nguồn ngừng gửi cho phép các nguồn khác tiến lên, nhưng có giá: khi nó quay lại, các dòng cũ của nó đã nằm sau watermark và bị bỏ (d ở case 1)."
+  },
+  "reference": "def idle_aware_watermark(batches: list[dict]) -> list[list[str]]:\n    def minutes(t: str) -> int:\n        return int(t[:2]) * 60 + int(t[3:5])\n\n    watermark = None\n    latest: dict[str, int] = {}\n    accepted: list[str] = []\n    out = []\n    for batch in batches:\n        idle = set(batch[\"idle\"])\n        for source, event_id, event_at in batch[\"rows\"]:\n            t = minutes(event_at)\n            if watermark is None or t > watermark:\n                accepted.append(event_id)\n                latest[source] = max(latest.get(source, t), t)\n        active = [t - 2 for s, t in latest.items() if s not in idle]\n        if active:\n            candidate = min(active)\n            watermark = candidate if watermark is None else max(watermark, candidate)\n        out.append(sorted(accepted))\n    return out\n",
+  "name": "idle_aware_watermark",
+  "driver": "args = __import__(\"json\").loads(input())\nresult = idle_aware_watermark(*args)\nprint(__import__(\"json\").dumps(result, sort_keys=True))\n",
+  "cases": [
+   {
+    "stdin": "[[{\"rows\": [[\"A\", \"a\", \"10:10\"], [\"B\", \"b\", \"10:04\"]], \"idle\": []}, {\"rows\": [[\"A\", \"c\", \"10:15\"]], \"idle\": [\"B\"]}, {\"rows\": [[\"B\", \"d\", \"10:06\"]], \"idle\": []}]]\n",
+    "expected": "[[\"a\", \"b\"], [\"a\", \"b\", \"c\"], [\"a\", \"b\", \"c\"]]"
+   },
+   {
+    "stdin": "[[{\"rows\": [[\"A\", \"a\", \"10:10\"], [\"B\", \"b\", \"10:04\"]], \"idle\": []}, {\"rows\": [[\"A\", \"c\", \"10:15\"], [\"B\", \"d\", \"10:03\"]], \"idle\": []}]]\n",
+    "expected": "[[\"a\", \"b\"], [\"a\", \"b\", \"c\", \"d\"]]"
+   },
+   {
+    "stdin": "[[{\"rows\": [[\"A\", \"a\", \"10:00\"]], \"idle\": [\"A\"]}, {\"rows\": [[\"A\", \"b\", \"09:00\"]], \"idle\": []}]]\n",
+    "expected": "[[\"a\"], [\"a\", \"b\"]]"
+   },
+   {
+    "stdin": "[[{\"rows\": [], \"idle\": []}]]\n",
+    "expected": "[[]]"
+   },
+   {
+    "stdin": "[[{\"rows\": [[\"A\", \"a\", \"10:00\"], [\"B\", \"b\", \"10:20\"]], \"idle\": []}, {\"rows\": [[\"B\", \"c\", \"10:30\"]], \"idle\": [\"A\"]}, {\"rows\": [[\"A\", \"d\", \"10:01\"], [\"A\", \"e\", \"10:29\"]], \"idle\": []}]]\n",
+    "expected": "[[\"a\", \"b\"], [\"a\", \"b\", \"c\"], [\"a\", \"b\", \"c\", \"e\"]]"
+   }
+  ]
+ },
+ "de-stream-temporal-lookup": {
+  "kind": "streaming",
+  "explain": {
+   "en": "Joining immediately would have given f the tier \"basic\"; the version effective at 10:03 arrived later. Waiting for the dimension's watermark trades latency for a correct historical join.",
+   "vi": "Join ngay sẽ cho f tier \"basic\"; phiên bản có hiệu lực lúc 10:03 đến sau đó. Chờ watermark của dimension đổi độ trễ lấy một phép join lịch sử đúng."
+  },
+  "reference": "def temporal_lookup(batches: list[dict]) -> list[list[list]]:\n    versions: dict[str, list[tuple[str, str]]] = {}\n    waiting: list[tuple[str, str, str]] = []\n    released: dict[str, str | None] = {}\n    out = []\n    for batch in batches:\n        for entity_id, effective_at, tier in batch[\"dimension\"]:\n            versions.setdefault(entity_id, []).append((effective_at, tier))\n        waiting += [tuple(f) for f in batch[\"facts\"]]\n        still = []\n        for fact_id, entity_id, event_at in waiting:\n            if event_at < batch[\"watermark\"]:\n                valid = [v for v in versions.get(entity_id, []) if v[0] <= event_at]\n                released[fact_id] = max(valid)[1] if valid else None\n            else:\n                still.append((fact_id, entity_id, event_at))\n        waiting = still\n        out.append([[f, released[f]] for f in sorted(released)])\n    return out\n",
+  "name": "temporal_lookup",
+  "driver": "args = __import__(\"json\").loads(input())\nresult = temporal_lookup(*args)\nprint(__import__(\"json\").dumps(result, sort_keys=True))\n",
+  "cases": [
+   {
+    "stdin": "[[{\"dimension\": [[\"x\", \"10:00\", \"basic\"]], \"facts\": [[\"f\", \"x\", \"10:04\"]], \"watermark\": \"10:02\"}, {\"dimension\": [[\"x\", \"10:03\", \"plus\"]], \"facts\": [], \"watermark\": \"10:05\"}]]\n",
+    "expected": "[[], [[\"f\", \"plus\"]]]"
+   },
+   {
+    "stdin": "[[{\"dimension\": [], \"facts\": [[\"f\", \"y\", \"10:00\"]], \"watermark\": \"10:01\"}]]\n",
+    "expected": "[[[\"f\", null]]]"
+   },
+   {
+    "stdin": "[[{\"dimension\": [[\"x\", \"10:00\", \"a\"], [\"x\", \"10:10\", \"b\"]], \"facts\": [[\"f1\", \"x\", \"10:05\"], [\"f2\", \"x\", \"10:10\"]], \"watermark\": \"10:11\"}]]\n",
+    "expected": "[[[\"f1\", \"a\"], [\"f2\", \"b\"]]]"
+   },
+   {
+    "stdin": "[[{\"dimension\": [], \"facts\": [], \"watermark\": \"10:00\"}]]\n",
+    "expected": "[[]]"
+   },
+   {
+    "stdin": "[[{\"dimension\": [[\"x\", \"09:00\", \"a\"]], \"facts\": [[\"f\", \"x\", \"10:00\"]], \"watermark\": \"10:00\"}, {\"dimension\": [[\"x\", \"09:30\", \"b\"]], \"facts\": [[\"g\", \"x\", \"09:15\"]], \"watermark\": \"10:30\"}]]\n",
+    "expected": "[[], [[\"f\", \"b\"], [\"g\", \"a\"]]]"
+   }
+  ]
+ },
+ "de-stream-history-repair": {
+  "kind": "streaming",
+  "explain": {
+   "en": "A late change inside known history splits an existing interval. Rebuilding from retained changes is simpler and safer than patching published rows, and gives the same answer on replay.",
+   "vi": "Một thay đổi trễ rơi vào giữa lịch sử đã biết sẽ chia đôi một khoảng hiện có. Dựng lại từ các thay đổi đã giữ đơn giản và an toàn hơn vá các dòng đã phát, và cho cùng kết quả khi chạy lại."
+  },
+  "reference": "def rebuild_history(batches: list[list[list]]) -> list[list[list]]:\n    seen: set[str] = set()\n    changes: dict[str, dict[str, tuple[int, str]]] = {}\n    out = []\n    for batch in batches:\n        for entity_id, change_id, revision, effective_at, tier in batch:\n            if change_id in seen:\n                continue\n            seen.add(change_id)\n            at = changes.setdefault(entity_id, {})\n            if effective_at not in at or revision > at[effective_at][0]:\n                at[effective_at] = (revision, tier)\n        table = []\n        for entity_id in sorted(changes):\n            times = sorted(changes[entity_id])\n            for i, t in enumerate(times):\n                until = times[i + 1] if i + 1 < len(times) else None\n                table.append([entity_id, changes[entity_id][t][1], t, until])\n        out.append(table)\n    return out\n",
+  "name": "rebuild_history",
+  "driver": "args = __import__(\"json\").loads(input())\nresult = rebuild_history(*args)\nprint(__import__(\"json\").dumps(result, sort_keys=True))\n",
+  "cases": [
+   {
+    "stdin": "[[[[\"x\", \"c1\", 1, \"10:00\", \"bronze\"], [\"x\", \"c3\", 3, \"10:10\", \"gold\"]], [[\"x\", \"c2\", 2, \"10:05\", \"silver\"]]]]\n",
+    "expected": "[[[\"x\", \"bronze\", \"10:00\", \"10:10\"], [\"x\", \"gold\", \"10:10\", null]], [[\"x\", \"bronze\", \"10:00\", \"10:05\"], [\"x\", \"silver\", \"10:05\", \"10:10\"], [\"x\", \"gold\", \"10:10\", null]]]"
+   },
+   {
+    "stdin": "[[[[\"x\", \"c1\", 1, \"10:00\", \"a\"]], [[\"x\", \"c1\", 1, \"10:00\", \"a\"], [\"x\", \"c2\", 2, \"10:00\", \"b\"]]]]\n",
+    "expected": "[[[\"x\", \"a\", \"10:00\", null]], [[\"x\", \"b\", \"10:00\", null]]]"
+   },
+   {
+    "stdin": "[[[[\"y\", \"c1\", 1, \"09:00\", \"a\"], [\"x\", \"c2\", 1, \"08:00\", \"z\"]]]]\n",
+    "expected": "[[[\"x\", \"z\", \"08:00\", null], [\"y\", \"a\", \"09:00\", null]]]"
+   },
+   {
+    "stdin": "[[[]]]\n",
+    "expected": "[[]]"
+   },
+   {
+    "stdin": "[[[[\"x\", \"c1\", 5, \"10:00\", \"new\"]], [[\"x\", \"c0\", 4, \"10:00\", \"old\"], [\"x\", \"c9\", 1, \"09:00\", \"first\"]]]]\n",
+    "expected": "[[[\"x\", \"new\", \"10:00\", null]], [[\"x\", \"first\", \"09:00\", \"10:00\"], [\"x\", \"new\", \"10:00\", null]]]"
+   }
+  ]
+ },
+ "de-stream-erasure-barrier": {
+  "kind": "streaming",
+  "explain": {
+   "en": "Deleting today's rows is not enough: a replay or a late event would bring the person back. A durable barrier checked before rows enter the state keeps the erasure true.",
+   "vi": "Xóa các dòng hiện có là chưa đủ: chạy lại dữ liệu hoặc sự kiện đến trễ sẽ đưa người đó quay lại. Một rào chắn lưu bền, được kiểm tra trước khi dòng vào state, giữ cho lệnh xóa luôn đúng."
+  },
+  "reference": "def erasure_barrier(batches: list[dict]) -> list[list[list[str]]]:\n    erased: set[tuple[str, str]] = set()\n    visible: dict[str, tuple[str, str]] = {}\n    out = []\n    for batch in batches:\n        for tenant_id, person_id in batch[\"erasures\"]:\n            erased.add((tenant_id, person_id))\n            visible = {e: who for e, who in visible.items() if who != (tenant_id, person_id)}\n        for event_id, tenant_id, person_id, _event_at in batch[\"activity\"]:\n            if (tenant_id, person_id) not in erased:\n                visible[event_id] = (tenant_id, person_id)\n        out.append([[e, visible[e][0]] for e in sorted(visible)])\n    return out\n",
+  "name": "erasure_barrier",
+  "driver": "args = __import__(\"json\").loads(input())\nresult = erasure_barrier(*args)\nprint(__import__(\"json\").dumps(result, sort_keys=True))\n",
+  "cases": [
+   {
+    "stdin": "[[{\"erasures\": [], \"activity\": [[\"a\", \"t1\", \"p\", \"10:00\"], [\"b\", \"t2\", \"p\", \"10:00\"]]}, {\"erasures\": [[\"t1\", \"p\"]], \"activity\": [[\"a\", \"t1\", \"p\", \"10:00\"], [\"c\", \"t1\", \"p\", \"10:06\"]]}]]\n",
+    "expected": "[[[\"a\", \"t1\"], [\"b\", \"t2\"]], [[\"b\", \"t2\"]]]"
+   },
+   {
+    "stdin": "[[{\"erasures\": [[\"t1\", \"q\"]], \"activity\": [[\"a\", \"t1\", \"q\", \"09:00\"], [\"b\", \"t1\", \"r\", \"09:00\"]]}]]\n",
+    "expected": "[[[\"b\", \"t1\"]]]"
+   },
+   {
+    "stdin": "[[{\"erasures\": [], \"activity\": [[\"a\", \"t1\", \"p\", \"10:00\"]]}, {\"erasures\": [[\"t2\", \"p\"]], \"activity\": []}]]\n",
+    "expected": "[[[\"a\", \"t1\"]], [[\"a\", \"t1\"]]]"
+   },
+   {
+    "stdin": "[[{\"erasures\": [], \"activity\": []}]]\n",
+    "expected": "[[]]"
+   },
+   {
+    "stdin": "[[{\"erasures\": [], \"activity\": [[\"x\", \"t\", \"p\", \"08:00\"], [\"y\", \"t\", \"q\", \"08:00\"]]}, {\"erasures\": [[\"t\", \"p\"], [\"t\", \"q\"]], \"activity\": [[\"z\", \"t\", \"r\", \"08:01\"]]}]]\n",
+    "expected": "[[[\"x\", \"t\"], [\"y\", \"t\"]], [[\"z\", \"t\"]]]"
+   }
+  ]
+ },
+ "de-stream-snapshot-cutover": {
+  "kind": "streaming",
+  "explain": {
+   "en": "Without the fence, change 39 would be applied on top of a snapshot that already contains it; with a non-idempotent change that corrupts the target. The fence ties the two halves together exactly once.",
+   "vi": "Không có hàng rào, thay đổi 39 sẽ được áp dụng lên một snapshot đã chứa nó; với thay đổi không idempotent thì bảng đích bị hỏng. Hàng rào nối hai nửa với nhau đúng một lần."
+  },
+  "reference": "def snapshot_then_log(fence: int, snapshot: list[list[str]], batches: list[list[list]]) -> list[list[list]]:\n    target = dict((e, label) for e, label in snapshot)\n    applied = fence\n    out = [[[e, target[e]] for e in sorted(target)]]\n    for batch in batches:\n        for position, entity_id, op, label in batch:\n            if position <= applied:\n                continue\n            applied = position\n            if op == \"D\":\n                target.pop(entity_id, None)\n            else:\n                target[entity_id] = label\n        out.append([[e, target[e]] for e in sorted(target)])\n    return out\n",
+  "name": "snapshot_then_log",
+  "driver": "args = __import__(\"json\").loads(input())\nresult = snapshot_then_log(*args)\nprint(__import__(\"json\").dumps(result, sort_keys=True))\n",
+  "cases": [
+   {
+    "stdin": "[40, [[\"x\", \"B\"]], [[[39, \"x\", \"U\", \"B\"], [41, \"x\", \"U\", \"C\"], [42, \"y\", \"I\", \"D\"]]]]\n",
+    "expected": "[[[\"x\", \"B\"]], [[\"x\", \"C\"], [\"y\", \"D\"]]]"
+   },
+   {
+    "stdin": "[10, [], [[[5, \"a\", \"I\", \"old\"], [11, \"a\", \"I\", \"new\"]], [[11, \"a\", \"I\", \"new\"], [12, \"a\", \"D\", null]]]]\n",
+    "expected": "[[], [[\"a\", \"new\"]], []]"
+   },
+   {
+    "stdin": "[0, [[\"p\", \"1\"], [\"q\", \"2\"]], [[[1, \"q\", \"D\", null]]]]\n",
+    "expected": "[[[\"p\", \"1\"], [\"q\", \"2\"]], [[\"p\", \"1\"]]]"
+   },
+   {
+    "stdin": "[7, [[\"z\", \"z\"]], [[]]]\n",
+    "expected": "[[[\"z\", \"z\"]], [[\"z\", \"z\"]]]"
+   },
+   {
+    "stdin": "[100, [[\"k\", \"v1\"]], [[[100, \"k\", \"U\", \"v0\"], [101, \"k\", \"U\", \"v2\"]], [[99, \"k\", \"D\", null], [102, \"m\", \"I\", \"w\"]]]]\n",
+    "expected": "[[[\"k\", \"v1\"]], [[\"k\", \"v2\"]], [[\"k\", \"v2\"], [\"m\", \"w\"]]]"
+   }
+  ]
+ },
+ "de-stream-rolling-state": {
+  "kind": "streaming",
+  "explain": {
+   "en": "State size is what the watermark lets you keep: here at most ten minutes of events per key. Writing it out exactly is how you size state before production does it for you.",
+   "vi": "Kích thước state là những gì watermark cho phép giữ: ở đây tối đa mười phút sự kiện cho mỗi khóa. Tính chính xác nó là cách ước lượng state trước khi production tự cho bạn biết."
+  },
+  "reference": "def rolling_active(batches: list[dict]) -> list[list[list]]:\n    def minutes(t: str) -> int:\n        return int(t[:2]) * 60 + int(t[3:5])\n\n    previous = None\n    held: dict[str, tuple[str, int]] = {}\n    out = []\n    for batch in batches:\n        for event_id, key, event_at in batch[\"rows\"]:\n            t = minutes(event_at)\n            if previous is not None and t <= previous:\n                continue\n            if event_id not in held:\n                held[event_id] = (key, t)\n        watermark = minutes(batch[\"watermark\"])\n        held = {e: kt for e, kt in held.items() if kt[1] > watermark - 10}\n        previous = watermark\n        counts: dict[str, int] = {}\n        for key, _t in held.values():\n            counts[key] = counts.get(key, 0) + 1\n        out.append([[k, counts[k]] for k in sorted(counts)])\n    return out\n",
+  "name": "rolling_active",
+  "driver": "args = __import__(\"json\").loads(input())\nresult = rolling_active(*args)\nprint(__import__(\"json\").dumps(result, sort_keys=True))\n",
+  "cases": [
+   {
+    "stdin": "[[{\"rows\": [[\"a\", \"k\", \"10:00\"], [\"b\", \"k\", \"10:04\"]], \"watermark\": \"10:05\"}, {\"rows\": [[\"c\", \"k\", \"10:11\"]], \"watermark\": \"10:12\"}, {\"rows\": [], \"watermark\": \"10:15\"}]]\n",
+    "expected": "[[[\"k\", 2]], [[\"k\", 2]], [[\"k\", 1]]]"
+   },
+   {
+    "stdin": "[[{\"rows\": [[\"a\", \"k\", \"10:00\"], [\"a\", \"k\", \"10:01\"]], \"watermark\": \"10:02\"}]]\n",
+    "expected": "[[[\"k\", 1]]]"
+   },
+   {
+    "stdin": "[[{\"rows\": [[\"a\", \"k\", \"10:00\"]], \"watermark\": \"10:05\"}, {\"rows\": [[\"b\", \"k\", \"10:05\"], [\"c\", \"j\", \"10:06\"]], \"watermark\": \"10:06\"}]]\n",
+    "expected": "[[[\"k\", 1]], [[\"j\", 1], [\"k\", 1]]]"
+   },
+   {
+    "stdin": "[[{\"rows\": [], \"watermark\": \"10:00\"}]]\n",
+    "expected": "[[]]"
+   },
+   {
+    "stdin": "[[{\"rows\": [[\"a\", \"x\", \"09:00\"], [\"b\", \"y\", \"09:05\"]], \"watermark\": \"09:30\"}, {\"rows\": [[\"c\", \"x\", \"09:31\"]], \"watermark\": \"09:31\"}]]\n",
+    "expected": "[[], [[\"x\", 1]]]"
+   }
+  ]
+ },
+ "de-stream-transaction-buffer": {
+  "kind": "streaming",
+  "explain": {
+   "en": "Readers must never see half a transaction. Buffering until the commit and every change are present keeps source transactions atomic downstream; the order transactions commit in decides the result (case 5).",
+   "vi": "Người đọc không bao giờ được thấy một nửa giao dịch. Đệm lại cho tới khi có commit và đủ mọi thay đổi giữ cho giao dịch của nguồn nguyên tử ở phía sau; thứ tự commit của các giao dịch quyết định kết quả (case 5)."
+  },
+  "reference": "def apply_transactions(batches: list[dict]) -> list[list[list[str]]]:\n    buffered: dict[str, dict[int, tuple[str, str]]] = {}\n    expected: dict[str, int] = {}\n    applied: set[str] = set()\n    target: dict[str, str] = {}\n    out = []\n    for batch in batches:\n        for tx_id, seq, entity_id, label in batch[\"changes\"]:\n            buffered.setdefault(tx_id, {})[seq] = (entity_id, label)\n        for tx_id, count in batch[\"commits\"]:\n            expected[tx_id] = count\n        for tx_id, count in expected.items():\n            parts = buffered.get(tx_id, {})\n            if tx_id in applied or any(s not in parts for s in range(1, count + 1)):\n                continue\n            for s in range(1, count + 1):\n                entity_id, label = parts[s]\n                target[entity_id] = label\n            applied.add(tx_id)\n        out.append([[e, target[e]] for e in sorted(target)])\n    return out\n",
+  "name": "apply_transactions",
+  "driver": "args = __import__(\"json\").loads(input())\nresult = apply_transactions(*args)\nprint(__import__(\"json\").dumps(result, sort_keys=True))\n",
+  "cases": [
+   {
+    "stdin": "[[{\"changes\": [[\"t\", 1, \"x\", \"A\"]], \"commits\": []}, {\"changes\": [[\"t\", 2, \"y\", \"B\"]], \"commits\": [[\"t\", 2]]}, {\"changes\": [[\"t\", 1, \"x\", \"A\"]], \"commits\": [[\"t\", 2]]}]]\n",
+    "expected": "[[], [[\"x\", \"A\"], [\"y\", \"B\"]], [[\"x\", \"A\"], [\"y\", \"B\"]]]"
+   },
+   {
+    "stdin": "[[{\"changes\": [], \"commits\": [[\"t\", 1]]}, {\"changes\": [[\"t\", 1, \"x\", \"late\"]], \"commits\": []}]]\n",
+    "expected": "[[], [[\"x\", \"late\"]]]"
+   },
+   {
+    "stdin": "[[{\"changes\": [[\"t\", 1, \"x\", \"first\"], [\"t\", 2, \"x\", \"second\"]], \"commits\": [[\"t\", 2]]}]]\n",
+    "expected": "[[[\"x\", \"second\"]]]"
+   },
+   {
+    "stdin": "[[{\"changes\": [], \"commits\": []}]]\n",
+    "expected": "[[]]"
+   },
+   {
+    "stdin": "[[{\"changes\": [[\"a\", 1, \"k\", \"1\"], [\"b\", 1, \"k\", \"2\"]], \"commits\": [[\"b\", 1]]}, {\"changes\": [], \"commits\": [[\"a\", 1]]}]]\n",
+    "expected": "[[[\"k\", \"2\"]], [[\"k\", \"1\"]]]"
+   }
+  ]
  }
 }

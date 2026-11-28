@@ -178,6 +178,7 @@ export function PythonFunctionWorkspace({
   solution: solutionWith,
   next,
   item,
+  levelLabel,
 }: {
   exercise: PythonExercise;
   fn: FunctionSpec;
@@ -190,6 +191,8 @@ export function PythonFunctionWorkspace({
   next?: { label: string; go: () => void };
   /** The problem id, for chalk (spec 065). */
   item: string;
+  /** The tag's word when it is not Easy/Medium/Hard (the Data Engineer track's levels). */
+  levelLabel?: string;
 }) {
   const [code, setCode] = useState(exercise.starter_code);
   const [busy, setBusy] = useState<"" | "run" | "submit">("");
@@ -267,7 +270,7 @@ export function PythonFunctionWorkspace({
           <h3 id={`${exercise.id}-title`}>{exercise.title}</h3>
           <p className="exercise-tags">
             <span className={`exercise-tag level-${exercise.difficulty}`}>
-              {DIFFICULTY[exercise.difficulty]}
+              {levelLabel ?? DIFFICULTY[exercise.difficulty]}
             </span>
             {solved && (
               <span className="exercise-tag done">

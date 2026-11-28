@@ -69,7 +69,11 @@ class Wallet:
 def price(item: str, what: str) -> int:
     """What opening an item costs: a track question's answer is cheaper than a problem's."""
     if item.startswith("de-") and what == "solution":
-        return QUESTION_PRICE
+        from sqlstepper import de_track
+
+        found = next((i for i in de_track.catalog()["items"] if i["id"] == item), None)
+        if found and found["kind"] in ("mcq", "matching", "ordering"):
+            return QUESTION_PRICE
     return PRICES[what]
 
 

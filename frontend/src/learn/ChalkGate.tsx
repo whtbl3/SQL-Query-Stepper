@@ -37,7 +37,7 @@ export function ChalkGate({
       </button>
     );
   // A Data Engineer track question's answer is cheaper than a problem's (spec 066).
-  const question = item.startsWith("de-") && what === "solution";
+  const question = item.startsWith("de-") && !item.startsWith("de-stream-") && what === "solution";
   const cost =
     (question ? rewards?.prices.question : rewards?.prices[what]) ??
     (question ? 2 : what === "solution" ? 5 : 3);

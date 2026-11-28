@@ -85,6 +85,106 @@ def check(item_id: str, body: dict) -> dict:
 
 def answer(item_id: str) -> dict:
     """The answer and its explanation, for a viewer who solved or opened it."""
-    item(item_id)
+    if item(item_id)["kind"] == "streaming":
+        return stream_solution(item_id)
     key = answers()[item_id]
     return {k: v for k, v in key.items() if k != "kind"}
+
+
+# --- Streaming problems (phase 2): the learner's function fed micro-batches ---------------
+
+SHOWN = 3
+# A first solve, by level: (XP, chalk), as an interview problem's.
+STREAM_REWARD = {"Junior": (20, 2), "Middle": (30, 3), "Senior": (50, 5)}
+
+
+def _same(stdout: str, expected: str) -> bool:
+    try:
+        return json.loads(stdout) == json.loads(expected)
+    except ValueError:
+        return False
+
+
+def run_stream(item_id: str, code: str, submit: bool = False, reveal: bool = False) -> dict:
+    """Run the learner's function on the shown cases (Run) or every case (Submit), in the
+    sandbox, the way the Python interview problems run. A hidden case says only that it
+    failed and how, unless chalk opened the hidden tests (spec 065)."""
+    from sqlstepper import python_driver
+    from sqlstepper.python_interviews import _problem_line
+    from sqlstepper.python_runner import SandboxUnavailable, run_python
+
+    shown = item(item_id)
+    if shown["kind"] != "streaming":
+        raise HTTPException(400, {"message": "This item is not a streaming problem."})
+    key = answers()[item_id]
+    params = shown["function"]["params"]
+    program = python_driver.program(code, key["driver"], key["name"])
+    cases = key["cases"] if submit else key["cases"][:SHOWN]
+    reports, verdict = [], "accepted"
+    for number, case in enumerate(cases):
+        try:
+            ran = run_python(program, case["stdin"])
+        except SandboxUnavailable:
+            return {
+                "status": "unavailable",
+                "message": "Running is not available right now. Try again in a moment.",
+                "cases": reports,
+            }
+        call, stderr = python_driver.report(ran.stderr)
+        passed = ran.status == "ok" and _same(ran.stdout, case["expected"])
+        report: dict = {"case": number + 1, "shown": number < SHOWN, "passed": passed}
+        if number < SHOWN or reveal:
+            expected = shown["examples"][number]["expected"] if number < SHOWN else None
+            report.update(
+                args=dict(zip(params, call["args"], strict=False)) if call else None,
+                output=call["result"] if call else None,
+                expected=expected or case["expected"],
+                stdout=call["stdout"] if call else "",
+            )
+        if ran.status == "timeout":
+            report["error"] = "Time Limit Exceeded: the function ran longer than 3 seconds."
+        elif ran.status == "memory":
+            report["error"] = "Memory Limit Exceeded."
+        elif ran.status == "output_limit":
+            report["error"] = "Output Limit Exceeded: the function printed too much."
+        elif ran.status != "ok":
+            report["error"] = _problem_line(stderr) or "Runtime Error"
+        reports.append(report)
+        if not passed and verdict == "accepted":
+            verdict = (
+                "time_limit"
+                if ran.status == "timeout"
+                else "runtime_error"
+                if "error" in report
+                else "wrong_answer"
+            )
+            if submit:
+                break
+    passed = sum(r["passed"] for r in reports)
+    label = {
+        "accepted": "Accepted",
+        "wrong_answer": "Wrong Answer",
+        "runtime_error": "Runtime Error",
+        "time_limit": "Time Limit Exceeded",
+    }[verdict]
+    total = len(key["cases"]) if submit else len(cases)
+    return {
+        "status": "correct" if verdict == "accepted" else "incorrect",
+        "verdict": label,
+        "message": f"{passed} / {total} test cases passed"
+        if verdict == "accepted" or not submit
+        else f"{label} on test case {reports[-1]['case']} of {total}",
+        "submitted": submit,
+        "passed": passed,
+        "total": total,
+        "cases": reports,
+    }
+
+
+def stream_solution(item_id: str) -> dict:
+    """The reference function and its explanation (PythonSolution's shape)."""
+    shown = item(item_id)
+    if shown["kind"] != "streaming":
+        raise HTTPException(400, {"message": "This item is not a streaming problem."})
+    key = answers()[item_id]
+    return {"code": key["reference"], "explanation": key["explain"]}

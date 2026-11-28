@@ -2386,6 +2386,1838 @@
      "vi": "Khởi động phiên bản mới từ savepoint đó với cùng cơ chế ghi an toàn"
     }
    ]
+  },
+  {
+   "id": "de-stream-event-day",
+   "kind": "streaming",
+   "level": "Junior",
+   "topic": "Event time",
+   "title": {
+    "en": "Count by the day it happened",
+    "vi": "Đếm theo ngày sự kiện xảy ra"
+   },
+   "prompt": {
+    "en": "Parcel scans arrive in micro-batches, some of them late. Each row is `[event_id, event_at]`, where `event_at` is an ISO time such as \"2026-01-11T23:59Z\".\n\nCount scans by the **day they happened** (the date part of `event_at`), not by the batch that delivered them. Return, for each batch, the whole count table after that batch: `[[day, count], ...]` sorted by day. Every row counts; there is no deduplication.",
+    "vi": "Các lượt quét kiện hàng đến theo từng micro-batch, có lượt đến trễ. Mỗi dòng là `[event_id, event_at]`, trong đó `event_at` là thời điểm ISO như \"2026-01-11T23:59Z\".\n\nĐếm số lượt quét theo **ngày chúng xảy ra** (phần ngày của `event_at`), không theo batch đã mang chúng tới. Với mỗi batch, trả về toàn bộ bảng đếm sau batch đó: `[[day, count], ...]` sắp theo ngày. Dòng nào cũng được đếm; không loại trùng."
+   },
+   "function": {
+    "name": "count_by_event_day",
+    "params": [
+     "batches"
+    ],
+    "signature": "def count_by_event_day(batches: list[list[list[str]]]) -> list[list[list]]:"
+   },
+   "starter": "def count_by_event_day(batches: list[list[list[str]]]) -> list[list[list]]:\n    # TODO: return one output table per batch\n    return []\n",
+   "examples": [
+    {
+     "args": {
+      "batches": "[[['p1', '2026-01-11T23:59Z'], ['p2', '2026-01-12T00:01Z']], [['p3', '2026-01-11T23:58Z']]]"
+     },
+     "expected": "[[['2026-01-11', 1], ['2026-01-12', 1]], [['2026-01-11', 2], ['2026-01-12', 1]]]"
+    },
+    {
+     "args": {
+      "batches": "[[['a', '2026-03-01T10:00Z']], [], [['b', '2026-03-01T12:00Z']]]"
+     },
+     "expected": "[[['2026-03-01', 1]], [['2026-03-01', 1]], [['2026-03-01', 2]]]"
+    },
+    {
+     "args": {
+      "batches": "[[['a', '2026-03-02T08:00Z'], ['b', '2026-02-28T23:59Z']], [['c', '2026-03-01T00:00Z']]]"
+     },
+     "expected": "[[['2026-02-28', 1], ['2026-03-02', 1]], [['2026-02-28', 1], ['2026-03-01', 1], ['2026-03-02', 1]]]"
+    }
+   ],
+   "hints": {
+    "en": [
+     "The day comes from the event itself: `event_at[:10]`.",
+     "Keep one running count per day across batches."
+    ],
+    "vi": [
+     "Ngày lấy từ chính sự kiện: `event_at[:10]`.",
+     "Giữ một bộ đếm cho mỗi ngày, tích lũy qua các batch."
+    ]
+   }
+  },
+  {
+   "id": "de-stream-tumbling",
+   "kind": "streaming",
+   "level": "Junior",
+   "topic": "Windowing",
+   "title": {
+    "en": "Five-minute tumbling windows",
+    "vi": "Cửa sổ trượt rời năm phút"
+   },
+   "prompt": {
+    "en": "Each row is `[event_id, event_at, value]` with `event_at` as \"HH:MM:SS\". Sum the values in five-minute tumbling windows anchored at midnight: a window covers `[start, start + 5 min)`, so 10:04:59 belongs to 10:00 and 10:05:00 to 10:05.\n\nReturn, after each batch, every window seen so far: `[[start, end, total], ...]` with start and end as \"HH:MM\", sorted by start. Windows never close here.",
+    "vi": "Mỗi dòng là `[event_id, event_at, value]` với `event_at` dạng \"HH:MM:SS\". Cộng giá trị theo các cửa sổ năm phút không chồng nhau, tính từ nửa đêm: một cửa sổ là `[start, start + 5 phút)`, nên 10:04:59 thuộc 10:00 còn 10:05:00 thuộc 10:05.\n\nSau mỗi batch, trả về mọi cửa sổ đã thấy: `[[start, end, total], ...]` với start và end dạng \"HH:MM\", sắp theo start. Ở bài này cửa sổ không bao giờ đóng."
+   },
+   "function": {
+    "name": "tumbling_totals",
+    "params": [
+     "batches"
+    ],
+    "signature": "def tumbling_totals(batches: list[list[list]]) -> list[list[list]]:"
+   },
+   "starter": "def tumbling_totals(batches: list[list[list]]) -> list[list[list]]:\n    # TODO: return one output table per batch\n    return []\n",
+   "examples": [
+    {
+     "args": {
+      "batches": "[[['s1', '10:04:59', 2], ['s2', '10:05:00', 7]], [['s3', '10:00:00', 3]]]"
+     },
+     "expected": "[[['10:00', '10:05', 2], ['10:05', '10:10', 7]], [['10:00', '10:05', 5], ['10:05', '10:10', 7]]]"
+    },
+    {
+     "args": {
+      "batches": "[[['a', '09:59:59', 1], ['b', '10:00:00', 1]]]"
+     },
+     "expected": "[[['09:55', '10:00', 1], ['10:00', '10:05', 1]]]"
+    },
+    {
+     "args": {
+      "batches": "[[['a', '10:14:00', 5]], [['b', '10:10:30', -2], ['c', '10:15:00', 4]]]"
+     },
+     "expected": "[[['10:10', '10:15', 5]], [['10:10', '10:15', 3], ['10:15', '10:20', 4]]]"
+    }
+   ],
+   "hints": {
+    "en": [
+     "The window's start is the minute of day rounded down to a multiple of 5.",
+     "Seconds never move a row into the next window; only the minute counts."
+    ],
+    "vi": [
+     "Điểm bắt đầu cửa sổ là số phút trong ngày làm tròn xuống bội của 5.",
+     "Giây không bao giờ đẩy một dòng sang cửa sổ sau; chỉ phút mới quyết định."
+    ]
+   }
+  },
+  {
+   "id": "de-stream-sliding",
+   "kind": "streaming",
+   "level": "Junior",
+   "topic": "Windowing",
+   "title": {
+    "en": "Sliding windows: one row, two windows",
+    "vi": "Cửa sổ trượt: một dòng, hai cửa sổ"
+   },
+   "prompt": {
+    "en": "Each row is `[event_id, event_at, value]` with `event_at` as \"HH:MM\". Windows are ten minutes long and start every five minutes from midnight: `[00:00, 00:10)`, `[00:05, 00:15)`, and so on. A row adds its value to **every** window that contains it.\n\nReturn, after each batch, `[[start, total], ...]` for every window that has received a row, sorted by start (\"HH:MM\").",
+    "vi": "Mỗi dòng là `[event_id, event_at, value]` với `event_at` dạng \"HH:MM\". Cửa sổ dài mười phút và cứ năm phút lại bắt đầu một cửa sổ mới, tính từ nửa đêm: `[00:00, 00:10)`, `[00:05, 00:15)`, v.v. Một dòng cộng giá trị vào **mọi** cửa sổ chứa nó.\n\nSau mỗi batch, trả về `[[start, total], ...]` cho mọi cửa sổ đã nhận ít nhất một dòng, sắp theo start (\"HH:MM\")."
+   },
+   "function": {
+    "name": "sliding_totals",
+    "params": [
+     "batches"
+    ],
+    "signature": "def sliding_totals(batches: list[list[list]]) -> list[list[list]]:"
+   },
+   "starter": "def sliding_totals(batches: list[list[list]]) -> list[list[list]]:\n    # TODO: return one output table per batch\n    return []\n",
+   "examples": [
+    {
+     "args": {
+      "batches": "[[['r1', '10:07', 4]], [['r2', '10:10', 6]]]"
+     },
+     "expected": "[[['10:00', 4], ['10:05', 4]], [['10:00', 4], ['10:05', 10], ['10:10', 6]]]"
+    },
+    {
+     "args": {
+      "batches": "[[['a', '00:02', 3]]]"
+     },
+     "expected": "[[['00:00', 3]]]"
+    },
+    {
+     "args": {
+      "batches": "[[['a', '10:05', 1], ['b', '10:09', 2]], [['c', '10:14', 5]]]"
+     },
+     "expected": "[[['10:00', 3], ['10:05', 3]], [['10:00', 3], ['10:05', 8], ['10:10', 5]]]"
+    }
+   ],
+   "hints": {
+    "en": [
+     "A time t is in the window starting at s when s <= t < s + 10.",
+     "Only two starts can qualify: t rounded down to a multiple of 5, and five minutes before that (if not before midnight)."
+    ],
+    "vi": [
+     "Thời điểm t nằm trong cửa sổ bắt đầu ở s khi s <= t < s + 10.",
+     "Chỉ có hai điểm bắt đầu thỏa: t làm tròn xuống bội của 5, và năm phút trước đó (nếu không trước nửa đêm)."
+    ]
+   }
+  },
+  {
+   "id": "de-stream-first-wins",
+   "kind": "streaming",
+   "level": "Junior",
+   "topic": "Deduplication",
+   "title": {
+    "en": "The first copy wins",
+    "vi": "Bản đầu tiên được giữ"
+   },
+   "prompt": {
+    "en": "A producer retries, so the same `event_id` can arrive again, even with a different value. Each row is `[event_id, event_at, value]`. Keep the **first** row that arrived for each id and ignore every later one, in this batch or any later batch.\n\nReturn, after each batch, `[[event_id, value], ...]` sorted by event_id.",
+    "vi": "Bên gửi có retry, nên cùng một `event_id` có thể đến lại, thậm chí với giá trị khác. Mỗi dòng là `[event_id, event_at, value]`. Giữ dòng **đầu tiên** đến của mỗi id và bỏ qua mọi dòng sau, dù trong cùng batch hay ở batch sau.\n\nSau mỗi batch, trả về `[[event_id, value], ...]` sắp theo event_id."
+   },
+   "function": {
+    "name": "first_copy_wins",
+    "params": [
+     "batches"
+    ],
+    "signature": "def first_copy_wins(batches: list[list[list]]) -> list[list[list]]:"
+   },
+   "starter": "def first_copy_wins(batches: list[list[list]]) -> list[list[list]]:\n    # TODO: return one output table per batch\n    return []\n",
+   "examples": [
+    {
+     "args": {
+      "batches": "[[['n1', '10:01', 8], ['n1', '10:01', 80]], [['n2', '10:02', 5], ['n1', '10:01', 8]]]"
+     },
+     "expected": "[[['n1', 8]], [['n1', 8], ['n2', 5]]]"
+    },
+    {
+     "args": {
+      "batches": "[[['a', '10:00', 1]], [['a', '10:00', 2]], [['a', '10:00', 3]]]"
+     },
+     "expected": "[[['a', 1]], [['a', 1]], [['a', 1]]]"
+    },
+    {
+     "args": {
+      "batches": "[[['b', '10:00', 2], ['a', '10:01', 1]]]"
+     },
+     "expected": "[[['a', 1], ['b', 2]]]"
+    }
+   ],
+   "hints": {
+    "en": [
+     "Remember every id you have accepted; check before you accept.",
+     "The state lives across batches, not only within one."
+    ],
+    "vi": [
+     "Ghi nhớ mọi id đã nhận; kiểm tra trước khi nhận.",
+     "State tồn tại xuyên suốt các batch, không chỉ trong một batch."
+    ]
+   }
+  },
+  {
+   "id": "de-stream-running-count",
+   "kind": "streaming",
+   "level": "Junior",
+   "topic": "Stateful aggregation",
+   "title": {
+    "en": "A count that carries over",
+    "vi": "Bộ đếm được mang sang batch sau"
+   },
+   "prompt": {
+    "en": "Each row is `[event_id, route_id, event_at]`. Count pings per route. Every batch adds to the counts so far; it never replaces them.\n\nReturn, after each batch, `[[route_id, count], ...]` sorted by route_id.",
+    "vi": "Mỗi dòng là `[event_id, route_id, event_at]`. Đếm số ping theo từng tuyến. Mỗi batch cộng thêm vào số đếm hiện có, không bao giờ thay thế chúng.\n\nSau mỗi batch, trả về `[[route_id, count], ...]` sắp theo route_id."
+   },
+   "function": {
+    "name": "route_counts",
+    "params": [
+     "batches"
+    ],
+    "signature": "def route_counts(batches: list[list[list[str]]]) -> list[list[list]]:"
+   },
+   "starter": "def route_counts(batches: list[list[list[str]]]) -> list[list[list]]:\n    # TODO: return one output table per batch\n    return []\n",
+   "examples": [
+    {
+     "args": {
+      "batches": "[[['x1', 'R', '10:01'], ['x2', 'R', '10:02']], [['x3', 'S', '10:03'], ['x4', 'R', '10:04']]]"
+     },
+     "expected": "[[['R', 2]], [['R', 3], ['S', 1]]]"
+    },
+    {
+     "args": {
+      "batches": "[[], [['a', 'Q', '10:00']]]"
+     },
+     "expected": "[[], [['Q', 1]]]"
+    },
+    {
+     "args": {
+      "batches": "[[['a', 'B', '10:00'], ['b', 'A', '10:00']]]"
+     },
+     "expected": "[[['A', 1], ['B', 1]]]"
+    }
+   ],
+   "hints": {
+    "en": [
+     "Keep the dictionary outside the batch loop.",
+     "An empty batch still returns the table as it is."
+    ],
+    "vi": [
+     "Đặt dictionary bên ngoài vòng lặp batch.",
+     "Batch rỗng vẫn trả về bảng như hiện có."
+    ]
+   }
+  },
+  {
+   "id": "de-stream-lookup-enrich",
+   "kind": "streaming",
+   "level": "Junior",
+   "topic": "Stream-table joins",
+   "title": {
+    "en": "Enriching with a fixed lookup",
+    "vi": "Bổ sung thông tin từ bảng tra cố định"
+   },
+   "prompt": {
+    "en": "`depots` maps depot_id to region and never changes. Each scan row is `[event_id, depot_id, event_at]`. Attach each scan's region; a scan whose depot is unknown keeps `None` (a left join, not an inner one).\n\nReturn, after each batch, every scan so far as `[[event_id, region], ...]` sorted by event_id.",
+    "vi": "`depots` ánh xạ depot_id sang vùng và không bao giờ thay đổi. Mỗi dòng quét là `[event_id, depot_id, event_at]`. Gắn vùng cho từng lượt quét; lượt quét có kho không xác định thì giữ `None` (left join, không phải inner join).\n\nSau mỗi batch, trả về mọi lượt quét đến lúc đó dạng `[[event_id, region], ...]` sắp theo event_id."
+   },
+   "function": {
+    "name": "enrich_scans",
+    "params": [
+     "depots",
+     "batches"
+    ],
+    "signature": "def enrich_scans(depots: dict[str, str], batches: list[list[list[str]]]) -> list[list[list]]:"
+   },
+   "starter": "def enrich_scans(depots: dict[str, str], batches: list[list[list[str]]]) -> list[list[list]]:\n    # TODO: return one output table per batch\n    return []\n",
+   "examples": [
+    {
+     "args": {
+      "depots": "{'d1': 'North'}",
+      "batches": "[[['a', 'd1', '10:01'], ['b', 'd9', '10:02']], [['c', 'd1', '10:03']]]"
+     },
+     "expected": "[[['a', 'North'], ['b', None]], [['a', 'North'], ['b', None], ['c', 'North']]]"
+    },
+    {
+     "args": {
+      "depots": "{}",
+      "batches": "[[['a', 'd1', '10:00']]]"
+     },
+     "expected": "[[['a', None]]]"
+    },
+    {
+     "args": {
+      "depots": "{'d1': 'North', 'd2': 'South'}",
+      "batches": "[[['b', 'd2', '10:00']], [['a', 'd1', '10:01']]]"
+     },
+     "expected": "[[['b', 'South']], [['a', 'North'], ['b', 'South']]]"
+    }
+   ],
+   "hints": {
+    "en": [
+     "`dict.get` returns None for a missing key.",
+     "The output is every scan so far, not only the new ones."
+    ],
+    "vi": [
+     "`dict.get` trả về None khi không có khóa.",
+     "Kết quả là mọi lượt quét đến lúc đó, không chỉ lượt mới."
+    ]
+   }
+  },
+  {
+   "id": "de-stream-processing-time",
+   "kind": "streaming",
+   "level": "Junior",
+   "topic": "Processing time",
+   "title": {
+    "en": "Windows by processing time",
+    "vi": "Cửa sổ theo thời điểm xử lý"
+   },
+   "prompt": {
+    "en": "Each row is `[event_id, event_at, processed_at]` (both \"HH:MM\"). Count rows in five-minute windows by **processed_at**, anchored at midnight, ignoring event_at.\n\nReturn, after each batch, `[[window_start, count], ...]` sorted by window_start (\"HH:MM\"). (Compare with event-time windows: a replay would land in different windows here.)",
+    "vi": "Mỗi dòng là `[event_id, event_at, processed_at]` (đều dạng \"HH:MM\"). Đếm số dòng theo cửa sổ năm phút của **processed_at**, tính từ nửa đêm, bỏ qua event_at.\n\nSau mỗi batch, trả về `[[window_start, count], ...]` sắp theo window_start (\"HH:MM\"). (So với cửa sổ theo event time: chạy lại dữ liệu sẽ rơi vào cửa sổ khác ở đây.)"
+   },
+   "function": {
+    "name": "processing_time_counts",
+    "params": [
+     "batches"
+    ],
+    "signature": "def processing_time_counts(batches: list[list[list[str]]]) -> list[list[list]]:"
+   },
+   "starter": "def processing_time_counts(batches: list[list[list[str]]]) -> list[list[list]]:\n    # TODO: return one output table per batch\n    return []\n",
+   "examples": [
+    {
+     "args": {
+      "batches": "[[['a', '10:01', '10:06'], ['b', '10:06', '10:06']], [['c', '10:02', '10:11']]]"
+     },
+     "expected": "[[['10:05', 2]], [['10:05', 2], ['10:10', 1]]]"
+    },
+    {
+     "args": {
+      "batches": "[[['a', '09:00', '10:04']]]"
+     },
+     "expected": "[[['10:00', 1]]]"
+    },
+    {
+     "args": {
+      "batches": "[[['a', '10:00', '10:00']], [['a', '10:00', '10:20']]]"
+     },
+     "expected": "[[['10:00', 1]], [['10:00', 1], ['10:20', 1]]]"
+    }
+   ],
+   "hints": {
+    "en": [
+     "Use processed_at for the window; event_at plays no part.",
+     "The window start is the minute rounded down to a multiple of 5."
+    ],
+    "vi": [
+     "Dùng processed_at để chọn cửa sổ; event_at không tham gia.",
+     "Điểm bắt đầu cửa sổ là phút làm tròn xuống bội của 5."
+    ]
+   }
+  },
+  {
+   "id": "de-stream-apply-cdc",
+   "kind": "streaming",
+   "level": "Junior",
+   "topic": "CDC",
+   "title": {
+    "en": "Applying inserts, updates and deletes",
+    "vi": "Áp dụng insert, update và delete"
+   },
+   "prompt": {
+    "en": "Each change is `[entity_id, op, label]`, where op is \"I\" (insert), \"U\" (update) or \"D\" (delete; its label is `None`). Each I or U carries the full new label. Apply changes in arrival order to a target that starts empty.\n\nReturn, after each batch, the target as `[[entity_id, label], ...]` sorted by entity_id.",
+    "vi": "Mỗi thay đổi là `[entity_id, op, label]`, với op là \"I\" (insert), \"U\" (update) hoặc \"D\" (delete; label là `None`). Mỗi I hoặc U mang nhãn mới đầy đủ. Áp dụng thay đổi theo thứ tự đến vào một bảng đích ban đầu rỗng.\n\nSau mỗi batch, trả về bảng đích dạng `[[entity_id, label], ...]` sắp theo entity_id."
+   },
+   "function": {
+    "name": "apply_changes",
+    "params": [
+     "batches"
+    ],
+    "signature": "def apply_changes(batches: list[list[list]]) -> list[list[list]]:"
+   },
+   "starter": "def apply_changes(batches: list[list[list]]) -> list[list[list]]:\n    # TODO: return one output table per batch\n    return []\n",
+   "examples": [
+    {
+     "args": {
+      "batches": "[[['v1', 'I', 'blue'], ['v2', 'I', 'green']], [['v1', 'U', 'red'], ['v2', 'D', None]]]"
+     },
+     "expected": "[[['v1', 'blue'], ['v2', 'green']], [['v1', 'red']]]"
+    },
+    {
+     "args": {
+      "batches": "[[['a', 'I', 'x'], ['a', 'D', None], ['a', 'I', 'y']]]"
+     },
+     "expected": "[[['a', 'y']]]"
+    },
+    {
+     "args": {
+      "batches": "[[['a', 'D', None]], [['b', 'I', 'z']]]"
+     },
+     "expected": "[[], [['b', 'z']]]"
+    }
+   ],
+   "hints": {
+    "en": [
+     "A delete removes the key; deleting a missing key is not an error.",
+     "Order matters: apply each change in the order it arrived."
+    ],
+    "vi": [
+     "Delete xóa khóa; xóa một khóa không tồn tại không phải lỗi.",
+     "Thứ tự quan trọng: áp dụng từng thay đổi theo thứ tự đến."
+    ]
+   }
+  },
+  {
+   "id": "de-stream-update-mode",
+   "kind": "streaming",
+   "level": "Junior",
+   "topic": "Output modes",
+   "title": {
+    "en": "Only the rows that changed",
+    "vi": "Chỉ những dòng đã thay đổi"
+   },
+   "prompt": {
+    "en": "Each row is `[event_id, lane, event_at]`. Keep a running count per lane, but after each batch return **only the lanes this batch touched**, with their new totals (update output mode): `[[lane, count], ...]` sorted by lane. A batch with no rows returns `[]`.",
+    "vi": "Mỗi dòng là `[event_id, lane, event_at]`. Giữ số đếm tích lũy cho từng làn, nhưng sau mỗi batch chỉ trả về **những làn mà batch đó chạm tới**, với tổng mới của chúng (output mode update): `[[lane, count], ...]` sắp theo lane. Batch không có dòng nào trả về `[]`."
+   },
+   "function": {
+    "name": "changed_lanes",
+    "params": [
+     "batches"
+    ],
+    "signature": "def changed_lanes(batches: list[list[list[str]]]) -> list[list[list]]:"
+   },
+   "starter": "def changed_lanes(batches: list[list[list[str]]]) -> list[list[list]]:\n    # TODO: return one output table per batch\n    return []\n",
+   "examples": [
+    {
+     "args": {
+      "batches": "[[['a', 'L1', '10:01'], ['b', 'L2', '10:01']], [['c', 'L1', '10:02']]]"
+     },
+     "expected": "[[['L1', 1], ['L2', 1]], [['L1', 2]]]"
+    },
+    {
+     "args": {
+      "batches": "[[], [['a', 'L3', '10:00']], []]"
+     },
+     "expected": "[[], [['L3', 1]], []]"
+    },
+    {
+     "args": {
+      "batches": "[[['a', 'L1', '10:00'], ['b', 'L1', '10:01']]]"
+     },
+     "expected": "[[['L1', 2]]]"
+    }
+   ],
+   "hints": {
+    "en": [
+     "The totals are cumulative; the list of lanes is per batch.",
+     "Collect the lanes a batch touched in a set."
+    ],
+    "vi": [
+     "Tổng là tích lũy; danh sách làn thì tính theo từng batch.",
+     "Gom các làn mà batch chạm tới vào một set."
+    ]
+   }
+  },
+  {
+   "id": "de-stream-offset-replay",
+   "kind": "streaming",
+   "level": "Junior",
+   "topic": "Replay",
+   "title": {
+    "en": "Skipping replayed offsets",
+    "vi": "Bỏ qua offset đã xử lý"
+   },
+   "prompt": {
+    "en": "After a restart a source resends records. Each row is `[partition, offset, event_id]`. Per partition, apply a record only if its offset is **greater** than the largest offset already applied for that partition; offsets of different partitions are unrelated.\n\nReturn, after each batch, the applied event ids so far, sorted: `[event_id, ...]`.",
+    "vi": "Sau khi khởi động lại, nguồn gửi lại các bản ghi. Mỗi dòng là `[partition, offset, event_id]`. Với mỗi partition, chỉ áp dụng bản ghi nếu offset **lớn hơn** offset lớn nhất đã áp dụng của partition đó; offset của các partition khác nhau không liên quan nhau.\n\nSau mỗi batch, trả về các event id đã áp dụng, sắp xếp: `[event_id, ...]`."
+   },
+   "function": {
+    "name": "skip_replayed",
+    "params": [
+     "batches"
+    ],
+    "signature": "def skip_replayed(batches: list[list[list]]) -> list[list[str]]:"
+   },
+   "starter": "def skip_replayed(batches: list[list[list]]) -> list[list[str]]:\n    # TODO: return one output table per batch\n    return []\n",
+   "examples": [
+    {
+     "args": {
+      "batches": "[[[0, 0, 'a'], [1, 0, 'b']], [[0, 0, 'a'], [0, 1, 'c']]]"
+     },
+     "expected": "[['a', 'b'], ['a', 'b', 'c']]"
+    },
+    {
+     "args": {
+      "batches": "[[[0, 5, 'x']], [[0, 5, 'x'], [0, 4, 'w'], [0, 6, 'y']]]"
+     },
+     "expected": "[['x'], ['x', 'y']]"
+    },
+    {
+     "args": {
+      "batches": "[[[2, 0, 'a'], [3, 0, 'b']]]"
+     },
+     "expected": "[['a', 'b']]"
+    }
+   ],
+   "hints": {
+    "en": [
+     "Keep the highest applied offset per partition, starting below 0.",
+     "A replay has an offset you already passed."
+    ],
+    "vi": [
+     "Giữ offset lớn nhất đã áp dụng cho mỗi partition, bắt đầu dưới 0.",
+     "Bản gửi lại có offset bạn đã đi qua."
+    ]
+   }
+  },
+  {
+   "id": "de-stream-watermark-admit",
+   "kind": "streaming",
+   "level": "Middle",
+   "topic": "Watermarks",
+   "title": {
+    "en": "A watermark from the previous batch",
+    "vi": "Watermark của batch trước"
+   },
+   "prompt": {
+    "en": "Each row is `[event_id, event_at]` (\"HH:MM\"). The watermark W starts unset. For each batch: accept a row only if W is unset or `event_at > W`, using the W the batch started with; then, after the batch, set W to (the latest accepted event_at so far) minus 2 minutes.\n\nReturn, after each batch, all accepted event ids so far, sorted: `[event_id, ...]`.",
+    "vi": "Mỗi dòng là `[event_id, event_at]` (\"HH:MM\"). Watermark W ban đầu chưa có. Với mỗi batch: chỉ nhận dòng nếu W chưa có hoặc `event_at > W`, dùng W lúc batch bắt đầu; sau batch, đặt W bằng (event_at lớn nhất đã nhận đến lúc đó) trừ 2 phút.\n\nSau mỗi batch, trả về mọi event id đã nhận, sắp xếp: `[event_id, ...]`."
+   },
+   "function": {
+    "name": "admit_by_watermark",
+    "params": [
+     "batches"
+    ],
+    "signature": "def admit_by_watermark(batches: list[list[list[str]]]) -> list[list[str]]:"
+   },
+   "starter": "def admit_by_watermark(batches: list[list[list[str]]]) -> list[list[str]]:\n    # TODO: return one output table per batch\n    return []\n",
+   "examples": [
+    {
+     "args": {
+      "batches": "[[['a', '10:04'], ['b', '10:08']], [['c', '10:05'], ['d', '10:06'], ['e', '10:12']], [['f', '10:09']]]"
+     },
+     "expected": "[['a', 'b'], ['a', 'b', 'e'], ['a', 'b', 'e']]"
+    },
+    {
+     "args": {
+      "batches": "[[['a', '10:00']], [['b', '09:58'], ['c', '09:59']]]"
+     },
+     "expected": "[['a'], ['a', 'c']]"
+    },
+    {
+     "args": {
+      "batches": "[[], [['a', '08:00']], [['b', '07:59']]]"
+     },
+     "expected": "[[], ['a'], ['a', 'b']]"
+    }
+   ],
+   "hints": {
+    "en": [
+     "Use the watermark the batch started with for every row of that batch.",
+     "A row at exactly the watermark is not later than it, so it is dropped."
+    ],
+    "vi": [
+     "Dùng watermark lúc batch bắt đầu cho mọi dòng của batch đó.",
+     "Dòng đúng bằng watermark không muộn hơn nó, nên bị bỏ."
+    ]
+   }
+  },
+  {
+   "id": "de-stream-finalized-windows",
+   "kind": "streaming",
+   "level": "Middle",
+   "topic": "Window finalization",
+   "title": {
+    "en": "Emit a window once it is final",
+    "vi": "Chỉ phát cửa sổ khi đã chốt"
+   },
+   "prompt": {
+    "en": "Each batch is `{\"rows\": [[event_id, event_at, value], ...], \"watermark\": \"HH:MM\"}`. Sum values in five-minute windows `[start, start + 5)`. A row for a window that is already closed is discarded. After a batch's rows, close every open window whose end is at or before the batch's watermark; a closed window's total is final.\n\nReturn, after each batch, all final windows so far: `[[start, total], ...]` sorted by start (\"HH:MM\"). Open windows are not shown (append mode).",
+    "vi": "Mỗi batch là `{\"rows\": [[event_id, event_at, value], ...], \"watermark\": \"HH:MM\"}`. Cộng giá trị theo cửa sổ năm phút `[start, start + 5)`. Dòng thuộc cửa sổ đã đóng thì bị bỏ. Sau các dòng của batch, đóng mọi cửa sổ đang mở có điểm kết thúc không muộn hơn watermark của batch; tổng của cửa sổ đã đóng là kết quả cuối.\n\nSau mỗi batch, trả về mọi cửa sổ đã chốt: `[[start, total], ...]` sắp theo start (\"HH:MM\"). Cửa sổ đang mở không hiện ra (append mode)."
+   },
+   "function": {
+    "name": "finalized_windows",
+    "params": [
+     "batches"
+    ],
+    "signature": "def finalized_windows(batches: list[dict]) -> list[list[list]]:"
+   },
+   "starter": "def finalized_windows(batches: list[dict]) -> list[list[list]]:\n    # TODO: return one output table per batch\n    return []\n",
+   "examples": [
+    {
+     "args": {
+      "batches": "[{'rows': [['a', '10:01', 4], ['b', '10:04', 6]], 'watermark': '10:04'}, {'rows': [['c', '10:03', 2]], 'watermark': '10:05'}, {'rows': [['d', '10:02', 9]], 'watermark': '10:10'}]"
+     },
+     "expected": "[[], [['10:00', 12]], [['10:00', 12]]]"
+    },
+    {
+     "args": {
+      "batches": "[{'rows': [['a', '10:00', 1], ['b', '10:06', 2]], 'watermark': '10:20'}]"
+     },
+     "expected": "[[['10:00', 1], ['10:05', 2]]]"
+    },
+    {
+     "args": {
+      "batches": "[{'rows': [['a', '10:07', 3]], 'watermark': '10:09'}, {'rows': [['b', '10:08', 4]], 'watermark': '10:10'}]"
+     },
+     "expected": "[[], [['10:05', 7]]]"
+    }
+   ],
+   "hints": {
+    "en": [
+     "Keep open sums and final totals apart.",
+     "Close a window when start + 5 <= watermark, after the batch's rows."
+    ],
+    "vi": [
+     "Giữ riêng tổng đang mở và tổng đã chốt.",
+     "Đóng cửa sổ khi start + 5 <= watermark, sau các dòng của batch."
+    ]
+   }
+  },
+  {
+   "id": "de-stream-session-merge",
+   "kind": "streaming",
+   "level": "Middle",
+   "topic": "Sessions",
+   "title": {
+    "en": "A late event joins two sessions",
+    "vi": "Sự kiện trễ nối hai phiên"
+   },
+   "prompt": {
+    "en": "Each row is `[event_id, user_id, event_at]` (\"HH:MM\"). Every event opens an interval `[event_at, event_at + 5 min)`. A user's sessions are their intervals merged where they overlap **or touch**; a session counts its events.\n\nReturn, after each batch, `[[user_id, start, end, count], ...]` sorted by user_id, then start (times as \"HH:MM\").",
+    "vi": "Mỗi dòng là `[event_id, user_id, event_at]` (\"HH:MM\"). Mỗi sự kiện mở một khoảng `[event_at, event_at + 5 phút)`. Các phiên của một người dùng là các khoảng của họ được gộp khi chồng lên nhau **hoặc chạm nhau**; mỗi phiên đếm số sự kiện của nó.\n\nSau mỗi batch, trả về `[[user_id, start, end, count], ...]` sắp theo user_id rồi start (thời gian dạng \"HH:MM\")."
+   },
+   "function": {
+    "name": "sessions",
+    "params": [
+     "batches"
+    ],
+    "signature": "def sessions(batches: list[list[list[str]]]) -> list[list[list]]:"
+   },
+   "starter": "def sessions(batches: list[list[list[str]]]) -> list[list[list]]:\n    # TODO: return one output table per batch\n    return []\n",
+   "examples": [
+    {
+     "args": {
+      "batches": "[[['a', 'u', '10:00'], ['b', 'u', '10:08']], [['c', 'u', '10:04']]]"
+     },
+     "expected": "[[['u', '10:00', '10:05', 1], ['u', '10:08', '10:13', 1]], [['u', '10:00', '10:13', 3]]]"
+    },
+    {
+     "args": {
+      "batches": "[[['a', 'u', '10:00'], ['b', 'u', '10:05']]]"
+     },
+     "expected": "[[['u', '10:00', '10:10', 2]]]"
+    },
+    {
+     "args": {
+      "batches": "[[['a', 'v', '10:00'], ['b', 'u', '10:00']], [['c', 'v', '10:20']]]"
+     },
+     "expected": "[[['u', '10:00', '10:05', 1], ['v', '10:00', '10:05', 1]], [['u', '10:00', '10:05', 1], ['v', '10:00', '10:05', 1], ['v', '10:20', '10:25', 1]]]"
+    }
+   ],
+   "hints": {
+    "en": [
+     "Keep every event time per user and rebuild the sessions after each batch.",
+     "Sorted by time, an interval joins the last session when it starts at or before that session's end."
+    ],
+    "vi": [
+     "Giữ mọi thời điểm sự kiện của từng người và dựng lại các phiên sau mỗi batch.",
+     "Khi đã sắp theo thời gian, một khoảng nhập vào phiên cuối nếu nó bắt đầu không muộn hơn điểm kết thúc của phiên đó."
+    ]
+   }
+  },
+  {
+   "id": "de-stream-ttl-dedupe",
+   "kind": "streaming",
+   "level": "Middle",
+   "topic": "Deduplication",
+   "title": {
+    "en": "Dedupe state that expires",
+    "vi": "State loại trùng có hạn sống"
+   },
+   "prompt": {
+    "en": "Each batch is `{\"rows\": [[event_id, event_at], ...], \"watermark\": \"HH:MM\"}`. Accept a row if its id is not in the dedupe state, and store the id with its event_at. After a batch's rows, forget every stored id whose `event_at + 5 min <= watermark`. A forgotten id that comes back is accepted again.\n\nReturn, after each batch, `[[event_id, times_accepted], ...]` sorted by event_id.",
+    "vi": "Mỗi batch là `{\"rows\": [[event_id, event_at], ...], \"watermark\": \"HH:MM\"}`. Nhận một dòng nếu id của nó chưa có trong state loại trùng, và lưu id cùng event_at. Sau các dòng của batch, quên mọi id đã lưu có `event_at + 5 phút <= watermark`. Id đã bị quên mà quay lại thì được nhận lần nữa.\n\nSau mỗi batch, trả về `[[event_id, times_accepted], ...]` sắp theo event_id."
+   },
+   "function": {
+    "name": "ttl_dedupe",
+    "params": [
+     "batches"
+    ],
+    "signature": "def ttl_dedupe(batches: list[dict]) -> list[list[list]]:"
+   },
+   "starter": "def ttl_dedupe(batches: list[dict]) -> list[list[list]]:\n    # TODO: return one output table per batch\n    return []\n",
+   "examples": [
+    {
+     "args": {
+      "batches": "[{'rows': [['a', '10:00']], 'watermark': '10:02'}, {'rows': [['b', '10:04']], 'watermark': '10:06'}, {'rows': [['a', '10:07']], 'watermark': '10:07'}]"
+     },
+     "expected": "[[['a', 1]], [['a', 1], ['b', 1]], [['a', 2], ['b', 1]]]"
+    },
+    {
+     "args": {
+      "batches": "[{'rows': [['a', '10:00'], ['a', '10:00']], 'watermark': '10:01'}]"
+     },
+     "expected": "[[['a', 1]]]"
+    },
+    {
+     "args": {
+      "batches": "[{'rows': [['a', '10:00']], 'watermark': '10:04'}, {'rows': [['a', '10:01']], 'watermark': '10:05'}, {'rows': [['a', '10:02']], 'watermark': '10:05'}]"
+     },
+     "expected": "[[['a', 1]], [['a', 1]], [['a', 2]]]"
+    }
+   ],
+   "hints": {
+    "en": [
+     "Count acceptances separately from the dedupe state; the state forgets, the count does not.",
+     "Evict after the batch's rows, never before."
+    ],
+    "vi": [
+     "Đếm số lần nhận tách riêng khỏi state loại trùng; state thì quên, số đếm thì không.",
+     "Xóa khỏi state sau các dòng của batch, không bao giờ trước."
+    ]
+   }
+  },
+  {
+   "id": "de-stream-latest-position",
+   "kind": "streaming",
+   "level": "Middle",
+   "topic": "Out-of-order events",
+   "title": {
+    "en": "The latest position wins, by event time",
+    "vi": "Vị trí mới nhất thắng, theo event time"
+   },
+   "prompt": {
+    "en": "Each row is `[device_id, event_id, event_at, location]` (\"HH:MM\"). Keep one current location per device: the row with the latest event_at; on equal event_at, the larger event_id wins. A row that arrives late must not overwrite a newer one.\n\nReturn, after each batch, `[[device_id, event_id, location], ...]` sorted by device_id.",
+    "vi": "Mỗi dòng là `[device_id, event_id, event_at, location]` (\"HH:MM\"). Giữ một vị trí hiện tại cho mỗi thiết bị: dòng có event_at muộn nhất; nếu event_at bằng nhau thì event_id lớn hơn thắng. Dòng đến trễ không được ghi đè dòng mới hơn.\n\nSau mỗi batch, trả về `[[device_id, event_id, location], ...]` sắp theo device_id."
+   },
+   "function": {
+    "name": "latest_positions",
+    "params": [
+     "batches"
+    ],
+    "signature": "def latest_positions(batches: list[list[list[str]]]) -> list[list[list[str]]]:"
+   },
+   "starter": "def latest_positions(batches: list[list[list[str]]]) -> list[list[list[str]]]:\n    # TODO: return one output table per batch\n    return []\n",
+   "examples": [
+    {
+     "args": {
+      "batches": "[[['d', 'e2', '10:05', 'B']], [['d', 'e1', '10:02', 'A'], ['d', 'e3', '10:05', 'C']]]"
+     },
+     "expected": "[[['d', 'e2', 'B']], [['d', 'e3', 'C']]]"
+    },
+    {
+     "args": {
+      "batches": "[[['d', 'e9', '10:00', 'X'], ['d', 'e1', '10:01', 'Y']]]"
+     },
+     "expected": "[[['d', 'e1', 'Y']]]"
+    },
+    {
+     "args": {
+      "batches": "[[['a', 'e1', '10:00', 'P'], ['b', 'e2', '09:00', 'Q']], [['b', 'e3', '08:00', 'R']]]"
+     },
+     "expected": "[[['a', 'e1', 'P'], ['b', 'e2', 'Q']], [['a', 'e1', 'P'], ['b', 'e2', 'Q']]]"
+    }
+   ],
+   "hints": {
+    "en": [
+     "Compare (event_at, event_id) tuples; \"HH:MM\" strings compare in time order.",
+     "Arrival order decides nothing here."
+    ],
+    "vi": [
+     "So sánh bộ (event_at, event_id); chuỗi \"HH:MM\" so sánh đúng theo thời gian.",
+     "Thứ tự đến không quyết định gì ở đây."
+    ]
+   }
+  },
+  {
+   "id": "de-stream-revision-upsert",
+   "kind": "streaming",
+   "level": "Middle",
+   "topic": "CDC",
+   "title": {
+    "en": "Upserts fenced by revision",
+    "vi": "Upsert theo số revision"
+   },
+   "prompt": {
+    "en": "Each change is `[entity_id, revision, op, label]` with op \"I\", \"U\" or \"D\" (label `None`). Changes can arrive out of order. Apply a change only if its revision is higher than the entity's current one; a delete keeps a tombstone (deleted = true) so an older update cannot bring the row back.\n\nReturn, after each batch, `[[entity_id, revision, deleted, label], ...]` sorted by entity_id, tombstones included.",
+    "vi": "Mỗi thay đổi là `[entity_id, revision, op, label]` với op \"I\", \"U\" hoặc \"D\" (label `None`). Thay đổi có thể đến sai thứ tự. Chỉ áp dụng nếu revision lớn hơn revision hiện tại của thực thể; delete để lại một dấu xóa (deleted = true) để bản update cũ hơn không làm dòng sống lại.\n\nSau mỗi batch, trả về `[[entity_id, revision, deleted, label], ...]` sắp theo entity_id, kể cả dấu xóa."
+   },
+   "function": {
+    "name": "revision_upserts",
+    "params": [
+     "batches"
+    ],
+    "signature": "def revision_upserts(batches: list[list[list]]) -> list[list[list]]:"
+   },
+   "starter": "def revision_upserts(batches: list[list[list]]) -> list[list[list]]:\n    # TODO: return one output table per batch\n    return []\n",
+   "examples": [
+    {
+     "args": {
+      "batches": "[[['q', 3, 'U', 'C'], ['q', 1, 'I', 'A']], [['q', 4, 'D', None], ['q', 2, 'U', 'B']]]"
+     },
+     "expected": "[[['q', 3, False, 'C']], [['q', 4, True, None]]]"
+    },
+    {
+     "args": {
+      "batches": "[[['a', 1, 'I', 'x']], [['a', 1, 'U', 'y']]]"
+     },
+     "expected": "[[['a', 1, False, 'x']], [['a', 1, False, 'x']]]"
+    },
+    {
+     "args": {
+      "batches": "[[['a', 2, 'D', None], ['b', 1, 'I', 'z']], [['a', 3, 'I', 'back']]]"
+     },
+     "expected": "[[['a', 2, True, None], ['b', 1, False, 'z']], [['a', 3, False, 'back'], ['b', 1, False, 'z']]]"
+    }
+   ],
+   "hints": {
+    "en": [
+     "Store the revision with each entity, including deleted ones.",
+     "A change with a revision at or below the stored one is ignored."
+    ],
+    "vi": [
+     "Lưu revision cùng mỗi thực thể, kể cả thực thể đã xóa.",
+     "Thay đổi có revision không lớn hơn revision đã lưu thì bị bỏ qua."
+    ]
+   }
+  },
+  {
+   "id": "de-stream-batch-token",
+   "kind": "streaming",
+   "level": "Middle",
+   "topic": "Idempotency",
+   "title": {
+    "en": "A batch token makes retries harmless",
+    "vi": "Token của batch làm retry vô hại"
+   },
+   "prompt": {
+    "en": "Each batch is `{\"token\": str, \"rows\": [[event_id, event_at, cents], ...]}`. The sink commits a batch's rows together with its token. If the token was committed before (a retry), the whole batch is skipped.\n\nReturn, after each batch, `[[\"cents\", total]]`.",
+    "vi": "Mỗi batch là `{\"token\": str, \"rows\": [[event_id, event_at, cents], ...]}`. Đích ghi commit các dòng của batch cùng với token của nó. Nếu token đã được commit trước đó (một lần retry), cả batch bị bỏ qua.\n\nSau mỗi batch, trả về `[[\"cents\", total]]`."
+   },
+   "function": {
+    "name": "commit_with_token",
+    "params": [
+     "batches"
+    ],
+    "signature": "def commit_with_token(batches: list[dict]) -> list[list[list]]:"
+   },
+   "starter": "def commit_with_token(batches: list[dict]) -> list[list[list]]:\n    # TODO: return one output table per batch\n    return []\n",
+   "examples": [
+    {
+     "args": {
+      "batches": "[{'token': 't7', 'rows': [['a', '10:01', 9], ['b', '10:02', 4]]}, {'token': 't7', 'rows': [['a', '10:01', 9], ['b', '10:02', 4]]}, {'token': 't8', 'rows': [['c', '10:03', 2]]}]"
+     },
+     "expected": "[[['cents', 13]], [['cents', 13]], [['cents', 15]]]"
+    },
+    {
+     "args": {
+      "batches": "[{'token': 'x', 'rows': []}, {'token': 'x', 'rows': [['a', '10:00', 5]]}]"
+     },
+     "expected": "[[['cents', 0]], [['cents', 0]]]"
+    },
+    {
+     "args": {
+      "batches": "[{'token': 'a', 'rows': [['p', '10:00', 1]]}, {'token': 'b', 'rows': [['p', '10:00', 1]]}]"
+     },
+     "expected": "[[['cents', 1]], [['cents', 2]]]"
+    }
+   ],
+   "hints": {
+    "en": [
+     "Remember committed tokens across batches.",
+     "Skip the whole batch, not row by row: the token belongs to the batch."
+    ],
+    "vi": [
+     "Ghi nhớ các token đã commit qua các batch.",
+     "Bỏ qua cả batch, không xét từng dòng: token thuộc về batch."
+    ]
+   }
+  },
+  {
+   "id": "de-stream-retractions",
+   "kind": "streaming",
+   "level": "Middle",
+   "topic": "Stateful aggregation",
+   "title": {
+    "en": "Daily totals that take corrections",
+    "vi": "Tổng theo ngày nhận bản sửa"
+   },
+   "prompt": {
+    "en": "Each row is `[event_id, revision, event_at, cents]` with `event_at` as an ISO time. A higher revision of an event replaces the older one: retract the old row's contribution (it may sit in a different day) and add the new one. Lower or equal revisions are ignored. Keep days whose total falls to 0.\n\nReturn, after each batch, `[[day, total], ...]` sorted by day (\"YYYY-MM-DD\").",
+    "vi": "Mỗi dòng là `[event_id, revision, event_at, cents]` với `event_at` là thời điểm ISO. Revision cao hơn của một sự kiện thay thế bản cũ: rút lại phần đóng góp của dòng cũ (có thể nằm ở ngày khác) và cộng phần mới. Revision thấp hơn hoặc bằng thì bỏ qua. Giữ lại những ngày có tổng về 0.\n\nSau mỗi batch, trả về `[[day, total], ...]` sắp theo ngày (\"YYYY-MM-DD\")."
+   },
+   "function": {
+    "name": "daily_totals",
+    "params": [
+     "batches"
+    ],
+    "signature": "def daily_totals(batches: list[list[list]]) -> list[list[list]]:"
+   },
+   "starter": "def daily_totals(batches: list[list[list]]) -> list[list[list]]:\n    # TODO: return one output table per batch\n    return []\n",
+   "examples": [
+    {
+     "args": {
+      "batches": "[[['a', 1, '2026-01-11T23:00Z', 10], ['b', 1, '2026-01-12T01:00Z', 5]], [['a', 2, '2026-01-12T00:30Z', 12]]]"
+     },
+     "expected": "[[['2026-01-11', 10], ['2026-01-12', 5]], [['2026-01-11', 0], ['2026-01-12', 17]]]"
+    },
+    {
+     "args": {
+      "batches": "[[['a', 2, '2026-02-01T10:00Z', 7]], [['a', 1, '2026-02-01T10:00Z', 100]]]"
+     },
+     "expected": "[[['2026-02-01', 7]], [['2026-02-01', 7]]]"
+    },
+    {
+     "args": {
+      "batches": "[[['a', 1, '2026-02-01T10:00Z', 7], ['a', 2, '2026-02-01T11:00Z', 9]]]"
+     },
+     "expected": "[[['2026-02-01', 9]]]"
+    }
+   ],
+   "hints": {
+    "en": [
+     "Remember each event's latest revision, day and amount.",
+     "A correction is a retraction (minus the old) plus an addition (plus the new)."
+    ],
+    "vi": [
+     "Ghi nhớ revision, ngày và số tiền mới nhất của mỗi sự kiện.",
+     "Một bản sửa là một lần rút (trừ bản cũ) cộng một lần thêm (cộng bản mới)."
+    ]
+   }
+  },
+  {
+   "id": "de-stream-snapshot-lookup",
+   "kind": "streaming",
+   "level": "Middle",
+   "topic": "Stream-table joins",
+   "title": {
+    "en": "Joining to the dimension of the moment",
+    "vi": "Join với dimension tại thời điểm xử lý"
+   },
+   "prompt": {
+    "en": "Each batch is `{\"dimension\": [[depot_id, label], ...], \"facts\": [[fact_id, depot_id], ...]}`. First apply the batch's dimension updates (the latest label per depot), then enrich the batch's facts with the labels as they now are. An enriched fact never changes later; an unknown depot gives `None`.\n\nReturn, after each batch, every fact so far: `[[fact_id, label], ...]` sorted by fact_id.",
+    "vi": "Mỗi batch là `{\"dimension\": [[depot_id, label], ...], \"facts\": [[fact_id, depot_id], ...]}`. Trước tiên áp dụng các cập nhật dimension của batch (nhãn mới nhất của mỗi kho), rồi bổ sung nhãn cho các fact của batch theo nhãn hiện tại. Fact đã bổ sung thì không bao giờ đổi nữa; kho không xác định cho `None`.\n\nSau mỗi batch, trả về mọi fact đến lúc đó: `[[fact_id, label], ...]` sắp theo fact_id."
+   },
+   "function": {
+    "name": "enrich_at_processing_time",
+    "params": [
+     "batches"
+    ],
+    "signature": "def enrich_at_processing_time(batches: list[dict]) -> list[list[list]]:"
+   },
+   "starter": "def enrich_at_processing_time(batches: list[dict]) -> list[list[list]]:\n    # TODO: return one output table per batch\n    return []\n",
+   "examples": [
+    {
+     "args": {
+      "batches": "[{'dimension': [['d', 'North']], 'facts': [['a', 'd']]}, {'dimension': [['d', 'South']], 'facts': [['b', 'd']]}]"
+     },
+     "expected": "[[['a', 'North']], [['a', 'North'], ['b', 'South']]]"
+    },
+    {
+     "args": {
+      "batches": "[{'dimension': [], 'facts': [['a', 'd']]}, {'dimension': [['d', 'East']], 'facts': []}]"
+     },
+     "expected": "[[['a', None]], [['a', None]]]"
+    },
+    {
+     "args": {
+      "batches": "[{'dimension': [['d', 'A'], ['d', 'B']], 'facts': [['x', 'd']]}]"
+     },
+     "expected": "[[['x', 'B']]]"
+    }
+   ],
+   "hints": {
+    "en": [
+     "Within a batch, dimension updates come first.",
+     "Store each fact's label when it is enriched; do not look it up again later."
+    ],
+    "vi": [
+     "Trong một batch, cập nhật dimension đi trước.",
+     "Lưu nhãn của mỗi fact lúc bổ sung; đừng tra lại về sau."
+    ]
+   }
+  },
+  {
+   "id": "de-stream-interval-join",
+   "kind": "streaming",
+   "level": "Middle",
+   "topic": "Stream joins",
+   "title": {
+    "en": "Matching requests to acknowledgements",
+    "vi": "Ghép yêu cầu với xác nhận"
+   },
+   "prompt": {
+    "en": "Each batch is `{\"requests\": [[request_id, at], ...], \"acks\": [[ack_id, request_id, at], ...]}`. An ack matches its request when `request_at <= ack_at < request_at + 5 min`. Either side can arrive first, so keep both sides (nothing is evicted here).\n\nReturn, after each batch, every match so far: `[[request_id, ack_id], ...]` sorted.",
+    "vi": "Mỗi batch là `{\"requests\": [[request_id, at], ...], \"acks\": [[ack_id, request_id, at], ...]}`. Một xác nhận khớp với yêu cầu của nó khi `request_at <= ack_at < request_at + 5 phút`. Bên nào cũng có thể đến trước, nên giữ cả hai bên (ở đây không xóa gì).\n\nSau mỗi batch, trả về mọi cặp khớp đến lúc đó: `[[request_id, ack_id], ...]` đã sắp xếp."
+   },
+   "function": {
+    "name": "interval_join",
+    "params": [
+     "batches"
+    ],
+    "signature": "def interval_join(batches: list[dict]) -> list[list[list[str]]]:"
+   },
+   "starter": "def interval_join(batches: list[dict]) -> list[list[list[str]]]:\n    # TODO: return one output table per batch\n    return []\n",
+   "examples": [
+    {
+     "args": {
+      "batches": "[{'requests': [['r1', '10:00'], ['r2', '10:02']], 'acks': []}, {'requests': [], 'acks': [['k1', 'r1', '10:04'], ['k2', 'r2', '10:08']]}]"
+     },
+     "expected": "[[], [['r1', 'k1']]]"
+    },
+    {
+     "args": {
+      "batches": "[{'requests': [], 'acks': [['k9', 'r9', '10:01']]}, {'requests': [['r9', '10:00']], 'acks': []}]"
+     },
+     "expected": "[[], [['r9', 'k9']]]"
+    },
+    {
+     "args": {
+      "batches": "[{'requests': [['r1', '10:00']], 'acks': [['k1', 'r1', '09:59'], ['k2', 'r1', '10:05'], ['k3', 'r1', '10:04']]}]"
+     },
+     "expected": "[[['r1', 'k3']]]"
+    }
+   ],
+   "hints": {
+    "en": [
+     "Keep both sides, since either can arrive first.",
+     "The upper bound is exclusive: an ack at exactly +5 minutes does not match."
+    ],
+    "vi": [
+     "Giữ cả hai bên, vì bên nào cũng có thể đến trước.",
+     "Cận trên là mở: xác nhận đúng +5 phút không khớp."
+    ]
+   }
+  },
+  {
+   "id": "de-stream-late-quarantine",
+   "kind": "streaming",
+   "level": "Middle",
+   "topic": "Late data",
+   "title": {
+    "en": "Late rows go to quarantine",
+    "vi": "Dòng trễ vào vùng cách ly"
+   },
+   "prompt": {
+    "en": "Each batch is `{\"rows\": [[event_id, event_at, value], ...], \"watermark\": \"HH:MM\"}`. Sum values in five-minute windows. After a batch's rows, close every window whose end is at or before the watermark. A row for an already closed window must not change it: record it as late instead.\n\nReturn, after each batch, `[[kind, key, value], ...]`: `[\"closed\", start, total]` for each closed window and `[\"late\", event_id, value]` for each late row, sorted.",
+    "vi": "Mỗi batch là `{\"rows\": [[event_id, event_at, value], ...], \"watermark\": \"HH:MM\"}`. Cộng giá trị theo cửa sổ năm phút. Sau các dòng của batch, đóng mọi cửa sổ có điểm kết thúc không muộn hơn watermark. Dòng thuộc cửa sổ đã đóng không được làm thay đổi nó: ghi nó lại là dòng trễ.\n\nSau mỗi batch, trả về `[[kind, key, value], ...]`: `[\"closed\", start, total]` cho mỗi cửa sổ đã đóng và `[\"late\", event_id, value]` cho mỗi dòng trễ, đã sắp xếp."
+   },
+   "function": {
+    "name": "quarantine_late",
+    "params": [
+     "batches"
+    ],
+    "signature": "def quarantine_late(batches: list[dict]) -> list[list[list]]:"
+   },
+   "starter": "def quarantine_late(batches: list[dict]) -> list[list[list]]:\n    # TODO: return one output table per batch\n    return []\n",
+   "examples": [
+    {
+     "args": {
+      "batches": "[{'rows': [['a', '10:01', 6]], 'watermark': '10:05'}, {'rows': [['b', '10:02', 4]], 'watermark': '10:06'}]"
+     },
+     "expected": "[[['closed', '10:00', 6]], [['closed', '10:00', 6], ['late', 'b', 4]]]"
+    },
+    {
+     "args": {
+      "batches": "[{'rows': [['a', '10:00', 1], ['b', '10:05', 2]], 'watermark': '10:05'}]"
+     },
+     "expected": "[[['closed', '10:00', 1]]]"
+    },
+    {
+     "args": {
+      "batches": "[{'rows': [['a', '10:00', 1]], 'watermark': '10:10'}, {'rows': [['b', '10:01', 3], ['c', '10:11', 5]], 'watermark': '10:16'}]"
+     },
+     "expected": "[[['closed', '10:00', 1]], [['closed', '10:00', 1], ['closed', '10:10', 5], ['late', 'b', 3]]]"
+    }
+   ],
+   "hints": {
+    "en": [
+     "Check whether a row's window is closed before adding it.",
+     "Late rows are kept, not dropped: they are the input of a later repair."
+    ],
+    "vi": [
+     "Kiểm tra cửa sổ của dòng đã đóng chưa trước khi cộng.",
+     "Dòng trễ được giữ lại, không bỏ: chúng là đầu vào cho lần sửa sau."
+    ]
+   }
+  },
+  {
+   "id": "de-stream-cdc-scd2",
+   "kind": "streaming",
+   "level": "Middle",
+   "topic": "SCD",
+   "title": {
+    "en": "A change feed into SCD2",
+    "vi": "Luồng thay đổi thành SCD2"
+   },
+   "prompt": {
+    "en": "Each change is `[entity_id, revision, event_at, tier]`, in time order per entity. Ignore a change whose revision is not higher than the last one seen. A higher revision with the same tier changes nothing visible. A different tier closes the current version at event_at and opens a new one there.\n\nReturn, after each batch, `[[entity_id, tier, valid_from, valid_to], ...]` (valid_to `None` for the current version), sorted by entity_id, then valid_from.",
+    "vi": "Mỗi thay đổi là `[entity_id, revision, event_at, tier]`, theo thứ tự thời gian trong từng thực thể. Bỏ qua thay đổi có revision không lớn hơn revision cuối đã thấy. Revision cao hơn mà cùng tier thì không thay đổi gì nhìn thấy được. Tier khác thì đóng phiên bản hiện tại tại event_at và mở phiên bản mới ở đó.\n\nSau mỗi batch, trả về `[[entity_id, tier, valid_from, valid_to], ...]` (valid_to là `None` cho phiên bản hiện tại), sắp theo entity_id rồi valid_from."
+   },
+   "function": {
+    "name": "to_scd2",
+    "params": [
+     "batches"
+    ],
+    "signature": "def to_scd2(batches: list[list[list]]) -> list[list[list]]:"
+   },
+   "starter": "def to_scd2(batches: list[list[list]]) -> list[list[list]]:\n    # TODO: return one output table per batch\n    return []\n",
+   "examples": [
+    {
+     "args": {
+      "batches": "[[['x', 1, '10:00', 'basic'], ['x', 2, '10:03', 'basic']], [['x', 3, '10:08', 'plus']]]"
+     },
+     "expected": "[[['x', 'basic', '10:00', None]], [['x', 'basic', '10:00', '10:08'], ['x', 'plus', '10:08', None]]]"
+    },
+    {
+     "args": {
+      "batches": "[[['x', 1, '10:00', 'a']], [['x', 1, '10:05', 'b']]]"
+     },
+     "expected": "[[['x', 'a', '10:00', None]], [['x', 'a', '10:00', None]]]"
+    },
+    {
+     "args": {
+      "batches": "[[['y', 1, '09:00', 'a'], ['x', 1, '09:30', 'a']], [['y', 2, '10:00', 'b'], ['y', 3, '11:00', 'a']]]"
+     },
+     "expected": "[[['x', 'a', '09:30', None], ['y', 'a', '09:00', None]], [['x', 'a', '09:30', None], ['y', 'a', '09:00', '10:00'], ['y', 'b', '10:00', '11:00'], ['y', 'a', '11:00', None]]]"
+    }
+   ],
+   "hints": {
+    "en": [
+     "Track the last revision separately from the history.",
+     "Close the current version by setting its valid_to to the new change's event_at."
+    ],
+    "vi": [
+     "Theo dõi revision cuối tách riêng khỏi lịch sử.",
+     "Đóng phiên bản hiện tại bằng cách đặt valid_to của nó bằng event_at của thay đổi mới."
+    ]
+   }
+  },
+  {
+   "id": "de-stream-global-watermark",
+   "kind": "streaming",
+   "level": "Middle",
+   "topic": "Watermarks",
+   "title": {
+    "en": "A slow input holds the watermark",
+    "vi": "Đầu vào chậm giữ watermark lại"
+   },
+   "prompt": {
+    "en": "Each row is `[source_id, event_at]` (\"HH:MM\"). A source's watermark is its latest event_at minus 2 minutes. The global watermark is the minimum over all sources seen so far, so a fast source cannot close windows a slow one still feeds.\n\nReturn, after each batch, `[[scope, watermark], ...]`: one row per source, then `[\"global\", ...]`, sorted by scope (\"HH:MM\" values). Before any row, return `[]`.",
+    "vi": "Mỗi dòng là `[source_id, event_at]` (\"HH:MM\"). Watermark của một nguồn là event_at lớn nhất của nó trừ 2 phút. Watermark chung là giá trị nhỏ nhất trên mọi nguồn đã thấy, để một nguồn nhanh không đóng các cửa sổ mà nguồn chậm vẫn đang đổ dữ liệu vào.\n\nSau mỗi batch, trả về `[[scope, watermark], ...]`: mỗi nguồn một dòng, cùng `[\"global\", ...]`, sắp theo scope (giá trị dạng \"HH:MM\"). Khi chưa có dòng nào, trả về `[]`."
+   },
+   "function": {
+    "name": "global_watermark",
+    "params": [
+     "batches"
+    ],
+    "signature": "def global_watermark(batches: list[list[list[str]]]) -> list[list[list[str]]]:"
+   },
+   "starter": "def global_watermark(batches: list[list[list[str]]]) -> list[list[list[str]]]:\n    # TODO: return one output table per batch\n    return []\n",
+   "examples": [
+    {
+     "args": {
+      "batches": "[[['A', '10:12'], ['B', '10:04']], [['A', '10:15'], ['B', '10:09']]]"
+     },
+     "expected": "[[['A', '10:10'], ['B', '10:02'], ['global', '10:02']], [['A', '10:13'], ['B', '10:07'], ['global', '10:07']]]"
+    },
+    {
+     "args": {
+      "batches": "[[], [['A', '10:00']]]"
+     },
+     "expected": "[[], [['A', '09:58'], ['global', '09:58']]]"
+    },
+    {
+     "args": {
+      "batches": "[[['A', '10:10'], ['A', '10:05']], [['B', '10:30']]]"
+     },
+     "expected": "[[['A', '10:08'], ['global', '10:08']], [['A', '10:08'], ['B', '10:28'], ['global', '10:08']]]"
+    }
+   ],
+   "hints": {
+    "en": [
+     "A source's progress never goes back: keep its maximum.",
+     "Sorting puts \"A\", \"B\" before \"global\" (capitals sort first)."
+    ],
+    "vi": [
+     "Tiến độ của một nguồn không bao giờ lùi: giữ giá trị lớn nhất.",
+     "Khi sắp xếp, \"A\", \"B\" đứng trước \"global\" (chữ hoa đứng trước)."
+    ]
+   }
+  },
+  {
+   "id": "de-stream-variable-gap",
+   "kind": "streaming",
+   "level": "Middle",
+   "topic": "Sessions",
+   "title": {
+    "en": "Sessions with their own timeout",
+    "vi": "Phiên với thời gian chờ riêng"
+   },
+   "prompt": {
+    "en": "Each row is `[event_id, actor_id, event_at, gap_minutes]`. Each event opens `[event_at, event_at + gap_minutes)`. An actor's sessions are those intervals merged where they overlap or touch, counting their events.\n\nReturn, after each batch, `[[actor_id, start, end, count], ...]` sorted by actor_id, then start (\"HH:MM\").",
+    "vi": "Mỗi dòng là `[event_id, actor_id, event_at, gap_minutes]`. Mỗi sự kiện mở khoảng `[event_at, event_at + gap_minutes)`. Các phiên của một người là các khoảng đó được gộp khi chồng hoặc chạm nhau, đếm số sự kiện.\n\nSau mỗi batch, trả về `[[actor_id, start, end, count], ...]` sắp theo actor_id rồi start (\"HH:MM\")."
+   },
+   "function": {
+    "name": "gap_sessions",
+    "params": [
+     "batches"
+    ],
+    "signature": "def gap_sessions(batches: list[list[list]]) -> list[list[list]]:"
+   },
+   "starter": "def gap_sessions(batches: list[list[list]]) -> list[list[list]]:\n    # TODO: return one output table per batch\n    return []\n",
+   "examples": [
+    {
+     "args": {
+      "batches": "[[['a', 'u', '10:00', 2], ['b', 'u', '10:04', 5]], [['c', 'u', '10:01', 4]]]"
+     },
+     "expected": "[[['u', '10:00', '10:02', 1], ['u', '10:04', '10:09', 1]], [['u', '10:00', '10:09', 3]]]"
+    },
+    {
+     "args": {
+      "batches": "[[['a', 'u', '10:00', 30], ['b', 'u', '10:10', 1]]]"
+     },
+     "expected": "[[['u', '10:00', '10:30', 2]]]"
+    },
+    {
+     "args": {
+      "batches": "[[['a', 'u', '10:00', 2], ['b', 'u', '10:02', 2]], [['c', 'v', '10:00', 1]]]"
+     },
+     "expected": "[[['u', '10:00', '10:04', 2]], [['u', '10:00', '10:04', 2], ['v', '10:00', '10:01', 1]]]"
+    }
+   ],
+   "hints": {
+    "en": [
+     "An event with a long gap can swallow later ones: keep the larger end when merging.",
+     "Sort intervals by start before merging."
+    ],
+    "vi": [
+     "Sự kiện có khoảng chờ dài có thể nuốt các sự kiện sau: giữ điểm kết thúc lớn hơn khi gộp.",
+     "Sắp các khoảng theo điểm bắt đầu trước khi gộp."
+    ]
+   }
+  },
+  {
+   "id": "de-stream-validate-first",
+   "kind": "streaming",
+   "level": "Middle",
+   "topic": "Data quality",
+   "title": {
+    "en": "Validate before you deduplicate",
+    "vi": "Kiểm tra hợp lệ trước khi loại trùng"
+   },
+   "prompt": {
+    "en": "Each row is `[event_id, event_at, units]`. A row is invalid if units is `None` or negative; invalid rows are dropped **before** deduplication. Among valid rows, the first to arrive for each id wins.\n\nReturn, after each batch, `[[event_id, units], ...]` sorted by event_id.",
+    "vi": "Mỗi dòng là `[event_id, event_at, units]`. Dòng không hợp lệ khi units là `None` hoặc âm; dòng không hợp lệ bị bỏ **trước** khi loại trùng. Trong các dòng hợp lệ, dòng đến đầu tiên của mỗi id thắng.\n\nSau mỗi batch, trả về `[[event_id, units], ...]` sắp theo event_id."
+   },
+   "function": {
+    "name": "validate_then_dedupe",
+    "params": [
+     "batches"
+    ],
+    "signature": "def validate_then_dedupe(batches: list[list[list]]) -> list[list[list]]:"
+   },
+   "starter": "def validate_then_dedupe(batches: list[list[list]]) -> list[list[list]]:\n    # TODO: return one output table per batch\n    return []\n",
+   "examples": [
+    {
+     "args": {
+      "batches": "[[['a', '10:00', -3], ['b', '10:01', 2]], [['a', '10:00', 3], ['b', '10:01', 9]]]"
+     },
+     "expected": "[[['b', 2]], [['a', 3], ['b', 2]]]"
+    },
+    {
+     "args": {
+      "batches": "[[['a', '10:00', None], ['a', '10:00', 0]]]"
+     },
+     "expected": "[[['a', 0]]]"
+    },
+    {
+     "args": {
+      "batches": "[[['a', '10:00', 5]], [['a', '10:00', -1], ['c', '10:02', None]]]"
+     },
+     "expected": "[[['a', 5]], [['a', 5]]]"
+    }
+   ],
+   "hints": {
+    "en": [
+     "Zero units is valid; only None and negatives are not.",
+     "Skip invalid rows before you look at the dedupe state."
+    ],
+    "vi": [
+     "0 đơn vị là hợp lệ; chỉ None và số âm là không.",
+     "Bỏ dòng không hợp lệ trước khi xem state loại trùng."
+    ]
+   }
+  },
+  {
+   "id": "de-stream-key-change",
+   "kind": "streaming",
+   "level": "Middle",
+   "topic": "CDC",
+   "title": {
+    "en": "A key change is a delete and an insert",
+    "vi": "Đổi khóa là một delete và một insert"
+   },
+   "prompt": {
+    "en": "Each change is `[change_id, entity_id, op, label]` (op \"I\", \"U\" or \"D\"). A change whose change_id was already applied is a replay and is skipped. Apply the rest in arrival order; a business-key change arrives as a delete of the old key plus an insert of the new one.\n\nReturn, after each batch, `[[entity_id, label], ...]` sorted by entity_id.",
+    "vi": "Mỗi thay đổi là `[change_id, entity_id, op, label]` (op \"I\", \"U\" hoặc \"D\"). Thay đổi có change_id đã áp dụng là bản gửi lại và bị bỏ qua. Áp dụng phần còn lại theo thứ tự đến; việc đổi khóa nghiệp vụ đến dưới dạng delete khóa cũ cộng insert khóa mới.\n\nSau mỗi batch, trả về `[[entity_id, label], ...]` sắp theo entity_id."
+   },
+   "function": {
+    "name": "apply_key_changes",
+    "params": [
+     "batches"
+    ],
+    "signature": "def apply_key_changes(batches: list[list[list]]) -> list[list[list]]:"
+   },
+   "starter": "def apply_key_changes(batches: list[list[list]]) -> list[list[list]]:\n    # TODO: return one output table per batch\n    return []\n",
+   "examples": [
+    {
+     "args": {
+      "batches": "[[['c1', 'old', 'I', 'Oak']], [['c2', 'old', 'D', None], ['c3', 'new', 'I', 'Oak']]]"
+     },
+     "expected": "[[['old', 'Oak']], [['new', 'Oak']]]"
+    },
+    {
+     "args": {
+      "batches": "[[['c1', 'a', 'I', 'x']], [['c2', 'a', 'D', None]], [['c1', 'a', 'I', 'x']]]"
+     },
+     "expected": "[[['a', 'x']], [], []]"
+    },
+    {
+     "args": {
+      "batches": "[[['c1', 'a', 'I', 'x'], ['c2', 'a', 'U', 'y']]]"
+     },
+     "expected": "[[['a', 'y']]]"
+    }
+   ],
+   "hints": {
+    "en": [
+     "Remember applied change ids so a replayed insert cannot revive a deleted key.",
+     "A delete of a key that is not there is not an error."
+    ],
+    "vi": [
+     "Ghi nhớ change id đã áp dụng để insert gửi lại không làm sống lại khóa đã xóa.",
+     "Xóa một khóa không tồn tại không phải lỗi."
+    ]
+   }
+  },
+  {
+   "id": "de-stream-transactional-sink",
+   "kind": "streaming",
+   "level": "Senior",
+   "topic": "Exactly once",
+   "title": {
+    "en": "Offsets and totals in one transaction",
+    "vi": "Offset và tổng trong một giao dịch"
+   },
+   "prompt": {
+    "en": "A payment stream has one partition. Each row is `[offset, payment_id, cents]`. The sink stores `next_offset` (starting at 0) and `total_cents` in **one** transaction: a row with `offset < next_offset` was already applied and is skipped; otherwise add its cents and set `next_offset = offset + 1`. After a crash the source replays from its last acknowledged offset, so rows repeat.\n\nReturn, after each batch, `[[\"next_offset\", n], [\"total_cents\", total]]`.",
+    "vi": "Một luồng thanh toán có một partition. Mỗi dòng là `[offset, payment_id, cents]`. Đích ghi lưu `next_offset` (bắt đầu từ 0) và `total_cents` trong **một** giao dịch: dòng có `offset < next_offset` đã được áp dụng và bị bỏ qua; ngược lại cộng cents và đặt `next_offset = offset + 1`. Sau khi sập, nguồn gửi lại từ offset đã xác nhận cuối cùng, nên các dòng bị lặp.\n\nSau mỗi batch, trả về `[[\"next_offset\", n], [\"total_cents\", total]]`."
+   },
+   "function": {
+    "name": "transactional_sink",
+    "params": [
+     "batches"
+    ],
+    "signature": "def transactional_sink(batches: list[list[list]]) -> list[list[list]]:"
+   },
+   "starter": "def transactional_sink(batches: list[list[list]]) -> list[list[list]]:\n    # TODO: return one output table per batch\n    return []\n",
+   "examples": [
+    {
+     "args": {
+      "batches": "[[[0, 'p1', 7]], [[0, 'p1', 7], [1, 'p2', 5]]]"
+     },
+     "expected": "[[['next_offset', 1], ['total_cents', 7]], [['next_offset', 2], ['total_cents', 12]]]"
+    },
+    {
+     "args": {
+      "batches": "[[[0, 'a', 1], [1, 'b', 2], [2, 'c', 3]], [[1, 'b', 2], [2, 'c', 3], [3, 'd', 4]]]"
+     },
+     "expected": "[[['next_offset', 3], ['total_cents', 6]], [['next_offset', 4], ['total_cents', 10]]]"
+    },
+    {
+     "args": {
+      "batches": "[[], [[0, 'a', 10]]]"
+     },
+     "expected": "[[['next_offset', 0], ['total_cents', 0]], [['next_offset', 1], ['total_cents', 10]]]"
+    }
+   ],
+   "hints": {
+    "en": [
+     "The sink's own next_offset is the source of truth, not the source's acknowledgement.",
+     "Update the total and the offset together."
+    ],
+    "vi": [
+     "next_offset của chính đích ghi là nguồn sự thật, không phải xác nhận của nguồn.",
+     "Cập nhật tổng và offset cùng lúc."
+    ]
+   }
+  },
+  {
+   "id": "de-stream-outer-join-emit",
+   "kind": "streaming",
+   "level": "Senior",
+   "topic": "State cleanup",
+   "title": {
+    "en": "When to say a request was never answered",
+    "vi": "Khi nào được nói yêu cầu không được trả lời"
+   },
+   "prompt": {
+    "en": "Each batch is `{\"requests\": [[request_id, at], ...], \"acks\": [[ack_id, request_id, at], ...], \"ack_watermark\": \"HH:MM\"}`. An ack matches when `request_at <= ack_at < request_at + 5 min`; emit `[request_id, ack_id]` for each match. After a batch's rows, a pending request with no match whose `request_at + 5 min <= ack_watermark` can never be matched: emit `[request_id, None]` and forget it. Matched requests are also forgotten then.\n\nReturn, after each batch, everything emitted so far, sorted by request_id (then ack_id, with None first).",
+    "vi": "Mỗi batch là `{\"requests\": [[request_id, at], ...], \"acks\": [[ack_id, request_id, at], ...], \"ack_watermark\": \"HH:MM\"}`. Xác nhận khớp khi `request_at <= ack_at < request_at + 5 phút`; phát `[request_id, ack_id]` cho mỗi cặp khớp. Sau các dòng của batch, yêu cầu đang chờ chưa khớp mà `request_at + 5 phút <= ack_watermark` thì không bao giờ khớp được nữa: phát `[request_id, None]` và quên nó. Yêu cầu đã khớp cũng được quên lúc đó.\n\nSau mỗi batch, trả về mọi thứ đã phát, sắp theo request_id (rồi ack_id, None đứng trước)."
+   },
+   "function": {
+    "name": "outer_join_with_watermark",
+    "params": [
+     "batches"
+    ],
+    "signature": "def outer_join_with_watermark(batches: list[dict]) -> list[list[list]]:"
+   },
+   "starter": "def outer_join_with_watermark(batches: list[dict]) -> list[list[list]]:\n    # TODO: return one output table per batch\n    return []\n",
+   "examples": [
+    {
+     "args": {
+      "batches": "[{'requests': [['r1', '10:00'], ['r2', '10:01']], 'acks': [], 'ack_watermark': '10:04'}, {'requests': [], 'acks': [['a', 'r2', '10:03']], 'ack_watermark': '10:05'}, {'requests': [], 'acks': [], 'ack_watermark': '10:06'}]"
+     },
+     "expected": "[[], [['r1', None], ['r2', 'a']], [['r1', None], ['r2', 'a']]]"
+    },
+    {
+     "args": {
+      "batches": "[{'requests': [['r1', '10:00']], 'acks': [['a', 'r1', '10:01'], ['b', 'r1', '10:02']], 'ack_watermark': '10:10'}]"
+     },
+     "expected": "[[['r1', 'a'], ['r1', 'b']]]"
+    },
+    {
+     "args": {
+      "batches": "[{'requests': [['r1', '10:00']], 'acks': [], 'ack_watermark': '10:05'}, {'requests': [], 'acks': [['late', 'r1', '10:02']], 'ack_watermark': '10:06'}]"
+     },
+     "expected": "[[['r1', None]], [['r1', None]]]"
+    }
+   ],
+   "hints": {
+    "en": [
+     "Emit the unmatched row only once the watermark proves no ack can still match.",
+     "Sort with a key that puts None before strings: `(request_id, ack_id or \"\")`."
+    ],
+    "vi": [
+     "Chỉ phát dòng không khớp khi watermark chứng minh không còn xác nhận nào có thể khớp.",
+     "Sắp xếp bằng khóa đặt None trước chuỗi: `(request_id, ack_id or \"\")`."
+    ]
+   }
+  },
+  {
+   "id": "de-stream-idle-source",
+   "kind": "streaming",
+   "level": "Senior",
+   "topic": "Watermarks",
+   "title": {
+    "en": "An idle source and the global watermark",
+    "vi": "Nguồn ngừng gửi và watermark chung"
+   },
+   "prompt": {
+    "en": "Each batch is `{\"rows\": [[source_id, event_id, event_at], ...], \"idle\": [source_id, ...]}`. The global watermark W starts unset. Accept a row if W is unset or `event_at > W` (W as the batch started). After the rows, take for every source seen so far that is not idle in this batch its latest accepted event_at minus 2 minutes; the candidate is the minimum of those. W becomes the larger of W and the candidate: it never goes back.\n\nReturn, after each batch, the accepted event ids so far, sorted.",
+    "vi": "Mỗi batch là `{\"rows\": [[source_id, event_id, event_at], ...], \"idle\": [source_id, ...]}`. Watermark chung W ban đầu chưa có. Nhận một dòng nếu W chưa có hoặc `event_at > W` (W lúc batch bắt đầu). Sau các dòng, với mọi nguồn đã thấy mà không ngừng gửi trong batch này, lấy event_at lớn nhất đã nhận của nó trừ 2 phút; ứng viên là giá trị nhỏ nhất trong số đó. W trở thành giá trị lớn hơn giữa W và ứng viên: nó không bao giờ lùi.\n\nSau mỗi batch, trả về các event id đã nhận, sắp xếp."
+   },
+   "function": {
+    "name": "idle_aware_watermark",
+    "params": [
+     "batches"
+    ],
+    "signature": "def idle_aware_watermark(batches: list[dict]) -> list[list[str]]:"
+   },
+   "starter": "def idle_aware_watermark(batches: list[dict]) -> list[list[str]]:\n    # TODO: return one output table per batch\n    return []\n",
+   "examples": [
+    {
+     "args": {
+      "batches": "[{'rows': [['A', 'a', '10:10'], ['B', 'b', '10:04']], 'idle': []}, {'rows': [['A', 'c', '10:15']], 'idle': ['B']}, {'rows': [['B', 'd', '10:06']], 'idle': []}]"
+     },
+     "expected": "[['a', 'b'], ['a', 'b', 'c'], ['a', 'b', 'c']]"
+    },
+    {
+     "args": {
+      "batches": "[{'rows': [['A', 'a', '10:10'], ['B', 'b', '10:04']], 'idle': []}, {'rows': [['A', 'c', '10:15'], ['B', 'd', '10:03']], 'idle': []}]"
+     },
+     "expected": "[['a', 'b'], ['a', 'b', 'c', 'd']]"
+    },
+    {
+     "args": {
+      "batches": "[{'rows': [['A', 'a', '10:00']], 'idle': ['A']}, {'rows': [['A', 'b', '09:00']], 'idle': []}]"
+     },
+     "expected": "[['a'], ['a', 'b']]"
+    }
+   ],
+   "hints": {
+    "en": [
+     "Leave idle sources out of the minimum only for that batch.",
+     "W = max(W, candidate): a source coming back cannot pull it back."
+    ],
+    "vi": [
+     "Chỉ bỏ nguồn ngừng gửi ra khỏi phép lấy nhỏ nhất trong batch đó.",
+     "W = max(W, ứng viên): nguồn quay lại không thể kéo nó lùi."
+    ]
+   }
+  },
+  {
+   "id": "de-stream-temporal-lookup",
+   "kind": "streaming",
+   "level": "Senior",
+   "topic": "Temporal joins",
+   "title": {
+    "en": "Waiting for the dimension to settle",
+    "vi": "Chờ dimension ổn định"
+   },
+   "prompt": {
+    "en": "Each batch is `{\"dimension\": [[entity_id, effective_at, tier], ...], \"facts\": [[fact_id, entity_id, event_at], ...], \"watermark\": \"HH:MM\"}`. Keep every dimension version. Buffer facts; after a batch's rows, release each buffered fact with `event_at < watermark` (the dimension promises no earlier version will arrive after that) and give it the tier of the latest version with `effective_at <= event_at`, or `None`.\n\nReturn, after each batch, every released fact so far: `[[fact_id, tier], ...]` sorted by fact_id.",
+    "vi": "Mỗi batch là `{\"dimension\": [[entity_id, effective_at, tier], ...], \"facts\": [[fact_id, entity_id, event_at], ...], \"watermark\": \"HH:MM\"}`. Giữ mọi phiên bản dimension. Đưa fact vào hàng chờ; sau các dòng của batch, thả từng fact đang chờ có `event_at < watermark` (dimension cam kết không còn phiên bản sớm hơn đến sau đó) và gán cho nó tier của phiên bản muộn nhất có `effective_at <= event_at`, hoặc `None`.\n\nSau mỗi batch, trả về mọi fact đã thả: `[[fact_id, tier], ...]` sắp theo fact_id."
+   },
+   "function": {
+    "name": "temporal_lookup",
+    "params": [
+     "batches"
+    ],
+    "signature": "def temporal_lookup(batches: list[dict]) -> list[list[list]]:"
+   },
+   "starter": "def temporal_lookup(batches: list[dict]) -> list[list[list]]:\n    # TODO: return one output table per batch\n    return []\n",
+   "examples": [
+    {
+     "args": {
+      "batches": "[{'dimension': [['x', '10:00', 'basic']], 'facts': [['f', 'x', '10:04']], 'watermark': '10:02'}, {'dimension': [['x', '10:03', 'plus']], 'facts': [], 'watermark': '10:05'}]"
+     },
+     "expected": "[[], [['f', 'plus']]]"
+    },
+    {
+     "args": {
+      "batches": "[{'dimension': [], 'facts': [['f', 'y', '10:00']], 'watermark': '10:01'}]"
+     },
+     "expected": "[[['f', None]]]"
+    },
+    {
+     "args": {
+      "batches": "[{'dimension': [['x', '10:00', 'a'], ['x', '10:10', 'b']], 'facts': [['f1', 'x', '10:05'], ['f2', 'x', '10:10']], 'watermark': '10:11'}]"
+     },
+     "expected": "[[['f1', 'a'], ['f2', 'b']]]"
+    }
+   ],
+   "hints": {
+    "en": [
+     "Hold a fact while the watermark is at or before its event_at.",
+     "Among versions effective at or before the event, take the latest."
+    ],
+    "vi": [
+     "Giữ fact lại khi watermark chưa vượt event_at của nó.",
+     "Trong các phiên bản có hiệu lực không muộn hơn sự kiện, lấy phiên bản muộn nhất."
+    ]
+   }
+  },
+  {
+   "id": "de-stream-history-repair",
+   "kind": "streaming",
+   "level": "Senior",
+   "topic": "SCD",
+   "title": {
+    "en": "Repairing history with a late change",
+    "vi": "Sửa lịch sử với một thay đổi đến trễ"
+   },
+   "prompt": {
+    "en": "Each change is `[entity_id, change_id, revision, effective_at, tier]`. Changes can arrive out of time order; a repeated change_id is a replay and is ignored. Rebuild each entity's history from all its changes ordered by effective_at; when two changes share an effective_at, the higher revision wins. Each version is valid from its effective_at to the next version's (`None` for the last).\n\nReturn, after each batch, `[[entity_id, tier, valid_from, valid_to], ...]` sorted by entity_id, then valid_from.",
+    "vi": "Mỗi thay đổi là `[entity_id, change_id, revision, effective_at, tier]`. Thay đổi có thể đến sai thứ tự thời gian; change_id lặp lại là bản gửi lại và bị bỏ qua. Dựng lại lịch sử của mỗi thực thể từ mọi thay đổi của nó, sắp theo effective_at; khi hai thay đổi có cùng effective_at thì revision cao hơn thắng. Mỗi phiên bản có hiệu lực từ effective_at của nó tới effective_at của phiên bản sau (`None` cho phiên bản cuối).\n\nSau mỗi batch, trả về `[[entity_id, tier, valid_from, valid_to], ...]` sắp theo entity_id rồi valid_from."
+   },
+   "function": {
+    "name": "rebuild_history",
+    "params": [
+     "batches"
+    ],
+    "signature": "def rebuild_history(batches: list[list[list]]) -> list[list[list]]:"
+   },
+   "starter": "def rebuild_history(batches: list[list[list]]) -> list[list[list]]:\n    # TODO: return one output table per batch\n    return []\n",
+   "examples": [
+    {
+     "args": {
+      "batches": "[[['x', 'c1', 1, '10:00', 'bronze'], ['x', 'c3', 3, '10:10', 'gold']], [['x', 'c2', 2, '10:05', 'silver']]]"
+     },
+     "expected": "[[['x', 'bronze', '10:00', '10:10'], ['x', 'gold', '10:10', None]], [['x', 'bronze', '10:00', '10:05'], ['x', 'silver', '10:05', '10:10'], ['x', 'gold', '10:10', None]]]"
+    },
+    {
+     "args": {
+      "batches": "[[['x', 'c1', 1, '10:00', 'a']], [['x', 'c1', 1, '10:00', 'a'], ['x', 'c2', 2, '10:00', 'b']]]"
+     },
+     "expected": "[[['x', 'a', '10:00', None]], [['x', 'b', '10:00', None]]]"
+    },
+    {
+     "args": {
+      "batches": "[[['y', 'c1', 1, '09:00', 'a'], ['x', 'c2', 1, '08:00', 'z']]]"
+     },
+     "expected": "[[['x', 'z', '08:00', None], ['y', 'a', '09:00', None]]]"
+    }
+   ],
+   "hints": {
+    "en": [
+     "Keep every change and rebuild the intervals after each batch; do not patch them in place.",
+     "Revision breaks ties at the same effective_at only; it never filters an earlier time."
+    ],
+    "vi": [
+     "Giữ mọi thay đổi và dựng lại các khoảng sau mỗi batch; đừng vá tại chỗ.",
+     "Revision chỉ phân xử khi cùng effective_at; nó không bao giờ loại một thời điểm sớm hơn."
+    ]
+   }
+  },
+  {
+   "id": "de-stream-erasure-barrier",
+   "kind": "streaming",
+   "level": "Senior",
+   "topic": "Privacy",
+   "title": {
+    "en": "An erasure that replay cannot undo",
+    "vi": "Lệnh xóa mà chạy lại không đảo ngược được"
+   },
+   "prompt": {
+    "en": "Each batch is `{\"erasures\": [[tenant_id, person_id], ...], \"activity\": [[event_id, tenant_id, person_id, event_at], ...]}`. Apply erasures first: remove every visible activity of that tenant and person, and remember the pair for ever. Then add the batch's activity, except any for an erased pair, whatever its event time or id.\n\nReturn, after each batch, the visible activity: `[[event_id, tenant_id], ...]` sorted by event_id.",
+    "vi": "Mỗi batch là `{\"erasures\": [[tenant_id, person_id], ...], \"activity\": [[event_id, tenant_id, person_id, event_at], ...]}`. Áp dụng lệnh xóa trước: gỡ mọi hoạt động đang hiển thị của tenant và người đó, và ghi nhớ cặp này mãi mãi. Sau đó thêm hoạt động của batch, trừ mọi hoạt động của cặp đã bị xóa, bất kể event time hay id.\n\nSau mỗi batch, trả về hoạt động đang hiển thị: `[[event_id, tenant_id], ...]` sắp theo event_id."
+   },
+   "function": {
+    "name": "erasure_barrier",
+    "params": [
+     "batches"
+    ],
+    "signature": "def erasure_barrier(batches: list[dict]) -> list[list[list[str]]]:"
+   },
+   "starter": "def erasure_barrier(batches: list[dict]) -> list[list[list[str]]]:\n    # TODO: return one output table per batch\n    return []\n",
+   "examples": [
+    {
+     "args": {
+      "batches": "[{'erasures': [], 'activity': [['a', 't1', 'p', '10:00'], ['b', 't2', 'p', '10:00']]}, {'erasures': [['t1', 'p']], 'activity': [['a', 't1', 'p', '10:00'], ['c', 't1', 'p', '10:06']]}]"
+     },
+     "expected": "[[['a', 't1'], ['b', 't2']], [['b', 't2']]]"
+    },
+    {
+     "args": {
+      "batches": "[{'erasures': [['t1', 'q']], 'activity': [['a', 't1', 'q', '09:00'], ['b', 't1', 'r', '09:00']]}]"
+     },
+     "expected": "[[['b', 't1']]]"
+    },
+    {
+     "args": {
+      "batches": "[{'erasures': [], 'activity': [['a', 't1', 'p', '10:00']]}, {'erasures': [['t2', 'p']], 'activity': []}]"
+     },
+     "expected": "[[['a', 't1']], [['a', 't1']]]"
+    }
+   ],
+   "hints": {
+    "en": [
+     "The erased set is permanent; check it for every new row.",
+     "Erase by tenant and person together: the same person id in another tenant is someone else."
+    ],
+    "vi": [
+     "Tập đã xóa là vĩnh viễn; kiểm tra nó với mọi dòng mới.",
+     "Xóa theo cả tenant và người: cùng person id ở tenant khác là người khác."
+    ]
+   }
+  },
+  {
+   "id": "de-stream-snapshot-cutover",
+   "kind": "streaming",
+   "level": "Senior",
+   "topic": "CDC",
+   "title": {
+    "en": "From snapshot to log at the fence",
+    "vi": "Từ snapshot sang log tại hàng rào"
+   },
+   "prompt": {
+    "en": "`snapshot` is `[[entity_id, label], ...]`, taken consistently at log position `fence`. Each batch is a list of log changes `[position, entity_id, op, label]` (op \"I\", \"U\" or \"D\"). Start from the snapshot; apply only changes with a position greater than the last applied one (starting at `fence`), in order; a delete removes the key.\n\nReturn the target first after loading the snapshot, then after each batch: `[[entity_id, label], ...]` sorted by entity_id.",
+    "vi": "`snapshot` là `[[entity_id, label], ...]`, được chụp nhất quán tại vị trí log `fence`. Mỗi batch là danh sách thay đổi trong log `[position, entity_id, op, label]` (op \"I\", \"U\" hoặc \"D\"). Bắt đầu từ snapshot; chỉ áp dụng thay đổi có position lớn hơn vị trí đã áp dụng cuối cùng (bắt đầu bằng `fence`), theo thứ tự; delete xóa khóa.\n\nTrả về bảng đích đầu tiên sau khi nạp snapshot, rồi sau mỗi batch: `[[entity_id, label], ...]` sắp theo entity_id."
+   },
+   "function": {
+    "name": "snapshot_then_log",
+    "params": [
+     "fence",
+     "snapshot",
+     "batches"
+    ],
+    "signature": "def snapshot_then_log(fence: int, snapshot: list[list[str]], batches: list[list[list]]) -> list[list[list]]:"
+   },
+   "starter": "def snapshot_then_log(fence: int, snapshot: list[list[str]], batches: list[list[list]]) -> list[list[list]]:\n    # TODO: return one output table per batch\n    return []\n",
+   "examples": [
+    {
+     "args": {
+      "fence": "40",
+      "snapshot": "[['x', 'B']]",
+      "batches": "[[[39, 'x', 'U', 'B'], [41, 'x', 'U', 'C'], [42, 'y', 'I', 'D']]]"
+     },
+     "expected": "[[['x', 'B']], [['x', 'C'], ['y', 'D']]]"
+    },
+    {
+     "args": {
+      "fence": "10",
+      "snapshot": "[]",
+      "batches": "[[[5, 'a', 'I', 'old'], [11, 'a', 'I', 'new']], [[11, 'a', 'I', 'new'], [12, 'a', 'D', None]]]"
+     },
+     "expected": "[[], [['a', 'new']], []]"
+    },
+    {
+     "args": {
+      "fence": "0",
+      "snapshot": "[['p', '1'], ['q', '2']]",
+      "batches": "[[[1, 'q', 'D', None]]]"
+     },
+     "expected": "[[['p', '1'], ['q', '2']], [['p', '1']]]"
+    }
+   ],
+   "hints": {
+    "en": [
+     "The fence is the snapshot's position: changes at or before it are already in the snapshot.",
+     "Track the last applied position so replayed log entries are skipped too."
+    ],
+    "vi": [
+     "Hàng rào là vị trí của snapshot: thay đổi tại hoặc trước nó đã nằm trong snapshot.",
+     "Theo dõi vị trí đã áp dụng cuối để bỏ qua cả các mục log gửi lại."
+    ]
+   }
+  },
+  {
+   "id": "de-stream-rolling-state",
+   "kind": "streaming",
+   "level": "Senior",
+   "topic": "State sizing",
+   "title": {
+    "en": "Exactly what a rolling count keeps",
+    "vi": "Chính xác những gì phép đếm cuộn giữ lại"
+   },
+   "prompt": {
+    "en": "Each batch is `{\"rows\": [[event_id, key, event_at], ...], \"watermark\": \"HH:MM\"}`. Before the rows, drop any row with `event_at <=` the previous watermark (none before the first). Keep each accepted event once (a repeated id still in state is ignored). After the rows, evict events with `event_at <= watermark - 10 min`.\n\nReturn, after each batch, the events still held per key: `[[key, active_count], ...]` sorted by key, leaving out keys at 0.",
+    "vi": "Mỗi batch là `{\"rows\": [[event_id, key, event_at], ...], \"watermark\": \"HH:MM\"}`. Trước các dòng, bỏ mọi dòng có `event_at <=` watermark trước đó (batch đầu không có). Mỗi sự kiện đã nhận chỉ giữ một lần (id lặp lại khi còn trong state thì bị bỏ qua). Sau các dòng, xóa các sự kiện có `event_at <= watermark - 10 phút`.\n\nSau mỗi batch, trả về số sự kiện còn giữ của mỗi khóa: `[[key, active_count], ...]` sắp theo key, bỏ các khóa bằng 0."
+   },
+   "function": {
+    "name": "rolling_active",
+    "params": [
+     "batches"
+    ],
+    "signature": "def rolling_active(batches: list[dict]) -> list[list[list]]:"
+   },
+   "starter": "def rolling_active(batches: list[dict]) -> list[list[list]]:\n    # TODO: return one output table per batch\n    return []\n",
+   "examples": [
+    {
+     "args": {
+      "batches": "[{'rows': [['a', 'k', '10:00'], ['b', 'k', '10:04']], 'watermark': '10:05'}, {'rows': [['c', 'k', '10:11']], 'watermark': '10:12'}, {'rows': [], 'watermark': '10:15'}]"
+     },
+     "expected": "[[['k', 2]], [['k', 2]], [['k', 1]]]"
+    },
+    {
+     "args": {
+      "batches": "[{'rows': [['a', 'k', '10:00'], ['a', 'k', '10:01']], 'watermark': '10:02'}]"
+     },
+     "expected": "[[['k', 1]]]"
+    },
+    {
+     "args": {
+      "batches": "[{'rows': [['a', 'k', '10:00']], 'watermark': '10:05'}, {'rows': [['b', 'k', '10:05'], ['c', 'j', '10:06']], 'watermark': '10:06'}]"
+     },
+     "expected": "[[['k', 1]], [['j', 1], ['k', 1]]]"
+    }
+   ],
+   "hints": {
+    "en": [
+     "Two different cutoffs: rows at or before the previous watermark are dropped on arrival; held events at or before watermark - 10 are evicted after the batch.",
+     "Count from what is held, not from a running total."
+    ],
+    "vi": [
+     "Hai ngưỡng khác nhau: dòng không muộn hơn watermark trước bị bỏ khi đến; sự kiện đang giữ không muộn hơn watermark - 10 bị xóa sau batch.",
+     "Đếm từ những gì đang giữ, không từ một tổng cộng dồn."
+    ]
+   }
+  },
+  {
+   "id": "de-stream-transaction-buffer",
+   "kind": "streaming",
+   "level": "Senior",
+   "topic": "CDC",
+   "title": {
+    "en": "Applying a transaction only when complete",
+    "vi": "Chỉ áp dụng giao dịch khi đã đủ"
+   },
+   "prompt": {
+    "en": "Each batch is `{\"changes\": [[tx_id, seq, entity_id, label], ...], \"commits\": [[tx_id, expected_count], ...]}`. Buffer changes by transaction and sequence; record each commit's expected count. After each batch, apply every committed, not-yet-applied transaction whose changes 1..N are all buffered: apply them together, in seq order. A transaction is applied once; replays of it change nothing.\n\nReturn, after each batch, the target: `[[entity_id, label], ...]` sorted by entity_id.",
+    "vi": "Mỗi batch là `{\"changes\": [[tx_id, seq, entity_id, label], ...], \"commits\": [[tx_id, expected_count], ...]}`. Đưa thay đổi vào bộ đệm theo giao dịch và số thứ tự; ghi lại số lượng mong đợi của mỗi commit. Sau mỗi batch, áp dụng mọi giao dịch đã commit, chưa áp dụng, có đủ các thay đổi 1..N trong bộ đệm: áp dụng chúng cùng nhau, theo thứ tự seq. Mỗi giao dịch chỉ áp dụng một lần; gửi lại không thay đổi gì.\n\nSau mỗi batch, trả về bảng đích: `[[entity_id, label], ...]` sắp theo entity_id."
+   },
+   "function": {
+    "name": "apply_transactions",
+    "params": [
+     "batches"
+    ],
+    "signature": "def apply_transactions(batches: list[dict]) -> list[list[list[str]]]:"
+   },
+   "starter": "def apply_transactions(batches: list[dict]) -> list[list[list[str]]]:\n    # TODO: return one output table per batch\n    return []\n",
+   "examples": [
+    {
+     "args": {
+      "batches": "[{'changes': [['t', 1, 'x', 'A']], 'commits': []}, {'changes': [['t', 2, 'y', 'B']], 'commits': [['t', 2]]}, {'changes': [['t', 1, 'x', 'A']], 'commits': [['t', 2]]}]"
+     },
+     "expected": "[[], [['x', 'A'], ['y', 'B']], [['x', 'A'], ['y', 'B']]]"
+    },
+    {
+     "args": {
+      "batches": "[{'changes': [], 'commits': [['t', 1]]}, {'changes': [['t', 1, 'x', 'late']], 'commits': []}]"
+     },
+     "expected": "[[], [['x', 'late']]]"
+    },
+    {
+     "args": {
+      "batches": "[{'changes': [['t', 1, 'x', 'first'], ['t', 2, 'x', 'second']], 'commits': [['t', 2]]}]"
+     },
+     "expected": "[[['x', 'second']]]"
+    }
+   ],
+   "hints": {
+    "en": [
+     "A commit can arrive before the changes it covers (case 2).",
+     "Mark a transaction applied, so a replayed commit does not apply it again."
+    ],
+    "vi": [
+     "Commit có thể đến trước các thay đổi mà nó bao phủ (case 2).",
+     "Đánh dấu giao dịch đã áp dụng, để commit gửi lại không áp dụng nó lần nữa."
+    ]
+   }
   }
  ]
 }

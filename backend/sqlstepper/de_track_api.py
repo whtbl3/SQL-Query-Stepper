@@ -43,6 +43,44 @@ def check(item_id: str, body: CheckIn, request: Request):
     return JSONResponse(result, headers={"Cache-Control": "no-store"})
 
 
+class CodeIn(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    code: str = Field(min_length=1, max_length=20_000)
+
+
+async def _stream(item_id: str, body: CodeIn, request: Request, submit: bool):
+    from sqlstepper.python_api import _queued
+
+    if not _valid(item_id):
+        raise HTTPException(404, {"message": "No such problem."})
+    found = de_track.item(item_id)
+    if found["kind"] != "streaming":
+        raise HTTPException(400, {"message": "This item is not a streaming problem."})
+    viewer = premium_api.viewer(request)
+    reveal = submit and rewards.opened(viewer, item_id, "hidden")
+    xp, chalk = de_track.STREAM_REWARD.get(found["level"], (20, 2))
+
+    def earn():
+        new = rewards.record(viewer, "de-quiz", item_id, xp, chalk)
+        return {"xp": xp, "chalk": chalk} if new else False
+
+    return await _queued(
+        de_track.run_stream, item_id, body.code, submit, reveal, after=earn if submit else None
+    )
+
+
+@router.post("/{item_id}/run")
+async def run(item_id: str, body: CodeIn, request: Request):
+    """Run: the function on the three cases the problem shows."""
+    return await _stream(item_id, body, request, submit=False)
+
+
+@router.post("/{item_id}/grade")
+async def grade(item_id: str, body: CodeIn, request: Request):
+    """Submit: every case; a first pass earns XP and chalk."""
+    return await _stream(item_id, body, request, submit=True)
+
+
 @router.get("/{item_id}/answer")
 def answer(item_id: str, request: Request):
     """The answer without solving: opened with chalk (spec 065), or solved already."""

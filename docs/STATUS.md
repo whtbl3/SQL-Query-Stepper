@@ -22,7 +22,12 @@ _Last updated: 2026-11-28 (dashboard and chalk, spec 065; Premium off)._
   200 ideas). Source `scripts/de_track_questions.py` → `python3 -I scripts/build_de_track.py`
   → `datasets/de_track/catalog.json` (no answers) + `private/grading/de-track/answers.json`.
   Checked on the server; a first right answer earns XP and 1 chalk; the answer costs 2 chalk.
-  Next phases (spec 066): streaming (35), Spark batch (50), modeling (30), debug/design (20).
+  Phase 2 (live 2026-11-28): 35 streaming problems (`scripts/de_track_streams.py`): a Python
+  function gets the micro-batches in order and returns the output table after each; the build
+  runs each reference through the server's driver, checks it against the crawl's example,
+  and keeps 3 shown + hidden cases. Graded in the Python sandbox (`/api/de-track/<id>/run`,
+  `/grade`); first pass 2/3/5 chalk by level; answer 5 chalk. Build with `python3.12 -I`.
+  Next phases (spec 066): Spark batch (50), modeling (30), debug/design (20).
 - **Dashboard and chalk (spec 065, live 2026-11-28)**: Home shows streak/XP-level/chalk/solved
   tiles, a year-of-days heatmap and the chalk panel. Chalk is earned on the server (first
   correct interview submit 2/3/5, lesson exercise 1, 5 to start) and opens an interview's

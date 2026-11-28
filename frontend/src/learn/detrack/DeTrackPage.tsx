@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { Suspense, lazy, useEffect, useMemo, useState } from "react";
 import { Verdict } from "../../content/Verdict";
 import { type ContentLang, useContentLang } from "../../content/lang";
 import { ChalkGate } from "../ChalkGate";
@@ -6,7 +6,13 @@ import { ChalkIcon } from "../Dashboard";
 import { PracticeHero } from "../PracticeHero";
 import { type Earned, announceEarned, earnedText } from "../rewards";
 import { hrefOf } from "../router";
+import type { StreamItem } from "./StreamProblem";
 import "../practice.css";
+
+// The streaming workspace carries the code editor: it loads when a streaming problem opens.
+const StreamProblem = lazy(() =>
+  import("./StreamProblem").then((m) => ({ default: m.StreamProblem })),
+);
 import "./detrack.css";
 
 /** The Data Engineer track (spec 066): questions by level, checked on the server. The page
@@ -15,7 +21,7 @@ import "./detrack.css";
 
 type Text = { en: string; vi: string };
 type Level = "Junior" | "Middle" | "Senior";
-type Kind = "mcq" | "matching" | "ordering";
+type Kind = "mcq" | "matching" | "ordering" | "streaming";
 export interface Item {
   id: string;
   kind: Kind;
@@ -56,6 +62,7 @@ const KIND_NAME: Record<Kind, Text> = {
   mcq: { en: "Multiple choice", vi: "Trắc nghiệm" },
   matching: { en: "Matching", vi: "Nối cặp" },
   ordering: { en: "Ordering", vi: "Sắp thứ tự" },
+  streaming: { en: "Streaming code", vi: "Code streaming" },
 };
 const LETTERS = "ABCDEFGH";
 const library = hrefOf({ name: "practice", area: "data-engineer" });
@@ -110,6 +117,25 @@ export function DeTrackPage({ itemId }: { itemId?: string }) {
           <a href={library}>Back to the Data Engineer track</a>
         </main>
       );
+    if (item.kind === "streaming") {
+      const level = catalog.items.filter((i) => i.level === item.level);
+      const after = level[level.findIndex((i) => i.id === item.id) + 1];
+      return (
+        <Suspense fallback={<main className="ui page" aria-busy="true" />}>
+          <StreamProblem
+            key={item.id}
+            item={item as unknown as StreamItem}
+            lang={lang}
+            solved={catalog.solved.includes(item.id)}
+            onSolved={() => {
+              solve(item.id);
+              void load(true);
+            }}
+            next={after ? { id: after.id, title: say(after.title, lang) } : undefined}
+          />
+        </Suspense>
+      );
+    }
     return (
       <Question
         key={item.id}
@@ -167,7 +193,7 @@ function Track({ catalog, lang }: { catalog: Catalog; lang: ContentLang }) {
         }
       >
         <p className="de-counts">
-          <b>{catalog.items.length}</b> {vi ? "câu hỏi" : "questions"} · <b>{solved.size}</b>{" "}
+          <b>{catalog.items.length}</b> {vi ? "bài" : "exercises"} · <b>{solved.size}</b>{" "}
           {vi ? "đã làm đúng" : "solved"}
         </p>
       </PracticeHero>
@@ -203,7 +229,7 @@ function Track({ catalog, lang }: { catalog: Catalog; lang: ContentLang }) {
           <button type="button" aria-pressed={!kind} onClick={() => setKind(null)}>
             {vi ? "Tất cả" : "All"}
           </button>
-          {(["mcq", "matching", "ordering"] as Kind[]).map((k) => (
+          {(["mcq", "matching", "ordering", "streaming"] as Kind[]).map((k) => (
             <button key={k} type="button" aria-pressed={kind === k} onClick={() => setKind(k)}>
               {say(KIND_NAME[k], lang)}
             </button>
@@ -234,8 +260,8 @@ function Track({ catalog, lang }: { catalog: Catalog; lang: ContentLang }) {
         ))}
         <p className="de-next meta">
           {vi
-            ? "Sắp có: bài streaming (micro-batch), bài Spark batch, data modeling, debug và thiết kế hệ thống."
-            : "Coming next: streaming (micro-batch) and Spark batch problems, data modeling, debugging and system design."}
+            ? "Sắp có: bài Spark batch, data modeling, debug và thiết kế hệ thống."
+            : "Coming next: Spark batch problems, data modeling, debugging and system design."}
         </p>
       </section>
     </main>

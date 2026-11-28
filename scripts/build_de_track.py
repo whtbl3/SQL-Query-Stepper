@@ -10,25 +10,118 @@ Matching and ordering items are shuffled here, seeded by the item's id, so the b
 receives them in the answer's order and a rebuild gives the same order.
 """
 
+import ast
 import importlib.util
 import json
 import random
+import subprocess
 import sys
+import tempfile
+import textwrap
+import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "backend"))
+from sqlstepper import python_driver  # noqa: E402
 CATALOG = ROOT / "datasets/de_track/catalog.json"
 ANSWERS = ROOT / "private/grading/de-track/answers.json"
 LEVELS = ("Junior", "Middle", "Senior")
 
 
-def load():
-    spec = importlib.util.spec_from_file_location(
-        "de_track_questions", ROOT / "scripts/de_track_questions.py"
-    )
+SHOWN = 3  # the cases a streaming problem shows; Run runs these, Submit every case
+SLOW = 1.0  # seconds here; the server's sandbox allows 3 s
+
+
+def _module(name):
+    spec = importlib.util.spec_from_file_location(name, ROOT / f"scripts/{name}.py")
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
-    return module.QUESTIONS
+    return module
+
+
+def load():
+    return _module("de_track_questions").QUESTIONS + _module("de_track_streams").STREAMS
+
+
+def driver_of(name: str) -> str:
+    # No import statement: the learner's function is all the starter holds.
+    return (
+        'args = __import__("json").loads(input())\n'
+        f"result = {name}(*args)\n"
+        'print(__import__("json").dumps(result, sort_keys=True))\n'
+    )
+
+
+def run_reference(function: str, name: str, stdin: str) -> tuple[str, dict | None, float]:
+    """The reference inside the same driver the server uses: (stdout, the recorded call, s)."""
+    program = python_driver.program(function, driver_of(name), name)
+    with tempfile.TemporaryDirectory() as folder:
+        path = Path(folder) / "main.py"
+        path.write_text(program, encoding="utf-8")
+        start = time.perf_counter()
+        done = subprocess.run(
+            [sys.executable, "-I", str(path)],
+            input=stdin, text=True, capture_output=True, timeout=20, cwd=folder,
+        )
+        took = time.perf_counter() - start
+    call, stderr = python_driver.report(done.stderr)
+    if done.returncode != 0:
+        raise RuntimeError(stderr[-500:])
+    return done.stdout, call, took
+
+
+def build_stream(q):
+    """A streaming problem: the function's signature, three shown cases, every case private."""
+    problems = []
+    function = textwrap.dedent(q["function"]).strip() + "\n"
+    node = next(n for n in ast.parse(function).body if isinstance(n, ast.FunctionDef))
+    name, params = node.name, [a.arg for a in node.args.args]
+    header = function.splitlines()[0]
+    cases, examples = [], []
+    for number, args in enumerate(q["cases"]):
+        stdin = json.dumps(args) + "\n"
+        try:
+            stdout, call, took = run_reference(function, name, stdin)
+        except RuntimeError as error:
+            problems.append(f"case {number + 1}: the reference failed: {error}")
+            continue
+        if took > SLOW:
+            problems.append(f"case {number + 1}: the reference took {took:.2f} s")
+        result = json.loads(stdout)
+        if number == 0 and result != json.loads(json.dumps(q["first"])):
+            problems.append(f"the first case gives {result}, not {q['first']}")
+        cases.append({"stdin": stdin, "expected": stdout.strip()})
+        if number < SHOWN and call:
+            examples.append(
+                {"args": dict(zip(params, call["args"], strict=False)), "expected": call["result"]}
+            )
+    if len(q["cases"]) < SHOWN + 1:
+        problems.append("a streaming problem needs at least one hidden case")
+    outputs = [c["expected"] for c in cases]
+    if len(set(outputs)) < len(outputs):
+        problems.append("two cases give the same output")
+    item = {
+        "id": q["id"],
+        "kind": "streaming",
+        "level": q["level"],
+        "topic": q["topic"],
+        "title": text(q["title"]),
+        "prompt": text(q["prompt"]),
+        "function": {"name": name, "params": params, "signature": header},
+        "starter": f"{header}\n    # TODO: return one output table per batch\n    return []\n",
+        "examples": examples,
+        "hints": {"en": list(q["hints"][0]), "vi": list(q["hints"][1])},
+    }
+    answer = {
+        "kind": "streaming",
+        "explain": text(q["explain"]),
+        "reference": function,
+        "name": name,
+        "driver": driver_of(name),
+        "cases": cases,
+    }
+    return item, answer, problems
 
 
 def text(pair):
@@ -47,6 +140,8 @@ def shuffled(n: int, seed: str) -> list[int]:
 
 
 def build(q):
+    if q["kind"] == "streaming":
+        return build_stream(q)
     problems = []
     if q["level"] not in LEVELS:
         problems.append(f"level {q['level']}")
@@ -93,6 +188,10 @@ def main():
     ids = [q["id"] for q in questions]
     assert len(ids) == len(set(ids)), "duplicate ids"
     assert all(i.startswith("de-") for i in ids), "every id starts with de-"
+    # The browser prices answers by id: a streaming problem's starts with de-stream-.
+    assert all(
+        (q["kind"] == "streaming") == q["id"].startswith("de-stream-") for q in questions
+    ), "streaming ids, and only they, start with de-stream-"
     items, answers, failed = [], {}, False
     for q in questions:
         item, answer, problems = build(q)
