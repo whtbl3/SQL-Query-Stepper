@@ -10,7 +10,7 @@ import { ChalkGate } from "../ChalkGate";
 import { ChalkIcon } from "../Dashboard";
 import { PythonCode } from "../PythonCode";
 import { Inline } from "../bits";
-import { rewardsChanged } from "../rewards";
+import { type Earned, announceEarned, earnedText } from "../rewards";
 
 /** A Python interview problem as LeetCode and HackerRank show one (2026-11-27): write the
  *  function; Run checks it on the cases the brief shows, Submit on every case, both on the
@@ -40,8 +40,8 @@ export interface FunctionResult {
   verdict?: string;
   message: string;
   submitted?: boolean;
-  /** Spec 065: the first accepted submit earned XP and chalk. */
-  earned?: boolean;
+  /** Spec 065: the first accepted submit's XP and chalk; false when it earned nothing. */
+  earned?: Earned;
   passed?: number;
   total?: number;
   cases: CaseReport[];
@@ -116,7 +116,7 @@ function ResultView({
           {result.earned && (
             <span className="chalk-earned">
               {" "}
-              +<ChalkIcon size={14} /> chalk and XP for your first solve
+              <ChalkIcon size={14} /> {earnedText(result.earned)}
             </span>
           )}
         </p>
@@ -237,7 +237,7 @@ export function PythonFunctionWorkspace({
       const value = await (kind === "run" ? runWith : submitWith)(sent);
       if (latest.current !== sent) return;
       setResult(value);
-      if (value.earned) rewardsChanged();
+      announceEarned(value.earned);
       if (kind === "submit" && value.status === "correct") {
         onSolved();
         setCelebrate((n) => n + 1);

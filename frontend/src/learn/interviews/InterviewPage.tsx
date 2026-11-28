@@ -20,7 +20,7 @@ import { speak, speaking } from "../../lang";
 import { Celebrate } from "../Celebrate";
 import { ChalkGate } from "../ChalkGate";
 import { ChalkIcon } from "../Dashboard";
-import { rewardsChanged } from "../rewards";
+import { type Earned, announceEarned, earnedText } from "../rewards";
 import "../../content/practice-editor.css";
 import "../code-surface.css";
 import { ResetButton } from "../../content/ResetButton";
@@ -106,8 +106,8 @@ interface RunResult extends QueryResult {
   sample_passed?: boolean;
   /** sql-practice: every hidden data set, with its rows so a miss can be read. */
   hidden?: HiddenCase[];
-  /** Spec 065: this submit was the first correct one, so it earned XP and chalk. */
-  earned?: boolean;
+  /** Spec 065: the first correct submit's XP and chalk; false when it earned nothing. */
+  earned?: Earned;
 }
 interface HiddenCase {
   name: string;
@@ -1124,7 +1124,7 @@ function InterviewWorkspace({
       setEdited(latest.current !== submitted);
       if (grade) setAttempt((n) => n + 1);
       if (grade && value.verdict === "correct" && latest.current === submitted) onPass();
-      if (value.earned) rewardsChanged();
+      announceEarned(value.earned);
     } catch (reason) {
       if (!abort.signal.aborted)
         setError(
@@ -1514,7 +1514,7 @@ function InterviewWorkspace({
                         )}
                         {verdict === "correct" && result?.earned && (
                           <span className="chalk-earned">
-                            +<ChalkIcon size={14} /> chalk and XP for your first solve
+                            <ChalkIcon size={14} /> {earnedText(result.earned)}
                           </span>
                         )}
                         {verdict !== "correct" && (

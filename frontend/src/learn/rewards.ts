@@ -53,6 +53,23 @@ export function rewardsChanged(): void {
   void fetchRewards(true).then(() => window.dispatchEvent(new Event(REWARDS_CHANGED)));
 }
 
+/** What one grade earned (the server's `earned`), or false when it earned nothing. */
+export type Earned = { xp: number; chalk: number } | false | undefined;
+export const CHALK_EARNED = "chalkline:earned";
+
+/** A grade earned something: the wallet is asked again and the toast says how much. */
+export function announceEarned(earned: Earned): void {
+  if (!earned || typeof earned !== "object") return;
+  window.dispatchEvent(new CustomEvent(CHALK_EARNED, { detail: earned }));
+  rewardsChanged();
+}
+
+export function earnedText(earned: { xp: number; chalk: number }): string {
+  return [`+${earned.chalk} chalk`, earned.xp ? `+${earned.xp} XP` : ""]
+    .filter(Boolean)
+    .join(" · ");
+}
+
 export class ChalkRefused extends Error {}
 
 export async function unlock(item: string, what: "hidden" | "solution"): Promise<number> {

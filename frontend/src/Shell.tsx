@@ -13,7 +13,7 @@ import "@fontsource/newsreader/500.css";
 import "./learn/learn.css";
 import { Suspense, lazy, useEffect, useState } from "react";
 import { CoursePage } from "./learn/CoursePage";
-import { ProfilePage } from "./learn/Dashboard";
+import { EarnedToast, ProfilePage } from "./learn/Dashboard";
 import { Home } from "./learn/Home";
 import { LearnBar } from "./learn/LearnBar";
 import { PracticePage } from "./learn/PracticePage";
@@ -137,6 +137,7 @@ export function Shell() {
         onSignIn={() => setAsked(true)}
         onSignOut={leave}
       />
+      <EarnedToast />
       {/* Keyed by screen; a lesson's steps share one key, so its Stepper is kept between them. */}
       <ScreenError key={route.name === "unit" ? `unit:${route.unit}` : JSON.stringify(route)}>
         {route.name === "home" && (

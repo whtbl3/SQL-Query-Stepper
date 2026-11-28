@@ -61,7 +61,8 @@ def test_a_correct_submit_earns_once_and_opens_the_answer():
     run = {"sql": answer(), "grade": True}
     first = call("POST", f"/api/interviews/{CASE}/run", cookies=cookies, json=run).json()
     second = call("POST", f"/api/interviews/{CASE}/run", cookies=cookies, json=run).json()
-    assert first["verdict"] == "correct" and first["earned"] is True
+    xp, chalk = rewards.INTERVIEW[interview_api.problem(CASE)["difficulty"]]
+    assert first["verdict"] == "correct" and first["earned"] == {"xp": xp, "chalk": chalk}
     assert second["earned"] is False
     mine = call("GET", "/api/rewards", cookies=cookies).json()
     xp, chalk = rewards.INTERVIEW[interview_api.problem(CASE)["difficulty"]]

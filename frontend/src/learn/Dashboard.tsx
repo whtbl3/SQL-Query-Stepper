@@ -3,7 +3,15 @@ import { SkillRadar, skillsOf } from "./SkillRadar";
 import { dayOf, readDays, streakOf, xpOf } from "./activity";
 import { ProgressBar } from "./bits";
 import type { Progress } from "./progress";
-import { REWARDS_CHANGED, type RewardEvent, type Rewards, fetchRewards, levelOf } from "./rewards";
+import {
+  CHALK_EARNED,
+  REWARDS_CHANGED,
+  type RewardEvent,
+  type Rewards,
+  earnedText,
+  fetchRewards,
+  levelOf,
+} from "./rewards";
 import { hrefOf } from "./router";
 import "./dashboard.css";
 
@@ -24,6 +32,35 @@ export function useRewards(): Rewards | null | undefined {
     };
   }, []);
   return rewards;
+}
+
+/** "+3 chalk · +30 XP", for a few seconds, whenever a grade earned something (spec 065):
+ *  lesson exercises have no other place that says so. */
+export function EarnedToast() {
+  const [shown, setShown] = useState<{ xp: number; chalk: number; key: number } | null>(null);
+  useEffect(() => {
+    let timer = 0;
+    const earned = (event: Event) => {
+      const detail = (event as CustomEvent<{ xp: number; chalk: number }>).detail;
+      setShown({ ...detail, key: Date.now() });
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => setShown(null), 3500);
+    };
+    window.addEventListener(CHALK_EARNED, earned);
+    return () => {
+      window.removeEventListener(CHALK_EARNED, earned);
+      window.clearTimeout(timer);
+    };
+  }, []);
+  return (
+    <output className="earned-toast" aria-live="polite">
+      {shown && (
+        <span key={shown.key} className="earned-toast-body">
+          <ChalkIcon size={18} /> {earnedText(shown)}
+        </span>
+      )}
+    </output>
+  );
 }
 
 /** A stick of chalk: Chalkline's own coin, not a gem. */

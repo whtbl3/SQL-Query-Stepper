@@ -61,13 +61,19 @@ def record(account: Account | None, kind: str, item: str, xp: int, chalk: int) -
         return cursor.rowcount == 1
 
 
-def solved_interview(account: Account | None, kind: str, item: str, difficulty: str) -> bool:
+def _gain(new: bool, xp: int, chalk: int) -> dict | bool:
+    """What a grade answers: the XP and chalk this submit earned, or False when it earned
+    nothing (solved before, or nobody signed in)."""
+    return {"xp": xp, "chalk": chalk} if new else False
+
+
+def solved_interview(account: Account | None, kind: str, item: str, difficulty: str):
     xp, chalk = INTERVIEW.get(difficulty, INTERVIEW["Medium"])
-    return record(account, kind, item, xp, chalk)
+    return _gain(record(account, kind, item, xp, chalk), xp, chalk)
 
 
-def solved_exercise(account: Account | None, kind: str, item: str) -> bool:
-    return record(account, kind, item, *EXERCISE)
+def solved_exercise(account: Account | None, kind: str, item: str):
+    return _gain(record(account, kind, item, *EXERCISE), *EXERCISE)
 
 
 def welcome(account: Account | None) -> None:

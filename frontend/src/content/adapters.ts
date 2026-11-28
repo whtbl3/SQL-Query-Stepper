@@ -1,3 +1,4 @@
+import { type Earned, announceEarned } from "../learn/rewards";
 import { contentLang } from "./lang";
 
 export type ExecutionStatus = "idle" | "running" | "success" | "error";
@@ -162,12 +163,14 @@ export const serverGrading: GradingEngine = {
         const error = result as { error?: { message?: string } };
         throw new Error(error.error?.message ?? "Could not grade the exercise.");
       }
-      const feedback = result as GradingFeedback;
+      const feedback = result as GradingFeedback & { earned?: Earned };
       if (
         !["correct", "incorrect"].includes(feedback.status) ||
         typeof feedback.message !== "string"
       )
         throw new Error("The grading response is not valid.");
+      // Spec 065: a first correct exercise earns chalk; the toast says so.
+      announceEarned(feedback.earned);
       return feedback;
     }
     if (!input.optionIds?.length && !input.matches)
@@ -299,12 +302,13 @@ export async function gradePython(input: {
     const error = result as { error?: { message?: string } } | null;
     throw new Error(error?.error?.message ?? "Could not grade the program.");
   }
-  const grade = result as PythonGrade;
+  const grade = result as PythonGrade & { earned?: Earned };
   if (
     !["correct", "incorrect", "unavailable"].includes(grade?.status) ||
     typeof grade.message !== "string" ||
     !Array.isArray(grade.cases)
   )
     throw new Error("The grading response is not valid.");
+  announceEarned(grade.earned);
   return grade;
 }
