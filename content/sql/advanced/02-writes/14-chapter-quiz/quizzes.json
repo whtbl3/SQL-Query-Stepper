@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "sql-advanced-chapter-quiz-14-q1",
+      "type": "multiple_choice",
+      "prompt": "Lần chạy đầu đã chuyển đơn 101 từ draft sang completed. Khi chạy lại cùng yêu cầu, điều kiện nào tránh cập nhật đơn 101 lần nữa?",
+      "options": [
+        {
+          "id": "a",
+          "text": "WHERE order_id = 101 AND status = 'draft'"
+        },
+        {
+          "id": "b",
+          "text": "WHERE order_id = 101"
+        },
+        {
+          "id": "c",
+          "text": "WHERE order_id = 101 AND status = 'completed'"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    },
+    {
+      "id": "sql-advanced-chapter-quiz-14-q2",
+      "type": "multiple_choice",
+      "prompt": "Bảng có cột status mặc định draft. Ứng dụng chỉ gửi order_id cho INSERT. Cách nào trả lại trạng thái được ghi ngay trong chính câu INSERT?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Thêm ORDER BY status."
+        },
+        {
+          "id": "b",
+          "text": "Thêm RETURNING status."
+        },
+        {
+          "id": "c",
+          "text": "Thêm ON CONFLICT DO NOTHING."
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    }
+  ]
+}

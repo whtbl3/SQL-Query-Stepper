@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "sql-advanced-metadata-q1",
+      "type": "multiple_choice",
+      "prompt": "Two schemas have an orders table. What identifies the right table in information_schema?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Both table_schema and table_name"
+        },
+        {
+          "id": "b",
+          "text": "Only table_name"
+        },
+        {
+          "id": "c",
+          "text": "Only the column's data type"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Checking your answer…"
+      }
+    }
+  ]
+}

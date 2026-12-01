@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "exercises": [
+    {
+      "id": "sql-advanced-graph-traversal-ex1",
+      "type": "multiple_choice",
+      "title": "Tìm số bước ít nhất trên tuyến điều chuyển",
+      "prompt": "Mạng điều chuyển của Chalkline Store có cạnh có hướng H→A, H→B, A→B, B→C, C→H và X→H. Bắt đầu tại H (0 bước). Ở mỗi lượt, chỉ thêm đích chưa có trong path hiện tại. Kết quả có một dòng cho mỗi điểm đến được, gồm cả H, với số cạnh ít nhất. Chọn báo cáo đúng.",
+      "difficulty": "medium",
+      "options": [
+        {
+          "id": "a",
+          "text": "A=1, B=2, C=3, H=0"
+        },
+        {
+          "id": "b",
+          "text": "A=1, B=1, C=2, H=0"
+        },
+        {
+          "id": "c",
+          "text": "A=1, B=1, C=2, H=0, X=1"
+        },
+        {
+          "id": "d",
+          "text": "A=1, B=1, B=2, C=2, C=3, H=0"
+        }
+      ],
+      "hints": [
+        "Bắt đầu bằng các cạnh đi ra từ H. Cạnh X→H chỉ giả định đi từ X về H.",
+        "B xuất hiện theo tuyến H→B và H→A→B. Nối cả hai tuyến với B→C, rồi xét cạnh C→H.",
+        "Một dòng trong tập đệ quy là một đường đi còn hợp lệ. Gom theo điểm đến và lấy số cạnh nhỏ nhất ở bước cuối."
+      ]
+    }
+  ]
+}

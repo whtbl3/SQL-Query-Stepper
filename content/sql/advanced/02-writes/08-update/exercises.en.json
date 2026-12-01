@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "exercises": [
+    {
+      "id": "sql-advanced-update-ex1",
+      "type": "sql_read_only",
+      "title": "Preview new prices",
+      "instructions": "Return `product_id` and `new_price` for all products. Discount ID 1 by 10% and keep the other prices. Sort by ID.",
+      "difficulty": "medium",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [],
+      "starter_code": "WITH stock(product_id, price) AS (\n    VALUES (1,250), \n           (2,60), \n           (3,35)\n)\nSELECT product_id, price AS new_price FROM stock ORDER BY product_id;",
+      "validation": {
+        "mode": "result"
+      },
+      "hints": [
+        "The report returns every product, including those without discounts.",
+        "Only product 1 at 250 takes the multiplication branch. Prices 60 and 35 remain.",
+        "Use CASE in SELECT to choose the price expression. A WHERE filter would discard required products.",
+        "SELECT product_id, CASE WHEN ... THEN ... ELSE ... END AS new_price FROM stock ORDER BY ..."
+      ]
+    }
+  ]
+}

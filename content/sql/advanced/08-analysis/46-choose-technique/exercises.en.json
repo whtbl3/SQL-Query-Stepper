@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "exercises": [
+    {
+      "id": "sql-advanced-choose-technique-ex1",
+      "type": "sql_read_only",
+      "title": "Count orders, then rank customers",
+      "instructions": "Return `customer_id`, `order_count`, and `order_rank`. Include customers with zero orders, use DENSE_RANK by count, and sort by rank then ID.",
+      "difficulty": "hard",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [],
+      "starter_code": "WITH customers(customer_id) AS (\n    VALUES (1), \n           (2), \n           (3), \n           (4)\n), orders(order_id,customer_id) AS (VALUES (101,1),(102,1),(103,2),(104,4),(105,4))\nSELECT customer_id, 0 AS order_count, 1 AS order_rank FROM customers ORDER BY order_rank,customer_id;",
+      "validation": {
+        "mode": "result"
+      },
+      "hints": [
+        "Produce one count row per customer before ranking those rows.",
+        "A customer without orders still needs a row with zero. Identify tied counts to check shared ranks.",
+        "Left join and count non-null order IDs. Apply DENSE_RANK over the grouped counts.",
+        "counts AS (SELECT ..., COUNT(...) AS order_count FROM ... LEFT JOIN ... GROUP BY ...), then SELECT with DENSE_RANK() OVER (ORDER BY ...)."
+      ]
+    }
+  ]
+}

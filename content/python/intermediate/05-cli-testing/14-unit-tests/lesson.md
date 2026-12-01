@@ -18,6 +18,10 @@ runtime_target: CPython 3.12
 
 Sau mỗi lần sửa code, tự nhìn output và quyết định đúng sai sẽ mất thời gian. Một **unit test** ghi lại input, kết quả mong đợi và phép so sánh để chương trình kiểm tra thay bạn. Test tốt còn nói rõ behavior nào cần giữ khi code thay đổi.
 
+## Điều bạn cần làm được
+
+Bạn cần thiết kế test theo hành vi quan sát được, chọn case có khả năng phát hiện lỗi và giữ các test độc lập về state.
+
 ## Kiểm tra một function nhỏ
 
 Khi một test thất bại, `unittest` phân biệt **failure** do assertion sai và **error** do exception ngoài dự kiến. Failure thường cho biết actual khác expected; error có thể là bug khiến test không tới được assertion. Hai tín hiệu dẫn tới cách điều tra khác nhau. Nếu bạn mới đổi implementation, hãy đọc cả traceback của error và tên test trước khi quyết định sửa code hay sửa quy tắc mong đợi.
@@ -162,6 +166,35 @@ Mỗi test nhận `self.items` mới, nên không phải đoán test nào chạy
 ## Trường hợp biên
 
 Một test cho list rỗng có thể qua dù implementation sai với nhiều element, như function trả `len(values)` thay tổng. Thêm case có nhiều value, số âm nếu hợp lệ, và các nhánh lỗi đã nêu. Test nên kiểm tra return value hoặc exception có ý nghĩa, không kiểm tra tên biến nội bộ. `unittest` báo failure khi assertion sai, error khi exception không dự kiến thoát ra; cả hai đều cần xem traceback và input trước khi sửa. Một test chạy đúng hôm nay không chứng minh mọi input đúng, nhưng nó giữ một lời hứa cụ thể qua các lần chỉnh code.
+
+## Một test cho mỗi lời hứa của function
+
+```python
+import unittest
+
+def fee(total):
+    if total < 0:
+        raise ValueError("negative total")
+    return 0 if total >= 100 else 10
+
+class FeeTests(unittest.TestCase):
+    def test_threshold_is_included(self):
+        self.assertEqual(fee(100), 0)
+
+    def test_negative_total_is_rejected(self):
+        with self.assertRaises(ValueError):
+            fee(-1)
+```
+
+Chạy bằng test discovery hoặc unittest runner. Test đầu bắt lỗi >= bị đổi thành >; test sau kiểm tra contract từ chối tổng âm. Chúng không cần biết function dùng if hay một biểu thức điều kiện.
+
+### Expected không được phụ thuộc implementation cần kiểm tra
+
+Nếu expected được tính bằng chính fee hoặc chép lại toàn bộ công thức của fee, test có thể lặp cùng lỗi. Hãy lấy ví dụ từ quy tắc nghiệp vụ và tự tính kết quả mong đợi.
+
+Mỗi test nên tạo dữ liệu riêng nếu code có thể sửa state. Một test chỉ pass khi test khác chạy trước là dấu hiệu thiếu độc lập. Với lỗi state dùng chung, thêm một test gọi operation hai lần với hai object khác nhau thường hữu ích hơn việc tăng số lượng input chỉ cho một lần gọi.
+
+Test xanh xác nhận các hành vi đã kiểm tra, không chứng minh mọi đầu vào đều đúng. Khi phát hiện bug mới, chọn một case nhỏ tái hiện đúng bug để bổ sung bằng chứng có ích.
 
 ## Tóm tắt
 

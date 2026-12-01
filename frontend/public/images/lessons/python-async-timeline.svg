@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="720" viewBox="0 0 640 720" role="img" aria-labelledby="title description">
+<title id="title">Hai await nối tiếp hay hai task?</title>
+<desc id="description">Tuần tự: chờA xong mới bắt đầuB. Tạo hai task trước: A và B có thể cùng chờ I/O. Biểu đồ chỉ minh họa lịch tiến triển, không phải benchmark.</desc>
+<defs><marker id="arrow" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0 0 L9 4.5 L0 9" fill="#22694f"/></marker></defs>
+<style>text{font-family:system-ui,-apple-system,Segoe UI,sans-serif;fill:#25382f;font-size:21px}.mono{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:19px;font-variant-numeric:tabular-nums}</style>
+<rect x="1" y="1" width="638" height="718" rx="20" fill="#fafbf6" stroke="#d6dfd5"/>
+<text id="label-1" x="28" y="36" style="font-size:14px;fill:#596b61;font-weight:650">CHALKLINE / PYTHON</text>
+<text id="label-2" x="28" y="72" style="font-size:27px;fill:#596b61;font-weight:700">Hai await nối tiếp hay hai task?</text>
+<text id="label-3" x="28" y="132" style="font-size:22px;fill:#665091;font-weight:650">A / await A, rồi await B</text>
+<text id="label-4" x="28" y="190" style="font-size:21px;fill:#22694f;font-weight:650">A</text>
+<rect x="78" y="162" width="241" height="54" rx="12" fill="#dcebdc" stroke="none" stroke-width="1.5"/>
+<text id="label-5" x="95" y="196" style="font-size:20px;fill:#22694f;font-weight:400">chạy / chờ I/O</text>
+<text id="label-6" x="28" y="263" style="font-size:21px;fill:#665091;font-weight:650">B</text>
+<rect x="324" y="235" width="269" height="54" rx="12" fill="#e8e0f0" stroke="none" stroke-width="1.5"/>
+<text id="label-7" x="341" y="269" style="font-size:20px;fill:#665091;font-weight:400">chỉ bắt đầu sau A</text>
+<path d="M78 321 L593 321" fill="none" stroke="#22694f" stroke-width="2" marker-end="url(#arrow)"/>
+<text id="label-8" x="440" y="350" style="font-size:19px;fill:#596b61;font-weight:400">thời gian →</text>
+<text id="label-9" x="28" y="412" style="font-size:22px;fill:#22694f;font-weight:650">B / Tạo A và B trước, rồi chờ cả nhóm</text>
+<text id="label-10" x="28" y="480" style="font-size:21px;fill:#22694f;font-weight:650">A</text>
+<rect x="78" y="446" width="369" height="54" rx="12" fill="#dcebdc" stroke="none" stroke-width="1.5"/>
+<text id="label-11" x="95" y="480" style="font-size:19px;fill:#22694f;font-weight:400">tiến triển trong lúc việc kia chờ</text>
+<text id="label-12" x="28" y="552" style="font-size:21px;fill:#665091;font-weight:650">B</text>
+<rect x="78" y="518" width="369" height="54" rx="12" fill="#e8e0f0" stroke="none" stroke-width="1.5"/>
+<text id="label-13" x="95" y="552" style="font-size:19px;fill:#665091;font-weight:400">tiến triển trong lúc việc kia chờ</text>
+<text id="label-14" x="28" y="638" style="font-size:20px;fill:#596b61;font-weight:400">Có cơ hội chồng thời gian chờ, không có nghĩa code</text>
+<text id="label-15" x="28" y="666" style="font-size:20px;fill:#596b61;font-weight:400">CPU tự chạy song song. Timeline là mô hình, không</text>
+<text id="label-16" x="28" y="694" style="font-size:20px;fill:#596b61;font-weight:400">phải số đo.</text>
+</svg>

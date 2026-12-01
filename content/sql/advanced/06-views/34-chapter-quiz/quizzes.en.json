@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "sql-advanced-chapter-quiz-34-q1",
+      "type": "multiple_choice",
+      "prompt": "A regular view includes only completed orders. Order 102 changes from draft to completed and commits. What does the next view query see if the reader can see the committed transaction?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Order 102 only appears after REFRESH MATERIALIZED VIEW."
+        },
+        {
+          "id": "b",
+          "text": "The view must be dropped and recreated."
+        },
+        {
+          "id": "c",
+          "text": "Order 102 appears in the view."
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Checking your answer…"
+      }
+    },
+    {
+      "id": "sql-advanced-chapter-quiz-34-q2",
+      "type": "multiple_choice",
+      "prompt": "An updatable view lists only draft orders and has WITH CHECK OPTION. An UPDATE through the view changes an order to completed. What happens?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The update is rejected because the new row no longer satisfies the view predicate."
+        },
+        {
+          "id": "b",
+          "text": "The update succeeds and the row remains visible in the view."
+        },
+        {
+          "id": "c",
+          "text": "The update succeeds and creates a second draft copy."
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Checking your answer…"
+      }
+    }
+  ]
+}

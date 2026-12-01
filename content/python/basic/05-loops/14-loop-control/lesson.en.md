@@ -6,9 +6,19 @@ description: "Use break and continue according to the input rules."
 
 # Stopping or Skipping a Loop Pass
 
-Normally, a loop consumes its elements or stops when its condition becomes false. Sometimes a decision inside one pass should **stop the entire loop** or **skip the rest of this pass**. Python provides `break` and `continue` for those two actions.
+In the while lesson, the packing desk stopped when no orders remained. Here the desk receives a list of scanner codes. Some codes mark a pass to skip, and STOP marks the end of the session. The list can still contain codes after STOP. Python uses `continue` to end one pass and `break` to leave the entire loop as soon as that code is read.
 
 ## Two different paths
+
+Read the two marker rows in the trace before looking at the printed result. Both bypass `print(code)` on the current pass, but the last column shows that only one returns to the list.
+
+| Scanner code | Action this pass | Where execution goes next |
+| --- | --- | --- |
+| A | Print A | Read SKIP |
+| SKIP | Run continue | Read B |
+| B | Print B | Read STOP |
+| STOP | Run break | Print done after the loop |
+| C | Never read | — |
 
 ```python
 codes = ["A", "SKIP", "B", "STOP", "C"]

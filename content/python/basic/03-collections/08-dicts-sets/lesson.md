@@ -31,6 +31,10 @@ None
 
 Dấu `[]` tra value theo key và gây `KeyError` nếu key không có. `get()` trả về `None` cho key vắng mặt nếu bạn chưa chỉ định value dự phòng. Dùng `in` với dict để kiểm tra **key**, không phải value: `"red" in colors` là `True`.
 
+## Điều bạn cần làm được
+
+Bạn cần chọn dict khi cần tra theo khóa, set khi cần kiểm tra thành viên và nêu rõ chính sách với khóa bị lặp hoặc không tồn tại.
+
 ## Dict tìm value bằng key
 
 Với `colors = {"first": "red", "second": "blue"}`, expression `colors["first"]` trả về `"red"`; key `"first"` chỉ là một string, không phải index số. Gán `colors["first"] = "green"` thay value gắn với key đã có. Gán một key chưa có thêm một cặp mới. `len(colors)` đếm số key–value pairs, không đếm số ký tự hay số value khác nhau.
@@ -114,6 +118,27 @@ Nếu cần giữ vị trí và phần tử trùng, dùng list. Nếu cần mộ
 ## Trường hợp biên cần phân biệt
 
 Một dict có key với value `None` khác dict thiếu key, dù `get(key)` đều có thể trả `None`. Kiểm tra `key in mapping` khi cần biết key thật sự tồn tại. `{}` là dict rỗng; empty set phải viết `set()`. Dict key là duy nhất: gán cùng key lần hai **thay** value cũ, không tăng `len`. Set cũng giữ mỗi element một lần; nếu bạn cần đếm số lần xuất hiện, dùng dict đếm thay vì set. Với input rỗng, `len(set([]))` bằng `0` và `len({})` cũng bằng `0`, nhưng hai type vẫn phục vụ hai câu hỏi khác nhau.
+
+## Giữ giá và giữ danh sách mã là hai nhu cầu khác nhau
+
+```python
+prices = {"pen": 5, "book": 20}
+prices["pen"] = 6
+codes = {"pen", "pen", "book"}
+print(prices["pen"])
+print(len(codes))
+print(prices.get("bag", 0))
+```
+
+Output là `6`, `2`, `0`. Dict gắn một key với value hiện tại; gán lại key pen thay value cũ. Set giữ thành viên duy nhất, không giữ số lần pen xuất hiện.
+
+### Chọn mặc định có thể làm mất thông tin
+
+prices.get("bag", 0) không báo lỗi, nhưng không phân biệt bag chưa có giá với bag có giá đúng bằng 0. Nếu hai tình huống cần xử lý khác nhau, kiểm tra `"bag" in prices` hoặc chọn một chính sách biểu diễn thiếu phù hợp.
+
+Set không thay một danh sách giao dịch: hai lần mua pen là hai sự kiện cần giữ, dù mã giống nhau. Dict cũng không tự cộng dồn khi một mã xuất hiện lần nữa; bạn phải viết quy tắc cộng nếu mục tiêu là thống kê số lượng.
+
+Thứ tự duyệt set không phải thứ tự đầu vào để bạn dựa vào khi in báo cáo. Nếu đầu ra yêu cầu thứ tự, hãy chọn cấu trúc hoặc bước sắp xếp diễn đạt điều đó rõ ràng.
 
 ## Tóm tắt
 

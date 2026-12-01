@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="740" viewBox="0 0 640 740" role="img" aria-labelledby="title description">
+<title id="title">Gán lại name không sửa object cũ</title>
+<desc id="description">score trỏ 12. Sau previous=score cả hai trỏ 12. Sau score=15, score trỏ 15 còn previous vẫn trỏ12.</desc>
+<defs><marker id="arrow" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0 0 L9 4.5 L0 9" fill="#22694f"/></marker></defs>
+<style>text{font-family:system-ui,-apple-system,Segoe UI,sans-serif;fill:#25382f;font-size:21px}.mono{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:19px;font-variant-numeric:tabular-nums}</style>
+<rect x="1" y="1" width="638" height="738" rx="20" fill="#fafbf6" stroke="#d6dfd5"/>
+<text id="label-1" x="28" y="36" style="font-size:14px;fill:#596b61;font-weight:650">CHALKLINE / PYTHON</text>
+<text id="label-2" x="28" y="72" style="font-size:27px;fill:#596b61;font-weight:700">Gán lại name không sửa object cũ</text>
+<rect x="28" y="120" width="584" height="153" rx="12" fill="#ffffff" stroke="#d6dfd5" stroke-width="1.5"/>
+<text id="label-3" x="45" y="151" style="font-size:21px;fill:#22694f;font-weight:650">1 / score = 12</text>
+<rect x="46" y="176" width="170" height="34" rx="7" fill="#f3eef8" stroke="none" stroke-width="1.5"/>
+<text id="label-4" x="58" y="200" class="mono" style="font-size:20px;fill:#665091;font-weight:400">score</text>
+<path d="M220 194 L410 195" fill="none" stroke="#22694f" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="416" y="176" width="135" height="35" rx="10" fill="#e7efdf" stroke="none" stroke-width="1.5"/>
+<text id="label-5" x="465" y="201" style="font-size:23px;fill:#22694f;font-weight:650">12</text>
+<rect x="28" y="292" width="584" height="153" rx="12" fill="#ffffff" stroke="#d6dfd5" stroke-width="1.5"/>
+<text id="label-6" x="45" y="323" style="font-size:21px;fill:#22694f;font-weight:650">2 / previous = score</text>
+<rect x="46" y="348" width="170" height="34" rx="7" fill="#f3eef8" stroke="none" stroke-width="1.5"/>
+<text id="label-7" x="58" y="372" class="mono" style="font-size:20px;fill:#665091;font-weight:400">score</text>
+<path d="M220 366 C220 370 410 366 410 370" fill="none" stroke="#22694f" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="416" y="351" width="135" height="42" rx="10" fill="#e7efdf" stroke="none" stroke-width="1.5"/>
+<text id="label-8" x="465" y="379" style="font-size:23px;fill:#22694f;font-weight:650">12</text>
+<rect x="46" y="393" width="170" height="34" rx="7" fill="#f3eef8" stroke="none" stroke-width="1.5"/>
+<text id="label-9" x="58" y="417" class="mono" style="font-size:20px;fill:#665091;font-weight:400">previous</text>
+<path d="M220 411 C220 370 410 411 410 370" fill="none" stroke="#22694f" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="28" y="464" width="584" height="153" rx="12" fill="#ffffff" stroke="#d6dfd5" stroke-width="1.5"/>
+<text id="label-10" x="45" y="495" style="font-size:21px;fill:#22694f;font-weight:650">3 / score = 15</text>
+<rect x="46" y="520" width="170" height="34" rx="7" fill="#f3eef8" stroke="none" stroke-width="1.5"/>
+<text id="label-11" x="58" y="544" class="mono" style="font-size:20px;fill:#665091;font-weight:400">score</text>
+<path d="M220 538 L410 539" fill="none" stroke="#22694f" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="416" y="520" width="135" height="35" rx="10" fill="#e7efdf" stroke="none" stroke-width="1.5"/>
+<text id="label-12" x="465" y="545" style="font-size:23px;fill:#22694f;font-weight:650">15</text>
+<rect x="46" y="565" width="170" height="34" rx="7" fill="#f3eef8" stroke="none" stroke-width="1.5"/>
+<text id="label-13" x="58" y="589" class="mono" style="font-size:20px;fill:#665091;font-weight:400">previous</text>
+<path d="M220 583 L410 584" fill="none" stroke="#22694f" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="416" y="565" width="135" height="35" rx="10" fill="#e7efdf" stroke="none" stroke-width="1.5"/>
+<text id="label-14" x="465" y="590" style="font-size:23px;fill:#22694f;font-weight:650">12</text>
+<text id="label-15" x="28" y="689" style="font-size:20px;fill:#596b61;font-weight:400">Name giữ tham chiếu, không phải công thức tự cập nhật.</text>
+</svg>

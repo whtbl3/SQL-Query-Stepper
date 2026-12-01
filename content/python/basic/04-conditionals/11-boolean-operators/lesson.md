@@ -34,6 +34,10 @@ False
 
 Ở đây hai vế đều là Boolean, nên kết quả dễ đọc. Sau này bạn sẽ thấy `and` và `or` có thể trả về chính một operand thay vì luôn tạo `bool`; hãy giữ sự khác biệt ấy trong đầu khi đọc expression có string hoặc list.
 
+## Điều bạn cần làm được
+
+Bạn cần diễn đạt điều kiện kết hợp và dùng short-circuit để chỉ thực hiện operation khi tiền đề của nó đã đúng.
+
 ## Đọc từng operator như một yêu cầu
 
 `and` diễn đạt việc các điều kiện phải cùng đúng; `or` diễn đạt ít nhất một điều kiện đúng; `not` phủ định một truth value. Với ba biểu thức `passed and present`, `passed or present`, `not present`, hãy thử đủ bốn cặp `True`/`False` cho `passed` và `present`. Một bảng nhỏ sẽ cho thấy `and` chỉ đúng ở cặp cùng đúng, còn `or` chỉ sai ở cặp cùng sai. Đó là nền để đọc condition dài mà không phải đoán theo tiếng tự nhiên.
@@ -117,6 +121,25 @@ str
 ## Ranh giới và thứ tự ưu tiên
 
 `not` chạy trước `and`, còn `and` trước `or`. Dùng dấu ngoặc khi policy có nhiều vế để người đọc thấy cách nhóm. `0`, `""`, `[]` và `None` đều falsey, nhưng có ý nghĩa khác nhau; `value or fallback` sẽ thay cả số `0` hợp lệ bằng fallback. Nếu chỉ `None` nghĩa là thiếu, viết `fallback if value is None else value`. Với `and`, vế phải có thể không chạy; đừng giấu một operation bắt buộc phải thực hiện ở đó rồi mong nó luôn xảy ra.
+
+## Bảo vệ một phép chia bằng điều kiện trước
+
+```python
+count = 0
+total = 50
+has_average = count > 0 and total / count >= 10
+print(has_average)
+```
+
+Output là False, không có ZeroDivisionError. Vì count > 0 sai, and không đánh giá vế phải. Đảo hai vế thành phép chia trước sẽ mất sự bảo vệ này.
+
+Short-circuit còn giúp kiểm tra text có nội dung trước khi đọc ký tự đầu, hoặc kiểm tra một object tồn tại trước khi dùng attribute. Thứ tự các điều kiện vì vậy có thể ảnh hưởng cả tính đúng đắn khi operation phía sau có tiền đề.
+
+### and và or không luôn trả bool
+
+`"ready" or "unknown"` trả "ready"; `"" or "unknown"` trả "unknown". Các toán tử trả một operand theo truthiness, không tự chuyển kết quả thành True hoặc False. Quy tắc này tiện cho một số mặc định nhưng dễ làm sai khi value hợp lệ là 0 hoặc string rỗng.
+
+Khi kết hợp and với or, dùng dấu ngoặc để thể hiện nhóm điều kiện theo nghiệp vụ. Hãy kiểm tra một trường hợp chỉ thỏa nhánh trái, một trường hợp chỉ thỏa nhánh phải và một trường hợp không thỏa nhánh nào.
 
 ## Tóm tắt
 

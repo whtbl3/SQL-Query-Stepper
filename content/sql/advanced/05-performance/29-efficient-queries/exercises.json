@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "exercises": [
+    {
+      "id": "sql-advanced-efficient-queries-ex1",
+      "type": "sql_read_only",
+      "title": "Tìm khách có ít nhất một đơn hoàn tất",
+      "instructions": "Trả `customer_id` một lần cho mỗi khách có ít nhất một đơn completed. Sắp tăng dần.",
+      "difficulty": "medium",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [],
+      "starter_code": "WITH customers(customer_id) AS (\n    VALUES (1), \n           (2), \n           (3), \n           (4)\n), orders(customer_id,status) AS (VALUES (1,'completed'),(1,'completed'),(2,'placed'),(4,'completed'))\nSELECT c.customer_id FROM customers c ORDER BY c.customer_id;",
+      "validation": {
+        "mode": "result"
+      },
+      "hints": [
+        "Đầu ra cần cờ tồn tại cho mỗi khách, không cần từng đơn của họ.",
+        "Khách 1 có hai đơn hợp lệ nhưng chỉ cho một dòng. Khách 2 có đơn placed nên bị bỏ.",
+        "Dùng EXISTS theo mã khách và trạng thái completed. Kiểm tra điều kiện từ đơn tới dòng khách đang xét.",
+        "SELECT c.customer_id FROM customers c WHERE EXISTS (SELECT 1 FROM (...) o WHERE ...) ORDER BY ..."
+      ]
+    }
+  ]
+}

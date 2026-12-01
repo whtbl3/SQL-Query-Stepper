@@ -1,0 +1,208 @@
+{
+  "schema_version": 1,
+  "purpose": "Server-only answers for the SQL Advanced applied patterns.",
+  "dataset_id": "sales_orders_v1",
+  "dataset_revision": 1,
+  "lessons": {
+    "sql-advanced-sessions": {
+      "sql-advanced-sessions-q1": {
+        "correct_option_id": "a",
+        "explanation": "Khoảng 30 phút bằng ngưỡng nên không thỏa dấu >. Hai dòng sau đều giữ cùng số phiên với dòng đầu.",
+        "explanation_en": "The 30-minute gap equals the threshold and fails the strict > test. Both later events keep the first session number.",
+        "wrong_option_reasons": {
+          "b": "Hai phiên là kết quả với dấu >=. Bài đã thay điều kiện thành >.",
+          "c": "Ba phiên sẽ cần cả hai khoảng ngắt đều qua ngưỡng, nhưng chỉ có 5 và 30 phút."
+        },
+        "wrong_option_reasons_en": {
+          "b": "Two sessions is correct for >=. Here the comparison changes to >.",
+          "c": "Three sessions would require both gaps to pass the threshold, but they are 5 and 30 minutes."
+        }
+      }
+    },
+    "sql-advanced-calendar-metrics": {
+      "sql-advanced-calendar-metrics-q1": {
+        "correct_option_id": "c",
+        "explanation": "Mỗi DAU khử trùng trong ngày. Khi cửa sổ có nhiều ngày, khử trùng lại theo người trên cả cửa sổ.",
+        "explanation_en": "DAU deduplicates within a single date. A multi-day window must deduplicate people across that whole range.",
+        "wrong_option_reasons": {
+          "a": "Ngày 2 vẫn có trong lịch. Không có event ở ngày đó không làm A xuất hiện hai lần ít hơn khi cộng DAU.",
+          "b": "Người quay lại vẫn được đếm trong từng ngày hoạt động. Phép khử lặp mở rộng qua cả ba ngày khi tính active_3d."
+        },
+        "wrong_option_reasons_en": {
+          "a": "Day 2 stays in the calendar. Its zero events do not fix the duplicate count of A when adding DAUs.",
+          "b": "Returning users can count on each active date. Deduplication spans all three dates only for active_3d."
+        }
+      }
+    },
+    "sql-advanced-cohort-retention": {
+      "sql-advanced-cohort-retention-q1": {
+        "correct_option_id": "b",
+        "explanation": "Tử số là một người khác nhau. Mẫu số vẫn gồm cả ba người đăng ký, kể cả người không phát sinh sự kiện.",
+        "explanation_en": "Count one distinct active person in the numerator and all three signups in the denominator, including those with no events.",
+        "wrong_option_reasons": {
+          "c": "66,7% là 2/3 và đã tính hai event của A như hai người.",
+          "a": "100% dùng mẫu số chỉ gồm người trở lại. Mẫu số phải giữ cả B và C."
+        },
+        "wrong_option_reasons_en": {
+          "c": "66.7% is 2/3 and treats A’s two events as two people.",
+          "a": "100% uses only the returning group as the denominator. B and C both belong in the base."
+        }
+      }
+    },
+    "sql-advanced-growth-value": {
+      "sql-advanced-growth-value-q1": {
+        "correct_option_id": "a",
+        "explanation": "130 là doanh thu cuối kỳ của nhóm đầu kỳ. Dùng 330 sẽ lẫn khách mới; 50% là kết quả đã chặn phần mở rộng.",
+        "explanation_en": "The opening group contributes 130 at close. Using 330 includes new customers, while 50% caps expansion.",
+        "wrong_option_reasons": {
+          "b": "165% đã dùng cả 200 từ C. C xuất hiện sau mốc chọn nhóm nên không vào phép tính NRR.",
+          "c": "50% là GRR vì phần tăng của A bị chặn ở doanh thu mở đầu."
+        },
+        "wrong_option_reasons_en": {
+          "b": "165% includes C’s 200. C joins after the cohort cutoff and is excluded from NRR.",
+          "c": "50% is GRR because A’s increase is capped at the opening revenue."
+        }
+      }
+    },
+    "sql-advanced-rfm": {
+      "sql-advanced-rfm-q1": {
+        "correct_option_id": "c",
+        "explanation": "Chỉ C thỏa cả ba điều kiện, gồm recency_days > 30. Ngày mua gần hơn thể hiện mức độ mới, nhưng chiến dịch này tìm người đã vắng lâu.",
+        "explanation_en": "Only C meets all three conditions, including recency_days > 30. Recent activity is valuable, but this campaign targets long absences.",
+        "wrong_option_reasons": {
+          "a": "A có đủ F và M nhưng 3 ngày không vượt 30. Hướng của điều kiện là tìm người vắng lâu.",
+          "b": "F và M bằng nhau vẫn chưa đủ. Xét riêng 3 và 60 so với ngưỡng 30."
+        },
+        "wrong_option_reasons_en": {
+          "a": "A meets F and M, but 3 days does not exceed 30. The direction targets a long absence.",
+          "b": "Equal F and M alone are insufficient. Check 3 and 60 against the 30-day threshold."
+        }
+      }
+    },
+    "sql-advanced-ordered-funnel": {
+      "sql-advanced-ordered-funnel-q1": {
+        "correct_option_id": "b",
+        "explanation": "C không có payment, nhưng B có payment phút 3. B bị tính nhầm vào cả đường đi khi bỏ điều kiện thời gian.",
+        "explanation_en": "C has no payment, but B pays at minute 3. Dropping the time condition wrongly counts B as a completed path.",
+        "wrong_option_reasons": {
+          "c": "1 là số đúng khi giữ điều kiện thời gian. B có pay nên sẽ lọt qua khi bỏ điều kiện.",
+          "a": "C chỉ view. Bỏ điều kiện thời gian không tạo thêm sự kiện pay cho C."
+        },
+        "wrong_option_reasons_en": {
+          "c": "One is correct with the temporal condition. B has a pay event and passes once time order is ignored.",
+          "a": "C only views. Removing the timing test does not create a payment for C."
+        }
+      }
+    },
+    "sql-advanced-attribution-experiments": {
+      "sql-advanced-attribution-experiments-q1": {
+        "correct_option_id": "a",
+        "explanation": "Có hai kênh khác nhau, mỗi kênh nhận một nửa. 60 là kết quả chia theo ba lượt chạm.",
+        "explanation_en": "There are two distinct channels, each receiving half. 60 is the result of allocating per touch.",
+        "wrong_option_reasons": {
+          "b": "60 là phần của X nếu lấy hai lượt chạm trên ba. Đơn vị ở đây là kênh khác nhau.",
+          "c": "90 sẽ dồn toàn bộ cho một kênh, giống cách quy theo một lượt. Linear attribution trong bài chia cho cả X và Y."
+        },
+        "wrong_option_reasons_en": {
+          "b": "60 gives X two out of three touches. This question uses distinct channels.",
+          "c": "90 gives one channel the entire purchase. The linear rule in the lesson splits it across X and Y."
+        }
+      }
+    },
+    "sql-advanced-intervals": {
+      "sql-advanced-intervals-q1": {
+        "correct_option_id": "c",
+        "explanation": "3 là mút phải của riêng dòng trước. 10 là mút xa nhất của mọi dòng trước và 12 thuộc dòng đang xét.",
+        "explanation_en": "3 is the immediately preceding end. 10 is the farthest prior end, and 12 belongs to the current interval.",
+        "wrong_option_reasons": {
+          "a": "3 là đầu kết thúc liền trước. Khoảng bắt đầu từ 1 vẫn kéo dài tới 10.",
+          "b": "12 thuộc dòng đang xét. Đưa nó vào so sánh sẽ làm điều kiện phát hiện khoảng mới sai."
+        },
+        "wrong_option_reasons_en": {
+          "a": "3 is the immediate predecessor’s end. The interval that began at 1 is still open through 10.",
+          "b": "12 is the current row’s end. Including it would defeat the test for starting a new group."
+        }
+      }
+    },
+    "sql-advanced-fifo": {
+      "sql-advanced-fifo-q1": {
+        "correct_option_id": "b",
+        "explanation": "Sau S1, L1 vẫn còn một món. Vị trí [2,3) dùng món đó, còn [3,6) nằm trong L2.",
+        "explanation_en": "After S1, L1 still has one unit. Position [2,3) uses it and [3,6) lies in L2.",
+        "wrong_option_reasons": {
+          "c": "Vẫn còn một món L1 sau S1 và FIFO dùng món đó trước L2.",
+          "a": "Ba món là lượng L1 ban đầu. Hai món đã cấp cho S1, nên chỉ một món còn cho S2."
+        },
+        "wrong_option_reasons_en": {
+          "c": "One unit remains in L1 after S1 and FIFO uses it before L2.",
+          "a": "Three is L1’s original stock. Two already went to S1, leaving one for S2."
+        }
+      }
+    },
+    "sql-advanced-graph-traversal": {
+      "sql-advanced-graph-traversal-ex1": {
+        "correct_option_id": "b",
+        "explanation": "B đạt sau một và hai cạnh. C đạt sau hai và ba cạnh. Cả hai đường đến C đều đã qua H nên chặn cạnh C→H. X không nhận cạnh nào từ H hoặc các đích đi được. Lấy MIN theo điểm đến cho A=1, B=1, C=2, H=0.",
+        "explanation_en": "B is reached after one and two edges. C is reached after two and three. Both paths to C already include H, so they block C→H. No outgoing route from H can reach X. MIN per destination gives A=1, B=1, C=2, H=0."
+      },
+      "sql-advanced-graph-traversal-q1": {
+        "correct_option_id": "a",
+        "explanation": "Đầu ra theo điểm đến. Hai đường hợp lệ cùng dài 2, nên khoảng cách ít nhất là 2.",
+        "explanation_en": "The output grain is one destination. Both routes are length 2, so the minimum is 2.",
+        "wrong_option_reasons": {
+          "b": "Hai dòng đúng nếu xuất danh sách đường đi. Báo cáo hỏi mỗi điểm đến một dòng.",
+          "c": "Tổng độ dài của hai đường không ra độ dài đường ngắn nhất."
+        },
+        "wrong_option_reasons_en": {
+          "b": "Two rows are right for enumerating paths. The report requests one row per destination.",
+          "c": "Summing path lengths cannot give the shortest route."
+        }
+      }
+    },
+    "sql-advanced-weighted-percentiles": {
+      "sql-advanced-weighted-percentiles-q1": {
+        "correct_option_id": "c",
+        "explanation": "Mức 2 chiếm các vị trí 2, 3 và 4 khi bung bảng ra.",
+        "explanation_en": "Value 2 occupies positions 2, 3 and 4 in the expanded distribution.",
+        "wrong_option_reasons": {
+          "a": "Bảng có ba dòng nén, nhưng median dùng sáu đơn và vị trí 4 thuộc giá trị 2.",
+          "b": "Vị trí là hạng theo thứ tự, không phải khoảng cách số học giữa số 4 và giá trị của mức."
+        },
+        "wrong_option_reasons_en": {
+          "a": "There are three compressed rows, but the median uses six orders. Position 4 is at value 2.",
+          "b": "A position is an ordered rank, not the numeric distance between 4 and a basket size."
+        }
+      }
+    },
+    "sql-advanced-state-history": {
+      "sql-advanced-state-history-q1": {
+        "correct_option_id": "b",
+        "explanation": "Việc đổi sang gold tách hai khoảng. Chỉ so với trạng thái liền trước mới giữ được ranh giới này.",
+        "explanation_en": "Switching to gold divides the bronze intervals. Comparing with the immediately preceding state preserves that boundary.",
+        "wrong_option_reasons": {
+          "c": "Gom theo tier sẽ lấp ngày gold vào một khoảng bronze sai.",
+          "a": "Giữ ngày lớn nhất làm mất thời điểm bắt đầu bronze đầu tiên và không dựng được khoảng của nó."
+        },
+        "wrong_option_reasons_en": {
+          "c": "Grouping by tier would incorrectly cover the gold day with a bronze interval.",
+          "a": "Keeping only the last date loses the first bronze start and cannot reconstruct that period."
+        }
+      }
+    },
+    "sql-advanced-recursive-state": {
+      "sql-advanced-recursive-state-q1": {
+        "correct_option_id": "a",
+        "explanation": "Ngày 3 phải được bỏ để có thể chọn ngày 4. Các trạng thái là những lịch thay thế nhau.",
+        "explanation_en": "Day 3 must be skipped to take day 4. The states represent alternative schedules.",
+        "wrong_option_reasons": {
+          "b": "take_value của ngày 3 đã dùng khuyến mãi ngày đó, nên không thể dùng tiếp ngày 4.",
+          "c": "Hai số là hai lịch thay thế nhau. Cộng chúng có thể đếm lại cùng những ngày cũ."
+        },
+        "wrong_option_reasons_en": {
+          "b": "Day 3’s take_value already runs that promotion and cannot run day 4 too.",
+          "c": "The values come from alternative schedules. Adding them can count earlier days twice."
+        }
+      }
+    }
+  }
+}

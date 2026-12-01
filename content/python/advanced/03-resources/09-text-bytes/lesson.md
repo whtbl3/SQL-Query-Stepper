@@ -16,6 +16,10 @@ runtime_target: CPython 3.12
 
 # Văn bản, bytes và UTF-8
 
+## Điều bạn cần làm được
+
+Bạn cần xác định ranh giới encode/decode và phân biệt số ký tự Unicode với số bytes trong một encoding cụ thể.
+
 ## Ký tự và byte không phải cùng một thứ
 
 Một `str` là text: Python làm việc với các ký tự của nó. Một `bytes` là dãy các giá trị byte từ 0 đến 255. Khi text cần đi qua file hoặc một giao diện nhận byte, ta phải chọn một **encoding** để biến string thành bytes. Khi nhận bytes, ta cần biết encoding đã dùng để **decode** chúng trở lại text.
@@ -126,6 +130,25 @@ Sửa bằng `.decode("utf-8")` nếu cần text. Representation `b'...'` giúp 
 ## Trường hợp biên và giới hạn
 
 String rỗng encode thành `b""`; bytes rỗng decode thành `""`. ASCII nằm trong UTF-8 nên `"A"` có một byte, còn nhiều ký tự khác cần nhiều byte. `len(str)` đếm code points Python đang giữ, chưa chắc trùng cách người đọc đếm “ký tự nhìn thấy” với dấu kết hợp. Một API giới hạn theo byte phải đo `len(text.encode("utf-8"))`, không chỉ `len(text)`. Khi lỗi hiển thị, phân biệt byte nguồn, bước decode và font/terminal; đổi encoding bừa có thể làm data sai thêm.
+
+## Một ký tự có thể cần nhiều bytes
+
+```python
+text = "café"
+payload = text.encode("utf-8")
+print(len(text), len(payload))
+print(payload.decode("utf-8") == text)
+```
+
+Output là `4 5` rồi True. String chứa Unicode code points; bytes chứa các số byte. Chữ é trong ví dụ cần hai bytes ở UTF-8, nên độ dài byte không bằng độ dài string.
+
+### Không cắt bytes như cắt text tùy ý
+
+Cắt payload giữa các bytes của một ký tự rồi decode có thể gây UnicodeDecodeError. Với dữ liệu nhận từng chunk từ network, cần giữ phần chuỗi byte chưa đủ hoặc dùng incremental decoder; ranh giới chunk không bảo đảm trùng ranh giới ký tự.
+
+Chọn errors="ignore" có thể làm chương trình chạy tiếp bằng cách bỏ dữ liệu không giải mã được. Điều đó không phải một cách xác nhận dữ liệu đúng. Nếu dùng chính sách thay thế hoặc bỏ qua, cần nói rõ chỗ nào được phép mất thông tin.
+
+Ngay cả len(str) cũng không luôn là số ký tự người dùng nhìn thấy: dấu kết hợp và một số emoji có thể gồm nhiều code points. Hãy chọn đơn vị đo theo yêu cầu: bytes cho giao thức, code points cho một số thao tác Python, hoặc cụm ký tự hiển thị cho giao diện người dùng.
 
 ## Tóm tắt
 

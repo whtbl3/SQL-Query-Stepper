@@ -1,0 +1,15 @@
+schema_version: 1
+id: sql-advanced-advanced-patterns
+title: "Khoảng, trạng thái và đồ thị"
+description: "Dựng khoảng hiệu lực, phân bổ theo thời gian và tính kết quả phụ thuộc từng bước."
+title_en: "Intervals, state and graphs"
+description_en: "Build validity intervals, allocate ordered quantities and compute state across rows."
+order: 10
+lessons:
+- 01-intervals
+- 02-fifo
+- 03-graph-traversal
+- 04-weighted-percentiles
+- 05-state-history
+- 06-recursive-state
+prerequisites: []

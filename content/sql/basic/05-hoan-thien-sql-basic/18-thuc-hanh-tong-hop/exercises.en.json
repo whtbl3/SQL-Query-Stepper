@@ -13,7 +13,10 @@
       ],
       "starter_code": "SELECT status, COUNT(*) AS order_count\nFROM orders\nGROUP BY status;",
       "hints": [
-        "Use HAVING COUNT(*) >= 27 after GROUP BY."
+        "One output row represents a group defined by status. Decide what each group must contain.",
+        "Preview a few rows of orders. Trace one row that should contribute and one boundary row.",
+        "Use HAVING COUNT(*) >= 27 after GROUP BY.",
+        "SELECT status, ... AS order_count FROM orders GROUP BY ... HAVING ... ORDER BY ..."
       ],
       "validation": {
         "mode": "result"
@@ -31,7 +34,10 @@
       ],
       "starter_code": "SELECT customer_id, name, email\nFROM customers\nORDER BY customer_id;",
       "hints": [
-        "Add WHERE email IS NULL."
+        "Decide what one output row represents. Check that the result shows customer_id, name, email once at that level.",
+        "Preview a few rows of customers. Trace one row that should contribute and one boundary row.",
+        "Add WHERE email IS NULL.",
+        "SELECT customer_id, name, email FROM customers WHERE ... ORDER BY ..."
       ],
       "validation": {
         "mode": "result"
@@ -49,7 +55,10 @@
       ],
       "starter_code": "SELECT product_id, unit_price, stock_quantity\nFROM products\nWHERE product_id BETWEEN 1 AND 5\nORDER BY product_id;",
       "hints": [
-        "Work out unit_price * stock_quantity and give it the alias inventory_value."
+        "Decide what one output row represents. Check that the result shows product_id, inventory_value once at that level.",
+        "Preview a few rows of products. Trace one row that should contribute and one boundary row.",
+        "Work out unit_price * stock_quantity and give it the alias inventory_value.",
+        "SELECT product_id, ... AS inventory_value FROM products WHERE ... ORDER BY ... LIMIT ..."
       ],
       "validation": {
         "mode": "result"

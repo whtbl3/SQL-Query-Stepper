@@ -18,6 +18,10 @@ runtime_target: CPython 3.12
 
 Một chương trình phải đọc nhiều tệp, gửi vài yêu cầu tới dịch vụ khác rồi tính toán trên dữ liệu nhận được. Nếu làm từng việc từ đầu tới cuối, thời gian chờ một yêu cầu sẽ khiến các việc khác đứng yên. Phản ứng thường gặp là “cho mọi việc chạy song song”. Câu ấy chưa đủ để chọn công cụ: đọc tệp đang **chờ I/O**, còn phép tính dài đang **dùng CPU**. Hai chỗ chậm cần hai kiểu tổ chức khác nhau.
 
+## Điều bạn cần làm được
+
+Bạn cần chọn mô hình theo công việc đang tính toán hay đang chờ, khả năng của thư viện và chi phí truyền dữ liệu, rồi đo trước khi kết luận nhanh hơn.
+
 ## Trước hết, phân biệt concurrency và parallelism
 
 **Concurrency** là cách điều phối nhiều việc để chúng cùng tiến triển trong một khoảng thời gian. Một người có thể đặt nước lên bếp, lúc chờ nước sôi thì rửa rau, rồi quay lại bếp: hai việc tiến triển xen kẽ. **Parallelism** là hai việc thật sự chạy cùng lúc trên những đơn vị xử lý khác nhau, giống hai người cùng làm bếp. Concurrency không hứa rằng có nhiều CPU cores đang làm việc; parallelism cũng không tự làm chương trình đúng hơn.
@@ -186,6 +190,28 @@ slow end
 Một API blocking có thể tự dùng native code và giải phóng GIL; một phép tính rất nhỏ có thể không đáng chuyển qua process. Một API async vẫn có thể chứa đoạn CPU dài giữa hai `await`; đoạn ấy sẽ chặn event loop. Dữ liệu gửi qua process càng lớn, chi phí copy/serialize càng rõ. Với thread, lock giải quyết một race cụ thể nhưng không sửa được thiết kế có nhiều nơi cùng mutate state mà không có quy tắc sở hữu. Không mô hình nào tự đảm bảo timeout, thứ tự output hoặc cách hủy việc; những thứ đó là hợp đồng bạn phải thiết kế.
 
 Trên website này, bài thực hành chỉ phân loại mô hình bằng một function thuần. Nó không tạo thread hay process trong sandbox. Khi học các API thật ở môi trường riêng, hãy kiểm tra quyền truy cập tài nguyên, điểm dừng và cách thu kết quả trước khi đo hiệu năng. Điều này đặc biệt quan trọng với network hay file, nơi kết quả có thể phụ thuộc hệ thống bên ngoài.
+
+## Ba công việc giống nhau ở đầu ra nhưng khác cách chạy phù hợp
+
+Tải nhiều trang bằng một thư viện chỉ có API blocking có thể dùng thread để chồng thời gian chờ. Một thư viện network có API async có thể phối hợp nhiều tác vụ bằng asyncio. Một phép tính Python nặng trên các phần dữ liệu độc lập có thể phù hợp với process để chạy trên nhiều lõi trong CPython 3.12 thông thường.
+
+Timeline minh họa riêng trường hợp chờ I/O. Dùng nó để phân biệt concurrency với việc chạy phép tính đồng thời trên nhiều lõi.
+
+![Concurrency có thể chồng thời gian chờ; không tự làm phép tính CPU chạy song song.](/images/lessons/python-async-timeline.svg)
+
+Hai task có thể cùng đang đợi dịch vụ nhưng không cần hai đoạn Python cùng chạy tại một thời điểm. Nếu công việc chủ yếu tính CPU, các thanh chờ trong hình không còn mô tả đúng nút thắt; lúc ấy phải đánh giá thread, process, thư viện cụ thể và chi phí truyền dữ liệu.
+
+### Nhiều worker cũng có chi phí
+
+Process cần khởi động và trao đổi dữ liệu; gửi một dataset lớn cho từng task có thể tốn hơn phép tính. Thread dùng chung bộ nhớ nên tránh được một số chi phí sao chép nhưng phải xét state và đồng bộ. asyncio cần các operation nhường quyền phù hợp; một blocking call trong event loop có thể giữ mọi task khác.
+
+GIL không có nghĩa mọi thư viện CPU đều không hưởng lợi từ thread. Một số extension giải phóng GIL khi tính toán. Hãy xem implementation và đo trên công việc thực tế thay vì áp dụng một kết luận cho mọi code có chữ CPU.
+
+### Đo cùng một khối lượng công việc
+
+So sánh phiên bản tuần tự và concurrent với cùng input, cùng yêu cầu đầu ra và cùng chính sách lỗi. Kiểm tra giới hạn dịch vụ bên ngoài, bộ nhớ và số request đang mở, không chỉ thời gian chạy một lần. Tăng concurrency quá mức có thể làm timeout, tranh chấp tài nguyên hoặc bị giới hạn tốc độ.
+
+Thiết kế đầu tiên nên đúng và có giới hạn rõ; tối ưu tiếp theo phải dựa trên việc phần lớn thời gian thực sự đang nằm ở đâu.
 
 ## Ghi nhớ
 

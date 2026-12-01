@@ -35,6 +35,10 @@ silver
 
 Python kiểm tra từ trên xuống. Với `score = 15`, điều kiện đầu sai; điều kiện thứ hai đúng, nên Python chạy đúng nhánh `silver` rồi bỏ qua `else`.
 
+## Điều bạn cần làm được
+
+Bạn cần thiết kế các nhánh không bỏ sót trường hợp và phân biệt nhiều if độc lập với một chuỗi if/elif/else.
+
 ## Một chuỗi nhánh chọn tối đa một đường
 
 Python kiểm tra `if` trước. Chỉ nếu điều kiện ấy sai, nó mới xét `elif` tiếp theo. Một nhánh đúng khiến Python chạy phần thân của nhánh ấy rồi rời khỏi toàn bộ chuỗi `if`/`elif`/`else`. Vì vậy, một chuỗi như trong ví dụ chỉ gán một label. `else` không có condition riêng: nó nhận mọi trường hợp mà những nhánh phía trên không nhận.
@@ -140,6 +144,27 @@ Sửa bằng `else: label = "practice"`, hoặc đặt default trước chuỗi 
 ## Trường hợp biên
 
 List rỗng, string rỗng, `0` và `None` đều được xem là false trong condition, nhưng chúng không có cùng ý nghĩa. Nếu `0` là score hợp lệ còn `None` là thiếu score, dùng `score is None` để phân biệt. Indentation xác định dòng nào thuộc nhánh; một `print` đặt sau khi giảm indent luôn chạy sau chuỗi nhánh. `else` không nhận condition riêng và chỉ chạy khi mọi nhánh trước sai.
+
+## Một đơn hàng chỉ nhận một mức ưu đãi
+
+```python
+total = 120
+if total >= 100:
+    discount = 20
+elif total >= 50:
+    discount = 5
+else:
+    discount = 0
+print(discount)
+```
+
+Output là `20`. Với if/elif, sau khi nhánh đầu đúng, các nhánh sau không được xét. Nếu dùng hai if độc lập rồi gán discount trong cả hai, đơn 120 có thể bị gán 20 rồi lại bị gán 5.
+
+### Nhánh nào chịu trách nhiệm cho từng miền giá trị?
+
+Hãy chia thành ba miền: dưới 50, từ 50 đến dưới 100, và từ 100 trở lên. Thử đúng 50 và đúng 100 để xác nhận dấu bằng nằm ở nhánh phù hợp. Nếu xét >= 50 trước >= 100 trong cùng chuỗi elif, miền cao đã bị nhánh thấp giữ lại.
+
+Nếu chỉ có if mà không có else, một name được gán trong nhánh có thể chưa tồn tại khi điều kiện sai. Không nên sửa bằng một giá trị mặc định ngẫu nhiên; hãy xác định output mà mỗi miền đầu vào cần tạo. Một chuỗi nhánh dễ hiểu là chuỗi mà bạn có thể chỉ ra mọi đầu vào hợp lệ sẽ đi vào nhánh nào.
 
 ## Tóm tắt
 

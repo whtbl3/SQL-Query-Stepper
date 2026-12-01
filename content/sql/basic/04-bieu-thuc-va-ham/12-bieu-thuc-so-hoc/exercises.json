@@ -13,8 +13,10 @@
       ],
       "starter_code": "SELECT product_id, stock_quantity\nFROM products\nWHERE product_id <= 5\nORDER BY product_id;",
       "hints": [
-        "Bạn có thể đặt phép trừ trong danh sách SELECT.",
-        "Sử dụng AS để đặt tên cho cột tính toán."
+        "Xác định mỗi dòng kết quả đại diện điều gì. Kiểm tra product_id, stock_quantity, remaining_stock được tính đúng ở cấp đó.",
+        "Đọc trước vài dòng từ products. Thử một dòng thỏa điều kiện và một dòng ngay ngoài điều kiện.",
+        "Bạn có thể đặt phép trừ trong danh sách SELECT. Sử dụng AS để đặt tên cho cột tính toán.",
+        "SELECT product_id, stock_quantity, ... AS remaining_stock FROM products WHERE ... ORDER BY ..."
       ],
       "validation": {
         "mode": "result"
@@ -32,8 +34,10 @@
       ],
       "starter_code": "SELECT product_id, unit_price, stock_quantity\nFROM products\nWHERE product_id <= 5\nORDER BY product_id;",
       "hints": [
-        "Bạn có thể nhân hai cột trong cùng một dòng.",
-        "Đặt bí danh cột kết quả là inventory_value."
+        "Xác định mỗi dòng kết quả đại diện điều gì. Kiểm tra product_id, unit_price, stock_quantity, inventory_value được tính đúng ở cấp đó.",
+        "Đọc trước vài dòng từ products. Thử một dòng thỏa điều kiện và một dòng ngay ngoài điều kiện.",
+        "Bạn có thể nhân hai cột trong cùng một dòng. Đặt bí danh cột kết quả là inventory_value.",
+        "SELECT product_id, unit_price, stock_quantity, ... AS inventory_value FROM products WHERE ... ORDER BY ..."
       ],
       "validation": {
         "mode": "result"
@@ -51,8 +55,10 @@
       ],
       "starter_code": "SELECT product_id, stock_quantity\nFROM products\nWHERE product_id BETWEEN 1 AND 5\nORDER BY product_id;",
       "hints": [
-        "Dùng toán tử chia lấy phần dư %.",
-        "Số chia là 2, và cột mới tên remaining_items."
+        "Xác định mỗi dòng kết quả đại diện điều gì. Kiểm tra product_id, stock_quantity, remaining_items được tính đúng ở cấp đó.",
+        "Đọc trước vài dòng từ products. Thử một dòng thỏa điều kiện và một dòng ngay ngoài điều kiện.",
+        "Dùng toán tử chia lấy phần dư %. Số chia là 2, và cột mới tên remaining_items.",
+        "SELECT product_id, stock_quantity, ... AS remaining_items FROM products WHERE ... ORDER BY ..."
       ],
       "validation": {
         "mode": "result"

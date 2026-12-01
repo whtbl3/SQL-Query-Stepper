@@ -20,6 +20,10 @@ runtime_target: CPython 3.12
 
 Giả sử một tờ ghi chép có số lượng vé `18` và một nhãn in trên vé cũng viết là `"18"`. Mắt người đọc thấy cùng hai chữ số; Python thì cần biết đâu là number để tính toán, đâu là text để hiển thị nguyên dạng. Nếu chỉ nhìn dòng chữ được in ra màn hình, bạn dễ bỏ sót sự khác biệt này. Cách chắc chắn hơn là đọc cú pháp tạo value rồi kiểm tra type của object.
 
+## Điều bạn cần làm được
+
+Bạn cần dự đoán type của một value từ cách viết và dùng type ấy để giải thích một operation được phép hay gây lỗi.
+
 ## Từ ký tự nguồn đến object
 
 Một **literal** là cách viết trực tiếp một value trong chương trình, như `18`, `"18"` hoặc `[18]`. Python đọc những ký tự ấy, tạo **object** mang value và gắn **type** cho object. Bạn có thể hình dung dòng đi như sau:
@@ -181,6 +185,25 @@ TypeError: object of type 'int' has no len()
 ```
 
 `len()` cần object có độ dài như string hoặc list; integer `18` không có số ký tự theo nghĩa đó. Sửa thành `print(len("18"))` nếu bạn muốn đếm hai ký tự của string. Nếu bạn muốn làm toán với 18, hãy giữ nó là `int` và chọn operation số học. Đọc type trước sẽ giúp bạn phân biệt hai mục tiêu.
+
+## Cùng chữ số 12, hai kiểu hành vi
+
+```python
+print(12 + 3)
+print("12" + "3")
+print(type(12).__name__)
+print(type("12").__name__)
+```
+
+Output lần lượt là `15`, `123`, `int`, `str`. Dấu nháy khiến Python tạo text thay vì một số để cộng. Cùng ký hiệu + nhưng hai operand kiểu số làm phép cộng, còn hai string làm phép nối.
+
+Nếu viết `12 + "3"`, Python không tự quyết định bạn muốn 15 hay "123". Nó báo TypeError. Đây là thông tin hữu ích: trước khi sửa dấu +, hãy xác định chương trình cần tính số hay ghép văn bản.
+
+### Không chọn type theo vẻ ngoài trên màn hình
+
+print của số 12 và string "12" có thể trông giống nhau. Muốn biết hành vi, phải xem value được tạo thế nào hoặc kiểm tra type. Giá trị False, số 0 và None cũng có ý nghĩa riêng dù sau này có thể cùng được xem là falsy trong điều kiện.
+
+Hãy đặt câu hỏi “value này hỗ trợ operation nào?” thay vì chỉ hỏi “trông nó giống gì?”. Cách suy nghĩ đó sẽ tiếp tục hữu ích khi gặp list, dict và các type do chính bạn định nghĩa.
 
 ## Những điều cần giữ lại
 

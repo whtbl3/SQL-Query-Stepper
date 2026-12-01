@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "purpose": "Server-only reference for the Chalkline Store first completed order cohort exercise.",
+  "dataset_id": "sales_orders_v1",
+  "dataset_revision": 1,
+  "exercises": {
+    "sql-advanced-cohort-retention-ex1": {
+      "lesson_id": "sql-advanced-cohort-retention",
+      "reference_sql": "WITH customer_months AS (\n  SELECT DISTINCT customer_id,\n         DATE_TRUNC('month', ordered_at AT TIME ZONE 'UTC')::date AS order_month\n  FROM orders\n  WHERE status = 'completed' AND customer_id IS NOT NULL\n), cohort_members AS (\n  SELECT customer_id, MIN(order_month) AS cohort_month\n  FROM customer_months GROUP BY customer_id\n), cohort_sizes AS (\n  SELECT cohort_month, COUNT(*) AS cohort_size\n  FROM cohort_members GROUP BY cohort_month\n), offsets AS (\n  SELECT m.cohort_month, o.customer_id,\n         ((EXTRACT(YEAR FROM o.order_month) - EXTRACT(YEAR FROM m.cohort_month)) * 12\n           + EXTRACT(MONTH FROM o.order_month) - EXTRACT(MONTH FROM m.cohort_month))::int\n           AS month_offset\n  FROM customer_months AS o\n  JOIN cohort_members AS m ON m.customer_id = o.customer_id\n), active_counts AS (\n  SELECT cohort_month, month_offset, COUNT(*) AS active_customers\n  FROM offsets GROUP BY cohort_month, month_offset\n)\nSELECT a.cohort_month, a.month_offset, a.active_customers, s.cohort_size,\n       ROUND(100.0 * a.active_customers / s.cohort_size, 1) AS retention_pct\nFROM active_counts AS a\nJOIN cohort_sizes AS s ON s.cohort_month = a.cohort_month\nORDER BY a.cohort_month, a.month_offset;",
+      "expected_columns": [
+        "cohort_month",
+        "month_offset",
+        "active_customers",
+        "cohort_size",
+        "retention_pct"
+      ],
+      "order_sensitive": true,
+      "expected_output": {
+        "mode": "execute_reference_sql",
+        "dataset_id": "sales_orders_v1",
+        "dataset_revision": 1,
+        "verify_seed_checksum_before_grading": true,
+        "columns": [
+          "cohort_month",
+          "month_offset",
+          "active_customers",
+          "cohort_size",
+          "retention_pct"
+        ],
+        "compare_rows": "ordered"
+      }
+    }
+  }
+}

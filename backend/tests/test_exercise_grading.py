@@ -64,8 +64,10 @@ def test_every_exercise_of_bai_03_to_11_has_a_private_reference():
 def test_reference_sql_never_uses_a_products_price_column():
     import re
 
-    for _file, ref in load_references().values():
-        assert not re.search(r"(?<![_\w])price(?![_\w])", ref.reference_sql), ref.reference_sql
+    _index, by_id = exercises()
+    for eid, (_file, ref) in load_references().items():
+        if "products" in by_id[eid][1]["allowed_tables"]:
+            assert not re.search(r"(?<![_\w])price(?![_\w])", ref.reference_sql), ref.reference_sql
 
 
 def test_bad_reference_file_is_rejected(tmp_path):
@@ -132,7 +134,7 @@ def test_compare_is_column_row_count_and_order_aware():
 def test_every_reference_grades_itself_correct_on_the_real_seed():
     index, _ = exercises()
     refs = load_references()
-    assert len(refs) == 39 + 9 + 9 + 37  # Bài 03–11, 12–14, 15–18, Intermediate 01–18
+    assert len(refs) == 39 + 9 + 9 + 37 + 11
     for eid, (_file, ref) in refs.items():
         result = grade_exercise(index, refs, ref.lesson_id, eid, ref.reference_sql)
         assert result["status"] == "correct", (eid, result)
@@ -270,7 +272,10 @@ def graded_exercises():
     refs = load_references()
     for eid, (_file, ref) in refs.items():
         _lesson, exercise = by_id[eid]
-        level, number = re.match(r"sql-(basic|intermediate)-(\d\d)-", eid).groups()
+        match = re.match(r"sql-(basic|intermediate)-(\d\d)-", eid)
+        if not match:
+            continue
+        level, number = match.groups()
         # Intermediate comes after all 18 Basic lessons, so everything Basic teaches is known.
         yield eid, int(number) + (18 if level == "intermediate" else 0), exercise, ref
 

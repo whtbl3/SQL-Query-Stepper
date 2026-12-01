@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "exercises": [
+    {
+      "id": "sql-advanced-primary-foreign-keys-ex1",
+      "type": "sql_read_only",
+      "title": "Tìm tham chiếu thiếu",
+      "instructions": "Trả `order_id` của những đơn có mã khách nhưng không có hồ sơ khách khớp. Bỏ qua đơn vãng lai có mã NULL. Sắp tăng dần.",
+      "difficulty": "medium",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [],
+      "starter_code": "WITH customers(customer_id) AS (\n    VALUES (5), \n           (6)\n), orders(order_id,customer_id) AS (VALUES (101,5),(102,9),(103,NULL),(104,6),(105,3))\nSELECT o.order_id FROM (VALUES (101,5),(102,9),(103,NULL),(104,6),(105,3)) AS o(order_id,customer_id) ORDER BY o.order_id;",
+      "validation": {
+        "mode": "result"
+      },
+      "hints": [
+        "Bắt đầu từ đơn. Một dòng ra phải có mã khách được cung cấp nhưng không tìm thấy phía hồ sơ.",
+        "Đơn có NULL thuộc nhóm vãng lai. So các mã còn lại với tập khách trước khi chọn dòng kết quả.",
+        "Giữ điều kiện mã khác NULL bên ngoài và dùng NOT EXISTS có liên kết với mã của đơn đang xét.",
+        "SELECT o.order_id FROM ... o WHERE ... AND NOT EXISTS (SELECT 1 FROM customers c WHERE ...) ORDER BY ..."
+      ]
+    }
+  ]
+}

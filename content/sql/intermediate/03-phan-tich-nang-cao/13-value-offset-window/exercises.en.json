@@ -13,7 +13,10 @@
       ],
       "starter_code": "SELECT product_id, unit_price\nFROM products\nWHERE product_id BETWEEN 1 AND 5\nORDER BY product_id;",
       "hints": [
-        "LAG looks at the row before, in the order inside OVER."
+        "Decide what one output row represents. Check that the result shows product_id, unit_price, previous_price once at that level.",
+        "Mark the first and last input rows in each group before filling the window expression.",
+        "LAG looks at the row before, in the order inside OVER.",
+        "SELECT product_id, unit_price, ... AS previous_price FROM products WHERE ... ORDER BY ..."
       ],
       "validation": {
         "mode": "result"
@@ -31,7 +34,10 @@
       ],
       "starter_code": "SELECT product_id, unit_price\nFROM products\nWHERE product_id BETWEEN 1 AND 5\nORDER BY product_id;",
       "hints": [
-        "LEAD looks at the row after; at the end of the partition it returns NULL."
+        "Decide what one output row represents. Check that the result shows product_id, unit_price, next_price once at that level.",
+        "Mark the first and last input rows in each group before filling the window expression.",
+        "LEAD looks at the row after; at the end of the partition it returns NULL.",
+        "SELECT product_id, unit_price, ... AS next_price FROM products WHERE ... ORDER BY ..."
       ],
       "validation": {
         "mode": "result"

@@ -14,7 +14,10 @@
       ],
       "starter_code": "SELECT order_id, customer_id\nFROM orders\nWHERE order_id IN (1, 7)\nORDER BY order_id;",
       "hints": [
-        "Put orders on the left of the LEFT JOIN."
+        "Decide what one output row represents. Check that the result shows order_id, customer_name once at that level.",
+        "Inspect keys on both sides before adding the final columns. Check one match and one absence or repeat.",
+        "Put orders on the left of the LEFT JOIN.",
+        "SELECT order_id, ... AS customer_name FROM orders LEFT JOIN ... ON ... WHERE ... ORDER BY ..."
       ],
       "validation": {
         "mode": "result"
@@ -33,7 +36,10 @@
       ],
       "starter_code": "SELECT customer_id\nFROM customers\nWHERE customer_id BETWEEN 1 AND 5\nORDER BY customer_id;",
       "hints": [
-        "COUNT the non-NULL order key, not COUNT(*)."
+        "One output row represents a group defined by c.customer_id. Decide what each group must contain.",
+        "Inspect keys on both sides before adding the final columns. Check one match and one absence or repeat.",
+        "COUNT the non-NULL order key, not COUNT(*).",
+        "SELECT customer_id, ... AS order_count FROM customers LEFT JOIN ... ON ... WHERE ... GROUP BY ... ORDER BY ..."
       ],
       "validation": {
         "mode": "result"

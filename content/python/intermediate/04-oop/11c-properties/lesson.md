@@ -16,6 +16,10 @@ runtime_target: CPython 3.12
 
 # Property và setter
 
+## Điều bạn cần làm được
+
+Bạn cần đặt quy tắc dữ liệu trên mọi đường gán được công khai và giữ state cũ khi một giá trị mới bị từ chối.
+
 ## Khi một attribute cần quy tắc
 
 Với instance attribute thông thường, `item.value = new_value` thay value trực tiếp. Cú pháp ấy rất dễ đọc, nhưng đôi khi class cần kiểm tra trước khi chấp nhận phép gán. Một trường hợp khác là value có thể tính từ attribute hiện có, nên lưu thêm một bản riêng sẽ khiến hai bản không còn khớp.
@@ -199,6 +203,35 @@ Nếu muốn thay `fraction`, hãy thay dữ liệu gốc mà getter dùng, ho�
 ## Trường hợp biên và giới hạn
 
 Với setter `0 <= value <= 100`, cả `0` và `100` đều hợp lệ vì dùng `<=`. `None` sẽ gây `TypeError` ở phép so sánh trước khi có thông báo `ValueError` tùy biến. Nếu `None` có thể tới từ input, hãy kiểm tra type hoặc đặt thông báo lỗi riêng trước phép so sánh. `float("nan")` cũng không nằm trong khoảng theo phép so sánh thông thường, nhưng đừng dựa vào một biểu thức ngắn để thay mọi quy tắc validation. Property getter chạy mỗi lần đọc, nên tránh giấu I/O hay thay đổi state khó đoán trong đó.
+
+## Xác thực trước khi thay state
+
+```python
+class Stock:
+    def __init__(self, quantity):
+        self.quantity = quantity
+
+    @property
+    def quantity(self):
+        return self._quantity
+
+    @quantity.setter
+    def quantity(self, value):
+        if value < 0:
+            raise ValueError("quantity must be non-negative")
+        self._quantity = value
+
+stock = Stock(3)
+print(stock.quantity)
+```
+
+Output là `3`. __init__ gán qua property nên cũng chịu cùng quy tắc với các phép gán sau này. Trong setter, kiểm tra diễn ra trước khi cập nhật _quantity; gán -1 bị từ chối và value hợp lệ cũ vẫn còn.
+
+### Dấu gạch dưới là quy ước sử dụng
+
+Caller vẫn có thể chủ động ghi stock._quantity. Một dấu gạch dưới báo đây là chi tiết nội bộ cần được tôn trọng; nó không tạo một vùng dữ liệu không thể truy cập.
+
+Property phù hợp khi bạn muốn giữ giao diện attribute đơn giản nhưng cần kiểm soát đọc hoặc ghi. Không nên giấu một tác vụ network chậm hay một thay đổi lớn sau thao tác đọc trông như truy cập dữ liệu rẻ. Người dùng object cần dự đoán được chi phí, lỗi và side effect của giao diện họ gọi.
 
 ## Tóm tắt
 

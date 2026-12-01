@@ -3,7 +3,7 @@
 Read this first. Keep it current: when a piece of work lands or a plan changes, rewrite the
 part it touches (date it). Specs (`specs/NNN-*`) hold the detail; this page says where we are.
 
-_Last updated: 2026-11-28 (dashboard and chalk, spec 065; Premium off)._
+_Last updated: 2026-12-01 (SQL core lesson review, local)._
 
 ## Live
 - Site: https://chalklinedata.vercel.app (Vercel serves the static build, `/api/*` goes to the
@@ -16,6 +16,180 @@ _Last updated: 2026-11-28 (dashboard and chalk, spec 065; Premium off)._
   `CHALKLINE_OWNER_EMAILS` (the owner's two Google emails; always Premium).
 
 ## Done recently
+- **SQL core lesson review (2026-12-01, in progress)** — all 18 Basic lessons passed
+  independent VI/EN review and PostgreSQL 16.15 checks, including 284 calls through
+  the Chalkline runner and 170 expected result tables. Static rendering and 104
+  application tests passed. Intermediate JOIN and query patterns are underway. The
+  accepted Index and EXPLAIN lessons carry forward. [Lesson-by-lesson progress](../content-authoring/PROGRESS.md)
+- **SQL multi-agent pilot (2026-11-30, local)** — Index and EXPLAIN passed independent
+  VI/EN review after one and two correction rounds, respectively. Index follows the
+  same order IDs through lookup and filtering stages. EXPLAIN verifies plan readings
+  and includes setup that works from PostgreSQL's default search path. PostgreSQL
+  16.15, the Chalkline runner and static rendering passed. The workspace archive
+  `sql-multi-agent-pilot.zip` includes both editions, diagrams, measured plans, contracts
+  and review findings. [Authoring progress](../content-authoring/PROGRESS.md)
+- **SQL textbook refinement (2026-11-30, local)** — revised 15 lesson readings
+  in both languages and the default-window-frame quiz. Subquery and EXPLAIN share
+  a five-product worked example with measured plans from PostgreSQL 16.15.
+  The workspace `sql-textbook-quality-review.zip` contains the reading copies,
+  source lessons, figures and validation. See the [checkpoint](content-handoff/SQL_TEXTBOOK_PROGRESS.md).
+- **Window Functions chapter rewrite (2026-11-30, local)** — rewrote the four
+  Intermediate lessons in VI and EN around the same nine orders. Lesson IDs and
+  graded activity files are preserved. The workspace `sql-window-functions-rewrite.zip`
+  contains the reading copies, lesson sources, figures and sample SQL.
+- **SQL visual quality finalization (2026-11-30, local)** — aligned the lesson diagram
+  surfaces and the static SVG palettes. The JOIN explorer retains shading in all four
+  Venn diagrams and copies the full sample query. The window explorer names its ordering and
+  frame separately. SQL Visual Pedagogy is closed with browser verification deferred
+  to the [manual checklist](content-handoff/SQL_VISUAL_QUALITY.md).
+- **SQL visual pedagogy (2026-11-30, local)** — reviewed the 54 required SQL lessons and
+  edited 21 in both languages. JOIN now links full-size Venn regions to matching rows,
+  projected NULLs and SQL results. The window explorer uses one example with two
+  partitions and same-date peers. The workspace `sql-visual-pedagogy-review.zip`
+  contains the assessment, changed lessons and diagrams. PostgreSQL comparisons and
+  renderer tests passed. Browser screenshots remain pending because Chromium could not start.
+- **SQL curriculum final polish (2026-11-30, local)** — aligned the VI and EN titles
+  of six combined Advanced lessons with their topics. Course completion uses the 18
+  required lessons. Reused the optional order-import capstone for a monthly revenue
+  report and classified three existing Practice cases as specialized in the learning
+  map. See [the changelog and validation](content-handoff/SQL_FINAL_POLISH.md).
+- **SQL curriculum scope optimization (2026-11-30, local)** — SQL Basic and Intermediate
+  keep their 18 lessons each. SQL Advanced has 18 core lessons across data manipulation,
+  query patterns, time series and business analytics. The existing outline contains a
+  collapsed supplement with 26 lessons and 19 chapter activities at their original
+  addresses. Index, EXPLAIN and advanced grouping build on Intermediate. Expanded the
+  calendar and Top N examples in both languages and verified the new scripts on
+  PostgreSQL 16. The workspace `sql-curriculum-optimized-review.zip` includes all three
+  reading copies, a lesson crosswalk and a mapping for 233 existing Practice cases.
+- **SQL curriculum refinement (2026-11-30, local)** — reviewed the live SQL outline
+  of 18 Basic, 18 Intermediate and 44 Advanced lessons, with the 19 Advanced review and
+  lab units preserved. Refined 31 lessons or their public activities. PostgreSQL 16
+  checks covered all 411 runnable blocks across VI/EN, 11 lab scripts and focused
+  cohort, RFM, calendar-grid and index cases. The workspace `sql-curriculum-refinement/`
+  contains three course ZIPs, a combined review ZIP, offline reading copies and reports.
+  The reports record the remaining Practice coverage gaps and the Chromium startup block.
+- **SQL Basic pilot diagram (2026-11-29, local)** — the Database lesson shows the
+  storefront, PostgreSQL responsibilities, and the Chalkline Store tables in separate
+  layers. The diagram is rendered in the lesson, inherits its theme tokens and uses
+  localized labels. The order 8 walkthrough remains in the runnable queries below it.
+  Browser coverage targets both themes and phone widths. The SQL diagram guidelines
+  are in [Chalkline design](design/chalkline.md#sql-lesson-diagrams).
+- **SQL Basic chapter pilot V2 (2026-11-29, local)** — revised the same first three
+  VI/EN lessons with a two-request database diagram, worked key and normalization
+  examples, and deeper data type and NULL explanations. PostgreSQL 16 matched the
+  expected results for all 10 runnable examples in both locales. The workspace export
+  `exports/sql-basic-pedagogy-pilot-v2.zip` includes all three versions and the change
+  report. Independent Quality Review is pending.
+- **SQL Basic chapter pilot (2026-11-29, local)** — refined the first chapter,
+  Data & Databases, as one VI/EN sequence on orders 1, 7, 8 and 9. Checked examples
+  on PostgreSQL 16 and rendered both languages through the existing content system.
+  Full before/after sources and the 18-lesson Basic audit are in workspace archive
+  `sql-basic-pedagogy-pilot.zip`. Review approval is the gate for further refinement.
+- **Lesson pedagogy review (2026-11-29, local)** — audited the 143 teaching lessons and
+  19 Advanced review/lab units. The six bilingual pilots stage the data, show the
+  intermediate results and explain the decision that leads to the next section.
+  Applied the same approach to selected neighboring Python lessons and projects.
+  See the workspace report `curriculum-pedagogy/00-pedagogy-audit.md` for the
+  before/after examples, chapter backlog and validation. Curriculum Improvement V1
+  remains paused. Its exercise-count and practice-format regressions are recorded there.
+- **SQL depth review across all three levels (2026-11-29, local)**: reviewed the
+  SQL path and revised 13 bilingual units. Schema design follows two checkout
+  orders from requirements through ERD, 1NF–3NF, and a star schema with order-line
+  grain. Subquery traces two different category averages, wrong alias binding,
+  and NOT IN with a null guest customer. Index uses the same 20,000-row workload
+  before and after an index, then checks residual filters, expression and partial
+  indexes. Also revised NULL, UTC reporting dates, join fanout, set duplicates,
+  CTE intermediate results, window scope and ties, EXPLAIN loop counts, the
+  Advanced index workload and observed cohort cells. Verified the new SQL results
+  and plans on PostgreSQL 16 and rendered the four new diagrams in both palettes.
+- **Worked examples across the SQL path (2026-11-29, local)**: reviewed Basic,
+  Intermediate and Advanced for sections that made a claim without showing the
+  data. Expanded those sections in VI and EN and combined repeated explanations.
+  CREATE TABLE AS compares the result of the same insert against the source
+  and its snapshot. The foreign-key lesson compares NO ACTION and ON UPDATE
+  CASCADE on the same customer and orders. UPDATE FROM introduces the two input
+  tables, previews matches, rejects ambiguous source rows and reads back the
+  target. Its shared illustration labels each field and connects only matching
+  keys. Advanced labs include expected result tables next to their queries.
+- **SQL curriculum audit and Advanced walkthroughs (2026-11-29, local)**:
+  audited 86 syllabus units, two superseded pilots, and 233 SQL interview briefs.
+  Expanded 42 Advanced lessons and labs, added pivot/unpivot to the Intermediate
+  conditional aggregation lesson, and published 13 bilingual Advanced lessons.
+  The 55 new diagrams share one visual across both languages. New activities
+  include 13 prediction quizzes with localized feedback and four SQL exercises.
+  The 105 graded SQL exercises have four progressively disclosed hints. The
+  [SQL curriculum audit](content-handoff/SQL_CURRICULUM_AUDIT.md) maps individual
+  activities and interview cases to their lessons and prerequisites. PostgreSQL 16
+  checks covered 19 new code blocks, all 11 guided labs and 105 graded references.
+  All 55 SVGs rendered in both palettes and label bounds passed at 360 and 640 px.
+  The production build passed. Frontend tests: 592 passed. Backend content and
+  grading tests: 83 passed, eight skipped. The Chromium process could not start
+  in the restricted environment.
+- **All 50 SQL Advanced units (2026-11-29, local)**: the 31 theory lessons are
+  joined by eight bilingual chapter reviews and 11 bilingual guided labs,
+  including the import and reporting capstone. Chapter activities keep their
+  original URLs and progress keys. Reviews use server-side grading. Labs use
+  scratch PostgreSQL scripts and give expected results to check. Verified
+  the 11 scripts and their example outputs on PostgreSQL 16, the content index,
+  quiz keys, and the production build. The Playwright server readiness check timed out.
+- **Advanced bilingual lessons and targeted practice (2026-11-28, local)**: all 31
+  Advanced lessons now have an English edition and one short VI/EN checkpoint.
+  Seven lessons have graded read-only exercises and runnable examples. The other
+  Advanced lessons show their examples and checkpoints without a Practice tab.
+  The lock lesson follows two sessions through waiting, commit, rollback, and
+  snapshot visibility. The ranking lesson uses one score set through its SQL,
+  table, and diagram, then changes the scores to test a tie at the cutoff.
+- **Worked SQL Intermediate and Advanced lessons (2026-11-28, local)**:
+  examples in all 18 Intermediate lessons now explain the incoming rows, the
+  clause or calculation that acts on them, and the result in both VI and EN.
+  The 31 Vietnamese Advanced lessons teach through their examples, including
+  new temporary-table demonstrations of dependency checks, transactional
+  `TRUNCATE`, `DELETE ... USING`, and rollback to a savepoint.
+- **SQL diagram themes (2026-11-28, local)**: the 22 shared diagrams sit on the
+  lesson background. Their fills, labels and connectors follow the selected light
+  or dark theme through the embedded SVG color scheme.
+- **SQL lesson walkthroughs and shared diagrams (2026-11-28, local)**: 65 Vietnamese
+  lessons gained example-led openings and topic-first sections. The two previously
+  revised lessons complete the 67-lesson SQL path. There are 22 language-neutral
+  SQL figures, used in 28 Vietnamese lessons and in all 18 corresponding English
+  editions. Advanced still has Vietnamese source lessons only. Checked 334 runnable
+  SQL examples on PostgreSQL 16, all 589 frontend tests, the production build, and
+  a browser test for shared assets, localized alt text and reduced motion.
+- **Vietnamese grouping lesson and JOIN comparison (2026-11-28, local)**: SQL Basic
+  `GROUP BY` and `HAVING` now walks through the same five Chalkline Store orders from
+  row filtering to the final report. A short animation traces orders into their groups
+  and shows which group passes `HAVING`. SQL Intermediate follows the same
+  unmatched order and customer through INNER, LEFT, RIGHT and FULL OUTER JOIN,
+  then applies the same reasoning to finding categories without products.
+- **Lesson illustrations (2026-11-28, local; not deployed)**: 23 Vietnamese SVG diagrams
+  added to 36 lessons across SQL/Python Basic, Intermediate and Advanced. They show row-level
+  JOIN matching, fanout, grouping, window frames, transaction outcomes, index key ranges,
+  recursion, references/copying, call flow, instance/class attributes, parsing/validation,
+  iterator consumption, interfaces and async/cancellation. Each placement includes an alt
+  description and prose explaining the diagram; the detailed lesson text remains.
+  Source: `scripts/build_lesson_diagrams.py`; output: `frontend/public/images/lessons/`.
+  All 23 were rendered with librsvg and text bounds checked. Browser automation could not
+  launch in this sandbox, so the raster review is not a browser/mobile screenshot check.
+  Content validation, all 589 frontend tests, production build, Premium artifact scan and
+  generator lint passed. All 36 image references resolve to valid SVG files. Local frontend
+  and backend respond on 5173/8000; the backend source watcher was triggered to clear cached
+  lesson content. Select VI to read the illustrated version.
+- **Vietnamese lesson expansion (2026-11-28, local; not deployed)**: 18 SQL Basic,
+  18 SQL Intermediate and all 63 Python lessons now include an observable learning goal
+  and a topic-specific worked scenario, decisions and boundary cases. The existing theory
+  remains where useful; this is an expansion, not a replacement of every paragraph.
+  SQL Advanced has 31 new file lessons in eight chapters, replacing its theory under the
+  same `advanced-NN` progress keys. They are reading-only for now: no new graded activities;
+  the existing chapter quiz/practice units remain in their original positions. Advanced
+  examples use self-contained values or temporary `demo_` tables, never shared-dataset write
+  buttons. Existing quizzes/exercises/answer keys and English lessons are unchanged.
+  Checked locally: content validation, lint/type checking, production build and Premium
+  artifact check; 70 relevant backend tests passed (one sandbox-dependent skip; the unchanged
+  HTTP endpoint test was excluded after hanging in this environment), all 589 frontend
+  tests passed. Executed 100 new example blocks on CPython 3.12/PostgreSQL 16 and all 176 SQL
+  runnable examples. SQL execution used a disposable PostgreSQL single-user database because
+  this sandbox cannot bind server sockets; browser end-to-end checks were not run.
+  Authoring guidance: `docs/content-handoff/CONTENT_GUIDE.md`.
 - **Data Engineer track, phase 1 (spec 066, live 2026-11-28)**: `#/practice/data-engineer`,
   Junior / Middle / Senior; 65 questions (45 multiple choice, 10 matching, 10 ordering) in
   Vietnamese and English, from the owner's crawl (`.local/imports/crawl/de_track_ideas.jsonl`,
@@ -100,7 +274,8 @@ _Last updated: 2026-11-28 (dashboard and chalk, spec 065; Premium off)._
 
 ## Open questions and loose ends
 - Done 2026-11-27: the 43 updated modeling files were kept and committed (owner: "Modeling giữ").
-- Advanced SQL is still legacy JSON and mostly "being rewritten".
+- Advanced SQL's chapter quizzes and practices are still legacy/being rewritten. Its 31
+  theory replacements are ready locally; the deployed site still has the previous content.
 
 ## Gotchas
 - Local Postgres needs `CHALKLINE_PG_BIN=/usr/lib/postgresql/16/bin` for `manage.sh`.

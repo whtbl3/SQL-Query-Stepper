@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="470" viewBox="0 40 640 470" role="img" aria-labelledby="title description">
+<title id="title">LEFT JOIN: ON / WHERE</title>
+<desc id="description">Alex: completed; Maya: cancelled. ON → Maya 0. WHERE → Maya ∅.</desc>
+<defs><marker id="arrow" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0 0 L9 4.5 L0 9" fill="var(--diagram-kept)"/></marker></defs>
+<style>text{font-family:system-ui,-apple-system,Segoe UI,sans-serif;fill:var(--diagram-ink);font-size:21px}.mono{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:19px;font-variant-numeric:tabular-nums}:root{--diagram-ink:#292519;--diagram-muted:#5d5642;--diagram-kept:#236548;--diagram-related:#635080;--diagram-removed:#924940;--diagram-line:#e0d6bd;--diagram-surface:#fcf9f0;--diagram-header:#efe8d6;--diagram-kept-surface:#e6eadc;--diagram-related-surface:#ede7f1;--diagram-removed-surface:#f5e6df;--diagram-overlap:#b3c9b6;--diagram-outline:#637d70;}@media (prefers-color-scheme:dark){:root{--diagram-ink:#ecf2f1;--diagram-muted:#a2b9bc;--diagram-kept:#a7d5bf;--diagram-related:#c9b7e7;--diagram-removed:#e9a6a7;--diagram-line:#3b5f69;--diagram-surface:#264149;--diagram-header:#2e4c55;--diagram-kept-surface:#304c46;--diagram-related-surface:#3d4358;--diagram-removed-surface:#4e4046;--diagram-overlap:#638779;--diagram-outline:#91b3ad;}}</style>
+<text id="label-1" x="28" y="72" style="font-size:24px;fill:var(--diagram-muted);font-weight:650">LEFT JOIN: ON / WHERE</text>
+<rect x="28" y="106" width="584" height="120" rx="10" fill="var(--diagram-surface)" stroke="var(--diagram-line)" stroke-width="1.5"/>
+<rect x="28" y="106" width="584" height="44" rx="9" fill="var(--diagram-header)" stroke="none" stroke-width="1.5"/>
+<text id="label-2" x="40" y="177" class="mono" style="font-size:19px;fill:var(--diagram-ink);font-weight:400">Alex</text>
+<text id="label-3" x="292" y="177" class="mono" style="font-size:19px;fill:var(--diagram-ink);font-weight:400">completed</text>
+<text id="label-4" x="40" y="215" class="mono" style="font-size:19px;fill:var(--diagram-ink);font-weight:400">Maya</text>
+<text id="label-5" x="292" y="215" class="mono" style="font-size:19px;fill:var(--diagram-ink);font-weight:400">cancelled</text>
+<text id="label-6" x="40" y="135" style="font-size:18px;fill:var(--diagram-kept);font-weight:650">name</text>
+<text id="label-7" x="292" y="135" style="font-size:18px;fill:var(--diagram-kept);font-weight:650">status</text>
+<style>.sql-trace {opacity:0;stroke-dasharray:16 100;stroke-linecap:round}@media (prefers-reduced-motion: no-preference) {.sql-trace {animation:sql-flow 1s ease-out}@keyframes sql-flow {0% {stroke-dashoffset:16;opacity:0}15% {opacity:1}80% {opacity:1}100% {stroke-dashoffset:-100;opacity:0}}}</style>
+<path d="M200 236 C200 255 169 255 169 274" fill="none" stroke="var(--diagram-kept)" stroke-width="2"/><path class="sql-trace" d="M200 236 C200 255 169 255 169 274" pathLength="100" fill="none" stroke="var(--diagram-kept)" stroke-width="6" style="animation-delay:0.2s"/><path d="M164 267 L169 274 L174 267" fill="none" stroke="var(--diagram-kept)" stroke-width="2"/>
+<path d="M439 236 C439 255 471 255 471 274" fill="none" stroke="var(--diagram-related)" stroke-width="2"/><path class="sql-trace" d="M439 236 C439 255 471 255 471 274" pathLength="100" fill="none" stroke="var(--diagram-related)" stroke-width="6" style="animation-delay:0.5s"/><path d="M466 267 L471 274 L476 267" fill="none" stroke="var(--diagram-related)" stroke-width="2"/>
+<text id="label-8" x="202" y="260" class="mono" style="font-size:18px;fill:var(--diagram-muted);font-weight:400">status = &#x27;completed&#x27;</text>
+<text id="label-9" x="28" y="305" class="mono" style="font-size:21px;fill:var(--diagram-kept);font-weight:650">ON + status</text>
+<text id="label-10" x="334" y="305" class="mono" style="font-size:21px;fill:var(--diagram-related);font-weight:650">WHERE status</text>
+<rect x="28" y="320" width="278" height="120" rx="10" fill="var(--diagram-surface)" stroke="var(--diagram-line)" stroke-width="1.5"/>
+<rect x="28" y="320" width="278" height="44" rx="9" fill="var(--diagram-header)" stroke="none" stroke-width="1.5"/>
+<text id="label-11" x="40" y="391" class="mono" style="font-size:19px;fill:var(--diagram-ink);font-weight:400">Alex</text>
+<text id="label-12" x="131" y="391" class="mono" style="font-size:19px;fill:var(--diagram-ink);font-weight:400">1</text>
+<rect x="29" y="403" width="276" height="37" rx="0" fill="var(--diagram-kept-surface)" stroke="none" stroke-width="1.5"/>
+<text id="label-13" x="40" y="429" class="mono" style="font-size:19px;fill:var(--diagram-ink);font-weight:400">Maya</text>
+<text id="label-14" x="131" y="429" class="mono" style="font-size:19px;fill:var(--diagram-ink);font-weight:400">0</text>
+<text id="label-15" x="40" y="349" style="font-size:18px;fill:var(--diagram-kept);font-weight:650">name</text>
+<text id="label-16" x="131" y="349" style="font-size:18px;fill:var(--diagram-kept);font-weight:650">COUNT(order_id)</text>
+<rect x="334" y="320" width="278" height="82" rx="10" fill="var(--diagram-surface)" stroke="var(--diagram-line)" stroke-width="1.5"/>
+<rect x="334" y="320" width="278" height="44" rx="9" fill="var(--diagram-header)" stroke="none" stroke-width="1.5"/>
+<text id="label-17" x="346" y="391" class="mono" style="font-size:19px;fill:var(--diagram-ink);font-weight:400">Alex</text>
+<text id="label-18" x="437" y="391" class="mono" style="font-size:19px;fill:var(--diagram-ink);font-weight:400">1</text>
+<text id="label-19" x="346" y="349" style="font-size:18px;fill:var(--diagram-kept);font-weight:650">name</text>
+<text id="label-20" x="437" y="349" style="font-size:18px;fill:var(--diagram-kept);font-weight:650">COUNT(order_id)</text>
+<text id="label-21" x="334" y="474" class="mono" style="font-size:22px;fill:var(--diagram-removed);font-weight:650">Maya → ∅</text>
+</svg>

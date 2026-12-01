@@ -1,0 +1,14 @@
+schema_version: 1
+id: sql-advanced-chapter-integrity
+title: Chất lượng và toàn vẹn dữ liệu
+description: Ràng buộc, chính sách xóa và khử trùng.
+title_en: "Data quality and integrity"
+description_en: "Protect data with constraints, deletion policies, and deduplication."
+order: 3
+lessons:
+- 17-constraints
+- 18-delete-policies
+- 19-deduplication
+- 20-chapter-quiz
+- 21-chapter-lab
+prerequisites: []

@@ -18,6 +18,10 @@ runtime_target: CPython 3.12
 
 Bạn có function gửi một dòng trạng thái như `"ready"` tới nơi nhận text. Hôm nay nơi nhận là một buffer trong memory để kiểm tra; ngày mai nó có thể là file text hay một object ghi log. Nếu function phải hỏi “đây có đúng class `StringIO` không?” trước mỗi lần ghi, mỗi component mới lại buộc bạn sửa function cũ. Điều thực sự cần biết là target có ghi được string theo cùng hợp đồng hay không.
 
+## Điều bạn cần làm được
+
+Bạn cần mô tả giao diện bằng hành vi và kiểm tra cả ý nghĩa đầu ra, thay vì chỉ kiểm tra object có một method cùng tên.
+
 ## Một function thực sự cần biết điều gì?
 
 Khi một function nhận object, nó thường không dùng mọi chi tiết của class đó. Nó có thể chỉ gọi một method. Nếu function chỉ cần `write(text)`, việc ép argument phải thuộc đúng một class cụ thể sẽ làm phạm vi sử dụng hẹp đi không cần thiết.
@@ -209,6 +213,20 @@ Sửa bằng cách bỏ `except` im lặng, hoặc bắt lỗi ở ranh giới c
 ## Trường hợp biên và giới hạn
 
 Message rỗng vẫn làm `send` ghi một newline; đó là lựa chọn của contract, không phải hành vi tự nhiên của mọi writer. `None` không thể cộng với `"\n"`, nên caller phải truyền string hoặc function phải quy định cách chuyển đổi. Với message rất lớn, một target có thể ghi một phần rồi trả số ký tự đã ghi; phiên bản `send` hiện tại không kiểm tra trường hợp ấy. Một writer có `write` nhưng side effect khác, chẳng hạn gửi qua network, có thể làm lời gọi chậm hoặc thất bại theo cách `StringIO` không làm. Duck typing giúp tách interface, chứ không tự đảm bảo mọi implementation đáng tin như nhau.
+
+## Cùng có send nhưng chưa chắc thay thế được nhau
+
+Giả sử một component gọi sender.send(message) và cần một mã xác nhận dạng string. Một sender khác cũng có send nhưng chỉ in message rồi trả None không giữ cùng lời hứa, dù không gây AttributeError.
+
+Duck typing cần hợp đồng nhỏ nhưng đủ: argument nào được chấp nhận, return value là gì, exception nào có thể xảy ra và có side effect gì. Tên method chỉ là phần bề mặt của hợp đồng.
+
+### Test qua góc nhìn của caller
+
+Thay vì test xem object thuộc class nào, hãy chạy cùng một tập tình huống qua những implementation được coi là tương đương. Message rỗng xử lý thế nào? Nếu gửi thất bại, caller nhận exception hay một trạng thái thất bại? Gửi lại cùng message có thể tạo hai lần tác động không?
+
+Không cần một cây kế thừa chỉ để chứng minh hai implementation có thể dùng chung. Tuy nhiên, cũng không nên dùng hasattr như bằng chứng đầy đủ cho tính tương thích: nó không xác nhận signature, return type hay quy tắc nghiệp vụ.
+
+Khi giao diện được dùng qua nhiều module, Protocol hoặc tài liệu type giúp biểu đạt các yêu cầu tĩnh; tests và quy tắc hành vi bổ sung phần mà kiểm tra cấu trúc không tự chứng minh được.
 
 ## Ghi nhớ
 

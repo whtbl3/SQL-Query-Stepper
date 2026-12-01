@@ -13,14 +13,20 @@ import { Celebrate } from "../learn/Celebrate";
 import { PythonCode } from "../learn/PythonCode";
 import { SqlCode } from "../learn/SqlCode";
 import { ChoiceExerciseRenderer } from "./ChoiceExercise";
+import {
+  DatabaseArchitectureDiagram,
+  databaseArchitectureImage,
+} from "./DatabaseArchitectureDiagram";
 import { ChainDiagram, RefsDiagram } from "./Diagrams";
 import { ExerciseSteps } from "./ExerciseSteps";
 import { Instructions } from "./Instructions";
+import { JoinExplorer, joinExplorerImage } from "./JoinExplorer";
 import { PracticeStatusIcon } from "./PracticeStatusIcon";
 import { PythonExerciseRenderer } from "./PythonExercise";
 import { ResetButton } from "./ResetButton";
 import { ExpectedOutputTable, ResultComparison } from "./ResultComparison";
 import { Verdict } from "./Verdict";
+import { WindowFrameExplorer, windowFrameExplorerImage } from "./WindowFrameExplorer";
 import {
   type ExecutionStatus,
   type ExpectedOutput,
@@ -877,6 +883,7 @@ export function ExerciseDeck({
   solved,
   onward,
   revisit,
+  completedCourse,
 }: {
   exercises: Exercise[];
   lesson: FileLesson;
@@ -886,6 +893,7 @@ export function ExerciseDeck({
   solved?: ReadonlySet<string>;
   onward?: { href: string; label: string };
   revisit?: { href: string; label: string }[];
+  completedCourse?: string;
 }) {
   const firstOpen = () => {
     const first = exercises.findIndex((e) => !solved?.has(e.id));
@@ -968,6 +976,7 @@ export function ExerciseDeck({
           tries={tries}
           onward={onward}
           revisit={revisit}
+          completedCourse={completedCourse}
           onReview={() => setAt(0)}
         />
       )}
@@ -979,12 +988,14 @@ function PracticeComplete({
   tries,
   onward,
   revisit = [],
+  completedCourse,
   onReview,
 }: {
   count: number;
   tries: { right: number; all: number };
   onward?: { href: string; label: string };
   revisit?: { href: string; label: string }[];
+  completedCourse?: string;
   onReview: () => void;
 }) {
   return (
@@ -993,10 +1004,14 @@ function PracticeComplete({
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <path d="M5 12.5l4.5 4.5L19 7.5" />
         </svg>
-        <Celebrate />
+        <Celebrate size={completedCourse ? "large" : undefined} />
       </div>
-      <h2>Practice complete</h2>
-      <p>Well done. Keep a steady pace each day and you will improve fast.</p>
+      <h2>{completedCourse ? `${completedCourse} complete` : "Practice complete"}</h2>
+      <p>
+        {completedCourse
+          ? "All required lessons are complete."
+          : "Well done. Keep a steady pace each day and you will improve fast."}
+      </p>
       <dl className="practice-stats">
         <div>
           <dt>Exercises</dt>
@@ -1063,8 +1078,44 @@ export function MarkdownRenderer({
         return "\n";
       case "linebreak":
         return <br key={key} />;
-      case "paragraph":
+      case "paragraph": {
+        const image = node.children?.length === 1 ? node.children[0] : undefined;
+        if (image?.type === "image" && image.attrs?.url === databaseArchitectureImage) {
+          return (
+            <DatabaseArchitectureDiagram
+              key={key}
+              lang={lesson.read_in ?? "vi"}
+              description={plainText(image.children ?? [])}
+            />
+          );
+        }
+        if (image?.type === "image" && image.attrs?.url === joinExplorerImage) {
+          return (
+            <JoinExplorer
+              key={lesson.id}
+              lang={lesson.read_in ?? "vi"}
+              description={plainText(image.children ?? [])}
+              initial={
+                lesson.id === "sql-intermediate-left-join"
+                  ? "LEFT"
+                  : lesson.id === "sql-intermediate-right-full-join"
+                    ? "RIGHT"
+                    : "INNER"
+              }
+            />
+          );
+        }
+        if (image?.type === "image" && image.attrs?.url === windowFrameExplorerImage) {
+          return (
+            <WindowFrameExplorer
+              key={key}
+              lang={lesson.read_in ?? "vi"}
+              description={plainText(image.children ?? [])}
+            />
+          );
+        }
         return <p key={key}>{children}</p>;
+      }
       case "block_text":
         return <Fragment key={key}>{children}</Fragment>;
       case "heading": {
@@ -1253,6 +1304,7 @@ export function LessonRenderer({
   solved,
   onward,
   revisit,
+  completedCourse,
 }: {
   lesson: FileLesson;
   mode?: "learn" | "practice";
@@ -1264,6 +1316,7 @@ export function LessonRenderer({
   onward?: { href: string; label: string };
   /** Once the practice is done: back to the lesson's reading or its quiz. */
   revisit?: { href: string; label: string }[];
+  completedCourse?: string;
 }) {
   const nodes = lessonBlocksForMode(lesson, mode);
   return (
@@ -1284,6 +1337,7 @@ export function LessonRenderer({
           solved={solved}
           onward={onward}
           revisit={revisit}
+          completedCourse={completedCourse}
         />
       ) : (
         <MarkdownRenderer

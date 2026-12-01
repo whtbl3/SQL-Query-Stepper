@@ -6,9 +6,7 @@ description: 'Lesson 13: Rounding, absolute values and working out the number of
 
 # Lesson 13. Numeric functions in SQL — ROUND, ABS, CEIL and FLOOR
 
-In Lesson 12 you learned to calculate in `SELECT`. But if a division gives `8.42` boxes, how many boxes do we prepare? If a product costs more or less than a reference price, how do we measure **the size of the difference** without caring whether it is negative or positive?
-
-The functions `ROUND`, `CEIL`, `FLOOR` and `ABS` answer those questions.
+In Lesson 12, we calculated a new value on each product row. Now the warehouse needs to know how many boxes to prepare for each product. If the division gives about 8.42 boxes, it takes 9 boxes to hold everything and only 8 will be full. We will use different functions for those two questions, then find prices close to a reference price. In the reports that read `products`, each result row still represents one product.
 
 ## 1. ROUND — Rounding a result
 
@@ -20,7 +18,7 @@ Chalkline Store has these prices:
 | 2 | 30.00 |
 | 3 | 40.00 |
 
-Suppose each price is split into 12 equal parts:
+Suppose each price is split into 12 equal parts. `ROUND` takes the value to round as its first argument and the number of decimal places to keep as its second.
 
 ```sql runnable
 SELECT
@@ -38,13 +36,19 @@ ORDER BY product_id;
 | 2 | 30.00 | 2.50 |
 | 3 | 40.00 | 3.33 |
 
-`ROUND(unit_price / 12, 2)` divides first, then rounds to two decimal places. For Product 3, `40 / 12` has a long fraction, so after rounding it becomes `3.33`.
+`ROUND(unit_price / 12, 2)` divides first, then rounds to two decimal places. For product 3, the price is `numeric`, so `40.00 / 12` gives approximately `3.333…`. Rounding that result gives `3.33`.
 
-To round to a whole number, change the second argument to `0`:
+For `numeric` values such as the prices in this lesson, omitting the second argument rounds to the nearest whole number, just as passing `0` does. When the value is exactly halfway between two results, PostgreSQL chooses the one farther from zero. Try a positive and a negative midpoint to see where each goes.
 
-```sql
-ROUND(unit_price / 12, 0)
+```sql runnable
+SELECT
+    ROUND(2.5) AS positive_midpoint,
+    ROUND(-2.5) AS negative_midpoint;
 ```
+
+| positive_midpoint | negative_midpoint |
+|---:|---:|
+| 3 | -3 |
 
 ## 2. CEIL — Rounding up to have enough boxes
 
@@ -76,7 +80,7 @@ ORDER BY product_id;
 | 2 | 102 | 9 |
 | 3 | 103 | 9 |
 
-Why `12.0` and not `12`? Because `stock_quantity` is an integer. Using `12.0` makes the division keep its decimal part **before** `CEIL` rounds it. Writing `stock_quantity / 12` would do integer division, which may drop the fraction first and give a wrong result.
+Follow the stock of 101 for product 1. With `101 / 12.0`, `CEIL` receives about 8.42 and returns 9. With `101 / 12`, PostgreSQL divides two integers and returns 8 at the division step. `CEIL(8)` is still 8, which leaves room for only 96 items.
 
 ## 3. FLOOR — Counting full boxes
 
@@ -100,7 +104,15 @@ ORDER BY product_id;
 | 2 | 102 | 8 |
 | 3 | 103 | 8 |
 
-From the same data, `CEIL` answers “how many boxes to hold everything”, and `FLOOR` answers “how many full boxes”.
+Eight full boxes hold `8 × 12 = 96` items. The five remaining items need a ninth box. To see what happens near an exact multiple, try a hypothetical box that holds six items and track the boxes needed and the full boxes.
+
+| Items | Decimal division | Boxes needed (CEIL) | Full boxes (FLOOR) |
+|---:|---:|---:|---:|
+| 11 | 11 / 6.0 ≈ 1.83 | 2 | 1 |
+| 12 | 12 / 6.0 = 2 | 2 | 2 |
+| 13 | 13 / 6.0 ≈ 2.17 | 3 | 2 |
+
+At exactly 12 items, both functions return 2. Adding the thirteenth item requires a third box. Rounding to the nearest whole number with `ROUND(13.0 / 6)` gives two boxes, with room for just 12 items.
 
 ## 4. Three ways of rounding, compared
 
@@ -111,9 +123,7 @@ From the same data, `CEIL` answers “how many boxes to hold everything”, and 
 | 2.50 | 3 | 3 | 2 |
 | 7.00 | 7 | 7 | 7 |
 
-`ROUND` rounds to the precision you ask for. `CEIL` picks the smallest whole number not below the original value; `FLOOR` picks the largest whole number not above it.
-
-That still holds for negative numbers:
+For a negative input, place it between the two nearest integers. The value `-2.2` lies between `-3` and `-2`. `CEIL` chooses the upper end and `FLOOR` chooses the lower end.
 
 ```sql runnable
 SELECT CEIL(-2.2) AS rounded_up, FLOOR(-2.2) AS rounded_down;
@@ -122,8 +132,6 @@ SELECT CEIL(-2.2) AS rounded_up, FLOOR(-2.2) AS rounded_down;
 | rounded_up | rounded_down |
 |---:|---:|
 | -2 | -3 |
-
-`FLOOR(-2.2)` is `-3`, not `-2`. So `FLOOR` is not simply cutting off the decimal part.
 
 ## 5. ABS — Measuring a difference
 
@@ -155,7 +163,7 @@ ORDER BY product_id;
 | 3 | 40.00 | 10.00 |
 | 4 | 50.00 | 0.00 |
 
-To find **the three products priced closest to 50 USD**, sort by the difference ascending:
+If you also need to tell whether a price is above or below the target, keep `unit_price - 50` so you can read the sign. To find **the three products priced closest to 50 USD** across the table, sort by distance in ascending order.
 
 ```sql runnable
 SELECT
@@ -167,7 +175,13 @@ ORDER BY price_difference ASC, product_id ASC
 LIMIT 3;
 ```
 
-The SQL puts the products with the smallest difference first. You know `ORDER BY` and `LIMIT` from Lesson 06.
+| product_id | unit_price | price_difference |
+|---:|---:|---:|
+| 4 | 50.00 | 0.00 |
+| 9 | 50.00 | 0.00 |
+| 14 | 50.00 | 0.00 |
+
+After we remove `WHERE`, other products priced at 50.00, such as 19, 24, and 29, also have a distance of zero. The `ORDER BY` from Lesson 06 sorts by distance first, then uses `product_id ASC` to put tied rows in ascending ID order. `LIMIT 3` keeps the first three rows in that order. With the second sort key omitted, PostgreSQL can select a different three IDs among the rows at distance zero.
 
 ## 6. Choosing the function for the question
 
@@ -177,6 +191,8 @@ The SQL puts the products with the smallest difference first. You know `ORDER BY
 | Prepare enough boxes to hold all the stock | `CEIL(quantity / capacity)` (decimal division) |
 | Count the boxes that are full | `FLOOR(quantity / capacity)` (decimal division) |
 | Find a price difference regardless of sign | `ABS(value - target)` |
+
+The price examples use `numeric`. For the floating-point type `double precision`, the midpoint rule for `ROUND` can depend on the platform running PostgreSQL.
 
 ## Summary
 

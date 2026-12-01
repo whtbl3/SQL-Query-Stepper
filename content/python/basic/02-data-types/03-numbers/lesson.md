@@ -20,6 +20,10 @@ Bạn đã nhận ra `int` và `float` qua cách viết của chúng. Giờ ta x
 
 Giả sử bạn có 19 tấm vé và muốn chia chúng thành các nhóm bốn. Một câu trả lời có thể là thương chính xác `4.75`; câu khác là bốn nhóm đầy; câu thứ ba là ba vé còn lại. Nếu chỉ dùng một dấu chia cho cả ba câu hỏi, chương trình không thể cho ra điều bạn thực sự muốn biết. Trước khi gõ operator, hãy nói rõ *kết quả cần biểu diễn điều gì*.
 
+## Điều bạn cần làm được
+
+Bạn cần chọn phép chia, chia lấy phần nguyên hoặc phần dư theo bài toán và kiểm tra kết quả ở trường hợp chia hết lẫn không chia hết.
+
 ## Mô hình quotient và remainder
 
 Hai numbers đưa vào phép chia gọi là **dividend** (số bị chia) và **divisor** (số chia). Với divisor dương, floor division cho số nhóm đầy và remainder cho phần còn lại. Chúng liên hệ bằng một đẳng thức có thể dùng để tự kiểm tra:
@@ -144,6 +148,26 @@ SyntaxError: invalid syntax
 ```
 
 Sửa thành `print(19 + 1)` hoặc bỏ dấu `+` nếu chỉ muốn in 19. `SyntaxError` xuất hiện khi Python chưa hiểu được source; `TypeError` chỉ xảy ra sau khi source hợp lệ và operation được thử với object thật.
+
+## Chia hàng thành các hộp
+
+```python
+items = 14
+capacity = 6
+full_boxes = items // capacity
+remaining = items % capacity
+print(full_boxes, remaining)
+```
+
+Output là `2 2`: hai hộp đầy, còn hai món. Nếu cần số hộp đủ chứa toàn bộ hàng, hai hộp chưa đủ. Với các số nguyên không âm và capacity dương, có thể dùng `(items + capacity - 1) // capacity`, cho 3 trong ví dụ này.
+
+Thử items bằng 0, 6 và 7 để thấy công thức xử lý không có hàng, chia hết và thừa một món. capacity bằng 0 không phải trường hợp có thể “tính tạm”; phép chia báo ZeroDivisionError và chương trình cần một quy tắc từ chối sức chứa không hợp lệ.
+
+### Phần nguyên không luôn là bỏ dấu thập phân
+
+Với số âm, // làm tròn xuống: -7 // 3 bằng -3. Đó không phải -2 như khi bỏ phần lẻ của -2,333... Vì vậy, hãy nêu miền giá trị trước khi dùng công thức đóng hộp cho một bài toán khác.
+
+Với tiền, float còn có sai số biểu diễn nhị phân. Ở Basic, hãy phân biệt việc định dạng để hiển thị hai chữ số với việc xác định một quy tắc tính tiền chính xác; hai việc này không tự tương đương.
 
 ## Điều cần mang theo
 

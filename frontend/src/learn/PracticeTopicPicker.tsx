@@ -2,7 +2,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { resolveContent } from "../content/index";
 import { sectionTitleIn, unitTitleIn, useContentLang } from "../content/lang";
 import { Title } from "./bits";
-import type { Course, Unit } from "./curriculum";
+import { type Course, type Unit, practiceSections } from "./curriculum";
 import { unitHref } from "./router";
 
 function searchText(value: string) {
@@ -22,7 +22,7 @@ export function PracticeTopicPicker({ unit, course }: { unit: Unit; course: Cour
   const menuId = useId();
   // Titles in the language lessons are read in (spec 060).
   const [lang] = useContentLang();
-  const sections = course.sections
+  const sections = practiceSections(course)
     .map((section) => ({
       ...section,
       units: section.units.filter((candidate) => {

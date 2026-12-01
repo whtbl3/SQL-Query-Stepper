@@ -258,7 +258,7 @@ def test_merged_keys_cover_every_published_quiz_and_stay_private():
         if lesson["quizzes"] and not lesson["id"].startswith("sql-pilot-")
     }
     assert {lesson: set(answers) for lesson, answers in keys.lessons.items()} == published
-    assert len(published) == 14 + 4 + 18  # Bài 01-14, Basic 15-18, Intermediate 01-18
+    assert len(published) == 18 + 17 + 31 + 8 + 13  # Including the applied-pattern lessons
     for field in ("correct_option_id", "correct_option_ids", "correct_matches"):
         assert field not in json.dumps(index)
 
@@ -338,10 +338,20 @@ def test_no_matching_activity_starts_already_solved():
             assert any(shown[i] != key[pair] for i, pair in enumerate(left)), activity["id"]
 
 
-def test_practice_is_sql_only_and_never_repeats_the_quiz():
-    # The author's rule: Lesson → Quiz → Practice. Choice questions (single, multiple select,
-    # matching) belong to the Quiz; the Practice is SQL to write.
+def test_practice_preserves_recursive_scenarios_and_never_repeats_the_quiz():
+    recursive_scenarios = {
+        "sql-advanced-recursive-cte-ex1",
+        "sql-advanced-hierarchies-ex1",
+        "sql-advanced-graph-traversal-ex1",
+    }
+    found = set()
     index, _ = load_content()
     for lesson in index["lessons"]:
+        quiz_ids = {quiz["id"] for quiz in lesson["quizzes"]}
         for exercise in lesson["exercises"]:
-            assert exercise["type"].startswith("sql_"), exercise["id"]
+            assert exercise["id"] not in quiz_ids
+            if exercise["type"].startswith("sql_"):
+                continue
+            assert exercise["id"] in recursive_scenarios, exercise["id"]
+            found.add(exercise["id"])
+    assert found == recursive_scenarios

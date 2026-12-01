@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "sql-advanced-upsert-q1",
+      "type": "multiple_choice",
+      "prompt": "Within DO UPDATE, what does EXCLUDED.price refer to?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Price of the proposed row"
+        },
+        {
+          "id": "b",
+          "text": "Price of the existing row before the write"
+        },
+        {
+          "id": "c",
+          "text": "Maximum price in the table"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Checking your answer…"
+      }
+    }
+  ]
+}

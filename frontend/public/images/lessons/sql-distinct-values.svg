@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 587 193"><style>
+svg{--ground:#fcf9f0;--panel:#efe8d6;--border:#e0d6bd;--ink:#292519;--muted:#5d5642;--kept:#e6eadc;--accent:#236548}
+@media(prefers-color-scheme:dark){svg{--ground:#264149;--panel:#2e4c55;--border:#3b5f69;--ink:#ecf2f1;--muted:#a2b9bc;--kept:#304c46;--accent:#a7d5bf}}
+text{font:500 19px system-ui,sans-serif;fill:var(--ink)}.code{font:600 18px ui-monospace,monospace}.dim{fill:var(--muted)}.head{font-size:20px;font-weight:650}
+.ground{fill:var(--ground);stroke:var(--border)}.panel{fill:var(--panel);stroke:var(--border)}
+.kept{fill:var(--kept);stroke:var(--accent)}.line{fill:none;stroke:var(--accent);stroke-width:1.8}
+.dash{stroke-dasharray:4 3}.thin{stroke:var(--border);stroke-width:1;fill:none}
+</style>
+<text x="123" y="36" class="code" text-anchor="middle">SELECT name</text>
+<text x="454" y="36" class="code" text-anchor="middle">SELECT DISTINCT name</text>
+<rect x="23" y="55" width="200" height="37" rx="6" class="kept"/><text x="123.0" y="79.5" class="code" text-anchor="middle">Alex Rivers</text>
+<path d="M223 73.5 C270 73.5 296 73.5 345 73.5" class="line"/>
+<rect x="23" y="99" width="200" height="37" rx="6" class="kept"/><text x="123.0" y="123.5" class="code" text-anchor="middle">Alex Rivers</text>
+<path d="M223 117.5 C270 117.5 296 73.5 345 73.5" class="line"/>
+<rect x="23" y="143" width="200" height="37" rx="6" class="ground"/><text x="123.0" y="167.5" class="code" text-anchor="middle">Customer 4</text>
+<path d="M223 161.5 C270 161.5 296 128.5 345 128.5" class="line"/>
+<rect x="345" y="55" width="222" height="37" rx="6" class="kept"/><text x="456.0" y="79.5" class="code" text-anchor="middle">Alex Rivers</text>
+<rect x="345" y="110" width="222" height="37" rx="6" class="ground"/><text x="456.0" y="134.5" class="code" text-anchor="middle">Customer 4</text>
+</svg>

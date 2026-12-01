@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="850" viewBox="0 0 640 850" role="img" aria-labelledby="title description">
+<title id="title">Parse đúng format chưa đủ đúng dữ liệu</title>
+<desc id="description">Đọc text CSV, parse record, chuyển quantity sang int, validate miền giá trị rồi mới cộng tổng. -3 parse được nhưng bị validation từ chối.</desc>
+<defs><marker id="arrow" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0 0 L9 4.5 L0 9" fill="#22694f"/></marker></defs>
+<style>text{font-family:system-ui,-apple-system,Segoe UI,sans-serif;fill:#25382f;font-size:21px}.mono{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:19px;font-variant-numeric:tabular-nums}</style>
+<rect x="1" y="1" width="638" height="848" rx="20" fill="#fafbf6" stroke="#d6dfd5"/>
+<text id="label-1" x="28" y="36" style="font-size:14px;fill:#596b61;font-weight:650">CHALKLINE / PYTHON</text>
+<text id="label-2" x="28" y="72" style="font-size:27px;fill:#596b61;font-weight:700">Parse đúng format chưa đủ đúng dữ</text>
+<text id="label-3" x="28" y="106" style="font-size:27px;fill:#596b61;font-weight:700">liệu</text>
+<rect x="28" y="120" width="584" height="83" rx="12" fill="#ffffff" stroke="#d6dfd5" stroke-width="1.5"/>
+<text id="label-4" x="44" y="152" style="font-size:21px;fill:#22694f;font-weight:650">1 / Đọc text</text>
+<text id="label-5" x="44" y="185" class="mono" style="font-size:19px;fill:#25382f;font-weight:400">name,quantity → &quot;Pen, blue&quot;,2</text>
+<path d="M320 209 L320 237" fill="none" stroke="#22694f" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="28" y="242" width="584" height="83" rx="12" fill="#ffffff" stroke="#d6dfd5" stroke-width="1.5"/>
+<text id="label-6" x="44" y="274" style="font-size:21px;fill:#22694f;font-weight:650">2 / Parse CSV</text>
+<text id="label-7" x="44" y="307" class="mono" style="font-size:19px;fill:#25382f;font-weight:400">name: Pen, blue | quantity: &#x27;2&#x27;</text>
+<path d="M320 331 L320 359" fill="none" stroke="#22694f" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="28" y="364" width="584" height="83" rx="12" fill="#ffffff" stroke="#d6dfd5" stroke-width="1.5"/>
+<text id="label-8" x="44" y="396" style="font-size:21px;fill:#22694f;font-weight:650">3 / Chuyển kiểu</text>
+<text id="label-9" x="44" y="429" class="mono" style="font-size:19px;fill:#25382f;font-weight:400">int(&#x27;2&#x27;) → 2</text>
+<path d="M320 453 L320 481" fill="none" stroke="#22694f" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="28" y="486" width="584" height="83" rx="12" fill="#edf3e9" stroke="#d6dfd5" stroke-width="1.5"/>
+<text id="label-10" x="44" y="518" style="font-size:21px;fill:#22694f;font-weight:650">4 / Validate</text>
+<text id="label-11" x="44" y="551" class="mono" style="font-size:19px;fill:#25382f;font-weight:400">quantity &gt;= 0 → được chấp nhận</text>
+<path d="M320 575 L320 603" fill="none" stroke="#22694f" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="28" y="608" width="584" height="83" rx="12" fill="#ffffff" stroke="#d6dfd5" stroke-width="1.5"/>
+<text id="label-12" x="44" y="640" style="font-size:21px;fill:#22694f;font-weight:650">5 / Aggregate</text>
+<text id="label-13" x="44" y="673" class="mono" style="font-size:19px;fill:#25382f;font-weight:400">Chỉ tính từ record hợp lệ</text>
+<text id="label-14" x="28" y="771" style="font-size:20px;fill:#596b61;font-weight:400">&#x27;two&#x27; lỗi ở chuyển kiểu. &#x27;-3&#x27; chuyển được nhưng sai</text>
+<text id="label-15" x="28" y="799" style="font-size:20px;fill:#596b61;font-weight:400">quy tắc. Không âm thầm tính cả hai như 0.</text>
+</svg>

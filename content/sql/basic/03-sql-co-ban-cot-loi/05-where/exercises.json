@@ -13,8 +13,10 @@
       ],
       "starter_code": "SELECT customer_id, name, email\nFROM customers;",
       "hints": [
-        "WHERE đứng sau FROM và đặt trước dấu chấm phẩy.",
-        "Văn bản phải nằm trong dấu nháy đơn: WHERE name = '...'."
+        "Xác định mỗi dòng kết quả đại diện điều gì. Kiểm tra customer_id, name, email được tính đúng ở cấp đó.",
+        "Đọc trước vài dòng từ customers. Thử một dòng thỏa điều kiện và một dòng ngay ngoài điều kiện.",
+        "WHERE đứng sau FROM và đặt trước dấu chấm phẩy. Văn bản phải nằm trong dấu nháy đơn: WHERE name = '...'.",
+        "SELECT customer_id, name, email FROM customers WHERE ..."
       ],
       "validation": {
         "mode": "result"
@@ -32,8 +34,10 @@
       ],
       "starter_code": "SELECT product_id, unit_price\nFROM products;",
       "hints": [
-        "Toán tử so sánh “lớn hơn” là >.",
-        "Số không cần dấu nháy: WHERE unit_price > ..."
+        "Xác định mỗi dòng kết quả đại diện điều gì. Kiểm tra product_id, unit_price được tính đúng ở cấp đó.",
+        "Đọc trước vài dòng từ products. Thử một dòng thỏa điều kiện và một dòng ngay ngoài điều kiện.",
+        "Toán tử so sánh “lớn hơn” là >. Số không cần dấu nháy: WHERE unit_price > ...",
+        "SELECT product_id, unit_price FROM products WHERE ..."
       ],
       "validation": {
         "mode": "result"
@@ -51,8 +55,10 @@
       ],
       "starter_code": "SELECT product_id, unit_price\nFROM products;",
       "hints": [
-        "Cần hai điều kiện cùng đúng: một cận dưới và một cận trên.",
-        "Cận dưới có bao gồm 20 nên dùng >=; cận trên không bao gồm 50 nên dùng <."
+        "Xác định mỗi dòng kết quả đại diện điều gì. Kiểm tra product_id, unit_price được tính đúng ở cấp đó.",
+        "Đọc trước vài dòng từ products. Thử một dòng thỏa điều kiện và một dòng ngay ngoài điều kiện.",
+        "Cần hai điều kiện cùng đúng: một cận dưới và một cận trên. Cận dưới có bao gồm 20 nên dùng >=; cận trên không bao gồm 50 nên dùng <.",
+        "SELECT product_id, unit_price FROM products WHERE ..."
       ],
       "validation": {
         "mode": "result"
@@ -70,8 +76,10 @@
       ],
       "starter_code": "SELECT order_id, customer_id\nFROM orders;",
       "hints": [
-        "NULL nghĩa là “không có giá trị”, nên không so sánh bằng dấu =.",
-        "Dùng IS NULL: WHERE customer_id IS NULL."
+        "Xác định mỗi dòng kết quả đại diện điều gì. Kiểm tra order_id, customer_id được tính đúng ở cấp đó.",
+        "Đọc trước vài dòng từ orders. Thử một dòng thỏa điều kiện và một dòng ngay ngoài điều kiện.",
+        "NULL nghĩa là “không có giá trị”, nên không so sánh bằng dấu =. Dùng IS NULL: WHERE customer_id IS NULL.",
+        "SELECT order_id, customer_id FROM orders WHERE ..."
       ],
       "validation": {
         "mode": "result"
@@ -89,8 +97,10 @@
       ],
       "starter_code": "SELECT order_id, customer_id\nFROM orders;",
       "hints": [
-        "Hai điều kiện về khách hàng nối bằng OR; điều kiện về order_id nối bằng AND.",
-        "Đặt phần OR trong dấu ngoặc: WHERE (customer_id = 1 OR ...) AND ..."
+        "Xác định mỗi dòng kết quả đại diện điều gì. Kiểm tra order_id, customer_id được tính đúng ở cấp đó.",
+        "Đọc trước vài dòng từ orders. Thử một dòng thỏa điều kiện và một dòng ngay ngoài điều kiện.",
+        "Hai điều kiện về khách hàng nối bằng OR; điều kiện về order_id nối bằng AND. Đặt phần OR trong dấu ngoặc: WHERE (customer_id = 1 OR ...) AND ...",
+        "SELECT order_id, customer_id FROM orders WHERE ..."
       ],
       "validation": {
         "mode": "result"

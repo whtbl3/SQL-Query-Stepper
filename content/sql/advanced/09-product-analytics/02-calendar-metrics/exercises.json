@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "exercises": [
+    {
+      "id": "sql-advanced-calendar-metrics-ex1",
+      "type": "sql_read_only",
+      "title": "Giữ ngày không có sự kiện",
+      "instructions": "Trả day, dau và active_2d cho mọi ngày có trong calendar. active_2d đếm người khác nhau trong ngày báo cáo và ngày liền trước. Sắp day tăng dần.",
+      "difficulty": "medium",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [],
+      "starter_code": "WITH calendar(day) AS (\n  VALUES (DATE '2026-05-01'), (DATE '2026-05-02'), (DATE '2026-05-03')\n), events(event_day, user_id) AS (\n  VALUES (DATE '2026-05-01', 'A'), (DATE '2026-05-01', 'A'),\n         (DATE '2026-05-03', 'B'), (DATE '2026-05-03', 'C')\n)\nSELECT * FROM calendar;",
+      "hints": [
+        "Báo cáo có một dòng cho mỗi ngày yêu cầu, nên bắt đầu từ calendar thay vì từ event.",
+        "Ngày 2 không có event. A vẫn thuộc cửa sổ ngày 2 nếu hoạt động ngày 1. Kiểm tra kết quả ngày 2 trước.",
+        "LEFT JOIN theo khoảng ngày, rồi dùng COUNT DISTINCT hai lần, trong đó một phép đếm có FILTER đúng ngày.",
+        "SELECT c.day, COUNT(DISTINCT ...) FILTER (WHERE ...) AS dau, COUNT(DISTINCT ...) AS active_2d FROM calendar c LEFT JOIN events e ON ... GROUP BY ..."
+      ],
+      "validation": {
+        "mode": "result"
+      }
+    }
+  ]
+}

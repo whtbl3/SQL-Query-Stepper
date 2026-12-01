@@ -13,8 +13,10 @@
       ],
       "starter_code": "SELECT customer_id\nFROM customers;",
       "hints": [
-        "COUNT(*) đếm số dòng.",
-        "COUNT(*) AS total_customers, và bỏ cột customer_id khỏi SELECT."
+        "Hãy xác định tập dòng nguồn của báo cáo trước. Phép tổng hợp trả một dòng cho toàn bộ tập đó.",
+        "Đọc trước vài dòng từ customers. Kiểm tra dữ liệu nào đi tới kết quả.",
+        "COUNT(*) đếm số dòng. COUNT(*) AS total_customers, và bỏ cột customer_id khỏi SELECT.",
+        "SELECT ... AS total_customers FROM customers"
       ],
       "validation": {
         "mode": "result"
@@ -32,8 +34,10 @@
       ],
       "starter_code": "SELECT customer_id, email\nFROM customers;",
       "hints": [
-        "COUNT(*) đếm mọi dòng; COUNT(cột) chỉ đếm giá trị khác NULL.",
-        "COUNT(*) AS total_customers, COUNT(email) AS ..."
+        "Hãy xác định tập dòng nguồn của báo cáo trước. Phép tổng hợp trả một dòng cho toàn bộ tập đó.",
+        "Đọc trước vài dòng từ customers. Kiểm tra dữ liệu nào đi tới kết quả.",
+        "COUNT(*) đếm mọi dòng; COUNT(cột) chỉ đếm giá trị khác NULL. COUNT(*) AS total_customers, COUNT(email) AS ...",
+        "SELECT ... AS total_customers, ... AS customers_with_email FROM customers"
       ],
       "validation": {
         "mode": "result"
@@ -51,8 +55,10 @@
       ],
       "starter_code": "SELECT product_id, unit_price\nFROM products;",
       "hints": [
-        "Dùng MIN, MAX, AVG trên cột unit_price.",
-        "Làm tròn: ROUND(AVG(unit_price), 2) AS average_price."
+        "Hãy xác định tập dòng nguồn của báo cáo trước. Phép tổng hợp trả một dòng cho toàn bộ tập đó.",
+        "Đọc trước vài dòng từ products. Kiểm tra dữ liệu nào đi tới kết quả.",
+        "Dùng MIN, MAX, AVG trên cột unit_price. Làm tròn: ROUND(AVG(unit_price), 2) AS average_price.",
+        "SELECT ... AS lowest_price, ... AS highest_price, ... AS average_price FROM products"
       ],
       "validation": {
         "mode": "result"
@@ -70,8 +76,10 @@
       ],
       "starter_code": "SELECT product_id, unit_price\nFROM products;",
       "hints": [
-        "WHERE lọc dòng trước, rồi COUNT mới đếm các dòng còn lại.",
-        "SELECT COUNT(*) AS product_count FROM products WHERE ..."
+        "Hãy xác định tập dòng nguồn của báo cáo trước. Phép tổng hợp trả một dòng cho toàn bộ tập đó.",
+        "Đọc trước vài dòng từ products. Thử một dòng thỏa điều kiện và một dòng ngay ngoài điều kiện.",
+        "WHERE lọc dòng trước, rồi COUNT mới đếm các dòng còn lại. SELECT COUNT(*) AS product_count FROM products WHERE ...",
+        "SELECT ... AS product_count FROM products WHERE ..."
       ],
       "validation": {
         "mode": "result"
@@ -89,8 +97,10 @@
       ],
       "starter_code": "SELECT order_id, customer_id\nFROM orders;",
       "hints": [
-        "Điều kiện về NULL dùng IS NULL.",
-        "SELECT COUNT(*) AS guest_order_count FROM orders WHERE customer_id IS NULL."
+        "Hãy xác định tập dòng nguồn của báo cáo trước. Phép tổng hợp trả một dòng cho toàn bộ tập đó.",
+        "Đọc trước vài dòng từ orders. Thử một dòng thỏa điều kiện và một dòng ngay ngoài điều kiện.",
+        "Điều kiện về NULL dùng IS NULL. SELECT COUNT(*) AS guest_order_count FROM orders WHERE customer_id IS NULL.",
+        "SELECT ... AS guest_order_count FROM orders WHERE ..."
       ],
       "validation": {
         "mode": "result"

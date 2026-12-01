@@ -21,11 +21,9 @@ status: published
 
 # Bài 13. Các hàm số trong SQL — ROUND, ABS, CEIL và FLOOR
 
-Ở Bài 12, bạn đã biết tính toán trong `SELECT`. Nhưng nếu phép chia cho ra `8.42` thùng hàng, chúng ta phải chuẩn bị bao nhiêu thùng? Nếu sản phẩm đắt hơn hoặc rẻ hơn giá chuẩn, làm sao đo được **mức chênh lệch** mà không quan tâm dấu âm hay dương?
+Ở Bài 12, ta đã tính được giá trị mới cho từng dòng sản phẩm. Lần này, kho cần biết phải chuẩn bị bao nhiêu thùng cho từng loại hàng. Nếu phép chia cho khoảng 8,42 thùng, cần 9 thùng để chứa hết và chỉ có 8 thùng đầy. Ta sẽ dùng các hàm khác nhau cho hai câu hỏi đó, rồi tìm giá gần một mức tham chiếu. Trong các báo cáo đọc bảng `products`, mỗi dòng kết quả vẫn đại diện cho một sản phẩm.
 
-Các hàm `ROUND`, `CEIL`, `FLOOR` và `ABS` giúp giải quyết những câu hỏi đó.
-
-## 1. ROUND — Làm tròn kết quả
+## ROUND — Làm tròn kết quả
 
 Chalkline Store có các mức giá:
 
@@ -35,7 +33,7 @@ Chalkline Store có các mức giá:
 | 2 | 30.00 |
 | 3 | 40.00 |
 
-Giả sử mỗi mức giá được chia thành 12 phần bằng nhau:
+Giả sử mỗi mức giá được chia thành 12 phần bằng nhau. `ROUND` nhận giá trị cần làm tròn ở đối số đầu tiên và số chữ số thập phân cần giữ ở đối số thứ hai.
 
 ```sql runnable
 SELECT
@@ -53,15 +51,21 @@ ORDER BY product_id;
 | 2 | 30.00 | 2.50 |
 | 3 | 40.00 | 3.33 |
 
-`ROUND(unit_price / 12, 2)` thực hiện phép chia trước, sau đó làm tròn đến hai chữ số thập phân. Với Product 3, `40 / 12` có phần lẻ kéo dài nên sau khi làm tròn còn `3.33`.
+`ROUND(unit_price / 12, 2)` thực hiện phép chia trước, sau đó làm tròn đến hai chữ số thập phân. Với sản phẩm 3, giá có kiểu `numeric` nên `40.00 / 12` cho kết quả xấp xỉ `3.333…`. Làm tròn kết quả này được `3.33`.
 
-Nếu muốn làm tròn đến số nguyên, hãy đổi tham số thứ hai thành `0`:
+Với dữ liệu `numeric` như giá trong bài, `ROUND` mặc định làm tròn đến số nguyên gần nhất nếu bỏ đối số thứ hai, tương đương truyền `0`. Khi số nằm đúng giữa hai kết quả, PostgreSQL chọn số xa 0 hơn. Hãy thử hai điểm giữa để thấy hướng làm tròn cho cả số dương và số âm.
 
-```sql
-ROUND(unit_price / 12, 0)
+```sql runnable
+SELECT
+    ROUND(2.5) AS positive_midpoint,
+    ROUND(-2.5) AS negative_midpoint;
 ```
 
-## 2. CEIL — Làm tròn lên để đủ số thùng
+| positive_midpoint | negative_midpoint |
+|---:|---:|
+| 3 | -3 |
+
+## CEIL — Làm tròn lên để đủ số thùng
 
 Một thùng chứa **tối đa 12 sản phẩm**. Trong kho đang có:
 
@@ -91,9 +95,9 @@ ORDER BY product_id;
 | 2 | 102 | 9 |
 | 3 | 103 | 9 |
 
-Tại sao là `12.0` mà không phải `12`? Vì `stock_quantity` là số nguyên. Dùng `12.0` giúp phép chia giữ phần thập phân **trước khi** `CEIL` làm tròn. Nếu viết `stock_quantity / 12`, phép chia số nguyên có thể bỏ phần lẻ trước và làm kết quả sai.
+Theo dấu số tồn 101 của sản phẩm 1. Với `101 / 12.0`, `CEIL` nhận khoảng 8.42 và trả 9. Với `101 / 12`, PostgreSQL chia hai số nguyên và trả 8 ngay ở bước chia. `CEIL(8)` vẫn bằng 8, chỉ đủ chỗ cho 96 món.
 
-## 3. FLOOR — Đếm số thùng đầy
+## FLOOR — Đếm số thùng đầy
 
 Vẫn là 101 sản phẩm, nhưng bây giờ câu hỏi khác: có thể đóng **bao nhiêu thùng đầy 12 sản phẩm**? Chỉ có 8 thùng đầy, vì số sản phẩm còn lại chưa đủ thêm một thùng.
 
@@ -115,9 +119,17 @@ ORDER BY product_id;
 | 2 | 102 | 8 |
 | 3 | 103 | 8 |
 
-Cùng một dữ liệu, `CEIL` trả lời “cần mấy thùng để chứa hết”, còn `FLOOR` trả lời “có bao nhiêu thùng đầy”.
+Tám thùng đầy chứa `8 × 12 = 96` món. Năm món còn lại cần thùng thứ chín. Để kiểm tra điều gì xảy ra quanh một điểm chia hết, thử thùng giả định chứa 6 món và theo dõi số thùng cần lẫn số thùng đầy.
 
-## 4. So sánh ba cách làm tròn
+| Số món | Phép chia thập phân | Số thùng cần (CEIL) | Số thùng đầy (FLOOR) |
+|---:|---:|---:|---:|
+| 11 | 11 / 6.0 ≈ 1.83 | 2 | 1 |
+| 12 | 12 / 6.0 = 2 | 2 | 2 |
+| 13 | 13 / 6.0 ≈ 2.17 | 3 | 2 |
+
+Khi vừa đủ 12 món, hai hàm cùng trả 2. Thêm món thứ 13 thì cần chuẩn bị thùng thứ ba. Làm tròn gần nhất bằng `ROUND(13.0 / 6)` chỉ cho 2 thùng, tức chỗ cho 12 món.
+
+## So sánh ba cách làm tròn
 
 | Giá trị | ROUND đến số nguyên | CEIL | FLOOR |
 |---:|---:|---:|---:|
@@ -126,9 +138,7 @@ Cùng một dữ liệu, `CEIL` trả lời “cần mấy thùng để chứa h
 | 2.50 | 3 | 3 | 2 |
 | 7.00 | 7 | 7 | 7 |
 
-`ROUND` làm tròn theo độ chính xác yêu cầu. `CEIL` chọn số nguyên nhỏ nhất không bé hơn giá trị ban đầu; `FLOOR` chọn số nguyên lớn nhất không lớn hơn giá trị ban đầu.
-
-Với số âm, điều này vẫn đúng:
+Với số âm, hãy đặt đầu vào giữa hai số nguyên. Số `-2.2` nằm giữa `-3` và `-2`. `CEIL` chọn đầu trên và `FLOOR` chọn đầu dưới.
 
 ```sql runnable
 SELECT CEIL(-2.2) AS rounded_up, FLOOR(-2.2) AS rounded_down;
@@ -138,9 +148,7 @@ SELECT CEIL(-2.2) AS rounded_up, FLOOR(-2.2) AS rounded_down;
 |---:|---:|
 | -2 | -3 |
 
-`FLOOR(-2.2)` bằng `-3`, không phải `-2`. Vì vậy, `FLOOR` không đơn thuần là xóa phần thập phân.
-
-## 5. ABS — Đo mức chênh lệch
+## ABS — Đo mức chênh lệch
 
 Giả sử mức giá tham chiếu là **50 USD**. Có sản phẩm cao hơn 50 USD, có sản phẩm thấp hơn. Nếu chỉ quan tâm chênh lệch **bao nhiêu USD**, chúng ta dùng giá trị tuyệt đối.
 
@@ -170,7 +178,7 @@ ORDER BY product_id;
 | 3 | 40.00 | 10.00 |
 | 4 | 50.00 | 0.00 |
 
-Nếu muốn tìm **ba sản phẩm có giá gần 50 USD nhất**, hãy sắp xếp theo chênh lệch tăng dần:
+Nếu còn cần biết giá cao hay thấp hơn mốc, giữ thêm cột `unit_price - 50` để đọc dấu. Để tìm **ba sản phẩm có giá gần 50 USD nhất** trên cả bảng, hãy sắp xếp theo khoảng cách tăng dần.
 
 ```sql runnable
 SELECT
@@ -182,9 +190,15 @@ ORDER BY price_difference ASC, product_id ASC
 LIMIT 3;
 ```
 
-Câu SQL sẽ ưu tiên sản phẩm có độ chênh lệch nhỏ nhất. Bạn đã biết `ORDER BY` và `LIMIT` từ Bài 06.
+| product_id | unit_price | price_difference |
+|---:|---:|---:|
+| 4 | 50.00 | 0.00 |
+| 9 | 50.00 | 0.00 |
+| 14 | 50.00 | 0.00 |
 
-## 6. Chọn hàm theo câu hỏi
+Khi bỏ `WHERE`, các sản phẩm khác có giá 50.00 như 19, 24 và 29 cũng có khoảng cách bằng 0. `ORDER BY` từ Bài 06 sắp theo khoảng cách trước, rồi dùng `product_id ASC` để xếp các dòng đồng hạng theo mã tăng dần. `LIMIT 3` giữ ba dòng đầu trong thứ tự đó. Nếu bỏ khóa sắp xếp thứ hai, PostgreSQL có thể chọn ba mã khác trong các dòng có khoảng cách bằng 0.
+
+## Chọn hàm theo câu hỏi
 
 | Bạn cần làm gì? | Hàm phù hợp |
 |---|---|
@@ -192,6 +206,8 @@ Câu SQL sẽ ưu tiên sản phẩm có độ chênh lệch nhỏ nhất. Bạn
 | Chuẩn bị đủ số thùng để chứa hết hàng | `CEIL(quantity / capacity)` (chia thập phân) |
 | Tính số thùng có đủ số lượng | `FLOOR(quantity / capacity)` (chia thập phân) |
 | Tìm chênh lệch giá không xét dấu | `ABS(value - target)` |
+
+Các ví dụ giá tiền dùng kiểu `numeric`. PostgreSQL có thể xử lý điểm giữa của `ROUND` trên kiểu dấu phẩy động `double precision` theo quy tắc của nền tảng chạy cơ sở dữ liệu.
 
 ## Kết luận
 

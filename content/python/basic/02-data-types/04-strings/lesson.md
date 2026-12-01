@@ -20,6 +20,10 @@ String là một sequence ký tự có type `str`. Các ký tự có vị trí: 
 
 Một dòng tên lấy từ danh sách có thể có space ở hai đầu, còn thông báo bạn muốn in lại cần tên gọn gàng. Nếu sửa từng ký tự bằng tay, bạn phải biết trước tên dài bao nhiêu và space nằm ở đâu. String có sẵn các operation để đọc phần mình cần, tạo một bản sạch rồi đặt value vào câu thông báo. Điều quan trọng là phân biệt operation nào **đọc** string, operation nào **trả string mới**, và name nào đang giữ kết quả.
 
+## Điều bạn cần làm được
+
+Bạn cần tạo text từ value mà không nhầm định dạng hiển thị với thay đổi dữ liệu gốc và xử lý đúng khoảng trắng ở đầu vào.
+
 ## Mô hình một sequence không sửa tại chỗ
 
 Hãy hình dung string như các ký tự có vị trí cố định. `"Maya"` có bốn vị trí `0`, `1`, `2`, `3`; index âm đếm từ cuối. Một lời gọi `strip()` tạo object kết quả mới, không tẩy ký tự trong object cũ:
@@ -168,6 +172,26 @@ Sửa thành `print(f"{name}")` để Python đánh giá `name` trong ngoặc nh
 ## Trường hợp biên và giới hạn
 
 Empty string `""` có độ dài `0` và slice của nó vẫn là string rỗng, nhưng bất kỳ index đơn nào cũng gây `IndexError`. `strip()` trên `""` cũng trả string rỗng. Whitespace ở giữa hai từ không bị `strip()` xóa; nếu bạn muốn thay đổi phần giữa, cần operation khác và phải nói rõ quy tắc mong muốn. Với string rất dài, mỗi lần `strip()` hay nối string tạo kết quả mới; tránh tưởng rằng các lời gọi lặp lại miễn phí.
+
+## Tạo một nhãn mà vẫn giữ số để tính
+
+```python
+product = "  Notebook  "
+price = 12.5
+label = f"{product.strip()}: {price:.2f}"
+print(label)
+print(price * 2)
+```
+
+Output là `Notebook: 12.50` rồi `25.0`. strip tạo string không có khoảng trắng hai đầu cho nhãn; nó không sửa product tại chỗ. Phần :.2f điều khiển cách price được biểu diễn trong string, không đổi price thành một số khác để tính toán.
+
+### Tách ba quyết định về văn bản
+
+Một tên sản phẩm có thể cần giữ cách viết để hiển thị, nhưng cần một bản chuẩn hóa để tìm kiếm. Hãy giữ bản gốc nếu người dùng còn cần nhìn thấy nó, rồi tạo kết quả xử lý riêng. Không tự lower mọi tên chỉ vì thao tác đó thuận tiện.
+
+String rỗng có length bằng 0; string chỉ chứa khoảng trắng có length lớn hơn 0 nhưng có thể thành rỗng sau strip. Nếu quy tắc không cho phép tên trống, cần kiểm tra đúng phiên bản đã chuẩn hóa.
+
+Thử product bằng "Notebook", " Notebook " và "   ". Ba trường hợp giúp bạn phân biệt text có khoảng trắng trang trí với đầu vào thực sự thiếu nội dung.
 
 ## Giữ lại trước khi học input
 

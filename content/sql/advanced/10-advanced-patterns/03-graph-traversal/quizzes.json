@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "sql-advanced-graph-traversal-q1",
+      "type": "multiple_choice",
+      "prompt": "C xuất hiện hai lần trong paths. Điều gì phải xảy ra ở đầu ra về khoảng cách?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Một dòng C với MIN(hops) = 2."
+        },
+        {
+          "id": "b",
+          "text": "Hai dòng C vì có hai đường."
+        },
+        {
+          "id": "c",
+          "text": "Một dòng C với tổng hops bằng 4."
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      },
+      "hints": [
+        "Xác định mỗi dòng đầu ra đại diện một đường hay một điểm đến."
+      ]
+    }
+  ]
+}

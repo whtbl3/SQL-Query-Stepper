@@ -98,23 +98,23 @@
     {
       "id": "sql-intermediate-12-quiz-04",
       "type": "multiple_choice",
-      "prompt": "What does SUM(...) OVER(ORDER BY ... ROWS UNBOUNDED PRECEDING...) usually work out?",
+      "prompt": "Customer A has order 101 on June 1 for 100, then orders 102 and 103 on June 2 for 200 and 150. What does SUM(amount) OVER (PARTITION BY customer_id ORDER BY order_date) return for 102 and 103?",
       "options": [
         {
           "id": "a",
-          "text": "A running total"
+          "text": "450 and 450. The orders share a date, so the default frame includes both."
         },
         {
           "id": "b",
-          "text": "A distinct count"
+          "text": "300 and 450. The default frame always stops at each order’s physical position."
         },
         {
           "id": "c",
-          "text": "A JOIN"
+          "text": "200 and 150. The default frame reads only the current row."
         },
         {
           "id": "d",
-          "text": "An index"
+          "text": "350 and 350. The default frame reads only the current day."
         }
       ],
       "feedback": {

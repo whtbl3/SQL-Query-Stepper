@@ -13,7 +13,10 @@
       ],
       "starter_code": "SELECT status\nFROM orders\nWHERE order_id IN (1,4)\nORDER BY status;",
       "hints": [
-        "Ghép hai SELECT bằng UNION."
+        "Xác định mỗi dòng kết quả đại diện điều gì. Kiểm tra status được tính đúng ở cấp đó.",
+        "Đọc trước vài dòng từ orders. Thử một dòng thỏa điều kiện và một dòng ngay ngoài điều kiện.",
+        "Ghép hai SELECT bằng UNION.",
+        "SELECT status FROM orders WHERE ..."
       ],
       "validation": {
         "mode": "result"
@@ -31,7 +34,10 @@
       ],
       "starter_code": "SELECT status\nFROM orders\nWHERE order_id IN (1,4)\nORDER BY status;",
       "hints": [
-        "INTERSECT chỉ lấy phần chung."
+        "Xác định mỗi dòng kết quả đại diện điều gì. Kiểm tra status được tính đúng ở cấp đó.",
+        "Đọc trước vài dòng từ orders. Thử một dòng thỏa điều kiện và một dòng ngay ngoài điều kiện.",
+        "INTERSECT chỉ lấy phần chung.",
+        "SELECT status FROM orders WHERE ..."
       ],
       "validation": {
         "mode": "result"

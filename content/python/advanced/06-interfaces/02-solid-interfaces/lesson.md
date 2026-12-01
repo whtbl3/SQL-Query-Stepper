@@ -16,6 +16,10 @@ runtime_target: CPython 3.12
 
 # Thiết kế qua interface
 
+## Điều bạn cần làm được
+
+Bạn cần dùng nguyên tắc thiết kế để xử lý một thay đổi cụ thể, thay vì áp dụng thêm lớp trừu tượng chỉ để khớp tên một nguyên tắc.
+
 ## Khi một class biết quá nhiều class khác
 
 Giả sử mỗi lần thêm một kiểu formatter, ta lại sửa một chuỗi `if` trong hàm xử lý chính. Hàm ấy phải biết tên mọi formatter. Nó lớn dần theo số lựa chọn và một thay đổi nhỏ có thể ảnh hưởng nhánh cũ.
@@ -155,6 +159,26 @@ Nếu `"title"` là style cần hỗ trợ, thêm `TitleFormatter` rồi đưa o
 ## Trường hợp biên và giới hạn
 
 Với `items=[]`, `" | ".join(...)` trả string rỗng và không gọi formatter; một formatter lỗi có thể chưa bị phát hiện. Test thêm ít nhất một item cho mỗi implementation. Một formatter có state mutable có thể cho output khác sau nhiều lần gọi; nếu consumer cần kết quả ổn định, contract phải nói rõ điều đó. Interface nhỏ không tự bảo vệ khỏi side effect, return sai type hoặc exception sai. Khi chỉ có một cách format cố định, một function thường có thể rõ hơn cả Protocol và nhiều class; abstraction nên giải quyết một nhu cầu biến thể thật.
+
+## Một thay đổi báo cáo cho thấy ranh giới trách nhiệm
+
+Giả sử function đang đọc CSV, tính tổng và gửi email. Khi thêm đầu vào JSON, bạn không muốn sửa công thức tính. Khi đổi email sang tải file, bạn không muốn sửa parser. Hai thay đổi ấy chỉ ra các phần có lý do thay đổi độc lập.
+
+Xem hình như một bài kiểm tra thiết kế: nếu chỉ đổi định dạng output, phần nào thực sự có lý do phải đổi?
+
+![Tính toán và trình bày có ranh giới nhỏ, có thể thay một phần mà không sửa phần còn lại.](/images/lessons/python-interfaces.svg)
+
+Một interface nhỏ giữ việc thay formatter không lan vào công thức tính tổng. Nhưng nếu output đổi từ một string sang luồng nhiều phần, contract cũng đổi và cần được thiết kế lại. Không nên giữ nguyên tên interface rồi giấu khác biệt lớn về return value hoặc side effect bên trong implementation.
+
+Có thể tách thành read_records, summarize và deliver, với dữ liệu trung gian được mô tả rõ. Không bắt buộc mỗi phần phải là class. Một function thuần nhận records và trả summary thường đã là một ranh giới kiểm thử tốt.
+
+### Thay thế phải giữ điều caller đang dựa vào
+
+Một reader mới không chỉ cần có method read. Nếu reader cũ trả iterator record hợp lệ còn reader mới trả cả lỗi dưới dạng string lẫn record, caller phải biết thêm một hợp đồng khác. Hoặc chuẩn hóa lỗi ở ranh giới reader, hoặc cập nhật giao diện một cách tường minh.
+
+Dependency injection chỉ có ích khi làm dependency rõ và cho phép một thay đổi có ý nghĩa. Truyền mười service vào một object nhỏ có thể là dấu hiệu trách nhiệm chưa được chia hợp lý, không tự chứng minh thiết kế linh hoạt.
+
+Hãy đánh giá thiết kế bằng hai câu hỏi thực tế: một thay đổi dự kiến cần sửa những phần nào, và mỗi phần có thể kiểm tra độc lập bằng dữ liệu nhỏ không? Số lượng pattern hay interface không phải thước đo chất lượng.
 
 ## Tóm tắt
 

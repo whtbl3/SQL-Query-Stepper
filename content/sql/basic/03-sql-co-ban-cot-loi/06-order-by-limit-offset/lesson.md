@@ -30,9 +30,9 @@ status: published
 
 # ORDER BY, LIMIT và OFFSET — Sắp xếp và giới hạn kết quả
 
-Bạn đã biết dùng `WHERE` để tìm các dòng mình cần. Nhưng khi một bảng có nhiều sản phẩm, người quản lý có thể muốn xem **sản phẩm đắt nhất trước**, hoặc chỉ xem **năm dòng trên mỗi trang**. Đó là công việc của `ORDER BY`, `LIMIT` và `OFFSET`.
+Một danh sách sản phẩm cần mở ở món đắt nhất, mỗi trang chỉ hiển thị một số dòng. Muốn biết trang đầu gồm những món nào, trước hết hãy quyết định thứ tự của toàn bộ danh sách. Ta thử trước trên một danh sách tên để thấy một cột quyết định thứ tự ra sao, rồi áp dụng cách đó cho giá và chia trang.
 
-## 1. ORDER BY — Sắp xếp theo một cột
+## ORDER BY — Sắp xếp theo một cột
 
 Đây là một vài khách hàng trong Chalkline Store:
 
@@ -70,9 +70,9 @@ Trong ba dòng trên, thứ tự giảm dần là:
 
 `DESC` nghĩa là giảm dần. Hãy nhớ rằng khi không có `ORDER BY`, PostgreSQL **không bảo đảm thứ tự trả về**. Vì vậy, nếu thứ tự quan trọng, bạn phải viết rõ trong SQL.
 
-## 2. Sắp xếp giá sản phẩm
+## Sắp xếp giá và phân định khi bằng giá
 
-Bảng `products` chứa giá sản phẩm ở cột `unit_price`. Hãy xem sáu sản phẩm đầu tiên:
+Bảng `products` lưu giá ở cột `unit_price`. Lấy tám sản phẩm có mã từ 1 đến 8 của Chalkline Store để dùng xuyên suốt ví dụ sắp giá và chia trang.
 
 | product_id | unit_price |
 | ---: | ---: |
@@ -82,122 +82,121 @@ Bảng `products` chứa giá sản phẩm ở cột `unit_price`. Hãy xem sáu
 | 4 | 50.00 |
 | 5 | 10.00 |
 | 6 | 20.00 |
+| 7 | 30.00 |
+| 8 | 40.00 |
 
-Để sắp các sản phẩm này theo giá từ cao xuống thấp:
+Sản phẩm 3 và 8 đều giá 40. Nếu chỉ viết `ORDER BY unit_price DESC`, PostgreSQL xếp cả hai sau giá 50 và trước giá 30. Hai món có thể đổi chỗ cho nhau. Ta cần một **khóa phụ**, tức tiêu chí dùng khi giá bằng nhau. Hãy dùng mã sản phẩm nhỏ trước.
 
 ```sql runnable
 SELECT product_id, unit_price
 FROM products
-WHERE product_id >= 1 AND product_id <= 6
-ORDER BY unit_price DESC;
+WHERE product_id >= 1 AND product_id <= 8
+ORDER BY unit_price DESC, product_id;
 ```
 
-Kết quả:
+PostgreSQL so giá giảm dần. Chỉ khi giá bằng nhau, nó mới so mã. Hướng của mỗi khóa độc lập. Vì không ghi hướng cho `product_id`, khóa này mặc định dùng `ASC` ngay cả khi giá dùng `DESC`. Danh sách sau khi sắp có các vị trí sau.
 
-| product_id | unit_price |
-| ---: | ---: |
-| 1 | 75.00 |
-| 4 | 50.00 |
-| 3 | 40.00 |
-| 2 | 30.00 |
-| 6 | 20.00 |
-| 5 | 10.00 |
+| Vị trí | product_id | unit_price |
+| ---: | ---: | ---: |
+| 1 | 1 | 75.00 |
+| 2 | 4 | 50.00 |
+| 3 | 3 | 40.00 |
+| 4 | 8 | 40.00 |
+| 5 | 2 | 30.00 |
+| 6 | 7 | 30.00 |
+| 7 | 6 | 20.00 |
+| 8 | 5 | 10.00 |
 
-Chúng ta vẫn lấy sáu sản phẩm đó, nhưng thứ tự đã thay đổi theo giá.
+## LIMIT — Lấy ba dòng ở đầu danh sách
 
-## 3. Nếu hai sản phẩm có cùng giá thì sao?
-
-Trong Chalkline Store, sản phẩm số 3 và số 8 đều có giá `40.00`. Nếu chỉ viết `ORDER BY unit_price DESC`, PostgreSQL không phải đặt hai sản phẩm này theo một thứ tự cụ thể.
-
-Muốn sản phẩm có mã nhỏ hơn đứng trước khi bằng giá, hãy thêm cột thứ hai:
+Thêm `LIMIT 3` để lấy tối đa ba dòng đầu của danh sách tám món vừa sắp. Trước khi chạy, hãy dự đoán sản phẩm nào giữ vị trí thứ ba nếu chỉ đổi hướng ở khóa phụ thành `product_id DESC`.
 
 ```sql runnable
 SELECT product_id, unit_price
 FROM products
-ORDER BY unit_price DESC, product_id ASC;
-```
-
-PostgreSQL sẽ sắp theo giá giảm dần trước. Khi giá bằng nhau, nó dùng `product_id` tăng dần để quyết định thứ tự.
-
-Cách nhớ đơn giản: **cột thứ nhất là tiêu chí ưu tiên; cột thứ hai dùng khi tiêu chí đầu bằng nhau**. Với những danh sách cần thứ tự ổn định, thêm một khóa định danh làm tiêu chí cuối thường rất hữu ích.
-
-## 4. LIMIT — Chỉ lấy một số dòng đầu
-
-Nếu chỉ muốn xem ba sản phẩm đắt nhất trong sáu sản phẩm đầu tiên:
-
-```sql runnable
-SELECT product_id, unit_price
-FROM products
-WHERE product_id >= 1 AND product_id <= 6
-ORDER BY unit_price DESC, product_id ASC
+WHERE product_id >= 1 AND product_id <= 8
+ORDER BY unit_price DESC, product_id
 LIMIT 3;
 ```
 
-Kết quả:
-
 | product_id | unit_price |
 | ---: | ---: |
 | 1 | 75.00 |
 | 4 | 50.00 |
 | 3 | 40.00 |
 
-`LIMIT 3` có nghĩa là lấy **tối đa ba dòng đầu** sau khi sắp xếp. Nếu truy vấn chỉ tìm được hai dòng, kết quả cũng chỉ có hai dòng.
+Với mã tăng dần, vị trí thứ ba là sản phẩm 3. Đổi thành `product_id DESC` thì sản phẩm 8 đứng thứ ba, nên mã trả về là `1, 4, 8`. Giá ở cả ba vị trí vẫn là 75, 50 và 40. `ORDER BY` đặt thứ tự, còn `LIMIT` dừng sau tối đa ba dòng.
 
-Điều quan trọng: `LIMIT 3` không tự hiểu “ba sản phẩm đắt nhất”. Chính `ORDER BY unit_price DESC` mới xác định sản phẩm nào đứng đầu; `LIMIT` chỉ giới hạn số dòng.
+## OFFSET — Bỏ qua các dòng đầu
 
-## 5. OFFSET — Bỏ qua những dòng đầu tiên
-
-Giả sử bạn muốn hiển thị danh sách sản phẩm thành từng trang, mỗi trang ba sản phẩm.
-
-**Trang 1:**
+Để lấy một đoạn ở giữa danh sách, dùng `OFFSET` để bỏ qua số dòng ở đầu rồi dùng `LIMIT` để đếm số dòng cần lấy. Giá trị mặc định khi bỏ `OFFSET` là 0. Bỏ `LIMIT` thì lấy toàn bộ phần còn lại. Trước khi chạy, dùng cột **Vị trí** của bảng đã sắp để dự đoán hai dòng sau khi bỏ vị trí 1 và 2.
 
 ```sql runnable
 SELECT product_id, unit_price
 FROM products
-WHERE product_id >= 1 AND product_id <= 6
-ORDER BY product_id
-LIMIT 3 OFFSET 0;
+WHERE product_id >= 1 AND product_id <= 8
+ORDER BY unit_price DESC, product_id
+LIMIT 2 OFFSET 2;
 ```
 
-| product_id | unit_price |
-| ---: | ---: |
-| 1 | 75.00 |
-| 2 | 30.00 |
-| 3 | 40.00 |
+| Phần thêm sau `ORDER BY` | Vị trí giữ | Mã sản phẩm |
+| --- | --- | --- |
+| `LIMIT 2 OFFSET 2` | 3, 4 | 3, 8 |
+| `LIMIT 3 OFFSET 6` | 7, 8 | 6, 5 |
+| `OFFSET 2` | 3–8 | 3, 8, 2, 7, 6, 5 |
 
-**Trang 2:**
+`LIMIT 2 OFFSET 2` giữ hai sản phẩm đồng giá 40. Với `LIMIT 3 OFFSET 6`, chỉ hai dòng cuối còn lại. Khi bỏ `LIMIT` và chỉ dùng `OFFSET 2`, kết quả có sáu dòng, từ mã 3 đến mã 5 theo thứ tự trong bảng.
+
+Sơ đồ bên dưới minh họa cùng cách cắt với năm sản phẩm có mã 1–5, lần này sắp giá tăng dần. Bỏ vị trí của mã 5 và 2, rồi lấy mã 3 và 4.
+
+![Sắp năm mức giá tăng dần, bỏ 10 và 30, rồi lấy 40 và 50.](/images/lessons/sql-sort-slice.svg)
+
+### Khi có sản phẩm mới giữa hai lần mở trang
+
+Ta dùng lại giá của tám sản phẩm ở trên để mô phỏng một danh sách thay đổi. `VALUES` tạo các dòng mẫu ngay trong truy vấn. `AS sample_products(product_id, unit_price)` đặt tên cho nguồn dữ liệu và hai cột. Câu `SELECT` đọc toàn bộ mẫu, nên ta có thể thêm một dòng vào `VALUES` để thử mà không cần ghi vào Chalkline Store.
 
 ```sql runnable
 SELECT product_id, unit_price
-FROM products
-WHERE product_id >= 1 AND product_id <= 6
-ORDER BY product_id
-LIMIT 3 OFFSET 3;
+FROM (VALUES
+    (1, 75.00), (2, 30.00), (3, 40.00), (4, 50.00),
+    (5, 10.00), (6, 20.00), (7, 30.00), (8, 40.00)
+) AS sample_products(product_id, unit_price)
+ORDER BY unit_price ASC, product_id
+LIMIT 3;
 ```
 
-| product_id | unit_price |
-| ---: | ---: |
-| 4 | 50.00 |
-| 5 | 10.00 |
-| 6 | 20.00 |
+Lần đầu, trang 1 trả về `5, 6, 2`. Hai món 2 và 7 cùng giá 30, nên mã 2 đứng trước và lấy chỗ cuối trang. Để mô phỏng một sản phẩm mới xuất hiện trước khi mở trang 2, thêm `, (31, 5.00)` sau `(8, 40.00)` trong `VALUES` rồi đổi dòng cuối thành `LIMIT 3 OFFSET 3;`. So sánh các vị trí đã sắp trước và sau khi thêm dòng.
 
-`OFFSET 3` có nghĩa là bỏ qua ba dòng đầu tiên, sau đó `LIMIT 3` lấy tối đa ba dòng tiếp theo. Đây là một cách tạo phân trang đơn giản.
+| Vị trí sau khi sắp | Trước khi thêm (8 sản phẩm) | Sau khi thêm (9 sản phẩm) |
+| --- | --- | --- |
+| 1–3 (`LIMIT 3`) | 5, 6, **2** | 31, 5, 6 |
+| 4–6 (`LIMIT 3 OFFSET 3`) | 7, 3, 8 | **2**, 7, 3 |
+| Từ 7 trở đi | 4, 1 | 8, 4, 1 |
 
-Tuy nhiên, nếu có sản phẩm được thêm hoặc xóa giữa lúc xem các trang, vị trí dòng có thể thay đổi. Với những hệ thống dữ liệu lớn, người ta còn dùng các kỹ thuật phân trang khác; ở đây bạn chỉ cần nắm cách `LIMIT` và `OFFSET` hoạt động.
+Giá 5 đưa mã 31 lên đầu, đẩy mã 2 từ vị trí 3 xuống vị trí 4. `OFFSET 3` bỏ ba dòng đầu của lần chạy hiện tại, giờ là `31, 5, 6`. Vì vậy, người đã xem trang 1 trước khi thêm dòng sẽ gặp lại mã 2 ở trang 2. Khóa phụ duy nhất giữ thứ tự ổn định khi dữ liệu đầu vào cố định.
 
-## 6. Sắp xếp khi có NULL
+## NULLS FIRST và NULLS LAST
 
-Trong `customers`, một vài người chưa có địa chỉ email. Khi sắp xếp theo email tăng dần, PostgreSQL mặc định đặt NULL ở cuối. Nếu muốn đặt NULL lên đầu, bạn có thể viết:
+### Quyết định vị trí của các giá trị còn thiếu
+
+Khách 1 và 2 chưa có email. Khách 4 có `customer4@example.test`. Giả sử báo cáo liên hệ cần hiện email theo thứ tự giảm dần và để các hồ sơ thiếu email ở cuối. Nếu chỉ viết `ORDER BY email DESC`, PostgreSQL đặt `NULL` lên đầu theo mặc định. Mã khách tăng dần sẽ xếp 1 trước 2 trong hai dòng cùng thiếu email.
 
 ```sql runnable
-SELECT customer_id, name, email
+SELECT customer_id, email
 FROM customers
-ORDER BY email ASC NULLS FIRST, customer_id ASC;
+WHERE customer_id = 1 OR customer_id = 2 OR customer_id = 4
+ORDER BY email DESC, customer_id;
 ```
 
-`NULLS FIRST` đưa những dòng thiếu email lên trước. `NULLS LAST` đưa chúng xuống cuối. Ở đây, `customer_id` là tiêu chí phụ để các dòng có cùng email được sắp xếp rõ ràng.
+| Cách sắp email trong PostgreSQL | Mã khách theo thứ tự kết quả |
+| --- | --- |
+| `email ASC, customer_id` | 4, 1, 2 |
+| `email DESC, customer_id` | 1, 2, 4 |
+| `email DESC NULLS LAST, customer_id` | 4, 1, 2 |
 
-## 7. Kết hợp những gì đã học
+Mặc định của `ASC` là `NULLS LAST`, còn mặc định của `DESC` là `NULLS FIRST`. Hãy thêm `NULLS LAST` sau `email DESC` trong câu trên để đáp ứng yêu cầu báo cáo. Cột mã khách vẫn xếp được hai hồ sơ thiếu email theo cùng một thứ tự. [PostgreSQL 16 — Sorting rows](https://www.postgresql.org/docs/16/queries-order.html)
+
+## Kết hợp những gì đã học
 
 Hãy đọc truy vấn sau:
 

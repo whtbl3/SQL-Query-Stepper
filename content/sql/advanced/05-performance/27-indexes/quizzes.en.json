@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "sql-advanced-indexes-q1",
+      "type": "multiple_choice",
+      "prompt": "Which condition identifies a range on both keys of (customer_id, occurred_at)?",
+      "options": [
+        {
+          "id": "a",
+          "text": "One customer ID and a time interval"
+        },
+        {
+          "id": "b",
+          "text": "Only filter by customer name in another table"
+        },
+        {
+          "id": "c",
+          "text": "No predicate"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Checking your answer…"
+      }
+    }
+  ]
+}

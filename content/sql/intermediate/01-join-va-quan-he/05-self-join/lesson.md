@@ -31,9 +31,9 @@ status: published
 
 # Bài 05. SELF JOIN — Kết hợp một bảng với chính nó
 
-Không phải mọi quan hệ đều nằm giữa hai bảng khác nhau. Trong Chalkline Store, nhân viên có thể được một nhân viên khác quản lý; danh mục sản phẩm có thể có danh mục cha. Khi hai vai trò nằm trong cùng một bảng, ta dùng **SELF JOIN**.
+Bạn có mã của một nhân viên và cần tìm tên quản lý trực tiếp. Cả hai tên nằm trong `employees`, nhưng một dòng đóng vai nhân viên còn dòng kia đóng vai quản lý. Ta sẽ đặt tên cho hai vai trò rồi lần theo `manager_id`. Trường hợp người đứng đầu sẽ cho thấy khi nào cần giữ dòng dù thiếu người quản lý.
 
-## 1. Nhân viên và người quản lý
+## Nhân viên và người quản lý
 
 Bảng `employees` có `employee_id` là khóa chính và `manager_id` tham chiếu đến `employee_id` của một nhân viên khác. Một số dòng:
 
@@ -45,14 +45,22 @@ Bảng `employees` có `employee_id` là khóa chính và `manager_id` tham chi�
 | 4 | Employee 4 | 3 |
 | 5 | Employee 5 | 1 |
 
-## 2. INNER JOIN cùng một bảng
+Trước khi chạy SQL, đặt hai bản nhìn của `employees` cạnh nhau. Bên `e` trả lời “đang xét ai?”. Bên `m` trả lời “mã quản lý thuộc về ai?”. Chỉ có một bảng nguồn.
+
+![Cùng bảng employees mang hai vai trò. Bên e, hàng 3 trỏ tới m.2, hàng 4 trỏ tới m.3 và hàng 5 trỏ tới m.1.](/images/lessons/sql-self-join-roles.svg)
+
+Theo đường của nhân viên 4. Số 3 xuất phát từ cột `e.manager_id` nhưng phải chạm cột `m.employee_id`. Khi đọc đoạn SQL tiếp theo, giữ đúng hai vai trò này. Dòng 1 và 2 của bên `e` có khóa quản lý `NULL`. INNER bỏ chúng khi không tìm được cặp. LEFT có thể giữ chúng và điền `NULL` vào tên quản lý.
+
+## INNER JOIN cùng một bảng
+
+Tìm quản lý của nhân viên 4 bằng tay. Trong dòng mang bí danh `e`, đọc `manager_id`. Sang bản sao mang bí danh `m`, tìm dòng có `employee_id` bằng số vừa đọc. Hai bí danh là hai vai trò trong cùng một câu truy vấn. PostgreSQL đọc `JOIN` là `INNER JOIN` khi không ghi kiểu nối. Có thể bỏ `AS` trước mỗi bí danh bảng.
 
 ```sql runnable
 SELECT e.employee_id, e.name AS employee_name,
        m.name AS manager_name
 FROM employees AS e
 JOIN employees AS m ON e.manager_id = m.employee_id
-WHERE e.employee_id BETWEEN 3 AND 5
+WHERE e.employee_id BETWEEN 1 AND 5
 ORDER BY e.employee_id;
 ```
 
@@ -62,9 +70,13 @@ ORDER BY e.employee_id;
 | 4 | Employee 4 | Employee 3 |
 | 5 | Employee 5 | Employee 1 |
 
-`e` là nhân viên hiện tại, `m` là người quản lý. Dù cùng dùng bảng employees, hai bí danh đại diện cho **hai vai trò**, do đó phải viết rõ `e.name`, `m.name`.
+Nhân viên 4 có `manager_id = 3`, nên phía `m` cho tên Employee 3. Khi đến nhân viên 3, số cần tra là 2 và phía `m` trả Employee 2. Viết `m.employee_id = e.manager_id` vẫn cho cùng các cặp vì hai cột được so sánh giữ nguyên. Đổi thành `e.employee_id = m.manager_id` thì câu hỏi thành “ai ghi người ở `e` làm quản lý?”. Chẳng hạn, nhân viên 3 ở `e` lúc này khớp nhân viên 4 ở `m`.
 
-## 3. Dùng LEFT JOIN để giữ người đứng đầu
+Bộ lọc xét đủ nhân viên 1–5. Chỉ có ba dòng 3, 4 và 5 vì đó là những người tìm được quản lý.
+
+## Dùng LEFT JOIN để giữ người đứng đầu
+
+Giữ nguyên phạm vi 1–5 và đổi kiểu nối. Hãy dự đoán tên quản lý của hai nhân viên 1 và 2.
 
 ```sql runnable
 SELECT e.employee_id, e.name AS employee_name,
@@ -75,9 +87,17 @@ WHERE e.employee_id BETWEEN 1 AND 5
 ORDER BY e.employee_id;
 ```
 
-Nhân viên 1 và 2 có `manager_id=NULL`; LEFT JOIN giữ họ lại với `manager_name=NULL`. Điều này đúng với yêu cầu xem toàn bộ nhân viên.
+| employee_id | employee_name | manager_name |
+|---:|---|---|
+| 1 | Employee 1 | NULL |
+| 2 | Employee 2 | NULL |
+| 3 | Employee 3 | Employee 2 |
+| 4 | Employee 4 | Employee 3 |
+| 5 | Employee 5 | Employee 1 |
 
-## 4. Hai cấp quản lý
+Nhân viên 1 và 2 có `manager_id = NULL`. LEFT JOIN giữ mỗi dòng nhân viên và điền `NULL` vào các cột quản lý bị thiếu. Báo cáo có đủ năm dòng.
+
+## Hai cấp quản lý
 
 ```sql runnable
 SELECT e.employee_id, e.name AS employee_name,
@@ -95,9 +115,9 @@ ORDER BY e.employee_id;
 | 4 | Employee 4 | Employee 3 | Employee 2 |
 | 5 | Employee 5 | Employee 1 | NULL |
 
-Câu JOIN thông thường đi qua **hai cấp** vì ta viết hai lần JOIN. Nó không tự tìm sâu vô hạn theo cây tổ chức.
+Bí danh `gm` tra mã quản lý từ dòng đã ghép ở `m`. Nhân viên 4 dẫn đến quản lý 3, rồi mã quản lý trên dòng 3 dẫn đến nhân viên 2. Nhân viên 5 dẫn đến quản lý 1, có mã quản lý là `NULL`. LEFT JOIN lần hai giữ nhân viên 5 và để tên cuối là `NULL`. Mỗi lần nối thêm chỉ đi qua một cấp đã viết rõ. Bài CTE đệ quy ở Advanced xử lý cây có độ sâu thay đổi.
 
-## 5. Danh mục cha–con
+## Danh mục cha–con
 
 ```sql runnable
 SELECT c.category_id, c.name AS category_name,
@@ -117,6 +137,23 @@ ORDER BY c.category_id;
 | 5 | Sports | Outdoor |
 
 Đây là một **self-referencing foreign key**, cùng bản chất với quan hệ nhân viên–quản lý.
+
+## Một dòng có thể ghép với chính nó không?
+
+Thử một mẫu tự chứa bằng `VALUES` với ba nhân viên. Maya không có quản lý, Leo do Maya quản lý và Ava do Leo quản lý.
+
+```sql
+WITH staff(employee_id, name, manager_id) AS (
+    VALUES (1, 'Maya', NULL::integer),
+           (2, 'Leo', 1), (3, 'Ava', 2)
+)
+SELECT e.name AS employee_name, m.name AS manager_name
+FROM staff AS e
+LEFT JOIN staff AS m ON m.employee_id = e.manager_id
+ORDER BY e.employee_id;
+```
+
+Kết quả là Maya–NULL, Leo–Maya, Ava–Leo. Gán mã quản lý của Ava bằng 3 trong mẫu này thì phép nối trả Ava–Ava. Khóa ngoại tự tham chiếu chỉ kiểm tra mã được tham chiếu có tồn tại. Chalkline Store có thêm ràng buộc `CHECK (manager_id <> employee_id)` để cấm một nhân viên tự quản lý trực tiếp.
 
 ## Kết luận
 

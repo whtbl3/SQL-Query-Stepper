@@ -122,4 +122,4 @@ An empty list makes the `for` body run zero times; an accumulator initialized be
 - A `range` stop value is excluded.
 - Iterate over elements when you do not need indices; use `enumerate` when you need both.
 
-The next lesson uses `while` when repetition depends on a condition checked again before every iteration.
+In the price total, reaching the end of the list also finishes the work. If a packing desk only supplies a count of what remains, we still update state after each pass, but we must decide whether to start another pass ourselves. The while lesson begins with that decision.

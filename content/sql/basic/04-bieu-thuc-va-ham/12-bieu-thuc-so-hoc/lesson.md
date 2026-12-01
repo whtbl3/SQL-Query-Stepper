@@ -21,11 +21,9 @@ status: published
 
 # Bài 12. Biểu thức số học trong SELECT
 
-Ở Bài 11, chúng ta đã biết dùng `GROUP BY` để tính toán theo nhóm. Nhưng còn những phép tính đơn giản cho **từng sản phẩm** thì sao? Ví dụ: giá sau khi cộng thêm 10 USD, số hàng còn lại sau khi bán hoặc giá trị số hàng đang có trong kho.
+Cửa hàng muốn biết giá trị tồn kho theo giá niêm yết của từng sản phẩm. Ở Bài 11, `GROUP BY` cho một kết quả mỗi nhóm. Lần này, mỗi dòng đầu vào và mỗi dòng kết quả đều đại diện cho một sản phẩm. Ta sẽ nhân giá một món với số món còn trong kho ngay trên từng dòng.
 
-Bạn không cần tạo thêm cột trong database. Chỉ cần viết phép tính ngay trong `SELECT`.
-
-## 1. Tính một cột mới từ dữ liệu có sẵn
+## Tính một cột mới từ dữ liệu có sẵn
 
 Hãy xem ba sản phẩm trong Chalkline Store:
 
@@ -53,9 +51,21 @@ ORDER BY product_id;
 | 2 | 30.00 | 60.00 |
 | 3 | 40.00 | 80.00 |
 
-`unit_price * 2` nhân giá của **mỗi dòng** với 2. `AS double_price` đặt tên cho cột kết quả. Chúng ta vẫn dùng bảng `products` như trước; chỉ có đầu ra là thêm một cột được tính toán.
+`unit_price * 2` là một **biểu thức**, tức công thức tạo ra một giá trị. PostgreSQL lấy giá của mỗi dòng và nhân với 2. `AS double_price` đặt bí danh cho cột kết quả. Bỏ `AS double_price` và đọc riêng sản phẩm 1 để xem tên PostgreSQL tự chọn cho biểu thức này.
 
-## 2. Các toán tử số học
+```sql runnable
+SELECT unit_price * 2
+FROM products
+WHERE product_id = 1;
+```
+
+| ?column? |
+|---:|
+| 150.00 |
+
+PostgreSQL đặt tên cột này là `?column?` và giá trị vẫn là 150.00. Bí danh giúp người đọc nhận ra ý nghĩa của cột ngay trong kết quả.
+
+## Các toán tử số học
 
 PostgreSQL hỗ trợ những phép tính quen thuộc:
 
@@ -136,9 +146,23 @@ ORDER BY product_id;
 | 2 | 30.00 | 102 | 3060.00 |
 | 3 | 40.00 | 103 | 4120.00 |
 
-`unit_price * stock_quantity` sử dụng hai cột trong cùng một dòng. Lưu ý: đây là giá trị **theo giá niêm yết**, không phải doanh thu và cũng không phải giá vốn.
+`unit_price * stock_quantity` đọc hai cột trong cùng một dòng. Giá tính bằng USD mỗi món, nhân với số món cho ra USD theo giá niêm yết. Giữ nguyên giá 75.00 của sản phẩm 1 và thử hai số lượng giả định. Trường hợp thứ nhất đã kiểm kê và thấy hết hàng. Trường hợp thứ hai chưa biết số lượng. `NULL::integer` biểu diễn một giá trị thiếu có kiểu số nguyên.
 
-## 3. Chia và cách SQL xử lý số nguyên
+```sql runnable
+SELECT
+    unit_price * 0 AS zero_stock_value,
+    unit_price * NULL::integer AS unknown_stock_value
+FROM products
+WHERE product_id = 1;
+```
+
+| zero_stock_value | unknown_stock_value |
+|---:|---:|
+| 0.00 | NULL |
+
+Với tồn kho bằng 0, giá trị tồn bằng 0.00 USD. Với số lượng `NULL`, phép nhân trả `NULL` vì thiếu số lượng để tính.
+
+## Chia và cách SQL xử lý số nguyên
 
 Giả sử chia giá sản phẩm thành ba phần bằng nhau:
 
@@ -160,23 +184,24 @@ ORDER BY product_id;
 
 Dấu `/` thực hiện phép chia. `ROUND(..., 2)` làm tròn đến hai chữ số thập phân; bạn đã gặp hàm này ở Bài 09.
 
-Nhưng hãy thử hai phép chia sau:
+Thử chia với số nguyên dương, số nguyên âm và số thập phân.
 
 ```sql runnable
 SELECT
     5 / 2 AS integer_result,
+    -5 / 2 AS negative_integer_result,
     5.0 / 2 AS decimal_result;
 ```
 
-| integer_result | decimal_result |
-|---:|---:|
-| 2 | 2.5 |
+| integer_result | negative_integer_result | decimal_result |
+|---:|---:|---:|
+| 2 | -2 | 2.5 |
 
-`5 / 2` là phép chia **hai số nguyên**, nên phần lẻ bị bỏ đi. Với `5.0 / 2`, PostgreSQL xử lý giá trị thập phân và giữ phần lẻ.
+Khi cả hai toán hạng là số nguyên, PostgreSQL cắt phần lẻ về 0. Do đó `-5 / 2` được `-2`. Với `5.0 / 2`, toán hạng `5.0` có kiểu `numeric`, nên kết quả giữ phần lẻ.
 
-Vì vậy, khi tính tỷ lệ, hãy chú ý kiểu dữ liệu của các số tham gia phép chia. Cũng đừng chia cho 0: PostgreSQL sẽ báo lỗi.
+Mẫu số bằng 0 gây lỗi. Nếu nghiệp vụ quy định tỷ lệ với mẫu số 0 là chưa xác định, dùng `5.0 / NULLIF(0, 0)`. Hàm `NULLIF` từ Bài 09 trả `NULL` khi hai đối số bằng nhau, nên phép chia này cũng trả `NULL`.
 
-## 4. Phần dư với toán tử %
+## Phần dư với toán tử %
 
 Giả sử mỗi hộp chứa đúng hai sản phẩm. Nếu đang có 101 sản phẩm, sau khi chia thành từng cặp sẽ dư một sản phẩm.
 
@@ -198,7 +223,7 @@ ORDER BY product_id;
 
 `% 2` trả về phần dư sau khi chia cho 2. Nếu kết quả bằng 0, số lượng đó là số chẵn; nếu bằng 1, số lượng đó là số lẻ (với số lượng không âm).
 
-## 5. Thứ tự thực hiện và dấu ngoặc
+## Thứ tự thực hiện và dấu ngoặc
 
 Hãy so sánh:
 
@@ -232,11 +257,21 @@ ORDER BY product_id;
 | 2 | 30.00 | 27.00 |
 | 3 | 40.00 | 36.00 |
 
-`(1 - 0.10)` bằng `0.90`: tức 90% giá ban đầu. Dấu ngoặc giúp câu SQL dễ đọc và thể hiện rõ phép tính.
+PostgreSQL tính `1 - 0.10` trong ngoặc trước được `0.90`, tức 90% giá ban đầu. Với sản phẩm 1, `75.00 × 0.90 = 67.50` USD. Viết `unit_price - 0.10` sẽ áp dụng một mức giảm cố định 0.10 USD.
 
-## 6. Phép tính trong SELECT không sửa dữ liệu nguồn
+## Phép tính trong SELECT không sửa dữ liệu nguồn
 
-Sau truy vấn trên, giá gốc của Product 1 vẫn là `75.00`. `discounted_price` chỉ xuất hiện trong kết quả mà bạn đang xem. Khi cần cập nhật dữ liệu đang lưu, SQL dùng những lệnh khác mà chúng ta sẽ học sau.
+Cột `discounted_price` chỉ xuất hiện trong kết quả của truy vấn vừa chạy. Đọc lại cột `unit_price` của sản phẩm 1 để kiểm tra giá đang lưu.
+
+```sql runnable
+SELECT product_id, unit_price
+FROM products
+WHERE product_id = 1;
+```
+
+| product_id | unit_price |
+|---:|---:|
+| 1 | 75.00 |
 
 ## Kết luận
 

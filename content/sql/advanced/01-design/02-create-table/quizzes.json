@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "sql-advanced-create-table-q1",
+      "type": "multiple_choice",
+      "prompt": "Điều gì xảy ra nếu bỏ cột có DEFAULT 0 khỏi INSERT?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Dòng luôn bị từ chối"
+        },
+        {
+          "id": "b",
+          "text": "Cột được đổi sang kiểu text"
+        },
+        {
+          "id": "c",
+          "text": "Cột nhận 0"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    }
+  ]
+}

@@ -16,6 +16,10 @@ runtime_target: CPython 3.12
 
 # Truyền hàm và tạo closure
 
+## Điều bạn cần làm được
+
+Bạn cần phân biệt capture một name với chụp một value và nhận ra state được chia sẻ giữa các function đóng trên cùng scope.
+
 ## Truyền function mà chưa gọi nó
 
 Trong Python, function là object. Bạn có thể đặt tên khác cho nó, giữ nó trong một collection hoặc truyền nó vào một function khác. `transform` là object function; `transform(...)` là lời gọi tạo ra một kết quả. Dấu ngoặc làm nên khác biệt.
@@ -143,6 +147,25 @@ Sửa bằng `nonlocal count` ở đầu `next_count`. Nó nói rõ phép gán c
 ## Trường hợp biên và giới hạn
 
 Closure giữ reference tới object được bind, không tự copy object mutable. Nếu một list được giữ và caller còn sửa list ấy, behavior của closure có thể đổi. Với threshold là integer, value immutable nên trường hợp này đơn giản hơn. Hai closure tạo từ hai lời gọi riêng có thể cho cùng output nhưng không phải cùng function object. Khi callback cần inspect hoặc reset nhiều state, class với `__call__` có thể hợp lý hơn. Khi chỉ cần một predicate ngắn với một threshold cố định, closure giữ code gần chỗ cấu hình.
+
+## Vì sao ba function đều có thể đọc giá trị cuối?
+
+```python
+functions = []
+for factor in [1, 2, 3]:
+    functions.append(lambda value: value * factor)
+print([function(10) for function in functions])
+```
+
+Output là `[30, 30, 30]`. Các function đọc name factor khi được gọi, lúc vòng lặp đã để factor bằng 3. Chúng không tự chụp lần lượt 1, 2, 3.
+
+Có thể dùng một factory tạo scope riêng cho mỗi function, hoặc default argument như `lambda value, factor=factor: value * factor` khi đúng contract. Default được đánh giá lúc tạo function nên mỗi function giữ default khác nhau trong ví dụ.
+
+### State trong closure cần có vòng đời rõ
+
+Một factory trả hai function cùng tham chiếu một list sẽ tạo state chung cho hai function đó. Gọi factory lần nữa có thể tạo một nhóm state độc lập. Cần xác định nhóm nào được phép nhìn thấy cùng thay đổi, giống khi thiết kế instance attributes.
+
+nonlocal cho phép gán lại name ở scope bao ngoài phù hợp; nó không cần thiết chỉ để append vào list đã được capture. Phân biệt rebinding với mutation vẫn là nền tảng khi chuyển từ object đơn giản sang closures.
 
 ## Tóm tắt
 

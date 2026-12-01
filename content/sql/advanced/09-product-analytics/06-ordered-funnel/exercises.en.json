@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "exercises": [
+    {
+      "id": "sql-advanced-ordered-funnel-ex1",
+      "type": "sql_read_only",
+      "title": "Preserve signup and verification order",
+      "instructions": "Count users with a signup and users with a verification strictly after their first signup. Return one row containing signups and verified.",
+      "difficulty": "medium",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [],
+      "starter_code": "WITH events(user_id, step, t) AS (\n  VALUES ('A', 'signup', 10), ('A', 'verify', 11), ('A', 'verify', 13),\n         ('B', 'verify', 8), ('B', 'signup', 9), ('C', 'signup', 15)\n)\nSELECT * FROM events;",
+      "hints": [
+        "Check the relationship between each user's events before counting; a verification by itself is insufficient.",
+        "A has one signup and two checks. B verifies before signup. Sketch one row per person with their earliest valid verification.",
+        "Use MIN for each first signup. Left join eligible verifications and take MIN again before counting.",
+        "WITH ... , started AS (SELECT user_id, MIN(...) AS started_at ...), checked AS (SELECT ..., MIN(...) AS checked_at ...). The final SELECT counts rows and non-null checked_at values."
+      ],
+      "validation": {
+        "mode": "result"
+      }
+    }
+  ]
+}

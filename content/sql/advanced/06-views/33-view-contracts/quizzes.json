@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "sql-advanced-view-contracts-q1",
+      "type": "multiple_choice",
+      "prompt": "Một view chỉ hiện đơn placed và dùng CHECK OPTION. Ghi đơn paid qua chính view sẽ ra sao?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Lệnh ghi bị từ chối"
+        },
+        {
+          "id": "b",
+          "text": "Đơn được đổi thành placed"
+        },
+        {
+          "id": "c",
+          "text": "Điều kiện của view bị xóa"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    }
+  ]
+}

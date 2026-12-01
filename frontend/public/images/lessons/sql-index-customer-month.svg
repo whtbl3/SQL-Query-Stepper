@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="332" viewBox="0 40 640 332" role="img" aria-labelledby="title description">
+<title id="title">B-tree (customer_id, ordered_at)</title>
+<desc id="description">Rows for customer 27 on February 1 and 28 are within the search range.</desc>
+<defs><marker id="arrow" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0 0 L9 4.5 L0 9" fill="var(--diagram-kept)"/></marker></defs>
+<style>text{font-family:system-ui,-apple-system,Segoe UI,sans-serif;fill:var(--diagram-ink);font-size:21px}.mono{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:19px;font-variant-numeric:tabular-nums}:root{--diagram-ink:#292519;--diagram-muted:#5d5642;--diagram-kept:#236548;--diagram-related:#635080;--diagram-removed:#924940;--diagram-line:#e0d6bd;--diagram-surface:#fcf9f0;--diagram-header:#efe8d6;--diagram-kept-surface:#e6eadc;--diagram-related-surface:#ede7f1;--diagram-removed-surface:#f5e6df;--diagram-overlap:#b3c9b6;--diagram-outline:#637d70;}@media (prefers-color-scheme:dark){:root{--diagram-ink:#ecf2f1;--diagram-muted:#a2b9bc;--diagram-kept:#a7d5bf;--diagram-related:#c9b7e7;--diagram-removed:#e9a6a7;--diagram-line:#3b5f69;--diagram-surface:#264149;--diagram-header:#2e4c55;--diagram-kept-surface:#304c46;--diagram-related-surface:#3d4358;--diagram-removed-surface:#4e4046;--diagram-overlap:#638779;--diagram-outline:#91b3ad;}}</style>
+<rect x="42" y="62" width="556" height="272" rx="10" fill="var(--diagram-surface)" stroke="var(--diagram-line)" stroke-width="1.5"/>
+<rect x="42" y="62" width="556" height="44" rx="9" fill="var(--diagram-header)" stroke="none" stroke-width="1.5"/>
+<text id="label-1" x="54" y="133" class="mono" style="font-size:19px;fill:var(--diagram-ink);font-weight:400">26</text>
+<text id="label-2" x="228" y="133" class="mono" style="font-size:19px;fill:var(--diagram-ink);font-weight:400">2026-02-01 00:00</text>
+<text id="label-3" x="458" y="133" class="mono" style="font-size:19px;fill:var(--diagram-ink);font-weight:400">6226</text>
+<text id="label-4" x="54" y="171" class="mono" style="font-size:19px;fill:var(--diagram-ink);font-weight:400">27</text>
+<text id="label-5" x="228" y="171" class="mono" style="font-size:19px;fill:var(--diagram-ink);font-weight:400">2026-01-31 00:00</text>
+<text id="label-6" x="458" y="171" class="mono" style="font-size:19px;fill:var(--diagram-ink);font-weight:400">6027</text>
+<rect x="43" y="183" width="554" height="37" rx="0" fill="var(--diagram-kept-surface)" stroke="none" stroke-width="1.5"/>
+<text id="label-7" x="54" y="209" class="mono" style="font-size:19px;fill:var(--diagram-ink);font-weight:400">27</text>
+<text id="label-8" x="228" y="209" class="mono" style="font-size:19px;fill:var(--diagram-ink);font-weight:400">2026-02-01 00:00</text>
+<text id="label-9" x="458" y="209" class="mono" style="font-size:19px;fill:var(--diagram-ink);font-weight:400">6227</text>
+<rect x="43" y="221" width="554" height="37" rx="0" fill="var(--diagram-kept-surface)" stroke="none" stroke-width="1.5"/>
+<text id="label-10" x="54" y="247" class="mono" style="font-size:19px;fill:var(--diagram-ink);font-weight:400">27</text>
+<text id="label-11" x="228" y="247" class="mono" style="font-size:19px;fill:var(--diagram-ink);font-weight:400">2026-02-28 00:00</text>
+<text id="label-12" x="458" y="247" class="mono" style="font-size:19px;fill:var(--diagram-ink);font-weight:400">11627</text>
+<text id="label-13" x="54" y="285" class="mono" style="font-size:19px;fill:var(--diagram-ink);font-weight:400">27</text>
+<text id="label-14" x="228" y="285" class="mono" style="font-size:19px;fill:var(--diagram-ink);font-weight:400">2026-03-01 00:00</text>
+<text id="label-15" x="458" y="285" class="mono" style="font-size:19px;fill:var(--diagram-ink);font-weight:400">11827</text>
+<text id="label-16" x="54" y="323" class="mono" style="font-size:19px;fill:var(--diagram-ink);font-weight:400">28</text>
+<text id="label-17" x="228" y="323" class="mono" style="font-size:19px;fill:var(--diagram-ink);font-weight:400">2026-02-01 00:00</text>
+<text id="label-18" x="458" y="323" class="mono" style="font-size:19px;fill:var(--diagram-ink);font-weight:400">6228</text>
+<text id="label-19" x="54" y="91" style="font-size:18px;fill:var(--diagram-kept);font-weight:650">customer_id</text>
+<text id="label-20" x="228" y="91" style="font-size:18px;fill:var(--diagram-kept);font-weight:650">ordered_at (UTC)</text>
+<text id="label-21" x="458" y="91" style="font-size:18px;fill:var(--diagram-kept);font-weight:650">order_id</text>
+<text id="label-22" x="42" y="361" class="mono" style="font-size:16px;fill:var(--diagram-kept);font-weight:400">customer_id = 27 · 02-01 ≤ ordered_at &lt; 03-01</text>
+</svg>

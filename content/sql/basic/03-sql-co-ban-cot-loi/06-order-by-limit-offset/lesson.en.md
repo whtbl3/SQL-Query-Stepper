@@ -46,9 +46,9 @@ For the three rows above, the descending order is:
 
 `DESC` means descending. Remember that without `ORDER BY`, PostgreSQL **does not guarantee the order of the rows it returns**. So when order matters, you have to say so in the SQL.
 
-## 2. Sorting product prices
+## 2. Sort by price and break ties
 
-The `products` table holds product prices in `unit_price`. Look at the first six products:
+The `products` table stores prices in `unit_price`. Use the eight Chalkline Store products with IDs 1 through 8 for the sorting and paging examples.
 
 | product_id | unit_price |
 | ---: | ---: |
@@ -58,122 +58,121 @@ The `products` table holds product prices in `unit_price`. Look at the first six
 | 4 | 50.00 |
 | 5 | 10.00 |
 | 6 | 20.00 |
+| 7 | 30.00 |
+| 8 | 40.00 |
 
-To sort these products by price from highest to lowest:
+Products 3 and 8 both cost 40. With just `ORDER BY unit_price DESC`, PostgreSQL puts them after 50 and before 30. Either product can come before the other. Add a **secondary sort key**, a rule for breaking ties on price. Use the smaller product ID first.
 
 ```sql runnable
 SELECT product_id, unit_price
 FROM products
-WHERE product_id >= 1 AND product_id <= 6
-ORDER BY unit_price DESC;
+WHERE product_id >= 1 AND product_id <= 8
+ORDER BY unit_price DESC, product_id;
 ```
 
-The result:
+PostgreSQL compares prices from highest to lowest. It compares IDs only when prices tie. Each key has its own direction. Because we omit the direction for `product_id`, that key defaults to `ASC` even though price uses `DESC`. Here are the positions in the sorted list.
 
-| product_id | unit_price |
-| ---: | ---: |
-| 1 | 75.00 |
-| 4 | 50.00 |
-| 3 | 40.00 |
-| 2 | 30.00 |
-| 6 | 20.00 |
-| 5 | 10.00 |
+| Position | product_id | unit_price |
+| ---: | ---: | ---: |
+| 1 | 1 | 75.00 |
+| 2 | 4 | 50.00 |
+| 3 | 3 | 40.00 |
+| 4 | 8 | 40.00 |
+| 5 | 2 | 30.00 |
+| 6 | 7 | 30.00 |
+| 7 | 6 | 20.00 |
+| 8 | 5 | 10.00 |
 
-We still get the same six products, but now in order of price.
+## 3. LIMIT — Take the first three rows
 
-## 3. What if two products cost the same?
-
-In Chalkline Store, products 3 and 8 both cost `40.00`. If you only write `ORDER BY unit_price DESC`, PostgreSQL does not have to put those two in any particular order.
-
-To have the smaller ID come first when prices are equal, add a second column:
+Add `LIMIT 3` to take at most the first three of the eight products we just sorted. Before running the query, predict which product will be third if you change only the secondary key to `product_id DESC`.
 
 ```sql runnable
 SELECT product_id, unit_price
 FROM products
-ORDER BY unit_price DESC, product_id ASC;
-```
-
-PostgreSQL sorts by price, descending, first. When prices are equal, it uses `product_id`, ascending, to decide the order.
-
-A simple way to remember it: **the first column is the main criterion; the second is used when the first one ties**. For lists that need a stable order, adding an identifier as the last criterion is often very useful.
-
-## 4. LIMIT — Taking only the first rows
-
-If you only want the three most expensive of the first six products:
-
-```sql runnable
-SELECT product_id, unit_price
-FROM products
-WHERE product_id >= 1 AND product_id <= 6
-ORDER BY unit_price DESC, product_id ASC
+WHERE product_id >= 1 AND product_id <= 8
+ORDER BY unit_price DESC, product_id
 LIMIT 3;
 ```
 
-The result:
-
 | product_id | unit_price |
 | ---: | ---: |
 | 1 | 75.00 |
 | 4 | 50.00 |
 | 3 | 40.00 |
 
-`LIMIT 3` means take **at most the first three rows** after sorting. If the query only finds two rows, the result has only two.
+With ascending IDs, product 3 takes the third position. Change to `product_id DESC` and product 8 takes it, giving IDs `1, 4, 8`. The prices in the three positions are still 75, 50, and 40. `ORDER BY` sets the order and `LIMIT` stops after at most three rows.
 
-What matters: `LIMIT 3` does not know about “the three most expensive”. It is `ORDER BY unit_price DESC` that decides which products come first; `LIMIT` only caps the number of rows.
+## 4. OFFSET — Skip the first rows
 
-## 5. OFFSET — Skipping the first rows
-
-Suppose you want to show the product list in pages of three products each.
-
-**Page 1:**
+To return a slice from the middle of the list, use `OFFSET` to skip rows at the start and `LIMIT` to set how many rows to take. Omitting `OFFSET` defaults to 0. Omitting `LIMIT` returns every row that remains. Before running the query, use the **Position** column in the sorted list to predict which two rows follow positions 1 and 2.
 
 ```sql runnable
 SELECT product_id, unit_price
 FROM products
-WHERE product_id >= 1 AND product_id <= 6
-ORDER BY product_id
-LIMIT 3 OFFSET 0;
+WHERE product_id >= 1 AND product_id <= 8
+ORDER BY unit_price DESC, product_id
+LIMIT 2 OFFSET 2;
 ```
 
-| product_id | unit_price |
-| ---: | ---: |
-| 1 | 75.00 |
-| 2 | 30.00 |
-| 3 | 40.00 |
+| Clause after `ORDER BY` | Positions kept | Product IDs |
+| --- | --- | --- |
+| `LIMIT 2 OFFSET 2` | 3, 4 | 3, 8 |
+| `LIMIT 3 OFFSET 6` | 7, 8 | 6, 5 |
+| `OFFSET 2` | 3–8 | 3, 8, 2, 7, 6, 5 |
 
-**Page 2:**
+`LIMIT 2 OFFSET 2` keeps the two products priced at 40. With `LIMIT 3 OFFSET 6`, only the last two rows remain. With just `OFFSET 2` and no `LIMIT`, six rows remain, starting at product 3 and ending at product 5 in the displayed order.
+
+The diagram below shows the same slicing rule with the five products whose IDs are 1–5, this time sorted by ascending price. Skip the positions for products 5 and 2, then take products 3 and 4.
+
+![Sort the five prices, skip 10 and 30, and return 40 and 50.](/images/lessons/sql-sort-slice.svg)
+
+### When a product appears between page requests
+
+Reuse the prices of the eight products above to simulate a changing list. `VALUES` supplies sample rows inside the query. `AS sample_products(product_id, unit_price)` names the source and its two columns. The `SELECT` reads the whole sample, so we can add a row to `VALUES` without writing to Chalkline Store.
 
 ```sql runnable
 SELECT product_id, unit_price
-FROM products
-WHERE product_id >= 1 AND product_id <= 6
-ORDER BY product_id
-LIMIT 3 OFFSET 3;
+FROM (VALUES
+    (1, 75.00), (2, 30.00), (3, 40.00), (4, 50.00),
+    (5, 10.00), (6, 20.00), (7, 30.00), (8, 40.00)
+) AS sample_products(product_id, unit_price)
+ORDER BY unit_price ASC, product_id
+LIMIT 3;
 ```
 
-| product_id | unit_price |
-| ---: | ---: |
-| 4 | 50.00 |
-| 5 | 10.00 |
-| 6 | 20.00 |
+On the first request, page 1 returns `5, 6, 2`. Products 2 and 7 both cost 30, so ID 2 comes first and takes the last spot on the page. To simulate a new product appearing before you open page 2, add `, (31, 5.00)` after `(8, 40.00)` in `VALUES`, then change the final line to `LIMIT 3 OFFSET 3;`. Compare the sorted positions before and after adding the row.
 
-`OFFSET 3` means skip the first three rows; then `LIMIT 3` takes at most the next three. This is one simple way to page through results.
+| Sorted positions | Before the addition (8 products) | After the addition (9 products) |
+| --- | --- | --- |
+| 1–3 (`LIMIT 3`) | 5, 6, **2** | 31, 5, 6 |
+| 4–6 (`LIMIT 3 OFFSET 3`) | 7, 3, 8 | **2**, 7, 3 |
+| 7 onward | 4, 1 | 8, 4, 1 |
 
-If products are added or deleted while someone is moving between pages, though, the rows' positions can shift. Large systems also use other paging techniques; here you only need to understand how `LIMIT` and `OFFSET` work.
+The price of 5 puts ID 31 first and moves ID 2 from position 3 to position 4. `OFFSET 3` skips the first three rows of the current result, now `31, 5, 6`. A reader who opened page 1 before the addition sees ID 2 again on page 2. A unique secondary key keeps the order stable when the input stays fixed.
 
-## 6. Sorting when there is NULL
+## 5. NULLS FIRST and NULLS LAST
 
-In `customers`, a few people have no email address. When sorting by email ascending, PostgreSQL puts NULL last by default. To put NULL first, you can write:
+### Choose where missing values appear
+
+Customers 1 and 2 have no email. Customer 4 has `customer4@example.test`. Suppose a contact report needs descending email order with missing emails at the end. With just `ORDER BY email DESC`, PostgreSQL puts `NULL` first by default. The second sort key puts customer 1 before customer 2 among the two rows with missing email.
 
 ```sql runnable
-SELECT customer_id, name, email
+SELECT customer_id, email
 FROM customers
-ORDER BY email ASC NULLS FIRST, customer_id ASC;
+WHERE customer_id = 1 OR customer_id = 2 OR customer_id = 4
+ORDER BY email DESC, customer_id;
 ```
 
-`NULLS FIRST` brings the rows with no email to the front. `NULLS LAST` sends them to the end. Here, `customer_id` is a secondary criterion, so rows with the same email are sorted clearly.
+| Email ordering in PostgreSQL | Customer IDs in result order |
+| --- | --- |
+| `email ASC, customer_id` | 4, 1, 2 |
+| `email DESC, customer_id` | 1, 2, 4 |
+| `email DESC NULLS LAST, customer_id` | 4, 1, 2 |
 
-## 7. Putting it together
+The `ASC` default is `NULLS LAST`. The `DESC` default is `NULLS FIRST`. To meet the report's requirement, add `NULLS LAST` after `email DESC` in the query above. Customer ID still places the two rows with no email in a consistent order. [PostgreSQL 16 — Sorting rows](https://www.postgresql.org/docs/16/queries-order.html)
+
+## 6. Putting it together
 
 Read this query:
 

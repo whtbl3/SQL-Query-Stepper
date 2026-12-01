@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "sql-advanced-fifo-q1",
+      "type": "multiple_choice",
+      "prompt": "S2 dùng mấy món ở L1 và L2?",
+      "options": [
+        {
+          "id": "a",
+          "text": "3 từ L1 và 1 từ L2."
+        },
+        {
+          "id": "b",
+          "text": "1 từ L1 và 3 từ L2."
+        },
+        {
+          "id": "c",
+          "text": "0 từ L1 và 4 từ L2."
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      },
+      "hints": [
+        "S1 đã dùng hai trong ba món của L1."
+      ]
+    }
+  ]
+}

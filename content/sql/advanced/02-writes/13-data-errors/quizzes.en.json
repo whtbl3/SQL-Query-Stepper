@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "sql-advanced-data-errors-q1",
+      "type": "multiple_choice",
+      "prompt": "Which rule rejects quantity = -1 in the example?",
+      "options": [
+        {
+          "id": "a",
+          "text": "UNIQUE on code"
+        },
+        {
+          "id": "b",
+          "text": "CHECK quantity_nonnegative"
+        },
+        {
+          "id": "c",
+          "text": "PRIMARY KEY on product_id"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Checking your answer…"
+      }
+    }
+  ]
+}

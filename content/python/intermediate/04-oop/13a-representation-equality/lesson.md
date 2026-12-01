@@ -16,6 +16,10 @@ runtime_target: CPython 3.12
 
 # Representation, equality và hash
 
+## Điều bạn cần làm được
+
+Bạn cần phân biệt identity với equality và giữ quy tắc equality–hash nhất quán khi object được dùng làm key hoặc thành viên set.
+
 ## Hai câu hỏi khác nhau về cùng một object
 
 Khi in một instance mới tạo, Python chỉ có một representation mặc định chứa type và địa chỉ object. Representation ấy giúp nhận diện object, nhưng không cho thấy data nào làm nó khác object khác. Ta có thể tự định nghĩa cách hiển thị bằng special methods.
@@ -185,6 +189,42 @@ Sửa bằng `return hash((self.x, self.y))` khi equality cũng dựa vào cùng
 ## Trường hợp biên và giới hạn
 
 `__eq__` so với object type khác nên trả `NotImplemented` để Python thử phía còn lại; nếu cả hai phía không biết so, kết quả `==` thường là `False`. Hai object khác nhau có thể cùng hash mà không bằng nhau; hash chỉ giúp tìm vùng tra cứu, equality mới quyết định chúng có là cùng value. Không nên sửa `x` hoặc `y` của một coordinate đã dùng làm set element hoặc dict key nếu hash dựa vào chúng. Set có thể không tìm lại được object vì vị trí lưu dựa trên hash cũ. `frozen dataclass` ở bài sau giảm nguy cơ sửa field trực tiếp, nhưng không làm mutable object lồng bên trong tự nhiên trở nên bất biến.
+
+## Hai bản ghi cùng value vẫn có identity khác
+
+```python
+class ProductCode:
+    def __init__(self, value):
+        self._value = value
+
+    @property
+    def value(self):
+        return self._value
+
+    def __eq__(self, other):
+        if not isinstance(other, ProductCode):
+            return NotImplemented
+        return self.value == other.value
+
+    def __hash__(self):
+        return hash(self.value)
+
+first = ProductCode("P1")
+second = ProductCode("P1")
+print(first == second)
+print(first is second)
+print(len({first, second}))
+```
+
+Output là True, False, 1. Hai instance được tạo riêng, nhưng class này định nghĩa equality theo mã. Set dùng equality cùng hash nên xem chúng là cùng một value logic. Property chỉ đọc thể hiện rằng caller không nên đổi mã sau khi tạo.
+
+### Đại diện dễ đọc không quyết định bằng nhau
+
+repr giúp bạn nhìn object khi debug. Hai repr giống nhau không tự khiến == đúng; đó là một hợp đồng khác. Tương tự, hai object bằng nhau không nhất thiết có cùng identity.
+
+Nếu tự viết equality theo code, hash cũng phải dựa trên dữ liệu nhất quán với quy tắc ấy: hai object bằng nhau phải có hash bằng nhau. Dữ liệu quyết định hash cần ổn định trong thời gian object nằm trong dict hoặc set. Sửa field tham gia hash có thể khiến cấu trúc tra cứu không còn tìm đúng vị trí.
+
+Ví dụ giữ mã bằng string và không công bố setter. Dấu gạch dưới vẫn chỉ là quy ước: caller phải tôn trọng việc không sửa _value. Nếu domain cần cho phép mã thay đổi, hãy cân nhắc để object không hashable thay vì đưa nó vào set rồi sửa dữ liệu quyết định hash.
 
 ## Tóm tắt
 

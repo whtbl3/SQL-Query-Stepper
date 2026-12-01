@@ -13,7 +13,10 @@
       ],
       "starter_code": "SELECT product_id, unit_price\nFROM products\nWHERE product_id BETWEEN 1 AND 5\nORDER BY unit_price DESC, product_id;",
       "hints": [
-        "RANK và DENSE_RANK đã được runner hỗ trợ."
+        "Xác định mỗi dòng kết quả đại diện điều gì. Kiểm tra product_id, unit_price, price_rank, dense_rank được tính đúng ở cấp đó.",
+        "Đánh dấu dòng đầu và cuối trong mỗi nhóm dữ liệu trước khi điền biểu thức cửa sổ.",
+        "RANK và DENSE_RANK đã được runner hỗ trợ.",
+        "SELECT product_id, unit_price, ... AS price_rank, ... AS dense_rank FROM products WHERE ... ORDER BY ..."
       ],
       "validation": {
         "mode": "result"
@@ -31,7 +34,10 @@
       ],
       "starter_code": "SELECT order_id, status\nFROM orders\nWHERE order_id BETWEEN 1 AND 5\nORDER BY order_id;",
       "hints": [
-        "Dùng COUNT(*) OVER(PARTITION BY status)."
+        "Xác định mỗi dòng kết quả đại diện điều gì. Kiểm tra order_id, status, status_count được tính đúng ở cấp đó.",
+        "Đánh dấu dòng đầu và cuối trong mỗi nhóm dữ liệu trước khi điền biểu thức cửa sổ.",
+        "Dùng COUNT(*) OVER(PARTITION BY status).",
+        "SELECT order_id, status, ... AS status_count FROM orders WHERE ... ORDER BY ..."
       ],
       "validation": {
         "mode": "result"

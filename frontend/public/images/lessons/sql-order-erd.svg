@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="526" viewBox="0 40 640 526" role="img" aria-labelledby="title description">
+<title id="title">ERD · customers, orders, order_items, products, categories</title>
+<desc id="description">customers 1–0..N orders; orders 1–0..N order_items; categories 1–0..N products; products 1–0..N order_items.</desc>
+<defs><marker id="arrow" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0 0 L9 4.5 L0 9" fill="var(--diagram-kept)"/></marker></defs>
+<style>text{font-family:system-ui,-apple-system,Segoe UI,sans-serif;fill:var(--diagram-ink);font-size:21px}.mono{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:19px;font-variant-numeric:tabular-nums}:root{--diagram-ink:#292519;--diagram-muted:#5d5642;--diagram-kept:#236548;--diagram-related:#635080;--diagram-removed:#924940;--diagram-line:#e0d6bd;--diagram-surface:#fcf9f0;--diagram-header:#efe8d6;--diagram-kept-surface:#e6eadc;--diagram-related-surface:#ede7f1;--diagram-removed-surface:#f5e6df;--diagram-overlap:#b3c9b6;--diagram-outline:#637d70;}@media (prefers-color-scheme:dark){:root{--diagram-ink:#ecf2f1;--diagram-muted:#a2b9bc;--diagram-kept:#a7d5bf;--diagram-related:#c9b7e7;--diagram-removed:#e9a6a7;--diagram-line:#3b5f69;--diagram-surface:#264149;--diagram-header:#2e4c55;--diagram-kept-surface:#304c46;--diagram-related-surface:#3d4358;--diagram-removed-surface:#4e4046;--diagram-overlap:#638779;--diagram-outline:#91b3ad;}}</style>
+<rect x="24" y="62" width="260" height="103" rx="12" fill="var(--diagram-surface)" stroke="var(--diagram-line)" stroke-width="1.5"/>
+<rect x="24" y="62" width="260" height="37" rx="8" fill="var(--diagram-header)" stroke="none" stroke-width="1.5"/>
+<text id="label-1" x="39" y="87" class="mono" style="font-size:19px;fill:var(--diagram-kept);font-weight:650">customers</text>
+<text id="label-2" x="39" y="122" class="mono" style="font-size:17px;fill:var(--diagram-ink);font-weight:400">PK  customer_id</text>
+<text id="label-3" x="39" y="148" class="mono" style="font-size:17px;fill:var(--diagram-ink);font-weight:400">    customer_name</text>
+<rect x="354" y="62" width="262" height="129" rx="12" fill="var(--diagram-surface)" stroke="var(--diagram-line)" stroke-width="1.5"/>
+<rect x="354" y="62" width="262" height="37" rx="8" fill="var(--diagram-header)" stroke="none" stroke-width="1.5"/>
+<text id="label-4" x="369" y="87" class="mono" style="font-size:19px;fill:var(--diagram-kept);font-weight:650">orders</text>
+<text id="label-5" x="369" y="122" class="mono" style="font-size:17px;fill:var(--diagram-ink);font-weight:400">PK  order_id</text>
+<text id="label-6" x="369" y="148" class="mono" style="font-size:17px;fill:var(--diagram-ink);font-weight:400">FK  customer_id</text>
+<text id="label-7" x="369" y="174" class="mono" style="font-size:17px;fill:var(--diagram-ink);font-weight:400">    ordered_on</text>
+<rect x="24" y="240" width="260" height="103" rx="12" fill="var(--diagram-surface)" stroke="var(--diagram-line)" stroke-width="1.5"/>
+<rect x="24" y="240" width="260" height="37" rx="8" fill="var(--diagram-header)" stroke="none" stroke-width="1.5"/>
+<text id="label-8" x="39" y="265" class="mono" style="font-size:19px;fill:var(--diagram-kept);font-weight:650">categories</text>
+<text id="label-9" x="39" y="300" class="mono" style="font-size:17px;fill:var(--diagram-ink);font-weight:400">PK  category_id</text>
+<text id="label-10" x="39" y="326" class="mono" style="font-size:17px;fill:var(--diagram-ink);font-weight:400">    category_name</text>
+<rect x="24" y="401" width="260" height="129" rx="12" fill="var(--diagram-surface)" stroke="var(--diagram-line)" stroke-width="1.5"/>
+<rect x="24" y="401" width="260" height="37" rx="8" fill="var(--diagram-header)" stroke="none" stroke-width="1.5"/>
+<text id="label-11" x="39" y="426" class="mono" style="font-size:19px;fill:var(--diagram-kept);font-weight:650">products</text>
+<text id="label-12" x="39" y="461" class="mono" style="font-size:17px;fill:var(--diagram-ink);font-weight:400">PK  product_id</text>
+<text id="label-13" x="39" y="487" class="mono" style="font-size:17px;fill:var(--diagram-ink);font-weight:400">FK  category_id</text>
+<text id="label-14" x="39" y="513" class="mono" style="font-size:17px;fill:var(--diagram-ink);font-weight:400">    list_price</text>
+<rect x="354" y="401" width="262" height="155" rx="12" fill="var(--diagram-surface)" stroke="var(--diagram-line)" stroke-width="1.5"/>
+<rect x="354" y="401" width="262" height="37" rx="8" fill="var(--diagram-header)" stroke="none" stroke-width="1.5"/>
+<text id="label-15" x="369" y="426" class="mono" style="font-size:19px;fill:var(--diagram-kept);font-weight:650">order_items</text>
+<text id="label-16" x="369" y="461" class="mono" style="font-size:17px;fill:var(--diagram-ink);font-weight:400">PK  (order_id, line_no)</text>
+<text id="label-17" x="369" y="487" class="mono" style="font-size:17px;fill:var(--diagram-ink);font-weight:400">FK  order_id, product_id</text>
+<text id="label-18" x="369" y="513" class="mono" style="font-size:17px;fill:var(--diagram-ink);font-weight:400">    qty</text>
+<text id="label-19" x="369" y="539" class="mono" style="font-size:17px;fill:var(--diagram-ink);font-weight:400">    sale_price</text>
+<path d="M284 130 L354 130" fill="none" stroke="var(--diagram-kept)" stroke-width="2" marker-end="url(#arrow)"/>
+<path d="M284 474 L354 474" fill="none" stroke="var(--diagram-kept)" stroke-width="2" marker-end="url(#arrow)"/>
+<path d="M154 343 L154 401" fill="none" stroke="var(--diagram-kept)" stroke-width="2" marker-end="url(#arrow)"/>
+<path d="M484 191 L484 401" fill="none" stroke="var(--diagram-kept)" stroke-width="2" marker-end="url(#arrow)"/>
+<text id="label-20" x="290" y="118" class="mono" style="font-size:14px;fill:var(--diagram-muted);font-weight:400">1</text>
+<text id="label-21" x="313" y="151" class="mono" style="font-size:14px;fill:var(--diagram-muted);font-weight:400">0..N</text>
+<text id="label-22" x="290" y="462" class="mono" style="font-size:14px;fill:var(--diagram-muted);font-weight:400">1</text>
+<text id="label-23" x="313" y="495" class="mono" style="font-size:14px;fill:var(--diagram-muted);font-weight:400">0..N</text>
+<text id="label-24" x="165" y="358" class="mono" style="font-size:14px;fill:var(--diagram-muted);font-weight:400">1</text>
+<text id="label-25" x="165" y="392" class="mono" style="font-size:14px;fill:var(--diagram-muted);font-weight:400">0..N</text>
+<text id="label-26" x="497" y="213" class="mono" style="font-size:14px;fill:var(--diagram-muted);font-weight:400">1</text>
+<text id="label-27" x="497" y="392" class="mono" style="font-size:14px;fill:var(--diagram-muted);font-weight:400">0..N</text>
+</svg>

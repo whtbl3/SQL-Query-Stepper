@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "sql-advanced-chapter-quiz-39-q1",
+      "type": "multiple_choice",
+      "prompt": "Hai schema cùng có bảng orders. Bạn cần tra các cột của bảng trong schema sales qua information_schema.columns. Điều kiện nào chọn đúng bảng?",
+      "options": [
+        {
+          "id": "a",
+          "text": "table_name = 'orders'"
+        },
+        {
+          "id": "b",
+          "text": "table_schema = 'sales' AND table_name = 'orders'"
+        },
+        {
+          "id": "c",
+          "text": "column_name = 'orders'"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    },
+    {
+      "id": "sql-advanced-chapter-quiz-39-q2",
+      "type": "multiple_choice",
+      "prompt": "Ứng dụng cho chọn một cột sắp xếp từ danh sách cho phép và nhận mã khách để lọc. Bạn đưa hai đầu vào đó vào truy vấn như thế nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Truyền tên cột như tham số giá trị của ORDER BY và ghép mã khách thẳng vào chuỗi."
+        },
+        {
+          "id": "b",
+          "text": "Ghép trực tiếp cả hai đầu vào vào chuỗi truy vấn."
+        },
+        {
+          "id": "c",
+          "text": "Chọn định danh cột từ danh sách đã định và truyền mã khách dưới dạng tham số giá trị."
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    }
+  ]
+}

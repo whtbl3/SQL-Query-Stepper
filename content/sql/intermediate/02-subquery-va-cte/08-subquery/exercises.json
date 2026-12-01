@@ -13,7 +13,10 @@
       ],
       "starter_code": "SELECT product_id, unit_price\nFROM products\nWHERE product_id BETWEEN 1 AND 5\nORDER BY product_id;",
       "hints": [
-        "Đặt scalar subquery AVG trong điều kiện WHERE."
+        "Xác định mỗi dòng kết quả đại diện điều gì. Kiểm tra product_id, unit_price được tính đúng ở cấp đó.",
+        "Đọc trước vài dòng từ products. Thử một dòng thỏa điều kiện và một dòng ngay ngoài điều kiện.",
+        "Đặt scalar subquery AVG trong điều kiện WHERE.",
+        "SELECT product_id, unit_price FROM products WHERE ... ORDER BY ..."
       ],
       "validation": {
         "mode": "result"
@@ -32,7 +35,10 @@
       ],
       "starter_code": "SELECT customer_id, name\nFROM customers\nWHERE customer_id <= 5\nORDER BY customer_id;",
       "hints": [
-        "IN nhận danh sách customer_id từ subquery."
+        "Xác định mỗi dòng kết quả đại diện điều gì. Kiểm tra customer_id, name được tính đúng ở cấp đó.",
+        "Đọc trước vài dòng từ customers. Thử một dòng thỏa điều kiện và một dòng ngay ngoài điều kiện.",
+        "IN nhận danh sách customer_id từ subquery.",
+        "SELECT customer_id, name FROM customers WHERE ... ORDER BY ..."
       ],
       "validation": {
         "mode": "result"

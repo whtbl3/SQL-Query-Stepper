@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "sql-advanced-savepoints-locking-q1",
+      "type": "multiple_choice",
+      "prompt": "A giữ món cuối, B chờ ở UPDATE có điều kiện còn hàng. Nếu A COMMIT số lượng 0, B nhận gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "RETURNING rỗng"
+        },
+        {
+          "id": "b",
+          "text": "B nhận thêm một món"
+        },
+        {
+          "id": "c",
+          "text": "B tự tăng tồn kho về 1"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    }
+  ]
+}

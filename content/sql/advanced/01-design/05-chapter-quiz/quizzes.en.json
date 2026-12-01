@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "sql-advanced-chapter-quiz-05-q1",
+      "type": "multiple_choice",
+      "prompt": "Order 101 has lines 1 and 2. Order 102 also has a line 1. Which key accepts all three rows and prevents a second copy of order 101's line 1?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A primary key on (order_id, line_no)."
+        },
+        {
+          "id": "b",
+          "text": "A primary key on order_id alone."
+        },
+        {
+          "id": "c",
+          "text": "A primary key on line_no alone."
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Checking your answer…"
+      }
+    },
+    {
+      "id": "sql-advanced-chapter-quiz-05-q2",
+      "type": "multiple_choice",
+      "prompt": "You want to set NOT NULL on an email column that already has some missing values. What must happen first if you want to keep those records?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Add a DEFAULT and let PostgreSQL fill every existing missing row."
+        },
+        {
+          "id": "b",
+          "text": "Fill in valid email addresses for existing null rows."
+        },
+        {
+          "id": "c",
+          "text": "Set NOT NULL first and fix the missing rows afterward."
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Checking your answer…"
+      }
+    }
+  ]
+}

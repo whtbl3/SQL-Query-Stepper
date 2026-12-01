@@ -18,6 +18,10 @@ runtime_target: CPython 3.12
 
 Một list có thể chứa nhiều element, nhưng viết riêng một lệnh cho từng element sẽ nhanh chóng trở nên cồng kềnh. Vòng `for` cho Python biết: lấy từng element theo thứ tự, rồi chạy cùng một khối code với element ấy.
 
+## Điều bạn cần làm được
+
+Bạn cần mô tả state trước và sau mỗi lượt lặp, đặt khởi tạo ở đúng vị trí và dự đoán kết quả với collection rỗng.
+
 ## Đọc một vòng `for`
 
 ```python
@@ -124,6 +128,24 @@ Sửa thành `for color in colors: print(color)` nếu chỉ cần element. Nế
 
 List rỗng làm thân `for` chạy zero lần; accumulator khởi tạo trước loop vẫn giữ value ban đầu. Một `range(0)` cũng rỗng. Vòng `for` có thể duyệt string từng ký tự, nhưng nó không tự sửa string; muốn tạo output mới, cần lưu hoặc ghép kết quả. Tránh thêm/xóa element của chính list đang duyệt khi còn học cách theo dõi các lượt, vì nguồn sẽ đổi giữa chừng.
 
+## Tính tổng bằng một bất biến đơn giản
+
+```python
+prices = [10, 20, 5]
+total = 0
+for price in prices:
+    total = total + price
+print(total)
+```
+
+Output là `35`. Trước vòng lặp, total là tổng của không phần tử nào, bằng 0. Sau lượt đầu nó là 10; sau lượt hai là 30; sau lượt ba là 35. Ở mọi thời điểm, total là tổng những phần tử đã đi qua. Câu mô tả luôn đúng này giúp bạn kiểm tra cách cập nhật.
+
+Nếu đặt total = 0 bên trong vòng lặp, mỗi lượt quên kết quả trước và output cuối chỉ còn 5. Nếu đặt print trong vòng lặp, bạn thấy 10, 30, 35: đó là các tổng trung gian, không phải ba lần tính tổng toàn bộ.
+
+### Collection rỗng có cần xử lý riêng?
+
+Với prices = [], thân vòng lặp không chạy và total vẫn 0. Khởi tạo đã cung cấp kết quả đúng cho tổng rỗng. Nhưng nếu bài toán là lấy giá lớn nhất, khởi tạo bằng 0 có thể sai với dữ liệu chỉ có số âm. Đừng mang một giá trị khởi tạo từ bài tổng sang mọi bài duyệt; hãy chọn nó theo ý nghĩa state cần giữ.
+
 ## Tóm tắt
 
 - `for` lấy từng element từ iterable rồi chạy block indent.
@@ -132,4 +154,4 @@ List rỗng làm thân `for` chạy zero lần; accumulator khởi tạo trướ
 - Stop của `range` không được sinh ra.
 - Duyệt trực tiếp element khi không cần index; dùng `enumerate` khi cần cả hai.
 
-Bài tiếp theo dùng `while` khi việc lặp phụ thuộc vào condition được kiểm tra lại sau mỗi lượt.
+Trong ví dụ tổng giá, kết thúc danh sách cũng là lúc hoàn thành công việc. Nếu chỉ nhận một số đếm còn lại từ bàn đóng gói, ta vẫn cần cập nhật trạng thái sau mỗi lượt, nhưng phải tự hỏi có còn việc trước khi mở lượt tiếp theo. Bài while bắt đầu với câu hỏi đó.

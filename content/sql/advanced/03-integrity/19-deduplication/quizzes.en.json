@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "sql-advanced-deduplication-q1",
+      "type": "multiple_choice",
+      "prompt": "Two contacts share an email and timestamp. Why add contact_id to ORDER BY?",
+      "options": [
+        {
+          "id": "a",
+          "text": "To put all emails in one group"
+        },
+        {
+          "id": "b",
+          "text": "To make the selection deterministic"
+        },
+        {
+          "id": "c",
+          "text": "To convert the email to a number"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Checking your answer…"
+      }
+    }
+  ]
+}

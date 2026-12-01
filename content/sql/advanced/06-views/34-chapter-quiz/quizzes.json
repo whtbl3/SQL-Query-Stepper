@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "sql-advanced-chapter-quiz-34-q1",
+      "type": "multiple_choice",
+      "prompt": "Một view thường chỉ chứa đơn completed. Đơn 102 đang draft rồi được đổi thành completed và commit. Lần đọc view tiếp theo thấy gì nếu người đọc có thể thấy giao dịch đã commit?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Phải chạy REFRESH MATERIALIZED VIEW thì đơn mới xuất hiện."
+        },
+        {
+          "id": "b",
+          "text": "Phải xóa rồi tạo lại view."
+        },
+        {
+          "id": "c",
+          "text": "Đơn 102 xuất hiện trong view."
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    },
+    {
+      "id": "sql-advanced-chapter-quiz-34-q2",
+      "type": "multiple_choice",
+      "prompt": "Một view cập nhật được chỉ hiện đơn draft và có WITH CHECK OPTION. Lệnh UPDATE chạy qua view đổi một đơn sang completed. PostgreSQL xử lý thế nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Lệnh bị từ chối vì dòng sau khi sửa không còn thỏa điều kiện view."
+        },
+        {
+          "id": "b",
+          "text": "Lệnh thành công và dòng vẫn hiện trong view."
+        },
+        {
+          "id": "c",
+          "text": "Lệnh thành công và tự tạo thêm một bản sao draft."
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    }
+  ]
+}

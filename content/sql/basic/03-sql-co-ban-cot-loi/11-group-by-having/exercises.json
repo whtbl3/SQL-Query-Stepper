@@ -13,8 +13,10 @@
       ],
       "starter_code": "SELECT customer_id\nFROM orders;",
       "hints": [
-        "GROUP BY gom các dòng có cùng customer_id thành một nhóm; COUNT(*) đếm mỗi nhóm.",
-        "GROUP BY customer_id, rồi ORDER BY customer_id NULLS LAST."
+        "Mỗi dòng đầu ra là một nhóm theo customer_id. Xác định dòng nguồn nào cần góp vào nhóm.",
+        "Đọc trước vài dòng từ orders. Kiểm tra dữ liệu nào đi tới kết quả.",
+        "GROUP BY gom các dòng có cùng customer_id thành một nhóm; COUNT(*) đếm mỗi nhóm. GROUP BY customer_id, rồi ORDER BY customer_id NULLS LAST.",
+        "SELECT customer_id, ... AS order_count FROM orders GROUP BY ... ORDER BY ..."
       ],
       "validation": {
         "mode": "result"
@@ -32,8 +34,10 @@
       ],
       "starter_code": "SELECT customer_id\nFROM orders;",
       "hints": [
-        "WHERE lọc dòng trước khi GROUP BY gom nhóm.",
-        "WHERE customer_id IS NOT NULL đặt trước GROUP BY."
+        "Mỗi dòng đầu ra là một nhóm theo customer_id. Xác định dòng nguồn nào cần góp vào nhóm.",
+        "Đọc trước vài dòng từ orders. Thử một dòng thỏa điều kiện và một dòng ngay ngoài điều kiện.",
+        "WHERE lọc dòng trước khi GROUP BY gom nhóm. WHERE customer_id IS NOT NULL đặt trước GROUP BY.",
+        "SELECT customer_id, ... AS order_count FROM orders WHERE ... GROUP BY ... ORDER BY ..."
       ],
       "validation": {
         "mode": "result"
@@ -51,8 +55,10 @@
       ],
       "starter_code": "SELECT customer_id\nFROM orders;",
       "hints": [
-        "Điều kiện trên kết quả COUNT không viết được trong WHERE mà viết trong HAVING.",
-        "GROUP BY customer_id HAVING COUNT(*) >= 2."
+        "Mỗi dòng đầu ra là một nhóm theo customer_id. Xác định dòng nguồn nào cần góp vào nhóm.",
+        "Đọc trước vài dòng từ orders. Thử một dòng thỏa điều kiện và một dòng ngay ngoài điều kiện.",
+        "Điều kiện trên kết quả COUNT không viết được trong WHERE mà viết trong HAVING. GROUP BY customer_id HAVING COUNT(*) >= 2.",
+        "SELECT customer_id, ... AS order_count FROM orders WHERE ... GROUP BY ... HAVING ... ORDER BY ..."
       ],
       "validation": {
         "mode": "result"
@@ -70,8 +76,10 @@
       ],
       "starter_code": "SELECT name, email\nFROM customers;",
       "hints": [
-        "GROUP BY có thể nhóm theo nhiều cột.",
-        "GROUP BY name, email; COUNT(*) AS customer_count."
+        "Mỗi dòng đầu ra là một nhóm theo name, email. Xác định dòng nguồn nào cần góp vào nhóm.",
+        "Đọc trước vài dòng từ customers. Kiểm tra dữ liệu nào đi tới kết quả.",
+        "GROUP BY có thể nhóm theo nhiều cột. GROUP BY name, email; COUNT(*) AS customer_count.",
+        "SELECT name, email, ... AS customer_count FROM customers GROUP BY ... ORDER BY ..."
       ],
       "validation": {
         "mode": "result"
@@ -89,8 +97,10 @@
       ],
       "starter_code": "SELECT unit_price\nFROM products;",
       "hints": [
-        "Nhóm theo unit_price, đếm số sản phẩm mỗi nhóm.",
-        "GROUP BY unit_price HAVING COUNT(*) >= 2."
+        "Mỗi dòng đầu ra là một nhóm theo unit_price. Xác định dòng nguồn nào cần góp vào nhóm.",
+        "Đọc trước vài dòng từ products. Kiểm tra dữ liệu nào đi tới kết quả.",
+        "Nhóm theo unit_price, đếm số sản phẩm mỗi nhóm. GROUP BY unit_price HAVING COUNT(*) >= 2.",
+        "SELECT unit_price, ... AS product_count FROM products GROUP BY ... HAVING ... ORDER BY ..."
       ],
       "validation": {
         "mode": "result"

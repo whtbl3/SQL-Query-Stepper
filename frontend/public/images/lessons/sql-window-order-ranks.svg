@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="283" viewBox="0 0 600 283">
+<style>
+:root{--paper:#fcf9f0;--panel:#efe8d6;--line:#e0d6bd;--ink:#292519;--muted:#5d5642;--keep:#e6eadc;--edge:#236548;--current:#286d60}
+@media(prefers-color-scheme:dark){:root{--paper:#264149;--panel:#2e4c55;--line:#3b5f69;--ink:#ecf2f1;--muted:#a2b9bc;--keep:#304c46;--edge:#a7d5bf;--current:#a9d3e5}}
+text{font:570 21px ui-monospace,monospace;fill:var(--ink)}.small{font-size:17px}.muted{fill:var(--muted)}
+.paper{fill:var(--paper);stroke:var(--line)}.panel{fill:var(--panel);stroke:var(--line)}.keep{fill:var(--keep);stroke:var(--edge)}
+.current{fill:none;stroke:var(--current);stroke-width:2}.flow{fill:none;stroke:var(--edge);stroke-width:1.6}
+</style>
+<text x="22" y="33" class="small muted" text-anchor="start">customer_id = B</text>
+<text x="58" y="63" class="small" text-anchor="middle">order_id</text>
+<text x="166" y="63" class="small" text-anchor="middle">amount</text>
+<text x="279" y="63" class="small" text-anchor="middle">ROW_NUMBER</text>
+<text x="393" y="63" class="small" text-anchor="middle">RANK</text>
+<text x="522" y="63" class="small" text-anchor="middle">DENSE_RANK</text>
+<rect x="14" y="76" width="570" height="44" rx="7" class="keep"/>
+<text x="58" y="105" class="" text-anchor="middle">202</text>
+<text x="166" y="105" class="" text-anchor="middle">300</text>
+<text x="279" y="105" class="" text-anchor="middle">1</text>
+<text x="393" y="105" class="" text-anchor="middle">1</text>
+<text x="522" y="105" class="" text-anchor="middle">1</text>
+<rect x="14" y="128" width="570" height="44" rx="7" class="keep"/>
+<text x="58" y="157" class="" text-anchor="middle">203</text>
+<text x="166" y="157" class="" text-anchor="middle">300</text>
+<text x="279" y="157" class="" text-anchor="middle">2</text>
+<text x="393" y="157" class="" text-anchor="middle">1</text>
+<text x="522" y="157" class="" text-anchor="middle">1</text>
+<rect x="14" y="180" width="570" height="44" rx="7" class="paper"/>
+<text x="58" y="209" class="" text-anchor="middle">204</text>
+<text x="166" y="209" class="" text-anchor="middle">200</text>
+<text x="279" y="209" class="" text-anchor="middle">3</text>
+<text x="393" y="209" class="" text-anchor="middle">3</text>
+<text x="522" y="209" class="" text-anchor="middle">2</text>
+<rect x="14" y="232" width="570" height="44" rx="7" class="paper"/>
+<text x="58" y="261" class="" text-anchor="middle">201</text>
+<text x="166" y="261" class="" text-anchor="middle">100</text>
+<text x="279" y="261" class="" text-anchor="middle">4</text>
+<text x="393" y="261" class="" text-anchor="middle">4</text>
+<text x="522" y="261" class="" text-anchor="middle">3</text>
+<path d="M123 84H117V164H123" class="flow"/>
+</svg>

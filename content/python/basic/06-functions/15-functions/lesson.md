@@ -18,6 +18,10 @@ runtime_target: CPython 3.12
 
 Khi một nhóm thao tác cần được dùng lại, ta có thể đặt nó trong một **function**. Function có tên, nhận input qua **parameters**, thực hiện phần thân khi được gọi, rồi có thể gửi một value về nơi gọi bằng `return`.
 
+## Điều bạn cần làm được
+
+Bạn cần xác định contract đầu vào–đầu ra của function và phân biệt trả kết quả cho caller với chỉ in ra màn hình.
+
 ## Từ định nghĩa tới lời gọi
 
 ```python
@@ -123,6 +127,33 @@ Sửa bằng `message = greeting("Maya")` rồi đọc `message`. `return` là c
 ## Trường hợp biên và cách gọi
 
 `greeting("")` vẫn trả `"Hello, "` vì body chưa đặt quy tắc cấm name rỗng. `double("A")` trả `"AA"` vì toán tử `*` với string mang nghĩa lặp lại; tên function không ép input thành number. Nếu function cần một type nhất định, hãy mô tả và kiểm tra ở ranh giới nhận input. `return` ở giữa một nhánh làm những dòng phía sau nhánh đó không chạy; function không có `return` trên một đường đi sẽ trả `None` ở đường ấy.
+
+## Viết một phép tính có thể dùng ở nhiều nơi
+
+Một lời gọi function là hành trình đi vào rồi quay ra. Theo value 30 để phân biệt tính toán, return và print.
+
+![Argument 10 và 3 thành parameter price và quantity, return 30 để caller gán vào first.](/images/lessons/python-function-call.svg)
+
+return đưa value về đúng vị trí lời gọi để caller dùng tiếp. print chỉ tạo output ở thời điểm được gọi. Vì thế, thay return bằng print có thể vẫn làm màn hình hiện 30 nhưng phép gán first không còn nhận 30; function không return tường minh sẽ trả None.
+
+```python
+def line_total(price, quantity):
+    return price * quantity
+
+first = line_total(10, 3)
+second = line_total(5, 2)
+print(first + second)
+```
+
+Output là `40`. Mỗi lời gọi có parameter riêng; return đưa một value về nơi gọi để gán hoặc dùng tiếp. Nếu thay return bằng print, function hiển thị 30 và 10 nhưng trả None, nên first + second không còn là phép cộng hai tổng tiền.
+
+### Đặt một lời hứa nhỏ, kiểm tra được
+
+Ở ví dụ này, contract là nhận giá và số lượng hợp lệ, trả tích của chúng, không tự in hóa đơn. Caller có thể in, cộng với dòng hàng khác hoặc kiểm tra kết quả. Tách phép tính khỏi cách hiển thị giúp cùng function phục vụ nhiều tình huống.
+
+Nếu quantity bằng 0, kết quả là 0. Nếu số lượng âm không được phép, cần nêu điều đó trong contract và quyết định nơi kiểm tra. Không nên âm thầm đổi số âm thành số dương vì caller có thể đang dùng function cho nghiệp vụ hoàn tiền.
+
+Khi viết function, hãy bắt đầu từ ví dụ lời gọi mong muốn và kết quả cần nhận. Sau đó mới viết thân function để đáp ứng lời hứa ấy.
 
 ## Tóm tắt
 

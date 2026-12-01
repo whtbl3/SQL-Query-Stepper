@@ -3,144 +3,117 @@ schema_version: 1
 title: What is a database?
 description: From related data to databases, the relational model, the DBMS and the role of SQL.
 ---
+
 # What is a database?
 
-Think of a telephone directory. Each person in it is recorded with details such as their name, address and phone number. That information is not scattered about: it is gathered and ordered so that a reader who knows someone's name can find their number.
+The morning shift at Chalkline Store gets a request about order 8. An employee needs to know which account placed it and whether that account has an email address. Yesterday the checkout screen reported that the order was saved. Follow order 8 from the moment the store records it to the moment the employee looks it up. Those two operations will show why the tables, the software that manages them, and the request to read them have different jobs.
 
-In a broad sense, that directory is already a kind of **database**: a collection of related information, organized to serve a particular purpose.
+## Why does the store need a database?
 
-How the information is organized, though, decides how easily we can use it.
+If the morning shift only needs a list of customers to call, a spreadsheet can sort the names, mark completed calls and count how many calls were made. CSV is also useful for exporting a list from one tool and sending it to another. A file with one line per item on a list is often easy to read and share.
 
-A directory sorted by name works well when you want one person's number. But what if you want everyone who lives on the same street? You might have to look through a great many pages. And if someone changes their number, the printed page cannot update itself.
+Recording order 8 raises a different question. The store needs to keep the customer, the items, their quantities and prices at checkout, and what happened to the payment. A customer can place several orders. An order can include several items and several payment attempts. Putting all of that on one row means deciding how many cells to reserve for items and payments. Spreading it across several rows can repeat the customer's name and email on each order line. If that customer changes their email, someone has to find all the copies. The next lesson shows how missing one copy can give orders 8 and 9 different answers to the same lookup.
 
-The problem is not that the directory lacks data. It is **how the data is stored, organized, searched and updated**.
+Several people and programs also use the data at once. Checkout records a new order while support looks up an earlier one and operations imports payment records. Files and spreadsheets can serve as useful inputs and outputs. The system still needs to decide where the official records live, who may read or change them, and which rules to check on every write. For example, an order that refers to customer 1 must still reach the same account after that person changes their name.
 
-Those are exactly the problems computer database systems were built to solve.
+A **database** is a collection of data organized for storage, retrieval and updates. In Chalkline Store, the orders table records purchases and the customers table holds accounts. The customer ID connects them when a question needs information from both. Other databases use document, graph, hierarchical or network models. Chalkline Store uses the **relational model**, proposed by Edgar F. Codd in 1970. In this chapter you will work with its familiar representation as tables.
 
-## 1. From data to a database on a computer
+## What does one row represent?
 
-Once data lives on a computer, we have many more ways to organize and use it than we do with paper.
+Here is part of `orders`. Each **row** represents an order. Each **column** records one attribute of it. The `order_id` identifies the order and `customer_id` carries the registered account ID when one exists.
 
-A customer list can be kept in a CSV file, an Excel workbook or Google Sheets. These tools can serve well for recording, searching, calculating and sharing data.
+| order_id | customer_id |
+| ---: | ---: |
+| 1 | 2 |
+| 7 | NULL |
+| 8 | 1 |
+| 9 | 1 |
 
-But when you build an application, the needs rarely stop at keeping one list.
-
-Take a sales system. It has to manage customers, products, orders, payments and staff. That data is connected: one customer can place many orders, one order can hold many products, and one order can lead to several payments.
-
-The application does not only store that information. It also has to answer questions such as: which orders has a customer placed; how many orders has a product appeared in; which orders have been paid; and what was the revenue of each month.
-
-To handle requests like these, the system needs to know what data is stored, what it means, and how the pieces relate to one another.
-
-**A database on a computer gives data a systematic organization, so applications can store, access and make use of information.**
-
-That does not mean every system needs a complex database. For a small list or a one-off analysis, an ordinary file may be enough. A database proves its worth when many kinds of data must be managed together, with clear relationships, and must be read and updated consistently.
-
-## 2. How is data organized in a database?
-
-Not every database organizes data the same way.
-
-Historically, some systems used the *hierarchical model* or the *network model*. Today there are also systems that store data as JSON documents, as graphs, and in many other models.
-
-Still, one of the most important and widely used is the **relational model**, proposed by Edgar F. Codd in 1970.
-
-Its core idea is to represent data as *relations*, usually shown as *tables*.
-
-### Data as tables
-
-Back to the sales system. In Chalkline Store, the `customers` table holds information about customers. Here are a few records from the practice dataset:
+Find 8 in the order ID column, then read across to customer 1. That value takes us to `customers`. Each row in this table represents a **customer account**, so the same value 1 now helps us find the row that holds the name and email. The excerpt below shows three accounts we can compare.
 
 | customer_id | name | email |
-| --- | --- | --- |
+| ---: | --- | --- |
 | 1 | Alex Rivers | NULL |
 | 2 | Alex Rivers | NULL |
 | 4 | Customer 4 | customer4@example.test |
 
-Each *row* represents one customer record, and each *column* represents one attribute, such as the name or the email. The value `NULL` here means the email has no data yet; we will study `NULL` closely in a later lesson.
+The ID takes us to the account for order 8. Its email is `NULL` because there is no address on record. Searching the table by Alex Rivers would find two accounts. Look back at order 1 and predict which account it opens. The same name appears on screen, so the decisive piece of information is the ID 2 on the order. Order 7 still has an order row, but its registered-customer cell is `NULL`. We will use the difference between a missing cell and a missing row in the lesson on data types.
 
-What matters is that every record in the table follows the same column structure. That is how the system knows a value in the `email` column is contact information, while a value in `customer_id` identifies a customer.
+A table's structure declares its column names, data types and rules called **constraints**. Names and email addresses both use the text type `TEXT`. Order timestamps use `TIMESTAMPTZ` to record when an event happened. One constraint on `customers` requires each account ID to occur only once. What checks those rules and carries out a read across the two tables?
 
-A table in a relational database looks a lot like a spreadsheet. But beyond laying data out in rows and columns, a table's structure is defined with data types and can carry constraints.
+## Who manages the tables and the data?
 
-For example, `customer_id` is declared as the primary key: no two records can share a customer ID. Two people can both be named `Alex Rivers` and still be told apart by the IDs `1` and `2`.
+**PostgreSQL** is a **database management system** (DBMS). It creates and manages structure, checks writes and returns data to the requesting program. One PostgreSQL server can manage several databases. Within a database, PostgreSQL groups tables into named **schemas**. The `sales_orders_v1` schema holds the tables in the **Chalkline Store** practice dataset, including the `orders` and `customers` tables we just read.
 
-### Relationships between tables
+Return to the moment when order 8 was saved. Checkout sends customer ID 1 with the request to write the order. `orders.customer_id` has a **foreign key**, a constraint that requires a supplied ID to have a matching account in `customers`. The name `customer_id` helps us spot the relationship. The foreign key declaration tells PostgreSQL to enforce it on writes. Suppose checkout and the order import tool each try the following two IDs. Predict the result of the reference check for each source.
 
-A shop also has an `orders` table that records orders. In the practice data, orders `8` and `9` both belong to customer `1`, while order `1` belongs to customer `2`:
+| Supplied customer ID | Matching account | Storefront checkout | Order import tool |
+| ---: | --- | --- | --- |
+| 1 | Account 1 exists | Passes the reference check | Passes the reference check |
+| 999 | No account 999 | PostgreSQL rejects the write | PostgreSQL rejects the write |
 
-| order_id | customer_id |
-| --- | --- |
-| 8 | 1 |
-| 9 | 1 |
-| 1 | 2 |
+The application needs a separate verification step to check whether an account's email address can receive mail.
 
-Tables can be related through shared identifying values. Here, `orders.customer_id` refers to the matching customer in `customers`.
+Programs writing to the same account also need to coordinate. If two employees open account 1, one to change the email and one to change the phone number, the second write can overwrite the new email if it sends back the entire account. PostgreSQL has mechanisms for coordinating concurrent operations. The application needs to send the intended change.
 
-This is the defining trait of a relational database: **data is organized into tables that can be linked together**, instead of putting every piece of information into a single table.
+Imagine replaying checkout for order 8 from before the order existed. The website creates the order row, saves the first item line and then tries to save the second item line. The first two writes succeed, but the second item line is rejected because its quantity is zero. A **transaction** groups statements into one unit that can be saved together (*committed*) or rolled back together. Before reading the table, predict what a later lookup sees if checkout groups the three writes in one transaction, and if each statement commits separately.
 
-If a customer changes their email address, the system can update the customer's record without copying that change into every order. Some data, though, such as the price at the moment of the order, should still be stored with the transaction to keep an accurate history. Not every repeated value is a mistake.
+| How checkout sends the writes in this example | What happens when the second item line fails | What a later lookup finds |
+| --- | --- | --- |
+| All three statements share one transaction | Checkout rolls back the transaction, including the first two writes | Neither order 8 nor any of its item lines |
+| Each statement has its own transaction | The first two writes have already committed. Only the write for the second item line fails | Order 8 and its first item line |
 
-In the next lesson we will look at how keys and relationships work.
+When checkout sends statements one at a time without opening a shared transaction, PostgreSQL defaults to running each statement in its own transaction. Checkout needs a shared transaction to save or roll back the order and its lines together.
 
-## 3. Who manages the database?
+A support employee may need to read order 8 without having permission to delete it. Read-only rights block that operation at the database. If a disk fails, the store also needs a backup it can restore. For instance, when last night's copy includes order 8, the store can use the backup to recover it. The store needs to account for orders placed after the backup when planning its recovery.
 
-By now we know a database holds data and describes its structure. But having tables of data is not enough for an application to run.
+## How does SQL carry a request to PostgreSQL?
 
-When a customer places an order, the application has to record the new information. When staff search for a product, it has to fetch the matching data. When two people update the same information, the system needs a way to control changes that might conflict.
+When the employee opens the history for order 8, the application has to ask PostgreSQL for data. For a relational database, **SQL** (Structured Query Language) is a common language for expressing that request. We will follow the read in two short requests. The first gets the customer ID from the order. The second uses that ID to get the name and email. Read these statements to follow the inputs and results. The SELECT and FROM lesson will show how to write them from scratch.
 
-That is the job of a **Database Management System (DBMS)**.
+Start at **Application**, the storefront website. Follow **SQL Request** down to PostgreSQL, then follow **Result** to see which component replies to the website. Look at the **Database** layer to find where the tables live.
 
-A DBMS is software for creating, managing and giving access to a database.
+![The website sends an SQL request to PostgreSQL and receives the result from PostgreSQL. PostgreSQL reads and writes Chalkline Store tables such as customers, orders and products.](/images/lessons/sql-basic-database-request-flow.svg)
 
-Picture a library. The books are classified and shelved according to a system, but for the library to work it also needs a catalogue, a record of loans and returns, and rules on who may do what. In this comparison, the organized collection of information is like the database, and the library's management system gives a sense of what a DBMS does.
+PostgreSQL sits between the website and the data. The short pair of arrows below PostgreSQL represents reading and writing tables. The **Database** layer shows where the Chalkline Store data lives. In the practice database, the tables shown here belong to the `sales_orders_v1` schema. The four boxes inside PostgreSQL show what the software handles. During a lookup, it checks read permissions, processes the query and returns the matching rows. During checkout, it checks the customer ID and handles the transaction as in the two examples above.
 
-A DBMS can check declared constraints, manage access rights and support transactions, so that related changes are handled consistently. It also provides ways to back up and restore data.
+For order 8, the first read gets the customer ID from `orders`. PostgreSQL returns the ID to the application. The application uses it to send a second request, this time reading `customers` for the name and email.
 
-That does not mean a DBMS knows on its own whether data is right or wrong for the business. It can only enforce the rules that have been defined and the mechanisms it supports.
+For the first read, predict a single row containing `(8, 1)`. `FROM` identifies the table to read. `WHERE` keeps the row for order ID 8. `SELECT` names the columns to return.
 
-### How is a database different from a DBMS?
-
-A **database** is the organized, stored collection of data.
-
-A **DBMS** is the software used to create, manage and access that collection.
-
-For example, PostgreSQL is a DBMS. The sales database used in Chalkline Store is data that PostgreSQL manages. One PostgreSQL server can manage many different databases.
-
-## 4. How do we work with a database?
-
-Now back to the original question: how do we find the information we want in a database?
-
-An application does not need to know where records sit on disk, or how to read the DBMS's internal data files. Instead, it can send a request to the database system.
-
-For relational databases, the common language for expressing those requests is **SQL (Structured Query Language)**.
-
-SQL lets us define data structures, query information, and add, change or delete data.
-
-The key point is that when we write an SQL query, we mostly describe **what data we want**, not program each step of reading and searching through records.
-
-For instance, to see customers' names and emails, a query might look like this:
-
-```sql
-SELECT name, email
-FROM customers;
+```sql runnable
+SELECT order_id, customer_id
+FROM orders
+WHERE order_id = 8;
 ```
 
-This statement asks for the two columns `name` and `email` from the `customers` table. PostgreSQL receives the request, chooses how to carry it out, and returns a result made of rows and columns.
+| order_id | customer_id |
+| ---: | ---: |
+| 8 | 1 |
 
-You do not need to memorize the syntax yet. The SELECT & WHERE lessons will show you how to write and run your first queries.
+The second read uses `customers` and returns the account ID, name and email. Take the value 1 from the previous result and use it in `WHERE customer_id = 1`. Before running the query, predict how many rows it returns when the account exists and the email cell has no value.
 
-## 5. What you will learn in Chalkline
+```sql runnable
+SELECT customer_id, name, email
+FROM customers
+WHERE customer_id = 1;
+```
 
-In this course we use **Chalkline Store**, a database that simulates a shop's business. It has tables for customers, products, orders, staff and payments.
+| customer_id | name | email |
+| ---: | --- | --- |
+| 1 | Alex Rivers | NULL |
 
-You will start with simple queries on one table. As you progress, you will learn to combine several tables, calculate revenue and solve data analysis problems.
+SQL describes what data we need, including which rows qualify and which columns to return after `SELECT`. PostgreSQL chooses how to find and return the data. When a query returns several rows, omitting `ORDER BY` leaves their order unspecified. To show orders by ID, request `ORDER BY order_id`. SQL can also declare structures and add, update or delete records.
 
-Every practice exercise uses the same database. You do not need to memorize its whole structure up front; we will get to know it piece by piece as we need it.
+Replace order 8 with order 1 in the first read and predict the ID to use in the second. For order 7, decide whether the application has enough information to make the second request. Check your predictions against the path for each order below.
 
-## Summary
+| Order to look up | Row returned from `orders` | Lookup in `customers` |
+| ---: | --- | --- |
+| 8 | `(8, 1)` | Look up ID 1 and get `(1, Alex Rivers, NULL)` |
+| 1 | `(1, 2)` | Look up ID 2 and get `(2, Alex Rivers, NULL)` |
+| 7 | `(7, NULL)` | Stop before the second lookup because the customer ID is missing |
 
-A database is not just a place that holds a lot of data. Its real value is that the data is organized so it can be managed, linked, accessed and used systematically.
-
-In a relational database, information is represented as tables that can be linked to one another. The DBMS provides what is needed to manage those tables and the data inside them. SQL is the language we use to ask the database system to work with that data.
+Orders 8 and 1 lead to the same name and both accounts have a missing email. The `customer_id` in the result shows that they are separate accounts. The next lesson uses these cases to explain how an ID identifies a single account and how an order can refer to it.
 
 ## Check your understanding
 

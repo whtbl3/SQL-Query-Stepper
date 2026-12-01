@@ -13,8 +13,10 @@
       ],
       "starter_code": "SELECT product_id, stock_quantity\nFROM products\nWHERE product_id <= 5\nORDER BY product_id;",
       "hints": [
-        "You can put a subtraction in the SELECT list.",
-        "Use AS to name the calculated column."
+        "Decide what one output row represents. Check that the result shows product_id, stock_quantity, remaining_stock once at that level.",
+        "Preview a few rows of products. Trace one row that should contribute and one boundary row.",
+        "You can put a subtraction in the SELECT list. Use AS to name the calculated column.",
+        "SELECT product_id, stock_quantity, ... AS remaining_stock FROM products WHERE ... ORDER BY ..."
       ],
       "validation": {
         "mode": "result"
@@ -32,8 +34,10 @@
       ],
       "starter_code": "SELECT product_id, unit_price, stock_quantity\nFROM products\nWHERE product_id <= 5\nORDER BY product_id;",
       "hints": [
-        "You can multiply two columns of the same row.",
-        "Name the result column inventory_value."
+        "Decide what one output row represents. Check that the result shows product_id, unit_price, stock_quantity, inventory_value once at that level.",
+        "Preview a few rows of products. Trace one row that should contribute and one boundary row.",
+        "You can multiply two columns of the same row. Name the result column inventory_value.",
+        "SELECT product_id, unit_price, stock_quantity, ... AS inventory_value FROM products WHERE ... ORDER BY ..."
       ],
       "validation": {
         "mode": "result"
@@ -51,8 +55,10 @@
       ],
       "starter_code": "SELECT product_id, stock_quantity\nFROM products\nWHERE product_id BETWEEN 1 AND 5\nORDER BY product_id;",
       "hints": [
-        "Use the remainder operator %.",
-        "The divisor is 2, and the new column is called remaining_items."
+        "Decide what one output row represents. Check that the result shows product_id, stock_quantity, remaining_items once at that level.",
+        "Preview a few rows of products. Trace one row that should contribute and one boundary row.",
+        "Use the remainder operator %. The divisor is 2, and the new column is called remaining_items.",
+        "SELECT product_id, stock_quantity, ... AS remaining_items FROM products WHERE ... ORDER BY ..."
       ],
       "validation": {
         "mode": "result"

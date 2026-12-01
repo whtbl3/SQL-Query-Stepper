@@ -20,6 +20,10 @@ Một chương trình nhận đơn hàng thường phải chờ một dịch v�
 
 Ở bài trước, `TaskGroup` giúp bạn quản lý nhiều task cùng một vòng đời. Bài này thêm một ranh giới thời gian cho vòng đời ấy. Ta dùng `asyncio.Event().wait()` để tạo một điểm chờ không bao giờ tự hoàn tất; nhờ vậy thứ tự kết quả có thể kiểm tra được mà không phụ thuộc tốc độ máy.
 
+## Điều bạn cần làm được
+
+Bạn cần phân biệt hết hạn ở phía chờ với việc tác động bên ngoài đã dừng và giữ cancellation truyền đúng qua các lớp cleanup.
+
 ## Timeout và cancellation là gì?
 
 **Timeout** là giới hạn thời gian mà caller chấp nhận chờ một operation. **Cancellation** là yêu cầu cho một task dừng ở một điểm nó có thể nhường quyền. Trong `asyncio`, yêu cầu ấy xuất hiện trong coroutine dưới dạng `CancelledError`. Nó không phải lệnh cưỡng bức dừng CPU tức thì. Coroutine phải tới một điểm `await` để tiếp nhận yêu cầu.
@@ -190,6 +194,37 @@ Timeout bằng `0` thường hết hạn tại điểm chờ đầu tiên; nó p
 `finally` bảo đảm **bắt đầu** cleanup khi stack thoát, nhưng cleanup cũng phải hữu hạn. Nếu chính cleanup chờ mãi, caller vẫn bị giữ. Một deadline cho toàn request khác với một deadline cho từng bước: ba bước, mỗi bước tối đa một giây, có thể khiến tổng vượt một giây. Hãy chọn ranh giới theo điều caller thực sự cần chờ.
 
 Timeout cũng không chứng minh một operation bên ngoài chưa xảy ra. Nếu bạn gửi lệnh ghi rồi hết hạn khi đợi phản hồi, phía nhận có thể đã ghi xong. Retry mù có thể ghi hai lần. Trong ứng dụng thật, cần quy tắc idempotency hoặc kiểm tra trạng thái trước khi retry. Bài này chỉ mô phỏng chờ nội bộ nên chưa có tác dụng phụ đó.
+
+## Timeout không phải một nút hoàn tác
+
+```python
+import asyncio
+
+async def main():
+    try:
+        async with asyncio.timeout(0.01):
+            await asyncio.sleep(1)
+    except TimeoutError:
+        print("timed out")
+
+asyncio.run(main())
+```
+
+Output là `timed out`. Bắt TimeoutError ở ngoài phạm vi timeout, nơi cơ chế timeout chuyển cancellation do nó quản lý thành lỗi hết hạn cho caller.
+
+### Công việc bên ngoài có thể đã xảy ra
+
+Nếu task gửi yêu cầu thanh toán rồi timeout trước khi nhận phản hồi, bạn chưa biết thanh toán đã được xử lý hay chưa. Retry ngay có thể tạo tác động hai lần nếu hệ thống không có cơ chế idempotency hoặc tra cứu trạng thái.
+
+Sơ đồ lấy TaskGroup làm ví dụ cho đường cancellation. Timeout có thể khởi phát yêu cầu hủy theo một cách khác; hãy dùng phần cleanup và giới hạn side effect để đối chiếu.
+
+![Hủy cần cleanup và không tự hoàn tác tác động ngoài chương trình.](/images/lessons/python-cancellation.svg)
+
+TaskGroup có thể báo ExceptionGroup khi một worker lỗi, còn asyncio.timeout chuyển cancellation do phạm vi của nó quản lý thành TimeoutError ở bên ngoài context. Hai kiểu báo lỗi không giống nhau. Điểm chung cần nhớ là việc caller ngừng chờ không chứng minh request bên ngoài chưa được xử lý.
+
+Cancellation có tính hợp tác: code cần đi tới nơi có thể nhận yêu cầu hủy, thường là một điểm await phù hợp. Blocking call dài không được dừng tức thì chỉ vì deadline đã qua. Một thread được dùng để offload blocking work cũng có thể tiếp tục chạy sau khi task chờ nó bị hủy.
+
+Cleanup nên đặt trong finally và không nuốt CancelledError tùy tiện. Phân biệt ba trạng thái khi thiết kế: thành công có kết quả, thất bại đã biết và kết quả bên ngoài chưa xác định sau timeout. Chỉ hai nhãn “pass/fail” có thể không đủ cho operation có side effect.
 
 ## Tóm tắt
 

@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "sql-advanced-update-case-q1",
+      "type": "multiple_choice",
+      "prompt": "Which formula applies to a price of exactly 100?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Multiply by 1.10"
+        },
+        {
+          "id": "b",
+          "text": "Keep the price unchanged"
+        },
+        {
+          "id": "c",
+          "text": "Multiply by 1.05"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Checking your answer…"
+      }
+    }
+  ]
+}

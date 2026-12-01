@@ -20,6 +20,10 @@ Một trang hiển thị lời chào cho nhiều người: phần lớn câu k�
 
 Khi gọi function, Python ghép mỗi **argument** với một **parameter**. Bạn có thể đưa argument theo vị trí hoặc theo tên. Một parameter có **default value** thì có thể được bỏ qua ở lời gọi; Python dùng default khi không có argument tương ứng.
 
+## Điều bạn cần làm được
+
+Bạn cần đọc signature như một contract và giải thích được thời điểm tạo default, đặc biệt khi default là object mutable.
+
 ## Mô hình ghép argument
 
 Hãy xem signature như một danh sách chỗ nhận value. Python điền positional arguments từ trái sang phải, rồi điền keyword arguments theo tên. Chỗ nào chưa được điền mà có default thì dùng default; chỗ bắt buộc còn trống khiến lời gọi thất bại trước khi thân function chạy.
@@ -185,6 +189,29 @@ print(add("blue"))
 `None` ở đây là marker do function tự quy ước, không phải một cách viết thần kỳ. Caller cố ý truyền `None` cũng được hiểu là “không đưa list”. Nếu `None` là một input có ý nghĩa riêng, bạn cần marker khác. Đừng thay `items is None` bằng `if not items`: một list rỗng do caller đưa vào cũng là false, và function sẽ lặng lẽ bỏ object ấy để tạo list mới.
 
 Default là một object được giữ ở function object, không phải một đoạn code được chạy lại ở mỗi lời gọi. Điều đó áp dụng cả với expression tạo thời gian hoặc data khác: value chỉ phản ánh lúc định nghĩa function. Với một collection rất lớn, việc dùng chung object có thể tiết kiệm tạo lại, nhưng nếu function sửa nó thì state chung cần được thiết kế rõ ràng. Khi không cần giữ state giữa các lời gọi, marker và tạo mới trong thân thường dễ dự đoán hơn.
+
+## Một list mặc định có thể nối hai lời gọi độc lập
+
+```python
+def collect(value, values=None):
+    if values is None:
+        values = []
+    values.append(value)
+    return values
+
+print(collect("A"))
+print(collect("B"))
+```
+
+Output là `['A']` và `['B']`. Mỗi lần không truyền values, thân function tạo một list mới. Nếu default là `values=[]`, object list được tạo lúc định nghĩa và có thể được dùng lại qua nhiều lời gọi.
+
+### Không thay None bằng kiểm tra truthiness tùy tiện
+
+Viết `if not values: values = []` sẽ thay cả list rỗng do caller chủ động truyền. Nếu contract yêu cầu thêm vào chính list của caller, điều đó làm mất liên kết mong muốn. `is None` phân biệt không cung cấp collection với cung cấp một collection đang rỗng.
+
+Nếu None cũng là một đầu vào hợp lệ mang nghĩa riêng, cần một sentinel khác để biểu diễn “không truyền”. Đừng chọn default chỉ theo cách viết ngắn; hãy xác định ba trường hợp: caller bỏ argument, truyền một value rỗng và truyền một value đã có dữ liệu.
+
+Argument có tên giúp lời gọi dễ đọc, nhưng tên parameter vì thế cũng là một phần của giao diện: đổi tên có thể làm lời gọi dùng keyword bị lỗi.
 
 ## Ghi nhớ
 

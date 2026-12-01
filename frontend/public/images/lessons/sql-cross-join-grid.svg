@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 518 245"><style>
+svg{--ground:#fcf9f0;--panel:#efe8d6;--border:#e0d6bd;--ink:#292519;--muted:#5d5642;--kept:#e6eadc;--accent:#236548}
+@media(prefers-color-scheme:dark){svg{--ground:#264149;--panel:#2e4c55;--border:#3b5f69;--ink:#ecf2f1;--muted:#a2b9bc;--kept:#304c46;--accent:#a7d5bf}}
+text{font:500 19px system-ui,sans-serif;fill:var(--ink)}.code{font:600 18px ui-monospace,monospace}.dim{fill:var(--muted)}.head{font-size:20px;font-weight:650}
+.ground{fill:var(--ground);stroke:var(--border)}.panel{fill:var(--panel);stroke:var(--border)}
+.kept{fill:var(--kept);stroke:var(--accent)}.line{fill:none;stroke:var(--accent);stroke-width:1.8}
+.dash{stroke-dasharray:4 3}.thin{stroke:var(--border);stroke-width:1;fill:none}
+</style>
+<text x="345" y="31" class="code" text-anchor="middle">product_id</text>
+<text x="25" y="103" class="code" text-anchor="start">store_id</text>
+<rect x="180" y="47" width="153" height="35" rx="6" class="panel"/><text x="256.5" y="70.5" class="code" text-anchor="middle">1</text>
+<rect x="345" y="47" width="153" height="35" rx="6" class="panel"/><text x="421.5" y="70.5" class="code" text-anchor="middle">2</text>
+<rect x="120" y="90" width="47" height="48" rx="6" class="panel"/><text x="143.5" y="120.0" class="code" text-anchor="middle">1</text>
+<rect x="180" y="90" width="153" height="48" rx="6" class="kept"/><text x="256.5" y="120.0" class="code" text-anchor="middle">(1, 1)</text>
+<rect x="345" y="90" width="153" height="48" rx="6" class="kept"/><text x="421.5" y="120.0" class="code" text-anchor="middle">(1, 2)</text>
+<rect x="120" y="144" width="47" height="48" rx="6" class="panel"/><text x="143.5" y="174.0" class="code" text-anchor="middle">2</text>
+<rect x="180" y="144" width="153" height="48" rx="6" class="kept"/><text x="256.5" y="174.0" class="code" text-anchor="middle">(2, 1)</text>
+<rect x="345" y="144" width="153" height="48" rx="6" class="kept"/><text x="421.5" y="174.0" class="code" text-anchor="middle">(2, 2)</text>
+<text x="340" y="228" class="code" text-anchor="middle">2 × 2 = 4</text>
+</svg>

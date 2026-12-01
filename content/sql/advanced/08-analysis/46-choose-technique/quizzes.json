@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "sql-advanced-choose-technique-q1",
+      "type": "multiple_choice",
+      "prompt": "Sau LEFT JOIN, vì sao dùng COUNT(o.order_id) để khách chưa có đơn nhận số 0?",
+      "options": [
+        {
+          "id": "a",
+          "text": "COUNT luôn bỏ qua dòng đầu tiên"
+        },
+        {
+          "id": "b",
+          "text": "Cột mã đơn của dòng giữ chỗ là NULL và bị COUNT bỏ qua"
+        },
+        {
+          "id": "c",
+          "text": "LEFT JOIN xóa khách chưa có đơn"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    }
+  ]
+}

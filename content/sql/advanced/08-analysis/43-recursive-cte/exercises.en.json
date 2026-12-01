@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "exercises": [
+    {
+      "id": "sql-advanced-recursive-cte-ex1",
+      "type": "multiple_choice",
+      "title": "Stop the step that would cross the threshold",
+      "prompt": "A Chalkline Store inventory check starts at minute 2 and repeats every 3 minutes. The session closes at minute 10. Each result row is one in-session check. With anchor SELECT 2 and recursive step SELECT minute_no + 3 FROM checks, pick the condition that keeps every check at or before minute 10. Track the current and proposed rows.",
+      "difficulty": "medium",
+      "options": [
+        {
+          "id": "a",
+          "text": "WHERE minute_no + 3 <= 10"
+        },
+        {
+          "id": "b",
+          "text": "WHERE minute_no < 10"
+        },
+        {
+          "id": "c",
+          "text": "WHERE minute_no + 3 = 10"
+        },
+        {
+          "id": "d",
+          "text": "WHERE minute_no + 3 < 8"
+        }
+      ],
+      "hints": [
+        "Make two columns: the minute in the working table and the minute after adding 3.",
+        "With a current row of 8, compare both 8 and 11 to the cutoff of 10. Which value should the condition test?",
+        "Accept a step only when its proposed check is still inside the session. A rejected step leaves the next working table empty."
+      ]
+    }
+  ]
+}

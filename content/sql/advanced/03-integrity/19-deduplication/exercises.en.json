@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "exercises": [
+    {
+      "id": "sql-advanced-deduplication-ex1",
+      "type": "sql_read_only",
+      "title": "Select one contact per email",
+      "instructions": "Return the latest `contact_id` for each email. Break ties by choosing the higher ID. Sort by `contact_id`.",
+      "difficulty": "medium",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [],
+      "starter_code": "WITH contacts(contact_id,email,updated_at) AS (\n    VALUES (1,'a',DATE '2026-01-01'), \n           (2,'a',DATE '2026-01-03'), \n           (3,'b',DATE '2026-01-02'), \n           (4,'a',DATE '2026-01-03')\n)\nSELECT contact_id FROM contacts ORDER BY contact_id;",
+      "validation": {
+        "mode": "result"
+      },
+      "hints": [
+        "Choose one survivor per email before selecting final output columns.",
+        "Email a has two rows tied for the latest date. The higher ID decides which comes first.",
+        "Number rows per email, sorting both date and ID descending. Filter the number in an outer query.",
+        "SELECT contact_id FROM (SELECT contact_id, ROW_NUMBER() OVER (...) AS rn FROM contacts) r WHERE ... ORDER BY ..."
+      ]
+    }
+  ]
+}

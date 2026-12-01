@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "sql-advanced-delete-policies-q1",
+      "type": "multiple_choice",
+      "prompt": "Sau khi xóa khách với ON DELETE SET NULL, đơn đã đặt đi đâu?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Đơn được giữ và mã khách trở thành NULL"
+        },
+        {
+          "id": "b",
+          "text": "Đơn bị xóa theo khách"
+        },
+        {
+          "id": "c",
+          "text": "Đơn được gán cho khách có mã nhỏ nhất"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    }
+  ]
+}

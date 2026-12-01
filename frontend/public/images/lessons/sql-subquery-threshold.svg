@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 530 282"><style>
+svg{--ground:#fcf9f0;--panel:#efe8d6;--border:#e0d6bd;--ink:#292519;--muted:#5d5642;--kept:#e6eadc;--accent:#236548}
+@media(prefers-color-scheme:dark){svg{--ground:#264149;--panel:#2e4c55;--border:#3b5f69;--ink:#ecf2f1;--muted:#a2b9bc;--kept:#304c46;--accent:#a7d5bf}}
+text{font:500 19px system-ui,sans-serif;fill:var(--ink)}.code{font:600 18px ui-monospace,monospace}.dim{fill:var(--muted)}.head{font-size:20px;font-weight:650}
+.ground{fill:var(--ground);stroke:var(--border)}.panel{fill:var(--panel);stroke:var(--border)}
+.kept{fill:var(--kept);stroke:var(--accent)}.line{fill:none;stroke:var(--accent);stroke-width:1.8}
+.dash{stroke-dasharray:4 3}.thin{stroke:var(--border);stroke-width:1;fill:none}
+</style>
+<text x="60" y="35" class="code" text-anchor="start">products</text>
+<text x="265" y="35" class="code" text-anchor="start">AVG(unit_price)</text>
+<text x="265" y="143" class="code" text-anchor="start">WHERE unit_price &gt; 31.50</text>
+<rect x="20" y="50" width="129" height="36" rx="6" class="ground"/><text x="84.5" y="74.0" class="code" text-anchor="middle">75</text>
+<rect x="264" y="153" width="246" height="24" rx="6" class="kept"/><text x="387.0" y="171.0" class="code" text-anchor="middle">75  ✓</text>
+<rect x="20" y="92" width="129" height="36" rx="6" class="ground"/><text x="84.5" y="116.0" class="code" text-anchor="middle">30</text>
+<rect x="264" y="177" width="246" height="24" rx="6" class="ground"/><text x="387.0" y="195.0" class="code" text-anchor="middle">30  —</text>
+<rect x="20" y="134" width="129" height="36" rx="6" class="ground"/><text x="84.5" y="158.0" class="code" text-anchor="middle">40</text>
+<rect x="264" y="201" width="246" height="24" rx="6" class="kept"/><text x="387.0" y="219.0" class="code" text-anchor="middle">40  ✓</text>
+<rect x="20" y="176" width="129" height="36" rx="6" class="ground"/><text x="84.5" y="200.0" class="code" text-anchor="middle">50</text>
+<rect x="264" y="225" width="246" height="24" rx="6" class="kept"/><text x="387.0" y="243.0" class="code" text-anchor="middle">50  ✓</text>
+<rect x="20" y="218" width="129" height="36" rx="6" class="ground"/><text x="84.5" y="242.0" class="code" text-anchor="middle">10</text>
+<rect x="264" y="249" width="246" height="24" rx="6" class="ground"/><text x="387.0" y="267.0" class="code" text-anchor="middle">10  —</text>
+<rect x="264" y="51" width="246" height="43" rx="6" class="kept"/><text x="387.0" y="78.5" class="code" text-anchor="middle">31.50</text>
+<path d="M387 95 V122 m-4-4 4 4 4-4" class="line"/>
+</svg>

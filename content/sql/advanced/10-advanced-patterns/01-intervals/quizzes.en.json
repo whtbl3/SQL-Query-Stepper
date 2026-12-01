@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "sql-advanced-intervals-q1",
+      "type": "multiple_choice",
+      "prompt": "With [1,10), [2,3), and [9,12), which prior right edge should be compared with 9?",
+      "options": [
+        {
+          "id": "a",
+          "text": "3."
+        },
+        {
+          "id": "b",
+          "text": "12."
+        },
+        {
+          "id": "c",
+          "text": "10."
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Checking your answer…"
+      },
+      "hints": [
+        "At the row starting at 9, use only ends from earlier rows."
+      ]
+    }
+  ]
+}

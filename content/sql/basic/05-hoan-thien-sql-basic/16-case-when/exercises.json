@@ -13,7 +13,10 @@
       ],
       "starter_code": "SELECT product_id, unit_price\nFROM products\nWHERE product_id <= 5\nORDER BY product_id;",
       "hints": [
-        "Dùng CASE WHEN unit_price >= 50 THEN ... ELSE ... END."
+        "Xác định mỗi dòng kết quả đại diện điều gì. Kiểm tra product_id, unit_price, price_group được tính đúng ở cấp đó.",
+        "Đọc trước vài dòng từ products. Thử một dòng thỏa điều kiện và một dòng ngay ngoài điều kiện.",
+        "Dùng CASE WHEN unit_price >= 50 THEN ... ELSE ... END.",
+        "SELECT product_id, unit_price, ... AS price_group FROM products WHERE ... ORDER BY ..."
       ],
       "validation": {
         "mode": "result"
@@ -31,7 +34,10 @@
       ],
       "starter_code": "SELECT customer_id, email\nFROM customers\nWHERE customer_id BETWEEN 1 AND 5\nORDER BY customer_id;",
       "hints": [
-        "Dùng CASE WHEN email IS NULL; câu trả lời chỉ cần hai cột."
+        "Xác định mỗi dòng kết quả đại diện điều gì. Kiểm tra customer_id, email_status được tính đúng ở cấp đó.",
+        "Đọc trước vài dòng từ customers. Thử một dòng thỏa điều kiện và một dòng ngay ngoài điều kiện.",
+        "Dùng CASE WHEN email IS NULL; câu trả lời chỉ cần hai cột.",
+        "SELECT customer_id, ... AS email_status FROM customers WHERE ... ORDER BY ..."
       ],
       "validation": {
         "mode": "result"

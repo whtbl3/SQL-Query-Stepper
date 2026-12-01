@@ -13,7 +13,10 @@
       ],
       "starter_code": "SELECT employee_id, name, manager_id\nFROM employees\nWHERE employee_id BETWEEN 1 AND 5\nORDER BY employee_id;",
       "hints": [
-        "Dùng hai bí danh trên cùng bảng employees."
+        "Xác định mỗi dòng kết quả đại diện điều gì. Kiểm tra employee_id, employee_name, manager_name được tính đúng ở cấp đó.",
+        "Xem khóa ở hai phía trước khi thêm cột cuối. Kiểm tra một dòng khớp và một dòng không khớp hoặc bị lặp.",
+        "Dùng hai bí danh trên cùng bảng employees.",
+        "SELECT employee_id, ... AS employee_name, ... AS manager_name FROM employees LEFT JOIN ... ON ... WHERE ... ORDER BY ..."
       ],
       "validation": {
         "mode": "result"
@@ -31,7 +34,10 @@
       ],
       "starter_code": "SELECT category_id, name, parent_category_id\nFROM categories\nWHERE category_id BETWEEN 1 AND 5\nORDER BY category_id;",
       "hints": [
-        "Ghép categories với chính nó qua parent_category_id."
+        "Xác định mỗi dòng kết quả đại diện điều gì. Kiểm tra category_id, category_name, parent_name được tính đúng ở cấp đó.",
+        "Xem khóa ở hai phía trước khi thêm cột cuối. Kiểm tra một dòng khớp và một dòng không khớp hoặc bị lặp.",
+        "Ghép categories với chính nó qua parent_category_id.",
+        "SELECT category_id, ... AS category_name, ... AS parent_name FROM categories LEFT JOIN ... ON ... WHERE ... ORDER BY ..."
       ],
       "validation": {
         "mode": "result"

@@ -1,6 +1,7 @@
 import { isPythonExercise, isSqlExercise } from "../content/contract";
 import { contentIndex, pythonIndex, resolveContent } from "../content/index";
 import type { Progress } from "./progress";
+import { SQL_ADVANCED_PATH } from "./sql-advanced-path";
 
 /** The ten clauses of a SELECT in logical order: the line a course's knowledge map is drawn
  *  on. Each id is a step kind, so it takes the Stepper's own name and colour (`clauseOf`). */
@@ -47,6 +48,7 @@ export interface Unit {
 export interface Section {
   id: string;
   title: string;
+  titleEn?: string;
   /** The chapter's units in order: its lessons, then its quiz and practices. */
   units: Unit[];
   /** The chapter's teaching lessons, for the knowledge map. */
@@ -57,13 +59,14 @@ export interface Course {
   id: CourseId;
   title: string;
   sections: Section[];
+  supplement?: Section;
 }
 
-/** null means at least one lesson has no published learning-time estimate. */
+/** null means at least one unit has no published learning-time estimate. */
 export function sectionMinutes(section: Section): number | null {
-  if (!section.lessons.length) return null;
+  if (!section.units.length) return null;
   let total = 0;
-  for (const unit of section.lessons) {
+  for (const unit of section.units) {
     const lesson = resolveContent(unit.id);
     if (
       !lesson ||
@@ -459,9 +462,21 @@ function newUnit(course: CourseId, lesson: (typeof contentIndex.lessons)[number]
     ...(clause ? { clause } : {}),
     // A reading-only lesson (Python's orientation) has no quiz to finish; a practice with no
     // exercises is already left out of its progress (stepState: "unavailable").
-    steps: lesson.quizzes.length ? ["learn", "quiz", "practice"] : ["learn", "practice"],
+    steps:
+      course === "advanced"
+        ? advancedLessonSteps(lesson)
+        : lesson.quizzes.length
+          ? ["learn", "quiz", "practice"]
+          : ["learn", "practice"],
     runnable: false,
   };
+}
+
+function advancedLessonSteps(lesson: (typeof contentIndex.lessons)[number]): StepId[] {
+  const steps: StepId[] = ["learn"];
+  if (lesson.quizzes.length) steps.push("quiz");
+  if (lesson.exercises.length) steps.push("practice");
+  return steps;
 }
 
 function orderByChapters(
@@ -512,7 +527,7 @@ const FILE_ONLY = new Set<SqlCourseId>(["basic", "intermediate"]);
 
 /** Legacy replacements keep the outline ID/position and thus the existing progress key.
  * Other file chapters append after the syllabus; superseded pilots leave the outline. */
-export const COURSES: Course[] = (["basic", "intermediate", "advanced"] as const).map((id) => {
+const publishedSqlCourses: Course[] = (["basic", "intermediate", "advanced"] as const).map((id) => {
   const course = build(id);
   const published = contentIndex.lessons.filter((lesson) => lesson.level_id === id);
   const superseded = new Set(published.flatMap((lesson) => lesson.supersedes_pilot_ids ?? []));
@@ -523,19 +538,29 @@ export const COURSES: Course[] = (["basic", "intermediate", "advanced"] as const
     const old = section?.units.find((unit) => unit.id === lesson.replaces_legacy_id);
     // A full lesson may also take a legacy practice's place (basic-50): the unit becomes a
     // lesson, and the practice progress saved under that ID is kept.
-    if (!section || !old || (old.kind !== "lesson" && old.kind !== "practice"))
+    if (!section || !old || (old.kind === "quiz" && lesson.level_id !== "advanced"))
       throw new Error(`Invalid legacy lesson replacement: ${lesson.replaces_legacy_id}`);
+    const kind = lesson.level_id === "advanced" ? old.kind : "lesson";
+    const steps: StepId[] =
+      kind !== "lesson"
+        ? [kind]
+        : lesson.level_id === "advanced"
+          ? advancedLessonSteps(lesson)
+          : lesson.quizzes.length || lesson.exercises.length
+            ? ["learn", "quiz", "practice"]
+            : ["learn"];
     const replacement: Unit = {
       ...old,
-      kind: "lesson",
+      kind,
       title: lesson.title,
-      steps: ["learn", "quiz", "practice"],
+      steps,
       runnable: false,
     };
     section.units = section.units.map((unit) => (unit.id === old.id ? replacement : unit));
     section.lessons = section.lessons.map((unit) => (unit.id === old.id ? replacement : unit));
   }
-  course.sections = orderByChapters(course, published, superseded);
+  // Advanced chapters keep their original activity positions and progress IDs.
+  if (id !== "advanced") course.sections = orderByChapters(course, published, superseded);
   if (FILE_ONLY.has(id)) {
     // Only the file lessons are on the path; the rest of the legacy outline is gone from it
     // (its JSON and saved progress stay). Replacements still keep their legacy ID.
@@ -543,7 +568,11 @@ export const COURSES: Course[] = (["basic", "intermediate", "advanced"] as const
     course.sections = course.sections
       .map((s) => {
         const units = s.units.filter((u) => kept.has(u.id));
-        return { ...s, units, lessons: units.filter((u) => u.kind === "lesson") };
+        return {
+          ...s,
+          units,
+          lessons: units.filter((u) => u.kind === "lesson"),
+        };
       })
       .filter((s) => s.units.length > 0);
   }
@@ -572,6 +601,49 @@ export const COURSES: Course[] = (["basic", "intermediate", "advanced"] as const
   return course;
 });
 
+function advancedLearningPath(course: Course): Course {
+  const all = course.sections.flatMap((section) => section.units);
+  const byId = new Map(all.map((unit) => [unit.id, unit]));
+  let number = 0;
+  const sections = SQL_ADVANCED_PATH.map(({ id, title, titleEn, lessons }) => {
+    const units = lessons.map((lessonId) => {
+      const unit = byId.get(lessonId);
+      if (unit?.kind !== "lesson") throw new Error(`Unknown SQL Advanced core lesson: ${lessonId}`);
+      byId.delete(lessonId);
+      return { ...unit, section: id, number: ++number };
+    });
+    return { id, title, titleEn, units, lessons: units };
+  });
+  const supplementId = "advanced-supplement";
+  const supplementalUnits = [...byId.values()].map((unit, index) => ({
+    ...unit,
+    section: supplementId,
+    number: index + 1,
+  }));
+  return {
+    ...course,
+    sections,
+    supplement: {
+      id: supplementId,
+      title: "Bài học và hoạt động bổ sung",
+      titleEn: "Supplementary Lessons and Activities",
+      units: supplementalUnits,
+      lessons: supplementalUnits.filter((unit) => unit.kind === "lesson"),
+    },
+  };
+}
+
+export const COURSES = publishedSqlCourses.map((course) =>
+  course.id === "advanced" ? advancedLearningPath(course) : course,
+);
+
+/** The practice topic picker keeps the published chapters and their exercises. */
+export function practiceSections(course: Course): Section[] {
+  return (
+    publishedSqlCourses.find((published) => published.id === course.id)?.sections ?? course.sections
+  );
+}
+
 /** The Python courses (spec 061): Basic, Intermediate, Advanced, each its chapters (the
  *  course's topics) in order and their lessons in learning order. Every lesson is a unit
  *  with Learn, Quiz and Practice, under its stable ID. */
@@ -592,14 +664,20 @@ export const PYTHON_COURSES: Course[] = (pythonIndex?.levels ?? []).map((level) 
   return { id, title: level.title_en, sections };
 });
 
-/** Every SQL unit, in course order. */
-export const UNITS: Unit[] = COURSES.flatMap((c) => c.sections.flatMap((s) => s.units));
+/** Every addressable SQL unit, including supplementary lessons and activities. */
+export const UNITS: Unit[] = COURSES.flatMap((course) => [
+  ...course.sections.flatMap((section) => section.units),
+  ...(course.supplement?.units ?? []),
+]);
 
 export const LESSONS: Unit[] = UNITS.filter((u) => u.kind === "lesson");
 
 /** Every course, SQL's then Python's, and every unit in them: what an address resolves. */
 export const ALL_COURSES: Course[] = [...COURSES, ...PYTHON_COURSES];
-const ALL_UNITS: Unit[] = ALL_COURSES.flatMap((c) => c.sections.flatMap((s) => s.units));
+const ALL_UNITS: Unit[] = [
+  ...UNITS,
+  ...PYTHON_COURSES.flatMap((c) => c.sections.flatMap((s) => s.units)),
+];
 if (new Set(ALL_UNITS.map((u) => u.id)).size !== ALL_UNITS.length)
   throw new Error("A Python unit ID collides with another unit");
 
@@ -629,15 +707,17 @@ export function unitById(id: string): Unit | undefined {
 }
 
 export function sectionOf(unit: Unit): Section | undefined {
-  return courseById(unit.course)?.sections.find((s) => s.id === unit.section);
+  const course = courseById(unit.course);
+  if (course?.supplement?.id === unit.section) return course.supplement;
+  return course?.sections.find((s) => s.id === unit.section);
 }
 
 export function courseUnits(course: CourseId): Unit[] {
-  return ALL_UNITS.filter((u) => u.course === course);
+  return courseById(course)?.sections.flatMap((s) => s.units) ?? [];
 }
 
 export function courseLessons(course: CourseId): Unit[] {
-  return ALL_UNITS.filter((u) => u.course === course && u.kind === "lesson");
+  return courseUnits(course).filter((u) => u.kind === "lesson");
 }
 
 export const stepKey = (unit: string, step: StepId) => `${unit}/${step}`;
@@ -722,8 +802,7 @@ export interface Target {
   step: StepId;
 }
 
-/** Where "Continue" goes: the step opened last, unless its unit is finished, then the next
- *  unit at its first open step. Inside a course, that course's own place. */
+/** Resume the last required unit, or continue at the first open step on the course path. */
 export function continueTarget(
   hasContent: HasContent,
   progress: Progress,
@@ -732,7 +811,8 @@ export function continueTarget(
   const [lastId, lastStep] = progress.last?.split("/") ?? [];
   const last = lastId ? unitById(lastId) : undefined;
   if (last && (!course || last.course === course)) {
-    if (!finished(unitState(last, hasContent, progress))) {
+    const onPath = courseUnits(last.course).some((unit) => unit.id === last.id);
+    if (onPath && !finished(unitState(last, hasContent, progress))) {
       const step = last.steps.includes(lastStep as StepId)
         ? (lastStep as StepId)
         : firstOpenStep(last, hasContent, progress);
@@ -783,7 +863,10 @@ export function unitsLine(n: Counts): string {
 
 /** What a course holds beyond its units: its quiz questions and SQL exercises, counted from
  *  the published lessons (2026-11-13). */
-export function courseFacts(course: Course): { questions: number; exercises: number } {
+export function courseFacts(course: Course): {
+  questions: number;
+  exercises: number;
+} {
   let questions = 0;
   let exercises = 0;
   for (const unit of courseUnits(course.id)) {

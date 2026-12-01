@@ -1,0 +1,15 @@
+schema_version: 1
+id: sql-advanced-chapter-design
+title: Thiết kế và thay đổi cấu trúc
+description: Từ yêu cầu đến bảng, kiểu dữ liệu và khóa.
+title_en: "Design and schema changes"
+description_en: "Model rows, choose types, and define keys."
+order: 1
+lessons:
+- 01-schema-design
+- 02-create-table
+- 03-primary-foreign-keys
+- 04-alter-drop
+- 05-chapter-quiz
+- 06-chapter-lab
+prerequisites: []

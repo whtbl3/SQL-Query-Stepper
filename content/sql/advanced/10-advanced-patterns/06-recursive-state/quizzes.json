@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "sql-advanced-recursive-state-q1",
+      "type": "multiple_choice",
+      "prompt": "Nếu chọn ngày 4, cần dùng trạng thái nào của ngày 3?",
+      "options": [
+        {
+          "id": "a",
+          "text": "skip_value = 9."
+        },
+        {
+          "id": "b",
+          "text": "take_value = 8."
+        },
+        {
+          "id": "c",
+          "text": "Cộng cả hai trạng thái."
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      },
+      "hints": [
+        "Hai ngày 3 và 4 liền nhau, nên chỉ một trong hai được chọn."
+      ]
+    }
+  ]
+}

@@ -359,9 +359,9 @@
         "explanation_en": "PARTITION BY splits, ORDER BY orders, and the frame picks the rows the function sees."
       },
       "sql-intermediate-12-quiz-04": {
-        "explanation": "Hãy đọc điều kiện và ngữ cảnh sử dụng SQL trước khi kết luận.",
+        "explanation": "Hai đơn 102 và 103 cùng ngày nên là các dòng ngang hàng. Frame mặc định tính đến hết nhóm cùng ngày, vì thế cả hai đơn đều nhận tổng 100 + 200 + 150 = 450.",
         "correct_option_id": "a",
-        "explanation_en": "Adding everything from the first row up to the current row is a running total."
+        "explanation_en": "Orders 102 and 103 share a date, so they are peers. The default frame runs through the end of that peer group, giving both orders 100 + 200 + 150 = 450."
       }
     },
     "sql-intermediate-value-offset-window": {
@@ -513,37 +513,6 @@
         "explanation": "Hãy đọc điều kiện và ngữ cảnh sử dụng SQL trước khi kết luận.",
         "correct_option_id": "b",
         "explanation_en": "No: EXPLAIN ANALYZE really executes the DELETE, so rows are removed."
-      }
-    },
-    "sql-intermediate-thuc-hanh-tong-hop": {
-      "sql-intermediate-18-quiz-01": {
-        "explanation": "Đáp án dựa trên cú pháp và ý nghĩa của chủ đề đang học.",
-        "correct_option_id": "a",
-        "explanation_en": "A fast query with the wrong result is still wrong, so correctness and grain come first."
-      },
-      "sql-intermediate-18-quiz-02": {
-        "explanation": "Các lựa chọn chính xác phải đồng thời phù hợp với ngữ nghĩa SQL và dữ liệu bài học.",
-        "correct_option_ids": [
-          "a",
-          "b",
-          "c"
-        ],
-        "explanation_en": "JOINs change the grain, LEFT JOIN keeps unmatched orders and CTEs organise steps. Window functions must be filtered in an outer query."
-      },
-      "sql-intermediate-18-quiz-03": {
-        "explanation": "Mỗi khái niệm được ghép theo chức năng thực tế của nó.",
-        "correct_matches": {
-          "l1": "r3",
-          "l2": "r4",
-          "l3": "r2",
-          "l4": "r1"
-        },
-        "explanation_en": "JOIN combines related data, a CTE names a step, ROW_NUMBER numbers rows, and EXPLAIN shows the plan."
-      },
-      "sql-intermediate-18-quiz-04": {
-        "explanation": "Hãy đọc điều kiện và ngữ cảnh sử dụng SQL trước khi kết luận.",
-        "correct_option_id": "b",
-        "explanation_en": "Each order line becomes one row, so order 1 appears twice."
       }
     }
   }

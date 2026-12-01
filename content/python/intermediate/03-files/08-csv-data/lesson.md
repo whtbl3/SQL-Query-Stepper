@@ -18,6 +18,10 @@ runtime_target: CPython 3.12
 
 CSV lưu data theo hàng và cột, nhưng dấu phẩy không phải lúc nào cũng chỉ ranh giới cột. Một field có thể chứa dấu phẩy bên trong dấu nháy. Vì thế, `line.split(",")` không phải cách đọc CSV tổng quát. Module `csv` hiểu các quy tắc quoting và trả từng hàng đã được tách đúng.
 
+## Điều bạn cần làm được
+
+Bạn cần để parser xử lý cú pháp CSV, sau đó tự kiểm tra header, kiểu dữ liệu và quy tắc của từng record.
+
 ## Đọc từng record
 
 CSV không mang type schema. Ngay cả khi hàng đầu chứa `score` và các hàng sau đều đọc được, parser vẫn không phân biệt string `"08"` với integer 8. Nếu cần giữ cách viết gốc, chẳng hạn mã có số 0 đầu, đừng chuyển cột đó bằng `int()`. Chỉ chuyển những field sẽ được tính như number; một identifier nhìn giống số vẫn có thể là text.
@@ -48,6 +52,12 @@ Một file chỉ có header không phải lỗi cú pháp CSV; nó đơn giản 
 ## Parser chỉ hiểu format, không hiểu quy tắc của bạn
 
 `csv.DictReader` biết cách xử lý dấu nháy, dấu phân cách và newline của CSV. Nó không biết `score` phải là integer hay có được âm không. Mỗi value đọc ra ban đầu vẫn là string. Vì thế, đọc thành công một hàng chỉ chứng minh hàng ấy có thể được parse theo CSV; chưa chứng minh data phù hợp với chương trình. Nên nghĩ thành hai ranh giới: parser tạo record, rồi validation chuyển record thành value có ý nghĩa. Đặt phép tính sau hai ranh giới này giúp phần tính không phải đoán xem một string đang chứa gì.
+
+Mỗi ô xử lý một loại vấn đề khác nhau. Dấu phẩy trong tên được CSV parser xử lý, còn số lượng âm là vấn đề của quy tắc dữ liệu.
+
+![CSV được parse thành field text, quantity chuyển thành số, validate rồi mới tính tổng.](/images/lessons/python-data-pipeline.svg)
+
+Input "two" thất bại khi chuyển kiểu; "-3" chuyển được sang số nhưng bị từ chối ở validate. Nếu gom cả hai thành 0 rồi tiếp tục tổng hợp, báo cáo có vẻ hoàn thành nhưng đã mất thông tin về dữ liệu sai. Cần nêu rõ chính sách dừng hoặc báo cáo một phần.
 
 Header cũng là data cần kiểm tra. Nếu cần hai cột `name` và `score` mà header thiếu `score`, lỗi không nên đợi tới lúc truy cập `row["score"]` trong một hàng. Một file chỉ có header hợp lệ nhưng không có record lại là tình huống khác: tùy mục tiêu, kết quả có thể là collection rỗng. Nếu một hàng có ít field hơn header, `DictReader` có thể đưa `None` cho value thiếu; hàng có field thừa có thể được đặt dưới một key đặc biệt. Đọc quy tắc của parser giúp bạn không mặc định mọi dict có đủ string hợp lệ.
 
@@ -142,6 +152,27 @@ Sửa bằng cách kiểm tra `reader.fieldnames` chứa những cột bắt bu�
 
 CSV không tự gắn type cho cột. `"08"` có thể là score số 8 nhưng cũng có thể là mã cần giữ số 0 đầu; chỉ chuyển khi ý nghĩa field đòi tính toán. Một hàng có dấu phẩy trong tên cần quote. Header rỗng, header trùng hoặc có khoảng trắng thừa cũng cần policy riêng nếu input đến từ nguồn ngoài. Với dữ liệu lớn, duyệt `DictReader` từng hàng để không phải giữ toàn bộ file trong memory. Khi bỏ một hàng sai, hãy đếm hoặc báo nó để tổng cuối không bị hiểu nhầm là đã bao gồm mọi record.
 
+## Dấu phẩy trong một tên hàng không phải cột mới
+
+```python
+import csv
+from io import StringIO
+
+source = StringIO('name,quantity\n"Pen, blue",2\nBook,1\n')
+for row in csv.DictReader(source):
+    print(row["name"], int(row["quantity"]))
+```
+
+Output là `Pen, blue 2` rồi `Book 1`. csv hiểu dấu nháy bao quanh field có dấu phẩy. Tự split(",") sẽ chia tên món thành hai phần và làm lệch cột.
+
+### Parser biết format, bạn biết contract
+
+DictReader vẫn trả text cho quantity. Nó không tự biết số âm bị cấm, tên trống không hợp lệ hay header quantity là bắt buộc. Hãy kiểm tra header trước khi đọc record; rồi chuyển kiểu và xác thực từng field với thông báo kèm vị trí record.
+
+Nếu một record không hợp lệ, đừng âm thầm bỏ qua rồi gọi tổng còn lại là tổng đầy đủ. Cần chính sách rõ: dừng toàn bộ, xuất danh sách lỗi hoặc tạo báo cáo một phần có nhãn tương ứng.
+
+Với file thật, mở bằng encoding phù hợp và newline="" theo cách dùng của csv. Một record CSV có thể chứa newline trong field được quote, nên số record không phải lúc nào cũng bằng số dòng vật lý. Thông báo lỗi nên phân biệt hai khái niệm này khi dữ liệu có field nhiều dòng.
+
 ## Tóm tắt
 
 - Dùng `csv.reader` hoặc `DictReader` để xử lý quote và dấu phân cách.
@@ -150,4 +181,4 @@ CSV không tự gắn type cho cột. `"08"` có thể là score số 8 nhưng c
 - Phân biệt file không record, thiếu cột và score không chuyển được.
 - Giữ thông tin hàng/cột khi báo lỗi để người dùng sửa được data.
 
-Bài sau đọc JSON, nơi cấu trúc lồng nhau và type được biểu diễn khác CSV.
+Hai record của Lee, Ann và Maya có cùng hai cột, nên bảng CSV phù hợp. Nếu lần sau cả đội gửi một cấu hình với danh sách điểm nằm bên trong, ta cần biểu diễn được một record có value là cả list. Bài JSON sẽ đọc cấu trúc đó và giữ lại bước xác thực dữ liệu trước khi tính.

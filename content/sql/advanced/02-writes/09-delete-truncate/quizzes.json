@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "sql-advanced-delete-truncate-q1",
+      "type": "multiple_choice",
+      "prompt": "Câu lệnh nào phù hợp để xóa riêng một số bản ghi theo điều kiện?",
+      "options": [
+        {
+          "id": "a",
+          "text": "DELETE với WHERE"
+        },
+        {
+          "id": "b",
+          "text": "TRUNCATE TABLE"
+        },
+        {
+          "id": "c",
+          "text": "DROP TABLE"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    }
+  ]
+}

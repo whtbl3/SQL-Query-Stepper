@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "exercises": [
+    {
+      "id": "sql-advanced-writes-from-joins-ex1",
+      "type": "sql_read_only",
+      "title": "Compare imported and current prices",
+      "instructions": "Return `product_id`, `old_price` and `new_price` only for products with a price in the incoming source. Sort by `product_id`.",
+      "difficulty": "medium",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [],
+      "starter_code": "WITH prices(product_id,old_price) AS (\n    VALUES (1,15), \n           (2,20), \n           (3,30)\n), source_prices(product_id,new_price) AS (VALUES (1,12),(3,34),(4,45))\nSELECT product_id, old_price, old_price AS new_price FROM prices ORDER BY product_id;",
+      "validation": {
+        "mode": "result"
+      },
+      "hints": [
+        "Each output row represents one product matched between current and incoming prices.",
+        "List each side’s IDs: 1, 2, 3 on the destination and 1, 3, 4 on the source. Find their intersection.",
+        "Use an inner join on product_id and select old price from one side and new price from the other.",
+        "SELECT p.product_id, p.old_price, s.new_price FROM prices p JOIN (...) s ON ... ORDER BY ..."
+      ]
+    }
+  ]
+}

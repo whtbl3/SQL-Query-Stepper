@@ -1,0 +1,14 @@
+schema_version: 1
+id: sql-advanced-chapter-transactions
+title: Transactions và xử lý đồng thời
+description: Tính nguyên tử, rollback, khóa và isolation.
+title_en: "Transactions and concurrency"
+description_en: "Work with commits, rollbacks, row locks, and transaction isolation."
+order: 4
+lessons:
+- 22-acid
+- 23-commit-rollback
+- 24-savepoints-locking
+- 25-chapter-quiz
+- 26-chapter-lab
+prerequisites: []

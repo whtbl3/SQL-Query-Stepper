@@ -13,8 +13,10 @@
       ],
       "starter_code": "SELECT customer_id, name\nFROM customers;",
       "hints": [
-        "Hàm LOWER(cột) trả về văn bản chữ thường.",
-        "Đặt tên cho cột mới bằng AS: LOWER(name) AS ..."
+        "Xác định mỗi dòng kết quả đại diện điều gì. Kiểm tra customer_id, name, normalized_name được tính đúng ở cấp đó.",
+        "Đọc trước vài dòng từ customers. Kiểm tra dữ liệu nào đi tới kết quả.",
+        "Hàm LOWER(cột) trả về văn bản chữ thường. Đặt tên cho cột mới bằng AS: LOWER(name) AS ...",
+        "SELECT customer_id, name, ... AS normalized_name FROM customers ORDER BY ..."
       ],
       "validation": {
         "mode": "result"
@@ -32,8 +34,10 @@
       ],
       "starter_code": "SELECT customer_id, name\nFROM customers;",
       "hints": [
-        "LENGTH(name) cho số ký tự.",
-        "Dùng LENGTH(name) trong cả SELECT (kèm AS) và WHERE (kèm > 10)."
+        "Xác định mỗi dòng kết quả đại diện điều gì. Kiểm tra customer_id, name, name_length được tính đúng ở cấp đó.",
+        "Đọc trước vài dòng từ customers. Thử một dòng thỏa điều kiện và một dòng ngay ngoài điều kiện.",
+        "LENGTH(name) cho số ký tự. Dùng LENGTH(name) trong cả SELECT (kèm AS) và WHERE (kèm > 10).",
+        "SELECT customer_id, name, ... AS name_length FROM customers WHERE ... ORDER BY ..."
       ],
       "validation": {
         "mode": "result"
@@ -51,8 +55,10 @@
       ],
       "starter_code": "SELECT product_id, unit_price\nFROM products;",
       "hints": [
-        "ROUND(giá_trị, số_chữ_số_thập_phân) làm tròn một số.",
-        "Làm tròn đến số nguyên nghĩa là 0 chữ số thập phân."
+        "Xác định mỗi dòng kết quả đại diện điều gì. Kiểm tra product_id, unit_price, rounded_price được tính đúng ở cấp đó.",
+        "Đọc trước vài dòng từ products. Kiểm tra dữ liệu nào đi tới kết quả.",
+        "ROUND(giá_trị, số_chữ_số_thập_phân) làm tròn một số. Làm tròn đến số nguyên nghĩa là 0 chữ số thập phân.",
+        "SELECT product_id, unit_price, ... AS rounded_price FROM products ORDER BY ..."
       ],
       "validation": {
         "mode": "result"
@@ -70,8 +76,10 @@
       ],
       "starter_code": "SELECT customer_id, name, email\nFROM customers;",
       "hints": [
-        "COALESCE(a, b) trả về a nếu a không NULL, ngược lại trả về b.",
-        "COALESCE(email, 'Not provided') AS display_email."
+        "Xác định mỗi dòng kết quả đại diện điều gì. Kiểm tra customer_id, name, display_email được tính đúng ở cấp đó.",
+        "Đọc trước vài dòng từ customers. Kiểm tra dữ liệu nào đi tới kết quả.",
+        "COALESCE(a, b) trả về a nếu a không NULL, ngược lại trả về b. COALESCE(email, 'Not provided') AS display_email.",
+        "SELECT customer_id, name, ... AS display_email FROM customers ORDER BY ..."
       ],
       "validation": {
         "mode": "result"
@@ -89,8 +97,10 @@
       ],
       "starter_code": "SELECT customer_id, name\nFROM customers;",
       "hints": [
-        "Có thể đặt một hàm bên trong một hàm khác.",
-        "LOWER(TRIM(name)): TRIM chạy trước, LOWER chạy sau."
+        "Xác định mỗi dòng kết quả đại diện điều gì. Kiểm tra customer_id, normalized_name được tính đúng ở cấp đó.",
+        "Đọc trước vài dòng từ customers. Kiểm tra dữ liệu nào đi tới kết quả.",
+        "Có thể đặt một hàm bên trong một hàm khác. LOWER(TRIM(name)): TRIM chạy trước, LOWER chạy sau.",
+        "SELECT customer_id, ... AS normalized_name FROM customers ORDER BY ..."
       ],
       "validation": {
         "mode": "result"

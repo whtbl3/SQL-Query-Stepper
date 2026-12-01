@@ -29,6 +29,9 @@ def content(tmp_path):
     shutil.rmtree(target / "basic/05-hoan-thien-sql-basic")
     for chapter in (target / "intermediate").glob("0*"):
         shutil.rmtree(chapter)
+    # This fixture isolates the pilot era, before the Advanced reading curriculum.
+    for chapter in (target / "advanced").glob("[0-9][0-9]-*"):
+        shutil.rmtree(chapter)
     shutil.rmtree(target / "basic/01-du-lieu-database/03-kieu-du-lieu-null")
     chapter = target / "basic/01-du-lieu-database/chapter.yaml"
     chapter.write_text(chapter.read_text().replace("  - 03-kieu-du-lieu-null\n", ""))
@@ -42,6 +45,13 @@ def content(tmp_path):
     curriculum.write_text(
         re.sub(
             r"(- id: intermediate\n(?:  .*\n)*?)  chapters:\n(?:  - .*\n    order: \d\n)+",
+            r"\1  chapters: []\n",
+            curriculum.read_text(),
+        )
+    )
+    curriculum.write_text(
+        re.sub(
+            r"(- id: advanced\n(?:  .*\n)*?)  chapters:\n(?:  - .*\n    order: \d+\n)+",
             r"\1  chapters: []\n",
             curriculum.read_text(),
         )
@@ -101,7 +111,6 @@ INTERMEDIATE_ORDER = [
     "sql-intermediate-advanced-grouping",
     "sql-intermediate-index-sargable",
     "sql-intermediate-explain-plan",
-    "sql-intermediate-thuc-hanh-tong-hop",
 ]
 REPLACES = {
     "sql-basic-kieu-du-lieu-null": "basic-03",
@@ -126,11 +135,20 @@ def test_load_and_resolve_content():
     index, warnings = load_content()
     assert not warnings
     assert index["course_id"] == "sql"
-    assert [lesson["id"] for lesson in index["lessons"]] == BASIC_ORDER + INTERMEDIATE_ORDER
+    assert [lesson["id"] for lesson in index["lessons"] if lesson["level_id"] != "advanced"] == (
+        BASIC_ORDER + INTERMEDIATE_ORDER
+    )
     assert resolve_lesson(index, "basic/02-select-where/01-select")["id"] == "sql-pilot-select"
     assert resolve_lesson(index, "missing") is None
-    # Practice is SQL only: pilots 2, Bài 03-11 39, Bài 12-14 9, Bài 15-18 9, Intermediate 37.
-    assert sum(len(lesson["exercises"]) for lesson in index["lessons"]) == 2 + 39 + 9 + 9 + 37
+    # The Basic count includes the two superseded pilots. Advanced includes the
+    # scenario exercises for recursive queries, which the lesson runner cannot execute.
+    exercise_counts = {
+        level: sum(
+            len(lesson["exercises"]) for lesson in index["lessons"] if lesson["level_id"] == level
+        )
+        for level in ("basic", "intermediate", "advanced")
+    }
+    assert exercise_counts == {"basic": 59, "intermediate": 35, "advanced": 20}
     assert all(lesson["status"] == "published" for lesson in index["lessons"])
 
 
@@ -150,13 +168,80 @@ def test_imported_lessons_replace_legacy_ids_by_topic_without_duplicates():
     assert lessons["sql-basic-where"]["supersedes_pilot_ids"] == ["sql-pilot-where"]
 
 
+def test_advanced_content_covers_all_chapter_routes_with_targeted_practice():
+    index, warnings = load_content()
+    assert not warnings
+    lessons = [
+        lesson
+        for lesson in index["lessons"]
+        if lesson["level_id"] == "advanced" and lesson["replaces_legacy_id"]
+    ]
+    legacy_theory = {
+        f"advanced-{number:02d}"
+        for number in [
+            1,
+            2,
+            3,
+            4,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            17,
+            18,
+            19,
+            22,
+            23,
+            24,
+            27,
+            28,
+            29,
+            32,
+            33,
+            36,
+            37,
+            38,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46,
+        ]
+    }
+    chapter_quizzes = {f"advanced-{number:02d}" for number in [5, 14, 20, 25, 30, 34, 39, 47]}
+    all_units = {f"advanced-{number:02d}" for number in range(1, 51)}
+    assert {lesson["replaces_legacy_id"] for lesson in lessons} == all_units
+    for lesson in lessons:
+        unit_id = lesson["replaces_legacy_id"]
+        expected_questions = (
+            1 if unit_id in legacy_theory else 2 if unit_id in chapter_quizzes else 0
+        )
+        assert len(lesson["quizzes"]) == expected_questions
+        assert len(lesson["en"]["quizzes"]) == expected_questions
+        if unit_id not in legacy_theory:
+            assert lesson["exercises"] == []
+        assert lesson["tables_used"] == []
+        if unit_id not in legacy_theory | chapter_quizzes:
+            # Guided labs use scratch PostgreSQL rather than the shared dataset runner.
+            body = (CONTENT / lesson["slug"] / "lesson.md").read_text()
+            assert "```sql\n" in body
+            assert "```sql runnable" not in body
+
+
 def test_bai_03_to_11_use_unit_price_never_a_price_column():
     # `price` may appear in prose explaining the mistake, never as SQL or column metadata.
     import re
 
     index, _ = load_content()
     for lesson in index["lessons"]:
-        if lesson["id"] in {"sql-pilot-select", "sql-pilot-where"}:
+        if lesson["level_id"] == "advanced" or lesson["id"] in {
+            "sql-pilot-select",
+            "sql-pilot-where",
+        }:
             continue
         assert "price" not in lesson["columns_used"].get("products", []), lesson["id"]
         folder = CONTENT / lesson["slug"]

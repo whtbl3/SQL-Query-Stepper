@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="576" height="351" viewBox="0 0 576 351">
+<style>
+:root{--paper:#fcf9f0;--panel:#efe8d6;--line:#e0d6bd;--ink:#292519;--muted:#5d5642;--keep:#e6eadc;--edge:#236548;--current:#286d60}
+@media(prefers-color-scheme:dark){:root{--paper:#264149;--panel:#2e4c55;--line:#3b5f69;--ink:#ecf2f1;--muted:#a2b9bc;--keep:#304c46;--edge:#a7d5bf;--current:#a9d3e5}}
+text{font:570 21px ui-monospace,monospace;fill:var(--ink)}.small{font-size:17px}.muted{fill:var(--muted)}
+.paper{fill:var(--paper);stroke:var(--line)}.panel{fill:var(--panel);stroke:var(--line)}.keep{fill:var(--keep);stroke:var(--edge)}
+.current{fill:none;stroke:var(--current);stroke-width:2}.flow{fill:none;stroke:var(--edge);stroke-width:1.6}
+</style>
+<rect x="12" y="10" width="552" height="92" rx="7" class="panel"/>
+<text x="25" y="40" class="small muted" text-anchor="start">window_orders</text>
+<text x="26" y="77" class="small" text-anchor="start">A</text>
+<text x="344" y="77" class="small" text-anchor="start">B</text>
+<rect x="45" y="53" width="48" height="35" rx="7" class="paper"/><text x="69.0" y="77.5" class="small" text-anchor="middle">101</text>
+<rect x="99" y="53" width="48" height="35" rx="7" class="paper"/><text x="123.0" y="77.5" class="small" text-anchor="middle">102</text>
+<rect x="153" y="53" width="48" height="35" rx="7" class="paper"/><text x="177.0" y="77.5" class="small" text-anchor="middle">103</text>
+<rect x="207" y="53" width="48" height="35" rx="7" class="paper"/><text x="231.0" y="77.5" class="small" text-anchor="middle">104</text>
+<rect x="261" y="53" width="48" height="35" rx="7" class="paper"/><text x="285.0" y="77.5" class="small" text-anchor="middle">105</text>
+<rect x="359" y="53" width="44" height="35" rx="7" class="paper"/><text x="381.0" y="77.5" class="small" text-anchor="middle">201</text>
+<rect x="407" y="53" width="44" height="35" rx="7" class="paper"/><text x="429.0" y="77.5" class="small" text-anchor="middle">202</text>
+<rect x="455" y="53" width="44" height="35" rx="7" class="paper"/><text x="477.0" y="77.5" class="small" text-anchor="middle">203</text>
+<rect x="503" y="53" width="44" height="35" rx="7" class="paper"/><text x="525.0" y="77.5" class="small" text-anchor="middle">204</text>
+<text x="27" y="139" class="small" text-anchor="start">GROUP BY</text>
+<text x="325" y="139" class="small" text-anchor="start">OVER</text>
+<rect x="12" y="149" width="259" height="46" rx="7" class="panel"/><text x="141.5" y="179.0" class="" text-anchor="middle">9 → 2</text>
+<rect x="305" y="149" width="259" height="46" rx="7" class="panel"/><text x="434.5" y="179.0" class="" text-anchor="middle">9 → 9</text>
+<rect x="12" y="211" width="259" height="46" rx="7" class="keep"/><text x="141.5" y="241.0" class="" text-anchor="middle">A → 1000</text>
+<rect x="12" y="266" width="259" height="46" rx="7" class="keep"/><text x="141.5" y="296.0" class="" text-anchor="middle">B → 900</text>
+<rect x="305" y="211" width="259" height="46" rx="7" class="keep"/><text x="434.5" y="241.0" class="small" text-anchor="middle">102 → 1900 | 1000</text>
+<rect x="305" y="266" width="259" height="46" rx="7" class="keep"/><text x="434.5" y="296.0" class="small" text-anchor="middle">202 → 1900 | 900</text>
+<text x="435" y="338" class="small muted" text-anchor="middle">OVER () | PARTITION BY</text>
+</svg>

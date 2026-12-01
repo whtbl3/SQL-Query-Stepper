@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 544 172"><style>
+svg{--ground:#fcf9f0;--panel:#efe8d6;--border:#e0d6bd;--ink:#292519;--muted:#5d5642;--kept:#e6eadc;--accent:#236548}
+@media(prefers-color-scheme:dark){svg{--ground:#264149;--panel:#2e4c55;--border:#3b5f69;--ink:#ecf2f1;--muted:#a2b9bc;--kept:#304c46;--accent:#a7d5bf}}
+text{font:500 19px system-ui,sans-serif;fill:var(--ink)}.code{font:600 18px ui-monospace,monospace}.dim{fill:var(--muted)}.head{font-size:20px;font-weight:650}
+.ground{fill:var(--ground);stroke:var(--border)}.panel{fill:var(--panel);stroke:var(--border)}
+.kept{fill:var(--kept);stroke:var(--accent)}.line{fill:none;stroke:var(--accent);stroke-width:1.8}
+.dash{stroke-dasharray:4 3}.thin{stroke:var(--border);stroke-width:1;fill:none}
+</style>
+<text x="64" y="44" class="code" text-anchor="middle">1</text>
+<rect x="16" y="58" width="96" height="42" rx="6" class="ground"/><text x="64.0" y="85.0" class="code" text-anchor="middle">75</text>
+<text x="168" y="44" class="code" text-anchor="middle">2</text>
+<rect x="120" y="58" width="96" height="42" rx="6" class="ground"/><text x="168.0" y="85.0" class="code" text-anchor="middle">30</text>
+<text x="272" y="44" class="code" text-anchor="middle">3</text>
+<rect x="224" y="58" width="96" height="42" rx="6" class="kept"/><text x="272.0" y="85.0" class="code" text-anchor="middle">40</text>
+<text x="376" y="44" class="code" text-anchor="middle">4</text>
+<rect x="328" y="58" width="96" height="42" rx="6" class="ground"/><text x="376.0" y="85.0" class="code" text-anchor="middle">50</text>
+<text x="480" y="44" class="code" text-anchor="middle">5</text>
+<rect x="432" y="58" width="96" height="42" rx="6" class="ground"/><text x="480.0" y="85.0" class="code" text-anchor="middle">10</text>
+<path d="M264 111 Q212 152 160 111 m0 0 l11 5 m-11-5 3 11" class="line"/>
+<path d="M264 111 Q316 152 368 111 m0 0 l-11 5 m11-5 -3 11" class="line"/>
+<text x="201" y="156" class="code" text-anchor="middle">LAG</text>
+<text x="328" y="156" class="code" text-anchor="middle">LEAD</text>
+</svg>

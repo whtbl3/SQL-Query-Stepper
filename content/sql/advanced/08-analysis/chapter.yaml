@@ -1,0 +1,19 @@
+schema_version: 1
+id: sql-advanced-chapter-analysis
+title: Phân tích nhiều cấp và dữ liệu phân cấp
+description: Tổng nhiều cấp, đệ quy, cây và chuỗi liên tiếp.
+title_en: "Subtotals, hierarchies, and sequences"
+description_en: "Build multi-level reports and traverse hierarchical or sequential data."
+order: 8
+lessons:
+- 41-rollup
+- 42-grouping-sets
+- 43-recursive-cte
+- 44-hierarchies
+- 45-gaps-islands
+- 46-choose-technique
+- 47-chapter-quiz
+- 48-chapter-lab
+- 49-chapter-lab
+- 50-chapter-lab
+prerequisites: []

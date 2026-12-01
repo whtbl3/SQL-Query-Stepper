@@ -13,7 +13,10 @@
       ],
       "starter_code": "SELECT status, COUNT(*) AS order_count\nFROM orders\nGROUP BY status;",
       "hints": [
-        "Filter out the draft rows with WHERE, and the groups by count with HAVING."
+        "One output row represents a group defined by status. Decide what each group must contain.",
+        "Preview a few rows of orders. Trace one row that should contribute and one boundary row.",
+        "Filter out the draft rows with WHERE, and the groups by count with HAVING.",
+        "SELECT status, ... AS order_count FROM orders WHERE ... GROUP BY ... HAVING ... ORDER BY ..."
       ],
       "validation": {
         "mode": "result"
@@ -31,7 +34,10 @@
       ],
       "starter_code": "SELECT product_id, unit_price, stock_quantity\nFROM products\nWHERE product_id BETWEEN 1 AND 5\nORDER BY product_id;",
       "hints": [
-        "Put the multiplication in SELECT, and ORDER BY the alias inventory_value."
+        "Decide what one output row represents. Check that the result shows product_id, inventory_value once at that level.",
+        "Preview a few rows of products. Trace one row that should contribute and one boundary row.",
+        "Put the multiplication in SELECT, and ORDER BY the alias inventory_value.",
+        "SELECT product_id, ... AS inventory_value FROM products WHERE ... ORDER BY ... LIMIT ..."
       ],
       "validation": {
         "mode": "result"

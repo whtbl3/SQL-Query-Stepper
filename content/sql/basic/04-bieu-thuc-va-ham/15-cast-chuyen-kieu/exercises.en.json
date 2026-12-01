@@ -13,7 +13,10 @@
       ],
       "starter_code": "SELECT product_id, stock_quantity\nFROM products\nWHERE product_id BETWEEN 1 AND 5\nORDER BY product_id;",
       "hints": [
-        "To keep the fraction, convert one operand to DECIMAL before dividing."
+        "Decide what one output row represents. Check that the result shows product_id, stock_quantity, half_stock once at that level.",
+        "Preview a few rows of products. Trace one row that should contribute and one boundary row.",
+        "To keep the fraction, convert one operand to DECIMAL before dividing.",
+        "SELECT product_id, stock_quantity, ... AS half_stock FROM products WHERE ... ORDER BY ..."
       ],
       "validation": {
         "mode": "result"
@@ -31,7 +34,10 @@
       ],
       "starter_code": "SELECT product_id, unit_price\nFROM products\nWHERE product_id BETWEEN 1 AND 3\nORDER BY product_id;",
       "hints": [
-        "Add CAST(unit_price AS TEXT) to SELECT and give it the alias price_text."
+        "Decide what one output row represents. Check that the result shows product_id, unit_price, price_text once at that level.",
+        "Preview a few rows of products. Trace one row that should contribute and one boundary row.",
+        "Add CAST(unit_price AS TEXT) to SELECT and give it the alias price_text.",
+        "SELECT product_id, unit_price, ... AS price_text FROM products WHERE ... ORDER BY ..."
       ],
       "validation": {
         "mode": "result"

@@ -13,7 +13,10 @@
       ],
       "starter_code": "SELECT product_id, unit_price\nFROM products\nWHERE product_id BETWEEN 1 AND 5\nORDER BY unit_price DESC, product_id;",
       "hints": [
-        "The editor runs RANK and DENSE_RANK."
+        "Decide what one output row represents. Check that the result shows product_id, unit_price, price_rank, dense_rank once at that level.",
+        "Mark the first and last input rows in each group before filling the window expression.",
+        "The editor runs RANK and DENSE_RANK.",
+        "SELECT product_id, unit_price, ... AS price_rank, ... AS dense_rank FROM products WHERE ... ORDER BY ..."
       ],
       "validation": {
         "mode": "result"
@@ -31,7 +34,10 @@
       ],
       "starter_code": "SELECT order_id, status\nFROM orders\nWHERE order_id BETWEEN 1 AND 5\nORDER BY order_id;",
       "hints": [
-        "Use COUNT(*) OVER(PARTITION BY status)."
+        "Decide what one output row represents. Check that the result shows order_id, status, status_count once at that level.",
+        "Mark the first and last input rows in each group before filling the window expression.",
+        "Use COUNT(*) OVER(PARTITION BY status).",
+        "SELECT order_id, status, ... AS status_count FROM orders WHERE ... ORDER BY ..."
       ],
       "validation": {
         "mode": "result"

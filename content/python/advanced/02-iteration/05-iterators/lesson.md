@@ -18,6 +18,10 @@ runtime_target: CPython 3.12
 
 Bạn có một danh sách điểm và muốn xử lý từng điểm khi cần, không lấy lại điểm đầu mỗi lần function được gọi. Một loop `for` che phần tiến độ ấy rất tốt, nhưng đôi lúc bạn cần tự xin đúng một value rồi giữ chỗ đang đọc cho bước kế tiếp. Nếu gọi `iter(scores)` mới ở mỗi bước, bạn lại bắt đầu từ đầu. Ta cần hiểu object nào giữ **vị trí hiện tại**.
 
+## Điều bạn cần làm được
+
+Bạn cần phân biệt iterable có thể tạo iterator mới với iterator giữ vị trí tiêu thụ và thiết kế hành vi khi đã cạn dữ liệu.
+
 ## Vòng `for` xin value như thế nào?
 
 Một vòng `for item in source` làm việc với rất nhiều loại source: list, file, generator hay một collection do bạn tự viết. Python không cần biết dữ liệu được lưu ở đâu. Nó yêu cầu `iter(source)` trả về một **iterator**, rồi gọi `next()` trên iterator ấy mỗi khi cần element mới. Khi không còn element, iterator raise `StopIteration`; vòng `for` nhận tín hiệu này và kết thúc bình thường.
@@ -188,6 +192,33 @@ Sửa bằng `list(values)` cho mỗi lượt, hoặc xin `iter(values)` mới t
 ## Trường hợp biên và giới hạn
 
 `[]` cho một iterator hết ngay; `next(iter([]), default)` trả default. Một iterator hoàn toàn có thể yield `None`, nên `None` không tự động báo kết thúc. Với nguồn rất lớn, iterator có thể giúp lấy từng phần mà không xây cả list kết quả, nhưng `list(iterator)` vẫn gom toàn bộ vào memory. `break` để lại cursor ở vị trí hiện tại. Một số nguồn như file hoặc network stream chỉ đi một lượt; gọi `iter(source)` lại có thể vẫn trả cùng stream chứ không tái tạo dữ liệu cũ. Sửa collection trong lúc duyệt cũng dễ đổi vị trí element theo cách khó dự đoán.
+
+## Hai vòng for trên cùng nguồn có thể cho kết quả khác nhau
+
+Màu nhạt đánh dấu những phần tử đã đi qua cursor. Nguồn list vẫn tồn tại, nhưng trạng thái iterator đã thay đổi.
+
+![next tiêu thụ 1, list tiêu thụ 2 và 3, gọi lại nhận list rỗng vì cursor đã cạn.](/images/lessons/python-iterator.svg)
+
+Đưa cùng cursor vào một function khác không tạo một lượt duyệt mới. Nếu API cần đọc hai lần, phải chọn collection, factory hoặc một bước cache có giới hạn rõ. Một implementation chỉ được thử với list dễ che lỗi này vì list tạo được iterator mới khi bắt đầu mỗi vòng for.
+
+```python
+values = [1, 2, 3]
+cursor = iter(values)
+print(next(cursor))
+print(list(cursor))
+print(list(cursor))
+print(list(values))
+```
+
+Output là `1`, `[2, 3]`, `[]`, `[1, 2, 3]`. cursor đã giữ vị trí sau phần tử 1, rồi bị list tiêu thụ đến hết. values vẫn là một list có thể tạo iterator mới từ đầu.
+
+### API nhận iterable có được duyệt hai lần không?
+
+Nếu function đầu tiên tính tổng rồi lại duyệt để đếm, nó có thể hoạt động với list nhưng sai với iterator dùng một lượt. Hãy xử lý tổng và số lượng trong cùng vòng lặp, hoặc chủ động materialize nếu contract cho phép dữ liệu vừa bộ nhớ.
+
+Gọi iter(iterator) thông thường trả chính iterator ấy, không reset nó. Nếu cần khả năng đọc lại, hãy nhận một collection, một factory tạo iterator mới hoặc nói rõ việc cache dữ liệu.
+
+Khi tự viết iterator, __next__ cần raise StopIteration lúc hết dữ liệu và tiếp tục giữ trạng thái cạn ở các lần gọi sau. Quy tắc này giúp các công cụ chuẩn như for, list và next(default) phối hợp được với object của bạn mà không cần biết implementation bên trong.
 
 ## Ghi nhớ
 

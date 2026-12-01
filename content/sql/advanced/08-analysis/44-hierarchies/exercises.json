@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "exercises": [
+    {
+      "id": "sql-advanced-hierarchies-ex1",
+      "type": "multiple_choice",
+      "title": "Duyệt danh mục con khi dữ liệu có vòng",
+      "prompt": "Danh mục có các cặp (id, parent_id) (10,12), (11,10), (12,11), (20,10), (90,99). Bắt đầu từ 10 ở depth 0, mỗi lượt nối child.parent_id = current.id. Dùng path để loại ID đã thăm trong nhánh. Báo cáo chỉ gồm hậu duệ, xếp theo depth rồi id. Những cặp (id, depth) nào xuất hiện?",
+      "difficulty": "medium",
+      "options": [
+        {
+          "id": "a",
+          "text": "(10,0), (11,1), (20,1), (12,2), (10,3)"
+        },
+        {
+          "id": "b",
+          "text": "(12,1), (11,2)"
+        },
+        {
+          "id": "c",
+          "text": "(11,1), (20,1), (12,2)"
+        },
+        {
+          "id": "d",
+          "text": "(11,1), (20,1), (12,2), (90,2)"
+        }
+      ],
+      "hints": [
+        "Tìm các dòng có parent_id bằng 10 trước. Ghi path của từng dòng con.",
+        "Từ 11, tìm dòng chỉ 11 là cha. Khi đến 12, ra được mã nào và mã đó đã có trong path chưa?",
+        "Bỏ depth 0 khi trình bày kết quả. Hàng 90 chỉ có thể tới từ 99 nếu nhánh đã đi đến đó."
+      ]
+    }
+  ]
+}

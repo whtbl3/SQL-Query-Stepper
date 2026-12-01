@@ -20,14 +20,14 @@ Here are the three customers we have met:
 | 2 | Alex Rivers | NULL |
 | 4 | Customer 4 | customer4@example.test |
 
-When you write:
+Try selecting the names:
 
 ```sql runnable
 SELECT name
 FROM customers;
 ```
 
-for these three rows, the names are:
+For these three rows, the names are:
 
 | name |
 | --- |
@@ -35,9 +35,15 @@ for these three rows, the names are:
 | Alex Rivers |
 | Customer 4 |
 
-`Alex Rivers` appears twice because there are two different customer records. That is not a mistake. `SELECT` has not been asked to remove repeated values.
+When you write plain `SELECT name`, PostgreSQL defaults to `SELECT ALL name`. Records 1 and 2 each contribute an `Alex Rivers` row, so the sample yields three name rows.
 
 ## 2. DISTINCT — Each different value appears once
+
+Put the three input names next to the list you want to see. The first two have the same `name` value even though they come from separate records.
+
+![Two Alex Rivers values collapse to one output row. Customer 4 contributes one row.](/images/lessons/sql-distinct-values.svg)
+
+Both Alex Rivers links lead to one output row because `SELECT DISTINCT name` compares only the name. Add `customer_id` and both different pairs survive.
 
 To get names without repeats, add `DISTINCT` after `SELECT`:
 
@@ -57,6 +63,18 @@ Among the three rows we are looking at, the different names are:
 `DISTINCT` keeps each `name` value once in the result. It **does not delete** any customer from the database. Customers 1 and 2 are still two separate records.
 
 If the table has other names, they are in the list too. `DISTINCT` only removes repeated names; it does not limit the result to the two names above.
+
+### The sort key for the name list
+
+`ORDER BY name` sorts by the selected name. Try keeping only the name in the output and changing the sort key to customer ID.
+
+```sql
+SELECT DISTINCT name
+FROM customers
+ORDER BY customer_id;
+```
+
+PostgreSQL 16 reports `for SELECT DISTINCT, ORDER BY expressions must appear in select list`. The combined `Alex Rivers` row comes from two different IDs, 1 and 2. To sort by ID, include it in the `SELECT` list. This also changes the combination being compared, so the two Alex accounts get separate rows.
 
 ## 3. DISTINCT with several columns
 
@@ -105,7 +123,36 @@ For the three records we are looking at, there are only two result values:
 | NULL |
 | customer4@example.test |
 
-Even though a NULL email appears in two source rows, `DISTINCT` shows a single NULL row. That does **not** mean the two customers share an email address; neither has an email recorded.
+When removing duplicates, `DISTINCT` treats two `NULL` cells in the same column as equivalent. In the email-only list, the two missing values in the sample become a single `NULL` row. As in the `WHERE` lesson, the comparison `NULL = NULL` still gives `UNKNOWN`.
+
+Keep `email` and add `name`. Predict how many rows the two Alex accounts contribute when both the name and email are compared.
+
+```sql runnable
+SELECT DISTINCT name, email
+FROM customers
+ORDER BY name, email;
+```
+
+| name | email |
+| --- | --- |
+| Alex Rivers | NULL |
+| Customer 4 | customer4@example.test |
+
+The Alex rows merge because their names match and both email cells are `NULL`. Now replace `name` with `customer_id`.
+
+```sql runnable
+SELECT DISTINCT customer_id, email
+FROM customers
+ORDER BY customer_id;
+```
+
+| customer_id | email |
+| ---: | --- |
+| 1 | NULL |
+| 2 | NULL |
+| 4 | customer4@example.test |
+
+The two missing email cells are still equivalent for duplicate removal. ID 1 differs from ID 2, so both combinations survive. Two rows with `NULL` in the same column merge only if the other columns match too.
 
 If you only want emails that have a value, add a `WHERE`:
 
@@ -129,13 +176,17 @@ WHERE email IS NULL
 ORDER BY name;
 ```
 
-Read it by purpose:
+Follow all three sample accounts. The table describes what each part of the query does.
 
-- `WHERE email IS NULL`: consider only the customers with no email.
-- `SELECT DISTINCT name`: take the different names in that group of customers.
-- `ORDER BY name`: sort the list of names.
+| Step | Rows or values remaining in the sample |
+| --- | --- |
+| `FROM customers` reads the accounts | IDs 1, 2, 4 |
+| `WHERE email IS NULL` filters them | IDs 1, 2. Account 4 has an email and drops out. |
+| Project the `name` column | Two `Alex Rivers` rows |
+| `DISTINCT` removes duplicates | One `Alex Rivers` row |
+| `ORDER BY name` sorts the list | One `Alex Rivers` row |
 
-If you consider only customers 1 and 2, the result has one name, `Alex Rivers`. `WHERE` decides **which rows qualify**, while `DISTINCT` decides **whether identical output values should repeat**.
+Omit `WHERE` and all three sample accounts pass through the filter step. After removing duplicates, the list includes both `Alex Rivers` and `Customer 4`. Omit `ORDER BY` from that version and both names remain, but PostgreSQL gives no guarantee about their order.
 
 ## 6. When should you not use DISTINCT?
 
@@ -145,8 +196,10 @@ Likewise, if you are checking every order, removing repeated rows when that is n
 
 So use `DISTINCT` only when the question really needs **different values or combinations of values**. There is no need to add it to every query.
 
+If the goal is to list the cities that have customers, one row per `city` value fits the request. When rows look repeated, check whether they represent the same thing or two different things with some matching attributes. In the `JOIN` chapter, an incorrect join condition can produce extra rows and distort a calculation. In that case, fix the join condition first.
+
 ## Summary
 
-`DISTINCT` removes repeated rows from a query result. With one column, it takes that column's different values. With several columns, it looks at the whole combination of values. When removing repeats, identical NULLs are shown as a single NULL row.
+`DISTINCT` keeps one row for each selected combination of values. When comparing two rows for duplicate removal, it treats `NULL` cells in the same column as equivalent and compares the other columns too.
 
 The next lesson helps you find data more conveniently with **IN, BETWEEN and LIKE**.

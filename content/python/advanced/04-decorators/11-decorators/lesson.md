@@ -18,6 +18,10 @@ runtime_target: CPython 3.12
 
 Một function là object: ta có thể giữ nó dưới một name khác, truyền nó vào function khác, rồi gọi nó sau. **Decorator** dùng khả năng ấy để nhận một function và trả về một function thay thế. Cú pháp `@decorator` chỉ là cách viết ngắn cho phép gán lại name của function.
 
+## Điều bạn cần làm được
+
+Bạn cần theo dõi function nào được thay thế khi áp dụng decorator và giữ contract về argument, return value, metadata và exception.
+
 ## Đọc wrapper trước khi đọc dấu `@`
 
 ```python
@@ -164,6 +168,33 @@ Sửa bằng `@wraps(function)` ngay trên `wrapper` sau khi import từ `functo
 ## Trường hợp biên và thứ tự bọc
 
 Một decorator có thể được áp dụng hai lần. Với `@outer` trên `@inner`, Python tạo `outer(inner(function))`; khi gọi, wrapper ngoài chạy trước rồi tới wrapper trong. Nếu wrapper bắt exception hoặc cache result, thứ tự có thể đổi behavior đáng kể. `@wraps` giữ metadata, không tự bảo đảm argument, return value hay exception vẫn đúng. Với async function, wrapper đồng bộ gọi function chỉ nhận coroutine object; muốn giữ đường chạy async, wrapper cần là `async def` và `await` function gốc. Phần concurrency đã cho bạn mô hình await để nhận ra khác biệt này.
+
+## Một wrapper không được làm mất kết quả của function gốc
+
+```python
+from functools import wraps
+
+def traced(function):
+    @wraps(function)
+    def wrapper(*args, **kwargs):
+        print("calling", function.__name__)
+        return function(*args, **kwargs)
+    return wrapper
+
+@traced
+def double(value):
+    return value * 2
+
+print(double(3))
+```
+
+Output là `calling double` rồi `6`. Nếu wrapper chỉ gọi function mà quên return, caller sẽ nhận None. Nếu không chuyển tiếp kwargs, các lời gọi theo keyword trước đây hợp lệ có thể bị lỗi.
+
+### Giữ metadata chưa đủ giữ toàn bộ hành vi
+
+wraps hỗ trợ metadata và __wrapped__, nhưng không tự làm wrapper đồng bộ trở thành wrapper async đúng cách. Decorator dùng cho coroutine cần xét lúc await, lúc bắt exception và lúc đo thời gian thực thi, thay vì chỉ đo lúc coroutine object được tạo.
+
+Thứ tự decorator cũng tạo các lớp wrapper khác nhau: @outer trên @inner tương đương outer(inner(function)). Logging, retry và caching có thể tạo tác động rất khác khi đổi thứ tự. Hãy vẽ đường lời gọi đi vào từng lớp rồi đi ra, gồm cả đường exception, trước khi áp dụng nhiều decorator lên một operation có side effect.
 
 ## Tóm tắt
 

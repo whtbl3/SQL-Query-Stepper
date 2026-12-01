@@ -13,7 +13,10 @@
       ],
       "starter_code": "SELECT COUNT(*) AS total_orders\nFROM orders;",
       "hints": [
-        "Give each COUNT a FILTER on the status."
+        "First define the input rows for the summary. The aggregate returns a single row for that set.",
+        "Preview a few rows of orders. Trace one row that should contribute and one boundary row.",
+        "Give each COUNT a FILTER on the status.",
+        "SELECT ... AS total_orders, ... AS completed_orders, ... AS shipped_orders, ... AS cancelled_orders FROM orders"
       ],
       "validation": {
         "mode": "result"
@@ -31,7 +34,10 @@
       ],
       "starter_code": "SELECT COUNT(*) AS total_orders\nFROM orders;",
       "hints": [
-        "Use FILTER, decimal division and NULLIF."
+        "First define the input rows for the summary. The aggregate returns a single row for that set.",
+        "Preview a few rows of orders. Trace one row that should contribute and one boundary row.",
+        "Use FILTER, decimal division and NULLIF.",
+        "SELECT ... AS total_orders, ... AS completed_percentage FROM orders"
       ],
       "validation": {
         "mode": "result"

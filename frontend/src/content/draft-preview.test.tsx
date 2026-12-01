@@ -14,7 +14,11 @@ describe("development draft preview", () => {
   it("keeps draft replacements out of the published index", async () => {
     const published = JSON.parse(await compileContent());
     const preview = JSON.parse(await compileContent(true));
-    expect(published.lessons.map((item: { id: string }) => item.id)).toEqual([
+    expect(
+      published.lessons
+        .filter((item: { level_id: string }) => item.level_id !== "advanced")
+        .map((item: { id: string }) => item.id),
+    ).toEqual([
       "sql-basic-database-la-gi",
       "sql-basic-bang-khoa-quan-he",
       "sql-basic-kieu-du-lieu-null",
@@ -52,7 +56,6 @@ describe("development draft preview", () => {
       "sql-intermediate-advanced-grouping",
       "sql-intermediate-index-sargable",
       "sql-intermediate-explain-plan",
-      "sql-intermediate-thuc-hanh-tong-hop",
     ]);
     expect(preview.lessons.filter((item: { status: string }) => item.status === "draft")).toEqual(
       [],

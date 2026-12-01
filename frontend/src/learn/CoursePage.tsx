@@ -147,9 +147,11 @@ function Outline({
   const [lang] = useContentLang();
   // The Python course's contents (spec 061) introduce each chapter and give each lesson's aim.
   const python = subjectOf(course.id) === "python";
+  const sections = course.supplement ? [...course.sections, course.supplement] : course.sections;
   return (
     <div className="outline">
-      {course.sections.map((section, chapterAt) => {
+      {sections.map((section, chapterAt) => {
+        const supplemental = section === course.supplement;
         const n = sectionCounts(section, hasContent, progress);
         const minutes = sectionMinutes(section);
         // Signed out, every row carries its lock, so none are folded away.
@@ -203,7 +205,13 @@ function Outline({
               </p>
             )}
             <span key="count" className="meta section-count">
-              {soon ? (
+              {supplemental ? (
+                lang === "vi" ? (
+                  `${n.units} mục tự chọn`
+                ) : (
+                  `${n.units} optional items`
+                )
+              ) : soon ? (
                 <span className="soon-badge">Coming soon: {n.units} lessons</span>
               ) : (
                 <>
@@ -211,12 +219,12 @@ function Outline({
                 </>
               )}
             </span>
-            {minutes !== null && (
+            {!supplemental && minutes !== null && (
               <span className="meta section-time">
                 <ReadingTime minutes={minutes} />
               </span>
             )}
-            {!soon && (
+            {!supplemental && !soon && (
               <ProgressBar
                 done={n.done}
                 total={n.units}
@@ -225,8 +233,7 @@ function Outline({
             )}
           </>
         );
-        // A chapter with nothing written yet is one folded card, not a list of unwritten rows.
-        return soon ? (
+        return supplemental || soon ? (
           <details key={section.id} className="section-card section-soon">
             <summary className="section-head" aria-labelledby={`${section.id}-title`}>
               {head}

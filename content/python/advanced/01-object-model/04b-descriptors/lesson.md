@@ -20,6 +20,10 @@ runtime_target: CPython 3.12
 
 Giả sử `Score.points` và `Exam.points` đều phải từ chối số âm. Viết property trong từng class sẽ lặp cùng điều kiện. Ta muốn đặt quy tắc ấy vào một object dùng lại được, nhưng điểm của Alice và Ben vẫn phải độc lập. Đây là lúc descriptor hữu ích: một nơi giữ **quy tắc**, nhiều instance giữ **value** riêng. Nếu nhầm hai nơi lưu, điểm của người này có thể xuất hiện trên người kia.
 
+## Điều bạn cần làm được
+
+Bạn cần phân biệt descriptor object dùng chung trên class với dữ liệu riêng của từng instance và thiết kế hành vi khi truy cập qua class.
+
 ## Một object quản lý attribute của object khác
 
 Một descriptor định nghĩa `__get__`, `__set__`, hoặc cả hai. Khi descriptor nằm trên class, cú pháp `obj.field` có thể gọi `descriptor.__get__(obj, type(obj))`; phép gán `obj.field = value` có thể gọi `descriptor.__set__(obj, value)`.
@@ -243,6 +247,20 @@ print(score.__dict__["_points"])
 ```
 
 Chuyển điều kiện `if value < 0: raise ValueError(...)` lên *trước* assignment vào dict. Value cũ sẽ còn nguyên khi phép gán mới bị từ chối.
+
+## Một descriptor, nhiều instance và nhiều giá trị
+
+Nếu descriptor lưu dữ liệu người dùng vào self.value, self ở đây là **descriptor object**, không phải instance đang được đọc. Vì descriptor được đặt trên class, hai instance có thể vô tình ghi đè cùng một value.
+
+Một cách thường dùng là để __set_name__ ghi tên lưu nội bộ, rồi __set__ và __get__ ghi/đọc trong instance.__dict__ theo tên đó. Descriptor giữ quy tắc và thông tin cấu hình; instance giữ value riêng.
+
+### Luôn xét đường truy cập qua class
+
+Khi đọc Owner.field, __get__ có thể nhận instance là None. Trả self trong trường hợp ấy giúp truy cập metadata của descriptor và tránh cố đọc __dict__ của một instance không tồn tại.
+
+Nếu instance dùng __slots__ và không có __dict__, chiến lược lưu trên dict sẽ không áp dụng trực tiếp. Bạn cần một phương án lưu tương thích với class được hỗ trợ; không nên gọi một descriptor là dùng được cho mọi class chỉ vì ví dụ đầu tiên chạy.
+
+Hãy kiểm tra ít nhất hai instance, hai lần gán xen kẽ và truy cập qua class. Một test trên duy nhất một instance không thể phát hiện lỗi state bị chia sẻ. Descriptor hữu ích khi cùng một quy tắc attribute cần được tái sử dụng nhiều lần; với một field đơn giản, property thường dễ hiểu hơn.
 
 ## Ghi nhớ
 

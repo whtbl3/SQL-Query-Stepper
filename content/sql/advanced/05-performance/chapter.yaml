@@ -1,0 +1,14 @@
+schema_version: 1
+id: sql-advanced-chapter-performance
+title: Phân tích hiệu năng
+description: Index, kế hoạch thực thi và kiểm chứng tối ưu.
+title_en: "Performance analysis"
+description_en: "Read execution plans and verify the impact of an index."
+order: 5
+lessons:
+- 27-indexes
+- 28-explain
+- 29-efficient-queries
+- 30-chapter-quiz
+- 31-chapter-lab
+prerequisites: []

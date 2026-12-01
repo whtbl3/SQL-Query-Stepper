@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "sql-advanced-indexes-q1",
+      "type": "multiple_choice",
+      "prompt": "Với index (customer_id, occurred_at), điều kiện nào khớp một vùng theo cả hai cột?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Một mã khách cố định và một khoảng thời gian"
+        },
+        {
+          "id": "b",
+          "text": "Chỉ lọc theo tên khách ở bảng khác"
+        },
+        {
+          "id": "c",
+          "text": "Không có điều kiện"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    }
+  ]
+}

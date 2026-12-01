@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 568 212"><style>
+svg{--ground:#fcf9f0;--panel:#efe8d6;--border:#e0d6bd;--ink:#292519;--muted:#5d5642;--kept:#e6eadc;--accent:#236548}
+@media(prefers-color-scheme:dark){svg{--ground:#264149;--panel:#2e4c55;--border:#3b5f69;--ink:#ecf2f1;--muted:#a2b9bc;--kept:#304c46;--accent:#a7d5bf}}
+text{font:500 19px system-ui,sans-serif;fill:var(--ink)}.code{font:600 18px ui-monospace,monospace}.dim{fill:var(--muted)}.head{font-size:20px;font-weight:650}
+.ground{fill:var(--ground);stroke:var(--border)}.panel{fill:var(--panel);stroke:var(--border)}
+.kept{fill:var(--kept);stroke:var(--accent)}.line{fill:none;stroke:var(--accent);stroke-width:1.8}
+.dash{stroke-dasharray:4 3}.thin{stroke:var(--border);stroke-width:1;fill:none}
+</style>
+<text x="150" y="36" class="code" text-anchor="middle">UNPIVOT</text>
+<text x="430" y="36" class="code" text-anchor="middle">VALUES</text>
+<rect x="20" y="59" width="200" height="46" rx="6" class="ground"/><text x="120.0" y="88.0" class="code" text-anchor="middle">(1, 12, 18)</text>
+<path d="M220 82 C270 82 310 70 349 70" class="line"/>
+<path d="M220 82 C270 82 310 106 349 106" class="line"/>
+<rect x="20" y="124" width="200" height="46" rx="6" class="kept"/><text x="120.0" y="153.0" class="code" text-anchor="middle">(2, 7, NULL)</text>
+<path d="M220 147 C270 147 310 142 349 142" class="line"/>
+<path d="M220 147 C270 147 310 178 349 178" class="line"/>
+<rect x="349" y="53" width="199" height="34" rx="6" class="ground"/><text x="448.5" y="76.0" class="code" text-anchor="middle">(1, Q1, 12)</text>
+<rect x="349" y="89" width="199" height="34" rx="6" class="ground"/><text x="448.5" y="112.0" class="code" text-anchor="middle">(1, Q2, 18)</text>
+<rect x="349" y="125" width="199" height="34" rx="6" class="kept"/><text x="448.5" y="148.0" class="code" text-anchor="middle">(2, Q1, 7)</text>
+<rect x="349" y="161" width="199" height="34" rx="6" class="kept"/><text x="448.5" y="184.0" class="code" text-anchor="middle">(2, Q2, NULL)</text>
+</svg>

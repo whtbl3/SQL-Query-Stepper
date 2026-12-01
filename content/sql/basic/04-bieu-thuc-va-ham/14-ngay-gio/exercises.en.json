@@ -13,8 +13,10 @@
       ],
       "starter_code": "SELECT order_id, ordered_at\nFROM orders\nWHERE order_id <= 5\nORDER BY order_id;",
       "hints": [
-        "You can use EXTRACT to take one part of a moment.",
-        "Name the result column order_month."
+        "Decide what one output row represents. Check that the result shows order_id, ordered_at, order_month once at that level.",
+        "Preview a few rows of orders. Trace one row that should contribute and one boundary row.",
+        "You can use EXTRACT to take one part of a moment. Name the result column order_month.",
+        "SELECT order_id, ordered_at, ... AS order_month FROM orders WHERE ... ORDER BY ..."
       ],
       "validation": {
         "mode": "result"
@@ -32,8 +34,10 @@
       ],
       "starter_code": "SELECT order_id, ordered_at\nFROM orders\nWHERE order_id <= 5\nORDER BY order_id;",
       "hints": [
-        "Which function brings a moment back to the start of a period?",
-        "Pass the string month to DATE_TRUNC, and name it month_start."
+        "Decide what one output row represents. Check that the result shows order_id, ordered_at, month_start once at that level.",
+        "Preview a few rows of orders. Trace one row that should contribute and one boundary row.",
+        "Which function brings a moment back to the start of a period? Pass the string month to DATE_TRUNC, and name it month_start.",
+        "SELECT order_id, ordered_at, ... AS month_start FROM orders WHERE ... ORDER BY ..."
       ],
       "validation": {
         "mode": "result"
@@ -51,8 +55,10 @@
       ],
       "starter_code": "SELECT order_id, ordered_at, shipped_at\nFROM orders\nWHERE shipped_at IS NOT NULL\nORDER BY order_id;",
       "hints": [
-        "You can subtract the earlier moment from the later one.",
-        "Name the result column time_to_ship."
+        "Decide what one output row represents. Check that the result shows order_id, ordered_at, shipped_at, time_to_ship once at that level.",
+        "Preview a few rows of orders. Trace one row that should contribute and one boundary row.",
+        "You can subtract the earlier moment from the later one. Name the result column time_to_ship.",
+        "SELECT order_id, ordered_at, shipped_at, ... AS time_to_ship FROM orders WHERE ... ORDER BY ..."
       ],
       "validation": {
         "mode": "result"

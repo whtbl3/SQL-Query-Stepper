@@ -31,4 +31,24 @@ levels:
 - id: advanced
   title: Advanced
   order: 3
-  chapters: []
+  chapters:
+  - path: advanced/01-design
+    order: 1
+  - path: advanced/02-writes
+    order: 2
+  - path: advanced/03-integrity
+    order: 3
+  - path: advanced/04-transactions
+    order: 4
+  - path: advanced/05-performance
+    order: 5
+  - path: advanced/06-views
+    order: 6
+  - path: advanced/07-metadata
+    order: 7
+  - path: advanced/08-analysis
+    order: 8
+  - path: advanced/09-product-analytics
+    order: 9
+  - path: advanced/10-advanced-patterns
+    order: 10

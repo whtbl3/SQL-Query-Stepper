@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "sql-advanced-acid-q1",
+      "type": "multiple_choice",
+      "prompt": "Sau khi trừ A, câu cộng tiền tác động 0 dòng vì thiếu B. Nên làm gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "COMMIT rồi coi dòng B đã được tạo"
+        },
+        {
+          "id": "b",
+          "text": "ROLLBACK và báo thao tác chưa hoàn tất"
+        },
+        {
+          "id": "c",
+          "text": "COMMIT vì PostgreSQL chưa báo lỗi"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    }
+  ]
+}

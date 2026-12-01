@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "sql-advanced-rollup-q1",
+      "type": "multiple_choice",
+      "prompt": "ROLLUP(region, channel) tạo tổng theo từng channel trên mọi region không?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Có, luôn có tổng theo channel"
+        },
+        {
+          "id": "b",
+          "text": "Chỉ với channel không NULL"
+        },
+        {
+          "id": "c",
+          "text": "Không"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    }
+  ]
+}

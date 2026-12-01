@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "sql-advanced-graph-traversal-q1",
+      "type": "multiple_choice",
+      "prompt": "C appears twice in paths. What belongs in the distance output?",
+      "options": [
+        {
+          "id": "a",
+          "text": "One C row with MIN(hops) = 2."
+        },
+        {
+          "id": "b",
+          "text": "Two C rows for two paths."
+        },
+        {
+          "id": "c",
+          "text": "One C row whose summed hops equals 4."
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Checking your answer…"
+      },
+      "hints": [
+        "Identify whether one output row represents a path or a destination."
+      ]
+    }
+  ]
+}

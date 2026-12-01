@@ -13,8 +13,10 @@
       ],
       "starter_code": "SELECT order_id, ordered_at\nFROM orders\nWHERE order_id <= 5\nORDER BY order_id;",
       "hints": [
-        "Bạn có thể dùng EXTRACT để lấy một thành phần của thời điểm.",
-        "Đặt tên cột kết quả là order_month."
+        "Xác định mỗi dòng kết quả đại diện điều gì. Kiểm tra order_id, ordered_at, order_month được tính đúng ở cấp đó.",
+        "Đọc trước vài dòng từ orders. Thử một dòng thỏa điều kiện và một dòng ngay ngoài điều kiện.",
+        "Bạn có thể dùng EXTRACT để lấy một thành phần của thời điểm. Đặt tên cột kết quả là order_month.",
+        "SELECT order_id, ordered_at, ... AS order_month FROM orders WHERE ... ORDER BY ..."
       ],
       "validation": {
         "mode": "result"
@@ -32,8 +34,10 @@
       ],
       "starter_code": "SELECT order_id, ordered_at\nFROM orders\nWHERE order_id <= 5\nORDER BY order_id;",
       "hints": [
-        "Hàm nào đưa thời điểm về đầu một khoảng?",
-        "Truyền chuỗi month vào DATE_TRUNC, đặt tên month_start."
+        "Xác định mỗi dòng kết quả đại diện điều gì. Kiểm tra order_id, ordered_at, month_start được tính đúng ở cấp đó.",
+        "Đọc trước vài dòng từ orders. Thử một dòng thỏa điều kiện và một dòng ngay ngoài điều kiện.",
+        "Hàm nào đưa thời điểm về đầu một khoảng? Truyền chuỗi month vào DATE_TRUNC, đặt tên month_start.",
+        "SELECT order_id, ordered_at, ... AS month_start FROM orders WHERE ... ORDER BY ..."
       ],
       "validation": {
         "mode": "result"
@@ -51,8 +55,10 @@
       ],
       "starter_code": "SELECT order_id, ordered_at, shipped_at\nFROM orders\nWHERE shipped_at IS NOT NULL\nORDER BY order_id;",
       "hints": [
-        "Bạn có thể lấy thời điểm muộn hơn trừ thời điểm sớm hơn.",
-        "Đặt tên cột kết quả là time_to_ship."
+        "Xác định mỗi dòng kết quả đại diện điều gì. Kiểm tra order_id, ordered_at, shipped_at, time_to_ship được tính đúng ở cấp đó.",
+        "Đọc trước vài dòng từ orders. Thử một dòng thỏa điều kiện và một dòng ngay ngoài điều kiện.",
+        "Bạn có thể lấy thời điểm muộn hơn trừ thời điểm sớm hơn. Đặt tên cột kết quả là time_to_ship.",
+        "SELECT order_id, ordered_at, shipped_at, ... AS time_to_ship FROM orders WHERE ... ORDER BY ..."
       ],
       "validation": {
         "mode": "result"

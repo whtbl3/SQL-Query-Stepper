@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "sql-advanced-explain-q1",
+      "type": "multiple_choice",
+      "prompt": "EXPLAIN ANALYZE khác EXPLAIN ở điểm nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Nó luôn bắt PostgreSQL dùng index"
+        },
+        {
+          "id": "b",
+          "text": "Nó thực thi câu lệnh để đo số liệu thực tế"
+        },
+        {
+          "id": "c",
+          "text": "Nó chỉ sắp lại văn bản SQL"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    }
+  ]
+}

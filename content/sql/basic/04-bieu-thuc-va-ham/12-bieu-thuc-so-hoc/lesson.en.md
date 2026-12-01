@@ -6,9 +6,7 @@ description: 'Lesson 12: Calculating with columns using arithmetic operators, an
 
 # Lesson 12. Arithmetic expressions in SELECT
 
-In Lesson 11 we used `GROUP BY` to calculate per group. But what about simple calculations for **each product**? For example: the price plus 10 USD, the stock left after a sale, or the value of the units in stock.
-
-You do not need to add columns to the database. Just write the calculation right in `SELECT`.
+The store needs the list-price value of the units in stock for each product. In Lesson 11, `GROUP BY` gave us one result per group. Here, each input and output row represents one product. We will multiply the price of one unit by the quantity in stock on each row.
 
 ## 1. A new column worked out from existing data
 
@@ -38,7 +36,19 @@ ORDER BY product_id;
 | 2 | 30.00 | 60.00 |
 | 3 | 40.00 | 80.00 |
 
-`unit_price * 2` multiplies the price on **each row** by 2. `AS double_price` names the result column. We still use the `products` table as before; only the output gains a calculated column.
+`unit_price * 2` is an **expression**, a calculation that produces a value. PostgreSQL takes the price on each row and multiplies it by 2. `AS double_price` gives the result column a name, called an alias. Leave out `AS double_price` and read product 1 to see the name PostgreSQL chooses for this expression.
+
+```sql runnable
+SELECT unit_price * 2
+FROM products
+WHERE product_id = 1;
+```
+
+| ?column? |
+|---:|
+| 150.00 |
+
+PostgreSQL labels this column `?column?` and the value is still 150.00. An alias helps the reader tell what the column means from the result.
 
 ## 2. Arithmetic operators
 
@@ -121,7 +131,21 @@ ORDER BY product_id;
 | 2 | 30.00 | 102 | 3060.00 |
 | 3 | 40.00 | 103 | 4120.00 |
 
-`unit_price * stock_quantity` uses two columns of the same row. Note that this is the value **at list price**: it is neither revenue nor cost.
+`unit_price * stock_quantity` reads two columns from the same row. Multiplying USD per unit by the number of units gives the list-price value in USD. Keep product 1’s price of 75.00 and try two hypothetical quantities. In the first case, a count confirmed there is no stock. In the second, the quantity is unknown. `NULL::integer` represents a missing value of type integer.
+
+```sql runnable
+SELECT
+    unit_price * 0 AS zero_stock_value,
+    unit_price * NULL::integer AS unknown_stock_value
+FROM products
+WHERE product_id = 1;
+```
+
+| zero_stock_value | unknown_stock_value |
+|---:|---:|
+| 0.00 | NULL |
+
+With zero units, the inventory value is 0.00 USD. With a `NULL` quantity, the multiplication returns `NULL` because the quantity is unknown.
 
 ## 3. Division, and how SQL treats integers
 
@@ -145,21 +169,22 @@ ORDER BY product_id;
 
 `/` divides. `ROUND(..., 2)` rounds to two decimal places; you met this function in Lesson 09.
 
-But try these two divisions:
+Try dividing with a positive integer, a negative integer, and a decimal value.
 
 ```sql runnable
 SELECT
     5 / 2 AS integer_result,
+    -5 / 2 AS negative_integer_result,
     5.0 / 2 AS decimal_result;
 ```
 
-| integer_result | decimal_result |
-|---:|---:|
-| 2 | 2.5 |
+| integer_result | negative_integer_result | decimal_result |
+|---:|---:|---:|
+| 2 | -2 | 2.5 |
 
-`5 / 2` divides **two integers**, so the fractional part is dropped. With `5.0 / 2`, PostgreSQL works with a decimal value and keeps the fraction.
+When both operands are integers, PostgreSQL drops the fractional part by truncating toward zero. That gives `-2` for `-5 / 2`. In `5.0 / 2`, the operand `5.0` is `numeric`, so the result keeps its fractional part.
 
-So when you work out a ratio, pay attention to the types of the numbers being divided. And do not divide by 0: PostgreSQL reports an error.
+A zero denominator raises an error. If your reporting rules treat a ratio with a zero denominator as undefined, use `5.0 / NULLIF(0, 0)`. The `NULLIF` function from Lesson 09 returns `NULL` when its arguments are equal, so this division also returns `NULL`.
 
 ## 4. The remainder with %
 
@@ -217,11 +242,21 @@ ORDER BY product_id;
 | 2 | 30.00 | 27.00 |
 | 3 | 40.00 | 36.00 |
 
-`(1 - 0.10)` equals `0.90`: 90% of the original price. The parentheses make the SQL easier to read and the calculation clear.
+PostgreSQL calculates `1 - 0.10` in parentheses first, giving `0.90`, or 90% of the original price. For product 1, `75.00 × 0.90 = 67.50` USD. Writing `unit_price - 0.10` would apply a fixed discount of 0.10 USD.
 
 ## 6. A calculation in SELECT does not change the source data
 
-After the query above, Product 1's original price is still `75.00`. `discounted_price` only appears in the result you are looking at. To change stored data, SQL uses other statements, which we will learn later.
+The `discounted_price` column appears in the result of the last query. Read `unit_price` again for product 1 to check the stored price.
+
+```sql runnable
+SELECT product_id, unit_price
+FROM products
+WHERE product_id = 1;
+```
+
+| product_id | unit_price |
+|---:|---:|
+| 1 | 75.00 |
 
 ## Summary
 

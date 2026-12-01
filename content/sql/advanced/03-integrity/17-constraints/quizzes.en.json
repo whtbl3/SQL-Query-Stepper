@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "sql-advanced-constraints-q1",
+      "type": "multiple_choice",
+      "prompt": "A row has quantity = 2 and reserved = 3. What happens?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Accepted because both numbers are positive"
+        },
+        {
+          "id": "b",
+          "text": "reserved automatically becomes 2"
+        },
+        {
+          "id": "c",
+          "text": "Rejected because reserved exceeds quantity"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Checking your answer…"
+      }
+    }
+  ]
+}

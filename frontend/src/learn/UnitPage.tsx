@@ -14,7 +14,12 @@ import {
   resolveContent,
   useLessonBody,
 } from "../content/index";
-import { chapterTitle as chapterTitleIn, localizeLesson, useContentLang } from "../content/lang";
+import {
+  chapterTitle as chapterTitleIn,
+  localizeLesson,
+  sectionTitleIn,
+  useContentLang,
+} from "../content/lang";
 import { LearnContents, sectionsOf } from "./LearnContents";
 import { LessonBlocks } from "./LessonBlocks";
 import { type CheckState, Practice } from "./Practice";
@@ -352,6 +357,7 @@ export function UnitPage({
   const section = sectionOf(unit);
   const chapterTitle =
     previewChapterTitle ??
+    (section?.titleEn ? sectionTitleIn(section, lang) : undefined) ??
     (fileLesson
       ? chapterTitleIn(
           contentIndex.chapters.find((item) => item.id === fileLesson.chapter_id) ??
@@ -360,7 +366,8 @@ export function UnitPage({
         )
       : undefined) ??
     section?.title;
-  const units = courseUnits(unit.course);
+  const requiredUnits = courseUnits(unit.course);
+  const units = section && section === course?.supplement ? section.units : requiredUnits;
   const at = units.findIndex((u) => u.id === unit.id);
   const nextUnit = units[at + 1] ?? null;
   // Quiz is a separate step; quizzes.json is its ordered manifest even when Markdown has no markers.
@@ -370,6 +377,7 @@ export function UnitPage({
   const nextStep = fileLesson
     ? unit.steps.slice(stepAt + 1).find((candidate) => available(unit, candidate))
     : (unit.steps[stepAt + 1] as StepId | undefined);
+  const backToCourse = { href: courseHref(unit.course), label: "Back to the course" };
   const onward = nextStep
     ? {
         href: previewLesson
@@ -392,7 +400,7 @@ export function UnitPage({
             href: unitHref(nextUnit),
             label: NEXT_LABEL[nextUnit.kind],
           }
-        : { href: courseHref(unit.course), label: "Back to the course" };
+        : backToCourse;
   const previousStep = unit.steps
     .slice(0, stepAt)
     .reverse()
@@ -454,18 +462,24 @@ export function UnitPage({
   const key = (s: StepId) => stepKey(unit.id, s);
   const state = previewLesson ? "open" : unitState(unit, hasContent, progress);
   const finished = state === "done" || state === "skipped";
+  const completedCourse =
+    finished &&
+    course &&
+    requiredUnits.some((candidate) => candidate.id === unit.id) &&
+    requiredUnits.every((candidate) => {
+      const state = unitState(candidate, hasContent, progress);
+      return state === "done" || state === "skipped";
+    })
+      ? courseName(course)
+      : undefined;
+  const advancedCompletion = unit.course === "advanced" ? completedCourse : undefined;
   if (!(unit.id in finishedAtOpen.current)) finishedAtOpen.current[unit.id] = finished;
   const complete = finished ? (
     <UnitComplete
-      unit={unit}
+      unit={fileLesson ? { ...unit, title: fileLesson.title } : unit}
       fresh={!finishedAtOpen.current[unit.id]}
-      next={onward}
-      course={
-        !previewLesson &&
-        units.every((u) => ["done", "skipped"].includes(unitState(u, hasContent, progress)))
-          ? course && courseName(course)
-          : undefined
-      }
+      next={advancedCompletion ? backToCourse : onward}
+      course={completedCourse}
     />
   ) : null;
 
@@ -538,7 +552,30 @@ export function UnitPage({
           navigate(onward.href);
         }}
         after={onward}
+        complete={advancedCompletion ? complete : null}
       />
+    );
+  } else if (
+    fileLesson &&
+    step === "practice" &&
+    unit.kind === "practice" &&
+    !fileLesson.exercises.length
+  ) {
+    body = (
+      <>
+        <LessonRenderer lesson={fileLesson} />
+        <div className="step-end">
+          <a
+            className="btn btn-primary btn-large"
+            href={onward.href}
+            onClick={() => {
+              if (!previewLesson) update((p) => markDone(p, key("practice")));
+            }}
+          >
+            {lang === "vi" ? "Đã làm xong phần thực hành" : "Finish this lab"}
+          </a>
+        </div>
+      </>
     );
   } else if (fileLesson && step === "practice") {
     body = (
@@ -566,7 +603,8 @@ export function UnitPage({
             return next;
           });
         }}
-        onward={onward}
+        onward={advancedCompletion ? backToCourse : onward}
+        completedCourse={advancedCompletion}
         revisit={
           previewLesson
             ? undefined

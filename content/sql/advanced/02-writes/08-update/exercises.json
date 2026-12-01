@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "exercises": [
+    {
+      "id": "sql-advanced-update-ex1",
+      "type": "sql_read_only",
+      "title": "Đọc trước giá mới",
+      "instructions": "Trả `product_id` và `new_price` của mọi sản phẩm. Giảm giá 10% cho đúng mã 1 và giữ giá của các mã còn lại. Sắp tăng dần.",
+      "difficulty": "medium",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [],
+      "starter_code": "WITH stock(product_id, price) AS (\n    VALUES (1,250), \n           (2,60), \n           (3,35)\n)\nSELECT product_id, price AS new_price FROM stock ORDER BY product_id;",
+      "validation": {
+        "mode": "result"
+      },
+      "hints": [
+        "Báo cáo trả mọi sản phẩm, nên giữ cả dòng không giảm giá.",
+        "Chỉ giá 250 của mã 1 đi qua nhánh nhân. Các giá 60 và 35 giữ nguyên.",
+        "Đặt quy tắc chọn giá trong CASE ở SELECT. WHERE sẽ làm mất những sản phẩm vẫn phải hiện.",
+        "SELECT product_id, CASE WHEN ... THEN ... ELSE ... END AS new_price FROM stock ORDER BY ..."
+      ]
+    }
+  ]
+}

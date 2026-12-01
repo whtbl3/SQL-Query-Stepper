@@ -1,0 +1,15 @@
+:is(.database-architecture, .sql-model) {
+  --diagram-ground: var(--color-bg);
+  --diagram-surface: var(--color-surface);
+  --diagram-secondary: var(--color-surface-2);
+  --diagram-line: color-mix(in srgb, var(--color-line) 68%, transparent);
+}
+
+/* Keep the lightness of the active lesson surfaces with quieter diagram fills. */
+@supports (color: oklch(from white l calc(c * 0.45) h)) {
+  :is(.database-architecture, .sql-model) {
+    --diagram-ground: oklch(from var(--color-bg) l calc(c * 0.45) h);
+    --diagram-surface: oklch(from var(--color-surface) l calc(c * 0.45) h);
+    --diagram-secondary: oklch(from var(--color-surface-2) l calc(c * 0.45) h);
+  }
+}

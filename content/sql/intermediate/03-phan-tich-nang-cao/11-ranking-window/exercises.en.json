@@ -13,7 +13,10 @@
       ],
       "starter_code": "SELECT product_id, unit_price\nFROM products\nWHERE product_id BETWEEN 1 AND 5\nORDER BY product_id;",
       "hints": [
-        "ROW_NUMBER() OVER(ORDER BY unit_price DESC, product_id)."
+        "Decide what one output row represents. Check that the result shows product_id, unit_price, row_num once at that level.",
+        "Mark the first and last input rows in each group before filling the window expression.",
+        "ROW_NUMBER() OVER(ORDER BY unit_price DESC, product_id).",
+        "SELECT product_id, unit_price, ... AS row_num FROM products WHERE ... ORDER BY ..."
       ],
       "validation": {
         "mode": "result"
@@ -31,7 +34,10 @@
       ],
       "starter_code": "SELECT order_id, status\nFROM orders\nWHERE order_id BETWEEN 1 AND 5\nORDER BY order_id;",
       "hints": [
-        "PARTITION BY status and ORDER BY order_id."
+        "Decide what one output row represents. Check that the result shows order_id, status, order_position once at that level.",
+        "Mark the first and last input rows in each group before filling the window expression.",
+        "PARTITION BY status and ORDER BY order_id.",
+        "SELECT order_id, status, ... AS order_position FROM orders WHERE ... ORDER BY ..."
       ],
       "validation": {
         "mode": "result"

@@ -13,8 +13,10 @@
       ],
       "starter_code": "SELECT customer_id\nFROM customers;",
       "hints": [
-        "After SELECT, columns are separated by commas.",
-        "The starter query only has customer_id. Add one more column: SELECT customer_id, ..."
+        "Decide what one output row represents. Check that the result shows customer_id, name once at that level.",
+        "Preview a few rows of customers. Trace one row that should contribute and one boundary row.",
+        "After SELECT, columns are separated by commas. The starter query only has customer_id. Add one more column: SELECT customer_id, ...",
+        "SELECT customer_id, name FROM customers"
       ],
       "validation": {
         "mode": "result"
@@ -32,8 +34,10 @@
       ],
       "starter_code": "SELECT product_id\nFROM products;",
       "hints": [
-        "The price column of products is called unit_price (not price).",
-        "Add unit_price after product_id, separated by a comma."
+        "Decide what one output row represents. Check that the result shows product_id, unit_price once at that level.",
+        "Preview a few rows of products. Trace one row that should contribute and one boundary row.",
+        "The price column of products is called unit_price (not price). Add unit_price after product_id, separated by a comma.",
+        "SELECT product_id, unit_price FROM products"
       ],
       "validation": {
         "mode": "result"
@@ -51,8 +55,10 @@
       ],
       "starter_code": "SELECT product_id, unit_price\nFROM products;",
       "hints": [
-        "AS changes how a column is named in the result; the original column stays the same.",
-        "Write AS and the new name right after the column: unit_price AS ..."
+        "Decide what one output row represents. Check that the result shows product_id, listed_price once at that level.",
+        "Preview a few rows of products. Trace one row that should contribute and one boundary row.",
+        "AS changes how a column is named in the result; the original column stays the same. Write AS and the new name right after the column: unit_price AS ...",
+        "SELECT product_id, ... AS listed_price FROM products"
       ],
       "validation": {
         "mode": "result"
@@ -70,8 +76,10 @@
       ],
       "starter_code": "SELECT name\nFROM stores;",
       "hints": [
-        "There is a symbol after SELECT that stands for “every column”.",
-        "Replace the column list with *."
+        "Decide what one output row represents. Check that the result shows store_id, store_code, name, city, opened_on, is_active once at that level.",
+        "Preview a few rows of stores. Trace one row that should contribute and one boundary row.",
+        "There is a symbol after SELECT that stands for “every column”. Replace the column list with *.",
+        "SELECT ... AS store_id FROM stores"
       ],
       "validation": {
         "mode": "result"

@@ -22,6 +22,10 @@ Giả sử phần chính của chương trình giữ trạng thái `"draft"` c�
 
 Một name không có nghĩa là một ô chứa value duy nhất trên toàn chương trình. Function tạo ra **local scope** của nó. Khi Python đọc một name trong function, nó tìm ở local scope trước; nếu không thấy, nó tiếp tục tìm ở phạm vi bên ngoài. Quy tắc này giải thích vì sao hai nơi có thể dùng cùng một cách viết mà không cùng thay đổi một value.
 
+## Điều bạn cần làm được
+
+Bạn cần dự đoán Python tìm một name ở đâu và thiết kế function nhận đủ dữ liệu thay vì phụ thuộc một global có thể thay đổi.
+
 ## Mô hình tìm name và cú pháp
 
 **Scope** là phạm vi Python dùng để tìm một name. **Global scope** là nơi của các name ở mức module, ngoài function. **Local scope** là nơi của parameter và các name được gán trong một lời gọi function. Với function lồng nhau còn có **enclosing scope** ở function bao quanh. Thứ tự tìm khi *đọc* một name là:
@@ -203,6 +207,29 @@ Khi thấy một lời gọi quen thuộc báo “object is not callable”, hã
 Một name giữ `0`, `None` hoặc list rỗng vẫn là name đã được tìm thấy; Python không bỏ qua nó để tìm ở scope khác chỉ vì value “rỗng”. Ngược lại, name chưa từng được gán ở bất cứ scope nào trên đường tìm sẽ gây `NameError`. Local name trỏ tới một list lớn không nhân bản list đó: scope quyết định nơi tìm tham chiếu, không quyết định kích thước object.
 
 Function lồng nhau có thêm enclosing scope. Function bên trong có thể đọc name bên ngoài; nếu được trả về, nó còn có thể giữ liên hệ với scope ấy. Đó là **closure**, sẽ học kỹ ở Advanced. `global` và `nonlocal` cho phép rebind ở scope xa hơn nhưng không nên dùng chỉ để tránh truyền parameter: càng nhiều nơi sửa chung state, càng khó biết value tại một dòng đến từ đâu.
+
+## Hai cách viết cùng công thức, hai mức phụ thuộc
+
+```python
+rate = 0.1
+
+def tax(amount):
+    return amount * rate
+
+print(tax(100))
+rate = 0.2
+print(tax(100))
+```
+
+Output là `10.0` rồi `20.0`. Function đọc rate khi được gọi, không chụp cố định giá trị 0,1 lúc định nghĩa. Caller nhìn tax(100) không thấy rõ kết quả còn phụ thuộc state nào ngoài argument.
+
+Một thiết kế tường minh hơn là `def tax(amount, rate): return amount * rate`. Khi đó lời gọi thể hiện đủ dữ liệu cần thiết và có thể được kiểm tra độc lập với thứ tự các lệnh gán global.
+
+### Vì sao đọc được global nhưng gán lại gây UnboundLocalError?
+
+Khi có phép gán cho một name trong thân function, Python thông thường coi name ấy là local trong scope đó. Một lệnh đọc trước phép gán có thể vì vậy truy cập local chưa được gán, thay vì tìm global cùng tên. Không nên thêm global chỉ để làm lỗi biến mất: trước hết hãy hỏi function có thực sự cần thay state dùng chung không, hay nên nhận value rồi trả value mới.
+
+Scope giúp xác định name nào được tìm; thiết kế tốt còn giúp người đọc biết dữ liệu nào đang đi vào và đi ra khỏi mỗi lời gọi.
 
 ## Ghi nhớ
 

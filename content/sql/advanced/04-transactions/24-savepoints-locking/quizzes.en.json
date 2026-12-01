@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "sql-advanced-savepoints-locking-q1",
+      "type": "multiple_choice",
+      "prompt": "A reserves the last item. B is waiting in an UPDATE that requires stock. If A commits quantity 0, what does B get?",
+      "options": [
+        {
+          "id": "a",
+          "text": "An empty RETURNING result"
+        },
+        {
+          "id": "b",
+          "text": "B reserves another item"
+        },
+        {
+          "id": "c",
+          "text": "B automatically restores stock to 1"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Checking your answer…"
+      }
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "sql-advanced-explain-q1",
+      "type": "multiple_choice",
+      "prompt": "How does EXPLAIN ANALYZE differ from EXPLAIN?",
+      "options": [
+        {
+          "id": "a",
+          "text": "It always forces an index"
+        },
+        {
+          "id": "b",
+          "text": "It runs the statement to measure actual behavior"
+        },
+        {
+          "id": "c",
+          "text": "It only reformats the SQL"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Checking your answer…"
+      }
+    }
+  ]
+}

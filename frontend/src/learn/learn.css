@@ -1665,6 +1665,16 @@
   border: 0;
 }
 
+/* External SVG diagrams use the lesson's selected scheme. */
+.learn-body img[src^="/images/lessons/sql-"] {
+  display: block;
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] .learn-body img[src^="/images/lessons/sql-"] {
+  color-scheme: dark;
+}
+
 .learn-body[data-content-system="v1"] > .learn-heading {
   width: 100%;
   max-width: none;

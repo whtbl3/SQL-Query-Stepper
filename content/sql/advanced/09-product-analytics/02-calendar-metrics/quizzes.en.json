@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "sql-advanced-calendar-metrics-q1",
+      "type": "multiple_choice",
+      "prompt": "Why is 1 + 0 + 2 not the active_3d calculation on day 3?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Because day 2 must be removed from the calendar."
+        },
+        {
+          "id": "b",
+          "text": "Because people count only on their first active date."
+        },
+        {
+          "id": "c",
+          "text": "A appears on days 1 and 3 but counts once in the window."
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Checking your answer…"
+      },
+      "hints": [
+        "Write the user sets for days 1 and 3 and combine them."
+      ]
+    }
+  ]
+}

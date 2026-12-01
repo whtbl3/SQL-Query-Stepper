@@ -1,0 +1,235 @@
+{
+  "schema_version": 1,
+  "dataset_id": "sales_orders_v1",
+  "dataset_revision": 1,
+  "purpose": "Server-only answer keys for SQL Advanced lesson quizzes.",
+  "lessons": {
+    "sql-advanced-schema-design": {
+      "sql-advanced-schema-design-q1": {
+        "correct_option_id": "b",
+        "explanation": "Phép ghép ở cấp dòng hàng tạo một dòng cho mỗi món khớp.",
+        "explanation_en": "An item-level join produces one row per matching item."
+      }
+    },
+    "sql-advanced-create-table": {
+      "sql-advanced-create-table-q1": {
+        "correct_option_id": "c",
+        "explanation": "DEFAULT áp dụng khi câu INSERT không cung cấp cột đó.",
+        "explanation_en": "DEFAULT supplies the value when the INSERT omits the column."
+      }
+    },
+    "sql-advanced-primary-foreign-keys": {
+      "sql-advanced-primary-foreign-keys-q1": {
+        "correct_option_id": "a",
+        "explanation": "Khóa ngoại yêu cầu đích tồn tại. Mỗi đơn vẫn có khóa chính riêng.",
+        "explanation_en": "The foreign key checks the target, while each order has its own primary key."
+      }
+    },
+    "sql-advanced-alter-drop": {
+      "sql-advanced-alter-drop-q1": {
+        "correct_option_id": "b",
+        "explanation": "SET NOT NULL kiểm tra cả dữ liệu đang lưu.",
+        "explanation_en": "SET NOT NULL checks the data already stored."
+      }
+    },
+    "sql-advanced-insert": {
+      "sql-advanced-insert-q1": {
+        "correct_option_id": "b",
+        "explanation": "RETURNING trả các giá trị của dòng đã ghi, kể cả giá trị mặc định được điền.",
+        "explanation_en": "RETURNING exposes values from rows that were written, including defaults."
+      }
+    },
+    "sql-advanced-update": {
+      "sql-advanced-update-q1": {
+        "correct_option_id": "c",
+        "explanation": "Lần thứ hai lấy 90 làm giá hiện tại rồi nhân tiếp với 0,90.",
+        "explanation_en": "The second discount starts at 90 and multiplies it by 0.90 again."
+      }
+    },
+    "sql-advanced-delete-truncate": {
+      "sql-advanced-delete-truncate-q1": {
+        "correct_option_id": "a",
+        "explanation": "Điều kiện WHERE của DELETE xác định bản ghi bị tác động.",
+        "explanation_en": "DELETE uses WHERE to determine which records are affected."
+      }
+    },
+    "sql-advanced-writes-from-joins": {
+      "sql-advanced-writes-from-joins-q1": {
+        "correct_option_id": "b",
+        "explanation": "Một dòng đích cần nhận đúng một giá mới có ý nghĩa.",
+        "explanation_en": "Each target row needs one determinate new price."
+      }
+    },
+    "sql-advanced-update-case": {
+      "sql-advanced-update-case-q1": {
+        "correct_option_id": "c",
+        "explanation": "100 không thỏa điều kiện price < 100 và đi vào ELSE.",
+        "explanation_en": "100 fails price < 100 and takes the ELSE branch."
+      }
+    },
+    "sql-advanced-upsert": {
+      "sql-advanced-upsert-q1": {
+        "correct_option_id": "a",
+        "explanation": "EXCLUDED cung cấp giá trị từ dòng định thêm bị xung đột.",
+        "explanation_en": "EXCLUDED represents the proposed row that triggered the conflict."
+      }
+    },
+    "sql-advanced-data-errors": {
+      "sql-advanced-data-errors-q1": {
+        "correct_option_id": "b",
+        "explanation": "CHECK so sánh số lượng với ngưỡng 0.",
+        "explanation_en": "CHECK compares the quantity with zero."
+      }
+    },
+    "sql-advanced-constraints": {
+      "sql-advanced-constraints-q1": {
+        "correct_option_id": "c",
+        "explanation": "Hai số đều không âm, nhưng điều kiện reserved <= quantity sai.",
+        "explanation_en": "Both values are nonnegative, but reserved <= quantity is false."
+      }
+    },
+    "sql-advanced-delete-policies": {
+      "sql-advanced-delete-policies-q1": {
+        "correct_option_id": "a",
+        "explanation": "Chính sách chỉ sửa khóa ngoại trên dòng được giữ, nếu cột cho phép NULL.",
+        "explanation_en": "The policy clears the foreign key on the retained row if the column permits NULL."
+      }
+    },
+    "sql-advanced-deduplication": {
+      "sql-advanced-deduplication-q1": {
+        "correct_option_id": "b",
+        "explanation": "Mã duy nhất quyết định thứ tự khi hai dòng cùng ngày.",
+        "explanation_en": "A unique ID determines the order when the timestamps tie."
+      }
+    },
+    "sql-advanced-acid": {
+      "sql-advanced-acid-q1": {
+        "correct_option_id": "b",
+        "explanation": "Số dòng bị tác động là một phần của điều kiện thành công nghiệp vụ.",
+        "explanation_en": "The affected-row count is part of the operation's success criteria."
+      }
+    },
+    "sql-advanced-commit-rollback": {
+      "sql-advanced-commit-rollback-q1": {
+        "correct_option_id": "c",
+        "explanation": "UPDATE nằm trong phần giao dịch bị hủy, còn dữ liệu ban đầu đã có trước BEGIN.",
+        "explanation_en": "The update was rolled back, while the initial stock existed before BEGIN."
+      }
+    },
+    "sql-advanced-savepoints-locking": {
+      "sql-advanced-savepoints-locking-q1": {
+        "correct_option_id": "a",
+        "explanation": "B kiểm tra lại điều kiện trên phiên bản đã xác nhận mới nhất của dòng.",
+        "explanation_en": "B rechecks its predicate on the newly committed row version."
+      }
+    },
+    "sql-advanced-indexes": {
+      "sql-advanced-indexes-q1": {
+        "correct_option_id": "a",
+        "explanation": "Đầu khóa là mã khách. Các thời điểm của khách đó được sắp liền nhau.",
+        "explanation_en": "Customer ID is the leading key, with that customer's timestamps stored together."
+      }
+    },
+    "sql-advanced-explain": {
+      "sql-advanced-explain-q1": {
+        "correct_option_id": "b",
+        "explanation": "ANALYZE chạy chính câu lệnh để thu thập số đo.",
+        "explanation_en": "ANALYZE executes the statement to collect measurements."
+      }
+    },
+    "sql-advanced-efficient-queries": {
+      "sql-advanced-efficient-queries-q1": {
+        "correct_option_id": "c",
+        "explanation": "EXISTS đánh giá có dòng khớp cho mỗi dòng khách.",
+        "explanation_en": "EXISTS evaluates whether at least one matching row exists per customer row."
+      }
+    },
+    "sql-advanced-create-view": {
+      "sql-advanced-create-view-q1": {
+        "correct_option_id": "c",
+        "explanation": "View lưu định nghĩa truy vấn và thực thi định nghĩa ấy khi đọc.",
+        "explanation_en": "A regular view stores its query definition and evaluates it when read."
+      }
+    },
+    "sql-advanced-view-contracts": {
+      "sql-advanced-view-contracts-q1": {
+        "correct_option_id": "a",
+        "explanation": "CHECK OPTION yêu cầu dòng được ghi vẫn nằm trong tập của view.",
+        "explanation_en": "CHECK OPTION requires the resulting row to remain visible through the view."
+      }
+    },
+    "sql-advanced-metadata": {
+      "sql-advanced-metadata-q1": {
+        "correct_option_id": "a",
+        "explanation": "Cặp schema và tên phân biệt hai bảng cùng tên.",
+        "explanation_en": "The schema and name distinguish identically named tables."
+      }
+    },
+    "sql-advanced-inspect-constraints": {
+      "sql-advanced-inspect-constraints-q1": {
+        "correct_option_id": "b",
+        "explanation": "Metadata lưu một dòng cho mỗi vị trí cột trong khóa.",
+        "explanation_en": "The metadata records one row per column position in the key."
+      }
+    },
+    "sql-advanced-parameterized-sql": {
+      "sql-advanced-parameterized-sql-q1": {
+        "correct_option_id": "c",
+        "explanation": "Tham số giá trị nằm ở vị trí dữ liệu trong cấu trúc SQL đã định nghĩa.",
+        "explanation_en": "A value parameter occupies a data position in the SQL structure."
+      }
+    },
+    "sql-advanced-rollup": {
+      "sql-advanced-rollup-q1": {
+        "correct_option_id": "c",
+        "explanation": "ROLLUP tạo (region, channel), (region) và ().",
+        "explanation_en": "ROLLUP produces (region, channel), (region), and ()."
+      }
+    },
+    "sql-advanced-grouping-sets": {
+      "sql-advanced-grouping-sets-q1": {
+        "correct_option_id": "a",
+        "explanation": "Cờ này mô tả bộ nhóm, giúp phân biệt NULL tổng hợp với NULL nguồn.",
+        "explanation_en": "The flag describes the grouping set and distinguishes generated NULLs from source NULLs."
+      }
+    },
+    "sql-advanced-recursive-cte": {
+      "sql-advanced-recursive-cte-ex1": {
+        "correct_option_id": "a",
+        "explanation": "Hai lượt sinh trả 5 và 8. Lượt từ 8 đề xuất 11, lớn hơn 10, nên dừng. Kiểm tra minute_no < 10 vẫn chấp nhận dòng 8 và sinh 11. Điều kiện bằng 10 bỏ ngay lượt 5. Điều kiện < 8 bỏ lượt đúng phút 8.",
+        "explanation_en": "The first two steps produce 5 and 8. The step from 8 proposes 11 and stops. Testing minute_no < 10 accepts the current 8 and emits 11. Equality to 10 rejects 5 immediately, and < 8 rejects the check at minute 8."
+      },
+      "sql-advanced-recursive-cte-q1": {
+        "correct_option_id": "b",
+        "explanation": "Ở lượt có n = 3, điều kiện vẫn đúng nên sinh thêm 4.",
+        "explanation_en": "At n = 3, the predicate still holds and emits 4."
+      }
+    },
+    "sql-advanced-hierarchies": {
+      "sql-advanced-hierarchies-ex1": {
+        "correct_option_id": "c",
+        "explanation": "Gốc 10 sinh 11 và 20 ở độ sâu 1. Chỉ nhánh 11 sinh 12 ở độ sâu 2. Từ 12, vòng quay lại 10 nhưng path đã chứa 10. Dòng 90 nằm ngoài nhánh, còn 10 chỉ làm anchor.",
+        "explanation_en": "Root 10 produces 11 and 20 at depth 1. Only 11 produces 12 at depth 2. The edge from 12 to 10 is rejected because its path already includes 10. Row 90 is outside this branch and 10 is only the anchor."
+      },
+      "sql-advanced-hierarchies-q1": {
+        "correct_option_id": "c",
+        "explanation": "Độ sâu tính số cạnh từ anchor đang chọn.",
+        "explanation_en": "Depth counts edges from the selected anchor."
+      }
+    },
+    "sql-advanced-gaps-islands": {
+      "sql-advanced-gaps-islands-q1": {
+        "correct_option_id": "a",
+        "explanation": "Nếu giữ ngày trùng, vị trí tăng mà ngày không tăng, làm khóa đoạn đổi sai.",
+        "explanation_en": "A duplicate advances the row number without advancing the day, incorrectly changing the streak key."
+      }
+    },
+    "sql-advanced-choose-technique": {
+      "sql-advanced-choose-technique-q1": {
+        "correct_option_id": "b",
+        "explanation": "COUNT(*) sẽ đếm cả dòng giữ chỗ, nhưng COUNT trên cột mã đơn chỉ đếm những mã đã có.",
+        "explanation_en": "COUNT(*) includes the preserved row, while counting order_id includes only non-NULL IDs."
+      }
+    }
+  }
+}

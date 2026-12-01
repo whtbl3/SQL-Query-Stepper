@@ -1,0 +1,11 @@
+[
+  { "orderId": 101, "customerId": "A", "day": "2026-06-01", "amount": 100 },
+  { "orderId": 102, "customerId": "A", "day": "2026-06-02", "amount": 200 },
+  { "orderId": 103, "customerId": "A", "day": "2026-06-02", "amount": 150 },
+  { "orderId": 104, "customerId": "A", "day": "2026-06-03", "amount": 300 },
+  { "orderId": 105, "customerId": "A", "day": "2026-06-04", "amount": 250 },
+  { "orderId": 201, "customerId": "B", "day": "2026-06-01", "amount": 100 },
+  { "orderId": 202, "customerId": "B", "day": "2026-06-02", "amount": 300 },
+  { "orderId": 203, "customerId": "B", "day": "2026-06-03", "amount": 300 },
+  { "orderId": 204, "customerId": "B", "day": "2026-06-04", "amount": 200 }
+]

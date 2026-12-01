@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "sql-advanced-efficient-queries-q1",
+      "type": "multiple_choice",
+      "prompt": "A customer has three orders matching an EXISTS predicate. How many times does the customer query return that row?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Three times"
+        },
+        {
+          "id": "b",
+          "text": "Never"
+        },
+        {
+          "id": "c",
+          "text": "Once"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Checking your answer…"
+      }
+    }
+  ]
+}

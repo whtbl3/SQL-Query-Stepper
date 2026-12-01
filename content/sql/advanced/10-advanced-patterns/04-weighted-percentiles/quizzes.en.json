@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "sql-advanced-weighted-percentiles-q1",
+      "type": "multiple_choice",
+      "prompt": "Why does position 4 contain value 2?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Because the table contains three rows."
+        },
+        {
+          "id": "b",
+          "text": "Because 4 is closer to 2 than 5."
+        },
+        {
+          "id": "c",
+          "text": "The cumulative frequency is 1 at value 1 and 4 at value 2."
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Checking your answer…"
+      },
+      "hints": [
+        "Write the start and end ranks for value 2 in the expanded list."
+      ]
+    }
+  ]
+}

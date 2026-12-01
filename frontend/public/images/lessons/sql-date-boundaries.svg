@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 552 186"><style>
+svg{--ground:#fcf9f0;--panel:#efe8d6;--border:#e0d6bd;--ink:#292519;--muted:#5d5642;--kept:#e6eadc;--accent:#236548}
+@media(prefers-color-scheme:dark){svg{--ground:#264149;--panel:#2e4c55;--border:#3b5f69;--ink:#ecf2f1;--muted:#a2b9bc;--kept:#304c46;--accent:#a7d5bf}}
+text{font:500 19px system-ui,sans-serif;fill:var(--ink)}.code{font:600 18px ui-monospace,monospace}.dim{fill:var(--muted)}.head{font-size:20px;font-weight:650}
+.ground{fill:var(--ground);stroke:var(--border)}.panel{fill:var(--panel);stroke:var(--border)}
+.kept{fill:var(--kept);stroke:var(--accent)}.line{fill:none;stroke:var(--accent);stroke-width:1.8}
+.dash{stroke-dasharray:4 3}.thin{stroke:var(--border);stroke-width:1;fill:none}
+</style>
+<path d="M54 96H498" class="thin"/>
+<path d="M134 96H417" class="line"/>
+<text x="275" y="68" class="code" text-anchor="middle">[02-01, 04-01)</text>
+<circle cx="134" cy="96" r="7" class="kept" />
+<text x="134" y="138" class="code" text-anchor="middle">2024-02-01</text>
+<circle cx="417" cy="96" r="7" class="ground" />
+<text x="417" y="138" class="code" text-anchor="middle">2024-04-01</text>
+<text x="134" y="167" class="code" text-anchor="middle">≥</text>
+<text x="417" y="167" class="code" text-anchor="middle">&lt;</text>
+</svg>

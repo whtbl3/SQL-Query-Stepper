@@ -16,6 +16,10 @@ runtime_target: CPython 3.12
 
 # Dataclass và field mặc định
 
+## Điều bạn cần làm được
+
+Bạn cần chọn field, default và default_factory theo vòng đời dữ liệu; hiểu phần code dataclass sinh ra không thay quy tắc nghiệp vụ.
+
 ## Bớt code lặp, giữ nguyên ý nghĩa
 
 Ở bài trước, ta đã tự viết `__init__`, `__repr__` và `__eq__`. Với một class chủ yếu giữ data, các method ấy thường lặp lại đúng danh sách attribute. `@dataclass` đọc các **field** đã khai báo và tạo những method thông thường này giúp ta.
@@ -193,6 +197,33 @@ Nếu `rank` phải là integer, thêm `__post_init__` để kiểm tra và rais
 ## Trường hợp biên và giới hạn
 
 `field(default_factory=list)` dùng cho argument bị bỏ qua, nhưng `ReadingList("Weekend", None)` sẽ giữ `None`, không tự tạo list. Nếu `None` có nghĩa “dùng default”, hãy xử lý nó rõ trong `__post_init__`. `order=True` so field theo thứ tự khai báo, không theo thứ tự bạn ngầm nghĩ từ domain. Với `Card`, rank được so trước suit; nếu rank đôi lúc là string, phép sort trộn int và string có thể báo `TypeError`. Frozen dataclass chỉ hashable khi các field tham gia hash cũng hashable; list vẫn làm `hash(reading)` thất bại. Chọn decorator option theo contract thật của value object.
+
+## Mỗi đơn hàng cần list dòng hàng riêng
+
+```python
+from dataclasses import dataclass, field
+
+@dataclass
+class Order:
+    code: str
+    items: list[str] = field(default_factory=list)
+
+first = Order("O1")
+second = Order("O2")
+first.items.append("pen")
+print(first)
+print(second.items)
+```
+
+Output là `Order(code='O1', items=['pen'])` rồi `[]`. default_factory được gọi cho mỗi instance cần default, nên hai orders không dùng chung một list mặc định.
+
+### Annotation mô tả type, không tự xác thực runtime
+
+Khai báo code: str không tự ngăn caller truyền một integer. Dataclass hỗ trợ sinh các method lặp lại như __init__, repr và equality; nó không tự biết mã đơn phải theo format nào hay items có được rỗng không.
+
+Nếu caller truyền một list có sẵn, dataclass thông thường giữ tham chiếu list đó, không tự copy. Hai orders được truyền cùng list vẫn có thể chia sẻ state dù field dùng default_factory. Factory chỉ xử lý trường hợp caller không cung cấp value.
+
+Hãy quyết định object là một record có thể thay đổi hay một value cần ổn định, field nào tham gia equality và quy tắc nào phải được kiểm tra khi tạo. Các lựa chọn ấy đến từ domain, không đến từ việc decorator giúp viết ít dòng hơn.
 
 ## Tóm tắt
 

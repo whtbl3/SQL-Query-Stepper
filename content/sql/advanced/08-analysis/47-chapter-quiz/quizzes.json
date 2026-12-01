@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "sql-advanced-chapter-quiz-47-q1",
+      "type": "multiple_choice",
+      "prompt": "Trong kết quả ROLLUP (region, channel), hai dòng North đều có channel là NULL. Dòng nào là tổng vùng North?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Dòng có GROUPING(channel) = 1."
+        },
+        {
+          "id": "b",
+          "text": "Dòng có GROUPING(channel) = 0."
+        },
+        {
+          "id": "c",
+          "text": "Cả hai, vì cả hai mang NULL."
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    },
+    {
+      "id": "sql-advanced-chapter-quiz-47-q2",
+      "type": "multiple_choice",
+      "prompt": "CTE đệ quy dùng UNION ALL để đi qua quan hệ quản lý. Dữ liệu chứa đường 1 → 2 → 1. Điều kiện nào giữ lần ghé đầu nhưng dừng nhánh khi sắp gặp lại một mã?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Tăng depth thêm 1 ở mỗi lượt."
+        },
+        {
+          "id": "b",
+          "text": "Giữ đường đi theo mỗi nhánh và chỉ thêm mã chưa xuất hiện trên đường đó."
+        },
+        {
+          "id": "c",
+          "text": "Thêm ORDER BY id vào kết quả cuối."
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    }
+  ]
+}

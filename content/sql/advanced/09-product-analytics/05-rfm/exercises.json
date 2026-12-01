@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "exercises": [
+    {
+      "id": "sql-advanced-rfm-ex1",
+      "type": "sql_read_only",
+      "title": "Chọn khách đã lâu chưa mua",
+      "instructions": "Tại ngày 01-07-2026, dùng các đơn trước ngày chốt. Trả chỉ khách có ít nhất hai đơn và lần mua gần nhất cách hơn 30 ngày. Các cột là customer_id, recency_days, frequency, monetary. Sắp theo customer_id.",
+      "difficulty": "medium",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [],
+      "starter_code": "WITH orders(customer_id, order_day, amount) AS (\n  VALUES ('A', DATE '2026-05-01', 40), ('A', DATE '2026-05-10', 60),\n         ('A', DATE '2026-07-01', 999), ('B', DATE '2026-05-01', 90),\n         ('B', DATE '2026-06-29', 10), ('C', DATE '2026-05-02', 100)\n)\nSELECT * FROM orders;",
+      "hints": [
+        "Tính số lần và số tiền theo người rồi mới xét họ có đạt điều kiện phân khúc hay không.",
+        "Dòng ngày 01-07 của A ở ngoài cửa sổ. Với B, chỉ lần mua cuối quyết định recency. Tính hai người riêng rồi kiểm tra số đơn.",
+        "Lọc ngày trước GROUP BY. MAX(order_day), COUNT(*) và SUM(amount) tạo ba cột RFM. Lọc theo chỉ số ở truy vấn ngoài hoặc HAVING.",
+        ", scores AS (SELECT customer_id, DATE '2026-07-01' - MAX(...) AS recency_days, COUNT(*) AS frequency, SUM(...) AS monetary FROM orders WHERE ... GROUP BY ...) SELECT ... FROM scores WHERE ..."
+      ],
+      "validation": {
+        "mode": "result"
+      }
+    },
+    {
+      "id": "sql-advanced-rfm-ex2",
+      "type": "sql_read_only",
+      "title": "Tính điểm RFM theo ngưỡng cố định",
+      "instructions": "Chalkline Store chốt kỳ năm 2024 vào ngày 01-01-2025. Chỉ tính đơn có status = completed, có mã khách và có ordered_at trong năm 2024 theo UTC (từ 01-01-2024 bao gồm đến 01-01-2025 không bao gồm). Mỗi khách đủ điều kiện xuất hiện một lần. R là ngày chốt trừ ngày UTC đặt đơn gần nhất, F đếm đơn, M là tổng orders.total trước hoàn tiền. Cho R điểm 3 nếu ≤ 30 ngày, 2 nếu ≤ 90 ngày, còn lại 1. Cho F điểm 3 nếu ≥ 3 đơn, 2 nếu ≥ 2 đơn, còn lại 1. Cho M điểm 3 nếu ≥ 300 USD, 2 nếu ≥ 100 USD, còn lại 1. Kết quả gồm customer_id, recency_days, frequency, monetary, r_score, f_score, m_score theo đúng thứ tự cột. Sắp tăng theo customer_id.",
+      "difficulty": "medium",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [
+        "orders"
+      ],
+      "starter_code": "SELECT order_id, customer_id, ordered_at, status, total\nFROM orders\nORDER BY order_id\nLIMIT 12;\n",
+      "hints": [
+        "Xác định các đơn thuộc đúng kỳ trước khi tính R, F và M. Sau khi gom, hãy kiểm tra mỗi mã khách chỉ còn một dòng.",
+        "Lọc ordered_at bằng hai mốc TIMESTAMPTZ có +00. Bỏ các đơn không hoàn tất và các mã khách NULL. Dùng ngày UTC của lần đặt gần nhất chứ không dùng ngày giao hàng.",
+        "Dùng DATE '2025-01-01' - MAX((ordered_at AT TIME ZONE 'UTC')::date) cùng COUNT(*) và SUM(total) trong một CTE. Từ các cột của CTE, mỗi CASE kiểm tra ngưỡng điểm 3 trước rồi mới kiểm tra ngưỡng điểm 2."
+      ],
+      "validation": {
+        "mode": "result"
+      }
+    }
+  ]
+}

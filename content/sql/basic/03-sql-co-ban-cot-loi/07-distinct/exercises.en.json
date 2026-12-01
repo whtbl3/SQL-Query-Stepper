@@ -13,8 +13,10 @@
       ],
       "starter_code": "SELECT name\nFROM customers;",
       "hints": [
-        "DISTINCT goes right after SELECT and removes repeated rows.",
-        "SELECT DISTINCT name ..., then ORDER BY name."
+        "Decide what one output row represents. Check that the result shows name once at that level.",
+        "Preview a few rows of customers. Trace one row that should contribute and one boundary row.",
+        "DISTINCT goes right after SELECT and removes repeated rows. SELECT DISTINCT name ..., then ORDER BY name.",
+        "SELECT name FROM customers ORDER BY ..."
       ],
       "validation": {
         "mode": "result"
@@ -32,8 +34,10 @@
       ],
       "starter_code": "SELECT email\nFROM customers;",
       "hints": [
-        "Filter out NULL with WHERE; remove repeats with DISTINCT.",
-        "WHERE email IS NOT NULL; remember ORDER BY email."
+        "Decide what one output row represents. Check that the result shows email once at that level.",
+        "Preview a few rows of customers. Trace one row that should contribute and one boundary row.",
+        "Filter out NULL with WHERE; remove repeats with DISTINCT. WHERE email IS NOT NULL; remember ORDER BY email.",
+        "SELECT email FROM customers WHERE ... ORDER BY ..."
       ],
       "validation": {
         "mode": "result"
@@ -51,8 +55,10 @@
       ],
       "starter_code": "SELECT unit_price\nFROM products;",
       "hints": [
-        "DISTINCT removes the repeated prices.",
-        "ORDER BY unit_price DESC sorts from highest to lowest."
+        "Decide what one output row represents. Check that the result shows unit_price once at that level.",
+        "Preview a few rows of products. Trace one row that should contribute and one boundary row.",
+        "DISTINCT removes the repeated prices. ORDER BY unit_price DESC sorts from highest to lowest.",
+        "SELECT unit_price FROM products ORDER BY ..."
       ],
       "validation": {
         "mode": "result"
@@ -70,8 +76,10 @@
       ],
       "starter_code": "SELECT name, email\nFROM customers;",
       "hints": [
-        "DISTINCT applies to the whole pair of columns after SELECT, not to one column alone.",
-        "ORDER BY name ASC, email ASC NULLS LAST."
+        "Decide what one output row represents. Check that the result shows name, email once at that level.",
+        "Preview a few rows of customers. Trace one row that should contribute and one boundary row.",
+        "DISTINCT applies to the whole pair of columns after SELECT, not to one column alone. ORDER BY name ASC, email ASC NULLS LAST.",
+        "SELECT name, email FROM customers ORDER BY ..."
       ],
       "validation": {
         "mode": "result"

@@ -20,6 +20,10 @@ Giả sử bạn nhận nhiều mã hàng và phải chuẩn hóa từng mã tr�
 
 Bài project này nối các ý đã học: **generator** tạo nhóm theo nhu cầu, `TaskGroup` quản lý task trong một nhóm, và timeout có thể giới hạn thời gian chờ. Mục tiêu không phải làm ví dụ có nhiều cú pháp nhất, mà là giữ rõ ba quy tắc: mỗi nhóm có tối đa bao nhiêu task, kết quả được in theo thứ tự nào, và lỗi dừng ở đâu.
 
+## Điều bạn cần làm được
+
+Bạn cần thiết kế pipeline có giới hạn bộ nhớ và concurrency, xác định thứ tự đầu ra cùng chính sách lỗi và cleanup khi dừng giữa chừng.
+
 ## Mô hình pipeline
 
 Một **pipeline** là chuỗi bước đưa data từ nguồn tới output. Ở đây mỗi record là một string. Một **batch** là nhóm record được xử lý cùng một lượt. Ta giữ list task theo thứ tự record ban đầu; sau khi `TaskGroup` kết thúc, đọc `task.result()` theo chính list đó. Thứ tự hoàn thành của task không quyết định thứ tự in.
@@ -186,6 +190,22 @@ Code này chạy nhưng cấu trúc output sai nếu caller mong `["a", "b"]`. �
 Input rỗng không tạo batch. Batch cuối có thể ngắn hơn `size`. `size=1` biến mỗi batch thành một record, nên không còn concurrency giữa các record; `size` lớn hơn số record tạo một batch duy nhất. Với nguồn rất lớn, `batches(values, size)` vẫn cần sequence hỗ trợ `len` và slicing; nó chưa tự stream từ file. `itertools.batched` là một lựa chọn ở Python 3.12 nếu nguồn là iterable, nhưng quy tắc task và output vẫn phải được quyết định.
 
 Nếu một task trong `TaskGroup` thất bại, group hủy các task còn lại và báo lỗi khi thoát. Batch trước có thể đã in; batch sau chưa bắt đầu. Quyết định dừng toàn bộ, ghi lỗi từng record hay tiếp tục thuộc về yêu cầu ứng dụng. Không nên bắt mọi lỗi rồi lặng lẽ bỏ batch: người đọc output sẽ tưởng record đã xử lý. Nếu nguồn là file, đặt vòng đời file trong `with` để nó đóng cả khi exception hoặc cancellation xuất hiện. Khi gắn timeout vào mỗi batch, hãy nhớ deadline giới hạn **thời gian chờ batch**, không chứng minh mọi tác dụng phụ bên ngoài đã được hoàn tác.
+
+## “Đọc dần” phải đúng ở mọi bước
+
+Một pipeline có thể đọc file bằng generator nhưng vẫn tạo toàn bộ task vào một list trước khi chờ. Khi đó đầu vào được đọc dần về mặt cú pháp, nhưng task và dữ liệu của mọi item vẫn nằm trong bộ nhớ. Hãy theo dõi những gì mỗi bước đang giữ, không chỉ nhìn thấy yield rồi kết luận đã streaming.
+
+### Chia lô là một lựa chọn đơn giản, có đánh đổi
+
+Với lô tối đa hai item, chỉ tạo task cho một lô và chờ nhóm xong trước khi đọc lô tiếp. Số task trong mô hình này được chặn theo kích thước lô. Tuy nhiên, một item chậm làm cả lô chờ dù item còn lại đã xong; worker queue hoặc semaphore có thể khai thác concurrency linh hoạt hơn khi yêu cầu lớn hơn.
+
+Muốn output theo thứ tự input, lưu các task theo thứ tự tạo rồi đọc result theo thứ tự đó sau khi nhóm thành công. Thứ tự hoàn thành tự nhiên của I/O không phải thứ tự báo cáo. Nếu in ngay trong worker, output có thể phụ thuộc lịch chạy.
+
+### Chốt contract trước khi nối các kỹ thuật
+
+Xác định dòng trống bị bỏ qua hay là một record; item lỗi làm dừng cả pipeline hay tạo một kết quả lỗi riêng; timeout áp dụng từng item hay toàn lô. Với output đã ghi, hủy task sau đó không tự thu hồi các dòng đã xuất.
+
+Kiểm tra input rỗng, lô cuối chưa đầy, item lỗi và consumer dừng sớm. Các trường hợp ấy cho biết pipeline có quản lý đúng vòng đời nguồn, task và output hay chỉ chạy đúng ví dụ thuận lợi.
 
 ## Tóm tắt
 

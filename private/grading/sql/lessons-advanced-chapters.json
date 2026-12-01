@@ -1,0 +1,104 @@
+{
+  "schema_version": 1,
+  "dataset_id": "sales_orders_v1",
+  "dataset_revision": 1,
+  "purpose": "Server-only answers and explanations for SQL Advanced chapter reviews.",
+  "lessons": {
+    "sql-advanced-chapter-quiz-05": {
+      "sql-advanced-chapter-quiz-05-q1": {
+        "correct_option_id": "a",
+        "explanation": "Cặp (101, 1) xác định một dòng hàng. Cùng mã đơn có thể đi với nhiều số dòng, và số dòng có thể lặp lại ở đơn khác.",
+        "explanation_en": "The pair (101, 1) identifies one line. An order ID can have several line numbers, and a line number can recur on another order."
+      },
+      "sql-advanced-chapter-quiz-05-q2": {
+        "correct_option_id": "b",
+        "explanation": "SET NOT NULL kiểm tra dữ liệu đang lưu. Một mặc định mới hữu ích cho lần ghi sau và các giá trị NULL hiện tại vẫn cần được xử lý.",
+        "explanation_en": "SET NOT NULL checks the stored data. A new default helps with future writes, and existing nulls still need to be addressed."
+      }
+    },
+    "sql-advanced-chapter-quiz-14": {
+      "sql-advanced-chapter-quiz-14-q1": {
+        "correct_option_id": "a",
+        "explanation": "Lần đầu dòng thỏa cả hai điều kiện. Sau khi trạng thái đổi, lần chạy lại sẽ không tìm được dòng nháp đó.",
+        "explanation_en": "The row satisfies both conditions on the first run. After its status changes, the retry no longer finds that draft row."
+      },
+      "sql-advanced-chapter-quiz-14-q2": {
+        "correct_option_id": "b",
+        "explanation": "Cột bị bỏ qua nhận mặc định draft. RETURNING đọc giá trị cuối cùng của cột ở dòng vừa ghi.",
+        "explanation_en": "The omitted column gets its default, draft. RETURNING reads the final column value from the inserted row."
+      }
+    },
+    "sql-advanced-chapter-quiz-20": {
+      "sql-advanced-chapter-quiz-20-q1": {
+        "correct_option_id": "a",
+        "explanation": "Phép so sánh với NULL cho kết quả chưa xác định. CHECK bác bỏ kết quả sai, còn NOT NULL chặn giá trị bị thiếu.",
+        "explanation_en": "A comparison with null is unknown. CHECK rejects false, and NOT NULL blocks missing values."
+      },
+      "sql-advanced-chapter-quiz-20-q2": {
+        "correct_option_id": "b",
+        "explanation": "Mã khách xác định đúng dòng đã chọn để xóa. Điều kiện chỉ theo email chung sẽ chọn cả dòng cần giữ.",
+        "explanation_en": "The customer ID identifies the selected surplus row. Filtering by the shared email would select the row you need to keep as well."
+      }
+    },
+    "sql-advanced-chapter-quiz-25": {
+      "sql-advanced-chapter-quiz-25-q1": {
+        "correct_option_id": "c",
+        "explanation": "UPDATE 0 dòng có thể hoàn tất bình thường. Ứng dụng phải kiểm tra số dòng và hủy giao dịch khi chưa ghi đủ hai vế chuyển tiền.",
+        "explanation_en": "A zero-row update can complete normally. The application must check the count and roll back when both sides of the transfer were not recorded."
+      },
+      "sql-advanced-chapter-quiz-25-q2": {
+        "correct_option_id": "a",
+        "explanation": "Ở READ COMMITTED, mỗi câu lệnh lấy ảnh chụp mới và có thể thấy thay đổi đã commit trước khi câu lệnh bắt đầu.",
+        "explanation_en": "At READ COMMITTED, each statement gets a fresh snapshot and can see changes committed before it began."
+      }
+    },
+    "sql-advanced-chapter-quiz-30": {
+      "sql-advanced-chapter-quiz-30-q1": {
+        "correct_option_id": "b",
+        "explanation": "Điều kiện bằng nhau cố định cột đầu customer_id. Trong vùng khóa đó, khoảng created_at tiếp tục giới hạn các mục cần duyệt.",
+        "explanation_en": "The equality condition fixes the leading customer_id. Within that key range, the created_at bounds narrow the entries to scan."
+      },
+      "sql-advanced-chapter-quiz-30-q2": {
+        "correct_option_id": "c",
+        "explanation": "Ước lượng lệch nhiều có thể ảnh hưởng cách nối hoặc quét. Xem điều kiện, loops và thống kê giúp lần ra vì sao planner kỳ vọng ít dòng hơn.",
+        "explanation_en": "Large estimation errors can affect join or scan choices. The filter, loops, and statistics help explain why the planner expected fewer rows."
+      }
+    },
+    "sql-advanced-chapter-quiz-34": {
+      "sql-advanced-chapter-quiz-34-q1": {
+        "correct_option_id": "c",
+        "explanation": "View thường lưu định nghĩa truy vấn. Khi truy vấn view, điều kiện được áp dụng lên dữ liệu nguồn nhìn thấy lúc đó.",
+        "explanation_en": "A regular view stores the query definition. When queried, its condition applies to source data visible to that query."
+      },
+      "sql-advanced-chapter-quiz-34-q2": {
+        "correct_option_id": "a",
+        "explanation": "CHECK OPTION kiểm tra dòng sau thao tác ghi qua view. Trạng thái completed sẽ làm dòng rời khỏi tập kết quả của view này.",
+        "explanation_en": "CHECK OPTION tests the row after a write through the view. The completed status would move the row outside this view's result set."
+      }
+    },
+    "sql-advanced-chapter-quiz-39": {
+      "sql-advanced-chapter-quiz-39-q1": {
+        "correct_option_id": "b",
+        "explanation": "Tên bảng có thể lặp lại giữa các schema. Cặp schema và tên bảng xác định tập cột cần xem trong cơ sở dữ liệu hiện tại.",
+        "explanation_en": "Table names can repeat across schemas. The schema and table name together identify the column set in the current database."
+      },
+      "sql-advanced-chapter-quiz-39-q2": {
+        "correct_option_id": "c",
+        "explanation": "Tên cột thuộc cấu trúc câu SQL. Mã khách là một giá trị có thể bind, nên hai dữ liệu được xử lý theo hai vai trò khác nhau.",
+        "explanation_en": "The column name belongs to the SQL structure. The customer ID is a value that can be bound, so the inputs have different roles."
+      }
+    },
+    "sql-advanced-chapter-quiz-47": {
+      "sql-advanced-chapter-quiz-47-q1": {
+        "correct_option_id": "a",
+        "explanation": "GROUPING(channel) = 1 cho biết kênh đã bị bỏ khỏi cấp nhóm. Ở dòng chi tiết mang mã 0, NULL đến từ dữ liệu nguồn.",
+        "explanation_en": "GROUPING(channel) = 1 means the channel was omitted at this grouping level. On the detail row with flag 0, the null comes from the source data."
+      },
+      "sql-advanced-chapter-quiz-47-q2": {
+        "correct_option_id": "b",
+        "explanation": "Sau đường 1 → 2, mảng đường đi đã chứa 1. Kiểm tra mảng sẽ chặn lượt quay lại trước khi tạo thêm dòng đệ quy.",
+        "explanation_en": "After 1 → 2, the path already contains 1. The membership test prevents the return visit before another recursive row is added."
+      }
+    }
+  }
+}

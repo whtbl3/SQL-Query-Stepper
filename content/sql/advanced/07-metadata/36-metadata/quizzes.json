@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "sql-advanced-metadata-q1",
+      "type": "multiple_choice",
+      "prompt": "Hai schema cùng có bảng orders. Cần dùng gì để tra đúng cột trong information_schema?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Cả table_schema và table_name"
+        },
+        {
+          "id": "b",
+          "text": "Chỉ table_name"
+        },
+        {
+          "id": "c",
+          "text": "Chỉ kiểu dữ liệu của cột"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    }
+  ]
+}

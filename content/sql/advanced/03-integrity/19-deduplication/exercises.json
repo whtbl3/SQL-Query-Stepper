@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "exercises": [
+    {
+      "id": "sql-advanced-deduplication-ex1",
+      "type": "sql_read_only",
+      "title": "Chọn hồ sơ cần giữ",
+      "instructions": "Trả `contact_id` của hồ sơ mới nhất cho từng email. Nếu cùng ngày cập nhật, ưu tiên mã lớn hơn. Sắp theo `contact_id`.",
+      "difficulty": "medium",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [],
+      "starter_code": "WITH contacts(contact_id,email,updated_at) AS (\n    VALUES (1,'a',DATE '2026-01-01'), \n           (2,'a',DATE '2026-01-03'), \n           (3,'b',DATE '2026-01-02'), \n           (4,'a',DATE '2026-01-03')\n)\nSELECT contact_id FROM contacts ORDER BY contact_id;",
+      "validation": {
+        "mode": "result"
+      },
+      "hints": [
+        "Chốt một hồ sơ giữ lại trên mỗi email trước khi chọn các cột trả về.",
+        "Email a có hai dòng mới nhất cùng ngày. Dùng mã lớn hơn để quyết định dòng đứng đầu.",
+        "Đánh ROW_NUMBER theo từng email, sắp ngày và mã đều giảm. Lọc số thứ tự ở bước ngoài.",
+        "SELECT contact_id FROM (SELECT contact_id, ROW_NUMBER() OVER (...) AS rn FROM contacts) r WHERE ... ORDER BY ..."
+      ]
+    }
+  ]
+}

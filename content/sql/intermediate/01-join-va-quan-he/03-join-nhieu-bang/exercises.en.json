@@ -14,7 +14,10 @@
       ],
       "starter_code": "SELECT order_id, line_number, product_id, line_total\nFROM order_items\nWHERE order_id IN (1, 2)\nORDER BY order_id, line_number;",
       "hints": [
-        "Join order_items to products on product_id."
+        "Decide what one output row represents. Check that the result shows order_id, line_number, product_name, line_total once at that level.",
+        "Inspect keys on both sides before adding the final columns. Check one match and one absence or repeat.",
+        "Join order_items to products on product_id.",
+        "SELECT order_id, line_number, ... AS product_name, line_total FROM order_items JOIN ... ON ... WHERE ... ORDER BY ..."
       ],
       "validation": {
         "mode": "result"
@@ -33,7 +36,10 @@
       ],
       "starter_code": "SELECT order_id\nFROM orders\nWHERE order_id IN (1, 2);",
       "hints": [
-        "COUNT(*) counts rows after the JOIN; COUNT(DISTINCT order_id) counts orders."
+        "First define the input rows for the summary. The aggregate returns a single row for that set.",
+        "Inspect keys on both sides before adding the final columns. Check one match and one absence or repeat.",
+        "COUNT(*) counts rows after the JOIN; COUNT(DISTINCT order_id) counts orders.",
+        "SELECT ... AS item_rows, ... AS distinct_orders FROM orders JOIN ... ON ... WHERE ..."
       ],
       "validation": {
         "mode": "result"

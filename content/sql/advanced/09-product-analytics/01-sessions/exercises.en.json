@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "exercises": [
+    {
+      "id": "sql-advanced-sessions-ex1",
+      "type": "sql_read_only",
+      "title": "Identify each user’s sessions",
+      "instructions": "Return one row per `user_id` and `session_no` with `event_count`. A user's first event or a gap of at least 20 minutes starts a new session. Sort by user and session number.",
+      "difficulty": "medium",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [],
+      "starter_code": "WITH events(user_id, event_min) AS (\n  VALUES ('A', 0), ('A', 19), ('A', 39), ('B', 10)\n)\nSELECT * FROM events;",
+      "hints": [
+        "Find each user's own previous event and mark session starts before grouping sessions.",
+        "A has gaps of 19 and 20. B must get its own session 1 even though its event falls between A's events.",
+        "Use LAG for the prior minute and accumulate the new-session flag in event_min order per user_id.",
+        "prev AS (SELECT ..., LAG(...) OVER (...) AS prior FROM events), numbered AS (SELECT ..., SUM(CASE ... END) OVER (...) AS session_no FROM prev). Then group by user and session."
+      ],
+      "validation": {
+        "mode": "result"
+      }
+    }
+  ]
+}

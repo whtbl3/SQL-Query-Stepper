@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 555 230"><style>
+svg{--ground:#fcf9f0;--panel:#efe8d6;--border:#e0d6bd;--ink:#292519;--muted:#5d5642;--kept:#e6eadc;--accent:#236548}
+@media(prefers-color-scheme:dark){svg{--ground:#264149;--panel:#2e4c55;--border:#3b5f69;--ink:#ecf2f1;--muted:#a2b9bc;--kept:#304c46;--accent:#a7d5bf}}
+text{font:500 19px system-ui,sans-serif;fill:var(--ink)}.code{font:600 18px ui-monospace,monospace}.dim{fill:var(--muted)}.head{font-size:20px;font-weight:650}
+.ground{fill:var(--ground);stroke:var(--border)}.panel{fill:var(--panel);stroke:var(--border)}
+.kept{fill:var(--kept);stroke:var(--accent)}.line{fill:none;stroke:var(--accent);stroke-width:1.8}
+.dash{stroke-dasharray:4 3}.thin{stroke:var(--border);stroke-width:1;fill:none}
+</style>
+<rect x="150" y="19" width="254" height="52" rx="6" class="kept"/>
+<text x="277" y="53" class="code" text-anchor="middle">Aggregate · COUNT(*)</text>
+<rect x="96" y="131" width="362" height="80" rx="6" class="panel"/>
+<text x="277" y="162" class="code" text-anchor="middle">Seq Scan on orders</text>
+<text x="277" y="189" class="code" text-anchor="middle">Filter: status = &#x27;completed&#x27;</text>
+<path d="M277 131 V72 m-5 6 5-6 5 6" class="line"/>
+<text x="425" y="52" class="code" text-anchor="start">→ 1</text>
+</svg>

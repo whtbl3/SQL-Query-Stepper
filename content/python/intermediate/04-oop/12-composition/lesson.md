@@ -18,6 +18,10 @@ runtime_target: CPython 3.12
 
 Một class không cần tự làm mọi công việc. **Composition** nghĩa là một object giữ hoặc dùng một object khác để hoàn thành behavior của mình. Quan hệ này được đọc là “có một”: một `Report` có một formatter, thay vì nói `Report` là một loại formatter.
 
+## Điều bạn cần làm được
+
+Bạn cần tách trách nhiệm bằng cách giao một operation cho object cộng tác và nêu rõ hợp đồng tối thiểu giữa các object.
+
 ## Giao một việc cho object phù hợp
 
 ```python
@@ -174,6 +178,38 @@ Sửa formatter để return string hoặc làm rõ contract nếu số thực s
 ## Trường hợp biên và giới hạn
 
 Title rỗng vẫn cho output tùy formatter; nếu report bắt buộc có title, kiểm tra trong `Report.__init__`. Formatter có thể giữ state riêng, nên hai report dùng **cùng một instance formatter** có thể ảnh hưởng nhau nếu formatter thay state. Muốn độc lập, tạo formatter riêng cho mỗi report hoặc dùng formatter không có state thay đổi. Composition thêm một đường gọi nữa, nên với một quy tắc cố định rất nhỏ, một function thường có thể đủ. Chỉ tách object khi trách nhiệm hoặc khả năng thay thế làm thiết kế rõ hơn.
+
+## Thay cách trình bày mà không sửa phép tính
+
+Hãy nhìn ranh giới giữa tính tổng và trình bày. JsonFormatter trong hình là một implementation minh họa khác, không phải dependency mới mà bạn phải cài.
+
+![Report tính total rồi giao formatter tạo string; hai formatter có thể thay thế nếu giữ cùng hợp đồng.](/images/lessons/python-interfaces.svg)
+
+Đổi cách in không cần đổi công thức tổng; đổi công thức không bắt caller hiểu định dạng từng formatter. Tuy nhiên, một object có method format nhưng trả None thay string sẽ phá lời hứa với Report. Composition chỉ hữu ích khi giao diện giữa các phần có ý nghĩa rõ.
+
+```python
+class PlainFormatter:
+    def format(self, total):
+        return f"Total: {total}"
+
+class Report:
+    def __init__(self, formatter):
+        self.formatter = formatter
+
+    def render(self, values):
+        total = sum(values)
+        return self.formatter.format(total)
+
+print(Report(PlainFormatter()).render([10, 20]))
+```
+
+Output là `Total: 30`. Report biết tính tổng và yêu cầu formatter có format(total) trả string. Nó không cần biết formatter dùng f-string hay một template phức tạp.
+
+### Đặt ranh giới theo phần có lý do thay đổi riêng
+
+Nếu quy tắc tính tổng đổi, sửa Report hoặc một component tính toán riêng. Nếu định dạng đầu ra đổi, thay formatter. Nhưng không cần tách một class cho mọi dấu cộng: chỉ tạo ranh giới khi nó làm contract dễ hiểu hoặc cho phép thay đổi độc lập có ích.
+
+Composition không tự bảo đảm object được truyền vào đúng giao diện. Formatter thiếu method sẽ lỗi khi gọi; formatter trả list thay string có thể làm caller phía sau thất bại. Hãy mô tả cả tên method, argument, return value và cách báo lỗi. Advanced sẽ dùng Protocol và các kỹ thuật kiểm tra để làm hợp đồng ấy rõ hơn.
 
 ## Tóm tắt
 

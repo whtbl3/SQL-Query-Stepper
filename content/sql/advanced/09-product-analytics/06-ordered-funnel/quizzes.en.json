@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "sql-advanced-ordered-funnel-q1",
+      "type": "multiple_choice",
+      "prompt": "If you remove the requirement that pay follows cart, what does the completion count become?",
+      "options": [
+        {
+          "id": "a",
+          "text": "3."
+        },
+        {
+          "id": "b",
+          "text": "2."
+        },
+        {
+          "id": "c",
+          "text": "1."
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Checking your answer…"
+      },
+      "hints": [
+        "Compare B’s minute-3 pay with minute-5 cart and identify who else paid."
+      ]
+    }
+  ]
+}

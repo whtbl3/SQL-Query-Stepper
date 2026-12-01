@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "sql-advanced-primary-foreign-keys-q1",
+      "type": "multiple_choice",
+      "prompt": "Hai đơn khác mã có thể cùng tham chiếu một mã khách khi chỉ có FOREIGN KEY không?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Có"
+        },
+        {
+          "id": "b",
+          "text": "Không, mã khách phải duy nhất ở bảng đơn"
+        },
+        {
+          "id": "c",
+          "text": "Chỉ khi mã khách là NULL"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    }
+  ]
+}

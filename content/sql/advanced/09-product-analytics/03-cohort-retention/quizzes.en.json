@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "sql-advanced-cohort-retention-q1",
+      "type": "multiple_choice",
+      "prompt": "January has three members. One returns in February with two events. What is retention?",
+      "options": [
+        {
+          "id": "a",
+          "text": "100%."
+        },
+        {
+          "id": "b",
+          "text": "33.3%."
+        },
+        {
+          "id": "c",
+          "text": "66.7%."
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Checking your answer…"
+      },
+      "hints": [
+        "Compare signup membership with event activity, including C."
+      ]
+    }
+  ]
+}

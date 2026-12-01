@@ -18,6 +18,10 @@ runtime_target: CPython 3.12
 
 Bài trước chạy một coroutine rồi chờ kết quả. Giờ có hai việc độc lập cùng chờ I/O: lấy nhãn cho hai mục. Nếu bạn `await` việc thứ nhất cho xong rồi mới tạo việc thứ hai, khoảng chờ của chúng nối tiếp nhau. Muốn cả hai tiến triển trong cùng khoảng thời gian, bạn cần lên lịch cả hai trước khi đợi kết quả. Nhưng tạo task rồi để chúng chạy tự do lại đặt ra câu hỏi: ai bảo đảm chúng hoàn tất hoặc báo lỗi trước khi function chính rời đi?
 
+## Điều bạn cần làm được
+
+Bạn cần quản lý task trong một phạm vi có điểm kết thúc rõ và giải thích điều gì xảy ra với các task còn lại khi một task thất bại.
+
 ## Task là coroutine đã được lên lịch
 
 Một lời gọi `work(...)` chỉ tạo **coroutine object**. `asyncio.create_task(work(...))` tạo một **Task** và lên lịch cho coroutine đó chạy trên event loop. Task giữ trạng thái và, sau khi hoàn tất, giữ result hoặc exception. **`asyncio.TaskGroup`** gom những task có cùng vòng đời: khi khối `async with` thoát bình thường, các task trong nhóm đã xong. Nếu một task thất bại bằng exception khác `CancelledError`, nhóm hủy các task còn lại và chuyển lỗi ra ngoài dưới dạng `ExceptionGroup`.
@@ -257,6 +261,40 @@ ValueError
 Nếu một child lỗi, các sibling chưa xong bị hủy. Chúng cần để cancellation đi qua và dùng `finally` để dọn tài nguyên; nuốt `CancelledError` tùy tiện có thể làm nhóm khó kết thúc. Task đã xong trước lúc sibling lỗi vẫn có thể có result, nhưng đừng thiết kế logic phụ thuộc vào task nào “kịp” xong trước. Cách ổn định là xác định rõ khi cả nhóm thành công thì dùng tất cả result, còn khi nhóm lỗi thì xử lý lỗi của cả operation.
 
 `TaskGroup` không giới hạn số task cùng tồn tại. Nếu tạo task cho hàng triệu input trong một nhóm, bạn vẫn có thể dùng quá nhiều memory hoặc gây quá tải dịch vụ. Hãy chia input thành batch hoặc dùng giới hạn concurrency phù hợp; project cuối cấp sẽ làm việc này. TaskGroup cũng không tự đặt timeout. Đặt thời hạn là chủ đề bài tiếp theo. Cuối cùng, task chạy trong một event loop không làm code CPU-bound dùng nhiều cores; quay lại bảng thread/process/asyncio khi bottleneck là tính toán.
+
+## Thoát TaskGroup là một điểm đồng bộ
+
+```python
+import asyncio
+
+async def label(code):
+    await asyncio.sleep(0)
+    return code.lower()
+
+async def main():
+    async with asyncio.TaskGroup() as group:
+        first = group.create_task(label("B"))
+        second = group.create_task(label("A"))
+    print(first.result(), second.result())
+
+asyncio.run(main())
+```
+
+Output là `b a`. Sau khi thoát nhóm thành công, hai task đã hoàn tất nên có thể đọc result. Thứ tự in ở đây do thứ tự hai biến trong print, không phải lời hứa task B hoàn thành trước task A.
+
+### Một task lỗi thay đổi cách kết thúc cả nhóm
+
+Khi một task thất bại bằng exception thông thường, TaskGroup hủy những task còn lại, chờ chúng kết thúc và báo lỗi nhóm theo cơ chế ExceptionGroup. Một task có thể đã tạo side effect trước khi bị hủy; TaskGroup không hoàn tác request hoặc dữ liệu đã ghi.
+
+TaskGroup quản lý một phạm vi công việc, gồm cả đường lỗi. Theo sơ đồ để phân biệt yêu cầu hủy với thời điểm mọi task đã thực sự kết thúc.
+
+![Task B lỗi khiến TaskGroup yêu cầu hủy A, chờ cleanup rồi đưa lỗi nhóm tới caller.](/images/lessons/python-cancellation.svg)
+
+Cleanup của A có thể cần chạy trước khi thoát nhóm. Bắt lỗi bên trong worker rồi không báo lại sẽ thay đổi điều nhóm nhìn thấy và có thể biến thất bại thành thành công giả. Ngược lại, hủy task không thu hồi được email đã gửi hay thao tác ở dịch vụ ngoài; cần chính sách riêng cho retry và kết quả chưa xác định.
+
+Nếu một lỗi là kết quả dự kiến của một item, có thể xử lý nó bên trong worker và trả một trạng thái thất bại theo contract. Nếu lỗi phải làm hỏng toàn tác vụ, hãy để nó truyền ra để nhóm quản lý phần còn lại. Đừng bắt mọi exception chỉ để nhóm trông như thành công.
+
+TaskGroup cũng không tự giới hạn số task. Tạo hàng triệu task vẫn có thể tốn bộ nhớ; cần chia lô, semaphore hoặc một thiết kế worker phù hợp khi số item lớn.
 
 ## Ghi nhớ
 

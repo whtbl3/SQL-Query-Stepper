@@ -33,6 +33,10 @@ blue
 
 `colors[1:]` là một **slice** bắt đầu ở index `1` và đi tới cuối. Kết quả là list mới. Nếu index vượt ra ngoài giới hạn, Python báo `IndexError`, nên hãy nhìn độ dài sequence trước khi đọc một vị trí không chắc tồn tại.
 
+## Điều bạn cần làm được
+
+Bạn cần chọn collection theo ý nghĩa dữ liệu, đọc đúng vị trí phần tử và biết operation nào tạo collection mới hoặc sửa collection cũ.
+
 ## Thứ tự và vị trí
 
 Thứ tự là một phần của value: `["red", "blue"]` và `["blue", "red"]` không bằng nhau dù chứa cùng hai màu. Nếu `colors = ["red", "blue", "red"]`, cả hai lần xuất hiện của `"red"` đều được giữ, ở index `0` và `2`. `len(colors)` trả về 3, không phải 2. Việc đếm element khác với việc đếm value riêng biệt.
@@ -129,6 +133,25 @@ Nếu các vị trí cần thay, dùng list. Nếu tuple biểu diễn một c�
 ## Trường hợp biên và lựa chọn
 
 Một tuple chỉ có một element cần dấu phẩy: `("red",)` là tuple, còn `("red")` chỉ là string trong ngoặc. List và tuple rỗng đều có `len(...) == 0`; đọc element đầu sẽ báo `IndexError`. Index âm vẫn có giới hạn: `colors[-3]` không hợp lệ khi list chỉ có hai element. Slicing ngoài biên thường thu hẹp về phần tồn tại, nên hữu ích khi lấy một đoạn tùy chọn; đừng dùng nó nếu bạn cần phát hiện index sai. Chọn tuple khi số vị trí và ý nghĩa từng vị trí ổn định, list khi sẽ thêm hoặc thay element.
+
+## Một giỏ hàng thay đổi và một bản ghi cố định vị trí
+
+```python
+items = ["pen", "book"]
+items.append("bag")
+first_item = items[0]
+point = (3, 4)
+print(first_item, len(items))
+print(point[0], point[1])
+```
+
+Output là `pen 3` rồi `3 4`. List phù hợp với danh sách món có thể thêm bớt. Tuple thường phù hợp khi các vị trí cùng tạo một bản ghi, chẳng hạn tọa độ x–y. Đây là lựa chọn ý nghĩa; không phải cứ tuple là bản ghi hay list là dữ liệu cùng type do Python bắt buộc.
+
+### Vị trí hợp lệ phụ thuộc chiều dài hiện tại
+
+List ba phần tử có index không âm 0, 1, 2; index 3 gây IndexError. List rỗng không có phần tử đầu để lấy bằng [0]. Slicing thường cho một list mới và có thể trả list rỗng thay vì báo lỗi khi phạm vi vượt biên.
+
+Tuple không cho gán lại ô, nhưng nếu một ô tham chiếu list mutable thì list ấy vẫn có thể đổi nội dung. “Tuple immutable” nói về các tham chiếu ở các vị trí của tuple, không đảm bảo mọi object bên trong đều bất biến. Bài sao chép tiếp theo sẽ làm rõ vì sao phải theo dõi cả lớp ngoài lẫn nội dung được chia sẻ.
 
 ## Tóm tắt
 

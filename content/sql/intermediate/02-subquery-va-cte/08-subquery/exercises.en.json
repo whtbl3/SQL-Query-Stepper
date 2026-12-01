@@ -13,7 +13,10 @@
       ],
       "starter_code": "SELECT product_id, unit_price\nFROM products\nWHERE product_id BETWEEN 1 AND 5\nORDER BY product_id;",
       "hints": [
-        "Put an AVG scalar subquery in the WHERE condition."
+        "Decide what one output row represents. Check that the result shows product_id, unit_price once at that level.",
+        "Preview a few rows of products. Trace one row that should contribute and one boundary row.",
+        "Put an AVG scalar subquery in the WHERE condition.",
+        "SELECT product_id, unit_price FROM products WHERE ... ORDER BY ..."
       ],
       "validation": {
         "mode": "result"
@@ -32,7 +35,10 @@
       ],
       "starter_code": "SELECT customer_id, name\nFROM customers\nWHERE customer_id <= 5\nORDER BY customer_id;",
       "hints": [
-        "IN takes the list of customer_id values from a subquery."
+        "Decide what one output row represents. Check that the result shows customer_id, name once at that level.",
+        "Preview a few rows of customers. Trace one row that should contribute and one boundary row.",
+        "IN takes the list of customer_id values from a subquery.",
+        "SELECT customer_id, name FROM customers WHERE ... ORDER BY ..."
       ],
       "validation": {
         "mode": "result"
