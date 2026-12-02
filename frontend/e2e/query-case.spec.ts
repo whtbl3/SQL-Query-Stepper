@@ -48,7 +48,7 @@ test("the Home Sandbox steps on its own, each step can be clicked, it speaks Eng
     if (column === "amount") {
       await expect(sandbox.locator(".result-note")).toHaveCSS(
         "background-color",
-        "rgb(28, 32, 42)",
+        "rgb(26, 39, 62)",
       );
       await expect(sandbox.locator(".result-note")).toHaveCSS("color", "rgb(248, 250, 252)");
     }

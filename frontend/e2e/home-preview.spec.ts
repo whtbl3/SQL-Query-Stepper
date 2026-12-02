@@ -14,7 +14,7 @@ test("Home uses the Hybrid V8 layout and the Chalk palette", async ({ page }) =>
   await expect(sandbox.getByRole("table")).toBeVisible();
   await expect(sandbox.getByRole("heading", { name: "Sandbox", exact: true })).toHaveCount(0);
   expect(await page.evaluate(() => window.scrollY)).toBe(0);
-  await expect(hero).toHaveCSS("background-color", "rgb(16, 19, 30)");
+  await expect(hero).toHaveCSS("background-color", "rgb(17, 28, 48)");
   await expect(hero.getByRole("link", { name: "Explore the courses" })).toHaveCSS(
     "background-color",
     "rgb(59, 200, 255)",

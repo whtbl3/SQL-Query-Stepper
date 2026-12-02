@@ -1601,7 +1601,7 @@
 }
 
 /* Panels stand off the ink ground by light (2026-12-02, the owner's ask): a lit hairline all
-   round (#262b36, the owner's pick, the top a shade brighter), the fill a step up, lit from
+   round (#26344d, the owner's pick, the top a shade brighter), the fill a step up, lit from
    its top edge and fading down, and a faint glow of the accent beneath. Solved or not, the
    frame is the same. */
 :root[data-theme="dark"] {
@@ -1610,8 +1610,15 @@
 }
 :root[data-theme="dark"]
   :is(.iv-unit .exercise, .iv-unit .exercise[data-solved], .iv-index-page .iv-catalog, .iv-solved) {
-  border: 1px solid #262b36;
-  border-top-color: #343a46;
+  border: 1px solid #26344d;
+  border-top-color: #33445f;
   background: var(--panel-light), var(--color-surface);
   box-shadow: var(--panel-glow);
+}
+
+/* The progress bar's track reads on the card (2026-12-02): the card's own surface-2 was too
+   close to it, so the track is a lit groove with a hairline. */
+:root[data-theme="dark"] .iv-solved-bar {
+  background: #2a3a57;
+  box-shadow: inset 0 0 0 1px #ffffff0f;
 }
