@@ -1058,26 +1058,26 @@
   font: 500 13px / 1.5 var(--font-body);
 }
 
-/* Test cases, compact (2026-12-02): tight head, small pills, dense tables, so the result
-   shows what it needs without taking over the editor. */
+/* Test cases (2026-12-02): pills, then full-width tables as before the restyle, rows a little
+   tighter. A table narrower than its card left an empty band on the right: keep width 100%. */
 :root .result-comparison .comparison-pane.iv-cases .result-head {
-  padding: 5px 12px;
+  padding: 8px 14px;
 }
 .iv-cases .iv-case-tabs {
   gap: 6px;
-  margin: 6px 12px 0;
+  margin: 10px 14px 0;
 }
 .iv-case-tabs button {
-  padding: 1px 10px;
+  padding: 3px 12px;
   border: 1px solid var(--color-line);
-  border-radius: 999px;
-  background: transparent;
+  border-radius: 6px;
+  background: var(--color-surface-2);
   font-size: 12px;
   font-weight: 500;
 }
 .iv-case-tabs button[aria-selected="true"] {
-  border-color: var(--color-accent, #f1d38b);
-  background: var(--color-surface-2);
+  border-color: var(--color-line-2, var(--color-line));
+  background: var(--color-surface);
 }
 .iv-case-tabs button.is-failed {
   color: var(--color-error);
@@ -1086,48 +1086,60 @@
   color: var(--color-success, #3f9c84);
 }
 .iv-case {
-  gap: 8px;
-  padding: 8px 12px 10px;
+  gap: 10px;
+  padding: 10px 14px 12px;
 }
 .iv-case-compare,
 .iv-case-input-tables {
-  gap: 8px;
+  gap: 12px;
 }
 .iv-case-table {
-  border-radius: 6px;
-  background: var(--color-surface-2);
+  border-radius: 8px;
+  background: var(--color-bg);
   overflow: hidden;
 }
 .iv-case-table > header {
-  padding: 3px 8px;
+  padding: 6px 10px;
   background: var(--color-surface);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
 }
 :root .lesson-result.iv-cases .iv-case-table table {
-  width: auto;
+  width: 100%;
   font-size: 12px;
-  line-height: 1.35;
+  line-height: 1.4;
 }
 :root .lesson-result.iv-cases .iv-case-table :is(th, td) {
-  padding: 2px 8px;
-  font: 12px / 1.35 var(--font-sql);
+  padding: 6px 12px;
+  font: 12px / 1.4 var(--font-sql);
 }
 :root .lesson-result.iv-cases .iv-case-table :is(th, td).num {
-  text-align: right;
+  text-align: left;
 }
-.iv-case-table th {
-  color: var(--color-text-2);
-  font-size: 11px;
+:root .lesson-result.iv-cases .iv-case-table th {
+  background: var(--color-surface-2);
+  font-weight: 600;
 }
 .iv-case-table tbody tr:last-child td {
   border-bottom: 0;
 }
 .iv-case-scroll {
-  max-height: 8.5rem;
+  max-height: 12rem;
 }
 .iv-case-inputs > summary {
   font-size: 12px;
+}
+
+/* The console fits its content (2026-12-02): the editor takes what is left, and the
+   splitter's share only caps how tall a long result may grow. */
+:root .unit.file-lesson.step-practice.iv-unit .exercise-deck .exercise-work:not([data-idle]) > .exercise-editor {
+  flex: 1 1 0;
+  min-height: 220px;
+}
+:root .unit.file-lesson.step-practice.iv-unit .exercise-deck .exercise-work:not([data-idle]) > .exercise-console {
+  flex: 0 1 auto;
+  min-height: 0;
+  max-height: calc(100% - clamp(220px, var(--editor-share, 60%), calc(100% - 220px)));
 }
 
 /* Nothing run yet: no console, the editor takes the room down to its toolbar. */
