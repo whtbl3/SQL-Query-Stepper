@@ -3,7 +3,7 @@
 Read this first. Keep it current: when a piece of work lands or a plan changes, rewrite the
 part it touches (date it). Specs (`specs/NNN-*`) hold the detail; this page says where we are.
 
-_Last updated: 2026-12-01 (SQL core lesson review, local)._
+_Last updated: 2026-12-02 (Advanced supplement removed, local)._
 
 ## Live
 - Site: https://chalklinedata.vercel.app (Vercel serves the static build, `/api/*` goes to the
@@ -16,6 +16,19 @@ _Last updated: 2026-12-01 (SQL core lesson review, local)._
   `CHALKLINE_OWNER_EMAILS` (the owner's two Google emails; always Premium).
 
 ## Done recently
+- 2026-12-02: **PySpark on LakeSail's Sail** (deployed): `df_harness.py` starts Sail on the sandbox loopback (bwrap keeps `lo`, no outside network), one Spark Connect session per data set; pins `pysail==0.7.3`, `pyspark-client==4.2.0`. Needs, in the sandbox: `SAIL_EXECUTION__DEFAULT_PARALLELISM=1`, `SAIL_RUNTIME__STACK_SIZE=1MiB`, `MALLOC_ARENA_MAX=2`, `threads=96` (new `Limits.threads`), pandas/pyarrow imported before Sail starts, and `/etc/localtime` → UTC (Sail ignores `TZ`). PySpark answers get a Query plan (Sail `explain()` parsed to nodes). Known gap: Spark analysis errors are lazy, so they carry no line number.
+- 2026-12-02: Interview workbench: no console until the first run (editor fills down to the Run/Submit bar, `data-idle` on `.exercise-work`); test-case tables back to full width (the narrow-table version looked broken), rows slightly tighter; the console sizes to its content (splitter share = max height); "Your result" removed (the case shows your output), its place is "View steps"; case pills sit in the "Test cases" head row. **Query plan** button (beside View steps): `POST /api/interviews/{id}/plan` → each SQL engine's `explain()` (PG `EXPLAIN ANALYZE` JSON with est./actual rows, SQLite `EXPLAIN QUERY PLAN`, DuckDB `EXPLAIN`) as one node tree; `QueryPlan.tsx`. Deployed. Local note: 3 PySpark sandbox tests fail with DuckDB OOM on HEAD too (pre-existing). Note: e2e serves `frontend/dist-e2e`, so rebuild with `vite build --outDir dist-e2e` before screenshots.
+- **Advanced supplement removed (2026-12-02, local, not deployed)** — the "Bài học và hoạt động
+  bổ sung" section is gone for good: SQL Advanced shows only its 18 core lessons (12 legacy
+  `advanced-NN` IDs: 02, 08, 10, 12, 19, 23, 29, 32, 43, 44, 45, 46, plus six `sql-advanced-*`).
+  Removed the 26 supplementary lessons and 19 chapter quiz/practice activities: their unit IDs
+  no longer resolve, and their 38 legacy lesson JSON files left `src/learn/lessons/` (copies in
+  the session scratchpad, `removed-advanced-supplement/`, not in git). Also removed the
+  `Course.supplement` type and its branches in CoursePage/UnitPage, and the chapter-activity XP
+  case (SQL now has no non-lesson units). The interview "Your output" / "Expected" tables are
+  smaller (11px, tighter padding, 11rem scroll). Checks: `tsc --noEmit`, biome, `vitest run`
+  602/602, `npm run build` with the Premium scan (0 found). Playwright e2e specs were updated
+  (the chapter review/lab test deleted) but not run here.
 - **SQL core lesson review (2026-12-01, in progress)** — all 18 Basic lessons passed
   independent VI/EN review and PostgreSQL 16.15 checks, including 284 calls through
   the Chalkline runner and 170 expected result tables. Static rendering and 104
@@ -217,7 +230,7 @@ _Last updated: 2026-12-01 (SQL core lesson review, local)._
   column, rules) in `datasets/interview_cases/briefs.json`; check with
   `python3 scripts/check_interview_briefs.py`.
 - **Any engine** (`backend/sqlstepper/interview_engines.py`): the menu offers PostgreSQL,
-  SQLite, pandas and PySpark (sqlframe over DuckDB, no Java); DuckDB is internal (expected
+  SQLite, pandas and PySpark (since 2026-12-02 the real PySpark client over Spark Connect, served by LakeSail's Sail inside the sandbox; sqlframe before); DuckDB is internal (expected
   rows of the 16 committed problems, query steps). Expected rows are computed once by each
   reference answer (`manage.sh interviews-init` → `.local/interview-pg/expected.json`) and
   apply only while their fingerprint matches. pandas/PySpark answers are LeetCode-shaped:
