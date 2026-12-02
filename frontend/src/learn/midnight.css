@@ -119,6 +119,13 @@
 /* One palette for SQL everywhere (2026-12-02, the owner's pick): the editor's soft colours,
    which the answer block and lesson SQL share. Doubled class: the editor's own
    sql-editor.css loads after this file. */
+:root[data-theme="dark"] .python-editor.sql-editor {
+  /* Python's extra kinds, in the same soft range: flow keywords and decorators lavender,
+     calls warm yellow, attributes and classes teal. */
+  --py-control: #d2b2ff;
+  --py-call: #f0d58a;
+  --py-attribute: #79d5ce;
+}
 :root[data-theme="dark"] .sql-editor.sql-editor {
   --syntax-keyword: #9dc6fa;
   --syntax-fn: #d2b2ff;

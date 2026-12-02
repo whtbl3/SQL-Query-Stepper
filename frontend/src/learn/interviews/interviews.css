@@ -1600,10 +1600,9 @@
   background: var(--color-warning);
 }
 
-/* The problem's workspace has no outer frame (2026-12-02, the owner's ask), solved or not:
-   the brief, the editor and the results sit on the ground, split by their own rules. */
+/* The problem's workspace keeps one hairline in the line colour, solved or not (2026-12-02):
+   the owner disliked the green frame of a solved problem, and a lifted navy fill. */
 :root .iv-unit .exercise,
 :root .iv-unit .exercise[data-solved] {
-  border-color: transparent;
-  box-shadow: none;
+  border-color: color-mix(in srgb, var(--color-line-2) 45%, var(--color-line));
 }
