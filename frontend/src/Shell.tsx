@@ -24,6 +24,7 @@ import { needsSignIn, unitById } from "./learn/curriculum";
 import { emptyProgress, useProgress } from "./learn/progress";
 import { INTERVIEWS_ONLY, type Route, courseHref, useRoute } from "./learn/router";
 import { useSession } from "./learn/session";
+import { SystemPage } from "./learn/system/SystemPage";
 import { applyMotion, readMotion } from "./theme";
 
 // The Stepper (with the code editor) and the lessons that embed it are loaded when a screen
@@ -85,9 +86,11 @@ export function Shell() {
         ? "Chalkline | Sandbox"
         : route.name === "practice"
           ? `Chalkline | ${route.area === "modeling" ? "Data modeling" : route.area === "data-engineer" ? "Data Engineer" : "Interviews"}`
-          : route.name === "profile"
-            ? "Chalkline | Your profile"
-            : "Chalkline | Learn data step by step";
+          : route.name === "system"
+            ? "Chalkline | System Design"
+            : route.name === "profile"
+              ? "Chalkline | Your profile"
+              : "Chalkline | Learn data step by step";
   }, [route]);
 
   // A new screen starts at its top. The body is a statement: newer browsers return a
@@ -169,6 +172,7 @@ export function Shell() {
             ) : (
               <PracticePage area={route.area} />
             ))}
+          {route.name === "system" && <SystemPage section={route.section} item={route.item} />}
           {route.name === "profile" && (
             <ProfilePage
               progress={progress}

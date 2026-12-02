@@ -1,0 +1,258 @@
+/** System Design (spec 067): what the left rail lists. Content comes later; every page is a
+ *  "coming soon" placeholder for now (2026-12-03). Vietnamese first, English beside it. */
+
+export type SystemSection = "roadmap" | "pattern" | "tool" | "cases" | "mock";
+export const SYSTEM_SECTIONS: SystemSection[] = ["roadmap", "pattern", "tool", "cases", "mock"];
+
+type Text = { vi: string; en: string };
+
+export interface SystemItem {
+  id: string;
+  label: Text;
+  /** What the item will hold: patterns of a group, or a tool's area. */
+  detail: Text;
+  /** Pattern names (a pattern group only). */
+  patterns?: string[];
+}
+
+export const PATTERN_GROUPS: SystemItem[] = [
+  {
+    id: "idempotency",
+    label: { vi: "Idempotency", en: "Idempotency" },
+    detail: {
+      vi: "Chạy lại bao nhiêu lần kết quả vẫn như nhau",
+      en: "Re-runs give the same result",
+    },
+    patterns: [
+      "Fast Metadata Cleaner",
+      "Data Overwrite",
+      "Merger",
+      "Stateful Merger",
+      "Keyed Idempotency",
+      "Transactional Writer",
+      "Proxy",
+    ],
+  },
+  {
+    id: "error-management",
+    label: { vi: "Error Management", en: "Error Management" },
+    detail: {
+      vi: "Record lỗi, dữ liệu trùng, dữ liệu đến trễ",
+      en: "Bad records, duplicates, late data",
+    },
+    patterns: [
+      "Dead-Letter",
+      "Windowed Deduplicator",
+      "Late Data Detector",
+      "Static Late Data Integrator",
+      "Dynamic Late Data Integrator",
+      "Filter Interceptor",
+      "Checkpointer",
+    ],
+  },
+  {
+    id: "ingestion",
+    label: { vi: "Ingestion", en: "Ingestion" },
+    detail: {
+      vi: "Full load, incremental, CDC, replication",
+      en: "Full load, incremental, CDC, replication",
+    },
+    patterns: [
+      "Full Loader",
+      "Incremental Loader",
+      "Change Data Capture",
+      "Passthrough Replicator",
+      "Transformation Replicator",
+      "Compactor",
+      "Readiness Marker",
+      "External Trigger",
+    ],
+  },
+  {
+    id: "data-value",
+    label: { vi: "Data Value", en: "Data Value" },
+    detail: {
+      vi: "Enrich, aggregate, sessionize, sắp thứ tự",
+      en: "Enrich, aggregate, sessionize, order",
+    },
+    patterns: [
+      "Static Joiner",
+      "Dynamic Joiner",
+      "Wrapper",
+      "Metadata Decorator",
+      "Distributed Aggregator",
+      "Local Aggregator",
+      "Incremental Sessionizer",
+      "Stateful Sessionizer",
+      "Bin Pack Orderer",
+      "FIFO Orderer",
+    ],
+  },
+  {
+    id: "data-flow",
+    label: { vi: "Data Flow", en: "Data Flow" },
+    detail: { vi: "Thứ tự chạy, fan-in, fan-out", en: "Sequencing, fan-in, fan-out" },
+    patterns: [
+      "Local Sequencer",
+      "Isolated Sequencer",
+      "Aligned Fan-In",
+      "Unaligned Fan-In",
+      "Parallel Split",
+      "Exclusive Choice",
+      "Single Runner",
+      "Concurrent Runner",
+    ],
+  },
+  {
+    id: "security",
+    label: { vi: "Security", en: "Security" },
+    detail: {
+      vi: "Xóa dữ liệu, phân quyền, ẩn danh, secret",
+      en: "Removal, access, anonymizing, secrets",
+    },
+    patterns: [
+      "Vertical Partitioner",
+      "In-Place Overwriter",
+      "Fine-Grained Accessor",
+      "Encryptor",
+      "Anonymizer",
+      "Pseudo-Anonymizer",
+      "Secrets Pointer",
+      "Secretless Connector",
+    ],
+  },
+  {
+    id: "storage",
+    label: { vi: "Storage", en: "Storage" },
+    detail: {
+      vi: "Partition, bucket, sort, materialize",
+      en: "Partition, bucket, sort, materialize",
+    },
+    patterns: [
+      "Horizontal Partitioner",
+      "Vertical Partitioner",
+      "Bucket",
+      "Sorter",
+      "Metadata Enhancer",
+      "Dataset Materializer",
+      "Manifest",
+      "Normalizer",
+      "Denormalizer",
+    ],
+  },
+  {
+    id: "data-quality",
+    label: { vi: "Data Quality", en: "Data Quality" },
+    detail: { vi: "Kiểm tra trước khi publish, schema", en: "Checks before publish, schemas" },
+    patterns: [
+      "Audit-Write-Audit-Publish",
+      "Constraints Enforcer",
+      "Schema Compatibility Enforcer",
+      "Schema Migrator",
+      "Offline Observer",
+      "Online Observer",
+    ],
+  },
+  {
+    id: "observability",
+    label: { vi: "Observability", en: "Observability" },
+    detail: {
+      vi: "Phát hiện gián đoạn, skew, lag, trễ SLA",
+      en: "Interruptions, skew, lag, SLA misses",
+    },
+    patterns: [
+      "Flow Interruption Detector",
+      "Skew Detector",
+      "Lag Detector",
+      "SLA Misses Detector",
+      "Dataset Tracker",
+      "Fine-Grained Tracker",
+    ],
+  },
+];
+
+export const TOOLS: SystemItem[] = [
+  { id: "dbt", label: { vi: "dbt", en: "dbt" }, detail: { vi: "Transform", en: "Transform" } },
+  {
+    id: "airflow",
+    label: { vi: "Airflow", en: "Airflow" },
+    detail: { vi: "Orchestration", en: "Orchestration" },
+  },
+  { id: "spark", label: { vi: "Spark", en: "Spark" }, detail: { vi: "Batch", en: "Batch" } },
+  {
+    id: "kafka",
+    label: { vi: "Kafka", en: "Kafka" },
+    detail: { vi: "Streaming", en: "Streaming" },
+  },
+  {
+    id: "flink",
+    label: { vi: "Flink", en: "Flink" },
+    detail: { vi: "Streaming", en: "Streaming" },
+  },
+  {
+    id: "cdc",
+    label: { vi: "CDC (Debezium)", en: "CDC (Debezium)" },
+    detail: { vi: "Ingestion", en: "Ingestion" },
+  },
+  {
+    id: "lakehouse",
+    label: { vi: "Iceberg / Delta", en: "Iceberg / Delta" },
+    detail: { vi: "Lakehouse", en: "Lakehouse" },
+  },
+  {
+    id: "warehouse",
+    label: { vi: "Snowflake / BigQuery", en: "Snowflake / BigQuery" },
+    detail: { vi: "Warehouse", en: "Warehouse" },
+  },
+  {
+    id: "quality",
+    label: { vi: "Data Quality", en: "Data Quality" },
+    detail: { vi: "dbt tests, Great Expectations", en: "dbt tests, Great Expectations" },
+  },
+  {
+    id: "governance",
+    label: { vi: "Governance", en: "Governance" },
+    detail: { vi: "Catalog, lineage, phân quyền, PII", en: "Catalog, lineage, access, PII" },
+  },
+];
+
+export const SECTION_TEXT: Record<SystemSection, { label: Text; lead: Text }> = {
+  roadmap: {
+    label: { vi: "Roadmap", en: "Roadmap" },
+    lead: {
+      vi: "Toàn cảnh các mảng từ Modeling, Ingestion, Batch, Streaming tới Governance, kèm tiến độ của bạn.",
+      en: "Every area from Modeling, Ingestion, Batch and Streaming to Governance, with your progress.",
+    },
+  },
+  pattern: {
+    label: { vi: "Patterns", en: "Patterns" },
+    lead: {
+      vi: "Các pattern giải quyết vấn đề thường gặp trong pipeline, luyện bằng tình huống.",
+      en: "Patterns for the problems pipelines keep hitting, practised through scenarios.",
+    },
+  },
+  tool: {
+    label: { vi: "Công cụ", en: "Tools" },
+    lead: {
+      vi: "Mỗi công cụ một roadmap Basic → Intermediate → Advanced, với tình huống phỏng vấn thực tế.",
+      en: "A Basic → Intermediate → Advanced roadmap per tool, with real interview scenarios.",
+    },
+  },
+  cases: {
+    label: { vi: "Case tổng hợp", en: "Cases" },
+    lead: {
+      vi: "Case end-to-end có rẽ nhánh: mỗi lựa chọn dẫn tới một hệ quả và câu hỏi tiếp theo.",
+      en: "End-to-end branching cases: every choice leads to a consequence and a follow-up.",
+    },
+  },
+  mock: {
+    label: { vi: "Mock interview", en: "Mock interview" },
+    lead: {
+      vi: "Phỏng vấn thử có giới hạn thời gian, chấm điểm theo từng kỹ năng ở cuối buổi.",
+      en: "A timed mock interview, scored by skill at the end.",
+    },
+  },
+};
+
+export const itemsOf = (section: SystemSection): SystemItem[] =>
+  section === "pattern" ? PATTERN_GROUPS : section === "tool" ? TOOLS : [];

@@ -21,6 +21,9 @@
   display: grid;
   gap: 4px;
 }
+.side-nav nav + nav {
+  margin-top: 22px;
+}
 .side-nav-label {
   margin: 0 0 6px;
   padding-inline: 10px;
@@ -67,6 +70,54 @@
   white-space: nowrap;
 }
 
+/* System Design: a section's row, its toggle, and its items. */
+.side-row {
+  display: flex;
+  align-items: center;
+}
+.side-row > a {
+  flex: 1;
+  min-width: 0;
+}
+.side-nav a.is-within:not([aria-current]) {
+  color: var(--color-text);
+}
+.side-toggle {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  margin-left: 2px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--color-muted);
+  cursor: pointer;
+}
+.side-toggle:hover {
+  background: var(--color-surface-2);
+  color: var(--color-text);
+}
+.side-toggle svg {
+  transition: transform var(--dur-micro, 0.12s) ease;
+}
+.side-toggle[aria-expanded="true"] svg {
+  transform: rotate(90deg);
+}
+.side-sub {
+  display: grid;
+  gap: 1px;
+  margin: 2px 0 6px 19px;
+  padding: 0 0 0 10px;
+  border-left: 1px solid var(--color-line-2, var(--color-grid-line));
+  list-style: none;
+}
+.side-nav .side-sub a {
+  padding: 6px 10px;
+  border-radius: 8px;
+  font-size: 13px;
+}
+
 /* Narrow screens: the rail is a row of tabs under the bar. */
 @media (max-width: 900px) {
   .with-side {
@@ -85,8 +136,24 @@
     gap: 6px;
   }
   .side-nav-label,
-  .side-nav small {
+  .side-nav small,
+  .side-toggle,
+  .side-sub {
     display: none;
+  }
+  .side-nav.ui {
+    display: flex;
+    gap: 6px;
+  }
+  .side-nav nav + nav {
+    margin-top: 0;
+  }
+  .side-nav nav {
+    flex: none;
+  }
+  .side-nav .side-group,
+  .side-nav .side-row {
+    display: contents;
   }
   .side-nav a {
     flex: none;

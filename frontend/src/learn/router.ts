@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import type { StepId } from "./curriculum";
+import { SYSTEM_SECTIONS, type SystemSection } from "./system/sections";
 
 const STEPS: StepId[] = ["learn", "quiz", "practice"];
 
@@ -14,6 +15,8 @@ export type Route =
   | { name: "unit"; unit: string; step: StepId | null }
   | { name: "draft-preview"; lesson: string; step?: StepId | null }
   | { name: "practice"; area: PracticeArea; item?: string }
+  /** System Design (spec 067): #/system/<section>[/<item>]. */
+  | { name: "system"; section: SystemSection; item?: string }
   | { name: "sandbox" }
   | { name: "pricing" }
   | { name: "profile" };
@@ -23,7 +26,7 @@ export type Route =
 export function parseRoute(hash: string, pathname = "/"): Route {
   const route = parseRouteAll(hash, pathname);
   if (!INTERVIEWS_ONLY) return route;
-  if (route.name === "sandbox" || route.name === "profile") return route;
+  if (route.name === "sandbox" || route.name === "profile" || route.name === "system") return route;
   if (route.name === "practice" && route.area !== "data-engineer") return route;
   return { name: "practice", area: "interviews" };
 }
@@ -41,6 +44,10 @@ function parseRouteAll(hash: string, pathname = "/"): Route {
     .map(decodeURIComponent);
   if (parts[0] === "sandbox") return { name: "sandbox" };
   if (parts[0] === "pricing") return { name: "pricing" };
+  if (parts[0] === "system") {
+    const section = SYSTEM_SECTIONS.find((id) => id === parts[1]) ?? "roadmap";
+    return parts[2] ? { name: "system", section, item: parts[2] } : { name: "system", section };
+  }
   if (parts[0] === "profile") return { name: "profile" };
   if (parts[0] === "practice" && AREAS.includes(parts[1] as PracticeArea)) {
     const area = parts[1] as PracticeArea;
@@ -82,6 +89,8 @@ export function hrefOf(route: Route): string {
       return "/#/pricing";
     case "profile":
       return "/#/profile";
+    case "system":
+      return `/#/system/${route.section}${route.item ? `/${encodeURIComponent(route.item)}` : ""}`;
     case "practice":
       return `/#/practice/${route.area}${route.item ? `/${encodeURIComponent(route.item)}` : ""}`;
     case "course":
