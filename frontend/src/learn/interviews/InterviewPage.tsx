@@ -1268,16 +1268,17 @@ function InterviewWorkspace({
   const verdict = current && result?.graded ? result.verdict : undefined;
   // As a judge reports it: how many test cases pass, and only the first one that fails.
   const hiddenTests = (current && result?.graded && result.hidden) || [];
+  // The cases of the last run stay on screen while the code is edited (2026-12-02, the
+  // owner's ask): an edit marks them old, it does not swap them for the plain result.
+  const lastHidden = (result?.graded && result.hidden) || [];
   const testsTotal = hiddenTests.length + 1;
   const testsPassed = (result?.sample_passed ? 1 : 0) + hiddenTests.filter((t) => t.passed).length;
   // Every case after a submit, passed or not (2026-12-02): the visible data set first, then
   // the hidden ones; the plain result table is left for problems that cannot be graded.
   // Run checks the example case, as LeetCode's Run: the same case view as a submit.
-  const ranExample = Boolean(
-    current && result && !result.graded && result.sample_passed !== undefined,
-  );
+  const ranExample = Boolean(result && !result.graded && result.sample_passed !== undefined);
   const caseList: HiddenCase[] =
-    (verdict || ranExample) && result
+    (result?.graded || ranExample) && result
       ? [
           {
             name: "sample",
@@ -1292,7 +1293,7 @@ function InterviewWorkspace({
             columns: result.columns,
             rows: result.rows,
           },
-          ...(ranExample ? [] : hiddenTests),
+          ...(ranExample ? [] : lastHidden),
         ]
       : [];
   // The case view already shows your output, so it has no separate whole-result view.
@@ -1596,7 +1597,7 @@ function InterviewWorkspace({
                         />
                       )}
                       <div className="exercise-toolbar">
-                        {ranExample && !verdict && (
+                        {current && ranExample && !verdict && (
                           <Verdict
                             className="iv-verdict"
                             status={result?.sample_passed ? "correct" : "incorrect"}
@@ -1683,6 +1684,11 @@ function InterviewWorkspace({
                               <summary>Printed output</summary>
                               <pre>{result.stdout}</pre>
                             </details>
+                          )}
+                          {showCases && !current && (
+                            <p className="comparison-stale">
+                              From your last run. Run again to check the edited code.
+                            </p>
                           )}
                           {showCases ? (
                             <CaseResults
