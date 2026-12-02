@@ -136,11 +136,14 @@ test("Interviews: a tag-grouped library, real SQL, a kept draft and a passed mar
   await expect(page.locator(".iv-language")).toHaveCount(0);
   await page.reload();
   await expect(editor).toHaveText(sql);
-  // Run checks the example case, as LeetCode's Run; the whole result is one click away.
+  // Run checks the example case, as LeetCode's Run; the case shows your output, and its
+  // head opens the query's steps instead of a second copy of the result (2026-12-02).
   await page.getByRole("button", { name: "Run SQL", exact: true }).click();
   await expect(page.locator(".iv-cases .result-count")).toHaveText("1/1 passed");
-  await page.getByRole("button", { name: "Your result", exact: true }).click();
-  await expect(page.locator('.iv-unit [data-result-side="actual"] tbody tr')).toHaveCount(1);
+  await expect(page.getByRole("button", { name: "Your result", exact: true })).toHaveCount(0);
+  await page.locator(".iv-cases").getByRole("button", { name: "View steps", exact: true }).click();
+  await expect(page.getByRole("dialog")).toContainText("Query steps");
+  await page.keyboard.press("Escape");
   await page
     .getByRole("link", { name: /Library/ })
     .first()

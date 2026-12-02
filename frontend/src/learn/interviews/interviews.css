@@ -1060,12 +1060,17 @@
 
 /* Test cases (2026-12-02): pills, then full-width tables as before the restyle, rows a little
    tighter. A table narrower than its card left an empty band on the right: keep width 100%. */
+/* One row: the title, the case pills, then the count and View steps (2026-12-02). */
 :root .result-comparison .comparison-pane.iv-cases .result-head {
-  padding: 8px 14px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 14px;
 }
-.iv-cases .iv-case-tabs {
+:root .iv-cases .result-head > .iv-case-tabs {
+  flex: 1;
   gap: 6px;
-  margin: 10px 14px 0;
+  margin: 0;
 }
 .iv-case-tabs button {
   padding: 3px 12px;

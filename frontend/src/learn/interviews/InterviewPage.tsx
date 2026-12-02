@@ -330,13 +330,14 @@ function CaseDetail({
 function CaseResults({
   cases,
   ordered,
-  onShowResult,
+  onSteps,
   item,
   onResubmit,
 }: {
   cases: HiddenCase[];
   ordered: boolean;
-  onShowResult: () => void;
+  /** Opens the query's steps; absent for a dataframe answer, which has none. */
+  onSteps?: () => void;
   /** The problem, for opening its hidden tests with chalk (spec 065). */
   item?: string;
   onResubmit?: () => void;
@@ -349,32 +350,34 @@ function CaseResults({
       <section className="lesson-result comparison-pane iv-cases" aria-label="Test cases">
         <header className="result-head">
           <h4>Test cases</h4>
+          <div className="pyf-case-tabs iv-case-tabs" role="tablist" aria-label="Test cases">
+            {cases.map((test, index) => (
+              <button
+                key={test.name}
+                type="button"
+                role="tab"
+                aria-selected={index === at}
+                className={test.passed ? "is-passed" : "is-failed"}
+                onClick={() => setAt(index)}
+              >
+                <span className="pyf-case-mark" aria-hidden="true">
+                  <PracticeStatusIcon state={test.passed ? "correct" : "incorrect"} />
+                </span>
+                {test.name === "sample" ? `Case ${index + 1}` : `Hidden ${index}`}
+              </button>
+            ))}
+          </div>
           <span className="result-head-end">
             <span className="result-count">
               {cases.filter((test) => test.passed).length}/{cases.length} passed
             </span>
-            <button type="button" className="btn btn-quiet btn-small" onClick={onShowResult}>
-              Your result
-            </button>
+            {onSteps && (
+              <button type="button" className="btn btn-quiet btn-small" onClick={onSteps}>
+                View steps
+              </button>
+            )}
           </span>
         </header>
-        <div className="pyf-case-tabs iv-case-tabs" role="tablist" aria-label="Test cases">
-          {cases.map((test, index) => (
-            <button
-              key={test.name}
-              type="button"
-              role="tab"
-              aria-selected={index === at}
-              className={test.passed ? "is-passed" : "is-failed"}
-              onClick={() => setAt(index)}
-            >
-              <span className="pyf-case-mark" aria-hidden="true">
-                <PracticeStatusIcon state={test.passed ? "correct" : "incorrect"} />
-              </span>
-              {test.name === "sample" ? `Case ${index + 1}` : `Hidden ${index}`}
-            </button>
-          ))}
-        </div>
         {shown?.tables && shown.expected ? (
           <>
             {shown.name !== "sample" && (
@@ -1168,10 +1171,6 @@ function InterviewWorkspace({
   const [stepsOpen, setStepsOpen] = useState(false);
   // Which button is working: only that one says so (2026-11-27).
   const [submitting, setSubmitting] = useState(false);
-  // After a failed submit the test cases show; "Your result" opens the whole output.
-  const [wholeResult, setWholeResult] = useState(false);
-  // biome-ignore lint/correctness/useExhaustiveDependencies: a new result shows its cases again.
-  useEffect(() => setWholeResult(false), [result]);
 
   // A result belongs to the text it ran: once the code is edited it stays old, even if the
   // edit is undone, so a verdict never comes back without a run (2026-11-26).
@@ -1205,7 +1204,8 @@ function InterviewWorkspace({
           ...(ranExample ? [] : hiddenTests),
         ]
       : [];
-  const showCases = caseList.length > 0 && !wholeResult;
+  // The case view already shows your output, so it has no separate whole-result view.
+  const showCases = caseList.length > 0;
   return (
     <main className="unit step-practice file-lesson iv-unit" lang={lang}>
       <header className="unit-head ui">
@@ -1611,7 +1611,7 @@ function InterviewWorkspace({
                               key={result.sql + result.elapsed_ms}
                               cases={caseList}
                               ordered={exercise.ordered}
-                              onShowResult={() => setWholeResult(true)}
+                              onSteps={python ? undefined : () => setStepsOpen(true)}
                               item={exercise.id}
                               onResubmit={() => void run(true)}
                             />
@@ -1622,15 +1622,6 @@ function InterviewWorkspace({
                               stale={!current}
                               action={
                                 <>
-                                  {caseList.length > 0 && (
-                                    <button
-                                      type="button"
-                                      className="btn btn-quiet btn-small"
-                                      onClick={() => setWholeResult(false)}
-                                    >
-                                      Test cases
-                                    </button>
-                                  )}
                                   {/* Query steps read SQL; a dataframe answer has none. */}
                                   {!python && (
                                     <button
