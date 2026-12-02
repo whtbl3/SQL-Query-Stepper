@@ -3,7 +3,7 @@
  *  slice in its opening. The wordmark is "chalkline" in Geist 800, which the app already
  *  loads. Colours come from CSS (.brand-board, .brand-rim, .brand-axis, .brand-ring,
  *  .brand-slice, .brand-word); the board keeps its green on dark grounds and the rim
- *  outlines it. The same mark is in public/favicon.svg. */
+ *  outlines it. (The favicon that carried it was removed on 2026-12-02.) */
 
 /** The mark alone (decorative: the link or heading around it names it). */
 export function BrandMark({ size = 24 }: { size?: number }) {
@@ -47,7 +47,7 @@ export function BrandMark({ size = 24 }: { size?: number }) {
 }
 
 /** The wordmark alone: since 2026-12-02 the bar shows the name, not the mark (the mark stays
- *  as the favicon). */
+ *  as the old favicon). */
 export function BrandLockup({
   height = 28,
   onDark = false,
