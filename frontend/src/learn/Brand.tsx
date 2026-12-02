@@ -3,7 +3,7 @@
  *  slice in its opening. The wordmark is "chalkline" in Geist 800, which the app already
  *  loads. Colours come from CSS (.brand-board, .brand-rim, .brand-axis, .brand-ring,
  *  .brand-slice, .brand-word); the board keeps its green on dark grounds and the rim
- *  outlines it. (The favicon that carried it was removed on 2026-12-02.) */
+ *  outlines it. The tab icon (public/favicon.svg) carries it in the Midnight palette. */
 
 /** The mark alone (decorative: the link or heading around it names it). */
 export function BrandMark({ size = 24 }: { size?: number }) {
