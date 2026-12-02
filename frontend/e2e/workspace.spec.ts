@@ -1,25 +1,5 @@
 import { expect, test } from "@playwright/test";
 
-test("Advanced opens the chapter review and the guided lab in both languages", async ({ page }) => {
-  await page.goto("/#/lesson/advanced-05/quiz");
-  await expect(page.getByText(/Đơn 101 có hai dòng hàng/)).toBeVisible();
-  await page.goto("/#/lesson/advanced-06/practice");
-  await expect(page.getByRole("heading", { name: "Thiết kế dữ liệu cửa hàng" })).toBeVisible();
-  await expect(page.getByText(/Kết quả là một đơn với 2 dòng hàng và 3 món/)).toBeVisible();
-  await expect(page.locator(".unit-stepper")).toHaveCount(0);
-
-  await page
-    .getByRole("group", { name: "Content language" })
-    .getByRole("button", { name: "EN" })
-    .click();
-  await expect(page.getByRole("heading", { name: "Design a store schema" })).toBeVisible();
-  await expect(page.getByText(/one order with two item lines and three units/)).toBeVisible();
-  await page.getByRole("link", { name: "Finish this lab" }).click();
-  await expect(page).toHaveURL(/#\/lesson\/advanced-07/);
-  await page.goto("/#/lesson/advanced-06/practice");
-  await expect(page.getByText("1/1 steps done, 100%")).toBeVisible();
-});
-
 test("VI and EN share the grouping diagram with localized alt text", async ({ page }) => {
   const diagram = "/images/lessons/sql-group-by.svg";
   await page.goto("/#/lesson/basic-41/learn");

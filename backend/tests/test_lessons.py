@@ -845,7 +845,7 @@ SELECT COUNT(*) AS so_khach FROM customers;
 
 
 def test_an_exercise_that_is_not_a_select_is_a_worked_example_read_not_checked():
-    practice = lesson_md.convert(WORKED, unit="advanced-06")["practice"]
+    practice = lesson_md.convert(WORKED, unit="advanced-02")["practice"]
     assert practice["intro"] == [{"text": "Mở đầu."}]
     worked, checked = practice["exercises"]
     assert worked["worked"] is True and "reference" not in worked
@@ -860,7 +860,7 @@ def test_an_exercise_that_is_not_a_select_is_a_worked_example_read_not_checked()
             "CREATE TABLE chi_nhanh (ma_cn INTEGER PRIMARY KEY)",
             "DELETE FROM customers WHERE customer_id = 1",
         ),
-        unit="advanced-06",
+        unit="advanced-02",
     )
     # Once the unit has changed the course data, later queries are shown, not run.
     assert after["practice"]["exercises"][1]["worked"] is True

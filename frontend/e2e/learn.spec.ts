@@ -29,10 +29,7 @@ test("Home lists the SQL and Python courses and offers Basic on a fresh start", 
   // Each card gives its size as figures; a kind a course does not have is left out.
   await expect(cards.nth(0).locator(".course-facts")).toHaveAttribute("aria-label", "18 lessons");
   await expect(cards.nth(0).locator(".course-facts")).toContainText("Study time");
-  await expect(cards.nth(2).locator(".course-facts")).toHaveAttribute(
-    "aria-label",
-    "31 lessons, 8 quizzes, 11 practices",
-  );
+  await expect(cards.nth(2).locator(".course-facts")).toHaveAttribute("aria-label", "18 lessons");
   // A fresh start is a welcome, not an empty Continue card.
   await expect(page.getByText("Continue", { exact: true })).toHaveCount(0);
   await expect(page.locator(".hero .progress")).toHaveCount(0);
@@ -96,11 +93,8 @@ test("Continue returns to the step opened last", async ({ page }) => {
   await expect(page).toHaveURL(/basic-04\/quiz$/);
 });
 
-test("a unit not yet rewritten on the English data says so (spec 048)", async ({ page }) => {
-  await fresh(page, "#/lesson/advanced-01");
-  await expect(page.getByRole("heading", { name: "This lesson is being rewritten" })).toBeVisible();
-  await expect(page.locator(".unit-stepper")).toHaveCount(0);
-});
+// Spec 048's "This lesson is being rewritten" note has no unit left to show it: since
+// 2026-12-01 every SQL unit on the path is a rewritten file lesson (the note stays in UnitPage).
 
 test("no Vietnamese is left in the interface on Home, a lesson, an exercise or the Stepper (spec 056)", async ({
   page,

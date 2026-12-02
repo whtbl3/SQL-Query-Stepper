@@ -33,6 +33,9 @@ const superseded = new Set(contentIndex.lessons.flatMap((lesson) => lesson.super
 describe("file-based Learning integration", () => {
   it("discovers lessons as ordinary Learning units with stable routes", () => {
     for (const lesson of contentIndex.lessons.filter((item) => !superseded.has(item.id))) {
+      // Advanced lessons of the removed supplement have no unit.
+      if (lesson.level_id === "advanced" && !unitById(lesson.replaces_legacy_id ?? lesson.id))
+        continue;
       const unit = must(unitById(lesson.replaces_legacy_id ?? lesson.id));
       expect(unit).toMatchObject({
         course: lesson.level_id,
@@ -84,22 +87,6 @@ describe("file-based Learning integration", () => {
       expect(html).not.toContain('<img src="/images/lessons/sql-basic-database-request-flow.svg"');
     }
   });
-  it("renders an Advanced chapter lab as a guided walkthrough", () => {
-    const html = renderToStaticMarkup(
-      <UnitPage
-        unitId="advanced-06"
-        routeStep="practice"
-        progress={emptyProgress()}
-        update={() => {}}
-      />,
-    );
-    expect(html).toContain("Design a store schema");
-    expect(html).toContain("two item lines and three units");
-    expect(html).toContain("Finish this lab");
-    expect(html).toContain('href="/#/lesson/advanced-07"');
-    expect(html).not.toContain("No practice yet");
-  });
-
   it("finds the combined Advanced topics by title in both languages", () => {
     for (const [id, vi, en] of [
       [
@@ -141,27 +128,9 @@ describe("file-based Learning integration", () => {
     }
   });
 
-  it("keeps the monthly revenue capstone at the existing optional practice route", () => {
-    const unit = must(unitById("advanced-50"));
-    const lesson = must(resolveContent(unit.id));
-    expect(unit.steps).toEqual(["practice"]);
-    expect(must(courseById("advanced")?.supplement).units).toContain(unit);
-    expect(unitHref(unit, "practice")).toBe("/#/lesson/advanced-50/practice");
-    for (const [lang, heading] of [
-      ["vi", "Báo cáo doanh thu từng khách theo tháng"],
-      ["en", "Report monthly revenue per customer"],
-    ] as const) {
-      const html = renderToStaticMarkup(<LessonRenderer lesson={localizeLesson(lesson, lang)} />);
-      expect(html).toContain(heading);
-      expect(html).toContain("completed_revenue");
-      expect(html).toContain("revenue_change");
-    }
-  });
-
   it("uses only the required Advanced units to announce course completion", () => {
     const course = must(courseById("advanced"));
     const required = course.sections.flatMap((section) => section.units);
-    const optional = must(course.supplement).units;
     const complete = (progress: Progress, unit: Unit) => {
       let next = progress;
       for (const exercise of must(resolveContent(unit.id)).exercises) {
@@ -180,10 +149,8 @@ describe("file-based Learning integration", () => {
         <UnitPage unitId={id} routeStep="practice" progress={progress} update={() => {}} />,
       );
 
-    const optionalDone = optional.reduce(complete, emptyProgress());
+    const optionalDone = emptyProgress();
     expect(courseCounts(course, hasContent, optionalDone)).toMatchObject({ done: 0, units: 18 });
-    expect(renderPractice("advanced-03", optionalDone)).toContain("<h2>Practice complete</h2>");
-    expect(renderPractice("advanced-50", optionalDone)).not.toContain("SQL Advanced complete");
 
     const coreDone = required.reduce(complete, emptyProgress());
     expect(courseCounts(course, hasContent, coreDone)).toMatchObject({ done: 18, units: 18 });
@@ -199,9 +166,7 @@ describe("file-based Learning integration", () => {
       .reduce(complete, optionalDone);
     expect(courseCounts(course, hasContent, incomplete)).toMatchObject({ done: 17, units: 18 });
     expect(renderPractice("sql-advanced-rfm", incomplete)).toContain("<h2>Practice complete</h2>");
-    expect(renderPractice("advanced-03", optional.reduce(complete, coreDone))).not.toContain(
-      "SQL Advanced complete",
-    );
+    expect(renderPractice("advanced-02", coreDone)).not.toContain("SQL Advanced complete");
   });
   it("shows the cohort scenario and its matrix before the SQL walkthrough", () => {
     const html = renderToStaticMarkup(

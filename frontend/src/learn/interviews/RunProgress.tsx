@@ -10,13 +10,13 @@ export function RunProgress({ label }: { label: string }) {
     return () => window.clearInterval(timer);
   }, [started]);
   return (
-    <div className="iv-progress" role="status" aria-live="polite">
+    <output className="iv-progress" aria-live="polite">
       <div className="iv-progress-bar" aria-hidden="true">
         <span />
       </div>
       <p>
         {label} <span className="iv-progress-time">{(elapsed / 1000).toFixed(1)} s</span>
       </p>
-    </div>
+    </output>
   );
 }

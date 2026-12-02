@@ -367,7 +367,7 @@ export function UnitPage({
       : undefined) ??
     section?.title;
   const requiredUnits = courseUnits(unit.course);
-  const units = section && section === course?.supplement ? section.units : requiredUnits;
+  const units = requiredUnits;
   const at = units.findIndex((u) => u.id === unit.id);
   const nextUnit = units[at + 1] ?? null;
   // Quiz is a separate step; quizzes.json is its ordered manifest even when Markdown has no markers.

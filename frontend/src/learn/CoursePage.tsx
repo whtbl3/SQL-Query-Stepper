@@ -147,11 +147,10 @@ function Outline({
   const [lang] = useContentLang();
   // The Python course's contents (spec 061) introduce each chapter and give each lesson's aim.
   const python = subjectOf(course.id) === "python";
-  const sections = course.supplement ? [...course.sections, course.supplement] : course.sections;
+  const sections = course.sections;
   return (
     <div className="outline">
       {sections.map((section, chapterAt) => {
-        const supplemental = section === course.supplement;
         const n = sectionCounts(section, hasContent, progress);
         const minutes = sectionMinutes(section);
         // Signed out, every row carries its lock, so none are folded away.
@@ -205,13 +204,7 @@ function Outline({
               </p>
             )}
             <span key="count" className="meta section-count">
-              {supplemental ? (
-                lang === "vi" ? (
-                  `${n.units} mục tự chọn`
-                ) : (
-                  `${n.units} optional items`
-                )
-              ) : soon ? (
+              {soon ? (
                 <span className="soon-badge">Coming soon: {n.units} lessons</span>
               ) : (
                 <>
@@ -219,12 +212,12 @@ function Outline({
                 </>
               )}
             </span>
-            {!supplemental && minutes !== null && (
+            {minutes !== null && (
               <span className="meta section-time">
                 <ReadingTime minutes={minutes} />
               </span>
             )}
-            {!supplemental && !soon && (
+            {!soon && (
               <ProgressBar
                 done={n.done}
                 total={n.units}
@@ -233,7 +226,7 @@ function Outline({
             )}
           </>
         );
-        return supplemental || soon ? (
+        return soon ? (
           <details key={section.id} className="section-card section-soon">
             <summary className="section-head" aria-labelledby={`${section.id}-title`}>
               {head}

@@ -1137,11 +1137,19 @@
 
 /* The console fits its content (2026-12-02): the editor takes what is left; a long result
    stops at half the workbench and scrolls inside. No splitter. */
-:root .unit.file-lesson.step-practice.iv-unit .exercise-deck .exercise-work:not([data-idle]) > .exercise-editor {
+:root
+  .unit.file-lesson.step-practice.iv-unit
+  .exercise-deck
+  .exercise-work:not([data-idle])
+  > .exercise-editor {
   flex: 1 1 0;
   min-height: 220px;
 }
-:root .unit.file-lesson.step-practice.iv-unit .exercise-deck .exercise-work:not([data-idle]) > .exercise-console {
+:root
+  .unit.file-lesson.step-practice.iv-unit
+  .exercise-deck
+  .exercise-work:not([data-idle])
+  > .exercise-console {
   flex: 0 1 auto;
   min-height: 0;
   max-height: 50%;
@@ -1239,6 +1247,7 @@
 
 /* A run in progress (2026-12-02): a sliding bar and a clock; an older result dims below. */
 .iv-progress {
+  display: block;
   flex: none;
   padding: 10px 14px;
   border-bottom: 1px solid var(--color-line);

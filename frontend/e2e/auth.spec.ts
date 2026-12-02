@@ -46,7 +46,7 @@ test("the Intermediate syllabus shows a lock on every lesson, Basic none", async
 });
 
 test("an Advanced lesson asks to sign in; a wrong password says so", async ({ page }) => {
-  await page.goto("/#/lesson/advanced-01/learn");
+  await page.goto("/#/lesson/advanced-02/learn");
   await expect(page.getByRole("heading", SIGN_IN)).toBeVisible();
   await expect(
     page.getByText("Sign in to open the Intermediate and Advanced lessons."),

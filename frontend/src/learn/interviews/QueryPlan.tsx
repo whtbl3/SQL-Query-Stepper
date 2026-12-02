@@ -25,7 +25,11 @@ export function planHint(engine: string) {
 }
 
 /** The engine's own query plan for the SQL that ran (2026-12-02), read inner steps first. */
-export function QueryPlan({ problem, sql, engine }: { problem: string; sql: string; engine: string }) {
+export function QueryPlan({
+  problem,
+  sql,
+  engine,
+}: { problem: string; sql: string; engine: string }) {
   const [plan, setPlan] = useState<Plan | null>(null);
   const [error, setError] = useState("");
   useEffect(() => {
@@ -50,7 +54,8 @@ export function QueryPlan({ problem, sql, engine }: { problem: string; sql: stri
         setPlan(value as Plan);
       })
       .catch((reason) => {
-        if (!abort.signal.aborted) setError(reason instanceof Error ? reason.message : String(reason));
+        if (!abort.signal.aborted)
+          setError(reason instanceof Error ? reason.message : String(reason));
       });
     return () => abort.abort();
   }, [problem, sql, engine]);
@@ -70,8 +75,7 @@ export function QueryPlan({ problem, sql, engine }: { problem: string; sql: stri
 }
 
 function Node({ node }: { node: PlanNode }) {
-  const off =
-    node.estimated !== null && node.actual !== null && node.estimated !== node.actual;
+  const off = node.estimated !== null && node.actual !== null && node.estimated !== node.actual;
   return (
     <li>
       <div className="iv-plan-node">
@@ -84,9 +88,7 @@ function Node({ node }: { node: PlanNode }) {
               </span>
             )}
             {node.estimated !== null && (
-              <span className={off ? "iv-plan-off" : undefined}>
-                est. {node.estimated}
-              </span>
+              <span className={off ? "iv-plan-off" : undefined}>est. {node.estimated}</span>
             )}
             {node.cost !== null && <span>cost {node.cost}</span>}
           </span>

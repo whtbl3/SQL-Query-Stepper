@@ -8,7 +8,6 @@ import {
   STATIONS,
   UNITS,
   type Unit,
-  canBeDone,
   continueTarget,
   courseCounts,
   courseMinutes,
@@ -88,11 +87,11 @@ describe("the outline (spec 045)", () => {
       return ["lesson", "quiz", "practice"].map((k) => units.filter((u) => u.kind === k).length);
     });
     // Basic keeps legacy IDs only for its 17 replacements (basic-50, once a practice, is Bài
-    // 18); Intermediate has none; Advanced is its legacy outline.
+    // 18); Intermediate has none; Advanced keeps 12 legacy core lessons (no chapter activities).
     expect(kinds).toEqual([
       [17, 0, 0],
       [0, 0, 0],
-      [31, 8, 11],
+      [12, 0, 0],
     ]);
     expect(new Set(UNITS.map((u) => u.id)).size).toBe(UNITS.length);
   });
@@ -149,16 +148,6 @@ describe("the outline (spec 045)", () => {
     expect(unit("basic-16").title).toBe("ORDER BY, LIMIT và OFFSET");
     expect(unit("basic-27").steps).toEqual(["learn", "quiz", "practice"]);
     expect(unit("basic-01").steps).toEqual(["learn", "quiz", "practice"]);
-    expect(unit("advanced-05")).toMatchObject({
-      kind: "quiz",
-      steps: ["quiz"],
-    });
-    expect(unit("advanced-48")).toMatchObject({
-      kind: "practice",
-      steps: ["practice"],
-    });
-    expect(unit("advanced-47").kind).toBe("quiz");
-    expect(unit("advanced-50").kind).toBe("practice");
   });
 
   it("keeps a chapter's new lessons in its order beside replacements, and lets a lesson take a practice's place", () => {
@@ -183,10 +172,10 @@ describe("the outline (spec 045)", () => {
     const reading = contentIndex.lessons.filter(
       (lesson) =>
         lesson.level_id === "advanced" &&
-        unit(lesson.replaces_legacy_id ?? lesson.id).kind === "lesson",
+        unitById(lesson.replaces_legacy_id ?? lesson.id)?.kind === "lesson",
     );
-    expect(reading).toHaveLength(44);
-    expect(reading.filter((lesson) => lesson.exercises.length > 0)).toHaveLength(19);
+    expect(reading).toHaveLength(18);
+    expect(reading.filter((lesson) => lesson.exercises.length > 0)).toHaveLength(13);
     for (const lesson of reading) {
       const u = unit(lesson.replaces_legacy_id ?? lesson.id);
       const practice = lesson.exercises.length > 0;
@@ -203,26 +192,10 @@ describe("the outline (spec 045)", () => {
     }
   });
 
-  it("opens all 19 supplementary Advanced chapter activities at their original IDs", () => {
-    const units = must(COURSES[2].supplement).units.filter((u) => u.kind !== "lesson");
-    expect(units).toHaveLength(19);
-    for (const u of units) {
-      if (u.kind === "lesson") throw new Error(u.id);
-      const lesson = must(contentIndex.lessons.find((l) => l.replaces_legacy_id === u.id));
-      expect(isLegacy(u.id), u.id).toBe(false);
-      expect(u.steps).toEqual([u.kind]);
-      expect(hasContent(u, u.kind), u.id).toBe(true);
-      expect(lesson.en).toBeDefined();
-      const progress = markDone(emptyProgress(), `${u.id}/${u.kind}`);
-      expect(unitState(u, hasContent, progress), u.id).toBe("done");
-    }
-  });
-
   it("keeps the 18 Advanced lessons on the four-chapter path with prerequisites taught first", () => {
     const course = COURSES[2];
     const core = courseUnits("advanced");
     expect(course.sections.map((section) => section.lessons.length)).toEqual([6, 5, 3, 4]);
-    expect(must(course.supplement).units).toHaveLength(45);
     expect(core.every((unit) => unit.kind === "lesson")).toBe(true);
     const taught = new Set(
       contentIndex.lessons
@@ -253,13 +226,8 @@ describe("the outline (spec 045)", () => {
     for (const u of UNITS.filter((u) => u.kind !== "lesson")) expect(u.clause).toBeUndefined();
     expect(unit("basic-06").clause).toBe("where");
     expect(unit("basic-01").runnable).toBe(false);
-    // Advanced reading and scratch-session labs use self-contained examples.
-    expect(unit("advanced-41").runnable).toBe(false);
-    expect(unit("advanced-07").runnable).toBe(false);
-    expect(unit("advanced-48").runnable).toBe(false);
-    expect(unit("advanced-06").runnable).toBe(false);
-    expect(canBeDone(unit("advanced-06"), hasContent)).toBe(true);
-    expect(canBeDone(unit("advanced-05"))).toBe(true);
+    // Advanced reading lessons use self-contained examples.
+    expect(unit("advanced-08").runnable).toBe(false);
   });
 
   it("has lesson files only for units that exist, with only the unit's steps", () => {
@@ -267,6 +235,8 @@ describe("the outline (spec 045)", () => {
       const u = unitById(id);
       // Legacy Basic/Intermediate files no path keeps (kept on disk) have no unit.
       if (!u && /^(basic|intermediate)-\d\d$/.test(id)) continue;
+      // Advanced files of the removed supplement (lessons and chapter activities) have no unit.
+      if (!u && /^advanced-\d\d$/.test(id)) continue;
       expect(u, id).toBeDefined();
       if (contentIndex.lessons.some((l) => l.replaces_legacy_id === id)) continue;
       for (const step of meta.has) expect(u?.steps, `${id} ${step}`).toContain(step);
@@ -298,7 +268,7 @@ describe("steps and units", () => {
     expect(stepState(unit("advanced-46"), "quiz", written, p)).toBe("skipped");
     expect(stepState(unit("advanced-46"), "practice", written, p)).toBe("open");
     expect(stepState(unit("basic-27"), "learn", written, p)).toBe("no-content");
-    expect(stepState(unit("advanced-07"), "practice", written, p)).toBe("unavailable");
+    expect(stepState(unit("advanced-08"), "practice", written, p)).toBe("unavailable");
   });
 
   it("finishes a unit when every available step is done or skipped", () => {
@@ -312,8 +282,8 @@ describe("steps and units", () => {
     expect(unitState(u, written, markSkipped(p, "advanced-46/quiz"))).toBe("skipped");
     expect(unitState(u, written, markDone(p, "advanced-46/quiz"))).toBe("done");
     // Beyond SELECT the practice is not available, so Learn and Quiz finish the lesson.
-    const a = markDone(markDone(emptyProgress(), "advanced-07/learn"), "advanced-07/quiz");
-    expect(unitState(unit("advanced-07"), written, a)).toBe("done");
+    const a = markDone(markDone(emptyProgress(), "advanced-08/learn"), "advanced-08/quiz");
+    expect(unitState(unit("advanced-08"), written, a)).toBe("done");
   });
 
   it("opens a unit at its first step not done", () => {

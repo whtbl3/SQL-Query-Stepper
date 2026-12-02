@@ -150,7 +150,7 @@ describe("development draft preview", () => {
     );
     const legacy = renderToStaticMarkup(
       <UnitPage
-        unitId="advanced-17"
+        unitId="advanced-19"
         routeStep="learn"
         progress={emptyProgress()}
         update={() => {}}

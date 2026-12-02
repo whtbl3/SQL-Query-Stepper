@@ -37,12 +37,7 @@ describe("a file lesson's exercises are kept by ID", () => {
   });
 
   it("leaves steps, ID keys and legacy units' exercises as they are", () => {
-    const keys = [
-      "basic-05/practice",
-      "basic-05/quiz",
-      "basic-05/practice-sql-basic-12-ex-01",
-      "advanced-48/practice-1",
-    ];
+    const keys = ["basic-05/practice", "basic-05/quiz", "basic-05/practice-sql-basic-12-ex-01"];
     expect(moveExerciseKeys(keys)).toEqual(keys);
   });
 

@@ -59,7 +59,6 @@ export interface Course {
   id: CourseId;
   title: string;
   sections: Section[];
-  supplement?: Section;
 }
 
 /** null means at least one unit has no published learning-time estimate. */
@@ -614,23 +613,8 @@ function advancedLearningPath(course: Course): Course {
     });
     return { id, title, titleEn, units, lessons: units };
   });
-  const supplementId = "advanced-supplement";
-  const supplementalUnits = [...byId.values()].map((unit, index) => ({
-    ...unit,
-    section: supplementId,
-    number: index + 1,
-  }));
-  return {
-    ...course,
-    sections,
-    supplement: {
-      id: supplementId,
-      title: "Bài học và hoạt động bổ sung",
-      titleEn: "Supplementary Lessons and Activities",
-      units: supplementalUnits,
-      lessons: supplementalUnits.filter((unit) => unit.kind === "lesson"),
-    },
-  };
+  // The supplementary lessons and activities are removed (2026-12-02): only the core path shows.
+  return { ...course, sections };
 }
 
 export const COURSES = publishedSqlCourses.map((course) =>
@@ -664,11 +648,10 @@ export const PYTHON_COURSES: Course[] = (pythonIndex?.levels ?? []).map((level) 
   return { id, title: level.title_en, sections };
 });
 
-/** Every addressable SQL unit, including supplementary lessons and activities. */
-export const UNITS: Unit[] = COURSES.flatMap((course) => [
-  ...course.sections.flatMap((section) => section.units),
-  ...(course.supplement?.units ?? []),
-]);
+/** Every addressable SQL unit. */
+export const UNITS: Unit[] = COURSES.flatMap((course) =>
+  course.sections.flatMap((section) => section.units),
+);
 
 export const LESSONS: Unit[] = UNITS.filter((u) => u.kind === "lesson");
 
@@ -708,7 +691,6 @@ export function unitById(id: string): Unit | undefined {
 
 export function sectionOf(unit: Unit): Section | undefined {
   const course = courseById(unit.course);
-  if (course?.supplement?.id === unit.section) return course.supplement;
   return course?.sections.find((s) => s.id === unit.section);
 }
 

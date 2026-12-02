@@ -33,13 +33,13 @@ import { hrefOf } from "../router";
 import { type Brief, BriefView } from "./Brief";
 import { type EngineInfo, EnginePicker } from "./EnginePicker";
 import { Md } from "./Md";
-import { QueryPlan, planHint } from "./QueryPlan";
-import { RunProgress } from "./RunProgress";
 import {
   PythonInterviewLibrary,
   PythonInterviewProblem,
   isPythonProblem,
 } from "./PythonInterviews";
+import { QueryPlan, planHint } from "./QueryPlan";
+import { RunProgress } from "./RunProgress";
 import { dfSuggestions, signatureHelp } from "./dfCompletions";
 import "./interviews.css";
 
@@ -205,15 +205,15 @@ function CaseTable({
             {rows.map((row, index) => (
               // biome-ignore lint/suspicious/noArrayIndexKey: rows of a fixed data set
               <tr key={index} data-miss={miss?.[index] || undefined}>
-                {row.map((value, at) => (
-                  // biome-ignore lint/suspicious/noArrayIndexKey: cells of a fixed row
-                  <td
-                    key={at}
-                    className={value === null ? "null" : numeric[at] ? "num" : undefined}
-                  >
-                    {value === null ? "NULL" : cellText(value)}
-                  </td>
-                ))}
+                {row.map((value, at) => {
+                  const kind = value === null ? "null" : numeric[at] ? "num" : undefined;
+                  return (
+                    // biome-ignore lint/suspicious/noArrayIndexKey: cells of a fixed row
+                    <td key={at} className={kind}>
+                      {value === null ? "NULL" : cellText(value)}
+                    </td>
+                  );
+                })}
               </tr>
             ))}
           </tbody>

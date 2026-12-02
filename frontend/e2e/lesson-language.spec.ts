@@ -16,7 +16,7 @@ test("the lesson switches between Vietnamese and English, quiz feedback included
   await expect(english).toHaveAttribute("aria-pressed", "true");
   await expect(title).toHaveText("What is a database?");
   await expect(
-    page.getByRole("heading", { name: "1. From data to a database on a computer" }),
+    page.getByRole("heading", { name: "Why does the store need a database?" }),
   ).toBeVisible();
   await expect(page.locator(".crumbs")).toContainText("Data & Databases");
 
