@@ -7,10 +7,9 @@ test("the Interviews page switches to the Python library, grouped by topic", asy
   await page.goto("/#/practice/interviews");
   await page.getByRole("button", { name: "Python", exact: true }).click();
   await expect(page.getByRole("heading", { name: /Python interviews/ })).toBeVisible();
-  await expect(page.getByRole("heading", { level: 2, name: "Arrays & hashing" })).toBeVisible();
-  await expect(
-    page.getByRole("link", { name: "Two numbers that add up to a target" }),
-  ).toBeVisible();
+  // Titles and skill names follow the content language; the e2e browser reads Vietnamese.
+  await expect(page.getByRole("heading", { level: 2, name: "Mảng & hashing" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Hai số có tổng bằng mục tiêu" })).toBeVisible();
   await page.screenshot({ path: "test-results/python-interviews-library.png", fullPage: false });
   // The choice is remembered; SQL comes back with one click.
   await page.reload();
@@ -25,7 +24,7 @@ test("a Python problem is a function: Run on the examples, Submit on every case"
   test.setTimeout(150_000);
   await page.goto("/#/practice/interviews/pyi-two-sum");
   await expect(
-    page.getByRole("heading", { level: 1, name: "Two numbers that add up to a target" }),
+    page.getByRole("heading", { level: 1, name: "Hai số có tổng bằng mục tiêu" }),
   ).toBeVisible();
   // LeetCode's shape (2026-11-27): examples as arguments, no input to type.
   await expect(page.locator(".pyf-example")).toHaveCount(3);
@@ -62,6 +61,6 @@ test("a Python problem is a function: Run on the examples, Submit on every case"
   await page.goto("/#/practice/interviews");
   await page.getByRole("button", { name: "Python", exact: true }).click();
   await expect(
-    page.locator("li[data-passed]").filter({ hasText: "Two numbers that add up to a target" }),
+    page.locator("li[data-passed]").filter({ hasText: "Hai số có tổng bằng mục tiêu" }),
   ).toHaveCount(1);
 });
