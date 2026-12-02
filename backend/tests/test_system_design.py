@@ -63,7 +63,7 @@ def builder():
 def test_the_catalog_carries_no_answers():
     body = call("GET", "/api/system").json()
     assert body["items"] and body["nodes"] and body["solved"] == []
-    allowed = {"id", "kind", "node", "level", "skill", "minutes", "tags", "prompt"}
+    allowed = {"id", "kind", "node", "level", "skill", "minutes", "prompt", "hints"}
     allowed |= {"options", "steps", "left", "right", "requirements"}
     for item in body["items"]:
         assert set(item) <= allowed, set(item) - allowed
@@ -71,6 +71,15 @@ def test_the_catalog_carries_no_answers():
         # A case's rubric (criterion, points) and its answers stay on the server.
         for step in item.get("steps", []) if item["kind"] == "case" else []:
             assert set(step) == {"kind", "prompt", "options"}
+
+
+def test_tags_and_objectives_arrive_only_with_the_verdict():
+    # A tag such as "pattern:merger" would name the expected answer of a mixed question.
+    body = call("GET", "/api/system").json()
+    assert all("tags" not in i and "objective" not in i for i in body["items"])
+    item = first("single")
+    verdict = call("POST", f"/api/system/{item['id']}/check", json=right(item)).json()
+    assert verdict["answer"]["tags"] and verdict["answer"]["objective"]["vi"]
 
 
 def test_ordering_and_matching_are_never_shown_in_the_answers_order():

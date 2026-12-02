@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { type ContentLang, useContentLang } from "../../content/lang";
 import { CaseQuestion } from "./CaseQuestion";
-import { LEVEL_CLASS, Notes } from "./Notes";
+import { Hints, LEVEL_CLASS, Notes } from "./Notes";
 import { type Answer, Rich, type SysItem, type Text, type Verdict, check, pick } from "./content";
 import { type Strings, UI } from "./strings";
 
@@ -197,6 +197,8 @@ function OneQuestion({
           {filled && !distinct && <p className="sys-note">{t.distinct}</p>}
         </div>
       )}
+
+      {!done && <Hints hints={item.hints} lang={lang} />}
 
       {!done && (
         <div className="sys-actions">

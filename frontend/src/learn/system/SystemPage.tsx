@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { type ContentLang, useContentLang } from "../../content/lang";
 import { hrefOf } from "../router";
+import { Sources } from "./Notes";
 import { Question } from "./Question";
 import { type Catalog, Rich, type SysItem, type SysNode, pick, useCatalog } from "./content";
 import { SECTION_TEXT, type SystemSection, itemsOf } from "./sections";
@@ -240,8 +241,9 @@ function PatternView({
         total={qs.length}
         lang={lang}
       />
-      <section className="sys-reading is-brief">
+      <section className="sys-reading">
         <Rich text={pick(node.reading, lang)} />
+        <Sources sources={node.sources} lang={lang} />
       </section>
       <ByLevel questions={qs} lang={lang} onRight={addRight} showEmpty />
     </main>

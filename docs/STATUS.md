@@ -231,6 +231,11 @@ _Last updated: 2026-12-02 (stable tag `stable-2026-12-02`: everything below comm
   questions incl. 2 Senior design cases (`kind: "case"`, rubric of 100 points hidden until
   submit, pass at 80). Committed, **not deployed**: another session had local Interview
   changes in the tree, and push.sh ships the working tree. 066 not removed yet.
+  Editorial standard (owner, 2026-12-03): every question has an `objective`; optional graduated
+  `hints`; tags and objective return only with the verdict; nodes carry `sources`. Fast Metadata
+  Cleaner rewritten as the benchmark, self-review in `specs/067-system-interview/reviews/`
+  (not independently reviewed yet). The other 6 patterns, the mixed questions and the CDC
+  case still need the same pass; do not add pattern families before they meet the gate.
 - **Dashboard and chalk (spec 065, live 2026-11-28)**: Home shows streak/XP-level/chalk/solved
   tiles, a year-of-days heatmap and the chalk panel. Chalk is earned on the server (first
   correct interview submit 2/3/5, lesson exercise 1, 5 to start) and opens an interview's

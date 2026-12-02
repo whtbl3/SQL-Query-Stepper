@@ -80,18 +80,86 @@ Trước khi chọn cách ghi, hãy trả lời:
         "kind": "pattern",
         "group": G,
         "title": vi("Fast Metadata Cleaner"),
-        "summary": vi("Xóa phạm vi cũ bằng thao tác metadata rồi ghi lại."),
+        "summary": vi("Bỏ dữ liệu cũ của cả một phạm vi bằng thao tác trên metadata, không xử lý từng dòng."),
         "reading": vi(
             """
-- **Ý chính:** thay vì `DELETE` từng dòng, xóa cả phạm vi bằng thao tác chỉ đổi metadata:
-  `TRUNCATE`, `DROP PARTITION`, hoặc trỏ bảng sang thư mục mới.
-- **Khi nào dùng:** phạm vi của một lần chạy trùng với một đơn vị metadata (bảng, partition).
-- **Rủi ro chính:** xóa và ghi là **hai bước**. Job chết ở giữa thì người đọc thấy phạm vi trống
-  cho tới lần chạy sau.
-- **Cách giảm rủi ro:** gộp xóa và ghi vào một commit (table format, `INSERT OVERWRITE`), ghi
-  ra chỗ tạm rồi đổi chỗ, hoặc cho người đọc đi qua một lớp trỏ (Proxy).
+Mỗi đêm, một job Spark tính lại toàn bộ ngày hôm trước của bảng `su_kien_click`, partition theo
+`ngay`, khoảng 1,2 tỷ dòng nằm trong 9.000 file Parquet mỗi ngày. Để lần chạy lại cho ra đúng một
+bản dữ liệu của ngày `2026-11-15`, dữ liệu cũ của ngày đó phải biến mất trước khi dữ liệu mới thay
+vào. Câu hỏi là xóa nó bằng cách nào.
+
+Với bảng lưu dưới dạng file như Parquet, file không được sửa tại chỗ. Một lệnh `DELETE` theo điều
+kiện dòng buộc engine đọc từng file có thể chứa dòng bị xóa, rồi viết lại file đó (copy-on-write)
+hoặc ghi thêm delete file đánh dấu các dòng đã xóa (merge-on-read). Khi điều kiện xóa trùng khít
+với cả một partition, toàn bộ việc đọc và viết lại này là thừa: mọi dòng trong các file đó đều bị
+bỏ.
+
+Fast Metadata Cleaner tận dụng điều đó. Thay vì xử lý dòng, nó thay đổi metadata để bảng không còn
+tham chiếu tới các file của phạm vi cần bỏ. Chi phí khi đó phụ thuộc vào số partition và số file,
+không phụ thuộc vào số dòng. Cách thực hiện khác nhau theo hệ thống, và mỗi cách đi kèm một đảm bảo
+khác nhau:
+
+| Hệ thống | Thao tác | Điều thực sự xảy ra |
+|---|---|---|
+| Iceberg | `DELETE FROM su_kien_click WHERE ngay = DATE '2026-11-15'` | Khi điều kiện phủ trọn partition, Iceberg tạo snapshot mới không còn tham chiếu các data file đó, không viết lại file nào. File vật lý chỉ bị xóa khi snapshot cũ hết hạn. |
+| Hive, bảng managed | `ALTER TABLE ... DROP PARTITION (ngay='2026-11-15')` | Xóa partition khỏi metastore và xóa thư mục của nó (vào Trash nếu không có `PURGE`). Trên S3, xóa thư mục là xóa từng object, nên chi phí tăng theo số file. |
+| Hive, bảng external | Cùng lệnh | Chỉ xóa metadata. File vẫn nằm trong thư mục: nếu lần chạy sau ghi vào cùng thư mục rồi thêm lại partition, file cũ được đọc lẫn với file mới. |
+| PostgreSQL | `TRUNCATE` partition con | Bỏ toàn bộ dữ liệu của partition mà không quét dòng, và có thể nằm trong cùng transaction với lệnh ghi. |
+
+Dù thực hiện bằng cách nào, pattern này chỉ lo phần xóa. Lần chạy lại vẫn còn bước thứ hai là ghi
+dữ liệu mới, và rủi ro chính nằm ở khoảng giữa hai bước. Nếu lệnh xóa đã commit còn lệnh ghi chưa,
+người đọc thấy một partition trống. Ví dụ với bảng Hive:
+
+| Thời điểm | Thao tác | Người đọc thấy ngày 15/11 |
+|---|---|---|
+| 02:00 | `DROP PARTITION` commit | Không còn partition |
+| 02:01 | Spark bắt đầu ghi lại | 0 dòng |
+| 02:17 | Executor bị thu hồi nhiều lần, task hết số lần thử lại, job fail | 0 dòng |
+| 09:00 | Dashboard được mở | Số click ngày 15/11 bằng 0 |
+
+Nguyên nhân không nằm ở tốc độ xóa mà ở **ranh giới commit**: xóa và ghi là hai lần commit tách
+rời. Cách khắc phục là đưa cả hai vào cùng một ranh giới. Trên Iceberg hoặc Delta, `INSERT
+OVERWRITE` hay `overwritePartitions()` thay partition trong một snapshot commit. Trong PostgreSQL,
+`TRUNCATE` và `INSERT` đặt trong cùng một transaction. Với bảng Hive, có thể ghi ra một thư mục mới,
+kiểm tra, rồi đổi location của partition sang thư mục đó bằng một lần cập nhật metastore. Ba cách
+này không cho cùng một đảm bảo: snapshot của table format cho phép truy vấn đang chạy tiếp tục đọc
+bản cũ, còn đổi location trên Hive buộc bạn tự quyết định khi nào xóa thư mục cũ mà không làm hỏng
+truy vấn đang đọc dở.
+
+Pattern này chỉ đúng khi phạm vi chạy lại trùng với một đơn vị metadata. Nếu lần chạy chỉ tính lại
+một phần của ngày, chẳng hạn vài event đến trễ, xóa cả partition sẽ bỏ luôn phần không được tính
+lại. Partition chia quá mịn (theo giờ, theo khách hàng) làm số partition và số file tăng lên, và
+chi phí metadata bắt đầu đáng kể. Cuối cùng, xóa bằng metadata thường chưa giải phóng dung lượng
+ngay: file cũ còn đó cho tới khi snapshot hết hạn hoặc Trash được dọn.
 """
         ),
+        "sources": [
+            {
+                "title": "Apache Iceberg: Spark writes, DELETE FROM",
+                "url": "https://iceberg.apache.org/docs/nightly/spark-writes/",
+                "note": "Điều kiện phủ trọn partition dẫn tới metadata-only delete.",
+            },
+            {
+                "title": "Apache Hive: LanguageManual DDL, Drop Partitions",
+                "url": "https://hive.apache.org/docs/latest/language/languagemanual-ddl/",
+                "note": "DROP PARTITION, Trash và PURGE. Hành vi với bảng external cần kiểm tra theo phiên bản.",
+            },
+            {
+                "title": "HIVE-9086: skip trash khi drop partition (PURGE)",
+                "url": "https://issues.apache.org/jira/browse/HIVE-9086",
+                "note": "PURGE ở mức partition.",
+            },
+            {
+                "title": "PostgreSQL: TRUNCATE",
+                "url": "https://www.postgresql.org/docs/current/sql-truncate.html",
+                "note": "TRUNCATE an toàn về transaction: rollback được nếu transaction không commit.",
+            },
+            {
+                "title": "SPARK-24194: overwrite xóa dữ liệu partition trước khi job commit",
+                "url": "https://issues.apache.org/jira/browse/SPARK-24194",
+                "note": "Overwrite trên bảng Hadoop-FS không nguyên tử với người đọc.",
+            },
+        ],
     },
     {
         "id": P("data-overwrite"),
@@ -211,6 +279,7 @@ QUESTIONS = [
         "level": J,
         "skill": "reliability",
         "minutes": 2,
+        "objective": vi("Phân biệt thao tác cho cùng trạng thái đích khi chạy lại với thao tác phụ thuộc số lần chạy: append, cộng dồn, tác động ra ngoài."),
         "tags": ["pattern:keyed-idempotency", "pattern:merger"],
         "prompt": vi(
             """
@@ -264,6 +333,7 @@ nào sau đây **cho kết quả sai** nếu task chạy hai lần? Chọn tất
         "level": J,
         "skill": "tradeoff",
         "minutes": 3,
+        "objective": vi("Chọn họ giải pháp theo phạm vi thay đổi (partition, khóa, tác động ngoài, công bố nhiều phần cùng lúc)."),
         "tags": [
             "pattern:fast-metadata-cleaner",
             "pattern:merger",
@@ -316,6 +386,7 @@ nào sau đây **cho kết quả sai** nếu task chạy hai lần? Chọn tất
         "level": S,
         "skill": "tradeoff",
         "minutes": 15,
+        "objective": vi("Thiết kế cách ghi CDC chịu được replay, thứ tự đến sai, delete, xử lý lại sau crash và backfill song song, và nêu trade-off vận hành."),
         "tags": [
             "pattern:stateful-merger",
             "pattern:keyed-idempotency",
@@ -532,37 +603,68 @@ này. Trả lời từng quyết định như khi đứng trước người ph�
         "node": P("fast-metadata-cleaner"),
         "level": J,
         "skill": "cost",
-        "minutes": 2,
-        "tags": ["pattern:fast-metadata-cleaner"],
-        "prompt": vi(
-            "Bảng `su_kien` có 3 tỷ dòng, partition theo `ngay`. Để chạy lại ngày 15/11, vì sao "
-            "`ALTER TABLE ... DROP PARTITION (ngay='2026-11-15')` nhanh hơn nhiều so với "
-            "`DELETE FROM su_kien WHERE ngay = '2026-11-15'`?"
+        "minutes": 3,
+        "objective": vi(
+            "Giải thích vì sao bỏ trọn một partition rẻ hơn nhiều so với xóa theo dòng trên bảng dạng file, "
+            "và chi phí của mỗi cách phụ thuộc vào gì."
         ),
+        "tags": ["pattern:fast-metadata-cleaner", "tool:iceberg"],
+        "prompt": vi(
+            """
+Bảng Iceberg `su_kien_click` (Spark, format v2) partition theo `ngay`. Mỗi ngày có khoảng 1,2 tỷ
+dòng trong 9.000 file Parquet. Trên cùng bảng và cùng ngày, hai lệnh sau có thời gian chạy rất khác
+nhau:
+
+- `DELETE FROM su_kien_click WHERE ngay = DATE '2026-11-15'` xong sau vài giây.
+- `DELETE FROM su_kien_click WHERE ngay = DATE '2026-11-15' AND ma_nguoi_dung = 42` mất nhiều phút.
+
+Điều gì giải thích khác biệt này?
+"""
+        ),
+        "hints": [
+            vi("So sánh điều kiện của mỗi lệnh với cách bảng được partition."),
+            vi("Để xóa các dòng của người dùng 42, engine cần biết những gì về từng file? Lệnh thứ nhất có cần biết điều đó không?"),
+        ],
         "options": [
             opt(
-                "DROP PARTITION chỉ bỏ tham chiếu tới thư mục/file của partition trong metadata.",
-                "Không phải đọc hay viết lại dữ liệu: chi phí gần như không phụ thuộc kích thước partition.",
+                "Điều kiện thứ nhất phủ trọn partition, nên Iceberg chỉ tạo snapshot mới bỏ tham chiếu tới các file của ngày đó.",
+                "Đúng. Không file nào phải đọc hay viết lại; chi phí nằm ở việc ghi metadata cho 9.000 file, không phụ thuộc 1,2 tỷ dòng. Lệnh thứ hai phải tìm dòng của người dùng 42 trong từng file rồi viết lại file hoặc ghi delete file.",
             ),
             opt(
-                "DELETE luôn quét cả bảng 3 tỷ dòng.",
-                "Với điều kiện trên cột partition, engine thường chỉ đọc partition đó; DELETE chậm vì phải ghi nhận từng dòng hoặc viết lại file, không phải vì quét cả bảng.",
+                "Điều kiện thứ hai không dùng được partition pruning, nên Iceberg phải quét file của mọi ngày trong bảng.",
+                "Lệnh thứ hai vẫn có `ngay = ...` nên vẫn chỉ đọc partition 15/11. Nó chậm vì phải xử lý dòng trong 9.000 file của ngày đó, không phải vì quét các ngày khác.",
             ),
             opt(
-                "DROP PARTITION chạy song song còn DELETE thì không.",
-                "Song song không phải lý do; DROP PARTITION gần như không có việc gì để làm song song.",
+                "Lệnh thứ nhất xóa song song 9.000 file vật lý trên S3, còn lệnh thứ hai phải xóa lần lượt từng dòng.",
+                "Lệnh thứ nhất không xóa file vật lý nào: các file vẫn nằm trên S3 và còn được snapshot cũ tham chiếu, cho tới khi snapshot đó hết hạn.",
             ),
             opt(
-                "DELETE phải ghi log giao dịch còn DROP PARTITION thì không.",
-                "Cả hai đều được ghi nhận; khác biệt là khối lượng dữ liệu phải chạm vào.",
+                "Lệnh thứ nhất ghi một delete file đánh dấu 1,2 tỷ dòng (merge-on-read), nên không phải viết lại data file.",
+                "Khi cả partition bị bỏ, Iceberg không cần delete file: nó bỏ tham chiếu tới chính các data file. Delete file chỉ cần khi một phần dòng trong file bị xóa.",
             ),
         ],
         "correct": [0],
         "explain": vi(
-            "Thao tác metadata thay đổi danh sách file thuộc bảng, còn DELETE phải xử lý từng dòng hoặc "
-            "viết lại file chứa chúng."
+            "Bảng dạng file không sửa file tại chỗ, nên xóa một phần dòng trong file luôn tốn công: đọc file, "
+            "rồi viết lại nó hoặc ghi delete file. Khi điều kiện xóa trùng với ranh giới partition, mọi dòng "
+            "trong các file đó đều bị bỏ, nên Iceberg chỉ cần một snapshot mới không còn liệt kê các file ấy. "
+            "Chi phí khi đó tăng theo số file và số partition, không theo số dòng."
         ),
-        "tradeoff": vi("Chỉ dùng được khi phạm vi cần xóa trùng khít với một đơn vị metadata (partition, bảng)."),
+        "tradeoff": vi(
+            "Cách xóa này chỉ áp dụng được khi phạm vi cần xóa trùng với ranh giới partition. Nó cũng không "
+            "giải phóng dung lượng ngay: file cũ còn trên S3 cho tới khi snapshot hết hạn."
+        ),
+        "changes_when": vi(
+            "Trên bảng Hive managed, `DROP PARTITION` xóa thật thư mục của partition. Trên S3 đó là xóa từng "
+            "object, nên thời gian tăng theo số file thay vì gần như tức thì. Trên bảng Hive external, lệnh "
+            "chỉ xóa metadata và file vẫn còn trong thư mục."
+        ),
+        "pitfalls": [
+            vi(
+                "Cho rằng lệnh xóa nhanh nghĩa là dung lượng lưu trữ đã giảm, trong khi file cũ còn nguyên cho tới "
+                "khi chạy `expire_snapshots`."
+            ),
+        ],
     },
     {
         "id": "sys-fmc-gap",
@@ -570,45 +672,83 @@ này. Trả lời từng quyết định như khi đứng trước người ph�
         "node": P("fast-metadata-cleaner"),
         "level": M,
         "skill": "reliability",
-        "minutes": 3,
-        "tags": ["pattern:fast-metadata-cleaner", "pattern:proxy"],
+        "minutes": 4,
+        "objective": vi(
+            "Nhận ra lỗi do xóa và ghi nằm ở hai ranh giới commit khác nhau, và chọn cách thay một partition "
+            "để người đọc không bao giờ thấy nó trống, trên một bảng không có transaction."
+        ),
+        "tags": ["pattern:fast-metadata-cleaner", "pattern:proxy", "tool:hive", "tool:spark"],
         "prompt": vi(
             """
-Job hằng đêm chạy hai lệnh trên bảng Hive (Parquet trên S3):
-`ALTER TABLE doanh_thu DROP PARTITION (ngay='2026-11-15')` rồi `INSERT INTO doanh_thu PARTITION
-(ngay='2026-11-15') SELECT ...`. Đêm qua job chết sau lệnh thứ nhất. Đến 9 giờ sáng dashboard vẫn
-báo doanh thu ngày 15/11 bằng 0. Cách sửa thiết kế nào tốt nhất?
+Bảng `su_kien_click` vẫn là bảng Hive managed, lưu Parquet trên S3, không bật ACID. Job hằng đêm
+chạy lại ngày hôm trước bằng hai lệnh:
+
+1. `ALTER TABLE su_kien_click DROP PARTITION (ngay='2026-11-15')`
+2. Spark `INSERT INTO su_kien_click PARTITION (ngay='2026-11-15') SELECT ...`
+
+Đêm qua lệnh 1 chạy xong lúc 02:00. Lúc 02:17 job fail vì executor bị thu hồi nhiều lần và task hết số
+lần thử lại. Đến 09:00,
+dashboard vẫn báo số click ngày 15/11 bằng 0. Cụm Spark và metastore vẫn giữ nguyên, chưa thể
+chuyển sang table format khác trong quý này. Bạn đổi cách chạy lại thế nào?
 """
         ),
+        "hints": [
+            vi("Từ 02:00 tới 09:00, metastore nói gì về partition 15/11?"),
+            vi("Có bao nhiêu lần commit trong một lần chạy, và người đọc thấy gì giữa chúng?"),
+            vi("Bảng này không có transaction. Thao tác nào trên Hive thay đổi partition chỉ bằng một lần cập nhật metastore?"),
+        ],
         "options": [
             opt(
-                "Thêm retry cho lệnh INSERT.",
-                "Giảm xác suất nhưng không xóa khoảng trống: trong lúc chờ retry, người đọc vẫn thấy partition trống.",
+                "Bọc hai lệnh trong `BEGIN TRANSACTION ... COMMIT` để chúng được commit cùng một lúc.",
+                "Bảng Hive không bật ACID không có transaction nhiều lệnh. Lệnh `DROP PARTITION` vẫn commit ngay khi chạy xong.",
             ),
             opt(
-                "Ghi dữ liệu mới ra vị trí tạm, kiểm tra xong mới đổi partition sang vị trí đó trong một thao tác metadata.",
-                "Partition cũ vẫn hiển thị cho tới khi bản mới hoàn chỉnh; job chết giữa chừng chỉ để lại rác ở vị trí tạm.",
+                "Ghi mỗi lần chạy vào một thư mục mới, kiểm tra số dòng, rồi `SET LOCATION` của partition sang thư mục đó.",
+                "Đúng. Ví dụ thư mục `.../ngay=2026-11-15/lan_chay=20261116T0200/`. Partition cũ vẫn hiển thị trong suốt lúc ghi và kiểm tra; việc thay partition chỉ là một lần cập nhật metastore. Job fail lúc 02:17 chỉ để lại một thư mục dở mà không ai đọc tới.",
             ),
             opt(
-                "Đổi DROP PARTITION thành DELETE từng dòng.",
-                "Chậm hơn nhiều và vẫn là hai bước tách rời: vẫn có khoảng trống.",
+                "Thay hai lệnh bằng một lệnh Spark `INSERT OVERWRITE ... PARTITION (ngay='2026-11-15')`.",
+                "Gọn hơn nhưng không nguyên tử với người đọc: trên bảng dạng Hadoop-FS, Spark có thể xóa file cũ trước khi job commit (SPARK-24194). Khoảng trống ngắn hơn nhưng vẫn còn, và job fail vẫn có thể để lại partition trống.",
             ),
             opt(
-                "Chạy job sớm hơn để có thời gian chạy lại trước 9 giờ.",
-                "Chỉ thu hẹp cửa sổ rủi ro, không loại bỏ nó.",
+                "Giữ hai lệnh, thêm retry có backoff cho bước `INSERT`, và cảnh báo khi vẫn lỗi.",
+                "Lần chạy sẽ thành công thường xuyên hơn, nhưng partition vẫn trống trong suốt thời gian ghi và chờ retry. Lỗi thiết kế vẫn còn đó.",
             ),
         ],
         "correct": [1],
         "explain": vi(
-            "Vấn đề là xóa và ghi là hai bước, nên có một khoảng người đọc thấy phạm vi trống. Ghi ra chỗ "
-            "tạm rồi đổi chỗ trong một thao tác metadata gộp hai bước làm một."
+            "Lỗi nằm ở chỗ một lần chạy lại có hai lần commit: lệnh xóa làm partition biến mất ngay lúc 02:00, "
+            "còn dữ liệu mới chỉ xuất hiện khi lệnh ghi xong. Mọi thứ xảy ra giữa hai lần commit, kể cả job "
+            "fail, đều lộ ra cho người đọc. Ghi ra thư mục mới rồi đổi location gom việc \"bỏ bản cũ\" và \"hiện "
+            "bản mới\" thành một lần cập nhật metastore. Bản cũ chỉ bị thay khi bản mới đã hoàn chỉnh và qua "
+            "kiểm tra."
         ),
-        "tradeoff": vi("Cần chỗ lưu cho cả bản cũ lẫn bản mới, và một bước dọn vị trí cũ sau khi đổi."),
+        "tradeoff": vi(
+            "Trong lúc chuyển, cần dung lượng cho cả hai bản của ngày đó. Bạn phải tự dọn thư mục cũ, và không "
+            "được dọn khi còn truy vấn đang đọc nó. Cách này cũng chỉ thay từng partition một: nếu một lần chạy "
+            "chạm nhiều ngày, các ngày được thay lần lượt chứ không cùng lúc."
+        ),
         "changes_when": vi(
-            "Nếu bảng là Iceberg hoặc Delta, `INSERT OVERWRITE` (hoặc `overwritePartitions()`) đã thay "
-            "partition trong một commit: chỉ cần dùng lệnh đó thay cho hai lệnh tách rời."
+            "Nếu chuyển được sang Iceberg hoặc Delta, `INSERT OVERWRITE` hay `overwritePartitions()` thay "
+            "partition trong một snapshot commit, và truy vấn đang chạy vẫn đọc snapshot cũ. Khi đó không cần "
+            "tự quản lý thư mục."
         ),
-        "follow_up": vi("Người dọn vị trí cũ chạy khi nào để không xóa mất file mà một truy vấn đang đọc dở?"),
+        "follow_up": vi(
+            "Khi nào thì an toàn để xóa thư mục cũ của ngày 15/11, nếu có truy vấn kéo dài tới 2 giờ?"
+        ),
+        "spoken": vi(
+            "Partition trống vì một lần chạy có hai lần commit: lệnh xóa commit trước, còn dữ liệu mới thì chưa. "
+            "Bảng không có transaction, nên tôi ghi ra một thư mục mới cho mỗi lần chạy, kiểm tra số dòng, rồi "
+            "đổi location của partition sang đó. Người đọc thấy bản cũ hoặc bản mới, không bao giờ thấy partition "
+            "trống. Cái giá là dung lượng cho hai bản, và tôi phải dọn thư mục cũ sau khoảng thời gian dài hơn "
+            "truy vấn lâu nhất."
+        ),
+        "pitfalls": [
+            vi(
+                "Ghi lại vào chính thư mục cũ của một bảng external rồi thêm lại partition: các file của lần chạy trước "
+                "vẫn còn đó và được đọc lẫn với file mới."
+            ),
+        ],
     },
     # ===================================================================== Data Overwrite
     {
@@ -618,6 +758,7 @@ báo doanh thu ngày 15/11 bằng 0. Cách sửa thiết kế nào tốt nhất?
         "level": J,
         "skill": "reliability",
         "minutes": 2,
+        "objective": vi("Giải thích vì sao append bị nhân đôi khi scheduler chạy lại một lần đã commit, và chọn cách ghi thay thế."),
         "tags": ["pattern:data-overwrite", "tool:spark", "tool:airflow", "tool:iceberg"],
         "prompt": vi(
             """
@@ -676,6 +817,7 @@ nên sửa thế nào?
         "level": M,
         "skill": "reliability",
         "minutes": 3,
+        "objective": vi("Chọn API ghi trên Iceberg thay đúng một partition trong một commit, và nhận ra bẫy chế độ overwrite tĩnh."),
         "tags": ["pattern:data-overwrite", "tool:spark", "tool:iceberg"],
         "prompt": vi(
             """
@@ -727,6 +869,7 @@ không đụng partition khác, và người đọc không bao giờ thấy ngà
         "level": M,
         "skill": "diagnosis",
         "minutes": 3,
+        "objective": vi("Chẩn đoán mất dữ liệu do phạm vi đọc (thời điểm nhận) lệch với phạm vi ghi đè (ngày xảy ra)."),
         "tags": ["pattern:data-overwrite", "pattern:merger", "tool:spark", "tool:iceberg"],
         "prompt": vi(
             """
@@ -783,6 +926,7 @@ triệu dòng xuống còn 312 dòng. Không có lỗi nào trong log. Nguyên n
         "level": M,
         "skill": "operations",
         "minutes": 3,
+        "objective": vi("Sắp xếp quy trình sửa dữ liệu lịch sử sao cho không có hai luồng ghi chồng nhau và không ai đọc số chưa kiểm chứng."),
         "tags": ["pattern:data-overwrite", "tool:airflow"],
         "prompt": vi(
             """
@@ -824,6 +968,7 @@ hằng đêm. Job ghi đè theo partition ngày. Sắp xếp các bước để 
         "level": S,
         "skill": "tradeoff",
         "minutes": 12,
+        "objective": vi("Thiết kế backfill lớn chạy song song với pipeline: cô lập, ghi đồng thời, nhất quán khi đọc, phục hồi và giới hạn tài nguyên."),
         "tags": ["pattern:data-overwrite", "pattern:transactional-writer", "pattern:proxy", "tool:spark", "tool:iceberg"],
         "prompt": vi(
             """
@@ -994,6 +1139,7 @@ vẫn phải ghi ngày mới, và dashboard không được đọc dữ liệu c
         "level": J,
         "skill": "tradeoff",
         "minutes": 2,
+        "objective": vi("Chọn giữa merge và ghi đè dựa trên tỷ lệ thay đổi và khả năng tái tạo đủ phạm vi."),
         "tags": ["pattern:merger", "pattern:data-overwrite"],
         "prompt": vi(
             "Bảng `khach_hang` có 50 triệu dòng, không partition theo thời gian. Mỗi ngày khoảng 20 "
@@ -1031,6 +1177,7 @@ vẫn phải ghi ngày mới, và dashboard không được đọc dữ liệu c
         "level": M,
         "skill": "reliability",
         "minutes": 3,
+        "objective": vi("Nhận ra MERGE không tự idempotent khi biểu thức cập nhật phụ thuộc giá trị cũ, và đề xuất cách sửa."),
         "tags": ["pattern:merger", "pattern:keyed-idempotency"],
         "prompt": vi(
             """
@@ -1081,6 +1228,7 @@ idempotent mà". Điều gì đúng?
         "level": M,
         "skill": "diagnosis",
         "minutes": 2,
+        "objective": vi("Xử lý lô nguồn có nhiều thay đổi cho cùng khóa trước khi MERGE."),
         "tags": ["pattern:merger", "tool:spark"],
         "prompt": vi(
             "Một lô CDC có hai dòng cho cùng `ma_kh = 88`: đổi email lúc 10:01 và đổi số điện thoại lúc "
@@ -1124,6 +1272,7 @@ idempotent mà". Điều gì đúng?
         "level": M,
         "skill": "reliability",
         "minutes": 3,
+        "objective": vi("Dùng phiên bản do nguồn sinh để thay đổi đến sai thứ tự không làm lùi trạng thái."),
         "tags": ["pattern:stateful-merger", "tool:kafka"],
         "prompt": vi(
             """
@@ -1167,6 +1316,7 @@ nên đơn quay về `dang_giao`. Sửa thế nào?
         "level": J,
         "skill": "reliability",
         "minutes": 2,
+        "objective": vi("Chọn khóa idempotency định danh sự kiện, ổn định qua mọi lần gửi lại."),
         "tags": ["pattern:keyed-idempotency", "tool:kafka"],
         "prompt": vi("Consumer gửi email xác nhận cho mỗi event `don_da_thanh_toan`. Chọn khóa idempotency nào?"),
         "options": [
@@ -1198,6 +1348,7 @@ nên đơn quay về `dang_giao`. Sửa thế nào?
         "level": M,
         "skill": "reliability",
         "minutes": 3,
+        "objective": vi("Nhận ra khoảng hở giữa ghi nhận khóa và thực hiện tác động ngoài, và đặt chúng vào cùng một ranh giới nguyên tử."),
         "tags": ["pattern:keyed-idempotency", "tool:kafka"],
         "prompt": vi(
             """
@@ -1244,6 +1395,7 @@ tiền hai lần. Cách sửa nào đúng?
         "level": M,
         "skill": "diagnosis",
         "minutes": 3,
+        "objective": vi("Phân biệt tính nguyên tử của commit với tính idempotent của lần ghi."),
         "tags": ["pattern:transactional-writer", "tool:delta", "tool:airflow"],
         "prompt": vi(
             "Job append vào bảng Delta trong một commit nguyên tử. Commit thành công, nhưng task Airflow "
@@ -1283,6 +1435,7 @@ tiền hai lần. Cách sửa nào đúng?
         "level": J,
         "skill": "reliability",
         "minutes": 2,
+        "objective": vi("Dùng dữ liệu bất biến cộng một lớp trỏ để người đọc luôn thấy một bản hoàn chỉnh."),
         "tags": ["pattern:proxy"],
         "prompt": vi(
             "Bảng `bang_xep_hang` được dựng lại từ đầu mỗi đêm, mất 40 phút. Trong lúc dựng, dashboard "

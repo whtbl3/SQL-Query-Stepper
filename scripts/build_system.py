@@ -36,6 +36,7 @@ REQUIRED = (
     "prompt",
     "explain",
     "tradeoff",
+    "objective",
 )
 OPTIONAL_TEXT = ("changes_when", "follow_up", "spoken")
 
@@ -64,6 +65,9 @@ def problems(nodes, questions) -> list[str]:
         for field in ("title", "summary", "reading"):
             if not _text(n.get(field)):
                 out.append(f"{nid}: node needs {field}.vi")
+        for src in n.get("sources", []):
+            if not (src.get("title") and str(src.get("url", "")).startswith("https://")):
+                out.append(f"{nid}: a source needs a title and an https url")
         if n.get("kind") not in NODE_KINDS:
             out.append(f"{nid}: node kind must be one of {NODE_KINDS}")
         if n.get("kind") == "pattern" and n.get("group") not in node_ids:
@@ -101,7 +105,10 @@ def problems(nodes, questions) -> list[str]:
             out.append(f"{qid}: skill must be one of {SKILLS}")
         if not q.get("tags"):
             out.append(f"{qid}: needs at least one tag")
-        for field in ("prompt", "explain", "tradeoff"):
+        hints = q.get("hints", [])
+        if len(hints) > 3 or not all(_text(h) for h in hints):
+            out.append(f"{qid}: at most 3 hints, each with vi text")
+        for field in ("prompt", "explain", "tradeoff", "objective"):
             if field in q and not _text(q[field]):
                 out.append(f"{qid}: {field}.vi is empty")
         for field in OPTIONAL_TEXT:
@@ -189,11 +196,15 @@ def _shuffled(n: int, seed: str) -> list[int]:
 def build(nodes, questions):
     items, answers = [], {}
     for q in questions:
-        shown = {
-            k: q[k] for k in ("id", "kind", "node", "level", "skill", "minutes", "tags", "prompt")
-        }
+        shown = {k: q[k] for k in ("id", "kind", "node", "level", "skill", "minutes", "prompt")}
+        # Hints are part of the attempt; tags and the objective could name the expected
+        # pattern, so they come back only with the verdict.
+        if q.get("hints"):
+            shown["hints"] = q["hints"]
         key = {k: q[k] for k in ("explain", "tradeoff", *OPTIONAL_TEXT) if k in q}
         key["kind"] = q["kind"]
+        key["objective"] = q["objective"]
+        key["tags"] = q["tags"]
         if "pitfalls" in q:
             key["pitfalls"] = q["pitfalls"]
         if q["kind"] in ("single", "multi"):

@@ -1,4 +1,4 @@
-import { Fragment, type ReactNode, useEffect, useState } from "react";
+import { type ReactNode, useEffect, useState } from "react";
 import type { ContentLang } from "../../content/lang";
 
 /** System Design's catalog and grading (spec 067). Texts are Vietnamese first; English is
@@ -13,8 +13,9 @@ export interface SysItem {
   level: "Junior" | "Middle" | "Senior";
   skill: string;
   minutes: number;
-  tags: string[];
   prompt: Text;
+  /** Graduated hints, shown one at a time on request. */
+  hints?: Text[];
   options?: Text[];
   steps?: Text[];
   /** A case's decisions (rubric hidden until submit). */
@@ -39,6 +40,7 @@ export interface SysNode {
   title: Text;
   summary: Text;
   reading: Text;
+  sources?: { title: string; url: string; note?: string }[];
   items: string[];
 }
 
@@ -49,6 +51,9 @@ export interface Catalog {
 }
 
 export interface Answer {
+  /** What the question assesses; shown with the verdict only. */
+  objective: Text;
+  tags: string[];
   explain: Text;
   tradeoff: Text;
   changes_when?: Text;
@@ -158,40 +163,29 @@ export function Rich({ text, className }: { text: string; className?: string }) 
   return (
     <div className={className}>
       {blocks.map((block, i) => {
-        const lines = block.split("\n").map((l) => l.trimEnd());
-        if (lines.every((l) => l.trim().startsWith("- "))) {
-          return (
-            // biome-ignore lint/suspicious/noArrayIndexKey: fixed text, never reordered
-            <ul key={i}>
-              {lines.map((l, j) => (
-                // biome-ignore lint/suspicious/noArrayIndexKey: fixed text, never reordered
-                <li key={j}>{inline(l.trim().slice(2))}</li>
-              ))}
-            </ul>
-          );
-        }
-        // A list item may run on over several lines: join them to the item above.
-        if (lines[0].trim().startsWith("- ")) {
+        const lines = block.split("\n").map((l) => l.trim());
+        // A list: "- " or "1. " items; a line that starts neither runs on from the item above.
+        const marker = /^(- |\d+\. )/;
+        if (marker.test(lines[0]) && !lines[0].startsWith("|")) {
+          const ordered = /^\d+\. /.test(lines[0]);
           const items: string[] = [];
           for (const l of lines) {
-            if (l.trim().startsWith("- ")) items.push(l.trim().slice(2));
-            else items[items.length - 1] += ` ${l.trim()}`;
+            if (marker.test(l)) items.push(l.replace(marker, ""));
+            else items[items.length - 1] += ` ${l}`;
           }
-          return (
+          const children = items.map((item, j) => (
             // biome-ignore lint/suspicious/noArrayIndexKey: fixed text, never reordered
-            <ul key={i}>
-              {items.map((item, j) => (
-                // biome-ignore lint/suspicious/noArrayIndexKey: fixed text, never reordered
-                <li key={j}>{inline(item)}</li>
-              ))}
-            </ul>
+            <li key={j}>{inline(item)}</li>
+          ));
+          return ordered ? (
+            // biome-ignore lint/suspicious/noArrayIndexKey: fixed text, never reordered
+            <ol key={i}>{children}</ol>
+          ) : (
+            // biome-ignore lint/suspicious/noArrayIndexKey: fixed text, never reordered
+            <ul key={i}>{children}</ul>
           );
         }
-        if (
-          lines.length >= 2 &&
-          lines[0].trim().startsWith("|") &&
-          /^\|?[\s|:-]+$/.test(lines[1])
-        ) {
+        if (lines.length >= 2 && lines[0].startsWith("|") && /^\|?[\s|:-]+$/.test(lines[1])) {
           const [head, , ...rows] = lines;
           return (
             // biome-ignore lint/suspicious/noArrayIndexKey: fixed text, never reordered
@@ -218,18 +212,9 @@ export function Rich({ text, className }: { text: string; className?: string }) 
             </table>
           );
         }
-        return (
-          // biome-ignore lint/suspicious/noArrayIndexKey: fixed text, never reordered
-          <p key={i}>
-            {lines.map((l, j) => (
-              // biome-ignore lint/suspicious/noArrayIndexKey: fixed text, never reordered
-              <Fragment key={j}>
-                {j > 0 && " "}
-                {inline(l.trim())}
-              </Fragment>
-            ))}
-          </p>
-        );
+        // A paragraph: its lines joined first, so `code` or **bold** may wrap a line.
+        // biome-ignore lint/suspicious/noArrayIndexKey: fixed text, never reordered
+        return <p key={i}>{inline(lines.join(" "))}</p>;
       })}
     </div>
   );

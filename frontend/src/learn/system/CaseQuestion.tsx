@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useContentLang } from "../../content/lang";
-import { LEVEL_CLASS, Notes } from "./Notes";
+import { Hints, LEVEL_CLASS, Notes } from "./Notes";
 import { Rich, type SysItem, type Text, type Verdict, check, pick } from "./content";
 import { UI } from "./strings";
 
@@ -89,6 +89,8 @@ export function CaseQuestion({
           </tbody>
         </table>
       )}
+
+      {!verdict && <Hints hints={item.hints} lang={lang} />}
 
       <ol className="sys-case-steps">
         {steps.slice(0, shown).map((step, s) => {

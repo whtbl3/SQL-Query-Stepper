@@ -7,6 +7,13 @@
    "vi": "Làm cho cộng dồn hay gửi email an toàn cần lưu thêm khóa đã xử lý, và ghi khóa phải nguyên tử với chính thao tác đó."
   },
   "kind": "multi",
+  "objective": {
+   "vi": "Phân biệt thao tác cho cùng trạng thái đích khi chạy lại với thao tác phụ thuộc số lần chạy: append, cộng dồn, tác động ra ngoài."
+  },
+  "tags": [
+   "pattern:keyed-idempotency",
+   "pattern:merger"
+  ],
   "pitfalls": [
    {
     "vi": "Kiểm tra khóa rồi mới ghi ở hai bước tách rời: hai lần chạy song song cùng thấy \"chưa có\" và cùng ghi."
@@ -43,6 +50,16 @@
    "vi": "Transactional Writer và Proxy cần chỗ lưu bản cũ lẫn bản mới trong lúc chuyển; Keyed Idempotency cần kho khóa sống lâu hơn khoảng replay."
   },
   "kind": "matching",
+  "objective": {
+   "vi": "Chọn họ giải pháp theo phạm vi thay đổi (partition, khóa, tác động ngoài, công bố nhiều phần cùng lúc)."
+  },
+  "tags": [
+   "pattern:fast-metadata-cleaner",
+   "pattern:merger",
+   "pattern:keyed-idempotency",
+   "pattern:transactional-writer",
+   "pattern:proxy"
+  ],
   "solution": [
    1,
    3,
@@ -82,6 +99,18 @@
    "vi": "Tôi merge theo mã đơn, chỉ áp thay đổi có LSN lớn hơn, dedupe trong từng batch, và giữ delete thành tombstone 48 giờ. Nhờ vậy replay của Kafka, việc Spark xử lý lại sau crash, và backfill chạy song song đều không làm sai bảng. Mỗi batch là một commit Iceberg nên dashboard không thấy dữ liệu dở. Cái giá là compaction định kỳ và chi phí giữ tombstone."
   },
   "kind": "case",
+  "objective": {
+   "vi": "Thiết kế cách ghi CDC chịu được replay, thứ tự đến sai, delete, xử lý lại sau crash và backfill song song, và nêu trade-off vận hành."
+  },
+  "tags": [
+   "pattern:stateful-merger",
+   "pattern:keyed-idempotency",
+   "pattern:transactional-writer",
+   "pattern:proxy",
+   "tool:kafka",
+   "tool:spark",
+   "tool:iceberg"
+  ],
   "pitfalls": [
    {
     "vi": "Tin vào exactly-once của Spark mà quên rằng sink vẫn phải idempotent."
@@ -235,59 +264,91 @@
  },
  "sys-fmc-why-fast": {
   "explain": {
-   "vi": "Thao tác metadata thay đổi danh sách file thuộc bảng, còn DELETE phải xử lý từng dòng hoặc viết lại file chứa chúng."
+   "vi": "Bảng dạng file không sửa file tại chỗ, nên xóa một phần dòng trong file luôn tốn công: đọc file, rồi viết lại nó hoặc ghi delete file. Khi điều kiện xóa trùng với ranh giới partition, mọi dòng trong các file đó đều bị bỏ, nên Iceberg chỉ cần một snapshot mới không còn liệt kê các file ấy. Chi phí khi đó tăng theo số file và số partition, không theo số dòng."
   },
   "tradeoff": {
-   "vi": "Chỉ dùng được khi phạm vi cần xóa trùng khít với một đơn vị metadata (partition, bảng)."
+   "vi": "Cách xóa này chỉ áp dụng được khi phạm vi cần xóa trùng với ranh giới partition. Nó cũng không giải phóng dung lượng ngay: file cũ còn trên S3 cho tới khi snapshot hết hạn."
+  },
+  "changes_when": {
+   "vi": "Trên bảng Hive managed, `DROP PARTITION` xóa thật thư mục của partition. Trên S3 đó là xóa từng object, nên thời gian tăng theo số file thay vì gần như tức thì. Trên bảng Hive external, lệnh chỉ xóa metadata và file vẫn còn trong thư mục."
   },
   "kind": "single",
+  "objective": {
+   "vi": "Giải thích vì sao bỏ trọn một partition rẻ hơn nhiều so với xóa theo dòng trên bảng dạng file, và chi phí của mỗi cách phụ thuộc vào gì."
+  },
+  "tags": [
+   "pattern:fast-metadata-cleaner",
+   "tool:iceberg"
+  ],
+  "pitfalls": [
+   {
+    "vi": "Cho rằng lệnh xóa nhanh nghĩa là dung lượng lưu trữ đã giảm, trong khi file cũ còn nguyên cho tới khi chạy `expire_snapshots`."
+   }
+  ],
   "correct": [
    0
   ],
   "why": [
    {
-    "vi": "Không phải đọc hay viết lại dữ liệu: chi phí gần như không phụ thuộc kích thước partition."
+    "vi": "Đúng. Không file nào phải đọc hay viết lại; chi phí nằm ở việc ghi metadata cho 9.000 file, không phụ thuộc 1,2 tỷ dòng. Lệnh thứ hai phải tìm dòng của người dùng 42 trong từng file rồi viết lại file hoặc ghi delete file."
    },
    {
-    "vi": "Với điều kiện trên cột partition, engine thường chỉ đọc partition đó; DELETE chậm vì phải ghi nhận từng dòng hoặc viết lại file, không phải vì quét cả bảng."
+    "vi": "Lệnh thứ hai vẫn có `ngay = ...` nên vẫn chỉ đọc partition 15/11. Nó chậm vì phải xử lý dòng trong 9.000 file của ngày đó, không phải vì quét các ngày khác."
    },
    {
-    "vi": "Song song không phải lý do; DROP PARTITION gần như không có việc gì để làm song song."
+    "vi": "Lệnh thứ nhất không xóa file vật lý nào: các file vẫn nằm trên S3 và còn được snapshot cũ tham chiếu, cho tới khi snapshot đó hết hạn."
    },
    {
-    "vi": "Cả hai đều được ghi nhận; khác biệt là khối lượng dữ liệu phải chạm vào."
+    "vi": "Khi cả partition bị bỏ, Iceberg không cần delete file: nó bỏ tham chiếu tới chính các data file. Delete file chỉ cần khi một phần dòng trong file bị xóa."
    }
   ]
  },
  "sys-fmc-gap": {
   "explain": {
-   "vi": "Vấn đề là xóa và ghi là hai bước, nên có một khoảng người đọc thấy phạm vi trống. Ghi ra chỗ tạm rồi đổi chỗ trong một thao tác metadata gộp hai bước làm một."
+   "vi": "Lỗi nằm ở chỗ một lần chạy lại có hai lần commit: lệnh xóa làm partition biến mất ngay lúc 02:00, còn dữ liệu mới chỉ xuất hiện khi lệnh ghi xong. Mọi thứ xảy ra giữa hai lần commit, kể cả job fail, đều lộ ra cho người đọc. Ghi ra thư mục mới rồi đổi location gom việc \"bỏ bản cũ\" và \"hiện bản mới\" thành một lần cập nhật metastore. Bản cũ chỉ bị thay khi bản mới đã hoàn chỉnh và qua kiểm tra."
   },
   "tradeoff": {
-   "vi": "Cần chỗ lưu cho cả bản cũ lẫn bản mới, và một bước dọn vị trí cũ sau khi đổi."
+   "vi": "Trong lúc chuyển, cần dung lượng cho cả hai bản của ngày đó. Bạn phải tự dọn thư mục cũ, và không được dọn khi còn truy vấn đang đọc nó. Cách này cũng chỉ thay từng partition một: nếu một lần chạy chạm nhiều ngày, các ngày được thay lần lượt chứ không cùng lúc."
   },
   "changes_when": {
-   "vi": "Nếu bảng là Iceberg hoặc Delta, `INSERT OVERWRITE` (hoặc `overwritePartitions()`) đã thay partition trong một commit: chỉ cần dùng lệnh đó thay cho hai lệnh tách rời."
+   "vi": "Nếu chuyển được sang Iceberg hoặc Delta, `INSERT OVERWRITE` hay `overwritePartitions()` thay partition trong một snapshot commit, và truy vấn đang chạy vẫn đọc snapshot cũ. Khi đó không cần tự quản lý thư mục."
   },
   "follow_up": {
-   "vi": "Người dọn vị trí cũ chạy khi nào để không xóa mất file mà một truy vấn đang đọc dở?"
+   "vi": "Khi nào thì an toàn để xóa thư mục cũ của ngày 15/11, nếu có truy vấn kéo dài tới 2 giờ?"
+  },
+  "spoken": {
+   "vi": "Partition trống vì một lần chạy có hai lần commit: lệnh xóa commit trước, còn dữ liệu mới thì chưa. Bảng không có transaction, nên tôi ghi ra một thư mục mới cho mỗi lần chạy, kiểm tra số dòng, rồi đổi location của partition sang đó. Người đọc thấy bản cũ hoặc bản mới, không bao giờ thấy partition trống. Cái giá là dung lượng cho hai bản, và tôi phải dọn thư mục cũ sau khoảng thời gian dài hơn truy vấn lâu nhất."
   },
   "kind": "single",
+  "objective": {
+   "vi": "Nhận ra lỗi do xóa và ghi nằm ở hai ranh giới commit khác nhau, và chọn cách thay một partition để người đọc không bao giờ thấy nó trống, trên một bảng không có transaction."
+  },
+  "tags": [
+   "pattern:fast-metadata-cleaner",
+   "pattern:proxy",
+   "tool:hive",
+   "tool:spark"
+  ],
+  "pitfalls": [
+   {
+    "vi": "Ghi lại vào chính thư mục cũ của một bảng external rồi thêm lại partition: các file của lần chạy trước vẫn còn đó và được đọc lẫn với file mới."
+   }
+  ],
   "correct": [
    1
   ],
   "why": [
    {
-    "vi": "Giảm xác suất nhưng không xóa khoảng trống: trong lúc chờ retry, người đọc vẫn thấy partition trống."
+    "vi": "Bảng Hive không bật ACID không có transaction nhiều lệnh. Lệnh `DROP PARTITION` vẫn commit ngay khi chạy xong."
    },
    {
-    "vi": "Partition cũ vẫn hiển thị cho tới khi bản mới hoàn chỉnh; job chết giữa chừng chỉ để lại rác ở vị trí tạm."
+    "vi": "Đúng. Ví dụ thư mục `.../ngay=2026-11-15/lan_chay=20261116T0200/`. Partition cũ vẫn hiển thị trong suốt lúc ghi và kiểm tra; việc thay partition chỉ là một lần cập nhật metastore. Job fail lúc 02:17 chỉ để lại một thư mục dở mà không ai đọc tới."
    },
    {
-    "vi": "Chậm hơn nhiều và vẫn là hai bước tách rời: vẫn có khoảng trống."
+    "vi": "Gọn hơn nhưng không nguyên tử với người đọc: trên bảng dạng Hadoop-FS, Spark có thể xóa file cũ trước khi job commit (SPARK-24194). Khoảng trống ngắn hơn nhưng vẫn còn, và job fail vẫn có thể để lại partition trống."
    },
    {
-    "vi": "Chỉ thu hẹp cửa sổ rủi ro, không loại bỏ nó."
+    "vi": "Lần chạy sẽ thành công thường xuyên hơn, nhưng partition vẫn trống trong suốt thời gian ghi và chờ retry. Lỗi thiết kế vẫn còn đó."
    }
   ]
  },
@@ -308,6 +369,15 @@
    "vi": "Append không idempotent nên retry ghi thêm một lần. Tôi đổi sang ghi đè đúng partition của ngày đang chạy; trên Iceberg đó là một commit nguyên tử nên người đọc không thấy dữ liệu dở. Cái giá là tính lại cả partition."
   },
   "kind": "single",
+  "objective": {
+   "vi": "Giải thích vì sao append bị nhân đôi khi scheduler chạy lại một lần đã commit, và chọn cách ghi thay thế."
+  },
+  "tags": [
+   "pattern:data-overwrite",
+   "tool:spark",
+   "tool:airflow",
+   "tool:iceberg"
+  ],
   "pitfalls": [
    {
     "vi": "Dùng `mode(\"overwrite\")` ở chế độ partition tĩnh (mặc định): Spark thay cả bảng chứ không chỉ ngày đang ghi."
@@ -342,6 +412,14 @@
    "vi": "`df` lỡ chứa vài dòng của ngày hôm trước (dữ liệu đến trễ). `overwritePartitions()` sẽ làm gì với ngày hôm trước?"
   },
   "kind": "single",
+  "objective": {
+   "vi": "Chọn API ghi trên Iceberg thay đúng một partition trong một commit, và nhận ra bẫy chế độ overwrite tĩnh."
+  },
+  "tags": [
+   "pattern:data-overwrite",
+   "tool:spark",
+   "tool:iceberg"
+  ],
   "pitfalls": [
    {
     "vi": "Đếm sai phạm vi: `overwritePartitions()` thay mọi partition xuất hiện trong `df`, kể cả khi chỉ có một dòng."
@@ -382,6 +460,15 @@
    "vi": "Phạm vi đọc và phạm vi ghi đè lệch nhau: tôi đọc theo giờ nhận nhưng ghi đè theo ngày xảy ra, nên vài event trễ đã thay cả ngày 14/11. Trước mắt tôi rollback về snapshot trước đó. Lâu dài, hoặc tính lại trọn các ngày bị chạm tới, hoặc merge riêng phần đến trễ."
   },
   "kind": "single",
+  "objective": {
+   "vi": "Chẩn đoán mất dữ liệu do phạm vi đọc (thời điểm nhận) lệch với phạm vi ghi đè (ngày xảy ra)."
+  },
+  "tags": [
+   "pattern:data-overwrite",
+   "pattern:merger",
+   "tool:spark",
+   "tool:iceberg"
+  ],
   "pitfalls": [
    {
     "vi": "Kiểm thử chỉ với dữ liệu đúng giờ, nên lỗi chỉ lộ ra khi có dữ liệu trễ thật."
@@ -416,6 +503,13 @@
    "vi": "Nếu không được dừng DAG (bảng phải có số mỗi sáng), bạn sửa 30 ngày cũ thế nào?"
   },
   "kind": "ordering",
+  "objective": {
+   "vi": "Sắp xếp quy trình sửa dữ liệu lịch sử sao cho không có hai luồng ghi chồng nhau và không ai đọc số chưa kiểm chứng."
+  },
+  "tags": [
+   "pattern:data-overwrite",
+   "tool:airflow"
+  ],
   "solution": [
    1,
    4,
@@ -481,6 +575,16 @@
    "vi": "Tôi tính lại từng ngày bằng ghi đè partition trên một branch Iceberg, kiểm tra rồi mới publish, chạy theo lô vài ngày với giới hạn song song để nhường tài nguyên cho pipeline hằng ngày, và ghi nhận trạng thái từng ngày để chạy tiếp khi lỗi."
   },
   "kind": "case",
+  "objective": {
+   "vi": "Thiết kế backfill lớn chạy song song với pipeline: cô lập, ghi đồng thời, nhất quán khi đọc, phục hồi và giới hạn tài nguyên."
+  },
+  "tags": [
+   "pattern:data-overwrite",
+   "pattern:transactional-writer",
+   "pattern:proxy",
+   "tool:spark",
+   "tool:iceberg"
+  ],
   "steps": [
    {
     "criterion": {
@@ -612,6 +716,13 @@
    "vi": "Merge cần khóa duy nhất trong nguồn và để lại nhiều file nhỏ cần compaction."
   },
   "kind": "single",
+  "objective": {
+   "vi": "Chọn giữa merge và ghi đè dựa trên tỷ lệ thay đổi và khả năng tái tạo đủ phạm vi."
+  },
+  "tags": [
+   "pattern:merger",
+   "pattern:data-overwrite"
+  ],
   "correct": [
    0
   ],
@@ -641,6 +752,13 @@
    "vi": "MERGE không tự idempotent; ở đây biểu thức cộng dồn phụ thuộc số dư cũ. Tôi sẽ lưu mã giao dịch nạp đã áp trong cùng giao dịch, chỉ áp mã chưa có, hoặc tính số dư từ sổ giao dịch."
   },
   "kind": "single",
+  "objective": {
+   "vi": "Nhận ra MERGE không tự idempotent khi biểu thức cập nhật phụ thuộc giá trị cũ, và đề xuất cách sửa."
+  },
+  "tags": [
+   "pattern:merger",
+   "pattern:keyed-idempotency"
+  ],
   "correct": [
    1
   ],
@@ -670,6 +788,13 @@
    "vi": "Nếu dòng CDC chỉ chứa cột thay đổi (không phải cả bản ghi), lấy dòng mới nhất sẽ mất thay đổi email; khi đó phải gộp các thay đổi theo thứ tự trước khi merge."
   },
   "kind": "single",
+  "objective": {
+   "vi": "Xử lý lô nguồn có nhiều thay đổi cho cùng khóa trước khi MERGE."
+  },
+  "tags": [
+   "pattern:merger",
+   "tool:spark"
+  ],
   "correct": [
    0
   ],
@@ -699,6 +824,13 @@
    "vi": "Đơn bị xóa (LSN 530) rồi event LSN 520 đến trễ. Thiết kế của bạn có hồi sinh đơn không?"
   },
   "kind": "single",
+  "objective": {
+   "vi": "Dùng phiên bản do nguồn sinh để thay đổi đến sai thứ tự không làm lùi trạng thái."
+  },
+  "tags": [
+   "pattern:stateful-merger",
+   "tool:kafka"
+  ],
   "pitfalls": [
    {
     "vi": "Dùng `updated_at` của ứng dụng làm phiên bản khi nhiều máy chủ có đồng hồ lệch nhau."
@@ -730,6 +862,13 @@
    "vi": "Phải giữ danh sách khóa đã xử lý ít nhất bằng khoảng thời gian event có thể bị giao lại."
   },
   "kind": "single",
+  "objective": {
+   "vi": "Chọn khóa idempotency định danh sự kiện, ổn định qua mọi lần gửi lại."
+  },
+  "tags": [
+   "pattern:keyed-idempotency",
+   "tool:kafka"
+  ],
   "correct": [
    2
   ],
@@ -762,6 +901,13 @@
    "vi": "API thanh toán không hỗ trợ idempotency key. Bạn làm gì?"
   },
   "kind": "single",
+  "objective": {
+   "vi": "Nhận ra khoảng hở giữa ghi nhận khóa và thực hiện tác động ngoài, và đặt chúng vào cùng một ranh giới nguyên tử."
+  },
+  "tags": [
+   "pattern:keyed-idempotency",
+   "tool:kafka"
+  ],
   "correct": [
    1
   ],
@@ -788,6 +934,14 @@
    "vi": "Định danh giao dịch phải ổn định giữa các lần retry (ví dụ ngày chạy hoặc batch id), không phải số ngẫu nhiên mỗi lần."
   },
   "kind": "single",
+  "objective": {
+   "vi": "Phân biệt tính nguyên tử của commit với tính idempotent của lần ghi."
+  },
+  "tags": [
+   "pattern:transactional-writer",
+   "tool:delta",
+   "tool:airflow"
+  ],
   "correct": [
    0
   ],
@@ -814,6 +968,12 @@
    "vi": "Giữ ít nhất hai bản cùng lúc, và cần job dọn các bản cũ."
   },
   "kind": "single",
+  "objective": {
+   "vi": "Dùng dữ liệu bất biến cộng một lớp trỏ để người đọc luôn thấy một bản hoàn chỉnh."
+  },
+  "tags": [
+   "pattern:proxy"
+  ],
   "correct": [
    0
   ],

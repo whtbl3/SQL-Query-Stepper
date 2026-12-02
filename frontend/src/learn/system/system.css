@@ -648,3 +648,77 @@ a.sys-card:hover {
   font-family: var(--font-mono, monospace);
   text-align: right !important;
 }
+
+/* Hints, the objective and the sources (editorial standard, 2026-12-03). */
+.sys-hints {
+  display: grid;
+  gap: 8px;
+  margin-top: 14px;
+}
+.sys-hint {
+  padding: 10px 14px;
+  border-left: 2px solid #f5c46b;
+  border-radius: 0 10px 10px 0;
+  background: color-mix(in srgb, #f5c46b 7%, transparent);
+  color: var(--color-text-2);
+  font-size: 14px;
+  line-height: 1.55;
+}
+.sys-hint span {
+  display: block;
+  margin-bottom: 2px;
+  color: #f5c46b;
+  font: 600 11px / 1.3 var(--font-mono, monospace);
+  text-transform: uppercase;
+}
+.sys-hint p:last-child {
+  margin: 0;
+}
+.sys-hint-button {
+  justify-self: start;
+  padding: 6px 12px;
+  border: 1px dashed color-mix(in srgb, #f5c46b 60%, transparent);
+  border-radius: 8px;
+  background: transparent;
+  color: #f5c46b;
+  font: 500 13px / 1.2 var(--font-body, inherit);
+  cursor: pointer;
+}
+.sys-objective {
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: var(--color-surface-2);
+}
+.sys-sources {
+  margin-top: 24px;
+  padding-top: 14px;
+  border-top: 1px solid var(--color-line-2, var(--color-grid-line));
+}
+.sys-sources h4 {
+  margin: 0 0 8px;
+  color: var(--color-muted);
+  font: 600 11.5px / 1.3 var(--font-mono, monospace);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.sys-page .sys-sources ul {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding-left: 18px;
+  font-size: 13.5px;
+}
+.sys-sources a {
+  color: var(--color-accent);
+}
+.sys-sources small {
+  display: block;
+  color: var(--color-muted);
+  font-size: 12.5px;
+}
+.sys-page .sys-reading :is(td, th) {
+  white-space: normal;
+}
+.sys-page .sys-reading td:first-child {
+  white-space: nowrap;
+}
