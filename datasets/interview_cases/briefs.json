@@ -5917,6 +5917,30 @@
      "With no sessions return `0`, `NULL`, `NULL`.",
      "Return one row; row order does not matter."
     ]
+   },
+   "vi": {
+    "goal": [
+     "Tìm số người xem đồng thời cao nhất của một lớp học trực tiếp và thời điểm đó xảy ra."
+    ],
+    "returns": [
+     [
+      "max_concurrent",
+      "Số người xem cùng lúc cao nhất."
+     ],
+     [
+      "peak_start",
+      "Thời điểm đầu tiên đạt số đó."
+     ],
+     [
+      "peak_end",
+      "Thời điểm đầu tiên sau `peak_start` mà số người giảm xuống dưới `max_concurrent`."
+     ]
+    ],
+    "rules": [
+     "Một người xem trong khoảng [`joined_at`, `left_at`): người rời lúc 19:45 và người vào lúc 19:45 không bao giờ được tính cùng nhau.",
+     "Nếu không có phiên nào, trả về `0`, `NULL`, `NULL`.",
+     "Trả về một dòng; thứ tự dòng không quan trọng."
+    ]
    }
   },
   "sp-islands-01": {
@@ -5937,6 +5961,25 @@
     "rules": [
      "A run may cross a year boundary (Dec → Jan). Ordering in a single month is a streak of 1.",
      "Sort by `longest_streak` descending, then `customer_id` ascending."
+    ]
+   },
+   "vi": {
+    "goal": [
+     "Tìm chuỗi tháng lịch liên tiếp có đơn hàng dài nhất của mỗi khách hàng."
+    ],
+    "returns": [
+     [
+      "customer_id",
+      "Khách hàng."
+     ],
+     [
+      "longest_streak",
+      "Độ dài, tính bằng tháng, của chuỗi tháng liên tiếp dài nhất có ít nhất một đơn."
+     ]
+    ],
+    "rules": [
+     "Chuỗi có thể vắt qua ranh giới năm (tháng 12 → tháng 1). Chỉ đặt hàng trong một tháng là chuỗi 1.",
+     "Sắp xếp theo `longest_streak` giảm dần, rồi `customer_id` tăng dần."
     ]
    }
   },
@@ -5959,6 +6002,25 @@
      "Several logins on one day count once.",
      "Sort by `longest_streak` descending, then `user_id` ascending."
     ]
+   },
+   "vi": {
+    "goal": [
+     "Tìm chuỗi ngày liên tiếp có đăng nhập dài nhất của mỗi người dùng."
+    ],
+    "returns": [
+     [
+      "user_id",
+      "Người dùng."
+     ],
+     [
+      "longest_streak",
+      "Độ dài, tính bằng ngày, của chuỗi ngày liên tiếp dài nhất có ít nhất một lần đăng nhập."
+     ]
+    ],
+    "rules": [
+     "Nhiều lần đăng nhập trong một ngày chỉ tính một lần.",
+     "Sắp xếp theo `longest_streak` giảm dần, rồi `user_id` tăng dần."
+    ]
    }
   },
   "sp-islands-03": {
@@ -5980,6 +6042,25 @@
      "Look only strictly between the smallest and the largest `invoice_no`.",
      "Sort by `gap_start` ascending."
     ]
+   },
+   "vi": {
+    "goal": [
+     "Số hoá đơn phải liên tục. Tìm các số bị thiếu dưới dạng khoảng."
+    ],
+    "returns": [
+     [
+      "gap_start",
+      "Số đầu tiên bị thiếu của một khoảng."
+     ],
+     [
+      "gap_end",
+      "Số cuối cùng bị thiếu của khoảng (gồm cả đầu mút)."
+     ]
+    ],
+    "rules": [
+     "Chỉ xét nằm hẳn giữa `invoice_no` nhỏ nhất và lớn nhất.",
+     "Sắp xếp theo `gap_start` tăng dần."
+    ]
    }
   },
   "sp-islands-04": {
@@ -6000,6 +6081,25 @@
     "rules": [
      "Several rows on one day count once.",
      "Sort by `user_id` ascending."
+    ]
+   },
+   "vi": {
+    "goal": [
+     "Tìm độ dài chuỗi hiện tại của mỗi người dùng: chuỗi ngày liên tiếp kết thúc vào ngày hoạt động gần nhất của họ."
+    ],
+    "returns": [
+     [
+      "user_id",
+      "Người dùng."
+     ],
+     [
+      "current_streak",
+      "Số ngày liên tiếp có hoạt động kết thúc vào ngày hoạt động gần nhất của họ."
+     ]
+    ],
+    "rules": [
+     "Nhiều dòng trong một ngày chỉ tính một lần.",
+     "Sắp xếp theo `user_id` tăng dần."
     ]
    }
   },
@@ -6029,6 +6129,33 @@
     "rules": [
      "Several rows on one day count once.",
      "Sort by `employee`, then `start_date`, both ascending."
+    ]
+   },
+   "vi": {
+    "goal": [
+     "Liệt kê mọi khối ngày làm việc liên tiếp của từng nhân viên."
+    ],
+    "returns": [
+     [
+      "employee",
+      "Nhân viên."
+     ],
+     [
+      "start_date",
+      "Ngày đầu của khối."
+     ],
+     [
+      "end_date",
+      "Ngày cuối của khối."
+     ],
+     [
+      "days",
+      "Số ngày trong khối, gồm cả hai đầu."
+     ]
+    ],
+    "rules": [
+     "Nhiều dòng trong một ngày chỉ tính một lần.",
+     "Sắp xếp theo `employee`, rồi `start_date`, cả hai tăng dần."
     ]
    }
   },
@@ -6076,6 +6203,50 @@
      "Every channel in `channel_churn` appears. A value whose denominator is 0 is `NULL`.",
      "Sort by `channel` ascending."
     ]
+   },
+   "vi": {
+    "goal": [
+     "Ước tính giá trị vòng đời khách hàng (LTV) theo từng kênh thu hút từ dữ liệu 2024: LTV = AOV × tần suất mua × tuổi thọ."
+    ],
+    "returns": [
+     [
+      "channel",
+      "Một kênh từ `channel_churn`."
+     ],
+     [
+      "customers",
+      "Số khách của kênh có ít nhất một đơn được tính."
+     ],
+     [
+      "orders",
+      "Số đơn được tính của những khách đó; 0 nếu không có."
+     ],
+     [
+      "revenue",
+      "Tổng `amount_vnd` của họ; 0 nếu không có."
+     ],
+     [
+      "aov",
+      "`revenue` ÷ `orders` (giá trị đơn trung bình), làm tròn đến đồng."
+     ],
+     [
+      "annual_frequency",
+      "`orders` ÷ `customers`, làm tròn 2 chữ số thập phân."
+     ],
+     [
+      "lifespan_years",
+      "1 ÷ `annual_churn_rate`, làm tròn 2 chữ số thập phân; `NULL` khi tỷ lệ bằng 0."
+     ],
+     [
+      "ltv",
+      "aov × annual_frequency × lifespan_years tính từ các giá trị chưa làm tròn, rồi làm tròn đến đồng."
+     ]
+    ],
+    "rules": [
+     "Chỉ các đơn có `status = 'delivered'` đặt trong năm 2024 được tính.",
+     "Mọi kênh trong `channel_churn` đều xuất hiện. Giá trị có mẫu số bằng 0 là `NULL`.",
+     "Sắp xếp theo `channel` tăng dần."
+    ]
    }
   },
   "sp-ltv-02": {
@@ -6102,6 +6273,31 @@
      "The window runs from the first order date to first date + 89 days, both included.",
      "A customer is mature when first date + 89 ≤ 2024-12-31; others are left out completely.",
      "Sort by `acquisition_month` ascending."
+    ]
+   },
+   "vi": {
+    "goal": [
+     "Đo mức chi tiêu của các khách hàng đã \"đủ chín\" trong 90 ngày đầu, theo tháng thu hút, tính đến 2024-12-31."
+    ],
+    "returns": [
+     [
+      "acquisition_month",
+      "Tháng có đơn đầu tiên được tính của khách, `'YYYY-MM'`."
+     ],
+     [
+      "customers",
+      "Số khách đủ chín được thu hút trong tháng đó."
+     ],
+     [
+      "avg_value_90d",
+      "Trung bình trên họ của tổng `amount_vnd` trong cửa sổ 90 ngày của mỗi người, làm tròn đến đồng."
+     ]
+    ],
+    "rules": [
+     "Chỉ các đơn có `status = 'delivered'` được tính.",
+     "Cửa sổ chạy từ ngày đơn đầu tiên đến ngày đầu tiên + 89 ngày, gồm cả hai đầu.",
+     "Một khách là đủ chín khi ngày đầu tiên + 89 ≤ 2024-12-31; những khách khác bị loại hoàn toàn.",
+     "Sắp xếp theo `acquisition_month` tăng dần."
     ]
    }
   },
@@ -6140,6 +6336,41 @@
      "Only orders with `status = 'delivered'` count.",
      "Sort by `cohort_month` ascending."
     ]
+   },
+   "vi": {
+    "goal": [
+     "Với mỗi cohort, tìm bao nhiêu phần doanh thu trọn đời đến từ tháng đầu tiên của khách hàng."
+    ],
+    "returns": [
+     [
+      "cohort_month",
+      "Tháng có đơn đầu tiên được tính của khách, `'YYYY-MM'`."
+     ],
+     [
+      "customers",
+      "Số khách trong cohort."
+     ],
+     [
+      "first_month_revenue",
+      "Tổng doanh thu của họ trong tháng lịch đó."
+     ],
+     [
+      "lifetime_revenue",
+      "Tổng toàn bộ doanh thu của họ."
+     ],
+     [
+      "share_of_totals_pct",
+      "`first_month_revenue` ÷ `lifetime_revenue` × 100, làm tròn 1 chữ số thập phân."
+     ],
+     [
+      "avg_customer_share_pct",
+      "Trung bình trên các khách của (doanh thu tháng đầu của họ ÷ doanh thu trọn đời của họ × 100), làm tròn 1 chữ số thập phân."
+     ]
+    ],
+    "rules": [
+     "Chỉ các đơn có `status = 'delivered'` được tính.",
+     "Sắp xếp theo `cohort_month` tăng dần."
+    ]
    }
   },
   "sp-ltv-04": {
@@ -6169,6 +6400,34 @@
      "Only orders with `status = 'delivered'` up to 2024-06-30 count.",
      "Every offset from 0 to the report end appears, even months with no revenue.",
      "Sort by `cohort_month`, then `month_offset`, both ascending."
+    ]
+   },
+   "vi": {
+    "goal": [
+     "Cho thấy LTV luỹ kế trên mỗi khách của từng cohort theo thời gian, đến cuối báo cáo là 2024-06."
+    ],
+    "returns": [
+     [
+      "cohort_month",
+      "Tháng có đơn đầu tiên được tính của khách, `'YYYY-MM'`."
+     ],
+     [
+      "month_offset",
+      "Số tháng kể từ tháng cohort: 0, 1, … đến 2024-06."
+     ],
+     [
+      "cohort_size",
+      "Số khách trong cohort."
+     ],
+     [
+      "cum_ltv",
+      "Doanh thu của các khách trong cohort từ tháng cohort đến hết tháng này ÷ `cohort_size`, làm tròn đến đồng."
+     ]
+    ],
+    "rules": [
+     "Chỉ các đơn có `status = 'delivered'` đến hết 2024-06-30 được tính.",
+     "Mọi offset từ 0 đến cuối báo cáo đều xuất hiện, kể cả tháng không có doanh thu.",
+     "Sắp xếp theo `cohort_month`, rồi `month_offset`, cả hai tăng dần."
     ]
    }
   },
@@ -6207,6 +6466,41 @@
      "Products with a `NULL` price are ignored everywhere.",
      "Sort by `category` ascending."
     ]
+   },
+   "vi": {
+    "goal": [
+     "So sánh giá trung bình với giá điển hình (trung vị) của mỗi danh mục."
+    ],
+    "returns": [
+     [
+      "category",
+      "Danh mục có ít nhất một sản phẩm có giá."
+     ],
+     [
+      "products",
+      "Số sản phẩm có giá."
+     ],
+     [
+      "avg_price",
+      "`price_vnd` trung bình, làm tròn đến đồng."
+     ],
+     [
+      "median_price",
+      "`PERCENTILE_CONT(0.5)`: trung bình của hai giá ở giữa khi số lượng chẵn; làm tròn đến đồng."
+     ],
+     [
+      "median_disc",
+      "`PERCENTILE_DISC(0.5)`: giá thấp hơn trong hai giá ở giữa khi số lượng chẵn."
+     ],
+     [
+      "shape",
+      "`'right-skewed'` nếu avg > 1.2 × median, `'left-skewed'` nếu avg < 0.8 × median, còn lại `'balanced'` (so sánh các giá trị chưa làm tròn)."
+     ]
+    ],
+    "rules": [
+     "Sản phẩm có giá `NULL` bị bỏ qua ở mọi nơi.",
+     "Sắp xếp theo `category` tăng dần."
+    ]
    }
   },
   "sp-median-02": {
@@ -6229,6 +6523,27 @@
      "Departments where every salary is `NULL` are left out.",
      "`PERCENTILE_CONT` and `PERCENTILE_DISC` are not allowed.",
      "Sort by `department` ascending."
+    ]
+   },
+   "vi": {
+    "goal": [
+     "Tính lương trung vị của mỗi phòng ban mà không dùng các hàm phân vị."
+    ],
+    "returns": [
+     [
+      "department",
+      "Phòng ban."
+     ],
+     [
+      "median_salary",
+      "Trung vị các giá trị `salary_vnd` khác NULL của phòng ban (trung bình của hai giá trị ở giữa khi số lượng chẵn), làm tròn 1 chữ số thập phân."
+     ]
+    ],
+    "rules": [
+     "Các mức lương bằng nhau là các giá trị riêng biệt: 20, 25, 25, 40 có trung vị 25.",
+     "Phòng ban mà mọi mức lương đều `NULL` thì bị loại.",
+     "Không được dùng `PERCENTILE_CONT` và `PERCENTILE_DISC`.",
+     "Sắp xếp theo `department` tăng dần."
     ]
    }
   },
@@ -6255,6 +6570,30 @@
      "`orders` may be 0 and rows are not sorted.",
      "Do not expand into one row per order: `generate_series`, `unnest` and recursive CTEs are not allowed.",
      "Sort by `store` ascending."
+    ]
+   },
+   "vi": {
+    "goal": [
+     "Mỗi dòng cho biết có bao nhiêu đơn của một cửa hàng có một số lượng món nhất định. Tìm cỡ giỏ hàng trung vị của mỗi cửa hàng mà không mở rộng bảng."
+    ],
+    "returns": [
+     [
+      "store",
+      "Cửa hàng có ít nhất một đơn."
+     ],
+     [
+      "total_orders",
+      "Tổng `orders` của cửa hàng."
+     ],
+     [
+      "median_items",
+      "Trung vị `items` trên mỗi đơn nếu liệt kê từng đơn một (giá trị ở giữa, hoặc trung bình hai giá trị ở giữa khi `total_orders` chẵn), làm tròn 1 chữ số thập phân."
+     ]
+    ],
+    "rules": [
+     "`orders` có thể bằng 0 và các dòng không được sắp xếp.",
+     "Không mở rộng thành một dòng cho mỗi đơn: không được dùng `generate_series`, `unnest` và CTE đệ quy.",
+     "Sắp xếp theo `store` tăng dần."
     ]
    }
   },
@@ -6285,6 +6624,33 @@
      "The window is the row plus up to 2 rows before and 2 rows after it in `sale_date` order, counted in rows (missing dates are skipped). Near the ends it has 3 or 4 rows.",
      "Sort by `sale_date` ascending."
     ]
+   },
+   "vi": {
+    "goal": [
+     "So sánh trung bình trượt 5 dòng có tâm với trung vị trượt của doanh thu theo ngày."
+    ],
+    "returns": [
+     [
+      "sale_date",
+      "Ngày."
+     ],
+     [
+      "revenue_m",
+      "Doanh thu của ngày đó (triệu đồng)."
+     ],
+     [
+      "rolling_avg",
+      "Trung bình `revenue_m` trên cửa sổ, làm tròn 1 chữ số thập phân."
+     ],
+     [
+      "rolling_median",
+      "Trung vị trên cửa sổ (trung bình của hai giá trị ở giữa khi cửa sổ có 4 dòng), làm tròn 1 chữ số thập phân."
+     ]
+    ],
+    "rules": [
+     "Cửa sổ gồm dòng hiện tại cộng tối đa 2 dòng trước và 2 dòng sau theo thứ tự `sale_date`, đếm theo dòng (ngày bị thiếu bị bỏ qua). Ở gần hai đầu, cửa sổ có 3 hoặc 4 dòng.",
+     "Sắp xếp theo `sale_date` tăng dần."
+    ]
    }
   },
   "sp-misc-01": {
@@ -6312,6 +6678,32 @@
     ],
     "rules": [
      "Sort by `sale_date` ascending."
+    ]
+   },
+   "vi": {
+    "goal": [
+     "Thêm tổng luỹ kế và trung bình trượt 3 ngày vào doanh số theo ngày."
+    ],
+    "returns": [
+     [
+      "sale_date",
+      "Ngày (một dòng mỗi ngày)."
+     ],
+     [
+      "amount",
+      "Doanh thu của ngày đó."
+     ],
+     [
+      "running_total",
+      "Tổng `amount` từ ngày đầu tiên đến ngày này."
+     ],
+     [
+      "moving_avg_3",
+      "Trung bình `amount` của ngày này và tối đa 2 dòng trước, làm tròn 2 chữ số thập phân."
+     ]
+    ],
+    "rules": [
+     "Sắp xếp theo `sale_date` tăng dần."
     ]
    }
   },
@@ -6341,6 +6733,32 @@
     "rules": [
      "Sort by `category`, then `product_name`, both ascending."
     ]
+   },
+   "vi": {
+    "goal": [
+     "Cho biết mỗi sản phẩm chiếm bao nhiêu phần doanh số của danh mục của nó."
+    ],
+    "returns": [
+     [
+      "category",
+      "Danh mục."
+     ],
+     [
+      "product_name",
+      "Sản phẩm."
+     ],
+     [
+      "total_sold",
+      "Tổng `amount` các giao dịch của sản phẩm."
+     ],
+     [
+      "pct_of_category",
+      "`total_sold` ÷ tổng của danh mục × 100, làm tròn 2 chữ số thập phân."
+     ]
+    ],
+    "rules": [
+     "Sắp xếp theo `category`, rồi `product_name`, cả hai tăng dần."
+    ]
    }
   },
   "sp-misc-03": {
@@ -6369,6 +6787,32 @@
     "rules": [
      "Sort by `month` ascending."
     ]
+   },
+   "vi": {
+    "goal": [
+     "Tính tăng trưởng doanh thu theo tháng so với tháng trước."
+    ],
+    "returns": [
+     [
+      "month",
+      "Tháng, như trong bảng."
+     ],
+     [
+      "revenue",
+      "Doanh thu của tháng."
+     ],
+     [
+      "prev_revenue",
+      "Doanh thu của dòng liền trước; `NULL` cho tháng đầu tiên."
+     ],
+     [
+      "pct_change",
+      "(`revenue` − `prev_revenue`) × 100 ÷ `prev_revenue`, làm tròn 1 chữ số thập phân; `NULL` cho tháng đầu tiên hoặc khi `prev_revenue` bằng 0."
+     ]
+    ],
+    "rules": [
+     "Sắp xếp theo `month` tăng dần."
+    ]
    }
   },
   "sp-misc-04": {
@@ -6389,6 +6833,24 @@
     "rules": [
      "Sort by `department` ascending."
     ]
+   },
+   "vi": {
+    "goal": [
+     "Tính lương trung vị của mỗi phòng ban."
+    ],
+    "returns": [
+     [
+      "department",
+      "Phòng ban."
+     ],
+     [
+      "median_salary",
+      "Trung vị các mức lương khác NULL của phòng ban (trung bình của hai giá trị ở giữa khi số lượng chẵn), làm tròn 1 chữ số thập phân."
+     ]
+    ],
+    "rules": [
+     "Sắp xếp theo `department` tăng dần."
+    ]
    }
   },
   "sp-misc-05": {
@@ -6408,6 +6870,24 @@
     ],
     "rules": [
      "Sort by `sale_date` ascending."
+    ]
+   },
+   "vi": {
+    "goal": [
+     "Cho biết doanh thu theo ngày của mọi ngày lịch, kể cả những ngày không có giao dịch bán."
+    ],
+    "returns": [
+     [
+      "sale_date",
+      "Mọi ngày từ `sale_date` đầu tiên đến cuối cùng."
+     ],
+     [
+      "revenue",
+      "Tổng `amount` của ngày đó; 0 vào những ngày không có giao dịch bán."
+     ]
+    ],
+    "rules": [
+     "Sắp xếp theo `sale_date` tăng dần."
     ]
    }
   },
@@ -6437,6 +6917,33 @@
     "rules": [
      "Compare with year − 1 exactly: if a year is missing, do not fall back to an earlier one.",
      "Sort by `yr`, then `qtr`, both ascending."
+    ]
+   },
+   "vi": {
+    "goal": [
+     "So sánh doanh thu của mỗi quý với cùng quý của năm trước."
+    ],
+    "returns": [
+     [
+      "yr",
+      "Năm."
+     ],
+     [
+      "qtr",
+      "Quý."
+     ],
+     [
+      "revenue",
+      "Doanh thu của quý."
+     ],
+     [
+      "yoy_pct",
+      "Tăng trưởng theo % so với cùng quý một năm trước, làm tròn 1 chữ số thập phân; `NULL` khi quý đó không có trong bảng."
+     ]
+    ],
+    "rules": [
+     "So sánh chính xác với năm − 1: nếu thiếu một năm, không được lấy năm sớm hơn thay thế.",
+     "Sắp xếp theo `yr`, rồi `qtr`, cả hai tăng dần."
     ]
    }
   },
@@ -6471,6 +6978,37 @@
      "A price is valid from `valid_from` (included) until the next change of the same product.",
      "Sort by `order_id`, then `product_id`, both ascending."
     ]
+   },
+   "vi": {
+    "goal": [
+     "Định giá mỗi dòng đơn hàng bằng mức giá có hiệu lực vào ngày đặt hàng (nối theo thời điểm — as-of join)."
+    ],
+    "returns": [
+     [
+      "order_id",
+      "Đơn hàng."
+     ],
+     [
+      "product_id",
+      "Sản phẩm."
+     ],
+     [
+      "order_date",
+      "Ngày đặt hàng."
+     ],
+     [
+      "unit_price",
+      "`price_vnd` của lần thay đổi mới nhất có `valid_from` không muộn hơn `order_date`; `NULL` nếu sản phẩm chưa có giá."
+     ],
+     [
+      "line_total",
+      "`unit_price` × `qty`."
+     ]
+    ],
+    "rules": [
+     "Một mức giá có hiệu lực từ `valid_from` (gồm cả ngày đó) cho đến lần thay đổi kế tiếp của cùng sản phẩm.",
+     "Sắp xếp theo `order_id`, rồi `product_id`, cả hai tăng dần."
+    ]
    }
   },
   "sp-misc-08": {
@@ -6500,6 +7038,34 @@
      "Sort each order's events by `event_time`; each event forms the pair (previous status or `NULL`, own status).",
      "Return the events whose pair is not in `allowed`. In `allowed`, `from_status` `NULL` means \"first event\".",
      "Sort by `order_id`, then `event_time`, both ascending."
+    ]
+   },
+   "vi": {
+    "goal": [
+     "Tìm các sự kiện của đơn hàng vi phạm máy trạng thái created → paid → shipped → delivered."
+    ],
+    "returns": [
+     [
+      "order_id",
+      "Đơn hàng."
+     ],
+     [
+      "event_time",
+      "Thời điểm sự kiện xảy ra."
+     ],
+     [
+      "from_status",
+      "Trạng thái của sự kiện liền trước của đơn; `NULL` cho sự kiện đầu tiên."
+     ],
+     [
+      "to_status",
+      "Trạng thái của chính sự kiện đó."
+     ]
+    ],
+    "rules": [
+     "Sắp xếp các sự kiện của mỗi đơn theo `event_time`; mỗi sự kiện tạo thành một cặp (trạng thái trước hoặc `NULL`, trạng thái của nó).",
+     "Trả về các sự kiện có cặp không nằm trong `allowed`. Trong `allowed`, `from_status` là `NULL` nghĩa là \"sự kiện đầu tiên\".",
+     "Sắp xếp theo `order_id`, rồi `event_time`, cả hai tăng dần."
     ]
    }
   },
@@ -6533,6 +7099,36 @@
     "rules": [
      "Sort by `product` ascending."
     ]
+   },
+   "vi": {
+    "goal": [
+     "Xoay (pivot) doanh thu 2024 thành một cột cho mỗi quý."
+    ],
+    "returns": [
+     [
+      "product",
+      "Sản phẩm."
+     ],
+     [
+      "q1",
+      "Tổng `amount` trong tháng 1–3 năm 2024; 0 nếu không có."
+     ],
+     [
+      "q2",
+      "Tháng 4–6 năm 2024; 0 nếu không có."
+     ],
+     [
+      "q3",
+      "Tháng 7–9 năm 2024; 0 nếu không có."
+     ],
+     [
+      "q4",
+      "Tháng 10–12 năm 2024; 0 nếu không có."
+     ]
+    ],
+    "rules": [
+     "Sắp xếp theo `product` tăng dần."
+    ]
    }
   },
   "sp-pivot-02": {
@@ -6562,6 +7158,33 @@
      "Orders with any other status are counted in none of the columns.",
      "Sort by `customer` ascending."
     ]
+   },
+   "vi": {
+    "goal": [
+     "Đếm số đơn của mỗi khách hàng theo trạng thái, mỗi trạng thái một cột."
+    ],
+    "returns": [
+     [
+      "customer",
+      "Khách hàng."
+     ],
+     [
+      "pending",
+      "Số đơn có `status = 'pending'`; 0 nếu không có."
+     ],
+     [
+      "shipped",
+      "Số đơn có `status = 'shipped'`; 0 nếu không có."
+     ],
+     [
+      "cancelled",
+      "Số đơn có `status = 'cancelled'`; 0 nếu không có."
+     ]
+    ],
+    "rules": [
+     "Các đơn có trạng thái khác không được tính vào cột nào.",
+     "Sắp xếp theo `customer` tăng dần."
+    ]
    }
   },
   "sp-pivot-03": {
@@ -6587,6 +7210,29 @@
      "Skip subjects whose score is `NULL`.",
      "Sort by `student`, then `subject`, both ascending."
     ]
+   },
+   "vi": {
+    "goal": [
+     "Bỏ xoay (unpivot) ba cột điểm của mỗi học sinh thành các dòng."
+    ],
+    "returns": [
+     [
+      "student",
+      "Học sinh."
+     ],
+     [
+      "subject",
+      "`'math'`, `'physics'` hoặc `'chem'`."
+     ],
+     [
+      "score",
+      "Điểm ở cột đó."
+     ]
+    ],
+    "rules": [
+     "Bỏ qua các môn có điểm là `NULL`.",
+     "Sắp xếp theo `student`, rồi `subject`, cả hai tăng dần."
+    ]
    }
   },
   "sp-recursive-01": {
@@ -6607,6 +7253,25 @@
     "rules": [
      "`parent_id` is the unit above; it is `NULL` for the root.",
      "Sort by `name` ascending."
+    ]
+   },
+   "vi": {
+    "goal": [
+     "Tính tổng ngân sách của mỗi đơn vị tổ chức cùng với mọi đơn vị bên dưới nó."
+    ],
+    "returns": [
+     [
+      "name",
+      "Đơn vị."
+     ],
+     [
+      "total_budget",
+      "`budget` của chính nó cộng ngân sách của mọi đơn vị bên dưới, ở mọi độ sâu."
+     ]
+    ],
+    "rules": [
+     "`parent_id` là đơn vị cấp trên; nó là `NULL` ở gốc.",
+     "Sắp xếp theo `name` tăng dần."
     ]
    }
   },
@@ -6631,6 +7296,28 @@
     ],
     "rules": [
      "Sort by `emp_id` ascending (it is not returned)."
+    ]
+   },
+   "vi": {
+    "goal": [
+     "Cho biết chuỗi báo cáo và độ sâu của mỗi nhân viên."
+    ],
+    "returns": [
+     [
+      "name",
+      "Nhân viên."
+     ],
+     [
+      "depth",
+      "Số quản lý ở trên họ; 0 với người không có quản lý."
+     ],
+     [
+      "path",
+      "Tên từ quản lý cao nhất xuống đến nhân viên, nối bằng `' > '`."
+     ]
+    ],
+    "rules": [
+     "Sắp xếp theo `emp_id` tăng dần (cột này không được trả về)."
     ]
    }
   },
@@ -6660,6 +7347,33 @@
     "rules": [
      "Only orders with `status = 'delivered'` count (`'cancelled'` and `'returned'` do not).",
      "Sort by `customer_id` ascending."
+    ]
+   },
+   "vi": {
+    "goal": [
+     "Tính các giá trị recency, frequency và monetary thô của mỗi khách hàng, tính đến 2024-12-31."
+    ],
+    "returns": [
+     [
+      "customer_id",
+      "Khách hàng có ít nhất một đơn đã giao."
+     ],
+     [
+      "recency_days",
+      "2024-12-31 − ngày của đơn đã giao gần nhất của khách (đơn vào 2024-12-31 cho 0)."
+     ],
+     [
+      "frequency",
+      "Số đơn đã giao của khách."
+     ],
+     [
+      "monetary",
+      "Tổng `amount_vnd` của các đơn đó."
+     ]
+    ],
+    "rules": [
+     "Chỉ các đơn có `status = 'delivered'` được tính (`'cancelled'` và `'returned'` thì không).",
+     "Sắp xếp theo `customer_id` tăng dần."
     ]
    }
   },
@@ -6696,6 +7410,39 @@
      "Every member appears, including those with no orders.",
      "Sort by `net_spend` descending, then `customer_id` ascending."
     ]
+   },
+   "vi": {
+    "goal": [
+     "Xác định hạng thành viên năm 2025 của mỗi thành viên từ hoạt động năm 2024."
+    ],
+    "returns": [
+     [
+      "customer_id",
+      "Thành viên."
+     ],
+     [
+      "full_name",
+      "Tên thành viên."
+     ],
+     [
+      "orders_2024",
+      "Số đơn được tính."
+     ],
+     [
+      "net_spend",
+      "Tổng `amount_vnd` của các đơn được tính trừ mọi khoản hoàn tiền của các đơn đó; 0 nếu không có."
+     ],
+     [
+      "tier",
+      "Quy tắc đầu tiên khớp: `'Diamond'` (`net_spend` ≥ 10.000.000 và `orders_2024` ≥ 5), `'Gold'` (`net_spend` ≥ 3.000.000), còn lại `'Standard'`."
+     ]
+    ],
+    "rules": [
+     "Chỉ đếm các đơn có `status = 'delivered'` và `order_date` trong năm 2024.",
+     "Một đơn có thể có nhiều khoản hoàn tiền; đơn đã hoàn tiền vẫn được tính trong `orders_2024`.",
+     "Mọi thành viên đều xuất hiện, kể cả người chưa có đơn.",
+     "Sắp xếp theo `net_spend` giảm dần, rồi `customer_id` tăng dần."
+    ]
    }
   },
   "sp-rfm-03": {
@@ -6730,6 +7477,38 @@
      "A value in no range, or `NULL`, scores 0.",
      "Sort by `customer_id` ascending."
     ]
+   },
+   "vi": {
+    "goal": [
+     "Chấm điểm khách hàng từ một bảng ngưỡng."
+    ],
+    "returns": [
+     [
+      "customer_id",
+      "Khách hàng."
+     ],
+     [
+      "r_score",
+      "Điểm của `recency_days` theo các khoảng `'R'`."
+     ],
+     [
+      "f_score",
+      "Điểm của `frequency` theo các khoảng `'F'`."
+     ],
+     [
+      "m_score",
+      "Điểm của `monetary_vnd` theo các khoảng `'M'`."
+     ],
+     [
+      "rfm_code",
+      "Ba điểm ghép lại thành chuỗi, ví dụ `'524'`."
+     ]
+    ],
+    "rules": [
+     "Một giá trị v nhận `score` của một khoảng khi `min_value` ≤ v ≤ `max_value`; `max_value` là `NULL` nghĩa là không có cận trên.",
+     "Giá trị không thuộc khoảng nào, hoặc là `NULL`, được 0 điểm.",
+     "Sắp xếp theo `customer_id` tăng dần."
+    ]
    }
   },
   "sp-rfm-04": {
@@ -6761,6 +7540,35 @@
      "With no delivered orders return `0`, `0`, `NULL`, `NULL`.",
      "Return one row; row order does not matter."
     ]
+   },
+   "vi": {
+    "goal": [
+     "Kiểm tra quy tắc 80/20: bao nhiêu phần trăm khách hàng mang lại 80% doanh thu."
+    ],
+    "returns": [
+     [
+      "total_customers",
+      "Số khách có ít nhất một đơn đã giao."
+     ],
+     [
+      "top_customers",
+      "Số khách trong nhóm đầu."
+     ],
+     [
+      "top_customers_pct",
+      "`top_customers` ÷ `total_customers` × 100, làm tròn 1 chữ số thập phân."
+     ],
+     [
+      "top_revenue_pct",
+      "Doanh thu của nhóm đầu ÷ tổng doanh thu × 100, làm tròn 1 chữ số thập phân."
+     ]
+    ],
+    "rules": [
+     "Doanh thu của một khách = tổng `amount_vnd` các đơn `'delivered'` của họ.",
+     "Một khách thuộc nhóm đầu khi doanh thu của tất cả các khách có doanh thu lớn hơn hẳn họ còn dưới 80% tổng (vì vậy các khách có doanh thu bằng nhau đều vào hoặc đều ra).",
+     "Nếu không có đơn đã giao, trả về `0`, `0`, `NULL`, `NULL`.",
+     "Trả về một dòng; thứ tự dòng không quan trọng."
+    ]
    }
   },
   "sp-rfm-05": {
@@ -6791,6 +7599,34 @@
      "Scores are integers.",
      "Sort by `customer_id` ascending."
     ]
+   },
+   "vi": {
+    "goal": [
+     "Cho điểm theo ngũ phân vị (1–5) sao cho các giá trị bằng nhau luôn nhận điểm bằng nhau."
+    ],
+    "returns": [
+     [
+      "customer_id",
+      "Khách hàng."
+     ],
+     [
+      "r_score",
+      "CEILING(5 × k ÷ n), k = số khách có `recency_days` ≥ của khách này (người mua gần đây nhất được 5)."
+     ],
+     [
+      "f_score",
+      "CEILING(5 × k ÷ n), k = số khách có `frequency` ≤ của khách này."
+     ],
+     [
+      "m_score",
+      "CEILING(5 × k ÷ n), k = số khách có `monetary_vnd` ≤ của khách này."
+     ]
+    ],
+    "rules": [
+     "n = số khách trong `customer_metrics`; k tính cả chính khách đó.",
+     "Điểm là số nguyên.",
+     "Sắp xếp theo `customer_id` tăng dần."
+    ]
    }
   },
   "sp-rfm-06": {
@@ -6816,6 +7652,30 @@
      "A code matches a rule when it matches the POSIX regular expression in `pattern` (patterns are already anchored with `^…$`).",
      "Rules overlap; only the lowest priority number wins.",
      "Sort by `customer_id` ascending."
+    ]
+   },
+   "vi": {
+    "goal": [
+     "Biến điểm RFM của mỗi khách hàng thành một mã và ánh xạ nó sang một phân khúc qua bảng quy tắc."
+    ],
+    "returns": [
+     [
+      "customer_id",
+      "Khách hàng."
+     ],
+     [
+      "rfm_code",
+      "`r_score`, `f_score`, `m_score` ghép lại thành chuỗi, ví dụ `'545'`."
+     ],
+     [
+      "segment",
+      "`segment` của quy tắc khớp có số `priority` thấp nhất; `'Unclassified'` nếu không quy tắc nào khớp."
+     ]
+    ],
+    "rules": [
+     "Một mã khớp một quy tắc khi nó khớp biểu thức chính quy POSIX trong `pattern` (các mẫu đã được neo sẵn bằng `^…$`).",
+     "Các quy tắc chồng lấn nhau; chỉ quy tắc có số priority thấp nhất thắng.",
+     "Sắp xếp theo `customer_id` tăng dần."
     ]
    }
   },
@@ -6847,6 +7707,34 @@
      "Keep only `emp_salary` strictly greater than `mgr_salary`.",
      "Sort by `employee` ascending."
     ]
+   },
+   "vi": {
+    "goal": [
+     "Tìm các nhân viên có lương cao hơn quản lý trực tiếp của họ."
+    ],
+    "returns": [
+     [
+      "employee",
+      "Tên nhân viên."
+     ],
+     [
+      "emp_salary",
+      "Lương của nhân viên."
+     ],
+     [
+      "manager",
+      "Tên quản lý."
+     ],
+     [
+      "mgr_salary",
+      "Lương của quản lý."
+     ]
+    ],
+    "rules": [
+     "Quản lý là dòng có `emp_id` bằng `manager_id` của nhân viên.",
+     "Chỉ giữ các dòng có `emp_salary` lớn hơn hẳn `mgr_salary`.",
+     "Sắp xếp theo `employee` tăng dần."
+    ]
    }
   },
   "sp-selfjoin-02": {
@@ -6876,6 +7764,33 @@
      "Each pair appears once, never a product with itself.",
      "Sort by `product_1`, then `product_2`, both ascending."
     ]
+   },
+   "vi": {
+    "goal": [
+     "Liệt kê các cặp sản phẩm cùng danh mục có cùng giá."
+    ],
+    "returns": [
+     [
+      "product_1",
+      "Tên sản phẩm có `product_id` nhỏ hơn."
+     ],
+     [
+      "product_2",
+      "Tên sản phẩm còn lại."
+     ],
+     [
+      "category",
+      "Danh mục của chúng."
+     ],
+     [
+      "price",
+      "Mức giá chung của chúng."
+     ]
+    ],
+    "rules": [
+     "Mỗi cặp xuất hiện một lần, không bao giờ ghép một sản phẩm với chính nó.",
+     "Sắp xếp theo `product_1`, rồi `product_2`, cả hai tăng dần."
+    ]
    }
   },
   "sp-selfjoin-03": {
@@ -6892,6 +7807,21 @@
     "rules": [
      "Compare with `record_date` − 1 day exactly; if that day is missing, there is no comparison and the day is not returned.",
      "Sort by `record_date` ascending."
+    ]
+   },
+   "vi": {
+    "goal": [
+     "Tìm những ngày ấm hơn ngày hôm trước."
+    ],
+    "returns": [
+     [
+      "record_date",
+      "Ngày có `temp` cao hơn ngày lịch liền trước."
+     ]
+    ],
+    "rules": [
+     "So sánh chính xác với `record_date` − 1 ngày; nếu ngày đó bị thiếu thì không có phép so sánh và ngày này không được trả về.",
+     "Sắp xếp theo `record_date` tăng dần."
     ]
    }
   },
@@ -6925,6 +7855,37 @@
     "rules": [
      "A new session starts when the gap since the user's previous event is more than 30 minutes (exactly 30 minutes stays in the session).",
      "Sort by `user_id`, then `session_no`, both ascending."
+    ]
+   },
+   "vi": {
+    "goal": [
+     "Chia các sự kiện của mỗi người dùng thành các phiên (session) và tóm tắt từng phiên."
+    ],
+    "returns": [
+     [
+      "user_id",
+      "Người dùng."
+     ],
+     [
+      "session_no",
+      "Số thứ tự phiên của người dùng đó: 1, 2, …"
+     ],
+     [
+      "session_start",
+      "Thời điểm của sự kiện đầu tiên trong phiên."
+     ],
+     [
+      "session_end",
+      "Thời điểm của sự kiện cuối cùng trong phiên."
+     ],
+     [
+      "events",
+      "Số sự kiện trong phiên."
+     ]
+    ],
+    "rules": [
+     "Một phiên mới bắt đầu khi khoảng cách so với sự kiện trước đó của người dùng lớn hơn 30 phút (đúng 30 phút vẫn thuộc cùng phiên).",
+     "Sắp xếp theo `user_id`, rồi `session_no`, cả hai tăng dần."
     ]
    }
   },
