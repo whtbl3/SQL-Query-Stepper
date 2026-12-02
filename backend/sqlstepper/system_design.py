@@ -59,6 +59,16 @@ def _permutation(value, size: int) -> list[int] | None:
     return found if found is not None and sorted(found) == list(range(size)) else None
 
 
+# A case counts as passed (XP, chalk, "right") from this share of its 100 points.
+CASE_PASS = 0.8
+
+
+def _choice_score(choice: list[int], correct: list[int]) -> float:
+    """Each right pick counts, each wrong pick takes one away; never below zero."""
+    picked, right = set(choice), set(correct)
+    return max(0, len(picked & right) - len(picked - right)) / len(right)
+
+
 def grade(item_id: str, body: dict) -> dict:
     """The verdict, a score from 0 to 1, and the full answer to read."""
     shown = item(item_id)
@@ -68,12 +78,27 @@ def grade(item_id: str, body: dict) -> dict:
         choice = _indices(body.get("choice"), len(shown["options"]))
         if not choice:
             raise HTTPException(422, {"message": "Pick at least one option."})
-        picked, right = set(choice), set(key["correct"])
-        if kind == "single" and len(picked) != 1:
+        if kind == "single" and len(set(choice)) != 1:
             raise HTTPException(422, {"message": "Pick one option."})
-        # Multi: each right pick counts, each wrong pick takes one away; never below zero.
-        score = max(0, len(picked & right) - len(picked - right)) / len(right)
-        verdict = {"correct": picked == right, "score": round(score, 3)}
+        score = _choice_score(choice, key["correct"])
+        verdict = {"correct": set(choice) == set(key["correct"]), "score": round(score, 3)}
+    elif kind == "case":
+        given = body.get("answers")
+        steps = shown["steps"]
+        if not isinstance(given, list) or len(given) != len(steps):
+            raise HTTPException(422, {"message": "Answer every step."})
+        points = []
+        for step, choice, rubric in zip(steps, given, key["steps"], strict=True):
+            choice = _indices(choice, len(step["options"]))
+            if not choice or (step["kind"] == "single" and len(set(choice)) != 1):
+                raise HTTPException(422, {"message": "Answer every step."})
+            points.append(round(_choice_score(choice, rubric["correct"]) * rubric["points"], 1))
+        total = sum(points)
+        verdict = {
+            "correct": total >= CASE_PASS * 100,
+            "score": round(total / 100, 3),
+            "points": points,
+        }
     elif kind == "ordering":
         order = _permutation(body.get("order"), len(shown["steps"]))
         if order is None:

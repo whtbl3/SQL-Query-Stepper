@@ -28,6 +28,7 @@ class CheckIn(BaseModel):
     choice: list[int] | None = Field(default=None, max_length=8)
     pairs: list[int] | None = Field(default=None, max_length=12)
     order: list[int] | None = Field(default=None, max_length=12)
+    answers: list[list[int]] | None = Field(default=None, max_length=10)
 
 
 @router.post("/{item_id}/check")

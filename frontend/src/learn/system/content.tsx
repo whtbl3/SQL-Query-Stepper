@@ -4,7 +4,7 @@ import type { ContentLang } from "../../content/lang";
 /** System Design's catalog and grading (spec 067). Texts are Vietnamese first; English is
  *  added later, so a text may have only `vi`. */
 export type Text = { vi: string; en?: string };
-export type Kind = "single" | "multi" | "ordering" | "matching";
+export type Kind = "single" | "multi" | "ordering" | "matching" | "case";
 
 export interface SysItem {
   id: string;
@@ -17,12 +17,25 @@ export interface SysItem {
   prompt: Text;
   options?: Text[];
   steps?: Text[];
+  /** A case's decisions (rubric hidden until submit). */
+  caseSteps?: CaseStep[];
+  requirements?: [Text, Text][];
   left?: Text[];
   right?: Text[];
 }
 
+export interface CaseStep {
+  kind: "single" | "multi";
+  prompt: Text;
+  options: Text[];
+}
+
 export interface SysNode {
   id: string;
+  kind: "group" | "pattern";
+  /** A pattern's group. */
+  group?: string;
+  subgroups?: { label: Text; items: string[] }[];
   title: Text;
   summary: Text;
   reading: Text;
@@ -46,12 +59,16 @@ export interface Answer {
   solution?: number[];
   must?: [number, number][];
   why: Text[];
+  /** A case: each step's rubric and answer. */
+  steps?: { criterion: Text; points: number; correct: number[]; why: Text[] }[];
 }
 
 export interface Verdict {
   correct: boolean;
   score: number;
   broken?: [number, number][];
+  /** A case: the points each step earned. */
+  points?: number[];
   earned: { xp: number; chalk: number } | false;
   answer: Answer;
 }
@@ -68,7 +85,7 @@ export function useCatalog(): { catalog: Catalog | null; failed: boolean } {
     });
     let live = true;
     request.then(
-      (c) => live && setCatalog(c),
+      (c) => live && setCatalog(normalise(c)),
       () => {
         request = null;
         if (live) setFailed(true);
@@ -79,6 +96,18 @@ export function useCatalog(): { catalog: Catalog | null; failed: boolean } {
     };
   }, []);
   return { catalog, failed };
+}
+
+/** A case's `steps` are decisions, not ordering steps: keep them apart. */
+function normalise(c: Catalog): Catalog {
+  return {
+    ...c,
+    items: c.items.map((i) =>
+      i.kind === "case"
+        ? { ...i, caseSteps: i.steps as unknown as CaseStep[], steps: undefined }
+        : i,
+    ),
+  };
 }
 
 export async function check(id: string, body: object): Promise<Verdict> {

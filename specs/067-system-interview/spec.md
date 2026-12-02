@@ -43,6 +43,33 @@ mở hoặc thu lại, và nhớ trạng thái lần trước. Trên điện tho
 Một tình huống dùng chung giữa Patterns và Công cụ qua tag, không nhân bản nội dung. Khung
 điều hướng và các trang tạm "Sắp ra mắt" đã chạy từ 2026-12-03.
 
+## Tiêu chuẩn nội dung (chốt 2026-12-03, sau nhận xét của chủ dự án)
+Đây là bộ câu hỏi cho ứng viên, không phải khóa học. Phần có giá trị nhất là câu hỏi, tình
+huống thực tế, câu hỏi đào sâu và tiêu chí chấm. Bài đọc chỉ vài gạch đầu dòng.
+
+- **Junior:** nhận diện vấn đề và giải pháp.
+- **Middle:** triển khai giải pháp và xử lý tình huống lỗi.
+- **Senior:** thiết kế dưới ràng buộc, phân tích trade-off, bảo vệ quyết định. Câu Senior là
+  **case thiết kế**:
+  - một bảng yêu cầu (khối lượng, delivery semantics, dữ liệu trễ, SLA...);
+  - 3–8 quyết định, mỗi quyết định chấm theo một tiêu chí rubric;
+  - tổng 100 điểm, đạt từ 80 điểm trở lên;
+  - rubric ẩn cho tới khi nộp.
+
+**Cấu trúc:**
+- Mỗi nhóm pattern có các nhóm nhỏ (ví dụ Idempotency gồm Ghi đè, Cập nhật, Dựa vào database,
+  Dữ liệu bất biến).
+- Mỗi pattern có trang riêng: `#/system/pattern/<nhóm>/<pattern>`. Trang gồm phần tóm tắt ngắn
+  và câu hỏi chia theo Junior, Middle, Senior.
+- Trang nhóm có thêm "câu hỏi tổng hợp", dành cho câu và case kết hợp nhiều pattern.
+
+**Độ chính xác kỹ thuật phải nêu đúng điều kiện:**
+- Idempotent là xét với cùng đầu vào logic và cùng phạm vi.
+- MERGE không tự động idempotent: còn phụ thuộc biểu thức cập nhật, khóa duy nhất trong nguồn
+  và thứ tự sự kiện.
+- Nguyên tử (atomic) không có nghĩa là idempotent.
+- Cách ghi phụ thuộc table format: Iceberg/Delta khác Parquet/Hive.
+
 ## Tiêu chí nghiệm thu
 - [ ] Khi mở khu này, roadmap tổng hiện các mảng (Nền tảng, Modeling, Ingestion,
   Processing, Orchestration, Batch, Streaming, Lakehouse, Quality & Observability,

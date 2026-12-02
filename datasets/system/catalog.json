@@ -3,54 +3,188 @@
  "nodes": [
   {
    "id": "pattern:idempotency",
+   "kind": "group",
    "title": {
     "vi": "Idempotency"
    },
    "summary": {
-    "vi": "Chạy lại bao nhiêu lần, kết quả vẫn như nhau."
+    "vi": "Chạy lại với cùng đầu vào và cùng phạm vi, bảng đích vẫn y như cũ."
    },
    "reading": {
-    "vi": "Một job dữ liệu sớm muộn gì cũng chạy lại: scheduler retry khi gặp lỗi mạng, người vận hành\nchạy lại một ngày bị lỗi, hay cả một đợt backfill vài tháng. Job **idempotent** khi chạy một\nlần hay năm lần thì bảng đích vẫn y như nhau.\n\nBa câu cần trả lời trước khi chọn cách ghi:\n\n- **Phạm vi của một lần chạy là gì?** Một partition ngày, một tập khóa, hay cả bảng. Lần chạy\n  lại phải thay đúng phạm vi đó, không thừa, không thiếu.\n- **Dữ liệu có thay đổi theo khóa không?** Nếu một bản ghi có thể được cập nhật hoặc xóa ở\n  ngày sau, ghi đè theo ngày là chưa đủ; cần gộp theo khóa (merge).\n- **Kết quả có đi ra ngoài hệ thống không?** Gửi email, gọi API, cộng dồn số dư: những việc\n  này không thể \"ghi đè\", nên cần một khóa để nhận ra việc đã làm rồi.\n\nCác pattern trong nhóm này trả lời từng tình huống:\n\n| Pattern | Ý chính |\n|---|---|\n| Fast Metadata Cleaner | Xóa phạm vi cũ bằng thao tác metadata (drop partition, truncate) rồi ghi lại |\n| Data Overwrite | Ghi đè đúng phạm vi của lần chạy |\n| Merger | Gộp theo khóa: có thì cập nhật, chưa có thì thêm |\n| Stateful Merger | Merger có nhớ trạng thái để xử lý cả xóa và thứ tự thay đổi |\n| Keyed Idempotency | Mỗi sự kiện mang một khóa; khóa đã thấy thì bỏ qua |\n| Transactional Writer | Mọi thứ của một lần chạy hiện ra cùng lúc, hoặc không gì cả |\n| Proxy | Người đọc đi qua một lớp trỏ tới bản dữ liệu hoàn chỉnh gần nhất |\n\nCái giá chung: idempotency thường đổi lấy việc tính lại nhiều hơn (ghi đè cả partition) hoặc\nlưu thêm thông tin (khóa, trạng thái, phiên bản)."
+    "vi": "Job dữ liệu nào cũng sẽ bị chạy lại: scheduler retry, người vận hành chạy lại một ngày lỗi,\nhay một đợt backfill. Một lần ghi là **idempotent** khi chạy lại với **cùng đầu vào logic** và\n**cùng phạm vi xử lý** cho ra đúng trạng thái đích như lần chạy đầu. Hai điều kiện này quan\ntrọng: chạy lại với dữ liệu nguồn đã thay đổi, hay với phạm vi khác, thì kết quả khác là đúng.\n\nTrước khi chọn cách ghi, hãy trả lời:\n\n- **Phạm vi của một lần chạy là gì?** Một partition, một tập khóa, hay cả bảng. Lần chạy lại\n  phải tái tạo **trọn vẹn** phạm vi đó.\n- **Dữ liệu có thay đổi theo khóa không?** Có update hay delete vẫn có thể ghi đè, miễn là\n  tái tạo đầy đủ mọi phạm vi bị ảnh hưởng. Khi không làm được điều đó thì mới cần merge.\n- **Có tác động ra ngoài không?** Gửi email, gọi API thanh toán, cộng dồn số dư: không ghi\n  đè được, nên phải có khóa để nhận ra việc đã làm.\n- **Người đọc có thấy trạng thái dở dang không?** Đây là chuyện nguyên tử (atomic), khác với\n  idempotent: một lần ghi atomic vẫn có thể nhân đôi dữ liệu khi bị chạy lại."
+   },
+   "subgroups": [
+    {
+     "label": {
+      "vi": "Ghi đè (Overwriting)"
+     },
+     "items": [
+      "fast-metadata-cleaner",
+      "data-overwrite"
+     ]
+    },
+    {
+     "label": {
+      "vi": "Cập nhật (Updates)"
+     },
+     "items": [
+      "merger",
+      "stateful-merger"
+     ]
+    },
+    {
+     "label": {
+      "vi": "Dựa vào database (Database)"
+     },
+     "items": [
+      "keyed-idempotency",
+      "transactional-writer"
+     ]
+    },
+    {
+     "label": {
+      "vi": "Dữ liệu bất biến (Immutable dataset)"
+     },
+     "items": [
+      "proxy"
+     ]
+    }
+   ],
+   "items": [
+    "sys-idem-not-idempotent",
+    "sys-idem-match-patterns",
+    "sys-idem-order-pipeline"
+   ]
+  },
+  {
+   "id": "pattern:idempotency/fast-metadata-cleaner",
+   "kind": "pattern",
+   "group": "pattern:idempotency",
+   "title": {
+    "vi": "Fast Metadata Cleaner"
+   },
+   "summary": {
+    "vi": "Xóa phạm vi cũ bằng thao tác metadata rồi ghi lại."
+   },
+   "reading": {
+    "vi": "- **Ý chính:** thay vì `DELETE` từng dòng, xóa cả phạm vi bằng thao tác chỉ đổi metadata:\n  `TRUNCATE`, `DROP PARTITION`, hoặc trỏ bảng sang thư mục mới.\n- **Khi nào dùng:** phạm vi của một lần chạy trùng với một đơn vị metadata (bảng, partition).\n- **Rủi ro chính:** xóa và ghi là **hai bước**. Job chết ở giữa thì người đọc thấy phạm vi trống\n  cho tới lần chạy sau.\n- **Cách giảm rủi ro:** gộp xóa và ghi vào một commit (table format, `INSERT OVERWRITE`), ghi\n  ra chỗ tạm rồi đổi chỗ, hoặc cho người đọc đi qua một lớp trỏ (Proxy)."
+   },
+   "items": [
+    "sys-fmc-why-fast",
+    "sys-fmc-gap"
+   ]
+  },
+  {
+   "id": "pattern:idempotency/data-overwrite",
+   "kind": "pattern",
+   "group": "pattern:idempotency",
+   "title": {
+    "vi": "Data Overwrite"
+   },
+   "summary": {
+    "vi": "Ghi đè đúng phạm vi mà lần chạy tái tạo trọn vẹn."
+   },
+   "reading": {
+    "vi": "- **Ý chính:** lần chạy thay toàn bộ dữ liệu của phạm vi nó sở hữu (thường là partition ngày),\n  nên chạy lại bao nhiêu lần cũng ra cùng kết quả.\n- **Điều kiện:** lần chạy phải tính lại **toàn bộ** phạm vi đó từ nguồn. Ghi đè một partition\n  bằng một phần dữ liệu là xóa mất phần còn lại.\n- **Phụ thuộc cách ghi:** Iceberg và Delta thay partition trong một commit nguyên tử. Bảng\n  Parquet/Hive thông thường không có commit như vậy: người đọc có thể thấy partition trống hoặc\n  lẫn trong lúc thay.\n- **Bẫy cấu hình:** với Spark, `overwrite` ở chế độ partition tĩnh (mặc định) thay cả bảng;\n  cần `partitionOverwriteMode=dynamic` hoặc `overwritePartitions()`."
    },
    "items": [
     "sys-idem-partition-retry",
-    "sys-idem-not-idempotent",
+    "sys-ow-iceberg-write",
+    "sys-ow-late-rows-wipe",
     "sys-idem-rerun-steps",
-    "sys-idem-match-patterns"
+    "sys-ow-backfill-90d"
+   ]
+  },
+  {
+   "id": "pattern:idempotency/merger",
+   "kind": "pattern",
+   "group": "pattern:idempotency",
+   "title": {
+    "vi": "Merger"
+   },
+   "summary": {
+    "vi": "Gộp theo khóa: có thì cập nhật, chưa có thì thêm."
+   },
+   "reading": {
+    "vi": "- **Ý chính:** `MERGE` theo business key, khi thay đổi rải rác theo khóa chứ không gói trong một\n  partition để ghi đè.\n- **Không tự động idempotent.** Còn phụ thuộc vào:\n  - biểu thức cập nhật: `SET so_du = nguon.so_du` an toàn, `SET so_du = dich.so_du + nguon.tien` thì không;\n  - khóa trong nguồn phải duy nhất: hai dòng cùng khóa trong một lô làm `MERGE` báo lỗi hoặc ra\n    kết quả không xác định;\n  - thứ tự sự kiện: bản cập nhật cũ đến sau có thể đè bản mới (xem Stateful Merger).\n- **Delete:** cần cờ xóa trong nguồn (`WHEN MATCHED AND nguon.da_xoa THEN DELETE`), vì `MERGE`\n  không biết một khóa đã biến mất khỏi nguồn."
+   },
+   "items": [
+    "sys-merge-or-overwrite",
+    "sys-merge-balance-trap",
+    "sys-merge-dup-source"
+   ]
+  },
+  {
+   "id": "pattern:idempotency/stateful-merger",
+   "kind": "pattern",
+   "group": "pattern:idempotency",
+   "title": {
+    "vi": "Stateful Merger"
+   },
+   "summary": {
+    "vi": "Merger có nhớ phiên bản, để thứ tự đến không làm sai kết quả."
+   },
+   "reading": {
+    "vi": "- **Ý chính:** mỗi dòng đích giữ một phiên bản (LSN của CDC, số thứ tự, `updated_at` tin cậy).\n  Chỉ áp thay đổi khi phiên bản nguồn **mới hơn** phiên bản đang có.\n- **Delete:** giữ một dòng đánh dấu đã xóa (tombstone) kèm phiên bản, để một update cũ đến trễ\n  không \"hồi sinh\" bản ghi.\n- **Cái giá:** thêm cột trạng thái, và tombstone phải được dọn sau một khoảng an toàn dài hơn\n  độ trễ tối đa của dữ liệu."
+   },
+   "items": [
+    "sys-smerge-out-of-order"
+   ]
+  },
+  {
+   "id": "pattern:idempotency/keyed-idempotency",
+   "kind": "pattern",
+   "group": "pattern:idempotency",
+   "title": {
+    "vi": "Keyed Idempotency"
+   },
+   "summary": {
+    "vi": "Mỗi sự kiện mang một khóa ổn định; khóa đã xử lý thì bỏ qua."
+   },
+   "reading": {
+    "vi": "- **Ý chính:** dùng cho việc không ghi đè được (gọi API, gửi email, cộng dồn). Khóa phải do nơi\n  tạo sự kiện sinh ra **một lần** và giữ nguyên qua mọi lần gửi lại.\n- **Nguyên tử:** ghi nhận khóa và thực hiện tác động phải thành công hoặc thất bại **cùng nhau**.\n  Ghi khóa trước thì crash làm mất việc; làm việc trước thì crash làm việc bị lặp.\n- **Cách đạt được:** cùng một giao dịch database, hoặc chuyển khóa sang hệ thống đích (idempotency\n  key của API thanh toán) để phía đó tự bỏ trùng.\n- **Thời gian giữ khóa:** lâu hơn khoảng thời gian một sự kiện có thể bị giao lại (replay)."
+   },
+   "items": [
+    "sys-keyed-choose-key",
+    "sys-keyed-atomic"
+   ]
+  },
+  {
+   "id": "pattern:idempotency/transactional-writer",
+   "kind": "pattern",
+   "group": "pattern:idempotency",
+   "title": {
+    "vi": "Transactional Writer"
+   },
+   "summary": {
+    "vi": "Mọi thứ của một lần ghi hiện ra cùng lúc, hoặc không gì cả."
+   },
+   "reading": {
+    "vi": "- **Ý chính:** gom mọi file hay mọi dòng của một lần ghi vào một commit (giao dịch database,\n  commit của Iceberg/Delta). Người đọc không bao giờ thấy kết quả dở dang.\n- **Nguyên tử không phải là idempotent:** một append nguyên tử chạy lại hai lần vẫn thêm dữ liệu\n  hai lần. Phải ghép với ghi đè, merge, hoặc định danh giao dịch (ví dụ `txnAppId`/`txnVersion`\n  của Delta) để commit trùng bị bỏ qua."
+   },
+   "items": [
+    "sys-tx-not-idempotent"
+   ]
+  },
+  {
+   "id": "pattern:idempotency/proxy",
+   "kind": "pattern",
+   "group": "pattern:idempotency",
+   "title": {
+    "vi": "Proxy"
+   },
+   "summary": {
+    "vi": "Người đọc đi qua một lớp trỏ tới bản dữ liệu hoàn chỉnh gần nhất."
+   },
+   "reading": {
+    "vi": "- **Ý chính:** mỗi lần chạy tạo một bản dữ liệu mới, không sửa bản cũ (bất biến). Người đọc đi\n  qua view, alias hay tag; đổi chỗ nó trỏ tới là chuyển xong trong một bước.\n- **Lợi ích:** chạy lại chỉ tạo thêm một bản mới; lỗi thì trỏ về bản cũ.\n- **Cái giá:** lưu nhiều bản cùng lúc, cần chính sách dọn bản cũ."
+   },
+   "items": [
+    "sys-proxy-swap"
    ]
   }
  ],
  "items": [
-  {
-   "id": "sys-idem-partition-retry",
-   "kind": "single",
-   "node": "pattern:idempotency",
-   "level": "Middle",
-   "skill": "reliability",
-   "minutes": 2,
-   "tags": [
-    "pattern:data-overwrite",
-    "tool:spark",
-    "tool:airflow"
-   ],
-   "prompt": {
-    "vi": "Job Spark mỗi đêm **append** đơn hàng của ngày hôm trước vào bảng `don_hang`, partition theo\n`ngay_dat`. Đêm 15/11 job lỗi ở 70% và Airflow tự retry. Sáng ra, doanh thu ngày 15/11 cao gần\ngấp đôi. Cách sửa nào phù hợp nhất cho lần chạy sau?"
-   },
-   "options": [
-    {
-     "vi": "Thêm `DISTINCT` vào các view và dashboard đọc bảng `don_hang`."
-    },
-    {
-     "vi": "Ghi đè đúng partition `ngay_dat` của lần chạy (dynamic partition overwrite) thay cho append."
-    },
-    {
-     "vi": "Đặt `retries=0` cho task để không bao giờ chạy hai lần."
-    },
-    {
-     "vi": "Chuyển sang `MERGE` theo `ma_don` trên toàn bộ bảng mỗi đêm."
-    }
-   ]
-  },
   {
    "id": "sys-idem-not-idempotent",
    "kind": "multi",
@@ -63,20 +197,20 @@
     "pattern:merger"
    ],
    "prompt": {
-    "vi": "Một task có thể bị scheduler chạy lại bất kỳ lúc nào. Những thao tác nào sau đây **sẽ cho kết\nquả sai** nếu task chạy hai lần? Chọn tất cả đáp án đúng."
+    "vi": "Một task có thể bị scheduler chạy lại bất kỳ lúc nào, với cùng dữ liệu đầu vào. Những thao tác\nnào sau đây **cho kết quả sai** nếu task chạy hai lần? Chọn tất cả đáp án đúng."
    },
    "options": [
     {
      "vi": "`INSERT INTO giao_dich SELECT ... FROM nguon_hom_nay` (không có khóa)."
     },
     {
-     "vi": "`MERGE INTO khach_hang USING moi ON ma_kh` (có thì cập nhật, chưa có thì thêm)."
+     "vi": "`MERGE INTO khach_hang USING moi ON ma_kh` với `SET dia_chi = moi.dia_chi`."
     },
     {
      "vi": "`UPDATE vi_tien SET so_du = so_du + 50000 WHERE ma_kh = 7`."
     },
     {
-     "vi": "Ghi đè partition `ngay = '2026-11-15'` bằng kết quả tính lại."
+     "vi": "Ghi đè partition `ngay = '2026-11-15'` bằng kết quả tính lại toàn bộ ngày đó."
     },
     {
      "vi": "Gửi email \"Đơn hàng đã giao\" cho mỗi đơn có trạng thái `da_giao` hôm nay."
@@ -84,9 +218,402 @@
    ]
   },
   {
+   "id": "sys-idem-match-patterns",
+   "kind": "matching",
+   "node": "pattern:idempotency",
+   "level": "Junior",
+   "skill": "tradeoff",
+   "minutes": 3,
+   "tags": [
+    "pattern:fast-metadata-cleaner",
+    "pattern:merger",
+    "pattern:keyed-idempotency",
+    "pattern:transactional-writer",
+    "pattern:proxy"
+   ],
+   "prompt": {
+    "vi": "Nối mỗi tình huống với pattern phù hợp nhất."
+   },
+   "left": [
+    {
+     "vi": "Bảng partition theo ngày rất lớn; lần chạy lại cần bỏ dữ liệu cũ của ngày đó thật nhanh."
+    },
+    {
+     "vi": "Khách hàng đổi địa chỉ bất kỳ lúc nào; bảng đích giữ bản mới nhất theo mã khách."
+    },
+    {
+     "vi": "Consumer gọi API trừ tiền; cùng một event có thể được giao hai lần."
+    },
+    {
+     "vi": "Một lần ghi tạo 200 file; người đọc không được thấy khi mới có 120 file."
+    },
+    {
+     "vi": "Mỗi lần chạy dựng một bảng mới hoàn chỉnh; báo cáo phải chuyển sang bảng mới trong một bước."
+    }
+   ],
+   "right": [
+    {
+     "vi": "Proxy"
+    },
+    {
+     "vi": "Fast Metadata Cleaner"
+    },
+    {
+     "vi": "Transactional Writer"
+    },
+    {
+     "vi": "Merger"
+    },
+    {
+     "vi": "Keyed Idempotency"
+    }
+   ]
+  },
+  {
+   "id": "sys-idem-order-pipeline",
+   "kind": "case",
+   "node": "pattern:idempotency",
+   "level": "Senior",
+   "skill": "tradeoff",
+   "minutes": 15,
+   "tags": [
+    "pattern:stateful-merger",
+    "pattern:keyed-idempotency",
+    "pattern:transactional-writer",
+    "pattern:proxy",
+    "tool:kafka",
+    "tool:spark",
+    "tool:iceberg"
+   ],
+   "prompt": {
+    "vi": "**Thiết kế pipeline đơn hàng idempotent.** Một sàn thương mại điện tử đưa thay đổi của bảng\n`don_hang` (CDC từ PostgreSQL) qua Kafka, Spark Structured Streaming xử lý và ghi vào bảng\nIceberg `don_hang_hien_tai` (mỗi đơn một dòng, trạng thái mới nhất). Dashboard vận hành đọc bảng\nnày. Trả lời từng quyết định như khi đứng trước người phỏng vấn."
+   },
+   "requirements": [
+    [
+     {
+      "vi": "Khối lượng"
+     },
+     {
+      "vi": "500 GB/ngày"
+     }
+    ],
+    [
+     {
+      "vi": "Kafka"
+     },
+     {
+      "vi": "At-least-once: một event có thể đến nhiều lần"
+     }
+    ],
+    [
+     {
+      "vi": "Thao tác CDC"
+     },
+     {
+      "vi": "INSERT, UPDATE, DELETE"
+     }
+    ],
+    [
+     {
+      "vi": "Dữ liệu trễ"
+     },
+     {
+      "vi": "Tối đa 48 giờ"
+     }
+    ],
+    [
+     {
+      "vi": "Backfill"
+     },
+     {
+      "vi": "30 ngày, chạy khi pipeline vẫn hoạt động"
+     }
+    ],
+    [
+     {
+      "vi": "Độ tươi"
+     },
+     {
+      "vi": "5 phút"
+     }
+    ]
+   ],
+   "steps": [
+    {
+     "kind": "single",
+     "prompt": {
+      "vi": "Bạn ghi vào `don_hang_hien_tai` bằng cách nào?"
+     },
+     "options": [
+      {
+       "vi": "Append mọi event, dashboard tự lấy dòng mới nhất."
+      },
+      {
+       "vi": "Ghi đè cả bảng mỗi micro-batch."
+      },
+      {
+       "vi": "`MERGE` theo `ma_don`, có điều kiện phiên bản và xử lý delete."
+      },
+      {
+       "vi": "Ghi đè partition theo ngày đặt hàng."
+      }
+     ]
+    },
+    {
+     "kind": "single",
+     "prompt": {
+      "vi": "Kafka replay làm cùng một event đến hai lần. Bạn dựa vào gì để nhận ra?"
+     },
+     "options": [
+      {
+       "vi": "Offset Kafka của message."
+      },
+      {
+       "vi": "Thời điểm consumer nhận được message."
+      },
+      {
+       "vi": "`ma_don` kèm LSN (vị trí trong WAL) của thay đổi."
+      },
+      {
+       "vi": "Hash của toàn bộ payload."
+      }
+     ]
+    },
+    {
+     "kind": "multi",
+     "prompt": {
+      "vi": "Một UPDATE cũ của đơn 1042 đến sau UPDATE mới, và đôi khi sau cả DELETE. Những điều nào cần có? Chọn tất cả."
+     },
+     "options": [
+      {
+       "vi": "`WHEN MATCHED AND nguon.lsn > dich.lsn THEN UPDATE`."
+      },
+      {
+       "vi": "Trong mỗi micro-batch, chỉ giữ thay đổi có LSN lớn nhất của mỗi `ma_don` trước khi merge."
+      },
+      {
+       "vi": "DELETE được giữ thành tombstone (`da_xoa = true`, kèm LSN) ít nhất 48 giờ."
+      },
+      {
+       "vi": "Sắp xếp theo thời điểm Spark nhận message."
+      }
+     ]
+    },
+    {
+     "kind": "single",
+     "prompt": {
+      "vi": "Spark commit snapshot Iceberg thành công rồi chết trước khi checkpoint ghi nhận batch đó. Khởi động lại sẽ xử lý lại batch. Chuyện gì xảy ra với thiết kế của bạn?"
+     },
+     "options": [
+      {
+       "vi": "Dữ liệu bị nhân đôi; phải xóa tay."
+      },
+      {
+       "vi": "Batch được áp lại nhưng không đổi kết quả, vì MERGE chỉ cập nhật khi LSN mới hơn."
+      },
+      {
+       "vi": "Không thể xảy ra vì Spark đảm bảo exactly-once."
+      },
+      {
+       "vi": "Phải tắt checkpoint và tự quản lý offset."
+      }
+     ]
+    },
+    {
+     "kind": "single",
+     "prompt": {
+      "vi": "Backfill 30 ngày chạy cùng lúc với stream. Làm sao để backfill không đè trạng thái mới hơn?"
+     },
+     "options": [
+      {
+       "vi": "Tạm dừng stream trong lúc backfill."
+      },
+      {
+       "vi": "Backfill dùng chung MERGE có điều kiện LSN; Iceberg thử lại commit khi xung đột."
+      },
+      {
+       "vi": "Backfill ghi đè bảng bằng snapshot dựng lại từ đầu."
+      },
+      {
+       "vi": "Cho backfill ghi sau cùng để thắng."
+      }
+     ]
+    },
+    {
+     "kind": "single",
+     "prompt": {
+      "vi": "Làm sao để dashboard không đọc kết quả dở dang?"
+     },
+     "options": [
+      {
+       "vi": "Mỗi micro-batch là một commit Iceberg; dashboard chỉ thấy snapshot đã commit."
+      },
+      {
+       "vi": "Cho dashboard đọc lag 1 giờ để chắc chắn."
+      },
+      {
+       "vi": "Copy bảng sang bảng báo cáo mỗi 5 phút."
+      },
+      {
+       "vi": "Khóa bảng trong lúc ghi."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sys-fmc-why-fast",
+   "kind": "single",
+   "node": "pattern:idempotency/fast-metadata-cleaner",
+   "level": "Junior",
+   "skill": "cost",
+   "minutes": 2,
+   "tags": [
+    "pattern:fast-metadata-cleaner"
+   ],
+   "prompt": {
+    "vi": "Bảng `su_kien` có 3 tỷ dòng, partition theo `ngay`. Để chạy lại ngày 15/11, vì sao `ALTER TABLE ... DROP PARTITION (ngay='2026-11-15')` nhanh hơn nhiều so với `DELETE FROM su_kien WHERE ngay = '2026-11-15'`?"
+   },
+   "options": [
+    {
+     "vi": "DROP PARTITION chỉ bỏ tham chiếu tới thư mục/file của partition trong metadata."
+    },
+    {
+     "vi": "DELETE luôn quét cả bảng 3 tỷ dòng."
+    },
+    {
+     "vi": "DROP PARTITION chạy song song còn DELETE thì không."
+    },
+    {
+     "vi": "DELETE phải ghi log giao dịch còn DROP PARTITION thì không."
+    }
+   ]
+  },
+  {
+   "id": "sys-fmc-gap",
+   "kind": "single",
+   "node": "pattern:idempotency/fast-metadata-cleaner",
+   "level": "Middle",
+   "skill": "reliability",
+   "minutes": 3,
+   "tags": [
+    "pattern:fast-metadata-cleaner",
+    "pattern:proxy"
+   ],
+   "prompt": {
+    "vi": "Job hằng đêm chạy hai lệnh trên bảng Hive (Parquet trên S3):\n`ALTER TABLE doanh_thu DROP PARTITION (ngay='2026-11-15')` rồi `INSERT INTO doanh_thu PARTITION\n(ngay='2026-11-15') SELECT ...`. Đêm qua job chết sau lệnh thứ nhất. Đến 9 giờ sáng dashboard vẫn\nbáo doanh thu ngày 15/11 bằng 0. Cách sửa thiết kế nào tốt nhất?"
+   },
+   "options": [
+    {
+     "vi": "Thêm retry cho lệnh INSERT."
+    },
+    {
+     "vi": "Ghi dữ liệu mới ra vị trí tạm, kiểm tra xong mới đổi partition sang vị trí đó trong một thao tác metadata."
+    },
+    {
+     "vi": "Đổi DROP PARTITION thành DELETE từng dòng."
+    },
+    {
+     "vi": "Chạy job sớm hơn để có thời gian chạy lại trước 9 giờ."
+    }
+   ]
+  },
+  {
+   "id": "sys-idem-partition-retry",
+   "kind": "single",
+   "node": "pattern:idempotency/data-overwrite",
+   "level": "Junior",
+   "skill": "reliability",
+   "minutes": 2,
+   "tags": [
+    "pattern:data-overwrite",
+    "tool:spark",
+    "tool:airflow",
+    "tool:iceberg"
+   ],
+   "prompt": {
+    "vi": "Job Spark mỗi đêm `INSERT INTO` đơn hàng của ngày hôm trước vào bảng Iceberg `don_hang`,\npartition theo `ngay_dat`. Đêm 15/11 job ghi và commit xong, nhưng task bị kill vì quá thời gian\ntrước khi kịp báo thành công. Airflow tự retry. Sáng ra, doanh thu ngày 15/11 gấp đôi. Vì sao, và\nnên sửa thế nào?"
+   },
+   "options": [
+    {
+     "vi": "Thêm `DISTINCT` vào các view và dashboard đọc bảng `don_hang`."
+    },
+    {
+     "vi": "Lần chạy đầu đã commit, `INSERT INTO` lần hai thêm lại cùng dữ liệu; đổi sang ghi đè đúng partition của ngày đó."
+    },
+    {
+     "vi": "Đặt `retries=0` cho task."
+    },
+    {
+     "vi": "Iceberg bị lỗi commit; chuyển sang Parquet thường."
+    }
+   ]
+  },
+  {
+   "id": "sys-ow-iceberg-write",
+   "kind": "single",
+   "node": "pattern:idempotency/data-overwrite",
+   "level": "Middle",
+   "skill": "reliability",
+   "minutes": 3,
+   "tags": [
+    "pattern:data-overwrite",
+    "tool:spark",
+    "tool:iceberg"
+   ],
+   "prompt": {
+    "vi": "Spark xử lý khoảng 100 GB mỗi ngày và ghi vào bảng Iceberg `luot_xem`, partition theo `ngay`.\nMỗi lần chạy tính lại trọn vẹn **một** ngày từ dữ liệu thô. Yêu cầu: retry không tạo dữ liệu trùng,\nkhông đụng partition khác, và người đọc không bao giờ thấy ngày đó trống. Bạn ghi thế nào?"
+   },
+   "options": [
+    {
+     "vi": "`df.writeTo(\"luot_xem\").overwritePartitions()`."
+    },
+    {
+     "vi": "`DELETE FROM luot_xem WHERE ngay = X` rồi `df.writeTo(\"luot_xem\").append()`."
+    },
+    {
+     "vi": "`df.write.mode(\"overwrite\").saveAsTable(\"luot_xem\")` với cấu hình mặc định."
+    },
+    {
+     "vi": "Append, rồi một job dedupe chạy mỗi giờ."
+    }
+   ]
+  },
+  {
+   "id": "sys-ow-late-rows-wipe",
+   "kind": "single",
+   "node": "pattern:idempotency/data-overwrite",
+   "level": "Middle",
+   "skill": "diagnosis",
+   "minutes": 3,
+   "tags": [
+    "pattern:data-overwrite",
+    "pattern:merger",
+    "tool:spark",
+    "tool:iceberg"
+   ],
+   "prompt": {
+    "vi": "Job hằng giờ đọc các event **nhận được** trong giờ qua và ghi vào bảng Iceberg partition theo\n**ngày xảy ra** (`ngay_su_kien`), bằng `overwritePartitions()`. Sáng nay, ngày 14/11 tụt từ 2,1\ntriệu dòng xuống còn 312 dòng. Không có lỗi nào trong log. Nguyên nhân là gì?"
+   },
+   "options": [
+    {
+     "vi": "Lô giờ qua có 312 event của ngày 14/11 đến trễ; ghi đè động đã thay cả partition 14/11 bằng đúng 312 dòng đó."
+    },
+    {
+     "vi": "Compaction của Iceberg làm mất file."
+    },
+    {
+     "vi": "Airflow retry chạy job hai lần."
+    },
+    {
+     "vi": "Snapshot cũ bị expire."
+    }
+   ]
+  },
+  {
    "id": "sys-idem-rerun-steps",
    "kind": "ordering",
-   "node": "pattern:idempotency",
+   "node": "pattern:idempotency/data-overwrite",
    "level": "Middle",
    "skill": "operations",
    "minutes": 3,
@@ -119,54 +646,391 @@
    ]
   },
   {
-   "id": "sys-idem-match-patterns",
-   "kind": "matching",
-   "node": "pattern:idempotency",
+   "id": "sys-ow-backfill-90d",
+   "kind": "case",
+   "node": "pattern:idempotency/data-overwrite",
    "level": "Senior",
    "skill": "tradeoff",
+   "minutes": 12,
+   "tags": [
+    "pattern:data-overwrite",
+    "pattern:transactional-writer",
+    "pattern:proxy",
+    "tool:spark",
+    "tool:iceberg"
+   ],
+   "prompt": {
+    "vi": "**Backfill 90 ngày khi pipeline vẫn chạy.** Bảng Iceberg `phien_truy_cap` nhận khoảng 2 TB mỗi\nngày, partition theo ngày. Một lỗi logic buộc phải tính lại 90 ngày gần nhất. Pipeline hằng ngày\nvẫn phải ghi ngày mới, và dashboard không được đọc dữ liệu chưa kiểm tra."
+   },
+   "requirements": [
+    [
+     {
+      "vi": "Khối lượng"
+     },
+     {
+      "vi": "2 TB/ngày, 90 ngày cần tính lại (khoảng 180 TB)"
+     }
+    ],
+    [
+     {
+      "vi": "Pipeline hằng ngày"
+     },
+     {
+      "vi": "Vẫn chạy, ghi partition của hôm nay"
+     }
+    ],
+    [
+     {
+      "vi": "Người đọc"
+     },
+     {
+      "vi": "Không thấy dữ liệu dở dang hay chưa kiểm tra"
+     }
+    ],
+    [
+     {
+      "vi": "Cụm tính toán"
+     },
+     {
+      "vi": "Dùng chung với pipeline hằng ngày"
+     }
+    ]
+   ],
+   "steps": [
+    {
+     "kind": "single",
+     "prompt": {
+      "vi": "Backfill ghi vào đâu?"
+     },
+     "options": [
+      {
+       "vi": "Ghi đè thẳng từng partition của bảng production."
+      },
+      {
+       "vi": "Ghi vào một branch (hoặc snapshot chưa publish) của Iceberg, kiểm tra, rồi publish."
+      },
+      {
+       "vi": "Dựng một bảng mới và yêu cầu các dashboard đổi sang bảng đó."
+      },
+      {
+       "vi": "Tạm dừng pipeline hằng ngày cho tới khi backfill xong."
+      }
+     ]
+    },
+    {
+     "kind": "single",
+     "prompt": {
+      "vi": "Pipeline hằng ngày và backfill cùng commit vào bảng. Iceberg xử lý thế nào?"
+     },
+     "options": [
+      {
+       "vi": "Iceberg khóa cả bảng, backfill chặn pipeline hằng ngày."
+      },
+      {
+       "vi": "Người commit sau âm thầm đè người commit trước."
+      },
+      {
+       "vi": "Commit được kiểm tra với snapshot mới nhất; không xung đột (khác partition) thì thử lại và thành công, xung đột thì bị từ chối."
+      },
+      {
+       "vi": "Phải tắt pipeline vì Iceberg không hỗ trợ hai writer."
+      }
+     ]
+    },
+    {
+     "kind": "multi",
+     "prompt": {
+      "vi": "Những cơ chế nào giúp dashboard không đọc dữ liệu dở dang hay chưa kiểm tra? Chọn tất cả."
+     },
+     "options": [
+      {
+       "vi": "Mỗi lần ghi là một commit nguyên tử của Iceberg."
+      },
+      {
+       "vi": "Chỉ publish sau khi bước kiểm tra (số dòng, tổng, null) đạt."
+      },
+      {
+       "vi": "Dashboard đọc qua view trỏ tới snapshot/tag đã kiểm tra."
+      },
+      {
+       "vi": "Chờ 10 phút sau mỗi lần ghi rồi mới cho đọc."
+      },
+      {
+       "vi": "Ghi Parquet thẳng vào thư mục của bảng rồi refresh metadata."
+      }
+     ]
+    },
+    {
+     "kind": "single",
+     "prompt": {
+      "vi": "Backfill chết ở ngày thứ 47. Bạn làm gì?"
+     },
+     "options": [
+      {
+       "vi": "Chạy lại cả 90 ngày từ đầu."
+      },
+      {
+       "vi": "Ghi nhận trạng thái từng ngày; chạy lại các ngày chưa hoàn tất, mỗi ngày là một lần ghi đè idempotent."
+      },
+      {
+       "vi": "Rollback cả bảng về snapshot trước backfill rồi làm lại."
+      },
+      {
+       "vi": "Publish 46 ngày đã xong và bỏ phần còn lại."
+      }
+     ]
+    },
+    {
+     "kind": "single",
+     "prompt": {
+      "vi": "Chạy 90 ngày với độ song song thế nào?"
+     },
+     "options": [
+      {
+       "vi": "Một job lớn cho cả 90 ngày."
+      },
+      {
+       "vi": "Từng ngày một, tuần tự."
+      },
+      {
+       "vi": "Theo lô vài ngày, giới hạn số lô song song và ưu tiên tài nguyên cho pipeline hằng ngày."
+      },
+      {
+       "vi": "Song song tối đa để xong nhanh nhất."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sys-merge-or-overwrite",
+   "kind": "single",
+   "node": "pattern:idempotency/merger",
+   "level": "Junior",
+   "skill": "tradeoff",
+   "minutes": 2,
+   "tags": [
+    "pattern:merger",
+    "pattern:data-overwrite"
+   ],
+   "prompt": {
+    "vi": "Bảng `khach_hang` có 50 triệu dòng, không partition theo thời gian. Mỗi ngày khoảng 20 nghìn khách đổi thông tin. Bạn cập nhật bảng hằng ngày thế nào?"
+   },
+   "options": [
+    {
+     "vi": "`MERGE` 20 nghìn thay đổi theo `ma_kh`."
+    },
+    {
+     "vi": "Ghi đè cả bảng mỗi ngày từ nguồn."
+    },
+    {
+     "vi": "Append 20 nghìn dòng mới."
+    },
+    {
+     "vi": "Ghi đè partition của ngày hôm nay."
+    }
+   ]
+  },
+  {
+   "id": "sys-merge-balance-trap",
+   "kind": "single",
+   "node": "pattern:idempotency/merger",
+   "level": "Middle",
+   "skill": "reliability",
    "minutes": 3,
    "tags": [
-    "pattern:fast-metadata-cleaner",
     "pattern:merger",
+    "pattern:keyed-idempotency"
+   ],
+   "prompt": {
+    "vi": "Job cộng tiền nạp vào ví bằng:\n\n`MERGE INTO vi USING nap_tien n ON vi.ma_kh = n.ma_kh WHEN MATCHED THEN UPDATE SET so_du = vi.so_du + n.so_tien`\n\nJob bị retry sau khi đã commit, và mọi ví được cộng hai lần. Đồng nghiệp nói \"MERGE thì luôn\nidempotent mà\". Điều gì đúng?"
+   },
+   "options": [
+    {
+     "vi": "MERGE luôn idempotent; lỗi phải nằm ở chỗ khác."
+    },
+    {
+     "vi": "Biểu thức `vi.so_du + n.so_tien` phụ thuộc giá trị cũ; cần ghi nhận mã giao dịch nạp đã áp dụng, hoặc tính số dư tuyệt đối từ sổ giao dịch."
+    },
+    {
+     "vi": "Thêm `DISTINCT` vào `nap_tien`."
+    },
+    {
+     "vi": "Tăng mức isolation của giao dịch."
+    }
+   ]
+  },
+  {
+   "id": "sys-merge-dup-source",
+   "kind": "single",
+   "node": "pattern:idempotency/merger",
+   "level": "Middle",
+   "skill": "diagnosis",
+   "minutes": 2,
+   "tags": [
+    "pattern:merger",
+    "tool:spark"
+   ],
+   "prompt": {
+    "vi": "Một lô CDC có hai dòng cho cùng `ma_kh = 88`: đổi email lúc 10:01 và đổi số điện thoại lúc 10:03. `MERGE ... ON ma_kh` báo lỗi \"nhiều dòng nguồn khớp với một dòng đích\". Cách sửa nào đúng?"
+   },
+   "options": [
+    {
+     "vi": "Trước khi merge, chỉ giữ dòng mới nhất của mỗi `ma_kh` theo phiên bản (LSN hoặc thời điểm thay đổi ở nguồn)."
+    },
+    {
+     "vi": "Tắt kiểm tra trùng của engine."
+    },
+    {
+     "vi": "Chạy merge hai lần, mỗi lần một dòng."
+    },
+    {
+     "vi": "Đổi sang append."
+    }
+   ]
+  },
+  {
+   "id": "sys-smerge-out-of-order",
+   "kind": "single",
+   "node": "pattern:idempotency/stateful-merger",
+   "level": "Middle",
+   "skill": "reliability",
+   "minutes": 3,
+   "tags": [
+    "pattern:stateful-merger",
+    "tool:kafka"
+   ],
+   "prompt": {
+    "vi": "Đơn 1042 đổi trạng thái `dang_giao` (LSN 500) rồi `da_giao` (LSN 520). Do retry của producer,\nevent LSN 500 đến **sau**. Pipeline `MERGE ... WHEN MATCHED THEN UPDATE SET trang_thai = nguon.trang_thai`\nnên đơn quay về `dang_giao`. Sửa thế nào?"
+   },
+   "options": [
+    {
+     "vi": "Lưu `lsn` trong bảng đích và chỉ cập nhật `WHEN MATCHED AND nguon.lsn > dich.lsn`."
+    },
+    {
+     "vi": "Sắp xếp các event theo thời điểm consumer nhận."
+    },
+    {
+     "vi": "Dùng một partition Kafka cho toàn bộ topic."
+    },
+    {
+     "vi": "Bỏ qua event nếu `trang_thai` mới \"lùi\" so với cũ."
+    }
+   ]
+  },
+  {
+   "id": "sys-keyed-choose-key",
+   "kind": "single",
+   "node": "pattern:idempotency/keyed-idempotency",
+   "level": "Junior",
+   "skill": "reliability",
+   "minutes": 2,
+   "tags": [
     "pattern:keyed-idempotency",
+    "tool:kafka"
+   ],
+   "prompt": {
+    "vi": "Consumer gửi email xác nhận cho mỗi event `don_da_thanh_toan`. Chọn khóa idempotency nào?"
+   },
+   "options": [
+    {
+     "vi": "Thời điểm consumer nhận event."
+    },
+    {
+     "vi": "Offset của message trong Kafka."
+    },
+    {
+     "vi": "`event_id` do dịch vụ thanh toán sinh một lần khi tạo sự kiện."
+    },
+    {
+     "vi": "Hash của toàn bộ payload."
+    }
+   ]
+  },
+  {
+   "id": "sys-keyed-atomic",
+   "kind": "single",
+   "node": "pattern:idempotency/keyed-idempotency",
+   "level": "Middle",
+   "skill": "reliability",
+   "minutes": 3,
+   "tags": [
+    "pattern:keyed-idempotency",
+    "tool:kafka"
+   ],
+   "prompt": {
+    "vi": "Consumer xử lý event `tru_tien`: (1) gọi API thanh toán để trừ tiền, (2) ghi `event_id` vào bảng\n`da_xu_ly`, (3) commit offset. Pod bị kill giữa bước 1 và 2, và sau khi khởi động lại khách bị trừ\ntiền hai lần. Cách sửa nào đúng?"
+   },
+   "options": [
+    {
+     "vi": "Đảo lại: ghi `event_id` trước, rồi mới gọi API."
+    },
+    {
+     "vi": "Gửi `event_id` làm idempotency key cho API thanh toán, để phía thanh toán từ chối lần trừ thứ hai."
+    },
+    {
+     "vi": "Commit offset trước khi xử lý."
+    },
+    {
+     "vi": "Tăng thời gian timeout của pod."
+    }
+   ]
+  },
+  {
+   "id": "sys-tx-not-idempotent",
+   "kind": "single",
+   "node": "pattern:idempotency/transactional-writer",
+   "level": "Middle",
+   "skill": "diagnosis",
+   "minutes": 3,
+   "tags": [
     "pattern:transactional-writer",
+    "tool:delta",
+    "tool:airflow"
+   ],
+   "prompt": {
+    "vi": "Job append vào bảng Delta trong một commit nguyên tử. Commit thành công, nhưng task Airflow bị timeout trước khi nhận phản hồi và được retry: dữ liệu bị nhân đôi. Đồng nghiệp hỏi: \"Delta có giao dịch mà, sao vẫn trùng?\" Câu trả lời đúng?"
+   },
+   "options": [
+    {
+     "vi": "Giao dịch đảm bảo không ai thấy kết quả dở dang, không đảm bảo một lần ghi không bị lặp; cần ghép với ghi đè, merge, hoặc định danh giao dịch (`txnAppId`/`txnVersion`)."
+    },
+    {
+     "vi": "Delta bị lỗi; nên dùng Parquet thường."
+    },
+    {
+     "vi": "Tắt retry trong Airflow."
+    },
+    {
+     "vi": "Tăng timeout của task."
+    }
+   ]
+  },
+  {
+   "id": "sys-proxy-swap",
+   "kind": "single",
+   "node": "pattern:idempotency/proxy",
+   "level": "Junior",
+   "skill": "reliability",
+   "minutes": 2,
+   "tags": [
     "pattern:proxy"
    ],
    "prompt": {
-    "vi": "Nối mỗi tình huống với pattern idempotency phù hợp nhất."
+    "vi": "Bảng `bang_xep_hang` được dựng lại từ đầu mỗi đêm, mất 40 phút. Trong lúc dựng, dashboard đọc phải bảng trống một nửa. Cách nào đơn giản nhất để người đọc luôn thấy bản hoàn chỉnh?"
    },
-   "left": [
+   "options": [
     {
-     "vi": "Bảng partition theo ngày rất lớn; lần chạy lại cần xóa ngày cũ thật nhanh trước khi ghi."
+     "vi": "Dựng vào `bang_xep_hang_2026_11_15`, kiểm tra xong thì đổi view `bang_xep_hang` trỏ sang bảng đó."
     },
     {
-     "vi": "Khách hàng có thể đổi địa chỉ bất kỳ lúc nào; bảng đích phải giữ bản mới nhất theo mã khách."
+     "vi": "Dựng lại nhanh hơn để rút xuống 10 phút."
     },
     {
-     "vi": "Consumer stream gọi API trừ tiền; cùng một event có thể được giao hai lần."
+     "vi": "Thông báo người dùng không xem dashboard lúc nửa đêm."
     },
     {
-     "vi": "Một lần chạy ghi 200 file; người đọc không được thấy khi mới có 120 file."
-    },
-    {
-     "vi": "Mỗi lần chạy dựng bảng mới hoàn chỉnh; báo cáo phải chuyển sang bảng mới trong một bước."
-    }
-   ],
-   "right": [
-    {
-     "vi": "Proxy"
-    },
-    {
-     "vi": "Fast Metadata Cleaner"
-    },
-    {
-     "vi": "Transactional Writer"
-    },
-    {
-     "vi": "Merger"
-    },
-    {
-     "vi": "Keyed Idempotency"
+     "vi": "Thêm `DISTINCT` vào truy vấn của dashboard."
     }
    ]
   }

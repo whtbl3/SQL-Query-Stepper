@@ -49,6 +49,7 @@ def right(item):
         "multi": {"choice": key.get("correct")},
         "ordering": {"order": key.get("solution")},
         "matching": {"pairs": key.get("solution")},
+        "case": {"answers": [step["correct"] for step in key.get("steps", [])]},
     }[item["kind"]]
 
 
@@ -63,10 +64,13 @@ def test_the_catalog_carries_no_answers():
     body = call("GET", "/api/system").json()
     assert body["items"] and body["nodes"] and body["solved"] == []
     allowed = {"id", "kind", "node", "level", "skill", "minutes", "tags", "prompt"}
-    allowed |= {"options", "steps", "left", "right"}
+    allowed |= {"options", "steps", "left", "right", "requirements"}
     for item in body["items"]:
         assert set(item) <= allowed, set(item) - allowed
         assert item["prompt"]["vi"]
+        # A case's rubric (criterion, points) and its answers stay on the server.
+        for step in item.get("steps", []) if item["kind"] == "case" else []:
+            assert set(step) == {"kind", "prompt", "options"}
 
 
 def test_ordering_and_matching_are_never_shown_in_the_answers_order():
@@ -76,7 +80,7 @@ def test_ordering_and_matching_are_never_shown_in_the_answers_order():
         assert solution != list(range(len(solution)))
 
 
-@pytest.mark.parametrize("kind", ["single", "multi", "ordering", "matching"])
+@pytest.mark.parametrize("kind", ["single", "multi", "ordering", "matching", "case"])
 def test_a_right_answer_is_right_and_earns_once(kind):
     item = first(kind)
     cookies = learner()
@@ -147,11 +151,46 @@ def test_the_content_check_refuses_missing_fields():
     nodes, questions = build.load()
     assert build.problems(nodes, questions) == []
     broken = copy.deepcopy(questions)
-    del broken[0]["tradeoff"]
-    broken[1]["options"][0].pop("why")
+    single = next(q for q in broken if q["kind"] == "single")
+    del single["tradeoff"]
+    single["options"][0].pop("why")
+    case = next(q for q in broken if q["kind"] == "case")
+    case["steps"][0]["points"] += 5
     found = build.problems(nodes, broken)
     assert any("missing tradeoff" in p for p in found)
     assert any("option 0 needs text and why" in p for p in found)
+    assert any("add up to 100" in p for p in found)
+
+
+def test_a_case_scores_by_its_rubric_and_passes_at_80():
+    item = first("case")
+    key = system_design.answers()[item["id"]]
+    answers = [step["correct"] for step in key["steps"]]
+    # Miss the cheapest step: still a pass when the rest reach 80 points.
+    cheapest = min(range(len(key["steps"])), key=lambda i: key["steps"][i]["points"])
+    wrong = next(
+        i
+        for i in range(len(item["steps"][cheapest]["options"]))
+        if i not in key["steps"][cheapest]["correct"]
+    )
+    answers[cheapest] = [wrong]
+    body = call("POST", f"/api/system/{item['id']}/check", json={"answers": answers}).json()
+    lost = key["steps"][cheapest]["points"]
+    assert body["points"][cheapest] == 0
+    assert body["score"] == round((100 - lost) / 100, 3)
+    assert body["correct"] is (100 - lost >= 80)
+    assert [s["criterion"]["vi"] for s in body["answer"]["steps"]]
+    short = call("POST", f"/api/system/{item['id']}/check", json={"answers": answers[:-1]})
+    assert short.status_code == 422
+
+
+def test_every_pattern_sits_in_its_group():
+    nodes = {n["id"]: n for n in system_design.catalog()["nodes"]}
+    for node in nodes.values():
+        if node["kind"] == "pattern":
+            group = nodes[node["group"]]
+            listed = [i for sub in group["subgroups"] for i in sub["items"]]
+            assert node["id"].split("/")[-1] in listed
 
 
 def test_the_built_files_match_the_content():

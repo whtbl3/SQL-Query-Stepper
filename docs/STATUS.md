@@ -225,9 +225,12 @@ _Last updated: 2026-12-02 (stable tag `stable-2026-12-02`: everything below comm
   scripts/build_system.py` (refuses an item missing a required answer field) →
   `datasets/system/catalog.json` + `private/grading/system/answers.json`. `/api/system`,
   `/api/system/<id>/check`: graded on the server, every submit returns the full explanation,
-  a first right answer earns XP 10/20/30 + 1 chalk (`sys-quiz`). Live: Idempotency node, 4
-  sample questions (single, multi, ordering, matching) waiting for the owner's review of tone
-  and difficulty; other nodes show "Sắp ra mắt". 066 not removed yet.
+  a first right answer earns XP 10/20/30 + 1 chalk (`sys-quiz`). After the owner's review
+  (2026-12-03): Idempotency is a group with 4 subgroups and 7 pattern pages
+  (`#/system/pattern/idempotency/<pattern>`), questions by Junior / Middle / Senior; 18
+  questions incl. 2 Senior design cases (`kind: "case"`, rubric of 100 points hidden until
+  submit, pass at 80). Committed, **not deployed**: another session had local Interview
+  changes in the tree, and push.sh ships the working tree. 066 not removed yet.
 - **Dashboard and chalk (spec 065, live 2026-11-28)**: Home shows streak/XP-level/chalk/solved
   tiles, a year-of-days heatmap and the chalk panel. Chalk is earned on the server (first
   correct interview submit 2/3/5, lesson exercise 1, 5 to start) and opens an interview's

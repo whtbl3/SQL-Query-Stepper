@@ -1,50 +1,10 @@
 {
- "sys-idem-partition-retry": {
-  "explain": {
-   "vi": "Nguyên nhân là cách ghi không idempotent: append cộng thêm mỗi lần chạy. Khi mỗi lần chạy sở hữu trọn một partition, ghi đè partition đó là cách đơn giản và rẻ nhất để chạy lại an toàn."
-  },
-  "tradeoff": {
-   "vi": "Mỗi lần chạy phải tính lại toàn bộ partition, kể cả khi chỉ vài dòng thay đổi."
-  },
-  "changes_when": {
-   "vi": "Nếu đơn của ngày cũ còn đến trễ hoặc bị sửa sau đó, cần ghi đè thêm các partition bị ảnh hưởng, hoặc dùng MERGE theo `ma_don` trong một khoảng lookback vài ngày."
-  },
-  "follow_up": {
-   "vi": "Nếu đơn hàng có thể đến trễ tới 3 ngày, bạn đổi thiết kế thế nào?"
-  },
-  "spoken": {
-   "vi": "Lỗi nằm ở chỗ ghi append không idempotent nên retry ghi thêm một lần. Tôi đổi sang ghi đè đúng partition của lần chạy, để chạy lại bao nhiêu lần kết quả vẫn vậy. Cái giá là phải tính lại cả partition; nếu có dữ liệu trễ thì tôi mở rộng phạm vi ghi đè hoặc chuyển sang MERGE trong khoảng lookback."
-  },
-  "kind": "single",
-  "pitfalls": [
-   {
-    "vi": "Quên `spark.sql.sources.partitionOverwriteMode=dynamic`: ở chế độ mặc định (static), `overwrite` xóa mọi partition của bảng chứ không chỉ ngày đang ghi."
-   }
-  ],
-  "correct": [
-   1
-  ],
-  "why": [
-   {
-    "vi": "Chỉ che triệu chứng: bản trùng vẫn nằm trong bảng, mọi người đọc khác phải tự lọc, và mỗi truy vấn tốn thêm công tính toán."
-   },
-   {
-    "vi": "Lần chạy lại thay toàn bộ dữ liệu của ngày đó: chạy 1 lần hay 5 lần đều cho cùng kết quả, và chỉ đụng tới một partition nên rẻ."
-   },
-   {
-    "vi": "Mất khả năng tự phục hồi khi lỗi tạm thời (mạng, executor bị thu hồi), và lần chạy lại bằng tay vẫn nhân đôi dữ liệu."
-   },
-   {
-    "vi": "Đúng về kết quả, nhưng quét và gộp cả bảng mỗi đêm rất tốn khi bảng lớn. Hợp hơn khi đơn hàng có thể đổi trạng thái ở những ngày sau."
-   }
-  ]
- },
  "sys-idem-not-idempotent": {
   "explain": {
-   "vi": "Một thao tác an toàn khi chạy lại nếu kết quả chỉ phụ thuộc dữ liệu đầu vào, không phụ thuộc việc nó đã chạy bao nhiêu lần. Append, cộng dồn và tác động ra bên ngoài đều phụ thuộc số lần chạy."
+   "vi": "Một thao tác an toàn khi chạy lại nếu trạng thái đích chỉ phụ thuộc đầu vào, không phụ thuộc nó đã chạy bao nhiêu lần. Append, cộng dồn và tác động ra ngoài đều phụ thuộc số lần chạy."
   },
   "tradeoff": {
-   "vi": "Làm cho cộng dồn hay gửi email an toàn cần lưu thêm một bảng khóa đã xử lý, và phải kiểm tra bảng đó trong cùng giao dịch với thao tác chính."
+   "vi": "Làm cho cộng dồn hay gửi email an toàn cần lưu thêm khóa đã xử lý, và ghi khóa phải nguyên tử với chính thao tác đó."
   },
   "kind": "multi",
   "pitfalls": [
@@ -59,28 +19,398 @@
   ],
   "why": [
    {
-    "vi": "Mỗi lần chạy thêm một bản sao của cùng dữ liệu: đây là append thuần."
+    "vi": "Mỗi lần chạy thêm một bản sao của cùng dữ liệu: append thuần."
    },
    {
-    "vi": "Lần chạy thứ hai gặp cùng khóa nên chỉ cập nhật lại cùng giá trị: an toàn."
+    "vi": "Lần chạy thứ hai gặp cùng khóa và gán lại cùng giá trị: an toàn, miễn là `moi` không có hai dòng cùng `ma_kh`."
    },
    {
-    "vi": "Cộng dồn phụ thuộc trạng thái trước đó: chạy hai lần là cộng hai lần. Cần ghi lại mã giao dịch đã áp dụng (Keyed Idempotency)."
+    "vi": "Giá trị mới phụ thuộc giá trị cũ: chạy hai lần là cộng hai lần."
    },
    {
     "vi": "Lần chạy sau thay đúng partition đó bằng cùng kết quả: an toàn."
    },
    {
-    "vi": "Email đã gửi không thu hồi được: khách nhận hai email. Cần lưu mã đơn đã gửi và bỏ qua mã đã có."
+    "vi": "Email đã gửi không thu hồi được: khách nhận hai email. Cần lưu mã đơn đã gửi."
+   }
+  ]
+ },
+ "sys-idem-match-patterns": {
+  "explain": {
+   "vi": "Chọn pattern theo phạm vi thay đổi và loại tác động: theo partition thì ghi đè hoặc xóa nhanh; theo khóa thì merge; ra ngoài hệ thống thì cần khóa; cần hiện ra cùng lúc thì cần giao dịch hoặc lớp trỏ."
+  },
+  "tradeoff": {
+   "vi": "Transactional Writer và Proxy cần chỗ lưu bản cũ lẫn bản mới trong lúc chuyển; Keyed Idempotency cần kho khóa sống lâu hơn khoảng replay."
+  },
+  "kind": "matching",
+  "solution": [
+   1,
+   3,
+   4,
+   2,
+   0
+  ],
+  "why": [
+   {
+    "vi": "Drop/truncate partition chỉ đổi metadata, nhanh hơn nhiều so với DELETE từng dòng."
+   },
+   {
+    "vi": "Thay đổi rải rác theo khóa, không gói trong một partition: gộp theo khóa."
+   },
+   {
+    "vi": "Không ghi đè được một lần trừ tiền: cần khóa ổn định để nhận ra việc đã làm."
+   },
+   {
+    "vi": "Một commit cho cả lần ghi. Lưu ý: chỉ giải quyết đọc dở dang, không chống trùng khi chạy lại."
+   },
+   {
+    "vi": "Người đọc đi qua view/alias; đổi chỗ trỏ là chuyển xong, lỗi thì trỏ về bản cũ."
+   }
+  ]
+ },
+ "sys-idem-order-pipeline": {
+  "explain": {
+   "vi": "Thiết kế đúng ghép ba thứ: MERGE theo business key (đúng phạm vi thay đổi), điều kiện phiên bản từ nguồn (LSN) để thứ tự đến và việc xử lý lại không làm sai kết quả, và commit nguyên tử của table format để người đọc không thấy trạng thái dở dang. Khi lần ghi đã idempotent theo phiên bản, replay, retry và backfill đều trở thành cùng một bài toán."
+  },
+  "tradeoff": {
+   "vi": "MERGE mỗi 5 phút trên bảng lớn tạo nhiều file nhỏ và delete file: cần compaction định kỳ. Tombstone làm bảng lớn hơn và phải dọn sau 48 giờ. Nếu cần độ tươi dưới 1 phút, MERGE trên Iceberg có thể không theo kịp và nên cân nhắc merge-on-read hoặc một kho phục vụ khác."
+  },
+  "follow_up": {
+   "vi": "Nếu nguồn không có LSN và `updated_at` có thể bị đồng hồ lệch giữa hai máy chủ, bạn lấy thứ tự ở đâu?"
+  },
+  "spoken": {
+   "vi": "Tôi merge theo mã đơn, chỉ áp thay đổi có LSN lớn hơn, dedupe trong từng batch, và giữ delete thành tombstone 48 giờ. Nhờ vậy replay của Kafka, việc Spark xử lý lại sau crash, và backfill chạy song song đều không làm sai bảng. Mỗi batch là một commit Iceberg nên dashboard không thấy dữ liệu dở. Cái giá là compaction định kỳ và chi phí giữ tombstone."
+  },
+  "kind": "case",
+  "pitfalls": [
+   {
+    "vi": "Tin vào exactly-once của Spark mà quên rằng sink vẫn phải idempotent."
+   },
+   {
+    "vi": "Dùng `updated_at` của ứng dụng làm phiên bản khi nhiều máy chủ ghi với đồng hồ lệch nhau."
+   }
+  ],
+  "steps": [
+   {
+    "criterion": {
+     "vi": "Chọn cách ghi"
+    },
+    "points": 20,
+    "correct": [
+     2
+    ],
+    "why": [
+     {
+      "vi": "Bảng phình mãi, mọi truy vấn phải dedupe, và DELETE không bao giờ được áp."
+     },
+     {
+      "vi": "Đúng về nguyên tắc nhưng mỗi 5 phút ghi lại toàn bộ bảng là không khả thi ở quy mô này."
+     },
+     {
+      "vi": "Thay đổi rải rác theo khóa, có update và delete: merge theo business key là phù hợp; điều kiện phiên bản xử lý ở bước sau."
+     },
+     {
+      "vi": "Một micro-batch chỉ chứa vài thay đổi của một ngày cũ; ghi đè partition bằng chúng sẽ xóa các đơn còn lại của ngày đó."
+     }
+    ]
+   },
+   {
+    "criterion": {
+     "vi": "Chống trùng và business key"
+    },
+    "points": 15,
+    "correct": [
+     2
+    ],
+    "why": [
+     {
+      "vi": "Producer retry có thể ghi cùng event ở hai offset khác nhau; offset không phải định danh của sự kiện."
+     },
+     {
+      "vi": "Mỗi lần giao lại có thời điểm khác: không nhận ra được trùng."
+     },
+     {
+      "vi": "LSN do nguồn sinh một lần cho mỗi thay đổi và tăng dần: vừa định danh sự kiện, vừa cho biết thứ tự."
+     },
+     {
+      "vi": "Hai thay đổi hợp lệ giống hệt nhau sẽ bị gộp nhầm, còn trường metadata khác nhau lại làm event trùng thành khác."
+     }
+    ]
+   },
+   {
+    "criterion": {
+     "vi": "Thứ tự CDC và delete"
+    },
+    "points": 20,
+    "correct": [
+     0,
+     1,
+     2
+    ],
+    "why": [
+     {
+      "vi": "Chỉ áp thay đổi mới hơn: update cũ đến trễ bị bỏ qua."
+     },
+     {
+      "vi": "Nguồn của MERGE phải duy nhất theo khóa, nếu không MERGE báo lỗi hoặc ra kết quả không xác định."
+     },
+     {
+      "vi": "Không có tombstone, update cũ đến sau delete sẽ chèn lại đơn đã xóa."
+     },
+     {
+      "vi": "Thời điểm nhận không phản ánh thứ tự thay đổi ở nguồn."
+     }
+    ]
+   },
+   {
+    "criterion": {
+     "vi": "Phục hồi khi lỗi"
+    },
+    "points": 20,
+    "correct": [
+     1
+    ],
+    "why": [
+     {
+      "vi": "Chỉ đúng với append. Với MERGE có điều kiện LSN, lần áp lại không thay đổi gì."
+     },
+     {
+      "vi": "Đúng: điều kiện phiên bản làm cho lần ghi lặp trở thành không làm gì. Đây là lý do idempotency phải nằm ở lần ghi, không chỉ ở checkpoint."
+     },
+     {
+      "vi": "Exactly-once của Spark là đầu-cuối chỉ khi sink idempotent hoặc có giao dịch gắn với batch id; tự nó không ngăn được việc xử lý lại."
+     },
+     {
+      "vi": "Không giải quyết gì: offset tự quản lý cũng có cùng khoảng hở giữa ghi và ghi nhận."
+     }
+    ]
+   },
+   {
+    "criterion": {
+     "vi": "Backfill và chạy song song"
+    },
+    "points": 15,
+    "correct": [
+     1
+    ],
+    "why": [
+     {
+      "vi": "Vi phạm SLA 5 phút trong nhiều giờ."
+     },
+     {
+      "vi": "Dữ liệu backfill cũ hơn sẽ thua dữ liệu mới theo LSN, nên thứ tự chạy không còn quan trọng; xung đột commit được giải quyết bằng thử lại."
+     },
+     {
+      "vi": "Mất các thay đổi stream đã ghi trong lúc dựng lại."
+     },
+     {
+      "vi": "Backfill chứa dữ liệu cũ; để nó thắng là quay ngược trạng thái đơn."
+     }
+    ]
+   },
+   {
+    "criterion": {
+     "vi": "Trade-off khi đọc"
+    },
+    "points": 10,
+    "correct": [
+     0
+    ],
+    "why": [
+     {
+      "vi": "Commit nguyên tử của table format là đủ cho trường hợp này, không cần thêm lớp nào."
+     },
+     {
+      "vi": "Vi phạm SLA 5 phút mà không thêm đảm bảo nào."
+     },
+     {
+      "vi": "Tốn gấp đôi, và chính bước copy lại cần cơ chế chống đọc dở dang."
+     },
+     {
+      "vi": "Iceberg không khóa người đọc; người đọc luôn đọc một snapshot đã commit."
+     }
+    ]
+   }
+  ]
+ },
+ "sys-fmc-why-fast": {
+  "explain": {
+   "vi": "Thao tác metadata thay đổi danh sách file thuộc bảng, còn DELETE phải xử lý từng dòng hoặc viết lại file chứa chúng."
+  },
+  "tradeoff": {
+   "vi": "Chỉ dùng được khi phạm vi cần xóa trùng khít với một đơn vị metadata (partition, bảng)."
+  },
+  "kind": "single",
+  "correct": [
+   0
+  ],
+  "why": [
+   {
+    "vi": "Không phải đọc hay viết lại dữ liệu: chi phí gần như không phụ thuộc kích thước partition."
+   },
+   {
+    "vi": "Với điều kiện trên cột partition, engine thường chỉ đọc partition đó; DELETE chậm vì phải ghi nhận từng dòng hoặc viết lại file, không phải vì quét cả bảng."
+   },
+   {
+    "vi": "Song song không phải lý do; DROP PARTITION gần như không có việc gì để làm song song."
+   },
+   {
+    "vi": "Cả hai đều được ghi nhận; khác biệt là khối lượng dữ liệu phải chạm vào."
+   }
+  ]
+ },
+ "sys-fmc-gap": {
+  "explain": {
+   "vi": "Vấn đề là xóa và ghi là hai bước, nên có một khoảng người đọc thấy phạm vi trống. Ghi ra chỗ tạm rồi đổi chỗ trong một thao tác metadata gộp hai bước làm một."
+  },
+  "tradeoff": {
+   "vi": "Cần chỗ lưu cho cả bản cũ lẫn bản mới, và một bước dọn vị trí cũ sau khi đổi."
+  },
+  "changes_when": {
+   "vi": "Nếu bảng là Iceberg hoặc Delta, `INSERT OVERWRITE` (hoặc `overwritePartitions()`) đã thay partition trong một commit: chỉ cần dùng lệnh đó thay cho hai lệnh tách rời."
+  },
+  "follow_up": {
+   "vi": "Người dọn vị trí cũ chạy khi nào để không xóa mất file mà một truy vấn đang đọc dở?"
+  },
+  "kind": "single",
+  "correct": [
+   1
+  ],
+  "why": [
+   {
+    "vi": "Giảm xác suất nhưng không xóa khoảng trống: trong lúc chờ retry, người đọc vẫn thấy partition trống."
+   },
+   {
+    "vi": "Partition cũ vẫn hiển thị cho tới khi bản mới hoàn chỉnh; job chết giữa chừng chỉ để lại rác ở vị trí tạm."
+   },
+   {
+    "vi": "Chậm hơn nhiều và vẫn là hai bước tách rời: vẫn có khoảng trống."
+   },
+   {
+    "vi": "Chỉ thu hẹp cửa sổ rủi ro, không loại bỏ nó."
+   }
+  ]
+ },
+ "sys-idem-partition-retry": {
+  "explain": {
+   "vi": "`INSERT INTO` là append: mỗi lần chạy cộng thêm. Scheduler không biết lần đầu đã commit, nên lần chạy lại thêm dữ liệu lần nữa. Khi một lần chạy tính lại trọn một ngày, ghi đè partition của ngày đó là cách đơn giản nhất để chạy lại an toàn."
+  },
+  "tradeoff": {
+   "vi": "Mỗi lần chạy phải tính lại cả partition, kể cả khi chỉ vài dòng thay đổi."
+  },
+  "changes_when": {
+   "vi": "Nếu bảng là Parquet/Hive thông thường, ghi đè không có commit nguyên tử: người đọc có thể thấy partition trống hoặc lẫn trong lúc thay. Khi đó cần ghi ra chỗ tạm rồi đổi chỗ."
+  },
+  "follow_up": {
+   "vi": "Nếu đơn hàng có thể đến trễ tới 3 ngày, bạn đổi thiết kế thế nào?"
+  },
+  "spoken": {
+   "vi": "Append không idempotent nên retry ghi thêm một lần. Tôi đổi sang ghi đè đúng partition của ngày đang chạy; trên Iceberg đó là một commit nguyên tử nên người đọc không thấy dữ liệu dở. Cái giá là tính lại cả partition."
+  },
+  "kind": "single",
+  "pitfalls": [
+   {
+    "vi": "Dùng `mode(\"overwrite\")` ở chế độ partition tĩnh (mặc định): Spark thay cả bảng chứ không chỉ ngày đang ghi."
+   }
+  ],
+  "correct": [
+   1
+  ],
+  "why": [
+   {
+    "vi": "Chỉ che triệu chứng: bản trùng vẫn nằm trong bảng, mọi người đọc khác phải tự lọc."
+   },
+   {
+    "vi": "Ghi đè thay toàn bộ dữ liệu của ngày: chạy 1 lần hay 5 lần đều cho cùng kết quả, và chỉ đụng tới một partition."
+   },
+   {
+    "vi": "Mất khả năng tự phục hồi khi lỗi tạm thời, và chạy lại bằng tay vẫn nhân đôi dữ liệu."
+   },
+   {
+    "vi": "Iceberg làm đúng: mỗi commit là nguyên tử. Lỗi nằm ở cách ghi append, không phải ở table format."
+   }
+  ]
+ },
+ "sys-ow-iceberg-write": {
+  "explain": {
+   "vi": "Ghi đè động theo partition trên Iceberg gộp \"bỏ dữ liệu cũ\" và \"ghi dữ liệu mới\" vào một commit, nên vừa idempotent vừa nguyên tử. Điều kiện là `df` chứa trọn vẹn mọi partition nó chạm vào."
+  },
+  "tradeoff": {
+   "vi": "Commit ghi đè có thể xung đột với một writer khác ghi cùng partition cùng lúc; Iceberg báo lỗi và writer phải thử lại."
+  },
+  "follow_up": {
+   "vi": "`df` lỡ chứa vài dòng của ngày hôm trước (dữ liệu đến trễ). `overwritePartitions()` sẽ làm gì với ngày hôm trước?"
+  },
+  "kind": "single",
+  "pitfalls": [
+   {
+    "vi": "Đếm sai phạm vi: `overwritePartitions()` thay mọi partition xuất hiện trong `df`, kể cả khi chỉ có một dòng."
+   }
+  ],
+  "correct": [
+   0
+  ],
+  "why": [
+   {
+    "vi": "Thay đúng các partition có trong `df` (ở đây là một ngày) trong một commit: idempotent, không đụng ngày khác, người đọc thấy bản cũ hoặc bản mới."
+   },
+   {
+    "vi": "Hai commit riêng: job chết giữa hai lệnh thì ngày đó trống cho tới lần chạy sau."
+   },
+   {
+    "vi": "Chế độ partition tĩnh mặc định: thay toàn bộ bảng bằng một ngày."
+   },
+   {
+    "vi": "Giữa hai lần dedupe người đọc thấy dữ liệu trùng; chi phí dedupe tăng theo kích thước bảng."
+   }
+  ]
+ },
+ "sys-ow-late-rows-wipe": {
+  "explain": {
+   "vi": "Ghi đè chỉ an toàn khi lần chạy tái tạo trọn vẹn phạm vi nó ghi đè. Ở đây phạm vi đọc (giờ nhận) khác phạm vi ghi (ngày xảy ra), nên mỗi event trễ biến thành lệnh xóa cả một ngày."
+  },
+  "tradeoff": {
+   "vi": "Sửa bằng cách tính lại trọn các ngày bị chạm tới từ dữ liệu thô (tốn hơn), hoặc chuyển dữ liệu trễ sang MERGE theo khóa event (thêm chi phí merge và cần khóa ổn định)."
+  },
+  "changes_when": {
+   "vi": "Nếu partition theo ngày nhận thay vì ngày xảy ra, ghi đè lại an toàn, nhưng truy vấn theo ngày xảy ra phải quét nhiều partition hơn."
+  },
+  "follow_up": {
+   "vi": "Khôi phục ngày 14/11 thế nào cho nhanh nhất?"
+  },
+  "spoken": {
+   "vi": "Phạm vi đọc và phạm vi ghi đè lệch nhau: tôi đọc theo giờ nhận nhưng ghi đè theo ngày xảy ra, nên vài event trễ đã thay cả ngày 14/11. Trước mắt tôi rollback về snapshot trước đó. Lâu dài, hoặc tính lại trọn các ngày bị chạm tới, hoặc merge riêng phần đến trễ."
+  },
+  "kind": "single",
+  "pitfalls": [
+   {
+    "vi": "Kiểm thử chỉ với dữ liệu đúng giờ, nên lỗi chỉ lộ ra khi có dữ liệu trễ thật."
+   }
+  ],
+  "correct": [
+   0
+  ],
+  "why": [
+   {
+    "vi": "Phạm vi ghi đè là mọi partition có trong lô, nhưng lô chỉ chứa một phần của ngày 14/11: phần còn lại bị xóa."
+   },
+   {
+    "vi": "Compaction viết lại file nhưng giữ nguyên dữ liệu; nó không làm mất dòng."
+   },
+   {
+    "vi": "Chạy lại một lần ghi đè chỉ cho lại cùng kết quả; không giải thích được việc mất dòng."
+   },
+   {
+    "vi": "Expire snapshot chỉ bỏ lịch sử, không đổi dữ liệu của snapshot hiện tại."
    }
   ]
  },
  "sys-idem-rerun-steps": {
   "explain": {
-   "vi": "Thứ tự cốt lõi: dừng nguồn ghi đè, sửa và kiểm tra logic, chạy lại, đối soát, rồi mới mở lại. Xác định phạm vi và tạm dừng DAG có thể làm theo thứ tự nào cũng được, miễn là trước khi chạy lại."
+   "vi": "Thứ tự cốt lõi: dừng nguồn ghi đè, sửa và kiểm tra logic, chạy lại, đối soát, rồi mới mở lại. Xác định phạm vi, tạm dừng DAG và sửa logic có thể đổi chỗ cho nhau, miễn là đều trước khi chạy lại."
   },
   "tradeoff": {
-   "vi": "Tạm dừng DAG làm dữ liệu hôm nay đến trễ; đổi lại không có hai luồng ghi chồng lên nhau trong lúc sửa."
+   "vi": "Tạm dừng DAG làm dữ liệu hôm nay đến trễ; đổi lại không có hai luồng ghi chồng lên nhau."
   },
   "follow_up": {
    "vi": "Nếu không được dừng DAG (bảng phải có số mỗi sáng), bạn sửa 30 ngày cũ thế nào?"
@@ -118,7 +448,7 @@
   ],
   "why": [
    {
-    "vi": "Đối soát trước khi mở lại, để không ai đọc phải số chưa được kiểm chứng."
+    "vi": "Đối soát trước khi mở lại, để không ai đọc phải số chưa kiểm chứng."
    },
    {
     "vi": "Biết phạm vi trước thì mới chạy lại đúng và báo đúng người."
@@ -137,36 +467,368 @@
    }
   ]
  },
- "sys-idem-match-patterns": {
+ "sys-ow-backfill-90d": {
   "explain": {
-   "vi": "Chọn pattern theo phạm vi thay đổi: theo partition thì ghi đè hoặc xóa nhanh bằng metadata; theo khóa thì merge; tác động ra ngoài thì cần khóa; còn nhiều phần phải hiện cùng lúc thì cần giao dịch hoặc một lớp trỏ."
+   "vi": "Backfill an toàn ghép ba lớp: mỗi ngày là một lần ghi đè idempotent (chạy lại được), dữ liệu mới được cô lập và kiểm tra trước khi publish (người đọc không thấy dữ liệu chưa kiểm tra), và độ song song được giới hạn để không làm hỏng pipeline đang chạy."
   },
   "tradeoff": {
-   "vi": "Transactional Writer và Proxy cần chỗ lưu cho cả bản cũ lẫn bản mới trong lúc chuyển; Keyed Idempotency cần một kho khóa sống lâu hơn khoảng thời gian event có thể bị giao lại."
+   "vi": "Write-Audit-Publish giữ hai bản dữ liệu của 90 ngày trong lúc chờ publish (khoảng 180 TB thêm) và cần dọn snapshot sau đó. Đổi lại có kiểm tra trước khi hiện ra và quay lại được trong một bước."
   },
-  "kind": "matching",
-  "solution": [
-   1,
-   3,
-   4,
-   2,
+  "follow_up": {
+   "vi": "Bảng phía sau (tổng hợp theo tuần) đọc bảng này. Bạn backfill nó thế nào và khi nào?"
+  },
+  "spoken": {
+   "vi": "Tôi tính lại từng ngày bằng ghi đè partition trên một branch Iceberg, kiểm tra rồi mới publish, chạy theo lô vài ngày với giới hạn song song để nhường tài nguyên cho pipeline hằng ngày, và ghi nhận trạng thái từng ngày để chạy tiếp khi lỗi."
+  },
+  "kind": "case",
+  "steps": [
+   {
+    "criterion": {
+     "vi": "Cô lập phần ghi backfill"
+    },
+    "points": 25,
+    "correct": [
+     1
+    ],
+    "why": [
+     {
+      "vi": "Mỗi partition thay xong là hiện ngay cho dashboard, trước khi được kiểm tra."
+     },
+     {
+      "vi": "Write-Audit-Publish: dữ liệu mới nằm riêng cho tới khi qua kiểm tra, publish là một thao tác metadata."
+     },
+     {
+      "vi": "Chạy được, nhưng phải phối hợp mọi người đọc và không có cách quay lại nhanh; một view/alias trỏ tới bảng sẽ tốt hơn."
+     },
+     {
+      "vi": "Hàng ngày dữ liệu mới bị trễ, có thể nhiều ngày ở quy mô 180 TB."
+     }
+    ]
+   },
+   {
+    "criterion": {
+     "vi": "Ghi đồng thời"
+    },
+    "points": 20,
+    "correct": [
+     2
+    ],
+    "why": [
+     {
+      "vi": "Iceberg không khóa bảng; nó dùng kiểm soát đồng thời lạc quan."
+     },
+     {
+      "vi": "Không: commit được kiểm tra với snapshot mới nhất trước khi được chấp nhận."
+     },
+     {
+      "vi": "Đúng: ghi vào các partition khác nhau thường chỉ cần thử lại commit; nên tách phạm vi để tránh xung đột thật."
+     },
+     {
+      "vi": "Iceberg hỗ trợ nhiều writer đồng thời."
+     }
+    ]
+   },
+   {
+    "criterion": {
+     "vi": "Nhất quán khi đọc"
+    },
+    "points": 25,
+    "correct": [
+     0,
+     1,
+     2
+    ],
+    "why": [
+     {
+      "vi": "Người đọc thấy snapshot cũ hoặc mới, không bao giờ một nửa."
+     },
+     {
+      "vi": "Nguyên tử chưa đủ: dữ liệu hoàn chỉnh nhưng sai vẫn không được hiện ra."
+     },
+     {
+      "vi": "Lớp trỏ cho phép chuyển và quay lại trong một bước (Proxy)."
+     },
+     {
+      "vi": "Thời gian chờ không bảo đảm gì về tính đúng."
+     },
+     {
+      "vi": "Bỏ qua commit của Iceberg: người đọc có thể thấy trạng thái lẫn lộn."
+     }
+    ]
+   },
+   {
+    "criterion": {
+     "vi": "Phục hồi"
+    },
+    "points": 20,
+    "correct": [
+     1
+    ],
+    "why": [
+     {
+      "vi": "Đúng về kết quả nhưng phí 46 ngày đã tính xong."
+     },
+     {
+      "vi": "Vì mỗi ngày ghi đè trọn partition, chạy lại một ngày dở chỉ thay nó bằng bản đúng."
+     },
+     {
+      "vi": "Mất luôn các ngày mới mà pipeline hằng ngày đã ghi từ lúc đó."
+     },
+     {
+      "vi": "Để lại 44 ngày sai mà không ai biết ranh giới ở đâu."
+     }
+    ]
+   },
+   {
+    "criterion": {
+     "vi": "Trade-off tài nguyên"
+    },
+    "points": 10,
+    "correct": [
+     2
+    ],
+    "why": [
+     {
+      "vi": "Shuffle khổng lồ, lỗi giữa chừng mất hết, và chiếm cụm của pipeline hằng ngày."
+     },
+     {
+      "vi": "An toàn nhưng có thể mất nhiều tuần."
+     },
+     {
+      "vi": "Cân bằng giữa thời gian và rủi ro; lỗi chỉ ảnh hưởng một lô."
+     },
+     {
+      "vi": "Tranh tài nguyên với pipeline hằng ngày và tăng xung đột commit."
+     }
+    ]
+   }
+  ]
+ },
+ "sys-merge-or-overwrite": {
+  "explain": {
+   "vi": "Có update không có nghĩa bắt buộc phải merge: ghi đè vẫn đúng nếu tái tạo đủ phạm vi. Merge thắng ở đây vì phần thay đổi rất nhỏ so với bảng."
+  },
+  "tradeoff": {
+   "vi": "Merge cần khóa duy nhất trong nguồn và để lại nhiều file nhỏ cần compaction."
+  },
+  "kind": "single",
+  "correct": [
    0
   ],
   "why": [
    {
-    "vi": "Drop/truncate partition chỉ đổi metadata, nhanh hơn nhiều so với DELETE từng dòng."
+    "vi": "Chỉ chạm vào các dòng đổi: phù hợp khi thay đổi rải rác theo khóa và ít so với kích thước bảng."
    },
    {
-    "vi": "Thay đổi rải rác theo khóa, không theo ngày: gộp theo khóa là cách đúng."
+    "vi": "Cũng idempotent và đúng nếu tái tạo đủ 50 triệu dòng từ nguồn; chỉ là tốn hơn nhiều. Hợp lý khi bảng nhỏ hoặc không lấy được phần thay đổi."
    },
    {
-    "vi": "Không thể ghi đè một lần trừ tiền: lưu mã event đã xử lý và bỏ qua mã đã thấy."
+    "vi": "Mỗi khách sẽ có nhiều dòng; người đọc phải tự chọn bản mới nhất."
    },
    {
-    "vi": "Commit một lần cho cả lần chạy (như table format Iceberg/Delta) nên không ai thấy kết quả dở dang."
+    "vi": "Bảng không partition theo thời gian; thay đổi rơi vào khách bất kỳ."
+   }
+  ]
+ },
+ "sys-merge-balance-trap": {
+  "explain": {
+   "vi": "MERGE là cơ chế ghi, còn idempotency đến từ biểu thức cập nhật. Gán giá trị tuyệt đối thì an toàn; cộng dồn thì cần biết giao dịch đã áp hay chưa."
+  },
+  "tradeoff": {
+   "vi": "Ghi nhận mã giao dịch cần thêm một bảng và phải cập nhật nó cùng giao dịch với ví; tính lại từ sổ giao dịch thì đơn giản về logic nhưng tốn hơn khi sổ lớn."
+  },
+  "spoken": {
+   "vi": "MERGE không tự idempotent; ở đây biểu thức cộng dồn phụ thuộc số dư cũ. Tôi sẽ lưu mã giao dịch nạp đã áp trong cùng giao dịch, chỉ áp mã chưa có, hoặc tính số dư từ sổ giao dịch."
+  },
+  "kind": "single",
+  "correct": [
+   1
+  ],
+  "why": [
+   {
+    "vi": "MERGE chỉ idempotent khi kết quả không phụ thuộc trạng thái trước đó của dòng đích."
    },
    {
-    "vi": "Người đọc đi qua một view hay alias; đổi chỗ nó trỏ tới là chuyển xong, lỗi thì trỏ về bản cũ."
+    "vi": "Cộng dồn không thể chạy lại an toàn nếu không biết giao dịch nào đã được áp."
+   },
+   {
+    "vi": "Nguồn không có dòng trùng; vấn đề là cả lô được áp hai lần."
+   },
+   {
+    "vi": "Isolation bảo vệ các giao dịch chạy cùng lúc, không ngăn một lần chạy lại tuần tự."
+   }
+  ]
+ },
+ "sys-merge-dup-source": {
+  "explain": {
+   "vi": "Delta, Iceberg trên Spark và Snowflake mặc định từ chối MERGE khi nhiều dòng nguồn khớp một dòng đích, vì kết quả sẽ phụ thuộc thứ tự. Dedupe theo phiên bản trong lô là bước bắt buộc."
+  },
+  "tradeoff": {
+   "vi": "Dedupe thêm một bước sắp xếp/cửa sổ trong lô, tốn thêm khi lô lớn."
+  },
+  "changes_when": {
+   "vi": "Nếu dòng CDC chỉ chứa cột thay đổi (không phải cả bản ghi), lấy dòng mới nhất sẽ mất thay đổi email; khi đó phải gộp các thay đổi theo thứ tự trước khi merge."
+  },
+  "kind": "single",
+  "correct": [
+   0
+  ],
+  "why": [
+   {
+    "vi": "Nguồn của MERGE phải duy nhất theo khóa. Nếu mỗi dòng CDC chứa đầy đủ bản ghi sau thay đổi, dòng mới nhất đã bao gồm cả email lẫn số điện thoại."
+   },
+   {
+    "vi": "Kết quả trở thành không xác định: dòng nào thắng tùy cách engine chạy."
+   },
+   {
+    "vi": "Phải tự đảm bảo thứ tự giữa hai lần chạy, và vẫn vỡ khi có ba dòng."
+   },
+   {
+    "vi": "Tránh được lỗi nhưng mất bảng \"trạng thái hiện tại\"."
+   }
+  ]
+ },
+ "sys-smerge-out-of-order": {
+  "explain": {
+   "vi": "Phiên bản do nguồn sinh (LSN) cho một thứ tự tin cậy, độc lập với đường đi của event. So sánh phiên bản biến merge thành idempotent và không phụ thuộc thứ tự đến."
+  },
+  "tradeoff": {
+   "vi": "Thêm một cột phiên bản; delete phải giữ tombstone kèm phiên bản trong một khoảng an toàn."
+  },
+  "follow_up": {
+   "vi": "Đơn bị xóa (LSN 530) rồi event LSN 520 đến trễ. Thiết kế của bạn có hồi sinh đơn không?"
+  },
+  "kind": "single",
+  "pitfalls": [
+   {
+    "vi": "Dùng `updated_at` của ứng dụng làm phiên bản khi nhiều máy chủ có đồng hồ lệch nhau."
+   }
+  ],
+  "correct": [
+   0
+  ],
+  "why": [
+   {
+    "vi": "Thay đổi cũ đến trễ bị bỏ qua, nên thứ tự đến không còn quan trọng."
+   },
+   {
+    "vi": "Event trễ được nhận sau, nên sắp theo thời điểm nhận vẫn cho kết quả sai."
+   },
+   {
+    "vi": "Giữ thứ tự trong partition nhưng không chống được producer gửi lại event cũ, và giới hạn thông lượng."
+   },
+   {
+    "vi": "Mã hóa luật nghiệp vụ vào pipeline; có trạng thái được phép lùi (hoàn hàng), nên sẽ sai ở chỗ khác."
+   }
+  ]
+ },
+ "sys-keyed-choose-key": {
+  "explain": {
+   "vi": "Khóa idempotency phải định danh **sự kiện**, được sinh tại nơi tạo sự kiện và không đổi khi gửi lại."
+  },
+  "tradeoff": {
+   "vi": "Phải giữ danh sách khóa đã xử lý ít nhất bằng khoảng thời gian event có thể bị giao lại."
+  },
+  "kind": "single",
+  "correct": [
+   2
+  ],
+  "why": [
+   {
+    "vi": "Mỗi lần giao lại có thời điểm khác: không nhận ra trùng."
+   },
+   {
+    "vi": "Producer gửi lại cùng event sẽ có offset khác; offset định danh vị trí, không định danh sự kiện."
+   },
+   {
+    "vi": "Sinh tại nguồn và giữ nguyên qua mọi lần gửi lại: đúng là định danh của sự kiện."
+   },
+   {
+    "vi": "Payload có thể chứa trường thay đổi giữa các lần gửi (thời điểm gửi), và hai sự kiện hợp lệ có thể giống hệt nhau."
+   }
+  ]
+ },
+ "sys-keyed-atomic": {
+  "explain": {
+   "vi": "Ghi khóa và tác động phải thành công hoặc thất bại cùng nhau. Khi tác động nằm ở hệ thống ngoài, cách chắc chắn là chuyển khóa sang hệ thống đó để nó tự bỏ trùng."
+  },
+  "tradeoff": {
+   "vi": "Phụ thuộc API đích có hỗ trợ idempotency key không, và giữ khóa trong bao lâu."
+  },
+  "changes_when": {
+   "vi": "Nếu tác động là ghi vào database của chính bạn, ghi khóa và ghi dữ liệu trong cùng một giao dịch là đủ."
+  },
+  "follow_up": {
+   "vi": "API thanh toán không hỗ trợ idempotency key. Bạn làm gì?"
+  },
+  "kind": "single",
+  "correct": [
+   1
+  ],
+  "why": [
+   {
+    "vi": "Crash sau khi ghi khóa mà trước khi gọi API thì giao dịch không bao giờ được thực hiện: đổi lặp thành mất."
+   },
+   {
+    "vi": "Khóa và tác động nằm ở cùng một hệ thống, nên được ghi nhận nguyên tử ở đó."
+   },
+   {
+    "vi": "Thành at-most-once: crash sau commit là mất event."
+   },
+   {
+    "vi": "Không loại bỏ khoảng hở; crash vẫn có thể xảy ra ở đó."
+   }
+  ]
+ },
+ "sys-tx-not-idempotent": {
+  "explain": {
+   "vi": "Transactional Writer giải bài toán đọc dở dang. Chống lặp cần một định danh cho lần ghi, hoặc cách ghi mà chạy lại cho cùng kết quả."
+  },
+  "tradeoff": {
+   "vi": "Định danh giao dịch phải ổn định giữa các lần retry (ví dụ ngày chạy hoặc batch id), không phải số ngẫu nhiên mỗi lần."
+  },
+  "kind": "single",
+  "correct": [
+   0
+  ],
+  "why": [
+   {
+    "vi": "Nguyên tử và idempotent là hai tính chất khác nhau. Delta bỏ qua commit có cùng `txnAppId` và `txnVersion` đã thấy."
+   },
+   {
+    "vi": "Parquet thường còn kém hơn: không có cả tính nguyên tử."
+   },
+   {
+    "vi": "Mất tự phục hồi, và chạy lại bằng tay vẫn trùng."
+   },
+   {
+    "vi": "Giảm xác suất, không loại bỏ: timeout vẫn có thể xảy ra sau commit."
+   }
+  ]
+ },
+ "sys-proxy-swap": {
+  "explain": {
+   "vi": "Dữ liệu bất biến cộng một lớp trỏ: mỗi lần chạy tạo bản mới, chuyển và quay lại chỉ là đổi chỗ trỏ."
+  },
+  "tradeoff": {
+   "vi": "Giữ ít nhất hai bản cùng lúc, và cần job dọn các bản cũ."
+  },
+  "kind": "single",
+  "correct": [
+   0
+  ],
+  "why": [
+   {
+    "vi": "Người đọc luôn thấy một bản hoàn chỉnh; lỗi thì trỏ view về bản hôm trước."
+   },
+   {
+    "vi": "Thu hẹp cửa sổ, không loại bỏ nó."
+   },
+   {
+    "vi": "Không phải giải pháp kỹ thuật, và job có thể chạy trễ sang giờ làm việc."
+   },
+   {
+    "vi": "Vấn đề là thiếu dữ liệu, không phải trùng."
    }
   ]
  }

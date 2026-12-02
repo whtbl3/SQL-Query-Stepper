@@ -15,8 +15,8 @@ export type Route =
   | { name: "unit"; unit: string; step: StepId | null }
   | { name: "draft-preview"; lesson: string; step?: StepId | null }
   | { name: "practice"; area: PracticeArea; item?: string }
-  /** System Design (spec 067): #/system/<section>[/<item>]. */
-  | { name: "system"; section: SystemSection; item?: string }
+  /** System Design (spec 067): #/system/<section>[/<item>[/<sub>]], sub a pattern of a group. */
+  | { name: "system"; section: SystemSection; item?: string; sub?: string }
   | { name: "sandbox" }
   | { name: "pricing" }
   | { name: "profile" };
@@ -46,7 +46,10 @@ function parseRouteAll(hash: string, pathname = "/"): Route {
   if (parts[0] === "pricing") return { name: "pricing" };
   if (parts[0] === "system") {
     const section = SYSTEM_SECTIONS.find((id) => id === parts[1]) ?? "roadmap";
-    return parts[2] ? { name: "system", section, item: parts[2] } : { name: "system", section };
+    if (!parts[2]) return { name: "system", section };
+    return parts[3]
+      ? { name: "system", section, item: parts[2], sub: parts[3] }
+      : { name: "system", section, item: parts[2] };
   }
   if (parts[0] === "profile") return { name: "profile" };
   if (parts[0] === "practice" && AREAS.includes(parts[1] as PracticeArea)) {
@@ -90,7 +93,7 @@ export function hrefOf(route: Route): string {
     case "profile":
       return "/#/profile";
     case "system":
-      return `/#/system/${route.section}${route.item ? `/${encodeURIComponent(route.item)}` : ""}`;
+      return `/#/system/${route.section}${route.item ? `/${encodeURIComponent(route.item)}` : ""}${route.item && route.sub ? `/${encodeURIComponent(route.sub)}` : ""}`;
     case "practice":
       return `/#/practice/${route.area}${route.item ? `/${encodeURIComponent(route.item)}` : ""}`;
     case "course":

@@ -1,69 +1,19 @@
 import { useState } from "react";
 import { type ContentLang, useContentLang } from "../../content/lang";
+import { CaseQuestion } from "./CaseQuestion";
+import { LEVEL_CLASS, Notes } from "./Notes";
 import { type Answer, Rich, type SysItem, type Text, type Verdict, check, pick } from "./content";
+import { type Strings, UI } from "./strings";
 
-const UI = {
-  vi: {
-    single: "Chọn 1 đáp án",
-    multi: "Chọn tất cả đáp án đúng",
-    ordering: "Sắp xếp thứ tự",
-    matching: "Nối cặp",
-    submit: "Kiểm tra",
-    again: "Làm lại",
-    right: "Chính xác",
-    partly: "Đúng một phần",
-    wrong: "Chưa đúng",
-    up: "Lên",
-    down: "Xuống",
-    choose: "Chọn…",
-    distinct: "Mỗi lựa chọn bên phải chỉ dùng một lần.",
-    failed: "Không kiểm tra được, thử lại sau.",
-    why: "Giải thích",
-    tradeoff: "Trade-off",
-    changes: "Khi nào đáp án thay đổi",
-    follow: "Người phỏng vấn sẽ hỏi tiếp",
-    spoken: "Cách trả lời khi phỏng vấn (khoảng 30 giây)",
-    pitfalls: "Lỗi thường gặp",
-    yourPick: "Bạn chọn",
-    order: "Thứ tự đúng",
-    broken: "Bước này phải đứng trước bước",
-    pairs: "Cặp đúng",
-    earned: (xp: number, chalk: number) => `+${xp} XP · +${chalk} chalk`,
-    min: "phút",
-  },
-  en: {
-    single: "Pick one",
-    multi: "Pick every right option",
-    ordering: "Put in order",
-    matching: "Match the pairs",
-    submit: "Check",
-    again: "Try again",
-    right: "Right",
-    partly: "Partly right",
-    wrong: "Not quite",
-    up: "Up",
-    down: "Down",
-    choose: "Choose…",
-    distinct: "Use each option on the right once.",
-    failed: "Could not check; try again later.",
-    why: "Explanation",
-    tradeoff: "Trade-off",
-    changes: "When the answer changes",
-    follow: "The interviewer's follow-up",
-    spoken: "How to say it in an interview (about 30 seconds)",
-    pitfalls: "Common pitfalls",
-    yourPick: "Your pick",
-    order: "The right order",
-    broken: "This step must come before",
-    pairs: "The right pairs",
-    earned: (xp: number, chalk: number) => `+${xp} XP · +${chalk} chalk`,
-    min: "min",
-  },
-};
+export function Question(props: {
+  item: SysItem;
+  index: number;
+  onRight: (id: string) => void;
+}) {
+  return props.item.kind === "case" ? <CaseQuestion {...props} /> : <OneQuestion {...props} />;
+}
 
-const LEVEL_CLASS = { Junior: "is-junior", Middle: "is-middle", Senior: "is-senior" };
-
-export function Question({
+function OneQuestion({
   item,
   index,
   onRight,
@@ -272,8 +222,6 @@ export function Question({
   );
 }
 
-type Strings = (typeof UI)["vi"];
-
 function Why({
   text,
   right,
@@ -371,45 +319,7 @@ function Explained({
         </section>
       )}
 
-      <section>
-        <h4>{t.why}</h4>
-        <Rich text={p(a.explain)} />
-      </section>
-      <section>
-        <h4>{t.tradeoff}</h4>
-        <Rich text={p(a.tradeoff)} />
-      </section>
-      {a.changes_when && (
-        <section>
-          <h4>{t.changes}</h4>
-          <Rich text={p(a.changes_when)} />
-        </section>
-      )}
-      {a.follow_up && (
-        <section className="sys-follow">
-          <h4>{t.follow}</h4>
-          <Rich text={p(a.follow_up)} />
-        </section>
-      )}
-      {a.spoken && (
-        <details className="sys-spoken">
-          <summary>{t.spoken}</summary>
-          <Rich text={p(a.spoken)} />
-        </details>
-      )}
-      {a.pitfalls && a.pitfalls.length > 0 && (
-        <section>
-          <h4>{t.pitfalls}</h4>
-          <ul>
-            {a.pitfalls.map((pitfall, i) => (
-              // biome-ignore lint/suspicious/noArrayIndexKey: fixed text, never reordered
-              <li key={i}>
-                <Rich text={p(pitfall)} />
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
+      <Notes answer={a} lang={lang} />
       <button type="button" className="sys-again" onClick={onAgain}>
         {t.again}
       </button>

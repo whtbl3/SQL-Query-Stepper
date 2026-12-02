@@ -504,3 +504,147 @@ a.sys-card:hover {
 .sys-page .sys-q .sys-verdict.is-wrong strong {
   color: var(--color-error, #f87171);
 }
+
+/* Groups, patterns and levels (owner review 2026-12-03). */
+.sys-subgroup {
+  margin-top: 32px;
+}
+.sys-subgroup h2 {
+  margin: 0 0 12px;
+  color: var(--color-text-2);
+  font: 600 13px / 1.3 var(--font-mono, monospace);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.sys-card-levels {
+  display: flex;
+  gap: 6px;
+  margin-top: 8px;
+  font: 600 11px / 1 var(--font-mono, monospace);
+}
+.sys-card-levels span {
+  padding: 3px 6px;
+  border-radius: 6px;
+  background: var(--color-surface-2);
+}
+.sys-card-levels .is-junior {
+  color: #34d399;
+}
+.sys-card-levels .is-middle {
+  color: #93a8f8;
+}
+.sys-card-levels .is-senior {
+  color: #f59e6b;
+}
+.sys-card-levels .is-none {
+  color: var(--color-muted);
+  opacity: 0.6;
+}
+.sys-reading.is-brief {
+  padding: 14px 18px;
+  border: 1px solid var(--color-line-2, var(--color-grid-line));
+  border-radius: 12px;
+  font-size: 15px;
+}
+.sys-page .sys-reading.is-brief ul {
+  margin: 0;
+}
+.sys-level {
+  margin-top: 36px;
+}
+.sys-level h3 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 14px;
+  color: var(--color-text);
+  font-size: 17px;
+}
+.sys-level h3 small {
+  color: var(--color-muted);
+  font: 500 12px / 1 var(--font-mono, monospace);
+}
+.sys-level h3 .sys-q-level {
+  font: 600 12px / 1.3 var(--font-mono, monospace);
+}
+
+/* A design case. */
+.sys-reqs,
+.sys-rubric {
+  width: 100%;
+  margin: 8px 0 16px;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+.sys-reqs caption {
+  padding-bottom: 6px;
+  color: var(--color-muted);
+  font: 600 11.5px / 1.3 var(--font-mono, monospace);
+  letter-spacing: 0.06em;
+  text-align: left;
+  text-transform: uppercase;
+}
+.sys-reqs :is(th, td),
+.sys-rubric :is(th, td) {
+  padding: 7px 10px;
+  border-bottom: 1px solid var(--color-line-2, var(--color-grid-line));
+  text-align: left;
+  vertical-align: top;
+}
+.sys-reqs th,
+.sys-rubric th {
+  width: 34%;
+  color: var(--color-text-2);
+  font-weight: 500;
+}
+.sys-reqs td {
+  color: var(--color-text);
+}
+.sys-case-steps {
+  display: grid;
+  gap: 14px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.sys-case-steps > li {
+  padding: 14px 16px;
+  border: 1px solid var(--color-line-2, var(--color-grid-line));
+  border-radius: 12px;
+  opacity: 0.72;
+}
+.sys-case-steps > li.is-current {
+  border-color: var(--color-accent);
+  opacity: 1;
+}
+.sys-case-step-head {
+  display: flex;
+  justify-content: space-between;
+  margin: 0 0 6px !important;
+  color: var(--color-accent);
+  font: 600 12px / 1.3 var(--font-mono, monospace);
+}
+.sys-case-points {
+  color: var(--color-text);
+}
+.sys-case-hint {
+  margin: 0 0 8px !important;
+  color: var(--color-muted);
+  font-size: 12.5px;
+}
+.sys-rubric td:nth-child(2) {
+  width: 40%;
+}
+.sys-rubric-bar {
+  display: block;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--color-accent);
+}
+.sys-rubric-pts {
+  width: 70px;
+  color: var(--color-text);
+  font-family: var(--font-mono, monospace);
+  text-align: right !important;
+}

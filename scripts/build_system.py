@@ -23,7 +23,8 @@ CATALOG = ROOT / "datasets/system/catalog.json"
 ANSWERS = ROOT / "private/grading/system/answers.json"
 LEVELS = ("Junior", "Middle", "Senior")
 SKILLS = ("diagnosis", "reliability", "operations", "cost", "tradeoff", "governance", "modeling")
-KINDS = ("single", "multi", "ordering", "matching")
+KINDS = ("single", "multi", "ordering", "matching", "case")
+NODE_KINDS = ("group", "pattern")
 REQUIRED = (
     "id",
     "kind",
@@ -59,9 +60,25 @@ def problems(nodes, questions) -> list[str]:
     out = []
     node_ids = {n["id"] for n in nodes}
     for n in nodes:
+        nid = n.get("id")
         for field in ("title", "summary", "reading"):
             if not _text(n.get(field)):
-                out.append(f"{n.get('id')}: node needs {field}.vi")
+                out.append(f"{nid}: node needs {field}.vi")
+        if n.get("kind") not in NODE_KINDS:
+            out.append(f"{nid}: node kind must be one of {NODE_KINDS}")
+        if n.get("kind") == "pattern" and n.get("group") not in node_ids:
+            out.append(f"{nid}: a pattern names its group")
+        if n.get("kind") == "group":
+            listed = [i for sub in n.get("subgroups", []) for i in sub.get("items", [])]
+            for sub in n.get("subgroups", []):
+                if not _text(sub.get("label")):
+                    out.append(f"{nid}: a subgroup needs a label")
+            for slug in listed:
+                if f"{nid}/{slug}" not in node_ids:
+                    out.append(f"{nid}: subgroup lists unknown pattern {slug}")
+            for other in nodes:
+                if other.get("group") == nid and other["id"].split("/")[-1] not in listed:
+                    out.append(f"{nid}: pattern {other['id']} is in no subgroup")
     seen = set()
     for q in questions:
         qid = q.get("id", "?")
@@ -95,19 +112,28 @@ def problems(nodes, questions) -> list[str]:
                 out.append(f"{qid}: a pitfall has no vi text")
         kind = q["kind"]
         if kind in ("single", "multi"):
-            options = q.get("options", [])
-            if not 3 <= len(options) <= 6:
-                out.append(f"{qid}: 3 to 6 options")
-            for i, o in enumerate(options):
-                if not _text(o.get("text")) or not _text(o.get("why")):
-                    out.append(f"{qid}: option {i} needs text and why")
-            correct = q.get("correct", [])
-            if not correct or any(not 0 <= c < len(options) for c in correct):
-                out.append(f"{qid}: correct must name options")
-            if kind == "single" and len(correct) != 1:
-                out.append(f"{qid}: a single question has one right option")
-            if kind == "multi" and len(correct) < 2:
-                out.append(f"{qid}: a multi question has two or more right options")
+            out += _choice_problems(qid, q)
+        if kind == "case":
+            if q.get("level") != "Senior":
+                out.append(f"{qid}: a case is Senior")
+            reqs = q.get("requirements", [])
+            if not reqs or any(len(r) != 2 or not all(_text(x) for x in r) for r in reqs):
+                out.append(f"{qid}: requirements are (label, value) pairs")
+            steps = q.get("steps", [])
+            if not 3 <= len(steps) <= 8:
+                out.append(f"{qid}: a case has 3 to 8 steps")
+            for i, step in enumerate(steps):
+                where = f"{qid} step {i}"
+                if step.get("kind") not in ("single", "multi"):
+                    out.append(f"{where}: kind is single or multi")
+                    continue
+                if not _text(step.get("prompt")) or not _text(step.get("criterion")):
+                    out.append(f"{where}: needs prompt and criterion")
+                if not isinstance(step.get("points"), int) or step["points"] <= 0:
+                    out.append(f"{where}: needs positive points")
+                out += _choice_problems(where, step)
+            if sum(step.get("points", 0) for step in steps) != 100:
+                out.append(f"{qid}: step points add up to 100")
         if kind == "ordering":
             steps, whys, must = q.get("steps", []), q.get("why", []), q.get("must", [])
             if not 3 <= len(steps) <= 8:
@@ -130,6 +156,24 @@ def problems(nodes, questions) -> list[str]:
             for i, p in enumerate(pairs):
                 if not all(_text(p.get(k)) for k in ("left", "right", "why")):
                     out.append(f"{qid}: pair {i} needs left, right and why")
+    return out
+
+
+def _choice_problems(where: str, q: dict) -> list[str]:
+    out = []
+    kind, options = q.get("kind"), q.get("options", [])
+    if not 3 <= len(options) <= 6:
+        out.append(f"{where}: 3 to 6 options")
+    for i, o in enumerate(options):
+        if not _text(o.get("text")) or not _text(o.get("why")):
+            out.append(f"{where}: option {i} needs text and why")
+    correct = q.get("correct", [])
+    if not correct or any(not 0 <= c < len(options) for c in correct):
+        out.append(f"{where}: correct must name options")
+    if kind == "single" and len(correct) != 1:
+        out.append(f"{where}: a single question has one right option")
+    if kind == "multi" and len(correct) < 2:
+        out.append(f"{where}: a multi question has two or more right options")
     return out
 
 
@@ -164,6 +208,26 @@ def build(nodes, questions):
             key["solution"] = [at[w] for w in range(len(order))]
             key["must"] = [[at[a], at[b]] for a, b in q["must"]]
             key["why"] = [q["why"][w] for w in order]
+        elif q["kind"] == "case":
+            # The rubric (criterion, points) and the answers stay on the server.
+            shown["requirements"] = q["requirements"]
+            shown["steps"] = [
+                {
+                    "kind": st["kind"],
+                    "prompt": st["prompt"],
+                    "options": [o["text"] for o in st["options"]],
+                }
+                for st in q["steps"]
+            ]
+            key["steps"] = [
+                {
+                    "criterion": st["criterion"],
+                    "points": st["points"],
+                    "correct": sorted(st["correct"]),
+                    "why": [o["why"] for o in st["options"]],
+                }
+                for st in q["steps"]
+            ]
         else:
             order = _shuffled(len(q["pairs"]), q["id"])
             shown["left"] = [p["left"] for p in q["pairs"]]
