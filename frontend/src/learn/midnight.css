@@ -1,0 +1,190 @@
+/* Midnight (2026-12-02): the dark theme on an ink-navy ground with an emerald accent, in place
+   of the deep pine and chalk. It loads last and only touches the dark theme: the light theme
+   is unchanged. The chalk names are pointed at the new palette, so every rule wired to them
+   (boards, the code surface, the clause and match colours) follows without its own override.
+   Source palette: background #0A1022, surface #101B32, elevated #172642, border #223453,
+   primary #34D399 (hover #10B981, ink #052E24), editor #080F20, radius 6px. */
+:root[data-theme="dark"] {
+  /* The chalk names, in the new palette. */
+  --color-board-green: #101b32;
+  --color-deep-teal: #172642;
+  --color-chalk-white: #f8fafc;
+  --color-yellow-chalk: #fcd34d;
+  --color-sky-chalk: #60a5fa;
+  --color-mint-chalk: #34d399;
+  --color-teal-chalk: #22d3ee;
+  --color-pink-chalk: #f9a8d4;
+  --color-lavender-chalk: #a5b4fc;
+  --color-orange-chalk: #fb923c;
+  --color-coral-chalk: #fb7185;
+  --color-gray-chalk: #8092b2;
+  --color-paper-white: #101b32;
+  --color-notebook-beige: #172642;
+  --color-grid-line: #223453;
+  --color-graphite-ink: #f8fafc;
+
+  --radius-card: 6px;
+  --radius-control: 6px;
+}
+
+:root[data-theme="dark"],
+:root[data-theme="dark"] .unit.learning-workspace {
+  --color-bg: #0a1022;
+  --color-surface: #101b32;
+  --color-surface-2: #172642;
+  --color-surface-3: #1e3052;
+  --color-line: #223453;
+  --color-line-2: #3a5076;
+  --color-text: #f8fafc;
+  --color-text-2: #dce7f8;
+  --color-muted: #9aaac5;
+  --color-faint: #93a3be;
+  --color-accent: #34d399;
+  --color-accent-strong: #10b981;
+  --color-accent-ink: #052e24;
+  --color-accent-soft: #34d39924;
+  --color-focus: #34d399;
+  --color-nav: #0a1022;
+  --color-lime: #34d399;
+  --color-lime-soft: #34d3991f;
+  --color-success: #34d399;
+  --color-success-soft: #34d3991f;
+  --color-warning: #fbbf24;
+  --color-error: #fb7185;
+  --color-error-soft: #fb71851f;
+  --color-trace: #22d3ee;
+  --color-on-strong: #0a1022;
+  --color-shadow: #00000080;
+  --color-scrim: #000000b3;
+  --color-grid: #f8fafc0a;
+  --color-glow: #60a5fa14;
+  --color-coin: #fcd34d;
+  --level-basic: #34d399;
+  --level-intermediate: #a5b4fc;
+  --level-advanced: #fb923c;
+  --active-line: #f8fafc08;
+  --selection: #60a5fa33;
+
+  --syntax-keyword: #60a5fa;
+  --syntax-fn: #67e8f9;
+  --syntax-string: #4ade80;
+  --syntax-number: #fb923c;
+  --syntax-punct: #8092b2;
+}
+
+/* A lesson, an interview problem and a modeling exercise: a step lifted, for long reading. */
+:root[data-theme="dark"] :is(.unit, .iv-workspace),
+:root[data-theme="dark"] .modeling-page.page {
+  --color-bg: #0d1529;
+  --color-surface: #121f39;
+  --color-surface-2: #192a49;
+  --color-surface-3: #213457;
+  --color-line: #263a5c;
+}
+
+/* The code surface: the editor's own ground, emerald for what to press. */
+:root[data-theme="dark"] .home-sandbox,
+:root[data-theme="dark"] .unit-stepper,
+:root[data-theme="dark"] .exercise-work,
+:root[data-theme="dark"] .iv-work,
+:root[data-theme="dark"] .editor-pane {
+  --landing-muted: #9aaac5;
+  --sandbox-shell: #080f20;
+  --sandbox-line: #1c2b48;
+  --sandbox-control-line: #2e4468;
+  --accent: #34d399;
+  --accent-text: #052e24;
+}
+:root[data-theme="dark"]
+  :is(
+    .home-sandbox,
+    .unit-stepper,
+    .exercise-work,
+    .iv-work,
+    .editor-pane,
+    .lesson-sql,
+    .sql-block pre,
+    .sql-code
+  ) {
+  --syntax-keyword: #60a5fa;
+  --syntax-fn: #67e8f9;
+  --syntax-string: #4ade80;
+  --syntax-number: #fb923c;
+  --syntax-punct: #8092b2;
+}
+:root[data-theme="dark"] .sql-editor {
+  --syntax-keyword: #60a5fa;
+  --syntax-fn: #67e8f9;
+  --syntax-table: #fcd34d;
+  --syntax-column: #bfdbfe;
+  --syntax-string: #4ade80;
+  --syntax-number: #fb923c;
+}
+:root[data-theme="dark"] :is(.lesson-sql, .sql-code) {
+  border-color: var(--color-line);
+}
+:root[data-theme="dark"] :is(.lesson-sql, .sql-block, .sql-code) .sx-comment {
+  color: #8092b2;
+}
+
+/* Boards and the diagram canvas on the editor's ground. */
+:root[data-theme="dark"] :is(.practice-hero, .home-landing-content) {
+  --landing-line: #22345399;
+  --landing-muted: #9aaac5;
+  --landing-accent: #34d399;
+  --color-focus: #34d399;
+}
+:root[data-theme="dark"] .er-canvas {
+  --mw-sunk: #080f20;
+}
+
+/* Light fills that carry dark ink keep a dark ink. */
+:root[data-theme="dark"]
+  :is(
+    .app .cm-order-badge.current,
+    .app .step[aria-current="step"] .step-node,
+    .learning-workspace .pipeline .step[aria-current="step"]
+  ) {
+  color: #0a1022;
+}
+
+/* Emerald is the one accent: what was yellow chalk for actions, "you are here" and the
+   headline's second line is emerald now. Yellow stays a data colour (FROM, a match, Medium). */
+:root[data-theme="dark"] .ui .btn-primary,
+:root[data-theme="dark"] .ui .btn-primary:hover {
+  --btn-fill: #34d399;
+  color: #052e24;
+}
+:root[data-theme="dark"] .ui .btn-primary:hover {
+  --btn-fill: #10b981;
+  background-color: #10b981;
+}
+:root[data-theme="dark"]
+  :is(
+    .practice-hero h1 span,
+    .home-introduction h1 span,
+    .practice-process span,
+    .datacravio-footer > span,
+    .datacravio-footer a
+  ) {
+  color: #34d399;
+}
+:root[data-theme="dark"] .chalk-plot circle.lit {
+  fill: #34d399;
+  stroke: #34d399;
+}
+:root[data-theme="dark"]
+  :is(
+    .app .cm-order-badge.current,
+    .app .cm-order-badge.current:hover,
+    .app .step[aria-current="step"] .step-node,
+    .app .player-segment.current,
+    .learning-workspace .pipeline .step[aria-current="step"]
+  ) {
+  background: #34d399;
+  color: #052e24;
+}
+:root[data-theme="dark"] .sql-format-toolbar .sql-format-button {
+  background: var(--raised);
+  color: var(--text);
+}
