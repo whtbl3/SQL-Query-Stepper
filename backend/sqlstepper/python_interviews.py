@@ -18,9 +18,30 @@ CATALOG = ROOT / "datasets" / "python_interviews" / "catalog.json"
 PRIVATE = ROOT / "private" / "grading" / "python-interviews"
 
 
+# Vietnamese titles and pattern lines (2026-12-02), shared with the SQL problems.
+TITLES_VI = ROOT / "datasets" / "interview_cases" / "titles_vi.json"
+
+
+def _stamp() -> int:
+    try:
+        return max(CATALOG.stat().st_mtime_ns, TITLES_VI.stat().st_mtime_ns)
+    except OSError:
+        return CATALOG.stat().st_mtime_ns
+
+
 @functools.lru_cache(maxsize=2)
 def _catalog(stamp: int) -> dict:
     data = json.loads(CATALOG.read_text(encoding="utf-8"))
+    try:
+        names = json.loads(TITLES_VI.read_text(encoding="utf-8"))["cases"]
+    except OSError:
+        names = {}
+    for problem in data["problems"]:
+        found = names.get(problem["id"], {})
+        if found.get("title"):
+            problem["title_vi"] = found["title"]
+        if found.get("pattern"):
+            problem["pattern_vi"] = found["pattern"]
     ids = [problem["id"] for problem in data["problems"]]
     if len(ids) != len(set(ids)):
         raise ValueError("Duplicate Python interview IDs")
@@ -29,7 +50,7 @@ def _catalog(stamp: int) -> dict:
 
 def catalog() -> dict:
     try:
-        return _catalog(CATALOG.stat().st_mtime_ns)
+        return _catalog(_stamp())
     except (OSError, ValueError, KeyError):
         raise GradingError(
             "CONTENT_INVALID", "The Python interview problems are not valid.", 503

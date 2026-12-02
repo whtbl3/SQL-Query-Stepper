@@ -2,6 +2,7 @@ import { type ReactNode, useCallback, useEffect, useState } from "react";
 import { PracticeStatusIcon } from "../../content/PracticeStatusIcon";
 import type { PythonSolution } from "../../content/adapters";
 import type { PythonExercise } from "../../content/contract";
+import { type ContentLang, useContentLang } from "../../content/lang";
 import { PremiumGate } from "../premium/Premium";
 import "../../content/practice-editor.css";
 import { FilterSelect } from "../FilterSelect";
@@ -14,6 +15,7 @@ import {
   type FunctionSpec,
   PythonFunctionWorkspace,
 } from "./PythonFunctionWorkspace";
+import { TOPICS_VI } from "./topicsVi";
 import "./interviews.css";
 
 /** Interviews → Python: classic problems, LeetCode-shaped since 2026-11-27: the learner
@@ -26,6 +28,9 @@ export interface PythonProblem {
   title: string;
   topic: string;
   pattern: string;
+  /** Vietnamese title and pattern line (datasets/interview_cases/titles_vi.json). */
+  title_vi?: string;
+  pattern_vi?: string;
   difficulty: Level;
   minutes: number;
   exercise: PythonExercise;
@@ -34,6 +39,13 @@ export interface PythonProblem {
   /** Premium (spec 063); without Premium a problem comes as its name only. */
   locked?: boolean;
 }
+
+/** Titles, pattern lines and topic names follow the content language (VI|EN). */
+const titleOf = (p: PythonProblem, lang: ContentLang) => (lang === "vi" && p.title_vi) || p.title;
+const patternOf = (p: PythonProblem, lang: ContentLang) =>
+  (lang === "vi" && p.pattern_vi) || p.pattern;
+const topicOf = (topic: string, lang: ContentLang) =>
+  (lang === "vi" && (TOPICS_VI as Record<string, string>)[topic]) || topic;
 
 export const isPythonProblem = (id: string) => id.startsWith("pyi-");
 
@@ -149,6 +161,7 @@ const fold = (text: string) =>
 export function PythonInterviewLibrary({ switcher }: { switcher: ReactNode }) {
   const { list, error, retry } = useProblems();
   const [passed] = usePasses();
+  const [contentLang] = useContentLang();
   const [query, setQuery] = useState("");
   const [topic, setTopic] = useState<string | null>(null);
   const [difficulty, setDifficulty] = useState<string | null>(null);
@@ -157,7 +170,16 @@ export function PythonInterviewLibrary({ switcher }: { switcher: ReactNode }) {
   const shown = list.filter(
     (p) =>
       (!difficulty || p.difficulty === difficulty) &&
-      fold([p.title, p.topic, p.pattern].join(" ")).includes(needle),
+      fold(
+        [
+          p.title,
+          p.title_vi ?? "",
+          p.topic,
+          topicOf(p.topic, "vi"),
+          p.pattern,
+          p.pattern_vi ?? "",
+        ].join(" "),
+      ).includes(needle),
   );
   const topics = [...new Set(list.map((p) => p.topic))];
   const groups = topics
@@ -233,7 +255,7 @@ export function PythonInterviewLibrary({ switcher }: { switcher: ReactNode }) {
                   disabled={count === 0}
                   onClick={() => setTopic(topic === tag ? null : tag)}
                 >
-                  {tag} <span>{count}</span>
+                  {topicOf(tag, contentLang)} <span>{count}</span>
                 </button>
               );
             })}
@@ -243,7 +265,7 @@ export function PythonInterviewLibrary({ switcher }: { switcher: ReactNode }) {
             return (
               <section key={group.tag} className="iv-group" aria-labelledby={headingId}>
                 <header className="iv-group-head">
-                  <h2 id={headingId}>{group.tag}</h2>
+                  <h2 id={headingId}>{topicOf(group.tag, contentLang)}</h2>
                   <span>
                     {group.items.length} problems · {group.items.filter(solved).length}/
                     {group.items.length} done
@@ -260,9 +282,9 @@ export function PythonInterviewLibrary({ switcher }: { switcher: ReactNode }) {
                         className="iv-problem-title"
                         href={hrefOf({ name: "practice", area: "interviews", item: p.id })}
                       >
-                        {p.title}
+                        {titleOf(p, contentLang)}
                       </a>
-                      <span className="iv-pattern">{p.pattern}</span>
+                      <span className="iv-pattern">{patternOf(p, contentLang)}</span>
                       <span className={`exercise-tag level-${p.difficulty.toLowerCase()}`}>
                         {p.difficulty}
                       </span>
@@ -287,6 +309,7 @@ export function PythonInterviewLibrary({ switcher }: { switcher: ReactNode }) {
 /** One Python problem: the course's Python workspace, graded by the interview endpoints. */
 export function PythonInterviewProblem({ id }: { id: string }) {
   const { list, error, retry } = useProblems();
+  const [contentLang] = useContentLang();
   const [passed, pass] = usePasses();
   const run = useCallback(
     (code: string) => post<FunctionResult>("/api/python-interviews/run", { id, code }),
@@ -317,9 +340,9 @@ export function PythonInterviewProblem({ id }: { id: string }) {
         <nav className="crumbs" aria-label="Library">
           <a href={library}>Interviews</a>
           <span aria-hidden="true">/</span>
-          <span>{problem.topic}</span>
+          <span>{topicOf(problem.topic, contentLang)}</span>
         </nav>
-        <h1>{problem.title}</h1>
+        <h1>{titleOf(problem, contentLang)}</h1>
         <PremiumGate what="problem" />
       </main>
     );
@@ -332,9 +355,9 @@ export function PythonInterviewProblem({ id }: { id: string }) {
           <nav className="crumbs" aria-label="Library">
             <a href={library}>Interviews</a>
             <span aria-hidden="true">/</span>
-            <span>Python · {problem.topic}</span>
+            <span>Python · {topicOf(problem.topic, contentLang)}</span>
           </nav>
-          <h1 id="unit-title">{problem.title}</h1>
+          <h1 id="unit-title">{titleOf(problem, contentLang)}</h1>
         </div>
         <nav className="unit-back" aria-label="Library">
           <a className="btn btn-quiet btn-small" href={library}>
@@ -349,7 +372,7 @@ export function PythonInterviewProblem({ id }: { id: string }) {
               <PythonFunctionWorkspace
                 key={problem.id}
                 item={problem.id}
-                exercise={problem.exercise}
+                exercise={{ ...problem.exercise, title: titleOf(problem, contentLang) }}
                 fn={problem.function}
                 examples={problem.examples}
                 solved={passed.includes(problem.id)}

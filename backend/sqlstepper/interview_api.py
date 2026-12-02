@@ -40,6 +40,9 @@ LOCAL_PRACTICE = Path(__file__).resolve().parents[2] / ".local/interview-sources
 # The structured brief of each problem (what to return, column by column, and the rules), kept
 # apart from the generated case files so rebuilding them does not lose it (2026-11-26).
 BRIEFS = Path(__file__).resolve().parents[2] / "datasets/interview_cases/briefs.json"
+# Vietnamese titles and pattern lines of the problems whose generated case files carry English
+# only (2026-12-02), kept apart for the same reason: {"cases": {id: {"title", "pattern"}}}.
+TITLES_VI = Path(__file__).resolve().parents[2] / "datasets/interview_cases/titles_vi.json"
 PRIVATE = frozenset(
     {"solution", "explanation", "explanation_blocks", "hidden_tests", "reference_tests"}
 )
@@ -97,7 +100,7 @@ FUNCTIONS = frozenset(
 
 
 @lru_cache(maxsize=4)
-def load(local_stamps, briefs_stamp=None, expected_stamp=None):
+def load(local_stamps, briefs_stamp=None, expected_stamp=None, titles_stamp=None):
     data = json.loads(CATALOG.read_text())
     for path, stamp in local_stamps:
         if stamp is None:
@@ -111,6 +114,18 @@ def load(local_stamps, briefs_stamp=None, expected_stamp=None):
             {**case, "brief": briefs[case["id"]]} if case["id"] in briefs else case
             for case in data["cases"]
         ]
+    if titles_stamp is not None:
+        names = json.loads(TITLES_VI.read_text(encoding="utf-8"))["cases"]
+
+        def in_vietnamese(case):
+            found = names.get(case["id"])
+            if not found:
+                return case
+            extra = {"pattern_vi": found["pattern"]} if found.get("pattern") else {}
+            title = {**case["title"], "vi": found["title"]} if found.get("title") else case["title"]
+            return {**case, "title": title, **extra}
+
+        data["cases"] = [in_vietnamese(case) for case in data["cases"]]
     if expected_stamp is not None:
         # The reference answers' outputs (interview_pg.setup): what every engine is graded on.
         outputs = json.loads(interview_pg.EXPECTED.read_text(encoding="utf-8"))["cases"]
@@ -159,7 +174,9 @@ def catalog():
         except OSError:
             return None
 
-    return load(tuple(stamps), stamp(BRIEFS), stamp(interview_pg.EXPECTED))
+    return load(
+        tuple(stamps), stamp(BRIEFS), stamp(interview_pg.EXPECTED), stamp(TITLES_VI)
+    )
 
 
 def problem(case_id):

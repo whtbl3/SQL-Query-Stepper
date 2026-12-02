@@ -15,6 +15,7 @@ import {
 import { Verdict } from "../../content/Verdict";
 import type { ExpectedOutput, QueryResult } from "../../content/adapters";
 import type { MarkdownNode } from "../../content/contract";
+import { type ContentLang, useContentLang } from "../../content/lang";
 import { cellKey, cellText } from "../../content/resultComparison";
 import { speak, speaking } from "../../lang";
 import { Celebrate } from "../Celebrate";
@@ -41,6 +42,7 @@ import {
 import { QueryPlan, planHint } from "./QueryPlan";
 import { RunProgress } from "./RunProgress";
 import { dfSuggestions, signatureHelp } from "./dfCompletions";
+import { TOPICS_VI } from "./topicsVi";
 import "./interviews.css";
 
 type Lang = "vi" | "en";
@@ -63,6 +65,8 @@ interface Case {
   source?: string;
   /** sql-practice: the problem's pattern, shown under its title in the library. */
   pattern?: string;
+  /** The pattern line in Vietnamese (datasets/interview_cases/titles_vi.json). */
+  pattern_vi?: string;
   prompt_blocks?: MarkdownNode[];
   /** The structured brief (datasets/interview_cases/briefs.json), shown in place of the prompt. */
   brief?: Brief;
@@ -473,6 +477,16 @@ async function json<T>(url: string, init?: RequestInit): Promise<T> {
   }
   return value as T;
 }
+/** Titles, pattern lines and skill names follow the content language (VI|EN, shared with
+ *  lessons); the rest of the interface stays English. A problem without Vietnamese keeps
+ *  its English words. */
+const TOPIC_VI: Record<string, string> = TOPICS_VI;
+const titleOf = (item: Case, lang: ContentLang) =>
+  (lang === "vi" && item.title.vi) || item.title.en;
+const patternOf = (item: Case, lang: ContentLang) =>
+  lang === "vi" ? (item.pattern_vi ?? item.pattern) : item.pattern;
+const topicOf = (topic: string, lang: ContentLang) => (lang === "vi" && TOPIC_VI[topic]) || topic;
+
 function library() {
   request ??= json<Catalog>("/api/interviews").catch((error) => {
     request = null;
@@ -606,6 +620,7 @@ function LanguageSwitch({ value, onChange }: { value: Language; onChange: (l: La
 
 export function InterviewPage({ caseId }: { caseId?: string }) {
   const lang: Lang = "en";
+  const [contentLang] = useContentLang();
   const [catalog, setCatalog] = useState<Catalog | null>(null);
   const [error, setError] = useState("");
   const [revision, setRevision] = useState(0);
@@ -671,9 +686,9 @@ export function InterviewPage({ caseId }: { caseId?: string }) {
         <nav className="crumbs" aria-label="Breadcrumb">
           <a href={hrefOf({ name: "practice", area: "interviews" })}>{copy.crumb}</a>
           <span aria-hidden="true">/</span>
-          <span>{selected.topic}</span>
+          <span>{topicOf(selected.topic, contentLang)}</span>
         </nav>
-        <h1>{selected.title[lang]}</h1>
+        <h1>{titleOf(selected, contentLang)}</h1>
         <PremiumGate what="problem" />
       </main>
     );
@@ -713,6 +728,8 @@ export function InterviewPage({ caseId }: { caseId?: string }) {
           item.prompt?.[lang] ?? "",
           item.topic,
           item.pattern ?? "",
+          item.pattern_vi ?? "",
+          topicOf(item.topic, "vi"),
         ].join(" "),
       ).includes(needle),
   );
@@ -782,7 +799,7 @@ export function InterviewPage({ caseId }: { caseId?: string }) {
                   disabled={count === 0}
                   onClick={() => setTopic(topic === tag ? null : tag)}
                 >
-                  {tag} <span>{count}</span>
+                  {topicOf(tag, contentLang)} <span>{count}</span>
                 </button>
               );
             })}
@@ -794,7 +811,9 @@ export function InterviewPage({ caseId }: { caseId?: string }) {
               aria-labelledby={`iv-tag-${fold(group.tag).replace(/\W+/g, "-")}`}
             >
               <header className="iv-group-head">
-                <h2 id={`iv-tag-${fold(group.tag).replace(/\W+/g, "-")}`}>{group.tag}</h2>
+                <h2 id={`iv-tag-${fold(group.tag).replace(/\W+/g, "-")}`}>
+                  {topicOf(group.tag, contentLang)}
+                </h2>
                 <span>
                   {group.cases.length} {copy.problemsShort} · {group.cases.filter(solved).length}/
                   {group.cases.length} {copy.doneShort}
@@ -812,10 +831,10 @@ export function InterviewPage({ caseId }: { caseId?: string }) {
                       className="iv-problem-title"
                       href={hrefOf({ name: "practice", area: "interviews", item: item.id })}
                     >
-                      {item.title[lang]}
+                      {titleOf(item, contentLang)}
                     </a>
                     <span className="iv-pattern">
-                      {[item.pattern, item.gradable === false && copy.ungraded]
+                      {[patternOf(item, contentLang), item.gradable === false && copy.ungraded]
                         .filter(Boolean)
                         .join(" · ")}
                     </span>
@@ -857,6 +876,7 @@ function ProblemPicker({
   lang,
 }: { exercise: Case; catalog: Catalog; lang: Lang }) {
   const copy = COPY[lang];
+  const [contentLang] = useContentLang();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const root = useRef<HTMLDivElement>(null);
@@ -913,7 +933,7 @@ function ProblemPicker({
         }
       }}
     >
-      <h1 id="unit-title" aria-label={exercise.title[lang]}>
+      <h1 id="unit-title" aria-label={titleOf(exercise, contentLang)}>
         <button
           type="button"
           className="practice-topic-trigger"
@@ -927,7 +947,7 @@ function ProblemPicker({
             setOpen(!open);
           }}
         >
-          {exercise.title[lang]}
+          {titleOf(exercise, contentLang)}
           <svg viewBox="0 0 20 20" width="18" height="18" fill="none" aria-hidden="true">
             <path d="m5 7 5 5 5-5" stroke="currentColor" strokeWidth="1.5" />
           </svg>
@@ -952,7 +972,7 @@ function ProblemPicker({
           <div className="practice-topic-options">
             {groups.map((group) => (
               <section key={group.topic} aria-label={group.topic}>
-                <h2>{group.topic}</h2>
+                <h2>{topicOf(group.topic, contentLang)}</h2>
                 {group.cases.map((item) => (
                   <a
                     key={item.id}
@@ -961,7 +981,7 @@ function ProblemPicker({
                     aria-current={item.id === exercise.id ? "page" : undefined}
                     onClick={() => setOpen(false)}
                   >
-                    <span>{item.title[lang]}</span>
+                    <span>{titleOf(item, contentLang)}</span>
                     {item.id === exercise.id && (
                       <svg
                         viewBox="0 0 20 20"
@@ -1020,6 +1040,7 @@ function InterviewWorkspace({
     return () => speak(before);
   }, []);
   const copy = COPY[lang];
+  const [contentLang] = useContentLang();
   // SQL engines share one draft; each dataframe engine keeps its own (2026-11-26).
   const python = PYTHON_ENGINES.has(engine);
   const hasAnswer = engine === "postgres";
@@ -1239,7 +1260,7 @@ function InterviewWorkspace({
           <nav className="crumbs" aria-label={copy.back}>
             <a href={hrefOf({ name: "practice", area: "interviews" })}>{copy.crumb}</a>
             <span aria-hidden="true">/</span>
-            <span>{exercise.topic}</span>
+            <span>{topicOf(exercise.topic, contentLang)}</span>
           </nav>
           <ProblemPicker exercise={exercise} catalog={catalog} lang={lang} />
         </div>
@@ -1266,7 +1287,7 @@ function InterviewWorkspace({
                 >
                   <header className="exercise-layout-bar">
                     <div className="exercise-head">
-                      <h3 id="iv-exercise-title">{exercise.title[lang]}</h3>
+                      <h3 id="iv-exercise-title">{titleOf(exercise, contentLang)}</h3>
                       <p className="exercise-tags">
                         <span className={`exercise-tag level-${exercise.difficulty.toLowerCase()}`}>
                           {copy.levels[exercise.difficulty]}
@@ -1486,7 +1507,7 @@ function InterviewWorkspace({
                   >
                     <div
                       className="exercise-editor"
-                      aria-label={`${python ? "Python" : "SQL"} editor: ${exercise.title[lang]}`}
+                      aria-label={`${python ? "Python" : "SQL"} editor: ${titleOf(exercise, contentLang)}`}
                     >
                       {catalog.suggestions === false && !suggestNoted && (
                         <p className="iv-suggest-note">
@@ -1516,7 +1537,7 @@ function InterviewWorkspace({
                               catalog.suggestions === false ? undefined : signatureHelp(engine)
                             }
                             wrap
-                            label={`Python answer: ${exercise.title[lang]}`}
+                            label={`Python answer: ${titleOf(exercise, contentLang)}`}
                           />
                         </div>
                       ) : (
@@ -1672,7 +1693,7 @@ function InterviewWorkspace({
                       <Dialog
                         open={planOpen}
                         wide
-                        title={<>Query plan: {exercise.title[lang]}</>}
+                        title={<>Query plan: {titleOf(exercise, contentLang)}</>}
                         onClose={() => setPlanOpen(false)}
                       >
                         {planOpen && (
@@ -1690,7 +1711,8 @@ function InterviewWorkspace({
                         wide
                         title={
                           <>
-                            Query steps: {exercise.title[lang]} <EngineBadge engine="duckdb" />
+                            Query steps: {titleOf(exercise, contentLang)}{" "}
+                            <EngineBadge engine="duckdb" />
                           </>
                         }
                         onClose={() => setStepsOpen(false)}
