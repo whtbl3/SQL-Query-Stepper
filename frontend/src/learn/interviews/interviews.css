@@ -1600,9 +1600,16 @@
   background: var(--color-warning);
 }
 
-/* The problem's workspace keeps one hairline in the line colour, solved or not (2026-12-02):
-   the owner disliked the green frame of a solved problem, and a lifted navy fill. */
-:root .iv-unit .exercise,
-:root .iv-unit .exercise[data-solved] {
-  border-color: color-mix(in srgb, var(--color-line-2) 45%, var(--color-line));
+/* Panels stand off the ink ground by light, not by a line (2026-12-02, the owner's ask): no
+   border; the fill a step up, lit from its top edge and fading down, with a faint glow of the
+   accent spreading under it. Solved or not, the frame is the same. */
+:root[data-theme="dark"] {
+  --panel-light: linear-gradient(180deg, #ffffff0d 0, #ffffff03 140px, #ffffff00 320px);
+  --panel-glow: 0 28px 70px -30px #3bc8ff2e, 0 2px 24px -6px #00000080;
+}
+:root[data-theme="dark"]
+  :is(.iv-unit .exercise, .iv-unit .exercise[data-solved], .iv-index-page .iv-catalog, .iv-solved) {
+  border-color: transparent;
+  background: var(--panel-light), var(--color-surface);
+  box-shadow: var(--panel-glow);
 }
