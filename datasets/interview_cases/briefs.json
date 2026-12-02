@@ -9805,6 +9805,30 @@
      "List only addresses used by more than one contact.",
      "Sort by `address`."
     ]
+   },
+   "vi": {
+    "goal": [
+     "Tìm các địa chỉ nhận bản tin thực chất là một khi bỏ qua khoảng trắng và chữ hoa/thường."
+    ],
+    "returns": [
+     [
+      "address",
+      "Địa chỉ đã cắt khoảng trắng và viết thường."
+     ],
+     [
+      "contacts",
+      "Số liên hệ dùng địa chỉ đó."
+     ],
+     [
+      "first_joined",
+      "`joined_on` sớm nhất trong số họ."
+     ]
+    ],
+    "rules": [
+     "Bỏ các địa chỉ NULL và các địa chỉ rỗng sau khi cắt khoảng trắng.",
+     "Chỉ liệt kê các địa chỉ được nhiều hơn một liên hệ dùng.",
+     "Sắp xếp theo `address`."
+    ]
    }
   },
   "cl-property-scores": {
@@ -9830,6 +9854,30 @@
      "Only feedback dated 2025-03-01 to 2025-03-31, both included.",
      "List every property with at least one March feedback row, even if none is scored.",
      "Sort by `property_ref`."
+    ]
+   },
+   "vi": {
+    "goal": [
+     "Điểm đánh giá của khách cho mỗi bất động sản trong tháng 3 năm 2025."
+    ],
+    "returns": [
+     [
+      "property_ref",
+      "Bất động sản."
+     ],
+     [
+      "avg_score",
+      "Trung bình các điểm tháng 3, làm tròn 2 chữ số thập phân; NULL nếu không có điểm nào."
+     ],
+     [
+      "scored_reviews",
+      "Số dòng phản hồi tháng 3 có `score` khác NULL."
+     ]
+    ],
+    "rules": [
+     "Chỉ các phản hồi có ngày từ 2025-03-01 đến 2025-03-31, gồm cả hai đầu.",
+     "Liệt kê mọi bất động sản có ít nhất một dòng phản hồi tháng 3, kể cả khi không có dòng nào có điểm.",
+     "Sắp xếp theo `property_ref`."
     ]
    }
   },
@@ -9861,6 +9909,34 @@
      "Activity after 2025-04-30 counts in no window.",
      "Always one row, so row order does not matter."
     ]
+   },
+   "vi": {
+    "goal": [
+     "Số người chơi hoạt động của trò chơi vào ngày 2025-04-30 và mức độ \"dính\" của trò chơi."
+    ],
+    "returns": [
+     [
+      "dau",
+      "Số người chơi khác nhau có hoạt động vào 2025-04-30."
+     ],
+     [
+      "wau",
+      "Số người chơi khác nhau hoạt động từ 2025-04-24 đến 2025-04-30."
+     ],
+     [
+      "mau",
+      "Số người chơi khác nhau hoạt động từ 2025-04-01 đến 2025-04-30."
+     ],
+     [
+      "stickiness",
+      "`dau` / `mau` làm tròn 2 chữ số thập phân; NULL khi `mau` bằng 0."
+     ]
+    ],
+    "rules": [
+     "Một người chơi chỉ được tính một lần trong mỗi cửa sổ dù có bao nhiêu hành động.",
+     "Hoạt động sau 2025-04-30 không được tính vào cửa sổ nào.",
+     "Luôn có một dòng, nên thứ tự dòng không quan trọng."
+    ]
    }
   },
   "cl-ticket-state-pivot": {
@@ -9891,6 +9967,34 @@
      "A state not in the three, or NULL, counts nowhere.",
      "Sort by `report_day`."
     ]
+   },
+   "vi": {
+    "goal": [
+     "Bản tóm tắt hỗ trợ với một cột cho mỗi trạng thái ticket."
+    ],
+    "returns": [
+     [
+      "report_day",
+      "Ngày."
+     ],
+     [
+      "open_tickets",
+      "Số dòng trong ngày đó có `state_code = 'open'`."
+     ],
+     [
+      "resolved_tickets",
+      "Số dòng trong ngày đó có `state_code = 'resolved'`."
+     ],
+     [
+      "escalated_tickets",
+      "Số dòng trong ngày đó có `state_code = 'escalated'`."
+     ]
+    ],
+    "rules": [
+     "Mỗi `report_day` có trong bảng cho một dòng, kể cả khi mọi số đếm đều bằng 0.",
+     "Trạng thái không thuộc ba loại trên, hoặc NULL, không được tính ở đâu.",
+     "Sắp xếp theo `report_day`."
+    ]
    }
   },
   "cl-wallet-closing": {
@@ -9917,6 +10021,31 @@
      "Every wallet in `wallet_openings` appears; one with no May movement keeps its opening.",
      "Balances may go negative.",
      "Sort by `wallet_ref`."
+    ]
+   },
+   "vi": {
+    "goal": [
+     "Số dư của mọi ví vào cuối tháng 5 năm 2025."
+    ],
+    "returns": [
+     [
+      "wallet_ref",
+      "Ví."
+     ],
+     [
+      "opening_amount",
+      "Số dư của ví lúc 2025-05-01 00:00."
+     ],
+     [
+      "closing_amount",
+      "`opening_amount` cộng `signed_amount` của các biến động trong tháng 5 năm 2025."
+     ]
+    ],
+    "rules": [
+     "Tháng 5 chạy từ 2025-05-01 00:00 (gồm) đến 2025-06-01 00:00 (không gồm).",
+     "Mọi ví trong `wallet_openings` đều xuất hiện; ví không có biến động trong tháng 5 giữ nguyên số dư đầu kỳ.",
+     "Số dư có thể âm.",
+     "Sắp xếp theo `wallet_ref`."
     ]
    }
   },
@@ -9949,6 +10078,35 @@
      "Reservations for a location and item with no stock row are ignored.",
      "Sort by `location_ref`, then `item_ref`."
     ]
+   },
+   "vi": {
+    "goal": [
+     "Kho muốn biết các mặt hàng cần đặt thêm, coi số hàng đã được hứa trước là đã mất."
+    ],
+    "returns": [
+     [
+      "location_ref",
+      "Địa điểm."
+     ],
+     [
+      "item_ref",
+      "Mặt hàng."
+     ],
+     [
+      "available",
+      "`on_hand` − tổng `reserved_units` của địa điểm và mặt hàng đó (có thể âm)."
+     ],
+     [
+      "reorder_level",
+      "Ngưỡng của mặt hàng tại địa điểm đó."
+     ]
+    ],
+    "rules": [
+     "Mặt hàng không có đặt trước có `available` = `on_hand`.",
+     "Chỉ đặt thêm khi `available` nhỏ hơn hẳn `reorder_level` (bằng nhau thì không sao).",
+     "Các đặt trước cho địa điểm và mặt hàng không có dòng tồn kho bị bỏ qua.",
+     "Sắp xếp theo `location_ref`, rồi `item_ref`."
+    ]
    }
   },
   "cl-business-days": {
@@ -9970,6 +10128,26 @@
      "Leave out applications not completed yet (`completed_on` is NULL).",
      "An application completed on its submission day took 0 business days.",
      "Sort by `application_ref`."
+    ]
+   },
+   "vi": {
+    "goal": [
+     "Mỗi hồ sơ bảo hiểm đã hoàn tất mất bao nhiêu ngày làm việc."
+    ],
+    "returns": [
+     [
+      "application_ref",
+      "Hồ sơ."
+     ],
+     [
+      "business_days",
+      "Số ngày lịch có `business_flag = 1` sau `submitted_on`, đến hết `completed_on`."
+     ]
+    ],
+    "rules": [
+     "Bỏ các hồ sơ chưa hoàn tất (`completed_on` là NULL).",
+     "Hồ sơ hoàn tất ngay trong ngày nộp mất 0 ngày làm việc.",
+     "Sắp xếp theo `application_ref`."
     ]
    }
   },
@@ -9993,6 +10171,27 @@
      "Reports for days outside `required_dates` are ignored.",
      "A clinic that sent nothing misses every required day.",
      "Sort by `clinic_ref`, then `report_day`."
+    ]
+   },
+   "vi": {
+    "goal": [
+     "Tìm các báo cáo hàng ngày còn thiếu của mỗi phòng khám."
+    ],
+    "returns": [
+     [
+      "clinic_ref",
+      "Phòng khám."
+     ],
+     [
+      "report_day",
+      "Một ngày bắt buộc mà phòng khám không gửi báo cáo."
+     ]
+    ],
+    "rules": [
+     "Một báo cáo được tính cho `report_day` của nó, dù được tải lên muộn đến đâu.",
+     "Các báo cáo cho ngày nằm ngoài `required_dates` bị bỏ qua.",
+     "Phòng khám không gửi gì thì thiếu mọi ngày bắt buộc.",
+     "Sắp xếp theo `clinic_ref`, rồi `report_day`."
     ]
    }
   },
@@ -10026,6 +10225,36 @@
     "rules": [
      "Sort by `region_code`, then `revenue` descending, then `route_code`."
     ]
+   },
+   "vi": {
+    "goal": [
+     "Mỗi đường bay đóng góp bao nhiêu cho khu vực của nó và cho toàn mạng lưới."
+    ],
+    "returns": [
+     [
+      "region_code",
+      "Khu vực của đường bay."
+     ],
+     [
+      "route_code",
+      "Đường bay."
+     ],
+     [
+      "revenue",
+      "Tổng `net_amount` của đường bay (gồm cả hoàn tiền, tính là số âm)."
+     ],
+     [
+      "pct_of_region",
+      "100 × `revenue` / doanh thu của khu vực, làm tròn 1 chữ số thập phân; NULL nếu tổng đó bằng 0."
+     ],
+     [
+      "pct_of_total",
+      "100 × `revenue` / toàn bộ doanh thu, làm tròn 1 chữ số thập phân; NULL nếu tổng đó bằng 0."
+     ]
+    ],
+    "rules": [
+     "Sắp xếp theo `region_code`, rồi `revenue` giảm dần, rồi `route_code`."
+    ]
    }
   },
   "cl-lab-results-month": {
@@ -10047,6 +10276,26 @@
      "December starts at 2024-12-01 00:00:00 (included) and ends before 2025-01-01 00:00:00.",
      "List only labs with at least one December result.",
      "Sort by `lab_ref`."
+    ]
+   },
+   "vi": {
+    "goal": [
+     "Mỗi phòng xét nghiệm đã trả bao nhiêu kết quả trong tháng 12 năm 2024."
+    ],
+    "returns": [
+     [
+      "lab_ref",
+      "Phòng xét nghiệm."
+     ],
+     [
+      "results",
+      "Số kết quả nhận được trong tháng 12 năm 2024."
+     ]
+    ],
+    "rules": [
+     "Tháng 12 bắt đầu từ 2024-12-01 00:00:00 (gồm) và kết thúc trước 2025-01-01 00:00:00.",
+     "Chỉ liệt kê phòng xét nghiệm có ít nhất một kết quả tháng 12.",
+     "Sắp xếp theo `lab_ref`."
     ]
    }
   },
@@ -10070,6 +10319,26 @@
      "A listing with no agency, or an agency missing from `agency_contacts`, falls through to the next choice.",
      "Every listing appears once. Sort by `listing_ref`."
     ]
+   },
+   "vi": {
+    "goal": [
+     "Cho mỗi tin đăng bất động sản một địa chỉ liên hệ dùng được."
+    ],
+    "returns": [
+     [
+      "listing_ref",
+      "Tin đăng."
+     ],
+     [
+      "contact",
+      "Địa chỉ của tin đăng, nếu không có thì của đại lý, nếu không nữa thì `'unavailable'`, đã cắt khoảng trắng."
+     ]
+    ],
+    "rules": [
+     "Địa chỉ NULL, rỗng hoặc chỉ toàn khoảng trắng là không dùng được.",
+     "Tin đăng không có đại lý, hoặc có đại lý không nằm trong `agency_contacts`, chuyển sang lựa chọn kế tiếp.",
+     "Mỗi tin đăng xuất hiện một lần. Sắp xếp theo `listing_ref`."
+    ]
    }
   },
   "cl-milestone-order": {
@@ -10092,6 +10361,27 @@
      "Otherwise `'in progress'` when `dispatched_at` or `received_at` is NULL; else `'complete'`.",
      "Two milestones at the same instant are in order.",
      "Sort by `delivery_ref`."
+    ]
+   },
+   "vi": {
+    "goal": [
+     "Tách các lô giao hàng có mốc thời gian bất khả thi khỏi những lô đơn giản là chưa hoàn tất."
+    ],
+    "returns": [
+     [
+      "delivery_ref",
+      "Lô giao hàng."
+     ],
+     [
+      "status",
+      "`'invalid'`, `'in progress'` hoặc `'complete'`, theo các quy tắc bên dưới."
+     ]
+    ],
+    "rules": [
+     "`'invalid'`: `dispatched_at` < `booked_at`, hoặc `received_at` < `dispatched_at`, hoặc đã nhận mà không có `dispatched_at`.",
+     "Nếu không thì `'in progress'` khi `dispatched_at` hoặc `received_at` là NULL; còn lại `'complete'`.",
+     "Hai mốc cùng một thời điểm vẫn đúng thứ tự.",
+     "Sắp xếp theo `delivery_ref`."
     ]
    }
   },
@@ -10124,6 +10414,35 @@
      "Actions at the same `action_at` are ordered by `action_ref`.",
      "A shopper counts once per stage. Always three rows, sorted by `step`."
     ]
+   },
+   "vi": {
+    "goal": [
+     "Có bao nhiêu người mua đã đi qua xem → giỏ hàng → thanh toán, theo đúng thứ tự đó, trong tháng 1 năm 2025."
+    ],
+    "returns": [
+     [
+      "step",
+      "1, 2 hoặc 3."
+     ],
+     [
+      "stage",
+      "`'view'`, `'basket'`, `'pay'`."
+     ],
+     [
+      "shoppers",
+      "Số người mua đã đến giai đoạn này theo đúng thứ tự."
+     ],
+     [
+      "pct_of_previous",
+      "100 × `shoppers` / số của bước trước, làm tròn 1 chữ số thập phân; NULL ở bước 1 hoặc khi bước trước bằng 0."
+     ]
+    ],
+    "rules": [
+     "Chỉ các hành động từ 2025-01-01 00:00 đến trước 2025-02-01 00:00 được tính.",
+     "Một giai đoạn chỉ được tính khi nó xảy ra sau giai đoạn trước: sau lượt xem đầu tiên là giỏ hàng; sau giỏ hàng đó là thanh toán.",
+     "Các hành động có cùng `action_at` được sắp theo `action_ref`.",
+     "Một người mua chỉ được tính một lần cho mỗi giai đoạn. Luôn có ba dòng, sắp xếp theo `step`."
+    ]
    }
   },
   "cl-onboarding-time": {
@@ -10153,6 +10472,34 @@
      "A start pairs with the first `'complete'` strictly after it in its session; two starts may share one completion.",
      "A completion before every start in its session pairs with nothing.",
      "List channels with at least one start. Sort by `channel_code`."
+    ]
+   },
+   "vi": {
+    "goal": [
+     "Việc hoàn tất onboarding nhanh đến đâu, theo kênh đã đưa phiên truy cập đến."
+    ],
+    "returns": [
+     [
+      "channel_code",
+      "Kênh của phiên."
+     ],
+     [
+      "starts",
+      "Số bước `'start'` của kênh."
+     ],
+     [
+      "completed",
+      "Số lần start được theo sau bởi một `'complete'` muộn hơn trong cùng phiên."
+     ],
+     [
+      "avg_minutes",
+      "Số phút trung bình từ một start đến lần hoàn tất đầu tiên sau đó, làm tròn 1 chữ số thập phân; NULL nếu không có lần nào hoàn tất."
+     ]
+    ],
+    "rules": [
+     "Một start ghép với `'complete'` đầu tiên nằm hẳn sau nó trong phiên; hai start có thể dùng chung một lần hoàn tất.",
+     "Một lần hoàn tất đứng trước mọi start trong phiên của nó thì không ghép với gì.",
+     "Liệt kê các kênh có ít nhất một start. Sắp xếp theo `channel_code`."
     ]
    }
   },
@@ -10185,6 +10532,35 @@
      "Doing one action twice does not replace a missing one.",
      "Sort by `cohort_week`."
     ]
+   },
+   "vi": {
+    "goal": [
+     "Bao nhiêu phần trăm workspace mới hoàn tất thiết lập trong tuần đầu tiên, theo tuần đăng ký."
+    ],
+    "returns": [
+     [
+      "cohort_week",
+      "Thứ Hai của tuần chứa `signup_at`."
+     ],
+     [
+      "workspaces",
+      "Số workspace của tuần đó có 7 ngày đầu được quan sát đầy đủ."
+     ],
+     [
+      "activated",
+      "Trong số đó, những workspace đã làm `'invite'`, `'connect'` và `'dashboard'` trong 7 ngày đầu."
+     ],
+     [
+      "activation_rate",
+      "`activated` / `workspaces`, làm tròn 2 chữ số thập phân."
+     ]
+    ],
+    "rules": [
+     "Cửa sổ của một workspace là từ `signup_at` (gồm) đến `signup_at` + 7 ngày (không gồm); các hành động ngoài cửa sổ không được tính.",
+     "Được quan sát nghĩa là `signup_at` + 7 ngày không muộn hơn 2025-04-01 00:00; các workspace khác bị loại hoàn toàn.",
+     "Làm một hành động hai lần không thay thế được hành động còn thiếu.",
+     "Sắp xếp theo `cohort_week`."
+    ]
    }
   },
   "cl-freight-mom": {
@@ -10215,6 +10591,34 @@
      "Every row of `reporting_months` appears, with or without charges.",
      "Sort by `month_sequence` (the calendar order)."
     ]
+   },
+   "vi": {
+    "goal": [
+     "Tăng trưởng doanh thu vận tải từ tháng này sang tháng kế tiếp, kể cả các tháng trống."
+    ],
+    "returns": [
+     [
+      "month_start",
+      "Tháng."
+     ],
+     [
+      "revenue",
+      "Tổng `net_amount` được tính trong tháng đó; 0 nếu không có."
+     ],
+     [
+      "previous_revenue",
+      "`revenue` của tháng báo cáo liền trước; NULL cho tháng đầu tiên."
+     ],
+     [
+      "growth_pct",
+      "100 × (`revenue` − `previous_revenue`) / `previous_revenue`, làm tròn 1 chữ số thập phân; NULL khi không có tháng trước hoặc tháng trước bằng 0."
+     ]
+    ],
+    "rules": [
+     "Một tháng là từ `month_start` (gồm) đến `next_month_start` (không gồm).",
+     "Mọi dòng của `reporting_months` đều xuất hiện, dù có phí hay không.",
+     "Sắp xếp theo `month_sequence` (thứ tự lịch)."
+    ]
    }
   },
   "cl-local-day-rides": {
@@ -10240,6 +10644,30 @@
      "A local day runs from `starts_utc` included to `ends_utc` excluded.",
      "Every row of `city_day_windows` appears; requests outside every window are ignored.",
      "Sort by `city_ref`, then `local_day`."
+    ]
+   },
+   "vi": {
+    "goal": [
+     "Nhu cầu gọi xe theo ngày, đúng như lịch của hành khách ở mỗi thành phố."
+    ],
+    "returns": [
+     [
+      "city_ref",
+      "Thành phố."
+     ],
+     [
+      "local_day",
+      "Ngày theo giờ địa phương."
+     ],
+     [
+      "requests",
+      "Số yêu cầu có `requested_utc` rơi vào ngày địa phương đó; 0 nếu không có."
+     ]
+    ],
+    "rules": [
+     "Một ngày địa phương chạy từ `starts_utc` (gồm) đến `ends_utc` (không gồm).",
+     "Mọi dòng của `city_day_windows` đều xuất hiện; các yêu cầu ngoài mọi cửa sổ bị bỏ qua.",
+     "Sắp xếp theo `city_ref`, rồi `local_day`."
     ]
    }
   },
@@ -10267,6 +10695,30 @@
      "A claim filed on a weekend or holiday counts from the next business day on.",
      "Sort by `claim_ref`."
     ]
+   },
+   "vi": {
+    "goal": [
+     "Hạn xử lý của mỗi yêu cầu bồi thường từ nhà cung cấp, chỉ tính ngày làm việc."
+    ],
+    "returns": [
+     [
+      "claim_ref",
+      "Yêu cầu bồi thường."
+     ],
+     [
+      "filed_on",
+      "Ngày nộp."
+     ],
+     [
+      "deadline",
+      "Ngày làm việc thứ ba nằm hẳn sau `filed_on`; NULL khi lịch không đủ dài để đến đó."
+     ]
+    ],
+    "rules": [
+     "Ngày làm việc là các ngày lịch có `business_flag = 1`.",
+     "Yêu cầu nộp vào cuối tuần hoặc ngày lễ được tính từ ngày làm việc kế tiếp trở đi.",
+     "Sắp xếp theo `claim_ref`."
+    ]
    }
   },
   "cl-last-touch": {
@@ -10293,6 +10745,30 @@
      "Among contacts at the same latest instant, the larger `contact_ref` wins.",
      "Every sale appears once. Sort by `sale_ref`."
     ]
+   },
+   "vi": {
+    "goal": [
+     "Chiến dịch nào được ghi công cho mỗi giao dịch bán thuê bao, theo last touch (lần chạm cuối)."
+    ],
+    "returns": [
+     [
+      "sale_ref",
+      "Giao dịch bán."
+     ],
+     [
+      "amount",
+      "Số tiền của giao dịch."
+     ],
+     [
+      "campaign_ref",
+      "Chiến dịch của lần liên hệ đủ điều kiện muộn nhất; NULL nếu không có."
+     ]
+    ],
+    "rules": [
+     "Đủ điều kiện: cùng `person_ref`, `contact_at` từ `purchased_at` − 7 ngày đến `purchased_at`, gồm cả hai đầu.",
+     "Trong các lần liên hệ cùng thời điểm muộn nhất, `contact_ref` lớn hơn thắng.",
+     "Mỗi giao dịch xuất hiện một lần. Sắp xếp theo `sale_ref`."
+    ]
    }
   },
   "cl-linear-attribution": {
@@ -10315,6 +10791,27 @@
      "A campaign counts once per booking however many times it touched; the booking's revenue is split equally among its eligible campaigns.",
      "Bookings with no eligible campaign go entirely to `'unattributed'` (left out if there are none).",
      "Sort by `credited_revenue` descending, then `campaign_code`."
+    ]
+   },
+   "vi": {
+    "goal": [
+     "Phân bổ tuyến tính (linear attribution): mọi chiến dịch đã chạm tới khách hàng trước một lần đặt chỗ chia đều doanh thu của lần đó."
+    ],
+    "returns": [
+     [
+      "campaign_code",
+      "Một chiến dịch, hoặc `'unattributed'`."
+     ],
+     [
+      "credited_revenue",
+      "Doanh thu được ghi cho chiến dịch, làm tròn 2 chữ số thập phân."
+     ]
+    ],
+    "rules": [
+     "Một chiến dịch đủ điều kiện cho một lần đặt chỗ khi nó đã chạm tới cùng khách hàng từ `booked_at` − 14 ngày (gồm) đến `booked_at` (không gồm).",
+     "Một chiến dịch chỉ được tính một lần cho mỗi lần đặt chỗ dù đã chạm tới bao nhiêu lần; doanh thu của lần đặt chỗ được chia đều cho các chiến dịch đủ điều kiện của nó.",
+     "Các lần đặt chỗ không có chiến dịch đủ điều kiện nào thì ghi toàn bộ cho `'unattributed'` (bỏ qua nếu không có lần nào).",
+     "Sắp xếp theo `credited_revenue` giảm dần, rồi `campaign_code`."
     ]
    }
   },
@@ -10347,6 +10844,35 @@
      "Leave out visitors whose first exposure + 7 days is after 2025-03-15 00:00.",
      "A visitor with several purchases converts once. Sort by `variant_code`."
     ]
+   },
+   "vi": {
+    "goal": [
+     "So sánh tỷ lệ chuyển đổi thanh toán của các biến thể trong thử nghiệm, tính theo từng khách truy cập."
+    ],
+    "returns": [
+     [
+      "variant_code",
+      "Biến thể."
+     ],
+     [
+      "visitors",
+      "Số khách có lần tiếp xúc đầu tiên là với biến thể này và có đủ 7 ngày theo dõi."
+     ],
+     [
+      "converters",
+      "Trong số đó, những khách có giao dịch mua từ lần tiếp xúc đầu tiên đến 7 ngày sau."
+     ],
+     [
+      "conversion_rate",
+      "`converters` / `visitors`, làm tròn 3 chữ số thập phân."
+     ]
+    ],
+    "rules": [
+     "Biến thể và thời điểm bắt đầu của một khách lấy từ lần tiếp xúc sớm nhất (nếu bằng nhau: `exposure_ref` nhỏ hơn); các lần tiếp xúc sau bị bỏ qua.",
+     "Cửa sổ theo dõi là từ `exposed_at` (gồm) đến `exposed_at` + 7 ngày (không gồm).",
+     "Bỏ các khách có lần tiếp xúc đầu tiên + 7 ngày muộn hơn 2025-03-15 00:00.",
+     "Khách có nhiều giao dịch mua chỉ chuyển đổi một lần. Sắp xếp theo `variant_code`."
+    ]
    }
   },
   "cl-ab-revenue-stats": {
@@ -10378,6 +10904,35 @@
      "Each account belongs to one variant; repeated exposure rows are the same account.",
      "Sort by `variant_code`."
     ]
+   },
+   "vi": {
+    "goal": [
+     "Các tổng mà nhà thống kê cần để so sánh doanh thu theo tài khoản giữa các biến thể giá."
+    ],
+    "returns": [
+     [
+      "variant_code",
+      "Biến thể."
+     ],
+     [
+      "accounts",
+      "Số tài khoản khác nhau đã được tiếp xúc trong biến thể."
+     ],
+     [
+      "total_revenue",
+      "Tổng doanh thu của các tài khoản trong biến thể."
+     ],
+     [
+      "sum_sq_revenue",
+      "Tổng bình phương doanh thu của các tài khoản trong biến thể."
+     ]
+    ],
+    "rules": [
+     "Doanh thu của một tài khoản là tổng `net_amount` (hoàn tiền là số âm) có `recorded_at` không sớm hơn `first_exposed_at` sớm nhất của nó.",
+     "Tài khoản chưa bao giờ có trong `pricing_exposures` bị bỏ qua; tài khoản đã tiếp xúc nhưng không có doanh thu vẫn được tính với 0.",
+     "Mỗi tài khoản thuộc một biến thể; các dòng tiếp xúc lặp lại là cùng một tài khoản.",
+     "Sắp xếp theo `variant_code`."
+    ]
    }
   },
   "cl-experiment-contamination": {
@@ -10407,6 +10962,34 @@
      "The same variant logged twice is not contamination; a NULL variant is not a variant.",
      "Being in two different experiments is fine.",
      "Sort by `experiment_ref`."
+    ]
+   },
+   "vi": {
+    "goal": [
+     "Đo xem bao nhiêu phần đối tượng của mỗi thử nghiệm đã thấy nhiều hơn một biến thể."
+    ],
+    "returns": [
+     [
+      "experiment_ref",
+      "Thử nghiệm."
+     ],
+     [
+      "participants",
+      "Số người tham gia khác nhau được ghi nhận trong thử nghiệm."
+     ],
+     [
+      "contaminated",
+      "Số người tham gia được ghi nhận ở hai biến thể khác nhau khác NULL trở lên của thử nghiệm."
+     ],
+     [
+      "contaminated_pct",
+      "100 × `contaminated` / `participants`, làm tròn 1 chữ số thập phân."
+     ]
+    ],
+    "rules": [
+     "Cùng một biến thể được ghi hai lần không phải là nhiễm chéo; biến thể NULL không phải là một biến thể.",
+     "Tham gia hai thử nghiệm khác nhau thì không sao.",
+     "Sắp xếp theo `experiment_ref`."
     ]
    }
   },
@@ -10439,6 +11022,35 @@
      "An account that opens negative and stays negative is caught at its first entry.",
      "Accounts never negative after an entry are left out. Sort by `account_ref`."
     ]
+   },
+   "vi": {
+    "goal": [
+     "Với mỗi tài khoản trả trước, tìm bút toán sổ cái đầu tiên khiến số dư xuống dưới 0."
+    ],
+    "returns": [
+     [
+      "account_ref",
+      "Tài khoản."
+     ],
+     [
+      "entry_ref",
+      "Bút toán đầu tiên mà sau nó số dư âm."
+     ],
+     [
+      "posted_at",
+      "Thời điểm của bút toán đó."
+     ],
+     [
+      "balance_after",
+      "Số dư ngay sau bút toán."
+     ]
+    ],
+    "rules": [
+     "Các bút toán được áp dụng theo thứ tự `posted_at`, rồi `entry_sequence`.",
+     "Số dư đúng bằng 0 không phải là âm.",
+     "Tài khoản mở ra đã âm và vẫn âm thì bị bắt ngay ở bút toán đầu tiên.",
+     "Tài khoản không bao giờ âm sau một bút toán thì bị loại. Sắp xếp theo `account_ref`."
+    ]
    }
   },
   "cl-stockout-stretches": {
@@ -10469,6 +11081,35 @@
      "A run is consecutive calendar days (by `day_index`) whose counted `closing_units` is 0.",
      "A day without any snapshot ends a run; a one-day stockout is a run of 1.",
      "Sort by `item_ref`, then `first_day`."
+    ]
+   },
+   "vi": {
+    "goal": [
+     "Các đợt hết hàng của mỗi mặt hàng dưới dạng các chuỗi ngày liên tục."
+    ],
+    "returns": [
+     [
+      "item_ref",
+      "Mặt hàng."
+     ],
+     [
+      "first_day",
+      "Ngày đầu của chuỗi."
+     ],
+     [
+      "last_day",
+      "Ngày cuối của chuỗi."
+     ],
+     [
+      "days",
+      "Số ngày trong chuỗi."
+     ]
+    ],
+    "rules": [
+     "Với một ngày được nhập nhiều lần, chỉ lần nhập có `imported_at` muộn nhất được tính.",
+     "Một chuỗi là các ngày lịch liên tiếp (theo `day_index`) có `closing_units` được tính bằng 0.",
+     "Một ngày không có snapshot nào làm đứt chuỗi; hết hàng một ngày là chuỗi 1.",
+     "Sắp xếp theo `item_ref`, rồi `first_day`."
     ]
    }
   },
@@ -10504,6 +11145,38 @@
      "Keep a day when its report is missing or differs by more than 5 (cents) either way; 5 or less is rounding.",
      "Sort by `account_ref`, then `balance_day`."
     ]
+   },
+   "vi": {
+    "goal": [
+     "Đối chiếu số dư cuối ngày mà ngân hàng báo cáo với sổ cái, từng ngày một."
+    ],
+    "returns": [
+     [
+      "account_ref",
+      "Tài khoản."
+     ],
+     [
+      "balance_day",
+      "Ngày."
+     ],
+     [
+      "computed_closing",
+      "`opening_amount` + các bút toán `signed_amount` của ngày đó (0 nếu không có)."
+     ],
+     [
+      "reported_closing",
+      "`closing_amount` được báo cáo; NULL khi không có báo cáo."
+     ],
+     [
+      "difference",
+      "`reported_closing` − `computed_closing`; NULL khi không có báo cáo."
+     ]
+    ],
+    "rules": [
+     "Mỗi dòng của `account_openings` cho một lần kiểm tra.",
+     "Giữ một ngày khi báo cáo của nó bị thiếu hoặc lệch hơn 5 (cent) về hai phía; từ 5 trở xuống là sai số làm tròn.",
+     "Sắp xếp theo `account_ref`, rồi `balance_day`."
+    ]
    }
   },
   "cl-cdc-current-catalog": {
@@ -10531,6 +11204,31 @@
      "Leave out products whose latest event is a `'delete'`; a create after a delete brings it back.",
      "Sort by `product_ref`."
     ]
+   },
+   "vi": {
+    "goal": [
+     "Dựng lại danh mục sản phẩm hiện tại từ luồng thay đổi của nó."
+    ],
+    "returns": [
+     [
+      "product_ref",
+      "Sản phẩm hiện đang tồn tại."
+     ],
+     [
+      "product_label",
+      "Nhãn của sản phẩm trong sự kiện mới nhất."
+     ],
+     [
+      "list_price",
+      "Giá của sản phẩm trong sự kiện mới nhất."
+     ]
+    ],
+    "rules": [
+     "Sự kiện mới nhất của một sản phẩm: `source_version` lớn nhất; nếu cùng phiên bản thì `arrival_sequence` lớn nhất (một lần gửi lại).",
+     "Các sự kiện có thể đến không đúng thứ tự: `arrival_sequence` không quyết định giữa các phiên bản.",
+     "Bỏ các sản phẩm có sự kiện mới nhất là `'delete'`; một lần tạo sau khi xoá đưa sản phẩm trở lại.",
+     "Sắp xếp theo `product_ref`."
+    ]
    }
   },
   "cl-org-closure": {
@@ -10556,6 +11254,30 @@
      "Only people in the table are supervisors; a `supervisor_ref` to a missing person is ignored.",
      "One row per (supervisor, report) pair.",
      "Sort by `supervisor_ref`, then `distance`, then `report_ref`."
+    ]
+   },
+   "vi": {
+    "goal": [
+     "Bao đóng báo cáo đầy đủ của tổ chức: ai ở trên ai, và cách bao xa."
+    ],
+    "returns": [
+     [
+      "supervisor_ref",
+      "Người có ít nhất một người báo cáo."
+     ],
+     [
+      "report_ref",
+      "Người ở bên dưới họ."
+     ],
+     [
+      "distance",
+      "Số cấp giữa hai người: 1 với báo cáo trực tiếp, 2 với báo cáo của báo cáo…"
+     ]
+    ],
+    "rules": [
+     "Chỉ những người có trong bảng mới là người giám sát; `supervisor_ref` trỏ tới người không có trong bảng bị bỏ qua.",
+     "Mỗi cặp (người giám sát, người báo cáo) một dòng.",
+     "Sắp xếp theo `supervisor_ref`, rồi `distance`, rồi `report_ref`."
     ]
    }
   },
@@ -10584,6 +11306,31 @@
      "A request for a raw material needs that material itself.",
      "The recipe has no cycles. Sort by `request_ref`, then `component_ref`."
     ]
+   },
+   "vi": {
+    "goal": [
+     "Bung mỗi yêu cầu sản xuất thành các nguyên vật liệu thô mà nó tiêu thụ."
+    ],
+    "returns": [
+     [
+      "request_ref",
+      "Yêu cầu."
+     ],
+     [
+      "component_ref",
+      "Một nguyên vật liệu thô (mặt hàng không có thành phần con)."
+     ],
+     [
+      "units_needed",
+      "Số đơn vị của nó mà yêu cầu cần, trên mọi đường đi qua công thức."
+     ]
+    ],
+    "rules": [
+     "Số lượng nhân dồn xuống dọc theo một đường đi: 10 xe đạp × 2 bánh × 32 nan hoa = 640 nan hoa.",
+     "Một vật liệu đến bằng nhiều đường đi thì cộng các đường lại (bu lông dùng cho xe, khung xe và bánh xe).",
+     "Yêu cầu cho một nguyên vật liệu thô thì cần chính vật liệu đó.",
+     "Công thức không có vòng lặp. Sắp xếp theo `request_ref`, rồi `component_ref`."
+    ]
    }
   },
   "cl-folder-cycles": {
@@ -10605,6 +11352,26 @@
      "A folder is on a cycle when following `parent_folder_ref` from it returns to it.",
      "Folders that lead into a cycle without being on it, roots, and folders whose parent is missing are left out.",
      "Sort by `folder_ref`."
+    ]
+   },
+   "vi": {
+    "goal": [
+     "Tìm các thư mục có chuỗi thư mục cha quay vòng về chính chúng, trước khi quá trình di chuyển dữ liệu bị lỗi vì chúng."
+    ],
+    "returns": [
+     [
+      "folder_ref",
+      "Thư mục nằm trên một vòng."
+     ],
+     [
+      "cycle_length",
+      "Số bước đi lên thư mục cha để quay lại nó (1 với thư mục là cha của chính nó)."
+     ]
+    ],
+    "rules": [
+     "Một thư mục nằm trên vòng khi đi theo `parent_folder_ref` từ nó sẽ quay lại nó.",
+     "Các thư mục dẫn vào một vòng mà không nằm trên vòng, các thư mục gốc, và các thư mục có cha bị thiếu thì bị loại.",
+     "Sắp xếp theo `folder_ref`."
     ]
    }
   },
@@ -10645,6 +11412,43 @@
      "Different alert codes never share a cluster.",
      "Sort by `device_ref`, `alert_code`, then `first_at`."
     ]
+   },
+   "vi": {
+    "goal": [
+     "Biến các cảnh báo lặp lại gây nhiễu thành mỗi nhóm một sự cố, giữ lại cảnh báo đã khởi đầu nó."
+    ],
+    "returns": [
+     [
+      "device_ref",
+      "Thiết bị."
+     ],
+     [
+      "alert_code",
+      "Loại cảnh báo."
+     ],
+     [
+      "first_alert_ref",
+      "Cảnh báo sớm nhất của nhóm (nếu bằng nhau: `alert_ref` nhỏ hơn)."
+     ],
+     [
+      "first_at",
+      "Thời điểm của nó."
+     ],
+     [
+      "last_at",
+      "Thời điểm của cảnh báo cuối cùng trong nhóm."
+     ],
+     [
+      "alerts",
+      "Số cảnh báo trong nhóm."
+     ]
+    ],
+    "rules": [
+     "Các cảnh báo của một thiết bị và `alert_code` được lấy theo thứ tự `emitted_at`, rồi `alert_ref`.",
+     "Một cảnh báo thuộc nhóm hiện tại khi nó cách cảnh báo trước tối đa 10 phút (đúng 10 phút vẫn thuộc nhóm); nếu không thì bắt đầu một nhóm mới.",
+     "Các mã cảnh báo khác nhau không bao giờ chung nhóm.",
+     "Sắp xếp theo `device_ref`, `alert_code`, rồi `first_at`."
+    ]
    }
   },
   "cl-tier-history": {
@@ -10676,6 +11480,35 @@
      "A tier that comes back after a change starts a new interval.",
      "Sort by `member_ref`, then `valid_from`."
     ]
+   },
+   "vi": {
+    "goal": [
+     "Biến các snapshot thành viên đầy đủ hàng ngày thành một chiều thay đổi chậm (slowly changing dimension) gồm các khoảng hạng."
+    ],
+    "returns": [
+     [
+      "member_ref",
+      "Thành viên."
+     ],
+     [
+      "tier_code",
+      "Hạng trong khoảng đó (`'none'` cho hạng NULL)."
+     ],
+     [
+      "valid_from",
+      "Ngày của lần chạy đầu tiên trong khoảng."
+     ],
+     [
+      "valid_to",
+      "Ngày của lần chạy hoàn tất kế tiếp sau lần chạy cuối cùng của khoảng (không gồm); NULL khi khoảng vẫn đang hiện hành."
+     ]
+    ],
+    "rules": [
+     "Chỉ các lần chạy có `completed_flag = 1` được tính; snapshot của các lần chạy khác bị bỏ qua.",
+     "Một khoảng là các lần chạy hoàn tất liên tiếp có cùng hạng; một thay đổi, hoặc một lần chạy mà thành viên vắng mặt, kết thúc nó.",
+     "Một hạng quay lại sau một thay đổi bắt đầu một khoảng mới.",
+     "Sắp xếp theo `member_ref`, rồi `valid_from`."
+    ]
    }
   },
   "cl-status-durations": {
@@ -10703,6 +11536,31 @@
      "Repeated transitions to the same status add up; a transition followed by another at the same instant lasts 0 hours.",
      "Leave out statuses with no time in the period. Sort by `case_ref`, then `status_code`."
     ]
+   },
+   "vi": {
+    "goal": [
+     "Mỗi vụ bảo trì đã ở mỗi trạng thái bao lâu trong tuần của ngày 2025-09-01."
+    ],
+    "returns": [
+     [
+      "case_ref",
+      "Vụ bảo trì."
+     ],
+     [
+      "status_code",
+      "Một trạng thái mà vụ đã ở trong kỳ."
+     ],
+     [
+      "hours",
+      "Số giờ ở trạng thái đó nằm trong kỳ, làm tròn 1 chữ số thập phân."
+     ]
+    ],
+    "rules": [
+     "Một trạng thái chạy từ `changed_at` của nó đến lần chuyển tiếp theo của vụ; trạng thái cuối chạy đến khi kỳ kết thúc (2025-09-08 00:00).",
+     "Chỉ phần nằm trong [2025-09-01 00:00, 2025-09-08 00:00) được tính; trạng thái đặt trước kỳ được tính từ đầu kỳ.",
+     "Các lần chuyển lặp lại về cùng một trạng thái được cộng dồn; một lần chuyển được theo sau bởi lần khác cùng thời điểm kéo dài 0 giờ.",
+     "Bỏ các trạng thái không có thời gian nào trong kỳ. Sắp xếp theo `case_ref`, rồi `status_code`."
+    ]
    }
   },
   "cl-p95-nearest-rank": {
@@ -10728,6 +11586,30 @@
      "Ignore NULL times; a queue with only NULLs is left out.",
      "Positions start at 1; tied values each take a position.",
      "Sort by `queue_code`."
+    ]
+   },
+   "vi": {
+    "goal": [
+     "Thời gian xử lý ở phân vị thứ 95 của mỗi hàng đợi tài liệu, tính thủ công."
+    ],
+    "returns": [
+     [
+      "queue_code",
+      "Hàng đợi."
+     ],
+     [
+      "jobs",
+      "Số công việc của hàng đợi có `elapsed_ms` khác NULL."
+     ],
+     [
+      "p95_ms",
+      "Giá trị ở vị trí ceil(0.95 × `jobs`) trong các thời gian đã sắp xếp của hàng đợi."
+     ]
+    ],
+    "rules": [
+     "Bỏ qua thời gian NULL; hàng đợi chỉ có NULL thì bị loại.",
+     "Vị trí bắt đầu từ 1; các giá trị bằng nhau mỗi giá trị chiếm một vị trí.",
+     "Sắp xếp theo `queue_code`."
     ]
    }
   },
@@ -10758,6 +11640,34 @@
      "Several lines of one category in a basket count once.",
      "A basket with one category forms no pair. Pairs in no basket are not listed.",
      "Sort by `pair_rank`, then `category_a`, then `category_b`."
+    ]
+   },
+   "vi": {
+    "goal": [
+     "Những danh mục tạp hoá nào hay xuất hiện cùng một giỏ hàng nhất."
+    ],
+    "returns": [
+     [
+      "pair_rank",
+      "1 cho các cặp nằm trong nhiều giỏ nhất; số đếm bằng nhau cùng hạng, không có khoảng trống."
+     ],
+     [
+      "category_a",
+      "Danh mục đứng đầu theo bảng chữ cái của cặp."
+     ],
+     [
+      "category_b",
+      "Danh mục còn lại."
+     ],
+     [
+      "baskets",
+      "Số giỏ hàng khác nhau chứa cả hai."
+     ]
+    ],
+    "rules": [
+     "Nhiều dòng của cùng một danh mục trong một giỏ chỉ tính một lần.",
+     "Giỏ chỉ có một danh mục không tạo ra cặp nào. Các cặp không nằm trong giỏ nào thì không được liệt kê.",
+     "Sắp xếp theo `pair_rank`, rồi `category_a`, rồi `category_b`."
     ]
    }
   },
@@ -10793,6 +11703,38 @@
      "0 is a real reading and is kept, not filled.",
      "Every reading appears. Sort by `container_ref`, `measured_at`, then `reading_ref`."
     ]
+   },
+   "vi": {
+    "goal": [
+     "Một chuỗi nhiệt độ liên tục cho mỗi container lạnh, các khoảng trống được điền bằng lần đọc gần nhất đã biết."
+    ],
+    "returns": [
+     [
+      "reading_ref",
+      "Lần đọc."
+     ],
+     [
+      "container_ref",
+      "Container."
+     ],
+     [
+      "measured_at",
+      "Thời điểm đo."
+     ],
+     [
+      "temperature",
+      "Giá trị thô (có thể NULL)."
+     ],
+     [
+      "filled_temperature",
+      "`temperature`, hoặc khi NULL thì lần đọc khác NULL gần nhất trước đó của container; NULL nếu chưa có."
+     ]
+    ],
+    "rules": [
+     "Các lần đọc được sắp theo `measured_at`, rồi `reading_ref`.",
+     "0 là một lần đọc thật và được giữ nguyên, không bị điền.",
+     "Mọi lần đọc đều xuất hiện. Sắp xếp theo `container_ref`, `measured_at`, rồi `reading_ref`."
+    ]
    }
   },
   "cl-exponential-smoothing": {
@@ -10826,6 +11768,38 @@
      "Observations are taken in order of `observation_day`, then `observation_ref`; gaps between days do not matter.",
      "Round only the output: the next step uses the unrounded value.",
      "Sort by `store_ref`, then the same observation order."
+    ]
+   },
+   "vi": {
+    "goal": [
+     "Một chuỗi nhu cầu đã làm mượt cho mỗi cửa hàng, dùng cho dự báo đơn giản."
+    ],
+    "returns": [
+     [
+      "store_ref",
+      "Cửa hàng."
+     ],
+     [
+      "observation_day",
+      "Ngày."
+     ],
+     [
+      "observation_ref",
+      "Quan sát."
+     ],
+     [
+      "demand_units",
+      "Nhu cầu thô."
+     ],
+     [
+      "smoothed",
+      "Nhu cầu của quan sát đầu tiên; sau đó là 0.5 × `demand_units` + 0.5 × `smoothed` trước đó. Làm tròn 2 chữ số thập phân."
+     ]
+    ],
+    "rules": [
+     "Các quan sát được lấy theo thứ tự `observation_day`, rồi `observation_ref`; khoảng trống giữa các ngày không quan trọng.",
+     "Chỉ làm tròn đầu ra: bước kế tiếp dùng giá trị chưa làm tròn.",
+     "Sắp xếp theo `store_ref`, rồi cùng thứ tự quan sát đó."
     ]
    }
   }
