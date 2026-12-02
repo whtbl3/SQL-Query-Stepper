@@ -351,7 +351,6 @@ function CaseResults({
 }) {
   const firstFailed = cases.findIndex((test) => !test.passed);
   const [at, setAt] = useState(firstFailed < 0 ? 0 : firstFailed);
-  const shown = cases[at];
   return (
     <div className="result-comparison">
       <section className="lesson-result comparison-pane iv-cases" aria-label="Test cases">
@@ -395,44 +394,57 @@ function CaseResults({
             )}
           </span>
         </header>
-        {shown?.tables && shown.expected ? (
-          <>
-            {shown.name !== "sample" && (
-              <p className="iv-hidden-opened meta">Hidden test “{shown.name}”</p>
-            )}
-            <CaseDetail
-              test={{ ...shown, tables: shown.tables, expected: shown.expected }}
-              ordered={ordered}
-            />
-          </>
-        ) : shown ? (
-          // A hidden test: what it tries, never its data (2026-11-27).
-          <div className="iv-case">
-            <p className={shown.passed ? "iv-hidden-pass" : "iv-case-why"}>
-              Hidden test “{shown.name}” {shown.passed ? "passed." : "failed."}
-            </p>
-            {shown.error && (
-              <div className="iv-query-error" role="alert">
-                <strong>Query error</strong>
-                <p>{shown.error}</p>
-              </div>
-            )}
-            {!shown.passed && (
-              <p className="iv-hidden-note">
-                Its data stays hidden, as in an interview: think about what “{shown.name}” means for
-                your query, then submit again.
-              </p>
-            )}
-            {!shown.passed && item && onResubmit && (
-              <ChalkGate
-                item={item}
-                what="hidden"
-                label="Show the hidden tests"
-                onOpen={onResubmit}
-              />
-            )}
-          </div>
-        ) : null}
+        {/* Every case sits in one grid cell, only the chosen one shown, so the panel keeps
+            the tallest case's height and the editor does not jump between tabs (2026-12-02).
+            visibility: hidden keeps the others out of tab order and the accessibility tree. */}
+        <div className="iv-case-stack">
+          {cases.map((test, index) => (
+            <div
+              key={test.name}
+              className="iv-case-slot"
+              data-active={index === at ? "" : undefined}
+            >
+              {test.tables && test.expected ? (
+                <>
+                  {test.name !== "sample" && (
+                    <p className="iv-hidden-opened meta">Hidden test “{test.name}”</p>
+                  )}
+                  <CaseDetail
+                    test={{ ...test, tables: test.tables, expected: test.expected }}
+                    ordered={ordered}
+                  />
+                </>
+              ) : (
+                // A hidden test: what it tries, never its data (2026-11-27).
+                <div className="iv-case">
+                  <p className={test.passed ? "iv-hidden-pass" : "iv-case-why"}>
+                    Hidden test “{test.name}” {test.passed ? "passed." : "failed."}
+                  </p>
+                  {test.error && (
+                    <div className="iv-query-error" role="alert">
+                      <strong>Query error</strong>
+                      <p>{test.error}</p>
+                    </div>
+                  )}
+                  {!test.passed && (
+                    <p className="iv-hidden-note">
+                      Its data stays hidden, as in an interview: think about what “{test.name}”
+                      means for your query, then submit again.
+                    </p>
+                  )}
+                  {!test.passed && item && onResubmit && (
+                    <ChalkGate
+                      item={item}
+                      what="hidden"
+                      label="Show the hidden tests"
+                      onOpen={onResubmit}
+                    />
+                  )}
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
       </section>
     </div>
   );

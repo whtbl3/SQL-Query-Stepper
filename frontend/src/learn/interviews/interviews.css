@@ -1221,3 +1221,18 @@
 .iv-cases .iv-hidden-opened {
   margin: 10px 14px 0;
 }
+/* All cases in one cell: the stack is as tall as the tallest, the others kept invisible. */
+.iv-case-stack {
+  display: grid;
+  min-height: 0;
+}
+.iv-case-slot {
+  grid-area: 1 / 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+.iv-case-slot:not([data-active]) {
+  visibility: hidden;
+}
