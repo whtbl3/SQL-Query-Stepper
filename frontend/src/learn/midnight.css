@@ -1,14 +1,14 @@
-/* Midnight (2026-12-02): the dark theme on an ink-navy ground with an emerald accent, in place
+/* Midnight (2026-12-02; ground after tailwindcss.com, gray-950 #030712, panels at white 5% and 10%): the dark theme on an ink-navy ground with an emerald accent, in place
    of the deep pine and chalk. It loads last and only touches the dark theme: the light theme
    is unchanged. The chalk names are pointed at the new palette, so every rule wired to them
    (boards, the code surface, the clause and match colours) follows without its own override.
-   Ground (2026-12-02, after jsmastery.com): one ink ground #020013 everywhere, panels #090B1D
-   and #171A34. Source palette: background #0A1022, surface #101B32, elevated #172642, border #223453,
+   Ground (2026-12-02, after jsmastery.com): one ink ground #030712 everywhere, panels #10131E
+   and #1C202A. Source palette: background #0A1022, surface #101B32, elevated #172642, border #223453,
    primary #3bc8ff (hover #16a6ef, ink #021626), editor #080F20, radius 6px. */
 :root[data-theme="dark"] {
   /* The chalk names, in the new palette. */
-  --color-board-green: #090b1d;
-  --color-deep-teal: #171a34;
+  --color-board-green: #10131e;
+  --color-deep-teal: #1c202a;
   --color-chalk-white: #f8fafc;
   --color-yellow-chalk: #fcd34d;
   --color-sky-chalk: #60a5fa;
@@ -19,34 +19,34 @@
   --color-orange-chalk: #fb923c;
   --color-coral-chalk: #fb7185;
   --color-gray-chalk: #8092b2;
-  --color-paper-white: #090b1d;
-  --color-notebook-beige: #171a34;
-  --color-grid-line: #252a4c;
+  --color-paper-white: #10131e;
+  --color-notebook-beige: #1c202a;
+  --color-grid-line: #2a2f3a;
   --color-graphite-ink: #f8fafc;
 
-  --color-editor: #05041a;
+  --color-editor: #0a0d17;
   --radius-card: 6px;
   --radius-control: 6px;
 }
 
 :root[data-theme="dark"],
 :root[data-theme="dark"] .unit.learning-workspace {
-  --color-bg: #020013;
-  --color-surface: #090b1d;
-  --color-surface-2: #171a34;
-  --color-surface-3: #20244a;
-  --color-line: #252a4c;
-  --color-line-2: #6b73a0;
+  --color-bg: #030712;
+  --color-surface: #10131e;
+  --color-surface-2: #1c202a;
+  --color-surface-3: #282c36;
+  --color-line: #2a2f3a;
+  --color-line-2: #6a7282;
   --color-text: #f8fafc;
   --color-text-2: #dce7f8;
-  --color-muted: #9aaac5;
-  --color-faint: #93a3be;
+  --color-muted: #99a1af;
+  --color-faint: #8b93a1;
   --color-accent: #3bc8ff;
   --color-accent-strong: #16a6ef;
   --color-accent-ink: #021626;
   --color-accent-soft: #3bc8ff24;
   --color-focus: #3bc8ff;
-  --color-nav: #020013;
+  --color-nav: #030712;
   --color-lime: #3bc8ff;
   --color-lime-soft: #3bc8ff1f;
   /* Passed, solved and correct stay green; the neon blue is the accent only (2026-12-02). */
@@ -56,7 +56,7 @@
   --color-error: #fb7185;
   --color-error-soft: #fb71851f;
   --color-trace: #22d3ee;
-  --color-on-strong: #020013;
+  --color-on-strong: #030712;
   --color-shadow: #00000080;
   --color-scrim: #000000b3;
   --color-grid: #f8fafc0a;
@@ -79,11 +79,11 @@
    the app reads as one surface (2026-12-02). */
 :root[data-theme="dark"] :is(.unit, .iv-workspace),
 :root[data-theme="dark"] .modeling-page.page {
-  --color-bg: #020013;
-  --color-surface: #090b1d;
-  --color-surface-2: #171a34;
-  --color-surface-3: #20244a;
-  --color-line: #252a4c;
+  --color-bg: #030712;
+  --color-surface: #10131e;
+  --color-surface-2: #1c202a;
+  --color-surface-3: #282c36;
+  --color-line: #2a2f3a;
 }
 
 /* The code surface: the editor's own ground, emerald for what to press. */
@@ -92,10 +92,10 @@
 :root[data-theme="dark"] .exercise-work,
 :root[data-theme="dark"] .iv-work,
 :root[data-theme="dark"] .editor-pane {
-  --landing-muted: #9aaac5;
-  --sandbox-shell: #05041a;
-  --sandbox-line: #1d2142;
-  --sandbox-control-line: #3a4170;
+  --landing-muted: #99a1af;
+  --sandbox-shell: #0a0d17;
+  --sandbox-line: #20242e;
+  --sandbox-control-line: #3a404c;
   --accent: #3bc8ff;
   --accent-text: #021626;
 }
@@ -144,8 +144,8 @@
 
 /* Boards and the diagram canvas on the editor's ground. */
 :root[data-theme="dark"] .home-landing-content {
-  --landing-line: #252a4c99;
-  --landing-muted: #9aaac5;
+  --landing-line: #2a2f3a99;
+  --landing-muted: #99a1af;
   --landing-accent: #3bc8ff;
   --color-focus: #3bc8ff;
 }
@@ -157,7 +157,7 @@
     .app .step[aria-current="step"] .step-node,
     .learning-workspace .pipeline .step[aria-current="step"]
   ) {
-  color: #020013;
+  color: #030712;
 }
 
 /* Emerald is the one accent: what was yellow chalk for actions, "you are here" and the
@@ -199,13 +199,13 @@
    the top of the window and falls back to ink about 300px down. The bar carries the top of
    that fall, so it reads as one light with the page under it. */
 :root[data-theme="dark"] {
-  --color-sky-top: #171c33;
-  --color-sky-bar: #11152b;
+  --color-sky-top: #131823;
+  --color-sky-bar: #0e121c;
   --ground-light: linear-gradient(
     180deg,
     var(--color-sky-bar) 0,
-    #0a0c22 60px,
-    #050418 140px,
+    #080c16 60px,
+    #05091a 140px,
     var(--color-bg) 230px
   );
 }

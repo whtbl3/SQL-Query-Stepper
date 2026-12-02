@@ -1601,7 +1601,7 @@
 }
 
 /* Panels stand off the ink ground by light (2026-12-02, the owner's ask): a lit hairline all
-   round (#232747, the owner's pick, the top a shade brighter), the fill a step up, lit from
+   round (#262b36, the owner's pick, the top a shade brighter), the fill a step up, lit from
    its top edge and fading down, and a faint glow of the accent beneath. Solved or not, the
    frame is the same. */
 :root[data-theme="dark"] {
@@ -1610,8 +1610,8 @@
 }
 :root[data-theme="dark"]
   :is(.iv-unit .exercise, .iv-unit .exercise[data-solved], .iv-index-page .iv-catalog, .iv-solved) {
-  border: 1px solid #232747;
-  border-top-color: #2e3360;
+  border: 1px solid #262b36;
+  border-top-color: #343a46;
   background: var(--panel-light), var(--color-surface);
   box-shadow: var(--panel-glow);
 }
