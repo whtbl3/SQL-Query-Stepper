@@ -696,8 +696,8 @@ export function ExerciseRenderer({
         aria-valuenow={Math.round(briefShare * 100)}
         tabIndex={0}
         onPointerDown={(e) => {
+          // No focus(): a focus set from a pointer showed the keyboard ring (2026-12-02).
           e.preventDefault();
-          e.currentTarget.focus();
           e.currentTarget.setPointerCapture(e.pointerId);
           e.currentTarget.dataset.dragging = "true";
         }}
