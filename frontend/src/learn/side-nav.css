@@ -1,0 +1,108 @@
+/* The left rail (SideNav.tsx) and the page beside it. */
+.with-side {
+  display: grid;
+  grid-template-columns: 232px minmax(0, 1fr);
+  align-items: start;
+}
+.with-side > .side-main {
+  min-width: 0;
+}
+
+.side-nav.ui {
+  position: sticky;
+  top: var(--bar-h);
+  height: calc(100vh - var(--bar-h));
+  padding: 20px 12px;
+  border-right: 1px solid var(--color-line-2, var(--color-grid-line));
+  background: var(--color-bg);
+  overflow-y: auto;
+}
+.side-nav nav {
+  display: grid;
+  gap: 4px;
+}
+.side-nav-label {
+  margin: 0 0 6px;
+  padding-inline: 10px;
+  color: var(--color-muted);
+  font: 600 11px / 1.4 var(--font-mono, monospace);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.side-nav a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 10px;
+  border-radius: 10px;
+  color: var(--color-text-2);
+  text-decoration: none;
+  transition: background-color var(--dur-micro, 0.12s) ease, color var(--dur-micro, 0.12s) ease;
+}
+.side-nav a:hover {
+  background: var(--color-surface-2);
+  color: var(--color-text);
+}
+.side-nav a[aria-current="page"] {
+  background: var(--color-surface-3, var(--color-surface-2));
+  box-shadow: inset 0 0 0 1px var(--color-line-2, var(--color-grid-line));
+  color: var(--color-text);
+}
+.side-nav a[aria-current="page"] svg {
+  color: var(--color-accent);
+}
+.side-nav a span {
+  display: grid;
+  min-width: 0;
+}
+.side-nav strong {
+  font-size: 14px;
+  font-weight: 600;
+}
+.side-nav small {
+  overflow: hidden;
+  color: var(--color-muted);
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Narrow screens: the rail is a row of tabs under the bar. */
+@media (max-width: 900px) {
+  .with-side {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .side-nav.ui {
+    position: static;
+    height: auto;
+    padding: 8px var(--gutter, 16px);
+    border-right: 0;
+    border-bottom: 1px solid var(--color-line-2, var(--color-grid-line));
+    overflow-x: auto;
+  }
+  .side-nav nav {
+    display: flex;
+    gap: 6px;
+  }
+  .side-nav-label,
+  .side-nav small {
+    display: none;
+  }
+  .side-nav a {
+    flex: none;
+    padding: 7px 12px;
+  }
+}
+
+/* The bar beside the rail: full width, the brand over the rail's links. */
+:root .learn-bar.ui.with-rail {
+  padding-inline: 22px 24px;
+}
+:root .learn-bar.ui.with-rail .pill-nav {
+  width: 100%;
+}
+@media (max-width: 900px) {
+  :root .learn-bar.ui.with-rail {
+    padding-inline: var(--gutter, 16px);
+  }
+}

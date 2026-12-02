@@ -11,17 +11,18 @@ import "@fontsource/jetbrains-mono/700.css";
 import "@fontsource/newsreader/400.css";
 import "@fontsource/newsreader/500.css";
 import "./learn/learn.css";
-import { Suspense, lazy, useEffect, useState } from "react";
+import { type ReactNode, Suspense, lazy, useEffect, useState } from "react";
 import { CoursePage } from "./learn/CoursePage";
 import { EarnedToast, ProfilePage } from "./learn/Dashboard";
 import { Home } from "./learn/Home";
 import { LearnBar } from "./learn/LearnBar";
 import { PracticePage } from "./learn/PracticePage";
 import { ScreenError } from "./learn/ScreenError";
+import { SideNav } from "./learn/SideNav";
 import { SignIn } from "./learn/SignIn";
 import { needsSignIn, unitById } from "./learn/curriculum";
 import { emptyProgress, useProgress } from "./learn/progress";
-import { courseHref, useRoute } from "./learn/router";
+import { INTERVIEWS_ONLY, type Route, courseHref, useRoute } from "./learn/router";
 import { useSession } from "./learn/session";
 import { applyMotion, readMotion } from "./theme";
 
@@ -142,71 +143,84 @@ export function Shell() {
       />
       <EarnedToast />
       {/* Keyed by screen; a lesson's steps share one key, so its Stepper is kept between them. */}
-      <ScreenError key={route.name === "unit" ? `unit:${route.unit}` : JSON.stringify(route)}>
-        {route.name === "home" && (
-          <Home
-            progress={progress}
-            name={signedIn ? session.name : null}
-            personal={signedIn && Boolean(session.personal)}
-            onSignIn={() => setAsked(true)}
-          />
-        )}
-        {route.name === "practice" &&
-          (route.area === "data-engineer" ? (
-            <Suspense fallback={<main className="ui page" aria-busy="true" />}>
-              <DeTrackPage itemId={route.item} />
-            </Suspense>
-          ) : route.area === "interviews" ? (
-            <Suspense fallback={<main className="ui page" aria-busy="true" />}>
-              <InterviewPage caseId={route.item} />
-            </Suspense>
-          ) : route.item ? (
-            <Suspense fallback={<main className="ui page" aria-busy="true" />}>
-              <ModelingExercise slug={route.item} />
-            </Suspense>
-          ) : (
-            <PracticePage area={route.area} />
-          ))}
-        {route.name === "profile" && (
-          <ProfilePage
-            progress={progress}
-            name={signedIn ? session.name : null}
-            onSignIn={() => setAsked(true)}
-          />
-        )}
-        {route.name === "pricing" && (
-          <Suspense fallback={<main className="ui page" aria-busy="true" />}>
-            <PricingPage />
-          </Suspense>
-        )}
-        {route.name === "draft-preview" && (
-          <Suspense fallback={<main className="ui page" aria-busy="true" />}>
-            <DraftPreview lessonId={route.lesson} routeStep={route.step} />
-          </Suspense>
-        )}
-        {route.name === "course" && (
-          <CoursePage
-            courseId={route.course}
-            tab={route.tab}
-            progress={progress}
-            signedIn={signedIn}
-          />
-        )}
-        {route.name === "unit" && (
-          <Suspense fallback={<main className="ui page" aria-busy="true" />}>
-            <UnitPage
-              key={route.unit}
-              unitId={route.unit}
-              routeStep={route.step}
+      <WithSide route={route}>
+        <ScreenError key={route.name === "unit" ? `unit:${route.unit}` : JSON.stringify(route)}>
+          {route.name === "home" && (
+            <Home
               progress={progress}
-              update={update}
+              name={signedIn ? session.name : null}
+              personal={signedIn && Boolean(session.personal)}
+              onSignIn={() => setAsked(true)}
             />
-          </Suspense>
-        )}
-      </ScreenError>
+          )}
+          {route.name === "practice" &&
+            (route.area === "data-engineer" ? (
+              <Suspense fallback={<main className="ui page" aria-busy="true" />}>
+                <DeTrackPage itemId={route.item} />
+              </Suspense>
+            ) : route.area === "interviews" ? (
+              <Suspense fallback={<main className="ui page" aria-busy="true" />}>
+                <InterviewPage caseId={route.item} />
+              </Suspense>
+            ) : route.item ? (
+              <Suspense fallback={<main className="ui page" aria-busy="true" />}>
+                <ModelingExercise slug={route.item} />
+              </Suspense>
+            ) : (
+              <PracticePage area={route.area} />
+            ))}
+          {route.name === "profile" && (
+            <ProfilePage
+              progress={progress}
+              name={signedIn ? session.name : null}
+              onSignIn={() => setAsked(true)}
+            />
+          )}
+          {route.name === "pricing" && (
+            <Suspense fallback={<main className="ui page" aria-busy="true" />}>
+              <PricingPage />
+            </Suspense>
+          )}
+          {route.name === "draft-preview" && (
+            <Suspense fallback={<main className="ui page" aria-busy="true" />}>
+              <DraftPreview lessonId={route.lesson} routeStep={route.step} />
+            </Suspense>
+          )}
+          {route.name === "course" && (
+            <CoursePage
+              courseId={route.course}
+              tab={route.tab}
+              progress={progress}
+              signedIn={signedIn}
+            />
+          )}
+          {route.name === "unit" && (
+            <Suspense fallback={<main className="ui page" aria-busy="true" />}>
+              <UnitPage
+                key={route.unit}
+                unitId={route.unit}
+                routeStep={route.step}
+                progress={progress}
+                update={update}
+              />
+            </Suspense>
+          )}
+        </ScreenError>
+      </WithSide>
       {asked && !signedIn && session.state !== "checking" && (
         <SignIn onSignIn={enter} googleFailed={googleFailed} onCancel={() => setAsked(false)} />
       )}
+    </div>
+  );
+}
+
+/** With only Interviews and Data modeling open, every screen has the left rail beside it. */
+function WithSide({ route, children }: { route: Route; children: ReactNode }) {
+  if (!INTERVIEWS_ONLY) return <>{children}</>;
+  return (
+    <div className="with-side">
+      <SideNav route={route} />
+      <div className="side-main">{children}</div>
     </div>
   );
 }

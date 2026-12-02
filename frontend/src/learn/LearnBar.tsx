@@ -204,32 +204,14 @@ export function LearnBar({
   }, [route]);
   return (
     <header
-      className={`learn-bar ui${homeLanding ? " home-landing" : ""}${compact ? " compact-workspace" : ""}`}
+      className={`learn-bar ui${homeLanding ? " home-landing" : ""}${compact ? " compact-workspace" : ""}${INTERVIEWS_ONLY ? " with-rail" : ""}`}
     >
       <nav className="pill-nav" aria-label="Main">
         <a className="wordmark" href={hrefOf({ name: "home" })} aria-label="Chalkline, home">
           <BrandLockup height={28} />
         </a>
-        {INTERVIEWS_ONLY ? (
-          <>
-            <a
-              href={hrefOf({ name: "practice", area: "interviews" })}
-              aria-current={
-                route.name === "practice" && route.area === "interviews" ? "page" : undefined
-              }
-            >
-              Interviews
-            </a>
-            <a
-              href={hrefOf({ name: "practice", area: "modeling" })}
-              aria-current={
-                route.name === "practice" && route.area === "modeling" ? "page" : undefined
-              }
-            >
-              Data modeling
-            </a>
-          </>
-        ) : (
+        {/* With only Interviews and Data modeling open, they are on the left rail (SideNav). */}
+        {INTERVIEWS_ONLY ? null : (
           <>
             <a
               href={homeLanding ? "#courses-title" : hrefOf({ name: "home" })}
