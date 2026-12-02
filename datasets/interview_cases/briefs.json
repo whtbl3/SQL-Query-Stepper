@@ -3711,6 +3711,38 @@
      "Every customer appears, including those without orders.",
      "Sort by `customer_id` ascending."
     ]
+   },
+   "vi": {
+    "goal": [
+     "Đánh giá trạng thái của mọi khách hàng tại ngày chốt 2024-12-31."
+    ],
+    "returns": [
+     [
+      "customer_id",
+      "Khách hàng."
+     ],
+     [
+      "full_name",
+      "Tên khách."
+     ],
+     [
+      "last_order_date",
+      "Ngày của đơn gần nhất được tính; `NULL` nếu không có."
+     ],
+     [
+      "days_inactive",
+      "2024-12-31 − `last_order_date`, tính bằng ngày; `NULL` nếu không có."
+     ],
+     [
+      "status",
+      "Điều kiện đầu tiên khớp: `'Never bought'` (không có đơn nào được tính), `'Active'` (`days_inactive` ≤ 30), `'At risk'` (≤ 90), còn lại `'Lapsed'`."
+     ]
+    ],
+    "rules": [
+     "Chỉ các đơn có `status = 'delivered'` và `order_date` không muộn hơn 2024-12-31 được tính.",
+     "Mọi khách hàng đều xuất hiện, kể cả khách chưa có đơn.",
+     "Sắp xếp theo `customer_id` tăng dần."
+    ]
    }
   },
   "sp-churn-02": {
@@ -3741,6 +3773,35 @@
      "All six months appear, even with no data.",
      "Count subscriptions, not customers. A subscription that starts and ends inside one month is in neither number.",
      "Sort by `month` ascending."
+    ]
+   },
+   "vi": {
+    "goal": [
+     "Tính tỷ lệ rời bỏ (churn) hàng tháng của một dịch vụ thuê bao cho mỗi tháng từ 2024-01 đến 2024-06."
+    ],
+    "returns": [
+     [
+      "month",
+      "Tháng, `'YYYY-MM'`."
+     ],
+     [
+      "active_start",
+      "Số thuê bao đang hoạt động vào ngày đầu tháng."
+     ],
+     [
+      "churned",
+      "Trong số đó, những thuê bao không còn hoạt động vào ngày đầu tháng kế tiếp."
+     ],
+     [
+      "churn_rate_pct",
+      "100 × `churned` ÷ `active_start`, làm tròn 1 chữ số thập phân; `NULL` nếu `active_start` bằng 0."
+     ]
+    ],
+    "rules": [
+     "Một thuê bao đang hoạt động vào ngày d khi `start_date` ≤ d và (`end_date` là `NULL` hoặc d < `end_date`).",
+     "Cả sáu tháng đều xuất hiện, kể cả khi không có dữ liệu.",
+     "Đếm thuê bao, không đếm khách hàng. Một thuê bao bắt đầu và kết thúc trong cùng một tháng không nằm trong số nào.",
+     "Sắp xếp theo `month` tăng dần."
     ]
    }
   },
@@ -3773,6 +3834,35 @@
      "A customer can have several comebacks; list each one.",
      "Sort by `customer_id`, then `returned_month`, both ascending."
     ]
+   },
+   "vi": {
+    "goal": [
+     "Tìm những khách hàng quay lại sau ít nhất hai tháng im lặng."
+    ],
+    "returns": [
+     [
+      "customer_id",
+      "Khách hàng."
+     ],
+     [
+      "last_active_month",
+      "Tháng hoạt động của họ trước lần quay lại, `'YYYY-MM'`."
+     ],
+     [
+      "returned_month",
+      "Tháng họ quay lại, `'YYYY-MM'`."
+     ],
+     [
+      "silent_months",
+      "Số tháng lịch không hoạt động ở giữa."
+     ]
+    ],
+    "rules": [
+     "Một tháng là hoạt động với khách hàng khi họ đặt ít nhất một đơn trong tháng đó.",
+     "Lần quay lại là một tháng hoạt động mà tháng hoạt động liền trước cách ít nhất 3 tháng (có từ 2 tháng không hoạt động trở lên ở giữa).",
+     "Một khách có thể quay lại nhiều lần; liệt kê từng lần.",
+     "Sắp xếp theo `customer_id`, rồi `returned_month`, cả hai tăng dần."
+    ]
    }
   },
   "sp-churn-04": {
@@ -3799,6 +3889,31 @@
      "Report months run from the earliest to the latest month in `activity`, every month in between included.",
      "Each user is reported from their first active month onwards; a month where they are inactive and were inactive the month before has no row.",
      "Sort by `month`, then `user_id`, both ascending."
+    ]
+   },
+   "vi": {
+    "goal": [
+     "Gắn nhãn cho từng người dùng, từng tháng: mới, giữ chân, quay lại hoặc rời bỏ."
+    ],
+    "returns": [
+     [
+      "month",
+      "Tháng báo cáo, `'YYYY-MM'`."
+     ],
+     [
+      "user_id",
+      "Người dùng."
+     ],
+     [
+      "status",
+      "Điều kiện đầu tiên áp dụng: `'new'` (hoạt động và đây là tháng hoạt động đầu tiên), `'retained'` (hoạt động cả tháng này và tháng trước), `'resurrected'` (hoạt động tháng này, không hoạt động tháng trước), `'churned'` (không hoạt động tháng này, hoạt động tháng trước)."
+     ]
+    ],
+    "rules": [
+     "Người dùng hoạt động trong một tháng khi có ít nhất một dòng trong `activity` tháng đó.",
+     "Các tháng báo cáo chạy từ tháng sớm nhất đến tháng muộn nhất trong `activity`, gồm mọi tháng ở giữa.",
+     "Mỗi người dùng được báo cáo từ tháng hoạt động đầu tiên trở đi; tháng mà họ không hoạt động và tháng trước cũng không hoạt động thì không có dòng.",
+     "Sắp xếp theo `month`, rồi `user_id`, cả hai tăng dần."
     ]
    }
   },
@@ -3843,6 +3958,47 @@
      "Every one of the six months appears.",
      "Sort by `month` ascending."
     ]
+   },
+   "vi": {
+    "goal": [
+     "Làm kế toán tăng trưởng (growth accounting) cho mỗi tháng từ 2024-01 đến 2024-06 và tính quick ratio."
+    ],
+    "returns": [
+     [
+      "month",
+      "Tháng, `'YYYY-MM'`."
+     ],
+     [
+      "mau",
+      "Số người dùng hoạt động trong tháng."
+     ],
+     [
+      "new_users",
+      "Số người dùng có tháng hoạt động đầu tiên từ trước đến nay là tháng này."
+     ],
+     [
+      "retained",
+      "Hoạt động cả tháng này và tháng trước."
+     ],
+     [
+      "resurrected",
+      "Hoạt động tháng này, không hoạt động tháng trước và không phải người mới."
+     ],
+     [
+      "churned",
+      "Hoạt động tháng trước, không hoạt động tháng này."
+     ],
+     [
+      "quick_ratio",
+      "(`new_users` + `resurrected`) ÷ `churned`, làm tròn 2 chữ số thập phân; `NULL` khi `churned` bằng 0."
+     ]
+    ],
+    "rules": [
+     "Hoạt động trong một tháng = có ít nhất một dòng `activity` tháng đó.",
+     "Hoạt động trước 2024-01 vẫn quyết định trạng thái (người dùng lần đầu xuất hiện năm 2023 không bao giờ là người mới năm 2024); hoạt động sau 2024-06 bị bỏ qua.",
+     "Cả sáu tháng đều xuất hiện.",
+     "Sắp xếp theo `month` tăng dần."
+    ]
    }
   },
   "sp-churn-06": {
@@ -3886,6 +4042,47 @@
      "Money columns are 0 when there is nothing to add.",
      "Return one row; row order does not matter."
     ]
+   },
+   "vi": {
+    "goal": [
+     "Một công ty SaaS thu phí hàng tháng. Đo tỷ lệ giữ chân doanh thu ròng (NRR) và gộp (GRR) từ tháng gốc 2024-01 đến tháng đích 2024-07."
+    ],
+    "returns": [
+     [
+      "starting_mrr",
+      "Tổng MRR gốc b của các khách hàng được đo."
+     ],
+     [
+      "expansion_mrr",
+      "Tổng t − b trên các khách hàng có t > b."
+     ],
+     [
+      "contraction_mrr",
+      "Tổng b − t trên các khách hàng có 0 < t < b."
+     ],
+     [
+      "churned_mrr",
+      "Tổng b trên các khách hàng có t = 0."
+     ],
+     [
+      "ending_mrr",
+      "Tổng MRR đích t của các khách hàng được đo."
+     ],
+     [
+      "nrr_pct",
+      "`ending_mrr` ÷ `starting_mrr` × 100, làm tròn 1 chữ số thập phân; `NULL` nếu `starting_mrr` bằng 0."
+     ],
+     [
+      "grr_pct",
+      "(`starting_mrr` − `contraction_mrr` − `churned_mrr`) ÷ `starting_mrr` × 100, làm tròn 1 chữ số thập phân; `NULL` nếu `starting_mrr` bằng 0."
+     ]
+    ],
+    "rules": [
+     "MRR của một khách trong một tháng là tổng `mrr_vnd` của các dòng của họ trong `billing_month` đó (0 nếu không có). b = MRR tháng 2024-01, t = MRR tháng 2024-07.",
+     "Chỉ các khách có b > 0 được đo; khách bắt đầu muộn hơn bị bỏ qua.",
+     "Các cột tiền bằng 0 khi không có gì để cộng.",
+     "Trả về một dòng; thứ tự dòng không quan trọng."
+    ]
    }
   },
   "sp-cohort-01": {
@@ -3914,6 +4111,33 @@
     "rules": [
      "Only (cohort, offset) pairs with at least one active customer appear.",
      "Sort by `cohort_month`, then `month_offset`, both ascending."
+    ]
+   },
+   "vi": {
+    "goal": [
+     "Lập bảng giữ chân theo nhóm (cohort) hàng tháng. Cohort của một khách hàng là tháng có đơn đầu tiên của họ."
+    ],
+    "returns": [
+     [
+      "cohort_month",
+      "Tháng của cohort, `'YYYY-MM'`."
+     ],
+     [
+      "month_offset",
+      "Số tháng kể từ tháng cohort: 0, 1, 2, …"
+     ],
+     [
+      "active_customers",
+      "Số khách khác nhau của cohort có đơn trong tháng đó."
+     ],
+     [
+      "retention_pct",
+      "`active_customers` ÷ quy mô cohort × 100, làm tròn 1 chữ số thập phân."
+     ]
+    ],
+    "rules": [
+     "Chỉ các cặp (cohort, offset) có ít nhất một khách hoạt động mới xuất hiện.",
+     "Sắp xếp theo `cohort_month`, rồi `month_offset`, cả hai tăng dần."
     ]
    }
   },
@@ -3958,6 +4182,47 @@
      "Inside each NTILE ordering, break ties by `customer_id` ascending.",
      "Sort by `customer_id` ascending."
     ]
+   },
+   "vi": {
+    "goal": [
+     "Chấm điểm khách hàng theo RFM (recency, frequency, monetary — gần đây, tần suất, giá trị) chia theo ba phần."
+    ],
+    "returns": [
+     [
+      "customer_id",
+      "Khách hàng."
+     ],
+     [
+      "recency_days",
+      "Ngày chốt − ngày của đơn hoàn tất gần nhất của khách, tính bằng ngày."
+     ],
+     [
+      "frequency",
+      "Số đơn hoàn tất của khách."
+     ],
+     [
+      "monetary",
+      "Tổng `total_amount` của các đơn đó."
+     ],
+     [
+      "r_score",
+      "`NTILE(3)` trên các khách hàng sắp xếp từ `recency_days` dài nhất đến ngắn nhất: 3 = gần đây nhất."
+     ],
+     [
+      "f_score",
+      "`NTILE(3)` trên các khách hàng sắp xếp theo `frequency` tăng dần: 3 = nhiều đơn nhất."
+     ],
+     [
+      "m_score",
+      "`NTILE(3)` trên các khách hàng sắp xếp theo `monetary` tăng dần: 3 = chi tiêu cao nhất."
+     ]
+    ],
+    "rules": [
+     "Chỉ các đơn có `status = 'Completed'` được tính; khách không có đơn nào như vậy thì không xuất hiện.",
+     "Ngày chốt là ngày liền sau đơn hoàn tất muộn nhất trong bảng.",
+     "Trong mỗi thứ tự NTILE, phá hoà bằng `customer_id` tăng dần.",
+     "Sắp xếp theo `customer_id` tăng dần."
+    ]
    }
   },
   "sp-cohort-03": {
@@ -3989,6 +4254,35 @@
      "Only (cohort, offset) pairs with at least one active user appear.",
      "Sort by `cohort_month`, then `month_offset`, both ascending."
     ]
+   },
+   "vi": {
+    "goal": [
+     "Lập bảng giữ chân theo tháng đăng ký: mỗi người dùng thuộc cohort của tháng họ đăng ký."
+    ],
+    "returns": [
+     [
+      "cohort_month",
+      "Tháng đăng ký, `'YYYY-MM'`."
+     ],
+     [
+      "month_offset",
+      "Số tháng giữa tháng đăng ký và tháng của sự kiện: 0, 1, 2, …"
+     ],
+     [
+      "active_users",
+      "Số người dùng khác nhau của cohort có sự kiện trong tháng đó."
+     ],
+     [
+      "retention_pct",
+      "`active_users` ÷ quy mô cohort × 100, làm tròn 1 chữ số thập phân."
+     ]
+    ],
+    "rules": [
+     "Quy mô cohort đếm mọi người dùng đăng ký tháng đó, kể cả người không có sự kiện nào.",
+     "Các sự kiện trước tháng đăng ký bị bỏ qua.",
+     "Chỉ các cặp (cohort, offset) có ít nhất một người dùng hoạt động mới xuất hiện.",
+     "Sắp xếp theo `cohort_month`, rồi `month_offset`, cả hai tăng dần."
+    ]
    }
   },
   "sp-cohort-04": {
@@ -4017,6 +4311,33 @@
     "rules": [
      "Order each customer's orders by `order_date`, then `order_id`; two orders on the same day are still first and second.",
      "Sort by `cohort_month` ascending."
+    ]
+   },
+   "vi": {
+    "goal": [
+     "Với mỗi cohort (tháng có đơn đầu tiên), tìm tỷ lệ khách hàng đặt hàng lại trong vòng 30 ngày."
+    ],
+    "returns": [
+     [
+      "cohort_month",
+      "Tháng có đơn đầu tiên của khách, `'YYYY-MM'`."
+     ],
+     [
+      "customers",
+      "Quy mô cohort."
+     ],
+     [
+      "repeaters",
+      "Số khách có đơn thứ hai cách đơn đầu tiên tối đa 30 ngày."
+     ],
+     [
+      "repeat_rate_pct",
+      "`repeaters` ÷ `customers` × 100, làm tròn 1 chữ số thập phân."
+     ]
+    ],
+    "rules": [
+     "Sắp xếp các đơn của mỗi khách theo `order_date`, rồi `order_id`; hai đơn cùng một ngày vẫn là đơn thứ nhất và thứ hai.",
+     "Sắp xếp theo `cohort_month` tăng dần."
     ]
    }
   },
@@ -4050,6 +4371,37 @@
     "rules": [
      "Scores: only `'Completed'` orders; as-of date = the day after the latest completed order; `NTILE(3)` with higher = better; ties by `customer_id` ascending.",
      "Sort by `customer_id` ascending."
+    ]
+   },
+   "vi": {
+    "goal": [
+     "Chấm điểm khách hàng theo RFM, rồi gán cho mỗi người một nhãn phân khúc."
+    ],
+    "returns": [
+     [
+      "customer_id",
+      "Khách hàng."
+     ],
+     [
+      "r_score",
+      "Điểm recency, như trong bài chấm điểm RFM (1–3, 3 = gần đây nhất)."
+     ],
+     [
+      "f_score",
+      "Điểm frequency (1–3, 3 = nhiều đơn nhất)."
+     ],
+     [
+      "m_score",
+      "Điểm monetary (1–3, 3 = chi tiêu cao nhất)."
+     ],
+     [
+      "segment",
+      "Quy tắc đầu tiên khớp: `'Champions'` (r = 3 và f = 3), `'Loyal'` (r ≥ 2 và f ≥ 2), `'New'` (r = 3 và f = 1), `'At Risk'` (r = 1 và f ≥ 2), còn lại `'Lost'`."
+     ]
+    ],
+    "rules": [
+     "Cách tính điểm: chỉ các đơn `'Completed'`; ngày chốt = ngày liền sau đơn hoàn tất muộn nhất; `NTILE(3)` với điểm cao hơn là tốt hơn; phá hoà bằng `customer_id` tăng dần.",
+     "Sắp xếp theo `customer_id` tăng dần."
     ]
    }
   },
@@ -4097,6 +4449,50 @@
      "Every customer in `customers` appears.",
      "Sort by `customer_id` ascending."
     ]
+   },
+   "vi": {
+    "goal": [
+     "Chấm điểm RFM cho mọi khách hàng bằng các ngưỡng cố định, tính đến ngày 2024-07-01."
+    ],
+    "returns": [
+     [
+      "customer_id",
+      "Khách hàng."
+     ],
+     [
+      "recency_days",
+      "2024-07-01 − ngày của đơn gần nhất được tính; `NULL` nếu không có."
+     ],
+     [
+      "frequency",
+      "Số đơn được tính; 0 nếu không có."
+     ],
+     [
+      "monetary",
+      "Tổng `total_amount` của các đơn được tính; 0 nếu không có."
+     ],
+     [
+      "r_score",
+      "3 nếu `recency_days` ≤ 30, 2 nếu ≤ 90, còn lại (hoặc không có đơn) là 1."
+     ],
+     [
+      "f_score",
+      "3 nếu `frequency` ≥ 3, 2 nếu ≥ 2, còn lại là 1."
+     ],
+     [
+      "m_score",
+      "3 nếu `monetary` ≥ 1000, 2 nếu ≥ 300, còn lại là 1."
+     ],
+     [
+      "rfm_code",
+      "Ba điểm ghép lại thành chuỗi, ví dụ `'323'`."
+     ]
+    ],
+    "rules": [
+     "Chỉ các đơn có `status = 'Completed'` đặt trước 2024-07-01 được tính.",
+     "Mọi khách hàng trong `customers` đều xuất hiện.",
+     "Sắp xếp theo `customer_id` tăng dần."
+    ]
    }
   },
   "sp-cohort-07": {
@@ -4127,6 +4523,34 @@
      "All five segments appear, even with no customers.",
      "Sort in the fixed order Champions, Loyal, New, At Risk, Lost."
     ]
+   },
+   "vi": {
+    "goal": [
+     "Gắn nhãn phân khúc RFM cho khách hàng và cho biết mỗi phân khúc chiếm bao nhiêu phần doanh thu."
+    ],
+    "returns": [
+     [
+      "segment",
+      "Một trong năm phân khúc."
+     ],
+     [
+      "customers",
+      "Số khách hàng trong phân khúc."
+     ],
+     [
+      "revenue",
+      "Tổng `monetary` của họ; 0 nếu không có."
+     ],
+     [
+      "revenue_pct",
+      "`revenue` ÷ tổng doanh thu của mọi khách × 100, làm tròn 1 chữ số thập phân."
+     ]
+    ],
+    "rules": [
+     "Phân khúc = quy tắc đầu tiên khớp: `'Champions'` (r = 3 và f = 3), `'Loyal'` (r ≥ 2 và f ≥ 2), `'New'` (r = 3 và f = 1), `'At Risk'` (r = 1 và f ≥ 2), còn lại `'Lost'`.",
+     "Cả năm phân khúc đều xuất hiện, kể cả khi không có khách nào.",
+     "Sắp xếp theo thứ tự cố định Champions, Loyal, New, At Risk, Lost."
+    ]
    }
   },
   "sp-cohort-08": {
@@ -4153,6 +4577,31 @@
      "Segment = the first rule that matches: `'Not Started'` (no counted orders yet), `'Champion'` (recency ≤ 30 and frequency ≥ 3), `'Active'` (recency ≤ 30), `'At Risk'` (frequency ≥ 3), else `'Lapsed'`.",
      "Only customers whose segment changed appear.",
      "Sort by `customer_id` ascending."
+    ]
+   },
+   "vi": {
+    "goal": [
+     "So sánh phân khúc của mỗi khách hàng tại hai thời điểm, 2024-04-01 (q1) và 2024-07-01 (q2), và liệt kê những người đã chuyển phân khúc."
+    ],
+    "returns": [
+     [
+      "customer_id",
+      "Khách hàng."
+     ],
+     [
+      "segment_q1",
+      "Phân khúc tại 2024-04-01."
+     ],
+     [
+      "segment_q2",
+      "Phân khúc tại 2024-07-01."
+     ]
+    ],
+    "rules": [
+     "Tại mỗi thời điểm chỉ các đơn `'Completed'` đặt trước ngày đó được tính; recency_days = ngày thời điểm − ngày của đơn gần nhất được tính.",
+     "Phân khúc = quy tắc đầu tiên khớp: `'Not Started'` (chưa có đơn nào được tính), `'Champion'` (recency ≤ 30 và frequency ≥ 3), `'Active'` (recency ≤ 30), `'At Risk'` (frequency ≥ 3), còn lại `'Lapsed'`.",
+     "Chỉ những khách có phân khúc thay đổi mới xuất hiện.",
+     "Sắp xếp theo `customer_id` tăng dần."
     ]
    }
   },
@@ -4186,6 +4635,36 @@
     "rules": [
      "Sort by `pos` ascending."
     ]
+   },
+   "vi": {
+    "goal": [
+     "Một mặt cắt ruộng bậc thang có một độ cao cho mỗi vị trí (chiều rộng 1). Sau trận mưa lớn, tìm lượng nước đọng phía trên mỗi vị trí."
+    ],
+    "returns": [
+     [
+      "pos",
+      "Vị trí."
+     ],
+     [
+      "height",
+      "Độ cao của vị trí."
+     ],
+     [
+      "left_max",
+      "Độ cao lớn nhất từ vị trí đầu tiên đến vị trí này, gồm cả hai đầu."
+     ],
+     [
+      "right_max",
+      "Độ cao lớn nhất từ vị trí này đến vị trí cuối cùng, gồm cả hai đầu."
+     ],
+     [
+      "water",
+      "LEAST(`left_max`, `right_max`) − `height`."
+     ]
+    ],
+    "rules": [
+     "Sắp xếp theo `pos` tăng dần."
+    ]
    }
   },
   "sp-dp-02": {
@@ -4212,6 +4691,30 @@
      "On a tie keep the earliest `start_day`, then the earliest `end_day`.",
      "Return one row, or no rows when the table is empty; row order does not matter."
     ]
+   },
+   "vi": {
+    "goal": [
+     "Tìm đoạn các ngày liên tiếp có tổng lợi nhuận cao nhất (mảng con có tổng lớn nhất)."
+    ],
+    "returns": [
+     [
+      "start_day",
+      "Ngày đầu của đoạn tốt nhất."
+     ],
+     [
+      "end_day",
+      "Ngày cuối của đoạn tốt nhất."
+     ],
+     [
+      "total_profit",
+      "Tổng `profit_m` của đoạn."
+     ]
+    ],
+    "rules": [
+     "Một đoạn là một hoặc nhiều dòng liên tiếp theo thứ tự `day`; lợi nhuận có thể âm.",
+     "Nếu bằng nhau, giữ `start_day` sớm nhất, rồi `end_day` sớm nhất.",
+     "Trả về một dòng, hoặc không dòng nào khi bảng rỗng; thứ tự dòng không quan trọng."
+    ]
    }
   },
   "sp-dp-03": {
@@ -4227,6 +4730,20 @@
     ],
     "rules": [
      "Return one row; row order does not matter."
+    ]
+   },
+   "vi": {
+    "goal": [
+     "Chọn các ngày flash sale để tối đa hoá doanh thu thêm, không bao giờ chạy hai ngày liên tiếp."
+    ],
+    "returns": [
+     [
+      "max_extra_revenue",
+      "Tổng `extra_revenue_m` lớn nhất có thể trên các ngày được chọn mà không có hai ngày nào liền kề (theo thứ tự `day`); 0 khi không có ngày nào."
+     ]
+    ],
+    "rules": [
+     "Trả về một dòng; thứ tự dòng không quan trọng."
     ]
    }
   },
@@ -4253,6 +4770,29 @@
      "Each voucher value can be used any number of times.",
      "Sort by `payment_id` ascending."
     ]
+   },
+   "vi": {
+    "goal": [
+     "Với mỗi khoản thanh toán, tìm số voucher ít nhất có tổng đúng bằng số tiền của nó."
+    ],
+    "returns": [
+     [
+      "payment_id",
+      "Khoản thanh toán."
+     ],
+     [
+      "amount",
+      "Số tiền của khoản đó."
+     ],
+     [
+      "min_vouchers",
+      "Số voucher nhỏ nhất có tổng giá trị đúng bằng `amount`; 0 nếu số tiền bằng 0; `NULL` nếu không thể."
+     ]
+    ],
+    "rules": [
+     "Mỗi giá trị voucher có thể dùng bao nhiêu lần cũng được.",
+     "Sắp xếp theo `payment_id` tăng dần."
+    ]
    }
   },
   "sp-dp-05": {
@@ -4277,6 +4817,29 @@
     "rules": [
      "On a tie in value prefer the lighter load, then the set whose `item_id` list comes first.",
      "Return one row; row order does not matter."
+    ]
+   },
+   "vi": {
+    "goal": [
+     "Chọn bộ đồ (tổng nặng tối đa 10 kg, mỗi món dùng nhiều nhất một lần) có tổng giá trị cao nhất (bài toán cái túi 0/1)."
+    ],
+    "returns": [
+     [
+      "best_value",
+      "Tổng `value` của các món được chọn."
+     ],
+     [
+      "total_weight",
+      "Tổng `weight_kg` của chúng."
+     ],
+     [
+      "items",
+      "Tên các món được chọn theo thứ tự `item_id`, nối bằng `', '`."
+     ]
+    ],
+    "rules": [
+     "Nếu giá trị bằng nhau, ưu tiên tải nhẹ hơn, rồi đến tập có danh sách `item_id` đứng trước.",
+     "Trả về một dòng; thứ tự dòng không quan trọng."
     ]
    }
   },
@@ -4303,6 +4866,30 @@
      "Lots are used in order of `purchase_date`, then `lot_id`. Sales never exceed purchases.",
      "Every product in `purchases` appears, with 0 and 0 when all is sold.",
      "Sort by `product` ascending."
+    ]
+   },
+   "vi": {
+    "goal": [
+     "Định giá hàng tồn kho còn lại của mỗi sản phẩm theo FIFO: việc bán luôn dùng các lô cũ nhất trước."
+    ],
+    "returns": [
+     [
+      "product",
+      "Sản phẩm."
+     ],
+     [
+      "remaining_qty",
+      "Số đơn vị đã mua trừ số đơn vị đã bán."
+     ],
+     [
+      "inventory_value_vnd",
+      "Tổng, trên các đơn vị còn lại, của `unit_cost_vnd` của lô mà mỗi đơn vị thuộc về."
+     ]
+    ],
+    "rules": [
+     "Các lô được dùng theo thứ tự `purchase_date`, rồi `lot_id`. Số bán không bao giờ vượt số mua.",
+     "Mọi sản phẩm trong `purchases` đều xuất hiện, với 0 và 0 khi đã bán hết.",
+     "Sắp xếp theo `product` tăng dần."
     ]
    }
   },
@@ -4342,6 +4929,42 @@
      "Money left after the last invoice is credit and is ignored.",
      "Sort by `customer`, `invoice_date`, then `invoice_id`, all ascending."
     ]
+   },
+   "vi": {
+    "goal": [
+     "Áp các khoản thanh toán của mỗi khách vào các hoá đơn chưa trả cũ nhất trước và cho biết tình trạng của từng hoá đơn."
+    ],
+    "returns": [
+     [
+      "invoice_id",
+      "Hoá đơn."
+     ],
+     [
+      "customer",
+      "Khách hàng."
+     ],
+     [
+      "amount_vnd",
+      "Số tiền của hoá đơn."
+     ],
+     [
+      "paid_vnd",
+      "Phần của hoá đơn được các khoản thanh toán chi trả."
+     ],
+     [
+      "outstanding_vnd",
+      "`amount_vnd` − `paid_vnd`."
+     ],
+     [
+      "status",
+      "`'Paid'` (không còn nợ), `'Unpaid'` (chưa trả gì) hoặc `'Partial'`."
+     ]
+    ],
+    "rules": [
+     "Tổng các khoản thanh toán của một khách lần lượt lấp đầy hoá đơn của họ theo thứ tự `invoice_date`, rồi `invoice_id`.",
+     "Tiền còn lại sau hoá đơn cuối cùng là tiền dư và bị bỏ qua.",
+     "Sắp xếp theo `customer`, `invoice_date`, rồi `invoice_id`, tất cả tăng dần."
+    ]
    }
   },
   "sp-fifo-03": {
@@ -4380,6 +5003,42 @@
      "There is always enough stock.",
      "Sort by `sale_id` ascending."
     ]
+   },
+   "vi": {
+    "goal": [
+     "Tính giá vốn hàng bán và lợi nhuận gộp của từng đơn bán theo FIFO."
+    ],
+    "returns": [
+     [
+      "sale_id",
+      "Đơn bán."
+     ],
+     [
+      "product",
+      "Sản phẩm."
+     ],
+     [
+      "qty",
+      "Số đơn vị đã bán."
+     ],
+     [
+      "cogs_vnd",
+      "Tổng `unit_cost_vnd` của các đơn vị mà đơn bán này lấy."
+     ],
+     [
+      "revenue_vnd",
+      "`qty` × `unit_price_vnd`."
+     ],
+     [
+      "gross_profit_vnd",
+      "`revenue_vnd` − `cogs_vnd`."
+     ]
+    ],
+    "rules": [
+     "Với mỗi sản phẩm, các lô được dùng cũ nhất trước (`purchase_date`, rồi `lot_id`), và các đơn bán lấy hàng theo thứ tự `sale_date`, rồi `sale_id`.",
+     "Luôn đủ hàng trong kho.",
+     "Sắp xếp theo `sale_id` tăng dần."
+    ]
    }
   },
   "sp-funnel-01": {
@@ -4413,6 +5072,37 @@
      "A user counts for a step only if they also did every earlier step. Timing does not matter and events may repeat.",
      "Return one row; row order does not matter."
     ]
+   },
+   "vi": {
+    "goal": [
+     "Đếm số người dùng ở mỗi bước của một phễu onboarding bốn bước nghiêm ngặt: signup → verify → profile → purchase."
+    ],
+    "returns": [
+     [
+      "signup",
+      "Số người dùng có sự kiện `'signup'`."
+     ],
+     [
+      "verify",
+      "Số người dùng có `'signup'` và `'verify'`."
+     ],
+     [
+      "profile",
+      "Số người dùng có `'signup'`, `'verify'` và `'profile'`."
+     ],
+     [
+      "purchase",
+      "Số người dùng có đủ cả bốn bước."
+     ],
+     [
+      "purchase_rate",
+      "`purchase` × 100 ÷ `signup`, làm tròn 1 chữ số thập phân; `NULL` nếu không ai đăng ký."
+     ]
+    ],
+    "rules": [
+     "Một người dùng chỉ được tính ở một bước nếu họ cũng đã làm mọi bước trước đó. Thời điểm không quan trọng và sự kiện có thể lặp lại.",
+     "Trả về một dòng; thứ tự dòng không quan trọng."
+    ]
    }
   },
   "sp-funnel-02": {
@@ -4434,6 +5124,26 @@
      "For each user, take every run of three consecutive views ordered by `seq`; users with fewer than three views add nothing.",
      "On a tie return the path that is first alphabetically.",
      "Return one row; row order does not matter."
+    ]
+   },
+   "vi": {
+    "goal": [
+     "Tìm đường đi phổ biến nhất gồm ba lượt xem trang liên tiếp."
+    ],
+    "returns": [
+     [
+      "path",
+      "Ba trang viết dạng `'a > b > c'`."
+     ],
+     [
+      "occurrences",
+      "Số lần đường đi đó xuất hiện trên tất cả người dùng."
+     ]
+    ],
+    "rules": [
+     "Với mỗi người dùng, lấy mọi chuỗi ba lượt xem liên tiếp sắp xếp theo `seq`; người dùng có ít hơn ba lượt xem thì không đóng góp gì.",
+     "Nếu bằng nhau, trả về đường đi đứng đầu theo bảng chữ cái.",
+     "Trả về một dòng; thứ tự dòng không quan trọng."
     ]
    }
   },
@@ -4468,6 +5178,38 @@
      "Several orders on one day are one purchase day.",
      "Only customers with at least 2 purchase days appear.",
      "Sort by `customer_id` ascending."
+    ]
+   },
+   "vi": {
+    "goal": [
+     "Đo tần suất mỗi khách hàng quay lại: các khoảng cách giữa những ngày mua hàng của họ."
+    ],
+    "returns": [
+     [
+      "customer_id",
+      "Khách hàng."
+     ],
+     [
+      "purchase_days",
+      "Số ngày khác nhau có ít nhất một đơn."
+     ],
+     [
+      "min_gap",
+      "Số ngày nhỏ nhất giữa hai ngày mua liên tiếp."
+     ],
+     [
+      "avg_gap",
+      "Khoảng cách trung bình, làm tròn 1 chữ số thập phân."
+     ],
+     [
+      "max_gap",
+      "Khoảng cách lớn nhất."
+     ]
+    ],
+    "rules": [
+     "Nhiều đơn trong một ngày chỉ là một ngày mua.",
+     "Chỉ những khách có ít nhất 2 ngày mua mới xuất hiện.",
+     "Sắp xếp theo `customer_id` tăng dần."
     ]
    }
   },
@@ -4504,6 +5246,39 @@
      "On a tie keep the earliest gap. Customers with no counted order do not appear.",
      "Sort by `customer_id` ascending."
     ]
+   },
+   "vi": {
+    "goal": [
+     "Tìm khoảng im lặng dài nhất của mỗi khách hàng, tính cả khoảng còn đang mở tại ngày chốt 2024-12-31."
+    ],
+    "returns": [
+     [
+      "customer_id",
+      "Khách hàng."
+     ],
+     [
+      "gap_start",
+      "Ngày mua nơi khoảng im lặng dài nhất bắt đầu."
+     ],
+     [
+      "gap_end",
+      "Ngày mua kế tiếp, hoặc 2024-12-31 với khoảng im lặng còn mở."
+     ],
+     [
+      "gap_days",
+      "`gap_end` − `gap_start`, tính bằng ngày."
+     ],
+     [
+      "gap_type",
+      "`'closed'` (giữa hai ngày mua) hoặc `'open'` (từ ngày mua cuối cùng đến ngày chốt)."
+     ]
+    ],
+    "rules": [
+     "Chỉ các đơn không muộn hơn 2024-12-31 được tính; dùng các ngày mua khác nhau.",
+     "Các khoảng im lặng là mọi khoảng giữa các ngày mua liên tiếp cộng với khoảng mở đến ngày chốt.",
+     "Nếu bằng nhau, giữ khoảng sớm nhất. Khách không có đơn nào được tính thì không xuất hiện.",
+     "Sắp xếp theo `customer_id` tăng dần."
+    ]
    }
   },
   "sp-gaps-03": {
@@ -4529,6 +5304,30 @@
      "A gap is the number of days between two consecutive distinct purchase days of the same customer.",
      "All four buckets appear, even empty ones.",
      "Sort in the bucket order above (1-7, 8-30, 31-90, 91+)."
+    ]
+   },
+   "vi": {
+    "goal": [
+     "Cho biết các khoảng cách giữa những ngày mua phân bố thế nào qua bốn nhóm."
+    ],
+    "returns": [
+     [
+      "bucket",
+      "`'1-7 days'`, `'8-30 days'`, `'31-90 days'` hoặc `'91+ days'`."
+     ],
+     [
+      "gaps",
+      "Số khoảng cách có độ dài rơi vào nhóm."
+     ],
+     [
+      "pct_of_gaps",
+      "`gaps` ÷ tổng số khoảng cách × 100, làm tròn 1 chữ số thập phân; `NULL` khi hoàn toàn không có khoảng cách nào."
+     ]
+    ],
+    "rules": [
+     "Một khoảng cách là số ngày giữa hai ngày mua khác nhau liên tiếp của cùng một khách.",
+     "Cả bốn nhóm đều xuất hiện, kể cả nhóm rỗng.",
+     "Sắp xếp theo thứ tự nhóm ở trên (1-7, 8-30, 31-90, 91+)."
     ]
    }
   },
@@ -4560,6 +5359,35 @@
      "The median of an even number of gaps is the average of the two middle values.",
      "Keep customers with `days_since_last` > 2 × median gap.",
      "Sort by `ratio` descending, then `customer_id` ascending."
+    ]
+   },
+   "vi": {
+    "goal": [
+     "Tìm những khách quen đang trễ bất thường so với nhịp mua của chính họ, tính đến 2024-12-31."
+    ],
+    "returns": [
+     [
+      "customer_id",
+      "Khách hàng."
+     ],
+     [
+      "median_gap",
+      "Trung vị các khoảng cách giữa những ngày mua liên tiếp của họ, làm tròn 1 chữ số thập phân."
+     ],
+     [
+      "days_since_last",
+      "2024-12-31 − ngày mua cuối cùng của họ."
+     ],
+     [
+      "ratio",
+      "`days_since_last` ÷ khoảng cách trung vị, làm tròn 1 chữ số thập phân."
+     ]
+    ],
+    "rules": [
+     "Dùng các ngày mua khác nhau. Chỉ xét những khách có ít nhất 3 khoảng cách.",
+     "Trung vị của số chẵn các khoảng cách là trung bình của hai giá trị ở giữa.",
+     "Giữ những khách có `days_since_last` > 2 × khoảng cách trung vị.",
+     "Sắp xếp theo `ratio` giảm dần, rồi `customer_id` tăng dần."
     ]
    }
   },
@@ -4599,6 +5427,42 @@
      "Every channel in `customers` appears.",
      "Sort by `channel` ascending."
     ]
+   },
+   "vi": {
+    "goal": [
+     "Với mỗi kênh thu hút khách, đo xem có bao nhiêu người mua đã quay lại cho ngày mua thứ hai và mất bao lâu."
+    ],
+    "returns": [
+     [
+      "channel",
+      "Một kênh có trong `customers`."
+     ],
+     [
+      "buyers",
+      "Số khách của kênh có ít nhất một đơn."
+     ],
+     [
+      "returned",
+      "Số người mua có ngày mua thứ hai."
+     ],
+     [
+      "return_rate_pct",
+      "`returned` ÷ `buyers` × 100, làm tròn 1 chữ số thập phân; `NULL` nếu không có người mua."
+     ],
+     [
+      "avg_days",
+      "Trung bình days_to_return trên những người mua đã quay lại, làm tròn 1 chữ số thập phân; `NULL` nếu không có."
+     ],
+     [
+      "median_days",
+      "Trung vị days_to_return (trung bình của hai giá trị ở giữa khi số chẵn), làm tròn 1 chữ số thập phân; `NULL` nếu không có."
+     ]
+    ],
+    "rules": [
+     "days_to_return = ngày mua thứ hai − ngày mua đầu tiên, dùng các ngày khác nhau: đơn thứ hai trong cùng ngày đầu không được tính.",
+     "Mọi kênh trong `customers` đều xuất hiện.",
+     "Sắp xếp theo `channel` tăng dần."
+    ]
    }
   },
   "sp-graph-01": {
@@ -4625,6 +5489,30 @@
      "Suggest users at distance exactly 2: not user 1 and not already user 1's friend.",
      "Sort by `mutual_friends` descending, then `user_id` ascending."
     ]
+   },
+   "vi": {
+    "goal": [
+     "Gợi ý \"những người bạn có thể biết\" cho người dùng 1: bạn của bạn bè họ."
+    ],
+    "returns": [
+     [
+      "user_id",
+      "Người dùng được gợi ý."
+     ],
+     [
+      "name",
+      "Tên của họ."
+     ],
+     [
+      "mutual_friends",
+      "Số bạn của người dùng 1 mà họ là bạn."
+     ]
+    ],
+    "rules": [
+     "Một mối quan hệ bạn bè được lưu một lần theo một trong hai chiều, và cùng một cặp có thể bị lưu hai lần do nhầm lẫn; coi nó là một liên kết vô hướng.",
+     "Gợi ý những người dùng ở khoảng cách đúng bằng 2: không phải người dùng 1 và chưa phải bạn của người dùng 1.",
+     "Sắp xếp theo `mutual_friends` giảm dần, rồi `user_id` tăng dần."
+    ]
    }
   },
   "sp-graph-02": {
@@ -4646,6 +5534,26 @@
      "Each link is stored once and buses run both ways.",
      "Stops that cannot be reached are left out.",
      "Sort by `hops`, then `stop`, both ascending."
+    ]
+   },
+   "vi": {
+    "goal": [
+     "Tìm số chặng ít nhất cần đi để đến mọi trạm xe buýt từ `'Ben Thanh'`."
+    ],
+    "returns": [
+     [
+      "stop",
+      "Một trạm có thể đến được."
+     ],
+     [
+      "hops",
+      "Số liên kết nhỏ nhất từ Ben Thanh; chính Ben Thanh là 0."
+     ]
+    ],
+    "rules": [
+     "Mỗi liên kết được lưu một lần và xe buýt chạy cả hai chiều.",
+     "Các trạm không thể đến được bị loại.",
+     "Sắp xếp theo `hops`, rồi `stop`, cả hai tăng dần."
     ]
    }
   },
@@ -4673,6 +5581,30 @@
      "Every account in `accounts` is in exactly one group; an account without links is a group of 1.",
      "Sort by `component_id` ascending."
     ]
+   },
+   "vi": {
+    "goal": [
+     "Gom các tài khoản được liên kết trực tiếp hoặc qua một chuỗi liên kết thành nhóm (thành phần liên thông)."
+    ],
+    "returns": [
+     [
+      "component_id",
+      "`account_id` nhỏ nhất trong nhóm."
+     ],
+     [
+      "size",
+      "Số tài khoản trong nhóm."
+     ],
+     [
+      "members",
+      "Các `account_id` của nhóm theo thứ tự tăng dần, nối bằng `', '`."
+     ]
+    ],
+    "rules": [
+     "Liên kết là vô hướng; một liên kết có thể nối một tài khoản với chính nó.",
+     "Mỗi tài khoản trong `accounts` thuộc đúng một nhóm; tài khoản không có liên kết là một nhóm gồm 1.",
+     "Sắp xếp theo `component_id` tăng dần."
+    ]
    }
   },
   "sp-graph-04": {
@@ -4693,6 +5625,25 @@
     "rules": [
      "Transfers are directed `from_acc` → `to_acc`; several transfers between the same pair count as one link.",
      "Sort by `account` ascending."
+    ]
+   },
+   "vi": {
+    "goal": [
+     "Tìm các tài khoản nằm trên một vòng chuyển tiền tuần hoàn, và độ dài của vòng ngắn nhất như vậy."
+    ],
+    "returns": [
+     [
+      "account",
+      "Tài khoản mà đi theo các lệnh chuyển có thể quay về chính nó."
+     ],
+     [
+      "cycle_len",
+      "Số lệnh chuyển trong vòng ngắn nhất đi qua nó."
+     ]
+    ],
+    "rules": [
+     "Các lệnh chuyển có hướng `from_acc` → `to_acc`; nhiều lệnh chuyển giữa cùng một cặp chỉ tính là một liên kết.",
+     "Sắp xếp theo `account` tăng dần."
     ]
    }
   },
@@ -4719,6 +5670,30 @@
      "In `prerequisites`, `course_id` needs `prereq_id` first. There are no cycles.",
      "Every course appears.",
      "Sort by `level`, then `course_id`, both ascending."
+    ]
+   },
+   "vi": {
+    "goal": [
+     "Gán cho mỗi môn học một cấp độ học sao cho mỗi môn đứng sau mọi môn tiên quyết của nó."
+    ],
+    "returns": [
+     [
+      "course_id",
+      "Môn học."
+     ],
+     [
+      "name",
+      "Tên môn."
+     ],
+     [
+      "level",
+      "0 nếu không có môn tiên quyết, còn lại là 1 + cấp độ cao nhất trong các môn tiên quyết."
+     ]
+    ],
+    "rules": [
+     "Trong `prerequisites`, `course_id` cần học `prereq_id` trước. Không có vòng lặp.",
+     "Mọi môn học đều xuất hiện.",
+     "Sắp xếp theo `level`, rồi `course_id`, cả hai tăng dần."
     ]
    }
   },
@@ -4758,6 +5733,42 @@
      "Each overlapping pair appears once.",
      "Sort by `room`, `booking_a`, then `booking_b`, all ascending."
     ]
+   },
+   "vi": {
+    "goal": [
+     "Tìm các phòng bị đặt trùng: những cặp đặt phòng của cùng một phòng có thời gian lưu trú chồng lấn."
+    ],
+    "returns": [
+     [
+      "room",
+      "Phòng."
+     ],
+     [
+      "booking_a",
+      "Mã đặt phòng nhỏ hơn của cặp."
+     ],
+     [
+      "booking_b",
+      "Mã đặt phòng lớn hơn."
+     ],
+     [
+      "overlap_start",
+      "`check_in` muộn hơn trong hai lần."
+     ],
+     [
+      "overlap_end",
+      "`check_out` sớm hơn trong hai lần."
+     ],
+     [
+      "overlap_nights",
+      "`overlap_end` − `overlap_start`, tính bằng đêm."
+     ]
+    ],
+    "rules": [
+     "Một kỳ lưu trú chiếm các đêm từ `check_in` đến ngày trước `check_out`: một lượt đặt bắt đầu vào ngày `check_out` của lượt khác thì không chồng lấn với nó.",
+     "Mỗi cặp chồng lấn xuất hiện một lần.",
+     "Sắp xếp theo `room`, `booking_a`, rồi `booking_b`, tất cả tăng dần."
+    ]
    }
   },
   "sp-intervals-02": {
@@ -4786,6 +5797,33 @@
     "rules": [
      "A contract runs from `start_date` to `end_date`, both days included.",
      "Sort by `contract_id`, then `year`, both ascending."
+    ]
+   },
+   "vi": {
+    "goal": [
+     "Phân bổ giá trị mỗi hợp đồng đều theo ngày qua các năm lịch mà nó trải qua."
+    ],
+    "returns": [
+     [
+      "contract_id",
+      "Hợp đồng."
+     ],
+     [
+      "year",
+      "Một năm lịch mà hợp đồng trải qua."
+     ],
+     [
+      "days",
+      "Số ngày của hợp đồng nằm trong năm đó."
+     ],
+     [
+      "allocated_vnd",
+      "`value_vnd` × `days` ÷ tổng số ngày của hợp đồng, làm tròn đến đồng."
+     ]
+    ],
+    "rules": [
+     "Hợp đồng chạy từ `start_date` đến `end_date`, gồm cả hai ngày.",
+     "Sắp xếp theo `contract_id`, rồi `year`, cả hai tăng dần."
     ]
    }
   },
@@ -4820,6 +5858,38 @@
      "An incident covers [`start_date`, `end_date`], both included.",
      "Incidents merge when they overlap or touch: one that starts the day after another ends continues the same outage.",
      "Sort by `server`, then `outage_start`, both ascending."
+    ]
+   },
+   "vi": {
+    "goal": [
+     "Với mỗi máy chủ, gộp các sự cố chồng lấn hoặc nối liền nhau thành các đợt ngừng hoạt động đơn."
+    ],
+    "returns": [
+     [
+      "server",
+      "Máy chủ."
+     ],
+     [
+      "outage_start",
+      "Ngày đầu của đợt ngừng đã gộp."
+     ],
+     [
+      "outage_end",
+      "Ngày cuối của đợt ngừng đã gộp."
+     ],
+     [
+      "days",
+      "`outage_end` − `outage_start` + 1."
+     ],
+     [
+      "incidents",
+      "Số sự cố đã ghi nhận được gộp vào đó."
+     ]
+    ],
+    "rules": [
+     "Một sự cố bao phủ [`start_date`, `end_date`], gồm cả hai đầu.",
+     "Các sự cố được gộp khi chồng lấn hoặc nối liền: sự cố bắt đầu vào ngày sau ngày kết thúc của sự cố khác thì tiếp tục cùng một đợt ngừng.",
+     "Sắp xếp theo `server`, rồi `outage_start`, cả hai tăng dần."
     ]
    }
   },
