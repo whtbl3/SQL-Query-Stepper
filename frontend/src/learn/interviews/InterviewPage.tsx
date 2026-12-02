@@ -1120,7 +1120,7 @@ function InterviewWorkspace({
       ]),
     [exercise.tables, exercise.table_data, exercise.expected.columns, catalog.tables],
   );
-  const brief = exercise.brief?.[lang];
+  const brief = exercise.brief;
   const expected: ExpectedOutput = {
     ...exercise.expected,
     row_count: exercise.expected.rows.length,
@@ -1290,7 +1290,7 @@ function InterviewWorkspace({
                   </header>
                   <div className="exercise-brief">
                     <div className="exercise-task-panel">
-                      {brief ? (
+                      {brief?.en ? (
                         <BriefView brief={brief} />
                       ) : exercise.prompt_blocks ? (
                         <div className="exercise-instructions">

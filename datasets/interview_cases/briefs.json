@@ -25,6 +25,30 @@
      "List only customers with at least one paid order.",
      "Sort by `revenue` descending, then `customer_id` ascending."
     ]
+   },
+   "vi": {
+    "goal": [
+     "Bộ phận tài chính muốn biết doanh thu theo từng khách hàng, chỉ tính các đơn đã thanh toán."
+    ],
+    "returns": [
+     [
+      "customer_id",
+      "Khách hàng."
+     ],
+     [
+      "paid_orders",
+      "Số đơn của khách có `status = 'paid'`."
+     ],
+     [
+      "revenue",
+      "Tổng `amount` của các đơn đã thanh toán đó."
+     ]
+    ],
+    "rules": [
+     "Bỏ qua các đơn có trạng thái khác `'paid'` (ví dụ `'cancelled'`).",
+     "Chỉ liệt kê khách có ít nhất một đơn đã thanh toán.",
+     "Sắp xếp theo `revenue` giảm dần, sau đó `customer_id` tăng dần."
+    ]
    }
   },
   "never-paid": {
@@ -45,6 +69,25 @@
     "rules": [
      "A customer qualifies when none of their orders has `status = 'paid'`: no orders at all, or only cancelled ones.",
      "Sort by `customer_id` ascending."
+    ]
+   },
+   "vi": {
+    "goal": [
+     "Tìm các khách hàng chưa từng thanh toán một đơn nào."
+    ],
+    "returns": [
+     [
+      "customer_id",
+      "Khách hàng."
+     ],
+     [
+      "name",
+      "Tên khách hàng."
+     ]
+    ],
+    "rules": [
+     "Khách hàng đạt điều kiện khi không có đơn nào có `status = 'paid'`: hoặc chưa có đơn nào, hoặc chỉ có đơn đã huỷ.",
+     "Sắp xếp theo `customer_id` tăng dần."
     ]
    }
   },
@@ -67,6 +110,25 @@
      "Count only paid orders; keep customers with `paid_orders >= 2`.",
      "Sort by `customer_id` ascending."
     ]
+   },
+   "vi": {
+    "goal": [
+     "Tìm các khách hàng quay lại mua: có ít nhất hai đơn đã thanh toán."
+    ],
+    "returns": [
+     [
+      "customer_id",
+      "Khách hàng."
+     ],
+     [
+      "paid_orders",
+      "Số đơn của khách có `status = 'paid'`."
+     ]
+    ],
+    "rules": [
+     "Chỉ đếm đơn đã thanh toán; giữ các khách có `paid_orders >= 2`.",
+     "Sắp xếp theo `customer_id` tăng dần."
+    ]
    }
   },
   "second-salary": {
@@ -84,6 +146,22 @@
      "Salaries that are equal form one level: if two people share the top salary, the answer is still the next lower value.",
      "Return exactly one row; `second_salary` is `NULL` when every employee earns the same.",
      "Row order does not matter (one row)."
+    ]
+   },
+   "vi": {
+    "goal": [
+     "Tìm mức lương cao thứ hai trong bảng `employees`."
+    ],
+    "returns": [
+     [
+      "second_salary",
+      "Mức lương lớn nhất nhưng nhỏ hơn hẳn mức lương cao nhất."
+     ]
+    ],
+    "rules": [
+     "Các mức lương bằng nhau tạo thành một bậc: nếu hai người cùng có mức lương cao nhất thì đáp án vẫn là giá trị thấp hơn kế tiếp.",
+     "Trả về đúng một dòng; `second_salary` là `NULL` khi mọi nhân viên có cùng mức lương.",
+     "Thứ tự dòng không quan trọng (chỉ có một dòng)."
     ]
    }
   },
@@ -111,6 +189,30 @@
      "Everyone tied on a kept level is included.",
      "Sort by `department` ascending, `salary` descending, then `name` ascending."
     ]
+   },
+   "vi": {
+    "goal": [
+     "Với mỗi phòng ban, liệt kê các nhân viên thuộc hai bậc lương khác nhau cao nhất."
+    ],
+    "returns": [
+     [
+      "department",
+      "Phòng ban."
+     ],
+     [
+      "name",
+      "Nhân viên."
+     ],
+     [
+      "salary",
+      "Lương của nhân viên."
+     ]
+    ],
+    "rules": [
+     "Xếp hạng các bậc lương trong từng phòng ban từ cao xuống thấp; lương bằng nhau cùng một bậc và bậc kế tiếp không bị nhảy cóc (dense rank). Giữ bậc 1 và 2.",
+     "Tất cả những người cùng bậc trong hai bậc được giữ đều được đưa vào.",
+     "Sắp xếp theo `department` tăng dần, `salary` giảm dần, rồi `name` tăng dần."
+    ]
    }
   },
   "salary-share": {
@@ -135,6 +237,29 @@
     "rules": [
      "Every employee appears once.",
      "Sort by `employee_id` ascending."
+    ]
+   },
+   "vi": {
+    "goal": [
+     "Cho biết mỗi nhân viên nhận bao nhiêu phần trăm tổng quỹ lương của phòng ban mình."
+    ],
+    "returns": [
+     [
+      "employee_id",
+      "Nhân viên."
+     ],
+     [
+      "department",
+      "Phòng ban của nhân viên."
+     ],
+     [
+      "salary_pct",
+      "`salary` / tổng lương của phòng ban × 100, làm tròn 2 chữ số thập phân."
+     ]
+    ],
+    "rules": [
+     "Mỗi nhân viên xuất hiện đúng một lần.",
+     "Sắp xếp theo `employee_id` tăng dần."
     ]
    }
   },
@@ -162,6 +287,30 @@
      "Customers with fewer than three paid orders do not appear.",
      "Sort by `customer_id` ascending."
     ]
+   },
+   "vi": {
+    "goal": [
+     "Tìm đơn đã thanh toán thứ ba của mỗi khách hàng."
+    ],
+    "returns": [
+     [
+      "customer_id",
+      "Khách hàng."
+     ],
+     [
+      "order_id",
+      "Đơn đã thanh toán thứ ba của khách."
+     ],
+     [
+      "ordered_at",
+      "Ngày của đơn đó."
+     ]
+    ],
+    "rules": [
+     "Chỉ tính các đơn có `status = 'paid'`, theo thứ tự `ordered_at`; cùng một ngày thì `order_id` nhỏ hơn đứng trước.",
+     "Khách có ít hơn ba đơn đã thanh toán thì không xuất hiện.",
+     "Sắp xếp theo `customer_id` tăng dần."
+    ]
    }
   },
   "latest-order": {
@@ -187,6 +336,30 @@
      "Latest means the greatest `ordered_at`; when several orders share that day, take the one with the greatest `order_id`.",
      "One row per customer who has any order.",
      "Sort by `customer_id` ascending."
+    ]
+   },
+   "vi": {
+    "goal": [
+     "Tìm đơn gần nhất của mỗi khách hàng, bất kể trạng thái."
+    ],
+    "returns": [
+     [
+      "customer_id",
+      "Khách hàng."
+     ],
+     [
+      "order_id",
+      "Đơn gần nhất của khách."
+     ],
+     [
+      "status",
+      "Trạng thái của đơn đó."
+     ]
+    ],
+    "rules": [
+     "Gần nhất nghĩa là `ordered_at` lớn nhất; nếu nhiều đơn cùng ngày đó thì lấy đơn có `order_id` lớn nhất.",
+     "Mỗi khách hàng có đơn cho đúng một dòng.",
+     "Sắp xếp theo `customer_id` tăng dần."
     ]
    }
   },
@@ -214,6 +387,30 @@
      "Do not add days that have no paid orders.",
      "Sort by `ordered_at` ascending."
     ]
+   },
+   "vi": {
+    "goal": [
+     "Cho biết doanh thu đã thanh toán của từng ngày và tổng luỹ kế đến ngày đó."
+    ],
+    "returns": [
+     [
+      "ordered_at",
+      "Một ngày có ít nhất một đơn đã thanh toán."
+     ],
+     [
+      "daily_revenue",
+      "Tổng `amount` của các đơn đã thanh toán trong ngày đó."
+     ],
+     [
+      "running_revenue",
+      "Tổng `daily_revenue` từ ngày đầu tiên đến hết ngày này."
+     ]
+    ],
+    "rules": [
+     "Chỉ tính các đơn có `status = 'paid'`.",
+     "Không thêm những ngày không có đơn đã thanh toán.",
+     "Sắp xếp theo `ordered_at` tăng dần."
+    ]
    }
   },
   "three-observations": {
@@ -239,6 +436,29 @@
      "The window counts rows, not calendar days: a missing date is simply skipped, never filled in.",
      "Sort by `day` ascending."
     ]
+   },
+   "vi": {
+    "goal": [
+     "Làm mượt số lượt truy cập theo ngày bằng trung bình trượt trên ba dòng gần nhất."
+    ],
+    "returns": [
+     [
+      "day",
+      "Ngày, như trong `daily_metrics`."
+     ],
+     [
+      "visitors",
+      "Số lượt truy cập của ngày đó."
+     ],
+     [
+      "moving_avg",
+      "Trung bình `visitors` trên dòng này và hai dòng liền trước (ít hơn ở đầu bảng), làm tròn 2 chữ số thập phân."
+     ]
+    ],
+    "rules": [
+     "Cửa sổ đếm theo dòng chứ không theo ngày lịch: ngày bị thiếu chỉ đơn giản bị bỏ qua, không được điền thêm.",
+     "Sắp xếp theo `day` tăng dần."
+    ]
    }
   },
   "calendar-window": {
@@ -261,6 +481,26 @@
      "Output only the days present in the table.",
      "Sort by `day` ascending."
     ]
+   },
+   "vi": {
+    "goal": [
+     "Với mỗi ngày trong `daily_metrics`, tính tổng doanh thu của ba ngày lịch gần nhất."
+    ],
+    "returns": [
+     [
+      "day",
+      "Ngày, như trong `daily_metrics`."
+     ],
+     [
+      "revenue_3d",
+      "Tổng `revenue` của các dòng có ngày nằm trong khoảng từ `day` − 2 ngày đến `day`, gồm cả hai đầu."
+     ]
+    ],
+    "rules": [
+     "Cửa sổ tính theo ngày lịch: nếu thiếu một ngày thì cửa sổ có ít dòng hơn.",
+     "Chỉ xuất các ngày có trong bảng.",
+     "Sắp xếp theo `day` tăng dần."
+    ]
    }
   },
   "payment-retries": {
@@ -278,6 +518,22 @@
      "Within the same `customer_id` and `amount`, order payments by `paid_at`, then `payment_id`.",
      "A payment is a retry when the previous payment in that order happened 0 to 600 seconds (10 minutes) earlier, both ends inclusive.",
      "Sort by `payment_id` ascending."
+    ]
+   },
+   "vi": {
+    "goal": [
+     "Đánh dấu các khoản thanh toán trông giống như lần thử lại của khoản thanh toán ngay trước đó."
+    ],
+    "returns": [
+     [
+      "payment_id",
+      "Khoản thanh toán có khả năng là lần thử lại."
+     ]
+    ],
+    "rules": [
+     "Trong cùng `customer_id` và `amount`, sắp xếp các khoản thanh toán theo `paid_at`, rồi `payment_id`.",
+     "Một khoản là lần thử lại khi khoản liền trước trong thứ tự đó xảy ra sớm hơn từ 0 đến 600 giây (10 phút), gồm cả hai đầu.",
+     "Sắp xếp theo `payment_id` tăng dần."
     ]
    }
   },
@@ -309,6 +565,34 @@
      "From each group of duplicates keep the row with the smallest `event_id`; events without duplicates are kept as they are.",
      "Sort by `event_id` ascending."
     ]
+   },
+   "vi": {
+    "goal": [
+     "Loại bỏ các sự kiện trùng lặp, mỗi sự kiện chỉ giữ lại một bản."
+    ],
+    "returns": [
+     [
+      "event_id",
+      "Sự kiện được giữ lại."
+     ],
+     [
+      "user_id",
+      "Như trong `events`."
+     ],
+     [
+      "event_at",
+      "Như trong `events`."
+     ],
+     [
+      "event_type",
+      "Như trong `events`."
+     ]
+    ],
+    "rules": [
+     "Hai sự kiện trùng nhau khi `user_id`, `event_at` và `event_type` đều bằng nhau.",
+     "Trong mỗi nhóm trùng, giữ dòng có `event_id` nhỏ nhất; sự kiện không trùng được giữ nguyên.",
+     "Sắp xếp theo `event_id` tăng dần."
+    ]
    }
   },
   "activity-sessions": {
@@ -336,6 +620,31 @@
      "Keep every event, including duplicates.",
      "Sort by `user_id`, `event_at`, then `event_id`, all ascending."
     ]
+   },
+   "vi": {
+    "goal": [
+     "Chia các sự kiện của mỗi người dùng thành các phiên (session) và đánh số chúng."
+    ],
+    "returns": [
+     [
+      "event_id",
+      "Sự kiện."
+     ],
+     [
+      "user_id",
+      "Người dùng."
+     ],
+     [
+      "session_id",
+      "Số thứ tự phiên của sự kiện đối với người dùng đó: 1, 2, 3, …"
+     ]
+    ],
+    "rules": [
+     "Sắp xếp các sự kiện của mỗi người dùng theo `event_at`, rồi `event_id`.",
+     "Một phiên mới bắt đầu ở sự kiện đầu tiên của người dùng và mỗi khi khoảng cách so với sự kiện trước lớn hơn 30 phút (đúng 30 phút vẫn thuộc cùng phiên).",
+     "Giữ mọi sự kiện, kể cả các sự kiện trùng lặp.",
+     "Sắp xếp theo `user_id`, `event_at`, rồi `event_id`, tất cả tăng dần."
+    ]
    }
   },
   "day-one-retention": {
@@ -353,6 +662,22 @@
      "A customer counts once even with several logins that day.",
      "The denominator is every customer in `customers`, including those who never logged in.",
      "Return one row; row order does not matter."
+    ]
+   },
+   "vi": {
+    "goal": [
+     "Đo tỷ lệ quay lại ngày hôm sau: phần trăm khách hàng đăng nhập vào ngày liền sau ngày họ tham gia."
+    ],
+    "returns": [
+     [
+      "retention_pct",
+      "Số khách có đăng nhập đúng vào `joined_on` + 1 ngày ÷ tổng số khách × 100, làm tròn 2 chữ số thập phân."
+     ]
+    ],
+    "rules": [
+     "Một khách chỉ được tính một lần dù đăng nhập nhiều lần trong ngày đó.",
+     "Mẫu số là toàn bộ khách trong `customers`, kể cả những người chưa từng đăng nhập.",
+     "Trả về một dòng; thứ tự dòng không quan trọng."
     ]
    }
   },
@@ -372,6 +697,23 @@
      "A customer counts once even with several purchases.",
      "The denominator is every customer in `customers`.",
      "Return one row; row order does not matter."
+    ]
+   },
+   "vi": {
+    "goal": [
+     "Đo tỷ lệ kích hoạt: phần trăm khách hàng có mua hàng trong bảy ngày đầu."
+    ],
+    "returns": [
+     [
+      "activation_pct",
+      "Số khách có sự kiện `'purchase'` từ `joined_on` trở đi và trước `joined_on` + 7 ngày ÷ tổng số khách × 100, làm tròn 2 chữ số thập phân."
+     ]
+    ],
+    "rules": [
+     "Cửa sổ gồm `joined_on` và không gồm `joined_on` + 7 ngày.",
+     "Một khách chỉ được tính một lần dù mua nhiều lần.",
+     "Mẫu số là toàn bộ khách trong `customers`.",
+     "Trả về một dòng; thứ tự dòng không quan trọng."
     ]
    }
   },
@@ -395,6 +737,26 @@
      "Users with no tweet in 2022 are not counted in any bucket.",
      "Rows can come in any order."
     ]
+   },
+   "vi": {
+    "goal": [
+     "Vẽ biểu đồ phân bố số tweet theo người dùng trong năm 2022: bao nhiêu người đăng 1 tweet, bao nhiêu người đăng 2 tweet, v.v."
+    ],
+    "returns": [
+     [
+      "tweet_bucket",
+      "Số tweet mà một người dùng đã đăng trong năm 2022."
+     ],
+     [
+      "users_num",
+      "Số người dùng đã đăng đúng chừng đó tweet trong năm 2022."
+     ]
+    ],
+    "rules": [
+     "Chỉ đếm các tweet có `tweet_date` nằm trong năm 2022 (từ 1/1 đến 31/12).",
+     "Người dùng không có tweet nào trong 2022 không được tính vào nhóm nào.",
+     "Các dòng có thể ở thứ tự bất kỳ."
+    ]
    }
   },
   "dl-matching-skills": {
@@ -413,6 +775,22 @@
      "The table has no duplicate (candidate, skill) rows.",
      "Sort by `candidate_id` ascending."
     ]
+   },
+   "vi": {
+    "goal": [
+     "Tìm các ứng viên có đủ ba kỹ năng mà một vị trí Data Science cần: Python, Tableau và PostgreSQL."
+    ],
+    "returns": [
+     [
+      "candidate_id",
+      "Ứng viên có đủ cả ba kỹ năng."
+     ]
+    ],
+    "rules": [
+     "Ứng viên thiếu bất kỳ một trong ba kỹ năng thì bị loại; các kỹ năng khác không quan trọng.",
+     "Bảng không có dòng (ứng viên, kỹ năng) trùng lặp.",
+     "Sắp xếp theo `candidate_id` tăng dần."
+    ]
    }
   },
   "dl-sql-page-with-no-likes": {
@@ -428,6 +806,20 @@
     ],
     "rules": [
      "Sort by `page_id` ascending."
+    ]
+   },
+   "vi": {
+    "goal": [
+     "Tìm các trang chưa có ai thích."
+    ],
+    "returns": [
+     [
+      "page_id",
+      "Một trang trong `pages` không có dòng nào trong `page_likes`."
+     ]
+    ],
+    "rules": [
+     "Sắp xếp theo `page_id` tăng dần."
     ]
    }
   },
@@ -449,6 +841,25 @@
     "rules": [
      "A step is unfinished when its `finish_date` is `NULL`.",
      "Rows can come in any order."
+    ]
+   },
+   "vi": {
+    "goal": [
+     "Liệt kê các bước lắp ráp đã bắt đầu nhưng chưa hoàn thành."
+    ],
+    "returns": [
+     [
+      "part",
+      "Bộ phận."
+     ],
+     [
+      "assembly_step",
+      "Bước của bộ phận đó vẫn đang thực hiện."
+     ]
+    ],
+    "rules": [
+     "Một bước chưa hoàn thành khi `finish_date` là `NULL`.",
+     "Các dòng có thể ở thứ tự bất kỳ."
     ]
    }
   },
