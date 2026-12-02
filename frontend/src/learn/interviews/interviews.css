@@ -1599,3 +1599,11 @@
 .iv-solved-bar > span.started {
   background: var(--color-warning);
 }
+
+/* The problem's workspace has no outer frame (2026-12-02, the owner's ask), solved or not:
+   the brief, the editor and the results sit on the ground, split by their own rules. */
+:root .iv-unit .exercise,
+:root .iv-unit .exercise[data-solved] {
+  border-color: transparent;
+  box-shadow: none;
+}

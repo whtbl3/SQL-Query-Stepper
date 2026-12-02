@@ -12,7 +12,7 @@
   --color-chalk-white: #f8fafc;
   --color-yellow-chalk: #fcd34d;
   --color-sky-chalk: #60a5fa;
-  --color-mint-chalk: #3bc8ff;
+  --color-mint-chalk: #34d399;
   --color-teal-chalk: #22d3ee;
   --color-pink-chalk: #f9a8d4;
   --color-lavender-chalk: #a5b4fc;
@@ -49,8 +49,9 @@
   --color-nav: #020013;
   --color-lime: #3bc8ff;
   --color-lime-soft: #3bc8ff1f;
-  --color-success: #3bc8ff;
-  --color-success-soft: #3bc8ff1f;
+  /* Passed, solved and correct stay green; the neon blue is the accent only (2026-12-02). */
+  --color-success: #34d399;
+  --color-success-soft: #34d3991f;
   --color-warning: #fbbf24;
   --color-error: #fb7185;
   --color-error-soft: #fb71851f;
@@ -61,16 +62,16 @@
   --color-grid: #f8fafc0a;
   --color-glow: #60a5fa14;
   --color-coin: #fcd34d;
-  --level-basic: #3bc8ff;
+  --level-basic: #34d399;
   --level-intermediate: #a5b4fc;
   --level-advanced: #fb923c;
   --active-line: #f8fafc08;
   --selection: #60a5fa33;
 
-  --syntax-keyword: #60a5fa;
-  --syntax-fn: #67e8f9;
-  --syntax-string: #4ade80;
-  --syntax-number: #fb923c;
+  --syntax-keyword: #9dc6fa;
+  --syntax-fn: #d2b2ff;
+  --syntax-string: #a6d6ae;
+  --syntax-number: #efb17d;
   --syntax-punct: #8092b2;
 }
 
@@ -109,22 +110,22 @@
     .sql-block pre,
     .sql-code
   ) {
-  --syntax-keyword: #60a5fa;
-  --syntax-fn: #67e8f9;
-  --syntax-string: #4ade80;
-  --syntax-number: #fb923c;
+  --syntax-keyword: #9dc6fa;
+  --syntax-fn: #d2b2ff;
+  --syntax-string: #a6d6ae;
+  --syntax-number: #efb17d;
   --syntax-punct: #8092b2;
 }
-/* The editor in the answer's colours (2026-12-02, the owner's pick): keywords blue, strings
-   green, numbers orange, names (tables, columns) in the text colour. Doubled class: the
-   editor's own sql-editor.css loads after this file. */
+/* One palette for SQL everywhere (2026-12-02, the owner's pick): the editor's soft colours,
+   which the answer block and lesson SQL share. Doubled class: the editor's own
+   sql-editor.css loads after this file. */
 :root[data-theme="dark"] .sql-editor.sql-editor {
-  --syntax-keyword: #60a5fa;
-  --syntax-fn: #60a5fa;
-  --syntax-table: var(--color-text);
-  --syntax-column: var(--color-text);
-  --syntax-string: #4ade80;
-  --syntax-number: #fb923c;
+  --syntax-keyword: #9dc6fa;
+  --syntax-fn: #d2b2ff;
+  --syntax-table: #79d5ce;
+  --syntax-column: #d9e3ee;
+  --syntax-string: #a6d6ae;
+  --syntax-number: #efb17d;
   --syntax-punct: #8092b2;
 }
 :root[data-theme="dark"] :is(.lesson-sql, .sql-code) {
