@@ -1200,13 +1200,14 @@ function InterviewWorkspace({
   const hiddenTests = (current && result?.graded && result.hidden) || [];
   const testsTotal = hiddenTests.length + 1;
   const testsPassed = (result?.sample_passed ? 1 : 0) + hiddenTests.filter((t) => t.passed).length;
-  // Every case once a submit fails: the visible data set first, then the hidden ones.
+  // Every case after a submit, passed or not (2026-12-02): the visible data set first, then
+  // the hidden ones; the plain result table is left for problems that cannot be graded.
   // Run checks the example case, as LeetCode's Run: the same case view as a submit.
   const ranExample = Boolean(
     current && result && !result.graded && result.sample_passed !== undefined,
   );
   const caseList: HiddenCase[] =
-    (verdict === "incorrect" || ranExample) && result
+    (verdict || ranExample) && result
       ? [
           {
             name: "sample",

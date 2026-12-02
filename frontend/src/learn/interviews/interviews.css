@@ -1217,3 +1217,7 @@
   padding: 0;
   overflow-wrap: anywhere;
 }
+/* An opened hidden test's name, in line with the case below. */
+.iv-cases .iv-hidden-opened {
+  margin: 10px 14px 0;
+}
