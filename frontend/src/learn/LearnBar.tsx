@@ -257,12 +257,24 @@ export function LearnBar({
           <BrandLockup height={28} />
         </a>
         {INTERVIEWS_ONLY ? (
-          <a
-            href={hrefOf({ name: "practice", area: "interviews" })}
-            aria-current={route.name === "practice" ? "page" : undefined}
-          >
-            Interviews
-          </a>
+          <>
+            <a
+              href={hrefOf({ name: "practice", area: "interviews" })}
+              aria-current={
+                route.name === "practice" && route.area === "interviews" ? "page" : undefined
+              }
+            >
+              Interviews
+            </a>
+            <a
+              href={hrefOf({ name: "practice", area: "modeling" })}
+              aria-current={
+                route.name === "practice" && route.area === "modeling" ? "page" : undefined
+              }
+            >
+              Data modeling
+            </a>
+          </>
         ) : (
           <>
             <a
