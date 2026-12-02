@@ -882,6 +882,25 @@
      "Return one row.",
      "Row order does not matter (one row)."
     ]
+   },
+   "vi": {
+    "goal": [
+     "So sánh tổng lượt xem trên laptop với tổng lượt xem trên thiết bị di động."
+    ],
+    "returns": [
+     [
+      "laptop_views",
+      "Số dòng có `device_type = 'laptop'`."
+     ],
+     [
+      "mobile_views",
+      "Số dòng có `device_type` là `'tablet'` hoặc `'phone'`."
+     ]
+    ],
+    "rules": [
+     "Trả về một dòng.",
+     "Thứ tự dòng không quan trọng (chỉ có một dòng)."
+    ]
    }
   },
   "dl-sql-average-post-hiatus-1": {
@@ -903,6 +922,26 @@
      "Use only posts from 2021, compared by date (ignore the time of day).",
      "Keep users with at least two posts in 2021.",
      "Rows can come in any order."
+    ]
+   },
+   "vi": {
+    "goal": [
+     "Với những người dùng đăng ít nhất hai bài trong năm 2021, tìm số ngày giữa bài đăng đầu tiên và bài đăng cuối cùng của họ trong năm đó."
+    ],
+    "returns": [
+     [
+      "user_id",
+      "Người dùng."
+     ],
+     [
+      "days_between",
+      "Ngày của bài đăng cuối cùng năm 2021 trừ ngày của bài đăng đầu tiên năm 2021, tính bằng ngày."
+     ]
+    ],
+    "rules": [
+     "Chỉ dùng các bài đăng năm 2021, so sánh theo ngày (bỏ qua giờ trong ngày).",
+     "Giữ những người dùng có ít nhất hai bài đăng trong năm 2021.",
+     "Các dòng có thể ở thứ tự bất kỳ."
     ]
    }
   },
@@ -926,6 +965,26 @@
      "Return the top two senders; no two users have the same count.",
      "Sort by `count_messages` descending."
     ]
+   },
+   "vi": {
+    "goal": [
+     "Tìm hai người dùng gửi nhiều tin nhắn nhất trong tháng 8 năm 2022."
+    ],
+    "returns": [
+     [
+      "sender_id",
+      "Người dùng."
+     ],
+     [
+      "count_messages",
+      "Số tin nhắn người dùng đã gửi trong tháng 8 năm 2022."
+     ]
+    ],
+    "rules": [
+     "Chỉ đếm các tin nhắn có `sent_date` trong tháng 8 năm 2022.",
+     "Trả về hai người gửi nhiều nhất; không có hai người dùng nào có cùng số lượng.",
+     "Sắp xếp theo `count_messages` giảm dần."
+    ]
    }
   },
   "dl-duplicate-job-listings": {
@@ -943,6 +1002,22 @@
      "Listings are duplicates only within one `company_id`.",
      "A company counts once however many duplicates it has.",
      "Return one row; row order does not matter."
+    ]
+   },
+   "vi": {
+    "goal": [
+     "Đếm số công ty đã đăng cùng một công việc nhiều hơn một lần."
+    ],
+    "returns": [
+     [
+      "duplicate_companies",
+      "Số công ty có ít nhất hai tin tuyển dụng trùng `title` và `description`."
+     ]
+    ],
+    "rules": [
+     "Tin tuyển dụng chỉ được coi là trùng lặp trong cùng một `company_id`.",
+     "Một công ty chỉ được tính một lần dù có bao nhiêu tin trùng.",
+     "Trả về một dòng; thứ tự dòng không quan trọng."
     ]
    }
   },
@@ -965,6 +1040,26 @@
      "Join each trade to its user to get the city; count only completed trades.",
      "Return the top three cities.",
      "Sort by `total_orders` descending."
+    ]
+   },
+   "vi": {
+    "goal": [
+     "Tìm ba thành phố có người dùng hoàn tất nhiều giao dịch nhất."
+    ],
+    "returns": [
+     [
+      "city",
+      "Thành phố của những người dùng đã đặt giao dịch."
+     ],
+     [
+      "total_orders",
+      "Số giao dịch có `status = 'Completed'` do người dùng ở thành phố đó đặt."
+     ]
+    ],
+    "rules": [
+     "Nối mỗi giao dịch với người dùng để lấy thành phố; chỉ đếm các giao dịch đã hoàn tất.",
+     "Trả về ba thành phố đứng đầu.",
+     "Sắp xếp theo `total_orders` giảm dần."
     ]
    }
   },
@@ -991,6 +1086,29 @@
      "One row per (month, product) that has at least one review.",
      "Sort by `mth`, then `product_id`, both ascending."
     ]
+   },
+   "vi": {
+    "goal": [
+     "Cho biết số sao đánh giá trung bình của từng sản phẩm theo từng tháng."
+    ],
+    "returns": [
+     [
+      "mth",
+      "Số thứ tự tháng của `submit_date` (1–12)."
+     ],
+     [
+      "product_id",
+      "Sản phẩm."
+     ],
+     [
+      "avg_stars",
+      "Trung bình `stars` của các đánh giá về sản phẩm đó trong tháng đó, làm tròn 2 chữ số thập phân."
+     ]
+    ],
+    "rules": [
+     "Mỗi cặp (tháng, sản phẩm) có ít nhất một đánh giá cho một dòng.",
+     "Sắp xếp theo `mth`, rồi `product_id`, cả hai tăng dần."
+    ]
    }
   },
   "dl-sql-well-paid-employees": {
@@ -1013,6 +1131,26 @@
      "Keep employees whose `salary` is strictly greater than their manager's.",
      "Rows can come in any order."
     ]
+   },
+   "vi": {
+    "goal": [
+     "Tìm các nhân viên có lương cao hơn quản lý trực tiếp của họ."
+    ],
+    "returns": [
+     [
+      "employee_id",
+      "Nhân viên."
+     ],
+     [
+      "employee_name",
+      "`name` của nhân viên."
+     ]
+    ],
+    "rules": [
+     "Quản lý của một nhân viên là dòng có `employee_id` bằng `manager_id` của nhân viên đó.",
+     "Giữ những nhân viên có `salary` lớn hơn hẳn lương của quản lý.",
+     "Các dòng có thể ở thứ tự bất kỳ."
+    ]
    }
   },
   "dl-final-account-balance": {
@@ -1033,6 +1171,25 @@
     "rules": [
      "Every transaction in the table counts; none are missing.",
      "Rows can come in any order."
+    ]
+   },
+   "vi": {
+    "goal": [
+     "Tính số dư cuối cùng của mọi tài khoản từ các giao dịch của nó."
+    ],
+    "returns": [
+     [
+      "account_id",
+      "Tài khoản."
+     ],
+     [
+      "final_balance",
+      "Tổng số tiền `'Deposit'` trừ tổng số tiền `'Withdrawal'`."
+     ]
+    ],
+    "rules": [
+     "Mọi giao dịch trong bảng đều được tính; không thiếu giao dịch nào.",
+     "Các dòng có thể ở thứ tự bất kỳ."
     ]
    }
   },
@@ -1056,6 +1213,26 @@
      "Multiply by `100.0`, not `100`, so the division is not done on integers.",
      "Rows can come in any order."
     ]
+   },
+   "vi": {
+    "goal": [
+     "Tính tỷ lệ nhấp chuột (CTR) của từng ứng dụng trong năm 2022."
+    ],
+    "returns": [
+     [
+      "app_id",
+      "Ứng dụng."
+     ],
+     [
+      "ctr",
+      "100.0 × số sự kiện `'click'` ÷ số sự kiện `'impression'`, làm tròn 2 chữ số thập phân."
+     ]
+    ],
+    "rules": [
+     "Chỉ dùng các sự kiện có `timestamp` trong năm 2022.",
+     "Nhân với `100.0`, không phải `100`, để phép chia không bị thực hiện trên số nguyên.",
+     "Các dòng có thể ở thứ tự bất kỳ."
+    ]
    }
   },
   "dl-second-day-confirmation": {
@@ -1074,6 +1251,23 @@
      "Keep users with a text whose `signup_action = 'Confirmed'` and whose `action_date` is exactly one day after `signup_date`.",
      "Each user appears once.",
      "Rows can come in any order."
+    ]
+   },
+   "vi": {
+    "goal": [
+     "Tìm những người dùng đã xác nhận đăng ký bằng tin nhắn vào ngày liền sau ngày họ đăng ký."
+    ],
+    "returns": [
+     [
+      "user_id",
+      "Người dùng có xác nhận vào ngày `signup_date` + 1 ngày."
+     ]
+    ],
+    "rules": [
+     "Nối `texts` với `emails` qua `email_id`.",
+     "Giữ những người dùng có tin nhắn với `signup_action = 'Confirmed'` và `action_date` đúng một ngày sau `signup_date`.",
+     "Mỗi người dùng xuất hiện một lần.",
+     "Các dòng có thể ở thứ tự bất kỳ."
     ]
    }
   },
@@ -1097,6 +1291,26 @@
      "Every employee in `employees` is counted, so an employee with no Q3 queries falls in bucket 0.",
      "Sort by `unique_queries` ascending."
     ]
+   },
+   "vi": {
+    "goal": [
+     "Vẽ biểu đồ phân bố số truy vấn khác nhau mà mỗi nhân viên đã chạy trong Quý 3 năm 2023 (tháng 7–9), kể cả những nhân viên không chạy truy vấn nào."
+    ],
+    "returns": [
+     [
+      "unique_queries",
+      "Số `query_id` khác nhau mà một nhân viên đã chạy trong Quý 3 năm 2023 (0 nếu không có)."
+     ],
+     [
+      "employee_count",
+      "Số nhân viên đã chạy đúng chừng đó truy vấn khác nhau."
+     ]
+    ],
+    "rules": [
+     "Quý 3 năm 2023 nghĩa là `query_starttime` từ 2023-07-01 00:00 đến trước 2023-10-01.",
+     "Mọi nhân viên trong `employees` đều được tính, nên nhân viên không có truy vấn nào trong Quý 3 thuộc nhóm 0.",
+     "Sắp xếp theo `unique_queries` tăng dần."
+    ]
    }
   },
   "dl-cards-issued-difference": {
@@ -1117,6 +1331,24 @@
     "rules": [
      "Sort by `difference` descending."
     ]
+   },
+   "vi": {
+    "goal": [
+     "Với mỗi thẻ tín dụng, tìm chênh lệch giữa tháng phát hành tốt nhất và tháng kém nhất."
+    ],
+    "returns": [
+     [
+      "card_name",
+      "Thẻ."
+     ],
+     [
+      "difference",
+      "`issued_amount` theo tháng lớn nhất trừ `issued_amount` theo tháng nhỏ nhất của thẻ đó."
+     ]
+    ],
+    "rules": [
+     "Sắp xếp theo `difference` giảm dần."
+    ]
    }
   },
   "dl-alibaba-compressed-mean": {
@@ -1132,6 +1364,20 @@
     ],
     "rules": [
      "Return one row; row order does not matter."
+    ]
+   },
+   "vi": {
+    "goal": [
+     "Bảng lưu kích thước đơn hàng ở dạng nén: mỗi dòng cho biết có bao nhiêu đơn (`order_occurrences`) có một số lượng sản phẩm nhất định (`item_count`). Tìm số sản phẩm trung bình trên mỗi đơn."
+    ],
+    "returns": [
+     [
+      "mean",
+      "Tổng số sản phẩm (tổng của `item_count` × `order_occurrences`) ÷ tổng số đơn (tổng của `order_occurrences`), làm tròn 1 chữ số thập phân."
+     ]
+    ],
+    "rules": [
+     "Trả về một dòng; thứ tự dòng không quan trọng."
     ]
    }
   },
@@ -1154,6 +1400,26 @@
      "There are no ties in profit.",
      "Return the top three.",
      "Sort by `total_profit` descending."
+    ]
+   },
+   "vi": {
+    "goal": [
+     "Tìm ba loại thuốc có lợi nhuận cao nhất."
+    ],
+    "returns": [
+     [
+      "drug",
+      "Loại thuốc."
+     ],
+     [
+      "total_profit",
+      "`total_sales` − `cogs` (giá vốn hàng bán) của loại thuốc đó."
+     ]
+    ],
+    "rules": [
+     "Không có lợi nhuận nào bằng nhau.",
+     "Trả về ba loại đứng đầu.",
+     "Sắp xếp theo `total_profit` giảm dần."
     ]
    }
   },
@@ -1180,6 +1446,29 @@
      "Drugs that made a profit are left out; manufacturers with no losing drug do not appear.",
      "Sort by `total_loss` descending."
     ]
+   },
+   "vi": {
+    "goal": [
+     "Với mỗi nhà sản xuất, đếm số loại thuốc bị lỗ và cộng tổng số lỗ."
+    ],
+    "returns": [
+     [
+      "manufacturer",
+      "Nhà sản xuất."
+     ],
+     [
+      "drug_count",
+      "Số loại thuốc của họ có `total_sales` − `cogs` bằng 0 hoặc nhỏ hơn."
+     ],
+     [
+      "total_loss",
+      "Giá trị tuyệt đối của tổng `total_sales` − `cogs` trên các loại thuốc đó (một số dương)."
+     ]
+    ],
+    "rules": [
+     "Các loại thuốc có lãi bị loại; nhà sản xuất không có thuốc nào lỗ thì không xuất hiện.",
+     "Sắp xếp theo `total_loss` giảm dần."
+    ]
    }
   },
   "dl-total-drugs-sales": {
@@ -1200,6 +1489,24 @@
     "rules": [
      "Sort by total sales (before rounding) descending, then `manufacturer` ascending."
     ]
+   },
+   "vi": {
+    "goal": [
+     "Báo cáo tổng doanh số thuốc của mỗi nhà sản xuất, tính bằng triệu, định dạng sẵn cho dashboard."
+    ],
+    "returns": [
+     [
+      "manufacturer",
+      "Nhà sản xuất."
+     ],
+     [
+      "sales_mil",
+      "Chuỗi `'$'` + (tổng `total_sales` ÷ 1.000.000, làm tròn đến số nguyên gần nhất) + `' million'`, ví dụ `'$4 million'`."
+     ]
+    ],
+    "rules": [
+     "Sắp xếp theo tổng doanh số (trước khi làm tròn) giảm dần, rồi `manufacturer` tăng dần."
+    ]
    }
   },
   "dl-frequent-callers": {
@@ -1216,6 +1523,21 @@
     "rules": [
      "Each row (each `case_id`) is one call.",
      "Return one row; row order does not matter."
+    ]
+   },
+   "vi": {
+    "goal": [
+     "Đếm số chủ hợp đồng bảo hiểm đã gọi hỗ trợ từ ba lần trở lên."
+    ],
+    "returns": [
+     [
+      "policy_holder_count",
+      "Số `policy_holder_id` có ít nhất 3 cuộc gọi."
+     ]
+    ],
+    "rules": [
+     "Mỗi dòng (mỗi `case_id`) là một cuộc gọi.",
+     "Trả về một dòng; thứ tự dòng không quan trọng."
     ]
    }
   },
@@ -1243,6 +1565,30 @@
      "Users with fewer than three transactions do not appear.",
      "Rows can come in any order."
     ]
+   },
+   "vi": {
+    "goal": [
+     "Tìm giao dịch thứ ba của mỗi người dùng."
+    ],
+    "returns": [
+     [
+      "user_id",
+      "Người dùng."
+     ],
+     [
+      "spend",
+      "Số tiền của giao dịch thứ ba đó."
+     ],
+     [
+      "transaction_date",
+      "Thời điểm giao dịch diễn ra."
+     ]
+    ],
+    "rules": [
+     "Sắp xếp các giao dịch của mỗi người dùng theo `transaction_date`; giao dịch thứ ba là đáp án.",
+     "Người dùng có ít hơn ba giao dịch thì không xuất hiện.",
+     "Các dòng có thể ở thứ tự bất kỳ."
+    ]
    }
   },
   "dl-sql-second-highest-salary": {
@@ -1259,6 +1605,21 @@
     "rules": [
      "Several employees may share a salary; the value is shown once.",
      "Return one row; row order does not matter."
+    ]
+   },
+   "vi": {
+    "goal": [
+     "Tìm mức lương cao thứ hai trong công ty."
+    ],
+    "returns": [
+     [
+      "second_highest_salary",
+      "Mức lương lớn nhất nhưng nhỏ hơn hẳn mức lương cao nhất."
+     ]
+    ],
+    "rules": [
+     "Nhiều nhân viên có thể cùng một mức lương; giá trị chỉ hiện một lần.",
+     "Trả về một dòng; thứ tự dòng không quan trọng."
     ]
    }
   },
@@ -1286,6 +1647,30 @@
      "Ignore every other `activity_type` (such as `'chat'`), including in the total.",
      "Rows can come in any order."
     ]
+   },
+   "vi": {
+    "goal": [
+     "Với mỗi nhóm tuổi, chia thời gian dùng cho snap thành gửi và mở."
+    ],
+    "returns": [
+     [
+      "age_bucket",
+      "Nhóm tuổi từ `age_breakdown`."
+     ],
+     [
+      "send_perc",
+      "100.0 × thời gian cho `'send'` ÷ tổng thời gian cho `'send'` và `'open'`, làm tròn 2 chữ số thập phân."
+     ],
+     [
+      "open_perc",
+      "100.0 × thời gian cho `'open'` ÷ cùng tổng đó, làm tròn 2 chữ số thập phân."
+     ]
+    ],
+    "rules": [
+     "Nối các hoạt động với nhóm tuổi qua `user_id`.",
+     "Bỏ qua mọi `activity_type` khác (như `'chat'`), kể cả trong tổng.",
+     "Các dòng có thể ở thứ tự bất kỳ."
+    ]
    }
   },
   "dl-rolling-average-tweets": {
@@ -1311,6 +1696,30 @@
      "Order each user's rows by `tweet_date`; the window is the current row and the two before it.",
      "One row per row of `tweets`.",
      "Rows can come in any order."
+    ]
+   },
+   "vi": {
+    "goal": [
+     "Với mỗi người dùng, tính trung bình trượt 3 ngày của số tweet mỗi ngày."
+    ],
+    "returns": [
+     [
+      "user_id",
+      "Người dùng."
+     ],
+     [
+      "tweet_date",
+      "Ngày, như trong `tweets`."
+     ],
+     [
+      "rolling_avg_3d",
+      "Trung bình `tweet_count` của dòng này và hai dòng liền trước của người dùng (ít hơn ở đầu), làm tròn 2 chữ số thập phân."
+     ]
+    ],
+    "rules": [
+     "Sắp xếp các dòng của mỗi người dùng theo `tweet_date`; cửa sổ gồm dòng hiện tại và hai dòng trước nó.",
+     "Mỗi dòng của `tweets` cho một dòng kết quả.",
+     "Các dòng có thể ở thứ tự bất kỳ."
     ]
    }
   },
@@ -1338,6 +1747,30 @@
      "Rank products by `total_spend` within each category, highest first, and keep ranks 1 and 2.",
      "Sort by `category` ascending, then by rank (highest `total_spend` first)."
     ]
+   },
+   "vi": {
+    "goal": [
+     "Tìm hai sản phẩm có doanh thu cao nhất trong mỗi danh mục năm 2022."
+    ],
+    "returns": [
+     [
+      "category",
+      "Danh mục."
+     ],
+     [
+      "product",
+      "Sản phẩm."
+     ],
+     [
+      "total_spend",
+      "Tổng `spend` cho sản phẩm đó trong năm 2022."
+     ]
+    ],
+    "rules": [
+     "Chỉ dùng các giao dịch có `transaction_date` trong năm 2022.",
+     "Xếp hạng sản phẩm theo `total_spend` trong từng danh mục, cao nhất trước, và giữ hạng 1 và 2.",
+     "Sắp xếp theo `category` tăng dần, rồi theo hạng (`total_spend` cao nhất trước)."
+    ]
    }
   },
   "dl-sql-top-three-salaries": {
@@ -1364,6 +1797,30 @@
      "Everyone on a kept level is included.",
      "Sort by `department_name` ascending, `salary` descending, then `name` ascending."
     ]
+   },
+   "vi": {
+    "goal": [
+     "Liệt kê những người lương cao của mỗi phòng ban: các nhân viên có lương thuộc ba bậc lương cao nhất của phòng ban."
+    ],
+    "returns": [
+     [
+      "department_name",
+      "Tên phòng ban từ `department`."
+     ],
+     [
+      "name",
+      "Nhân viên."
+     ],
+     [
+      "salary",
+      "Lương của nhân viên."
+     ]
+    ],
+    "rules": [
+     "Xếp hạng lương trong từng phòng ban từ cao xuống thấp; lương bằng nhau cùng một bậc và bậc kế tiếp không bị nhảy cóc (dense rank). Giữ bậc 1 đến 3.",
+     "Tất cả những người thuộc các bậc được giữ đều được đưa vào.",
+     "Sắp xếp theo `department_name` tăng dần, `salary` giảm dần, rồi `name` tăng dần."
+    ]
    }
   },
   "dl-signup-confirmation-rate": {
@@ -1381,6 +1838,22 @@
      "Link `texts` to `emails` through `email_id`; texts for emails not in `emails` are ignored.",
      "Emails with no confirmed text still count in the denominator.",
      "Return one row; row order does not matter."
+    ]
+   },
+   "vi": {
+    "goal": [
+     "Tìm tỷ lệ kích hoạt của những người dùng trong `emails`: phần người dùng có đăng ký được xác nhận bằng tin nhắn."
+    ],
+    "returns": [
+     [
+      "activation_rate",
+      "Số tin nhắn `'Confirmed'` gắn với các email này ÷ số `email_id` khác nhau trong `emails`, dưới dạng phân số (0 đến 1), làm tròn 2 chữ số thập phân."
+     ]
+    ],
+    "rules": [
+     "Nối `texts` với `emails` qua `email_id`; các tin nhắn của email không có trong `emails` bị bỏ qua.",
+     "Email không có tin nhắn xác nhận vẫn được tính vào mẫu số.",
+     "Trả về một dòng; thứ tự dòng không quan trọng."
     ]
    }
   },
@@ -1408,6 +1881,30 @@
      "A (user, song) pair may exist in only one of the two tables; it still appears.",
      "Sort by `song_count` descending."
     ]
+   },
+   "vi": {
+    "goal": [
+     "Cho biết tổng số lượt phát của mỗi người dùng với mỗi bài hát đến hết ngày 4 tháng 8 năm 2022."
+    ],
+    "returns": [
+     [
+      "user_id",
+      "Người dùng."
+     ],
+     [
+      "song_id",
+      "Bài hát."
+     ],
+     [
+      "song_count",
+      "Lượt phát từ `songs_history` (cột `song_plays`) cộng thêm một cho mỗi dòng trong `songs_weekly` có `listen_time` không muộn hơn 2022-08-04 23:59:59."
+     ]
+    ],
+    "rules": [
+     "`songs_history` bao gồm mọi thứ đến hết 31 tháng 7 năm 2022; `songs_weekly` bao gồm 1–7 tháng 8 năm 2022, mỗi lượt phát một dòng.",
+     "Một cặp (người dùng, bài hát) có thể chỉ có ở một trong hai bảng; nó vẫn xuất hiện.",
+     "Sắp xếp theo `song_count` giảm dần."
+    ]
    }
   },
   "dl-supercloud-customer": {
@@ -1424,6 +1921,21 @@
     "rules": [
      "Link `customer_contracts` to `products` through `product_id`.",
      "Rows can come in any order."
+    ]
+   },
+   "vi": {
+    "goal": [
+     "Tìm những khách hàng đã mua ở mọi danh mục sản phẩm."
+    ],
+    "returns": [
+     [
+      "customer_id",
+      "Khách hàng có các hợp đồng bao phủ mọi `product_category` trong `products`."
+     ]
+    ],
+    "rules": [
+     "Nối `customer_contracts` với `products` qua `product_id`.",
+     "Các dòng có thể ở thứ tự bất kỳ."
     ]
    }
   },
@@ -1450,6 +1962,29 @@
      "Number the measurements within each day by `measurement_time`, starting at 1.",
      "Rows can come in any order."
     ]
+   },
+   "vi": {
+    "goal": [
+     "Với mỗi ngày, cộng riêng các số đo cảm biến ở vị trí lẻ và vị trí chẵn."
+    ],
+    "returns": [
+     [
+      "measurement_day",
+      "Ngày (phần ngày của `measurement_time`)."
+     ],
+     [
+      "odd_sum",
+      "Tổng `measurement_value` của các phép đo thứ 1, 3, 5, … trong ngày."
+     ],
+     [
+      "even_sum",
+      "Tổng `measurement_value` của các phép đo thứ 2, 4, 6, … trong ngày."
+     ]
+    ],
+    "rules": [
+     "Đánh số các phép đo trong từng ngày theo `measurement_time`, bắt đầu từ 1.",
+     "Các dòng có thể ở thứ tự bất kỳ."
+    ]
    }
   },
   "dl-sql-swapped-food-delivery": {
@@ -1470,6 +2005,25 @@
     "rules": [
      "If the total number of orders is odd, the last order (its ID equals that count) has no partner and keeps its ID.",
      "Sort by `corrected_order_id` ascending."
+    ]
+   },
+   "vi": {
+    "goal": [
+     "Mỗi món bị ghi nhầm vào đơn hàng khác: các món bị hoán đổi theo cặp (1↔2, 3↔4, …). Hãy đưa mỗi món về đúng mã đơn thật của nó."
+    ],
+    "returns": [
+     [
+      "corrected_order_id",
+      "Mã đơn đã sửa: `order_id` lẻ thành `order_id` + 1, `order_id` chẵn thành `order_id` − 1."
+     ],
+     [
+      "item",
+      "Món hàng."
+     ]
+    ],
+    "rules": [
+     "Nếu tổng số đơn là số lẻ, đơn cuối cùng (mã bằng tổng số đơn) không có cặp và giữ nguyên mã.",
+     "Sắp xếp theo `corrected_order_id` tăng dần."
     ]
    }
   },
@@ -1504,6 +2058,37 @@
      "One row per ticker.",
      "Sort by `ticker` ascending."
     ]
+   },
+   "vi": {
+    "goal": [
+     "Với mỗi cổ phiếu, tìm tháng có giá mở cửa cao nhất và tháng có giá mở cửa thấp nhất."
+    ],
+    "returns": [
+     [
+      "ticker",
+      "Cổ phiếu."
+     ],
+     [
+      "highest_mth",
+      "Tháng có `open` cao nhất, viết dạng `'Mon-YYYY'` (ví dụ `'May-2023'`)."
+     ],
+     [
+      "highest_open",
+      "Giá `open` cao nhất đó."
+     ],
+     [
+      "lowest_mth",
+      "Tháng có `open` thấp nhất, viết cùng dạng."
+     ],
+     [
+      "lowest_open",
+      "Giá `open` thấp nhất đó."
+     ]
+    ],
+    "rules": [
+     "Mỗi mã cổ phiếu (ticker) một dòng.",
+     "Sắp xếp theo `ticker` tăng dần."
+    ]
    }
   },
   "dl-best-selling-products": {
@@ -1525,6 +2110,26 @@
      "Join `products` to `product_sales` through `product_id`.",
      "Best-selling means the highest `sales_quantity`; on a tie, the higher `rating` wins.",
      "Sort by `category_name` ascending."
+    ]
+   },
+   "vi": {
+    "goal": [
+     "Tìm sản phẩm bán chạy nhất trong mỗi danh mục."
+    ],
+    "returns": [
+     [
+      "category_name",
+      "Danh mục."
+     ],
+     [
+      "product_name",
+      "Sản phẩm bán chạy nhất của danh mục."
+     ]
+    ],
+    "rules": [
+     "Nối `products` với `product_sales` qua `product_id`.",
+     "Bán chạy nhất nghĩa là `sales_quantity` cao nhất; nếu bằng nhau thì `rating` cao hơn thắng.",
+     "Sắp xếp theo `category_name` tăng dần."
     ]
    }
   },
