@@ -160,6 +160,9 @@ def _command(work: Path, limits: Limits = DEFAULT) -> tuple[list[str], dict[str,
             command += ["--symlink", os.readlink(f"/{link}"), f"/{link}"]
         elif Path(f"/{link}").is_dir():
             command += ["--ro-bind", f"/{link}", f"/{link}"]
+    # A time zone (2026-12-02): Sail, behind PySpark, reads /etc/localtime and nothing else.
+    if Path("/usr/share/zoneinfo/UTC").exists():
+        command += ["--symlink", "/usr/share/zoneinfo/UTC", "/etc/localtime"]
     if not prefix.startswith("/usr/"):
         command += ["--ro-bind", prefix, prefix]
     command += (["--size", str(TMP_BYTES)] if sized else []) + ["--tmpfs", "/tmp"]
