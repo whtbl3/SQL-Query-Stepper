@@ -5,7 +5,8 @@ stdin: {"engine", "site", "code", "datasets": [{tables}, ...]}, runs the code on
 set in a fresh namespace where every table is a DataFrame under its own name, and prints,
 after a marker line, one JSON list: per data set {"columns", "rows", "stdout"} or
 {"error", "line"}. The learner's prints go to a buffer, so they cannot fake the output.
-PySpark is sqlframe's PySpark API over an in-memory DuckDB.
+PySpark is the real PySpark client (Spark Connect) talking to LakeSail's Sail, a Rust engine
+started inside this process on the sandbox's own loopback (2026-12-02; sqlframe before).
 """
 
 import contextlib
@@ -106,41 +107,77 @@ def pandas_result(result):
     return columns, rows
 
 
-_spark = None
+_server = None
+SPARK_TYPES = {
+    "BIGINT": "bigint",
+    "HUGEINT": "bigint",
+    "INTEGER": "int",
+    "INT": "int",
+    "SMALLINT": "smallint",
+    "DOUBLE": "double",
+    "FLOAT": "double",
+    "REAL": "double",
+    "VARCHAR": "string",
+    "TEXT": "string",
+    "DATE": "date",
+    "TIMESTAMP": "timestamp",
+    "BOOLEAN": "boolean",
+}
+
+
+def spark_type(kind):
+    base = kind_of(kind)
+    if base in ("DECIMAL", "NUMERIC"):
+        return kind.lower().replace("numeric", "decimal") if "(" in kind else "decimal(18,3)"
+    return SPARK_TYPES.get(base, "string")
+
+
+def spark_value(value, kind):
+    """A JSON value as the Python object PySpark expects for the column's type."""
+    if value is None:
+        return None
+    base = kind_of(kind)
+    if base == "DATE" and isinstance(value, str):
+        return dt.date.fromisoformat(value[:10])
+    if base == "TIMESTAMP" and isinstance(value, str):
+        return dt.datetime.fromisoformat(value)
+    if base in ("DECIMAL", "NUMERIC"):
+        return decimal.Decimal(str(value))
+    if base in FLOATS:
+        return float(value)
+    return value
 
 
 def spark_session(tables):
-    """sqlframe keeps one session per process, so there is one DuckDB connection: before
-    each data set every table and view in it (the learner's temp views too) is dropped and
-    the data set's tables are loaded afresh."""
-    global _spark
-    import duckdb
-
-    if _spark is None:
-        from sqlframe import activate
-        from sqlframe.duckdb import DuckDBSession
-
-        connection = duckdb.connect(config={"threads": "1", "enable_external_access": "false"})
-        activate("duckdb", conn=connection)
-        _spark = (DuckDBSession(conn=connection), connection)
-    spark, connection = _spark
-    for kind, name in connection.execute(
-        "SELECT 'VIEW', view_name FROM duckdb_views() WHERE NOT internal"
-        " UNION ALL SELECT 'TABLE', table_name FROM duckdb_tables() WHERE NOT internal"
-    ).fetchall():
-        connection.execute(f'DROP {kind} IF EXISTS "{name}"')
-    for name, table in tables.items():
-        columns = ", ".join(f'"{column}" {kind}' for column, kind in table["columns"])
-        connection.execute(f'CREATE TABLE "{name}" ({columns})')
-        if table["rows"]:
-            slots = ", ".join("?" for _ in table["columns"])
-            connection.executemany(f'INSERT INTO "{name}" VALUES ({slots})', table["rows"])
-    from pyspark.sql import Window
+    """One Sail server per process; each data set gets a session of its own (Spark Connect
+    sessions keep their own temp views), its tables loaded as DataFrames and temp views."""
+    global _server
+    from pyspark.sql import SparkSession, Window
     from pyspark.sql import functions as F
     from pyspark.sql import types as T
 
+    if _server is None:
+        # The client's pandas and Arrow load first: once Sail's threads hold their stacks,
+        # numpy can no longer map its own within the sandbox's address space.
+        import pandas  # noqa: F401
+        import pyarrow  # noqa: F401
+        from pyspark.sql.connect.utils import check_dependencies
+
+        check_dependencies()
+        from pysail.spark import SparkConnectServer
+
+        _server = SparkConnectServer(ip="127.0.0.1", port=0)
+        _server.start(background=True)
+    _, port = _server.listening_address
+    spark = SparkSession.builder.remote(f"sc://127.0.0.1:{port}").create()
     names = {"spark": spark, "F": F, "Window": Window, "T": T}
-    names.update({name: spark.table(name) for name in tables})
+    for name, table in tables.items():
+        schema = ", ".join(f"`{column}` {spark_type(kind)}" for column, kind in table["columns"])
+        kinds = [kind for _, kind in table["columns"]]
+        rows = [tuple(spark_value(v, k) for v, k in zip(row, kinds)) for row in table["rows"]]
+        frame = spark.createDataFrame(rows, schema)
+        frame.createOrReplaceTempView(name)
+        names[name] = spark.table(name)
     return names
 
 
@@ -201,7 +238,7 @@ def arguments(function, frames):
     return found
 
 
-def run_one(engine, code, tables, entry):
+def run_one(engine, code, tables, entry, explain=False):
     printed = io.StringIO()
     try:
         names = pandas_tables(tables) if engine == "pandas" else spark_session(tables)
@@ -222,6 +259,12 @@ def run_one(engine, code, tables, entry):
             else:
                 tables_list = ", ".join(tables)
                 raise NameError(f"Define `def {entry}({tables_list}):` and return a DataFrame")
+        if explain:  # Sail's physical plan for the answer (2026-12-02), as explain() prints it
+            spark_result(answer.limit(0))
+            shown = io.StringIO()
+            with contextlib.redirect_stdout(shown):
+                answer.explain()
+            return {"plan": shown.getvalue()[:20000], "stdout": printed.getvalue()[:MAX_STDOUT]}
         columns, rows = (pandas_result if engine == "pandas" else spark_result)(answer)
         return {"columns": columns, "rows": rows, "stdout": printed.getvalue()[:MAX_STDOUT]}
     except Exception as error:  # noqa: BLE001 - every failure is the learner's to read
@@ -239,7 +282,9 @@ def main():
 
     warnings.filterwarnings("ignore")
     results = [
-        run_one(job["engine"], job["code"], tables, job.get("entry", "solve"))
+        run_one(
+            job["engine"], job["code"], tables, job.get("entry", "solve"), job.get("explain", False)
+        )
         for tables in job["datasets"]
     ]
     sys.stdout.write(MARKER + json.dumps(results) + "\n")

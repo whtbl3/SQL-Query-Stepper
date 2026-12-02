@@ -468,11 +468,11 @@ class SQLite:
         return HTTPException(400, {"message": message[:600], "line": line, "kind": "sqlite"})
 
 
-# --- pandas and PySpark (sqlframe over DuckDB), in the Python sandbox ------------------
+# --- pandas and PySpark (the real client over LakeSail's Sail), in the Python sandbox ----
 
 DF_SITE = interview_pg.ROOT / ".local/df-sandbox/site"
 DF_SITE_INSIDE = "/opt/chalkline-df"
-DF_LIMITS = dict(cpu=10, memory=2 * 1024**3, output=4 * 1024**2, wall=15.0)
+DF_LIMITS = dict(cpu=10, memory=2 * 1024**3, output=4 * 1024**2, wall=15.0, threads=96)
 
 
 class DataFrames:
@@ -538,6 +538,22 @@ class _DfSession:
 
     def prefetch(self, datasets, compiled):
         """Run every data set at once; later run() calls read the results."""
+        results = self._job(datasets, compiled)
+        for tables, found in zip(datasets, results, strict=True):
+            self.done[_key(tables)] = found
+
+    def explain(self, tables, compiled):
+        """Sail's physical plan for a PySpark answer, its indented lines as plan nodes."""
+        if self.engine.name != "pyspark":
+            raise HTTPException(400, "A query plan is shown for SQL engines and PySpark")
+        found = self._job([tables], compiled, explain=True)[0]
+        if "error" in found:
+            raise HTTPException(
+                400, {"message": found["error"], "line": found.get("line"), "kind": "python"}
+            )
+        return _sail_nodes(found["plan"])
+
+    def _job(self, datasets, compiled, explain=False):
         from pathlib import Path
 
         from sqlstepper import python_runner
@@ -550,11 +566,22 @@ class _DfSession:
             "site": site,
             "code": compiled,
             "datasets": datasets,
+            "explain": explain,
         }
         limits = python_runner.Limits(
             **DF_LIMITS,
             binds=((str(DF_SITE), DF_SITE_INSIDE),) if inside else (),
-            env=(("OPENBLAS_NUM_THREADS", "1"), ("OMP_NUM_THREADS", "1")),
+            env=(
+                ("OPENBLAS_NUM_THREADS", "1"),
+                ("OMP_NUM_THREADS", "1"),
+                # Sail on one partition: a plan a learner can read, and one core.
+                ("SAIL_EXECUTION__DEFAULT_PARALLELISM", "1"),
+                # 1 MiB thread stacks keep Sail's threads inside the 2 GiB address space.
+                ("SAIL_RUNTIME__STACK_SIZE", "1048576"),
+                ("RUST_LOG", "error"),
+                # glibc reserves 64 MiB of address space per thread's malloc arena otherwise.
+                ("MALLOC_ARENA_MAX", "2"),
+            ),
         )
         harness = (Path(__file__).parent / "df_harness.py").read_text(encoding="utf-8")
         ran = python_runner.run_python(harness, json.dumps(job, default=str), limits=limits)
@@ -573,9 +600,7 @@ class _DfSession:
                     "kind": "python",
                 },
             )
-        results = json.loads(ran.stdout.split(marker, 1)[1])
-        for tables, found in zip(datasets, results, strict=True):
-            self.done[_key(tables)] = found
+        return json.loads(ran.stdout.split(marker, 1)[1])
 
     def run(self, tables, compiled):
         key = _key(tables)
@@ -661,6 +686,23 @@ def _pg_node(plan):
         cost=plan.get("Total Cost"),
         children=[_pg_node(child) for child in plan.get("Plans", ())],
     )
+
+
+def _sail_nodes(text):
+    """Sail's explain() text: `== Physical Plan ==`, then one operator per line, a child two
+    spaces deeper than its parent. `Name: detail` becomes a node."""
+    roots, stack = [], []
+    for line in text.splitlines():
+        if not line.strip() or line.lstrip().startswith("=="):
+            continue
+        depth = (len(line) - len(line.lstrip())) // 2
+        name, _, detail = line.strip().partition(": ")
+        node = _plan_node(name.removesuffix("Exec") or name, [_short(detail, 240)] if detail else [])
+        while stack and stack[-1][0] >= depth:
+            stack.pop()
+        (stack[-1][1]["children"] if stack else roots).append(node)
+        stack.append((depth, node))
+    return roots
 
 
 def _duck_node(node):

@@ -234,8 +234,8 @@ def test_the_leetcode_shape_a_function_named_after_the_problem(sandbox, engine, 
 
 @dataframes
 def test_each_data_set_gets_its_own_tables(sandbox):
-    """sqlframe keeps one session: a later data set must not see an earlier one's rows or the
-    learner's views."""
+    """One Sail server runs every data set: a later one must not see an earlier one's rows or
+    the learner's views."""
     code = 'orders.createOrReplaceTempView("v")\nresult = spark.sql("select count(*) n from v")'
     session = interview_engines.ENGINES["pyspark"]
     with session.session() as run:
@@ -398,3 +398,20 @@ def test_a_postgres_plan_carries_estimated_and_actual_rows():
     scan = nodes[0]
     assert scan["actual"] is not None and scan["estimated"] is not None
     assert any(line.startswith("Table: orders") for line in scan["detail"])
+
+
+@dataframes
+def test_a_pyspark_plan_comes_from_sail(sandbox):
+    from sqlstepper.interview_api import plan
+
+    code = (
+        "def revenue_from_paid_orders(orders):\n"
+        '    return orders.filter(F.col("status") == "paid").groupBy("customer_id")'
+        '.agg(F.sum("amount").alias("revenue"))'
+    )
+    found = plan("paid-revenue", code, "pyspark")
+    names = list(_names(found["nodes"]))
+    assert found["engine"] == "pyspark" and "Filter" in names and "Aggregate" in names
+    with pytest.raises(HTTPException) as raised:
+        plan("paid-revenue", "def revenue_from_paid_orders(orders):\n    return 5", "pyspark")
+    assert raised.value.status_code == 400

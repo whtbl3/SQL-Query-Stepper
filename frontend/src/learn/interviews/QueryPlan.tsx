@@ -16,7 +16,13 @@ const NOTES: Record<string, string> = {
     "EXPLAIN ANALYZE on the sample data: each step shows the planner's estimate and the rows it really produced.",
   sqlite: "EXPLAIN QUERY PLAN: SQLite names the steps only, without row counts.",
   duckdb: "EXPLAIN: each step shows DuckDB's estimated rows.",
+  pyspark:
+    "explain() on Sail: the physical plan Spark Connect runs for your DataFrame, operator by operator.",
 };
+/** What the plan shows, for the Query plan button's tooltip (2026-12-02: not in the dialog). */
+export function planHint(engine: string) {
+  return `${NOTES[engine] ?? "The engine's own query plan."} Read it from the innermost step up: those run first and feed the step above.`;
+}
 
 /** The engine's own query plan for the SQL that ran (2026-12-02), read inner steps first. */
 export function QueryPlan({ problem, sql, engine }: { problem: string; sql: string; engine: string }) {
@@ -53,10 +59,6 @@ export function QueryPlan({ problem, sql, engine }: { problem: string; sql: stri
   if (!plan) return <p className="meta">Reading the plan…</p>;
   return (
     <div className="iv-plan">
-      <p className="iv-plan-note">
-        {NOTES[plan.engine] ?? `${plan.label} query plan.`} Read it from the innermost step up:
-        those run first and feed the step above.
-      </p>
       <ul className="iv-plan-tree" aria-label={`${plan.label} query plan`}>
         {plan.nodes.map((node, index) => (
           // biome-ignore lint/suspicious/noArrayIndexKey: a plan never reorders.

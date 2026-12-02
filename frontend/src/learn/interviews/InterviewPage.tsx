@@ -33,7 +33,7 @@ import { hrefOf } from "../router";
 import { type Brief, BriefView } from "./Brief";
 import { type EngineInfo, EnginePicker } from "./EnginePicker";
 import { Md } from "./Md";
-import { QueryPlan } from "./QueryPlan";
+import { QueryPlan, planHint } from "./QueryPlan";
 import {
   PythonInterviewLibrary,
   PythonInterviewProblem,
@@ -333,6 +333,7 @@ function CaseResults({
   ordered,
   onSteps,
   onPlan,
+  planHint,
   item,
   onResubmit,
 }: {
@@ -342,6 +343,8 @@ function CaseResults({
   onSteps?: () => void;
   /** Opens the engine's query plan; SQL engines only. */
   onPlan?: () => void;
+  /** What the plan shows, as the button's tooltip. */
+  planHint?: string;
   /** The problem, for opening its hidden tests with chalk (spec 065). */
   item?: string;
   onResubmit?: () => void;
@@ -376,7 +379,12 @@ function CaseResults({
               {cases.filter((test) => test.passed).length}/{cases.length} passed
             </span>
             {onPlan && (
-              <button type="button" className="btn btn-quiet btn-small" onClick={onPlan}>
+              <button
+                type="button"
+                className="btn btn-quiet btn-small"
+                onClick={onPlan}
+                title={planHint}
+              >
                 Query plan
               </button>
             )}
@@ -1179,6 +1187,8 @@ function InterviewWorkspace({
   }
   const [stepsOpen, setStepsOpen] = useState(false);
   const [planOpen, setPlanOpen] = useState(false);
+  // A plan comes from every SQL engine and from PySpark on Sail; pandas has none.
+  const plannable = !python || engine === "pyspark";
   // Which button is working: only that one says so (2026-11-27).
   const [submitting, setSubmitting] = useState(false);
 
@@ -1622,7 +1632,8 @@ function InterviewWorkspace({
                               cases={caseList}
                               ordered={exercise.ordered}
                               onSteps={python ? undefined : () => setStepsOpen(true)}
-                              onPlan={python ? undefined : () => setPlanOpen(true)}
+                              onPlan={plannable ? () => setPlanOpen(true) : undefined}
+                              planHint={planHint(result.engine ?? engine)}
                               item={exercise.id}
                               onResubmit={() => void run(true)}
                             />
@@ -1634,11 +1645,12 @@ function InterviewWorkspace({
                               action={
                                 <>
                                   {/* Query steps read SQL; a dataframe answer has none. */}
-                                  {!python && (
+                                  {plannable && (
                                     <button
                                       type="button"
                                       className="btn btn-quiet btn-small"
                                       onClick={() => setPlanOpen(true)}
+                                      title={planHint(result.engine ?? engine)}
                                     >
                                       Query plan
                                     </button>
@@ -1663,7 +1675,7 @@ function InterviewWorkspace({
                         </p>
                       )}
                     </div>
-                    {result && !python && (
+                    {result && plannable && (
                       <Dialog
                         open={planOpen}
                         wide

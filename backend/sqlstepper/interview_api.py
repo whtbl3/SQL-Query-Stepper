@@ -476,13 +476,14 @@ def plan(case_id, sql, engine_name="duckdb"):
     if case.get("runnable") is False:
         raise HTTPException(400, "This problem has no runnable sample data")
     engine = ENGINES.get(engine_name)
-    if engine is None or engine.name not in interview_engines.SQL_ENGINES:
-        raise HTTPException(400, "A query plan is shown for SQL engines only")
+    if engine is None or engine.name not in interview_engines.SQL_ENGINES | {"pyspark"}:
+        raise HTTPException(400, "A query plan is shown for SQL engines and PySpark")
     compiled = engine.compile(sql, case)
     if not SLOTS.acquire(timeout=QUEUE_SECONDS):
         raise HTTPException(429, "Runner is busy. Please try again shortly.")
     try:
         with engine.session() as session:
+            session.entry = interview_engines.entry_name(case)
             nodes = session.explain(sample_tables(case), compiled)
         return {"engine": engine.name, "label": engine.label, "nodes": nodes}
     except HTTPException:

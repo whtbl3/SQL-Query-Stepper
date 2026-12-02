@@ -113,6 +113,9 @@ class Limits:
     # (host folder, path inside the sandbox), both read-only.
     binds: tuple[tuple[str, str], ...] = ()
     env: tuple[tuple[str, str], ...] = ()
+    # Threads beyond what this user already runs (RLIMIT_NPROC counts threads). PySpark on
+    # Sail (2026-12-02) starts a tokio pool and gRPC's threads, so it takes more.
+    threads: int = EXTRA_PROCESSES
 
 
 DEFAULT = Limits()
@@ -192,7 +195,7 @@ def run_python(
                 env=env,
                 cwd=cwd,
                 start_new_session=True,
-                preexec_fn=_limits(_processes_of_user() + EXTRA_PROCESSES, limits),
+                preexec_fn=_limits(_processes_of_user() + limits.threads, limits),
             )
             try:
                 code_ = process.wait(timeout=timeout)
