@@ -34,6 +34,7 @@ import { type Brief, BriefView } from "./Brief";
 import { type EngineInfo, EnginePicker } from "./EnginePicker";
 import { Md } from "./Md";
 import { QueryPlan, planHint } from "./QueryPlan";
+import { RunProgress } from "./RunProgress";
 import {
   PythonInterviewLibrary,
   PythonInterviewProblem,
@@ -1587,7 +1588,17 @@ function InterviewWorkspace({
                       </div>
                     </div>
                     {/* No editor/results splitter (2026-12-02): the results fit their content. */}
-                    <div className="exercise-console">
+                    <div className="exercise-console" data-busy={busy ? "" : undefined}>
+                      {busy && (
+                        <RunProgress
+                          key={attempt + (submitting ? "s" : "r")}
+                          label={
+                            submitting
+                              ? "Submitting: running every test case…"
+                              : "Running the example case…"
+                          }
+                        />
+                      )}
                       {error ? (
                         <div className="iv-error">
                           {errorEdited && (
@@ -1652,9 +1663,9 @@ function InterviewWorkspace({
                           )}
                         </>
                       ) : (
-                        <p className="exercise-empty">
-                          {busy ? "Running your query…" : "Run your query to see results here."}
-                        </p>
+                        !busy && (
+                          <p className="exercise-empty">Run your query to see results here.</p>
+                        )
                       )}
                     </div>
                     {result && plannable && (
