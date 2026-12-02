@@ -4,7 +4,7 @@ import { type Theme, applyTheme, currentTheme } from "../theme";
 import { BrandLockup } from "./Brand";
 import { Avatar, ChalkIcon, useRewards } from "./Dashboard";
 import { untilDate, usePremium } from "./premium/Premium";
-import { type Route, hrefOf } from "./router";
+import { INTERVIEWS_ONLY, type Route, hrefOf } from "./router";
 
 /** Sáng / tối: the choice is remembered; with none, the system's setting decides. */
 function ThemeToggle() {
@@ -190,7 +190,7 @@ function AvatarMenu({
           </span>
         </div>
         <a href={hrefOf({ name: "profile" })}>Profile</a>
-        <a href={hrefOf({ name: "home" })}>My learning</a>
+        {!INTERVIEWS_ONLY && <a href={hrefOf({ name: "home" })}>My learning</a>}
         <button type="button" onClick={onSignOut}>
           Sign out
         </button>
@@ -256,15 +256,26 @@ export function LearnBar({
         <a className="wordmark" href={hrefOf({ name: "home" })} aria-label="Chalkline, home">
           <BrandLockup height={28} />
         </a>
-        <a
-          href={homeLanding ? "#courses-title" : hrefOf({ name: "home" })}
-          aria-current={route.name === "home" || route.name === "course" ? "page" : undefined}
-        >
-          {signedIn ? "My learning" : "Courses"}
-        </a>
-        <PracticeMenu current={route.name === "practice"} />
-        <a href={hrefOf({ name: "sandbox" })}>Sandbox</a>
-        <PremiumLink current={route.name === "pricing"} />
+        {INTERVIEWS_ONLY ? (
+          <a
+            href={hrefOf({ name: "practice", area: "interviews" })}
+            aria-current={route.name === "practice" ? "page" : undefined}
+          >
+            Interviews
+          </a>
+        ) : (
+          <>
+            <a
+              href={homeLanding ? "#courses-title" : hrefOf({ name: "home" })}
+              aria-current={route.name === "home" || route.name === "course" ? "page" : undefined}
+            >
+              {signedIn ? "My learning" : "Courses"}
+            </a>
+            <PracticeMenu current={route.name === "practice"} />
+            <a href={hrefOf({ name: "sandbox" })}>Sandbox</a>
+            <PremiumLink current={route.name === "pricing"} />
+          </>
+        )}
         <ContentLangSwitch />
         <ThemeToggle />
         {compact && (

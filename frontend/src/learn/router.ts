@@ -21,6 +21,18 @@ export type Route =
 /** The sandbox has a path of its own (`/sandbox`), so opening it always loads the page;
  *  the learning screens are hash routes on `/`. Anything unknown is Home. */
 export function parseRoute(hash: string, pathname = "/"): Route {
+  const route = parseRouteAll(hash, pathname);
+  if (!INTERVIEWS_ONLY) return route;
+  if (route.name === "sandbox" || route.name === "profile") return route;
+  if (route.name === "practice" && route.area === "interviews") return route;
+  return { name: "practice", area: "interviews" };
+}
+
+/** Courses, modeling, Data Engineer and plans are hidden for now (2026-12-02): only the
+ *  Interviews are open. Set to false to bring them all back. The e2e build keeps them. */
+export const INTERVIEWS_ONLY = import.meta.env.MODE !== "e2e" && import.meta.env.MODE !== "test";
+
+function parseRouteAll(hash: string, pathname = "/"): Route {
   if (pathname.replace(/\/+$/, "") === "/sandbox") return { name: "sandbox" };
   const parts = hash
     .replace(/^#\/?/, "")
