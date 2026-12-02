@@ -115,13 +115,17 @@
   --syntax-number: #fb923c;
   --syntax-punct: #8092b2;
 }
-:root[data-theme="dark"] .sql-editor {
+/* The editor in the answer's colours (2026-12-02, the owner's pick): keywords blue, strings
+   green, numbers orange, names (tables, columns) in the text colour. Doubled class: the
+   editor's own sql-editor.css loads after this file. */
+:root[data-theme="dark"] .sql-editor.sql-editor {
   --syntax-keyword: #60a5fa;
-  --syntax-fn: #67e8f9;
-  --syntax-table: #fcd34d;
-  --syntax-column: #bfdbfe;
+  --syntax-fn: #60a5fa;
+  --syntax-table: var(--color-text);
+  --syntax-column: var(--color-text);
   --syntax-string: #4ade80;
   --syntax-number: #fb923c;
+  --syntax-punct: #8092b2;
 }
 :root[data-theme="dark"] :is(.lesson-sql, .sql-code) {
   border-color: var(--color-line);

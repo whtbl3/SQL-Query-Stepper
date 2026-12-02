@@ -318,10 +318,12 @@ test("schema suggestions include allowed tables and alias columns; syntax colors
         .first()
         .evaluate((el) => getComputedStyle(el).color),
     ]);
-  expect(new Set(await colors()).size).toBe(3);
-  await page.screenshot({ path: "/tmp/practice-syntax-light.png", animations: "disabled" });
-  // Dark only since 2026-12-02: no switch to press.
-  expect(new Set(await colors()).size).toBe(3);
+  // The editor wears the answer's colours (2026-12-02): functions blue as keywords, names
+  // (columns and tables) in the text colour.
+  const [fn, column, tableColor] = await colors();
+  expect(fn).toBe("rgb(96, 165, 250)");
+  expect(column).toBe("rgb(248, 250, 252)");
+  expect(tableColor).toBe(column);
   await page.screenshot({ path: "/tmp/practice-syntax-dark.png", animations: "disabled" });
   await setSql("SELECT * FROM customers c WHERE c.");
   await page.keyboard.press("Control+Space");
