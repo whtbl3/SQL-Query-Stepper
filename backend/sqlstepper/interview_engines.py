@@ -581,6 +581,7 @@ class _DfSession:
                 ("RUST_LOG", "error"),
                 # glibc reserves 64 MiB of address space per thread's malloc arena otherwise.
                 ("MALLOC_ARENA_MAX", "2"),
+                ("TZ", "UTC"),  # no /etc/localtime inside the sandbox
             ),
         )
         harness = (Path(__file__).parent / "df_harness.py").read_text(encoding="utf-8")

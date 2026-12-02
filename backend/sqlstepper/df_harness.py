@@ -169,7 +169,12 @@ def spark_session(tables):
         _server = SparkConnectServer(ip="127.0.0.1", port=0)
         _server.start(background=True)
     _, port = _server.listening_address
-    spark = SparkSession.builder.remote(f"sc://127.0.0.1:{port}").create()
+    # The sandbox has no /etc/localtime: times are UTC, as the other engines read them.
+    spark = (
+        SparkSession.builder.remote(f"sc://127.0.0.1:{port}")
+        .config("spark.sql.session.timeZone", "UTC")
+        .create()
+    )
     names = {"spark": spark, "F": F, "Window": Window, "T": T}
     for name, table in tables.items():
         schema = ", ".join(f"`{column}` {spark_type(kind)}" for column, kind in table["columns"])
