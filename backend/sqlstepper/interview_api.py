@@ -470,6 +470,32 @@ def execute(case_id, sql, grade=False, engine_name="duckdb", reveal=False):
         SLOTS.release()
 
 
+def plan(case_id, sql, engine_name="duckdb"):
+    """The engine's query plan on the sample tables (2026-12-02): SQL engines only."""
+    case = problem(case_id)
+    if case.get("runnable") is False:
+        raise HTTPException(400, "This problem has no runnable sample data")
+    engine = ENGINES.get(engine_name)
+    if engine is None or engine.name not in interview_engines.SQL_ENGINES:
+        raise HTTPException(400, "A query plan is shown for SQL engines only")
+    compiled = engine.compile(sql, case)
+    if not SLOTS.acquire(timeout=QUEUE_SECONDS):
+        raise HTTPException(429, "Runner is busy. Please try again shortly.")
+    try:
+        with engine.session() as session:
+            nodes = session.explain(sample_tables(case), compiled)
+        return {"engine": engine.name, "label": engine.label, "nodes": nodes}
+    except HTTPException:
+        raise
+    except Exception as error:  # noqa: BLE001 - mapped by the engine, or not ours to hide
+        mapped = engine.error(error, sql)
+        if mapped is None:
+            raise
+        raise mapped from error
+    finally:
+        SLOTS.release()
+
+
 PANDAS_TYPES = {
     "BIGINT": "int64",
     "INTEGER": "int64",
@@ -612,4 +638,24 @@ async def run(case_id: str, request: Request):
             viewer, "sql-interview", case_id, case.get("difficulty", "Medium")
         )
         rewards.solved_with(viewer, case_id, body.engine)
+    return JSONResponse(result, headers={"Cache-Control": "no-store"})
+
+
+class PlanIn(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    sql: str = Field(min_length=1, max_length=16_384)
+    engine: str = Field(default="duckdb", pattern=r"^[a-z]{1,16}$")
+
+
+@router.post("/{case_id}/plan")
+async def query_plan(case_id: str, request: Request):
+    raw = await request.body()
+    if len(raw) > 32_768:
+        raise HTTPException(413, "Request exceeds 32 KiB")
+    try:
+        body = PlanIn.model_validate_json(raw)
+    except ValidationError as error:
+        raise HTTPException(422, "Send SQL text and an optional engine") from error
+    require_case(problem(case_id), request)
+    result = await run_in_threadpool(plan, case_id, body.sql, body.engine)
     return JSONResponse(result, headers={"Cache-Control": "no-store"})

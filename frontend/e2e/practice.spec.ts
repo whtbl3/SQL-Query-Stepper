@@ -144,6 +144,10 @@ test("Interviews: a tag-grouped library, real SQL, a kept draft and a passed mar
   await page.locator(".iv-cases").getByRole("button", { name: "View steps", exact: true }).click();
   await expect(page.getByRole("dialog")).toContainText("Query steps");
   await page.keyboard.press("Escape");
+  // The engine's own plan, a tree of named steps (2026-12-02).
+  await page.locator(".iv-cases").getByRole("button", { name: "Query plan", exact: true }).click();
+  await expect(page.locator(".iv-plan-node").first()).toBeVisible();
+  await page.keyboard.press("Escape");
   await page
     .getByRole("link", { name: /Library/ })
     .first()

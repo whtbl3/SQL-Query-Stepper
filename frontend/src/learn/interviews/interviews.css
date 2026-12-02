@@ -1154,3 +1154,66 @@
 .exercise-work[data-idle] > :is(.exercise-split, .exercise-console) {
   display: none !important;
 }
+
+/* The engine's query plan (2026-12-02): a tree, the innermost steps running first. */
+.iv-plan-note {
+  margin: 0 0 12px;
+  color: var(--color-text-2);
+  font: 13px / 1.55 var(--font-body);
+}
+.iv-plan-error {
+  margin: 0;
+  color: var(--color-error);
+  font: 13px / 1.5 var(--font-body);
+}
+.iv-plan-tree,
+.iv-plan-tree ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.iv-plan-tree ul {
+  margin-left: 14px;
+  padding-left: 14px;
+  border-left: 1px solid var(--color-line);
+}
+.iv-plan-tree li {
+  padding-top: 8px;
+}
+.iv-plan-node {
+  padding: 7px 10px;
+  border: 1px solid var(--color-line);
+  border-radius: 6px;
+  background: var(--color-surface);
+}
+.iv-plan-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+}
+.iv-plan-head strong {
+  color: var(--color-text);
+  font: 600 13px / 1.4 var(--font-body);
+}
+.iv-plan-stats {
+  display: inline-flex;
+  gap: 10px;
+  color: var(--color-muted);
+  font: 11px / 1.4 var(--font-sql);
+}
+.iv-plan-stats .iv-plan-off {
+  color: var(--color-accent, #f1d38b);
+}
+.iv-plan-tree .iv-plan-detail {
+  margin: 4px 0 0;
+  padding: 0;
+  border: 0;
+  color: var(--color-text-2);
+  font: 12px / 1.5 var(--font-sql);
+}
+.iv-plan-tree .iv-plan-detail li {
+  padding: 0;
+  overflow-wrap: anywhere;
+}

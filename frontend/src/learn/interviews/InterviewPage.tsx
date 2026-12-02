@@ -33,6 +33,7 @@ import { hrefOf } from "../router";
 import { type Brief, BriefView } from "./Brief";
 import { type EngineInfo, EnginePicker } from "./EnginePicker";
 import { Md } from "./Md";
+import { QueryPlan } from "./QueryPlan";
 import {
   PythonInterviewLibrary,
   PythonInterviewProblem,
@@ -331,6 +332,7 @@ function CaseResults({
   cases,
   ordered,
   onSteps,
+  onPlan,
   item,
   onResubmit,
 }: {
@@ -338,6 +340,8 @@ function CaseResults({
   ordered: boolean;
   /** Opens the query's steps; absent for a dataframe answer, which has none. */
   onSteps?: () => void;
+  /** Opens the engine's query plan; SQL engines only. */
+  onPlan?: () => void;
   /** The problem, for opening its hidden tests with chalk (spec 065). */
   item?: string;
   onResubmit?: () => void;
@@ -371,6 +375,11 @@ function CaseResults({
             <span className="result-count">
               {cases.filter((test) => test.passed).length}/{cases.length} passed
             </span>
+            {onPlan && (
+              <button type="button" className="btn btn-quiet btn-small" onClick={onPlan}>
+                Query plan
+              </button>
+            )}
             {onSteps && (
               <button type="button" className="btn btn-quiet btn-small" onClick={onSteps}>
                 View steps
@@ -1169,6 +1178,7 @@ function InterviewWorkspace({
     }
   }
   const [stepsOpen, setStepsOpen] = useState(false);
+  const [planOpen, setPlanOpen] = useState(false);
   // Which button is working: only that one says so (2026-11-27).
   const [submitting, setSubmitting] = useState(false);
 
@@ -1612,6 +1622,7 @@ function InterviewWorkspace({
                               cases={caseList}
                               ordered={exercise.ordered}
                               onSteps={python ? undefined : () => setStepsOpen(true)}
+                              onPlan={python ? undefined : () => setPlanOpen(true)}
                               item={exercise.id}
                               onResubmit={() => void run(true)}
                             />
@@ -1623,6 +1634,15 @@ function InterviewWorkspace({
                               action={
                                 <>
                                   {/* Query steps read SQL; a dataframe answer has none. */}
+                                  {!python && (
+                                    <button
+                                      type="button"
+                                      className="btn btn-quiet btn-small"
+                                      onClick={() => setPlanOpen(true)}
+                                    >
+                                      Query plan
+                                    </button>
+                                  )}
                                   {!python && (
                                     <button
                                       type="button"
@@ -1643,6 +1663,22 @@ function InterviewWorkspace({
                         </p>
                       )}
                     </div>
+                    {result && !python && (
+                      <Dialog
+                        open={planOpen}
+                        wide
+                        title={<>Query plan: {exercise.title[lang]}</>}
+                        onClose={() => setPlanOpen(false)}
+                      >
+                        {planOpen && (
+                          <QueryPlan
+                            problem={exercise.id}
+                            sql={result.sql}
+                            engine={result.engine ?? engine}
+                          />
+                        )}
+                      </Dialog>
+                    )}
                     {result && (
                       <Dialog
                         open={stepsOpen}

@@ -353,3 +353,48 @@ def test_sqlite_has_a_time_limit_and_points_at_the_line():
 
 def test_a_true_from_one_engine_is_a_one_from_sqlite():
     assert value_key(True) == value_key(1) and value_key(False) == value_key(0)
+
+
+PLAN_SQL = (
+    "SELECT customer_id, SUM(amount) AS revenue FROM orders WHERE status = 'paid' "
+    "GROUP BY customer_id"
+)
+
+
+def _names(nodes):
+    for node in nodes:
+        yield node["name"]
+        yield from _names(node["children"])
+
+
+@pytest.mark.parametrize("engine", ["duckdb", "sqlite"])
+def test_a_query_plan_is_a_tree_of_named_steps(engine):
+    from sqlstepper.interview_api import plan
+
+    found = plan("paid-revenue", PLAN_SQL, engine)
+    assert found["engine"] == engine and found["nodes"]
+    assert any("orders" in name.lower() or "scan" in name.lower() for name in _names(found["nodes"]))
+
+
+def test_a_query_plan_is_for_sql_engines_and_reports_query_errors():
+    from sqlstepper.interview_api import plan
+
+    with pytest.raises(HTTPException) as raised:
+        plan("paid-revenue", PLAN_SQL, "pandas")
+    assert raised.value.status_code == 400
+    with pytest.raises(HTTPException) as raised:
+        plan("paid-revenue", "SELECT nope FROM orders", "sqlite")
+    assert raised.value.detail["kind"] == "sqlite"
+
+
+@live
+def test_a_postgres_plan_carries_estimated_and_actual_rows():
+    from sqlstepper.interview_api import plan
+
+    found = plan("paid-revenue", PLAN_SQL, "postgres")
+    nodes = list(found["nodes"])
+    while nodes and nodes[0]["children"]:
+        nodes = nodes[0]["children"]
+    scan = nodes[0]
+    assert scan["actual"] is not None and scan["estimated"] is not None
+    assert any(line.startswith("Table: orders") for line in scan["detail"])

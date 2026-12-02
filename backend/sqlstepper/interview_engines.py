@@ -146,10 +146,8 @@ class DuckDB:
     def session(self):
         yield self
 
-    def run(self, tables, compiled):
-        """Fresh in-memory tables for each run; (columns, rows, truncated)."""
-        import threading
-
+    @staticmethod
+    def _loaded(tables):
         connection = duckdb.connect(
             config={
                 "enable_external_access": "false",
@@ -160,7 +158,6 @@ class DuckDB:
                 "autoinstall_known_extensions": "false",
             }
         )
-        timer = None
         try:
             for name, table in tables.items():
                 columns = ", ".join(f'"{key}" {kind}' for key, kind in table["columns"])
@@ -168,6 +165,29 @@ class DuckDB:
                 slots = ", ".join("?" for _ in table["columns"])
                 if table["rows"]:
                     connection.executemany(f'INSERT INTO "{name}" VALUES ({slots})', table["rows"])
+        except Exception:
+            connection.close()
+            raise
+        return connection
+
+    def explain(self, tables, compiled):
+        """DuckDB's plan for the query on these tables, as plan nodes (not run)."""
+        import json
+
+        connection = self._loaded(tables)
+        try:
+            found = connection.execute(f"EXPLAIN (FORMAT JSON) {compiled}").fetchall()
+            return [_duck_node(node) for node in json.loads(found[0][1])]
+        finally:
+            connection.close()
+
+    def run(self, tables, compiled):
+        """Fresh in-memory tables for each run; (columns, rows, truncated)."""
+        import threading
+
+        connection = self._loaded(tables)
+        timer = None
+        try:
             timer = threading.Timer(2, connection.interrupt)
             timer.start()
             cursor = connection.execute(compiled)
@@ -285,6 +305,22 @@ class _PgSession:
         rows, truncated = bounded(columns, fetched)
         return columns, rows, truncated
 
+    def explain(self, tables, compiled):
+        """PostgreSQL's plan, run with ANALYZE (rolled back, under the same time limit) so
+        each node carries the rows it really produced beside the planner's estimate."""
+        _, fetched = interview_pg.run(
+            self.connection,
+            interview_pg.schema_of(tables),
+            f"EXPLAIN (ANALYZE, COSTS, TIMING OFF, FORMAT JSON) {compiled}",
+            1,
+        )
+        document = fetched[0][0]
+        if isinstance(document, str):
+            import json
+
+            document = json.loads(document)
+        return [_pg_node(document[0]["Plan"])]
+
 
 def _pg_line(message, code):
     """PostgreSQL quotes the text near the error (`at or near "x"`); find it in the learner's
@@ -339,7 +375,34 @@ class SQLite:
     def session(self):
         yield self
 
+    def explain(self, tables, compiled):
+        """SQLite's EXPLAIN QUERY PLAN rows, nested by their parent ids."""
+        connection = self._loaded(tables)
+        try:
+            found = connection.execute(f"EXPLAIN QUERY PLAN {compiled}").fetchall()
+        finally:
+            connection.close()
+        nodes = {0: {"children": []}}
+        for node_id, parent, _unused, detail in found:
+            node = _plan_node(detail, [], children=[])
+            nodes[node_id] = node
+            nodes.get(parent, nodes[0])["children"].append(node)
+        return nodes[0]["children"]
+
     def run(self, tables, compiled):
+        connection = self._loaded(tables)
+        try:
+            cursor = connection.execute(compiled)
+            if cursor.description is None:
+                raise HTTPException(400, "Run one read-only SELECT query")
+            columns = [item[0] for item in cursor.description]
+            rows, truncated = bounded(columns, cursor.fetchmany(MAX_ROWS + 1))
+            return columns, rows, truncated
+        finally:
+            connection.close()
+
+    @staticmethod
+    def _loaded(tables):
         import sqlite3
         import time
 
@@ -382,14 +445,10 @@ class SQLite:
             connection.set_authorizer(authorize)
             deadline = time.monotonic() + SQLITE_SECONDS
             connection.set_progress_handler(lambda: int(time.monotonic() > deadline), 5_000)
-            cursor = connection.execute(compiled)
-            if cursor.description is None:
-                raise HTTPException(400, "Run one read-only SELECT query")
-            columns = [item[0] for item in cursor.description]
-            rows, truncated = bounded(columns, cursor.fetchmany(MAX_ROWS + 1))
-            return columns, rows, truncated
-        finally:
+        except Exception:
             connection.close()
+            raise
+        return connection
 
     def error(self, error, code):
         import sqlite3
@@ -552,6 +611,72 @@ def entry_name(case):
 
 def _key(tables):
     return json.dumps(tables, sort_keys=True, default=str)
+
+
+# --- query plans (2026-12-02): every SQL engine's plan as the same small tree ---------------
+
+
+def _plan_node(name, detail, estimated=None, actual=None, cost=None, children=()):
+    return {
+        "name": str(name),
+        "detail": [str(item) for item in detail if item not in (None, "", [])][:8],
+        "estimated": estimated,
+        "actual": actual,
+        "cost": cost,
+        "children": list(children),
+    }
+
+
+def _short(value, limit=160):
+    text = ", ".join(map(str, value)) if isinstance(value, list) else str(value)
+    return text if len(text) <= limit else text[: limit - 1] + "…"
+
+
+PG_DETAIL = (
+    ("Relation Name", "Table"),
+    ("Alias", "As"),
+    ("Join Type", "Join"),
+    ("Hash Cond", "Hash on"),
+    ("Merge Cond", "Merge on"),
+    ("Join Filter", "Join filter"),
+    ("Index Name", "Index"),
+    ("Index Cond", "Index cond"),
+    ("Filter", "Filter"),
+    ("Rows Removed by Filter", "Removed by filter"),
+    ("Group Key", "Group by"),
+    ("Sort Key", "Sort by"),
+    ("Strategy", "Strategy"),
+    ("Subplan Name", "Subplan"),
+    ("CTE Name", "CTE"),
+)
+
+
+def _pg_node(plan):
+    detail = [f"{label}: {_short(plan[key])}" for key, label in PG_DETAIL if plan.get(key)]
+    return _plan_node(
+        plan["Node Type"],
+        detail,
+        estimated=plan.get("Plan Rows"),
+        actual=plan.get("Actual Rows"),
+        cost=plan.get("Total Cost"),
+        children=[_pg_node(child) for child in plan.get("Plans", ())],
+    )
+
+
+def _duck_node(node):
+    info = node.get("extra_info") or {}
+    estimated = info.get("Estimated Cardinality")
+    detail = [
+        f"{key}: {_short(value)}".replace("memory.main.", "")
+        for key, value in info.items()
+        if key != "Estimated Cardinality" and value not in (None, "", [])
+    ]
+    return _plan_node(
+        node.get("name", "?").replace("_", " ").title(),
+        detail,
+        estimated=int(estimated) if str(estimated or "").isdigit() else None,
+        children=[_duck_node(child) for child in node.get("children", ())],
+    )
 
 
 ENGINES = {
