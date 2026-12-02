@@ -1354,7 +1354,8 @@
   font-size: var(--text-sm);
   line-height: 1.55;
 }
-/* The tags, one per line: the chosen one lifted with an emerald edge. */
+/* The tags, one per line: the chosen one on a lifted fill, in bold; no coloured edge
+   (2026-12-02, the owner found the lit edge generic). */
 .iv-index-page .iv-tags {
   display: flex;
   flex-direction: column;
@@ -1384,8 +1385,9 @@
 }
 :root .ui.iv-index-page .iv-tags button[aria-pressed="true"] {
   background: var(--color-surface-2);
-  box-shadow: inset 2px 0 0 var(--color-accent);
+  box-shadow: none;
   color: var(--color-text);
+  font-weight: 600;
 }
 :root .ui.iv-index-page .iv-tags button:disabled {
   opacity: 1;
