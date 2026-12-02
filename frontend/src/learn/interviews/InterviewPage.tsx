@@ -843,7 +843,6 @@ export function InterviewPage({ caseId }: { caseId?: string }) {
 }
 
 const BRIEF_SHARE_KEY = "chalkline.exercise-brief-share";
-const EDITOR_SHARE_KEY = "chalkline.exercise-editor-share";
 function share(key: string, low: number, high: number, fallback: number) {
   const value = Number.parseFloat(stored(key, ""));
   return value >= low && value <= high ? value : fallback;
@@ -1058,9 +1057,7 @@ function InterviewWorkspace({
   const controller = useRef<AbortController | null>(null);
   const toolbar = useRef<HTMLDivElement>(null);
   const card = useRef<HTMLElement>(null);
-  const work = useRef<HTMLDivElement>(null);
   const [briefShare, setBriefShare] = useState(() => share(BRIEF_SHARE_KEY, 0.2, 0.6, 0.3));
-  const [editorShare, setEditorShare] = useState(() => share(EDITOR_SHARE_KEY, 0.2, 0.8, 0.6));
   useEffect(() => () => controller.current?.abort(), []);
   const tableOf = (name: string) => exercise.table_data?.[name] ?? catalog.tables[name];
   const runnable = exercise.runnable !== false;
@@ -1141,11 +1138,6 @@ function InterviewWorkspace({
     const clamped = Math.min(0.6, Math.max(0.2, value));
     setBriefShare(clamped);
     save(BRIEF_SHARE_KEY, String(clamped));
-  };
-  const resizeHeight = (value: number) => {
-    const clamped = Math.min(0.8, Math.max(0.2, value));
-    setEditorShare(clamped);
-    save(EDITOR_SHARE_KEY, String(clamped));
   };
   async function run(grade = false) {
     if (busy) return;
@@ -1489,9 +1481,7 @@ function InterviewWorkspace({
                   />
                   <div
                     className="exercise-work"
-                    ref={work}
                     data-idle={!result && !error && !busy ? "" : undefined}
-                    style={{ "--editor-share": `${editorShare * 100}%` } as React.CSSProperties}
                   >
                     <div
                       className="exercise-editor"
@@ -1596,28 +1586,7 @@ function InterviewWorkspace({
                         )}
                       </div>
                     </div>
-                    <div
-                      className="exercise-split"
-                      role="separator"
-                      aria-orientation="horizontal"
-                      aria-label="Resize editor and results"
-                      aria-valuemin={20}
-                      aria-valuemax={80}
-                      aria-valuenow={Math.round(editorShare * 100)}
-                      tabIndex={0}
-                      onPointerDown={(e) => e.currentTarget.setPointerCapture(e.pointerId)}
-                      onPointerMove={(e) => {
-                        const box = work.current?.getBoundingClientRect();
-                        if (!box || !e.currentTarget.hasPointerCapture(e.pointerId)) return;
-                        resizeHeight((e.clientY - box.top) / box.height);
-                      }}
-                      onKeyDown={(e) => {
-                        if (e.key === "ArrowUp" || e.key === "ArrowDown") {
-                          e.preventDefault();
-                          resizeHeight(editorShare + (e.key === "ArrowUp" ? -0.05 : 0.05));
-                        }
-                      }}
-                    />
+                    {/* No editor/results splitter (2026-12-02): the results fit their content. */}
                     <div className="exercise-console">
                       {error ? (
                         <div className="iv-error">
