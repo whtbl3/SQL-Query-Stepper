@@ -95,9 +95,7 @@ export function DeTrackPage({ itemId }: { itemId?: string }) {
   }, []);
   useEffect(() => {
     const item = catalog?.items.find((i) => i.id === itemId);
-    document.title = item
-      ? `${say(item.title, lang)}, Data Engineer, Chalkline`
-      : "Data Engineer, Chalkline";
+    document.title = item ? `Chalkline | ${say(item.title, lang)}` : "Chalkline | Data Engineer";
   }, [catalog, itemId, lang]);
   if (failed)
     return (

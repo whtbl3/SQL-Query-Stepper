@@ -81,12 +81,12 @@ export function Shell() {
   useEffect(() => {
     document.title =
       route.name === "sandbox"
-        ? "Sandbox, Chalkline"
+        ? "Chalkline | Sandbox"
         : route.name === "practice"
-          ? `${route.area === "modeling" ? "Data modeling" : route.area === "data-engineer" ? "Data Engineer" : "Interviews"}, Chalkline`
+          ? `Chalkline | ${route.area === "modeling" ? "Data modeling" : route.area === "data-engineer" ? "Data Engineer" : "Interviews"}`
           : route.name === "profile"
-            ? "Your profile, Chalkline"
-            : "Chalkline: learn data step by step";
+            ? "Chalkline | Your profile"
+            : "Chalkline | Learn data step by step";
   }, [route]);
 
   // A new screen starts at its top. The body is a statement: newer browsers return a

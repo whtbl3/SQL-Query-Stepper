@@ -13,7 +13,7 @@ test("Practice is an app page: open it from the nav, filter, search and open an 
     .first()
     .click();
   await expect(page).toHaveURL(/#\/practice\/modeling$/);
-  await expect(page).toHaveTitle("Data modeling, Chalkline");
+  await expect(page).toHaveTitle("Chalkline | Data modeling");
   await expect(page.locator(".practice-nav")).not.toHaveAttribute("open", "");
   await expect(page.getByRole("link", { name: "Chalkline, home" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Sign in" })).toBeVisible();
