@@ -2149,6 +2149,22 @@
      "Each user appears once.",
      "Sort by `user_id` ascending."
     ]
+   },
+   "vi": {
+    "goal": [
+     "Tìm những người dùng \"mua sắm thả ga\": có giao dịch mua hàng trong ba ngày liên tiếp trở lên."
+    ],
+    "returns": [
+     [
+      "user_id",
+      "Người dùng có giao dịch trong ít nhất ba ngày liên tiếp."
+     ]
+    ],
+    "rules": [
+     "Chỉ so sánh theo ngày (bỏ qua giờ trong ngày).",
+     "Mỗi người dùng xuất hiện một lần.",
+     "Sắp xếp theo `user_id` tăng dần."
+    ]
    }
   },
   "dl-histogram-users-purchases": {
@@ -2174,6 +2190,29 @@
      "If a user has several rows at their latest time, all of them count.",
      "Sort by `transaction_date`, then `user_id`, both ascending."
     ]
+   },
+   "vi": {
+    "goal": [
+     "Với mỗi người dùng, chỉ xét ngày giao dịch gần nhất của họ và đếm số sản phẩm đã mua vào ngày đó."
+    ],
+    "returns": [
+     [
+      "transaction_date",
+      "`transaction_date` gần nhất của người dùng."
+     ],
+     [
+      "user_id",
+      "Người dùng."
+     ],
+     [
+      "purchase_count",
+      "Số dòng của người dùng có `transaction_date` đó."
+     ]
+    ],
+    "rules": [
+     "Nếu một người dùng có nhiều dòng ở thời điểm gần nhất, tất cả đều được tính.",
+     "Sắp xếp theo `transaction_date`, rồi `user_id`, cả hai tăng dần."
+    ]
    }
   },
   "dl-alibaba-compressed-mode": {
@@ -2190,6 +2229,21 @@
     "rules": [
      "If several item counts share the maximum, return all of them.",
      "Sort by `mode` ascending."
+    ]
+   },
+   "vi": {
+    "goal": [
+     "Tìm yếu vị (mode) của kích thước đơn hàng: giá trị `item_count` xuất hiện trong nhiều đơn nhất."
+    ],
+    "returns": [
+     [
+      "mode",
+      "Một `item_count` có `order_occurrences` lớn nhất trong bảng."
+     ]
+    ],
+    "rules": [
+     "Nếu nhiều giá trị `item_count` cùng đạt mức lớn nhất, trả về tất cả.",
+     "Sắp xếp theo `mode` tăng dần."
     ]
    }
   },
@@ -2212,6 +2266,25 @@
      "The launch month is the card's earliest (`issue_year`, `issue_month`).",
      "Sort by `issued_amount` descending."
     ]
+   },
+   "vi": {
+    "goal": [
+     "Với mỗi thẻ tín dụng, cho biết số thẻ đã phát hành trong tháng ra mắt của nó."
+    ],
+    "returns": [
+     [
+      "card_name",
+      "Thẻ."
+     ],
+     [
+      "issued_amount",
+      "`issued_amount` trong tháng ra mắt của thẻ."
+     ]
+    ],
+    "rules": [
+     "Tháng ra mắt là (`issue_year`, `issue_month`) sớm nhất của thẻ.",
+     "Sắp xếp theo `issued_amount` giảm dần."
+    ]
    }
   },
   "dl-international-call-percentage": {
@@ -2230,6 +2303,22 @@
      "A call is international when the two `country_id`s differ.",
      "Return one row; row order does not matter."
     ]
+   },
+   "vi": {
+    "goal": [
+     "Tìm tỷ lệ cuộc gọi quốc tế."
+    ],
+    "returns": [
+     [
+      "international_calls_pct",
+      "100.0 × số cuộc gọi mà người gọi và người nhận ở hai quốc gia khác nhau ÷ tổng số cuộc gọi, làm tròn 1 chữ số thập phân."
+     ]
+    ],
+    "rules": [
+     "Tra cả hai đầu của cuộc gọi trong `phone_info`: `caller_id` khớp với người gọi, và `receiver_id` cũng khớp với một `caller_id` ở đó.",
+     "Cuộc gọi là quốc tế khi hai `country_id` khác nhau.",
+     "Trả về một dòng; thứ tự dòng không quan trọng."
+    ]
    }
   },
   "dl-uncategorized-calls-percentage": {
@@ -2245,6 +2334,20 @@
     ],
     "rules": [
      "Return one row; row order does not matter."
+    ]
+   },
+   "vi": {
+    "goal": [
+     "Tìm tỷ lệ cuộc gọi hỗ trợ chưa được phân loại."
+    ],
+    "returns": [
+     [
+      "uncategorised_call_pct",
+      "100.0 × số cuộc gọi có `call_category` là `NULL` hoặc `'n/a'` ÷ tổng số cuộc gọi, làm tròn 1 chữ số thập phân."
+     ]
+    ],
+    "rules": [
+     "Trả về một dòng; thứ tự dòng không quan trọng."
     ]
    }
   },
@@ -2267,6 +2370,26 @@
      "Any `event_type` (`'sign-in'`, `'like'`, `'comment'`) counts as activity.",
      "A user counts once however many actions they made.",
      "Return one row; row order does not matter."
+    ]
+   },
+   "vi": {
+    "goal": [
+     "Đếm số người dùng hoạt động hàng tháng (MAU) của tháng 7 năm 2022: những người hoạt động trong tháng 7 năm 2022 và cũng hoạt động trong tháng 6 năm 2022."
+    ],
+    "returns": [
+     [
+      "month",
+      "Số thứ tự tháng, `7`."
+     ],
+     [
+      "monthly_active_users",
+      "Số người dùng khác nhau có hành động trong tháng 7 năm 2022 và có hành động trong tháng liền trước."
+     ]
+    ],
+    "rules": [
+     "Bất kỳ `event_type` nào (`'sign-in'`, `'like'`, `'comment'`) đều tính là hoạt động.",
+     "Một người dùng chỉ được tính một lần dù có bao nhiêu hành động.",
+     "Trả về một dòng; thứ tự dòng không quan trọng."
     ]
    }
   },
@@ -2301,6 +2424,37 @@
      "Each product has one transaction per year.",
      "Rows can come in any order."
     ]
+   },
+   "vi": {
+    "goal": [
+     "Với mỗi sản phẩm, so sánh chi tiêu của từng năm với chi tiêu của năm trước."
+    ],
+    "returns": [
+     [
+      "year",
+      "Năm của `transaction_date`."
+     ],
+     [
+      "product_id",
+      "Sản phẩm."
+     ],
+     [
+      "curr_year_spend",
+      "`spend` của sản phẩm trong năm đó."
+     ],
+     [
+      "prev_year_spend",
+      "`spend` của sản phẩm ở dòng liền trước theo năm; `NULL` cho năm đầu tiên của nó."
+     ],
+     [
+      "yoy_rate",
+      "100 × (`curr_year_spend` − `prev_year_spend`) ÷ `prev_year_spend`, làm tròn 2 chữ số thập phân; `NULL` cho năm đầu tiên."
+     ]
+    ],
+    "rules": [
+     "Mỗi sản phẩm có một giao dịch mỗi năm.",
+     "Các dòng có thể ở thứ tự bất kỳ."
+    ]
    }
   },
   "dl-prime-warehouse-storage": {
@@ -2323,6 +2477,26 @@
      "Only whole batches can be stored.",
      "Sort with `'prime_eligible'` first, then `'not_prime'`."
     ]
+   },
+   "vi": {
+    "goal": [
+     "Một kho 500.000 sq ft được lấp đầy bằng các lô nguyên. Một lô của một loại gồm mỗi mặt hàng của loại đó trong `inventory` một cái. Xếp càng nhiều lô prime càng tốt, rồi dùng phần diện tích còn lại cho các lô non-prime. Trả về số mặt hàng của mỗi loại được chứa trong kho."
+    ],
+    "returns": [
+     [
+      "item_type",
+      "`'prime_eligible'` hoặc `'not_prime'`."
+     ],
+     [
+      "item_count",
+      "Số lô xếp vừa × số mặt hàng mỗi lô. Prime: FLOOR(500000 ÷ diện tích một lô prime) × số mặt hàng mỗi lô prime. Non-prime: FLOOR(diện tích còn lại sau các lô prime ÷ diện tích một lô non-prime) × số mặt hàng mỗi lô non-prime."
+     ]
+    ],
+    "rules": [
+     "Kích thước một lô là tổng `square_footage` của các mặt hàng thuộc loại đó; số mặt hàng của lô là số dòng của loại đó.",
+     "Chỉ có thể lưu các lô nguyên.",
+     "Sắp xếp với `'prime_eligible'` trước, rồi `'not_prime'`."
+    ]
    }
   },
   "dl-median-search-freq": {
@@ -2339,6 +2513,21 @@
     "rules": [
      "With an even number of users the median is the average of the two middle values (continuous percentile).",
      "Return one row; row order does not matter."
+    ]
+   },
+   "vi": {
+    "goal": [
+     "Bảng tổng hợp số lần tìm kiếm của người dùng: `num_users` người dùng mỗi người đã tìm kiếm `searches` lần trong năm ngoái. Tìm trung vị (median) số lần tìm kiếm mỗi người dùng."
+    ],
+    "returns": [
+     [
+      "median",
+      "Trung vị của danh sách đã mở rộng (mỗi giá trị `searches` lặp lại `num_users` lần), làm tròn 1 chữ số thập phân."
+     ]
+    ],
+    "rules": [
+     "Khi số người dùng là số chẵn, trung vị là trung bình của hai giá trị ở giữa (phân vị liên tục).",
+     "Trả về một dòng; thứ tự dòng không quan trọng."
     ]
    }
   },
@@ -2364,6 +2553,28 @@
      "Paid today but not in `advertiser` at all: `'NEW'`.",
      "Sort by `user_id` ascending."
     ]
+   },
+   "vi": {
+    "goal": [
+     "Cập nhật trạng thái thanh toán của từng nhà quảng cáo dựa trên các khoản thanh toán hôm nay trong `daily_pay`."
+    ],
+    "returns": [
+     [
+      "user_id",
+      "Nhà quảng cáo, từ một trong hai bảng."
+     ],
+     [
+      "new_status",
+      "Trạng thái đã cập nhật, theo các quy tắc bên dưới."
+     ]
+    ],
+    "rules": [
+     "Hôm nay không thanh toán (không có trong `daily_pay`): `'CHURN'`, bất kể trạng thái hiện tại.",
+     "Hôm nay có thanh toán và trạng thái hiện tại là `'NEW'`, `'EXISTING'` hoặc `'RESURRECT'`: `'EXISTING'`.",
+     "Hôm nay có thanh toán và trạng thái hiện tại là `'CHURN'`: `'RESURRECT'`.",
+     "Hôm nay có thanh toán nhưng hoàn toàn không có trong `advertiser`: `'NEW'`.",
+     "Sắp xếp theo `user_id` tăng dần."
+    ]
    }
   },
   "dl-consecutive-filing-years": {
@@ -2382,6 +2593,22 @@
      "Each user files at most once a year.",
      "Rows can come in any order."
     ]
+   },
+   "vi": {
+    "goal": [
+     "Tìm những người dùng đã khai thuế bằng TurboTax từ ba năm liên tiếp trở lên."
+    ],
+    "returns": [
+     [
+      "user_id",
+      "Người dùng có khai thuế bằng TurboTax trong ít nhất ba năm liên tiếp."
+     ]
+    ],
+    "rules": [
+     "Mọi phiên bản đều tính là TurboTax: `product` bắt đầu bằng `'TurboTax'` (không phân biệt hoa thường). Các sản phẩm khác, như QuickBooks, làm đứt chuỗi.",
+     "Mỗi người dùng khai thuế nhiều nhất một lần mỗi năm.",
+     "Các dòng có thể ở thứ tự bất kỳ."
+    ]
    }
   },
   "dl-marketing-touch-streak": {
@@ -2399,6 +2626,22 @@
      "Weeks are calendar weeks (`DATE_TRUNC('week', event_date)`); several touches in the same week count as one week.",
      "Each email appears once.",
      "Rows can come in any order."
+    ]
+   },
+   "vi": {
+    "goal": [
+     "Tìm những liên hệ có tương tác marketing trong ba tuần liên tiếp trở lên và có ít nhất một tương tác loại `'trial_request'`."
+    ],
+    "returns": [
+     [
+      "email",
+      "Email của liên hệ từ `crm_contacts`."
+     ]
+    ],
+    "rules": [
+     "Tuần là tuần lịch (`DATE_TRUNC('week', event_date)`); nhiều tương tác trong cùng một tuần chỉ tính là một tuần.",
+     "Mỗi email xuất hiện một lần.",
+     "Các dòng có thể ở thứ tự bất kỳ."
     ]
    }
   },
@@ -2421,6 +2664,25 @@
      "A topping cannot appear twice in one pizza, and each combination appears once.",
      "Sort by `total_cost` descending, then `pizza` ascending."
     ]
+   },
+   "vi": {
+    "goal": [
+     "Liệt kê mọi chiếc pizza có thể có với ba loại topping khác nhau và chi phí topping của nó."
+    ],
+    "returns": [
+     [
+      "pizza",
+      "Tên ba topping theo thứ tự bảng chữ cái, nối bằng dấu phẩy và không có khoảng trắng, ví dụ `'Chicken,Onions,Sausage'`."
+     ],
+     [
+      "total_cost",
+      "Tổng ba giá trị `ingredient_cost`."
+     ]
+    ],
+    "rules": [
+     "Một topping không xuất hiện hai lần trong cùng một chiếc pizza, và mỗi tổ hợp xuất hiện một lần.",
+     "Sắp xếp theo `total_cost` giảm dần, rồi `pizza` tăng dần."
+    ]
    }
   },
   "dl-patient-call-history": {
@@ -2438,6 +2700,22 @@
      "Compare each call with the same holder's previous call, by `call_date`; the gap is measured in days including the time of day, rounded to 2 decimal places before it is compared with 7 (a gap of 7.004 days counts).",
      "A holder counts once even with several such calls.",
      "Return one row; row order does not matter."
+    ]
+   },
+   "vi": {
+    "goal": [
+     "Đếm số chủ hợp đồng bảo hiểm đã gọi lại trong vòng 7 ngày kể từ cuộc gọi trước đó."
+    ],
+    "returns": [
+     [
+      "policy_holder_count",
+      "Số `policy_holder_id` khác nhau có ít nhất một cuộc gọi cách cuộc gọi trước đó từ 7 ngày trở xuống."
+     ]
+    ],
+    "rules": [
+     "So sánh mỗi cuộc gọi với cuộc gọi trước đó của cùng chủ hợp đồng, theo `call_date`; khoảng cách đo bằng ngày gồm cả giờ trong ngày, làm tròn 2 chữ số thập phân trước khi so với 7 (khoảng cách 7.004 ngày vẫn được tính).",
+     "Một chủ hợp đồng chỉ được tính một lần dù có nhiều cuộc gọi như vậy.",
+     "Trả về một dòng; thứ tự dòng không quan trọng."
     ]
    }
   },
@@ -2465,6 +2743,30 @@
      "Only months with at least one long call appear; the previous row is the previous such month.",
      "Sort by `yr`, then `mth`, both ascending."
     ]
+   },
+   "vi": {
+    "goal": [
+     "Theo dõi tăng trưởng theo tháng của các cuộc gọi dài (cuộc gọi trên 300 giây)."
+    ],
+    "returns": [
+     [
+      "yr",
+      "Năm của `call_date`."
+     ],
+     [
+      "mth",
+      "Số thứ tự tháng của `call_date`."
+     ],
+     [
+      "long_calls_growth_pct",
+      "100.0 × (số cuộc gọi dài tháng này − số cuộc gọi dài ở dòng trước) ÷ số cuộc gọi dài ở dòng trước, làm tròn 1 chữ số thập phân; `NULL` cho tháng đầu tiên."
+     ]
+    ],
+    "rules": [
+     "Cuộc gọi dài có `call_duration_secs > 300`.",
+     "Chỉ các tháng có ít nhất một cuộc gọi dài mới xuất hiện; dòng trước là tháng trước đó cũng có cuộc gọi dài.",
+     "Sắp xếp theo `yr`, rồi `mth`, cả hai tăng dần."
+    ]
    }
   },
   "dl-repeated-payments": {
@@ -2482,6 +2784,22 @@
      "Order each (merchant, card, amount) group by `transaction_timestamp` and compare each transaction with the one just before it.",
      "The first payment of a pair is not a repeat: two payments within 10 minutes count as 1.",
      "Return one row; row order does not matter."
+    ]
+   },
+   "vi": {
+    "goal": [
+     "Đếm các khoản thanh toán trông giống như bị lặp do nhầm lẫn."
+    ],
+    "returns": [
+     [
+      "payment_count",
+      "Số giao dịch được thực hiện cách giao dịch trước đó có cùng `merchant_id`, `credit_card_id` và `amount` từ 10 phút trở xuống."
+     ]
+    ],
+    "rules": [
+     "Sắp xếp từng nhóm (merchant, thẻ, số tiền) theo `transaction_timestamp` và so sánh mỗi giao dịch với giao dịch ngay trước nó.",
+     "Khoản thanh toán đầu tiên của một cặp không phải là bản lặp: hai khoản trong vòng 10 phút tính là 1.",
+     "Trả về một dòng; thứ tự dòng không quan trọng."
     ]
    }
   },
@@ -2505,6 +2823,26 @@
      "Months with no reactivated users do not appear.",
      "Sort by `mth` ascending."
     ]
+   },
+   "vi": {
+    "goal": [
+     "Với mỗi tháng, đếm số người dùng quay lại: họ đăng nhập tháng này nhưng không đăng nhập tháng trước."
+    ],
+    "returns": [
+     [
+      "mth",
+      "Số thứ tự tháng của `login_date`."
+     ],
+     [
+      "reactivated_users",
+      "Số người dùng khác nhau có đăng nhập trong tháng này và không có lần nào trong tháng lịch liền trước."
+     ]
+    ],
+    "rules": [
+     "Dữ liệu chỉ có năm 2022. Người dùng có lần đăng nhập đầu tiên trong bảng rơi vào một tháng nào đó vẫn được tính là quay lại trong tháng đó (giả định họ đã hoạt động trước năm 2022).",
+     "Tháng không có người dùng quay lại thì không xuất hiện.",
+     "Sắp xếp theo `mth` tăng dần."
+    ]
    }
   },
   "dl-senior-managers-reportees": {
@@ -2526,6 +2864,25 @@
      "In `employees`, `manager_id` and `manager_name` describe each employee's direct manager.",
      "Sort by `direct_reportees` descending."
     ]
+   },
+   "vi": {
+    "goal": [
+     "Tìm các quản lý cấp cao (người quản lý ít nhất một quản lý khác) và đếm số báo cáo trực tiếp của họ là quản lý."
+    ],
+    "returns": [
+     [
+      "manager_name",
+      "Tên quản lý cấp cao."
+     ],
+     [
+      "direct_reportees",
+      "Số nhân viên khác nhau báo cáo trực tiếp cho họ và bản thân cũng có báo cáo trực tiếp."
+     ]
+    ],
+    "rules": [
+     "Trong `employees`, `manager_id` và `manager_name` mô tả quản lý trực tiếp của mỗi nhân viên.",
+     "Sắp xếp theo `direct_reportees` giảm dần."
+    ]
    }
   },
   "dl-total-utilization-time": {
@@ -2544,6 +2901,23 @@
      "A `'start'` with no later status is not counted.",
      "Drop the leftover hours: 21 days 5 hours gives `21`.",
      "Return one row; row order does not matter."
+    ]
+   },
+   "vi": {
+    "goal": [
+     "Tìm xem toàn bộ cụm máy chủ đã chạy bao lâu, tính theo số ngày tròn."
+    ],
+    "returns": [
+     [
+      "total_uptime_days",
+      "Số ngày nguyên của tổng, trên mọi máy chủ, thời gian từ mỗi lần `'start'` đến lần đổi trạng thái kế tiếp của máy chủ đó."
+     ]
+    ],
+    "rules": [
+     "Một máy chủ có thể khởi động và dừng nhiều lần; cộng mọi khoảng thời gian chạy.",
+     "Một `'start'` không có trạng thái nào sau đó thì không được tính.",
+     "Bỏ phần giờ lẻ: 21 ngày 5 giờ cho kết quả `21`.",
+     "Trả về một dòng; thứ tự dòng không quan trọng."
     ]
    }
   },
@@ -2578,6 +2952,37 @@
      "One row per month that has any transaction.",
      "Sort by `month` ascending."
     ]
+   },
+   "vi": {
+    "goal": [
+     "Lập báo cáo thu chi theo tháng kèm số dư luỹ kế."
+    ],
+    "returns": [
+     [
+      "month",
+      "Tháng của `txn_date`, viết dạng `'YYYY-MM'`."
+     ],
+     [
+      "total_income",
+      "Tổng `amount` của các dòng `'Income'` trong tháng; 0 nếu không có."
+     ],
+     [
+      "total_expense",
+      "Tổng `amount` của các dòng `'Expense'` trong tháng; 0 nếu không có."
+     ],
+     [
+      "balance",
+      "`total_income` − `total_expense`."
+     ],
+     [
+      "cumulative_balance",
+      "Tổng `balance` từ tháng đầu tiên đến hết tháng này."
+     ]
+    ],
+    "rules": [
+     "Mỗi tháng có giao dịch cho một dòng.",
+     "Sắp xếp theo `month` tăng dần."
+    ]
    }
   },
   "sp-agg-02": {
@@ -2606,6 +3011,33 @@
     "rules": [
      "Keep suppliers with at least 3 deliveries and an average lateness above 0 (compare the unrounded average).",
      "Sort by `avg_late_days` descending, then `supplier` ascending."
+    ]
+   },
+   "vi": {
+    "goal": [
+     "Tìm các nhà cung cấp thường xuyên giao trễ."
+    ],
+    "returns": [
+     [
+      "supplier",
+      "Nhà cung cấp."
+     ],
+     [
+      "deliveries",
+      "Số lần giao hàng của họ."
+     ],
+     [
+      "avg_late_days",
+      "Trung bình của `actual_date` − `expected_date` tính bằng ngày, làm tròn 1 chữ số thập phân."
+     ],
+     [
+      "on_time_pct",
+      "100 × số lần giao có `actual_date <= expected_date` ÷ tổng số lần giao của họ, làm tròn 1 chữ số thập phân."
+     ]
+    ],
+    "rules": [
+     "Giữ các nhà cung cấp có ít nhất 3 lần giao hàng và độ trễ trung bình lớn hơn 0 (so sánh giá trị trung bình chưa làm tròn).",
+     "Sắp xếp theo `avg_late_days` giảm dần, rồi `supplier` tăng dần."
     ]
    }
   },
@@ -2636,6 +3068,33 @@
      "Every genre in `genres` appears once.",
      "Sort by `genre` ascending."
     ]
+   },
+   "vi": {
+    "goal": [
+     "Đưa ra thống kê sách cho mọi thể loại, kể cả thể loại không có sách."
+    ],
+    "returns": [
+     [
+      "genre",
+      "`name` của thể loại."
+     ],
+     [
+      "book_count",
+      "Số sách trong thể loại, kể cả sách có giá `NULL`."
+     ],
+     [
+      "avg_price",
+      "Trung bình các giá không NULL, làm tròn 1 chữ số thập phân; `0.0` nếu thể loại không có sách nào có giá."
+     ],
+     [
+      "price_range",
+      "Giá cao nhất − giá thấp nhất; `0` nếu thể loại không có sách nào có giá."
+     ]
+    ],
+    "rules": [
+     "Mọi thể loại trong `genres` xuất hiện một lần.",
+     "Sắp xếp theo `genre` tăng dần."
+    ]
    }
   },
   "sp-agg-04": {
@@ -2661,6 +3120,30 @@
      "Every team appears once.",
      "Joining both child tables at once multiplies rows (each goal pairs with each card), so count each one only once.",
      "Sort by `team` ascending."
+    ]
+   },
+   "vi": {
+    "goal": [
+     "Đếm số bàn thắng và số thẻ phạt của mỗi đội."
+    ],
+    "returns": [
+     [
+      "team",
+      "`name` của đội."
+     ],
+     [
+      "goals",
+      "Số dòng trong `goals` của đội; 0 nếu không có."
+     ],
+     [
+      "cards",
+      "Số dòng trong `cards` của đội; 0 nếu không có."
+     ]
+    ],
+    "rules": [
+     "Mọi đội xuất hiện một lần.",
+     "Nối đồng thời cả hai bảng con sẽ nhân số dòng lên (mỗi bàn thắng ghép với mỗi thẻ phạt), nên mỗi loại chỉ được đếm đúng một lần.",
+     "Sắp xếp theo `team` tăng dần."
     ]
    }
   },
@@ -2692,6 +3175,34 @@
      "Keep products whose price is strictly greater than the unrounded category average.",
      "Sort by `category`, then `name`, both ascending."
     ]
+   },
+   "vi": {
+    "goal": [
+     "Tìm các sản phẩm có giá cao hơn mức trung bình của chính danh mục của chúng."
+    ],
+    "returns": [
+     [
+      "name",
+      "Sản phẩm."
+     ],
+     [
+      "category",
+      "Danh mục của sản phẩm."
+     ],
+     [
+      "price",
+      "Giá của sản phẩm."
+     ],
+     [
+      "category_avg",
+      "Giá trung bình của danh mục, làm tròn 1 chữ số thập phân."
+     ]
+    ],
+    "rules": [
+     "Giá `NULL` bị bỏ qua khi tính trung bình và không bao giờ được coi là cao hơn mức đó.",
+     "Giữ các sản phẩm có giá lớn hơn hẳn mức trung bình của danh mục chưa làm tròn.",
+     "Sắp xếp theo `category`, rồi `name`, cả hai tăng dần."
+    ]
    }
   },
   "sp-agg-06": {
@@ -2720,6 +3231,32 @@
     "rules": [
      "Sort by `total_spent` descending, then `customer` ascending."
     ]
+   },
+   "vi": {
+    "goal": [
+     "Xếp mỗi khách hàng vào một hạng chi tiêu."
+    ],
+    "returns": [
+     [
+      "customer",
+      "Khách hàng."
+     ],
+     [
+      "orders",
+      "Số đơn của khách."
+     ],
+     [
+      "total_spent",
+      "Tổng `amount` của khách."
+     ],
+     [
+      "tier",
+      "`'Gold'` nếu `total_spent` ≥ 1000, `'Silver'` nếu ≥ 500, còn lại `'Bronze'`."
+     ]
+    ],
+    "rules": [
+     "Sắp xếp theo `total_spent` giảm dần, rồi `customer` tăng dần."
+    ]
    }
   },
   "sp-agg-07": {
@@ -2744,6 +3281,29 @@
     "rules": [
      "Always return all three rows, even when a quantity is 0.",
      "Sort by `quantity` descending, then `type` ascending."
+    ]
+   },
+   "vi": {
+    "goal": [
+     "Lập bảng tóm tắt ba dòng về các vấn đề đang chờ xử lý."
+    ],
+    "returns": [
+     [
+      "type",
+      "`'Complaint'`, `'Cancelled Order'` hoặc `'Out of Stock Product'`."
+     ],
+     [
+      "quantity",
+      "Complaint: số khiếu nại có `status = 'Pending'`. Cancelled Order: số đơn có `status = 'Cancelled'`. Out of Stock Product: số sản phẩm có `status = 'Out of Stock'`."
+     ],
+     [
+      "pct",
+      "100 × `quantity` ÷ tổng của ba số lượng, làm tròn 1 chữ số thập phân; `NULL` nếu tổng đó bằng 0."
+     ]
+    ],
+    "rules": [
+     "Luôn trả về đủ ba dòng, kể cả khi một số lượng bằng 0.",
+     "Sắp xếp theo `quantity` giảm dần, rồi `type` tăng dần."
     ]
    }
   },
@@ -2776,6 +3336,36 @@
     ],
     "rules": [
      "Sort by `product` ascending."
+    ]
+   },
+   "vi": {
+    "goal": [
+     "Cho thấy các đánh giá `NULL` làm thay đổi số đếm và trung bình như thế nào, theo từng sản phẩm."
+    ],
+    "returns": [
+     [
+      "product",
+      "Sản phẩm."
+     ],
+     [
+      "total_rows",
+      "Số dòng của sản phẩm, đã có đánh giá hay chưa."
+     ],
+     [
+      "rated_rows",
+      "Số dòng của sản phẩm có `rating` khác NULL."
+     ],
+     [
+      "avg_rating",
+      "Trung bình chỉ trên các dòng đã đánh giá, làm tròn 1 chữ số thập phân; `NULL` nếu không dòng nào được đánh giá."
+     ],
+     [
+      "avg_with_zeros",
+      "Trung bình khi coi đánh giá `NULL` là 0, làm tròn 1 chữ số thập phân."
+     ]
+    ],
+    "rules": [
+     "Sắp xếp theo `product` tăng dần."
     ]
    }
   },
@@ -2811,6 +3401,38 @@
      "Sort regions by name, provinces by name inside their region, stores by name inside their province with the unknown store last.",
      "Each subtotal comes right after the rows it sums; the grand total is last."
     ]
+   },
+   "vi": {
+    "goal": [
+     "Một chuỗi tiệm bánh muốn một báo cáo doanh số với mọi cấp độ tổng phụ: cửa hàng, tỉnh, vùng và toàn quốc."
+    ],
+    "returns": [
+     [
+      "region",
+      "Vùng; `'Grand total'` ở dòng toàn quốc."
+     ],
+     [
+      "province",
+      "Tỉnh; `'Region total'` ở dòng của vùng; `''` ở dòng toàn quốc."
+     ],
+     [
+      "store",
+      "Cửa hàng, `'(unknown)'` khi là `NULL`; `'Province total'` ở dòng của tỉnh; `''` ở dòng của vùng và toàn quốc."
+     ],
+     [
+      "revenue_vnd",
+      "Tổng `revenue_vnd` của các dòng mà dòng này bao phủ."
+     ],
+     [
+      "level",
+      "`'Store'`, `'Province'`, `'Region'` hoặc `'Country'`."
+     ]
+    ],
+    "rules": [
+     "Các dòng: một dòng cho mỗi (vùng, tỉnh, cửa hàng), một cho mỗi (vùng, tỉnh), một cho mỗi vùng, và một tổng toàn quốc.",
+     "Sắp xếp vùng theo tên, tỉnh theo tên trong vùng của nó, cửa hàng theo tên trong tỉnh của nó với cửa hàng không rõ đứng cuối.",
+     "Mỗi tổng phụ nằm ngay sau các dòng mà nó cộng lại; tổng toàn quốc nằm cuối cùng."
+    ]
    }
   },
   "sp-agg-10": {
@@ -2833,6 +3455,26 @@
      "An order with an extra item, or missing one, does not match.",
      "Sort by `order_id` ascending."
     ]
+   },
+   "vi": {
+    "goal": [
+     "Một đơn hàng chỉ được giá combo khi chứa đúng các món của một combo: đủ tất cả và không có món nào khác. Tìm các đơn khớp với một combo."
+    ],
+    "returns": [
+     [
+      "order_id",
+      "Đơn hàng."
+     ],
+     [
+      "combo",
+      "Combo mà đơn khớp."
+     ]
+    ],
+    "rules": [
+     "So sánh tập hợp các món: số lượng và việc một món chiếm bao nhiêu dòng không quan trọng.",
+     "Đơn có thêm một món hoặc thiếu một món thì không khớp.",
+     "Sắp xếp theo `order_id` tăng dần."
+    ]
    }
   },
   "sp-antijoin-01": {
@@ -2851,6 +3493,22 @@
      "`orders` contains a row whose `customer_id` is `NULL`; it must not hide anyone (watch out with `NOT IN`).",
      "Sort by `name` ascending."
     ]
+   },
+   "vi": {
+    "goal": [
+     "Tìm các khách hàng chưa từng có đơn nào hoàn tất."
+    ],
+    "returns": [
+     [
+      "name",
+      "Tên khách hàng."
+     ]
+    ],
+    "rules": [
+     "Khách đạt điều kiện khi không có đơn nào có `status = 'Completed'`, kể cả khách chưa có đơn nào.",
+     "`orders` có một dòng với `customer_id` là `NULL`; dòng này không được làm mất khách nào (cẩn thận với `NOT IN`).",
+     "Sắp xếp theo `name` tăng dần."
+    ]
    }
   },
   "sp-antijoin-02": {
@@ -2867,6 +3525,21 @@
     "rules": [
      "Buying the same product several times counts once.",
      "Sort by `customer_id` ascending."
+    ]
+   },
+   "vi": {
+    "goal": [
+     "Tìm các khách hàng đã mua mọi sản phẩm trong danh mục `'Electronics'`."
+    ],
+    "returns": [
+     [
+      "customer_id",
+      "Khách hàng đã mua mỗi sản phẩm Electronics ít nhất một lần."
+     ]
+    ],
+    "rules": [
+     "Mua cùng một sản phẩm nhiều lần chỉ tính một lần.",
+     "Sắp xếp theo `customer_id` tăng dần."
     ]
    }
   },
@@ -2885,6 +3558,22 @@
      "Lapsed: at least one order before 2024-06-01 and no order on or after 2024-06-01.",
      "Customers with no orders at all are not lapsed.",
      "Sort by `name` ascending."
+    ]
+   },
+   "vi": {
+    "goal": [
+     "Tìm các khách hàng đã ngừng mua (lapsed)."
+    ],
+    "returns": [
+     [
+      "name",
+      "Tên khách hàng."
+     ]
+    ],
+    "rules": [
+     "Lapsed: có ít nhất một đơn trước 2024-06-01 và không có đơn nào từ 2024-06-01 trở đi.",
+     "Khách hoàn toàn chưa có đơn nào thì không phải lapsed.",
+     "Sắp xếp theo `name` tăng dần."
     ]
    }
   },
@@ -2912,6 +3601,30 @@
      "Sales outside Q1 2024 do not count.",
      "Sort by `store_id`, then `month`, both ascending."
     ]
+   },
+   "vi": {
+    "goal": [
+     "Tìm mọi cặp cửa hàng và tháng của Quý 1 năm 2024 (2024-01, 2024-02, 2024-03) mà cửa hàng không bán được gì."
+    ],
+    "returns": [
+     [
+      "store_id",
+      "Cửa hàng."
+     ],
+     [
+      "store_name",
+      "Tên cửa hàng."
+     ],
+     [
+      "month",
+      "Một tháng Quý 1 năm 2024 không có giao dịch bán, viết dạng `'YYYY-MM'`."
+     ]
+    ],
+    "rules": [
+     "Cửa hàng chưa từng bán gì xuất hiện cho cả ba tháng.",
+     "Các giao dịch bán ngoài Quý 1 năm 2024 không được tính.",
+     "Sắp xếp theo `store_id`, rồi `month`, cả hai tăng dần."
+    ]
    }
   },
   "sp-antijoin-05": {
@@ -2938,6 +3651,31 @@
      "A lead with a `NULL` phone cannot be matched, so it is not converted and must appear.",
      "Every signup is its own lead, even when the same person signed up twice.",
      "Sort by `lead_id` ascending."
+    ]
+   },
+   "vi": {
+    "goal": [
+     "Tìm các lead đăng ký nhận bản tin nhưng chưa trở thành khách hàng, để cửa hàng gọi điện."
+    ],
+    "returns": [
+     [
+      "lead_id",
+      "Lead."
+     ],
+     [
+      "full_name",
+      "Tên của lead."
+     ],
+     [
+      "phone",
+      "Số điện thoại của lead."
+     ]
+    ],
+    "rules": [
+     "Một lead đã chuyển đổi khi có khách hàng nào đó có cùng `phone`.",
+     "Lead có `phone` là `NULL` không thể khớp, nên chưa chuyển đổi và phải xuất hiện.",
+     "Mỗi lượt đăng ký là một lead riêng, kể cả khi cùng một người đăng ký hai lần.",
+     "Sắp xếp theo `lead_id` tăng dần."
     ]
    }
   },
