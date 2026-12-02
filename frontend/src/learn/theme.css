@@ -180,28 +180,6 @@
   background-color: var(--color-accent-strong);
 }
 
-/* The theme switch in the top bar. */
-.theme-toggle {
-  display: inline-grid;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  padding: 0;
-  border: 1px solid var(--color-line);
-  border-radius: var(--radius-control);
-  background: transparent;
-  color: var(--color-text-2);
-  cursor: pointer;
-}
-.theme-toggle:hover {
-  background: var(--color-surface-2);
-  color: var(--color-text);
-}
-.theme-toggle svg {
-  width: 18px;
-  height: 18px;
-}
-
 /* Dark: the light palette names used as surfaces and ink now name dark ones, so every rule
    that was wired to them by name (cards, tags, dialogs, tables) follows without its own
    override. chalk-white stays light: it is the ink on the dark panels. */
@@ -752,14 +730,7 @@
   ) {
   border-radius: var(--radius-card);
 }
-:root
-  :is(
-    .ui .btn,
-    .filter-trigger,
-    .practice-search input,
-    .theme-toggle,
-    .ui :is(input, textarea, select)
-  ) {
+:root :is(.ui .btn, .filter-trigger, .practice-search input, .ui :is(input, textarea, select)) {
   border-radius: var(--radius-control);
 }
 /* Reading: balanced headings and no one-word last lines, at no cost. */

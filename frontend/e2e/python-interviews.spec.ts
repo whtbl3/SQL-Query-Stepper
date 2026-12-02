@@ -6,16 +6,17 @@ import { expect, test } from "@playwright/test";
 test("the Interviews page switches to the Python library, grouped by topic", async ({ page }) => {
   await page.goto("/#/practice/interviews");
   await page.getByRole("button", { name: "Python", exact: true }).click();
-  await expect(page.getByRole("heading", { name: /Python interviews/ })).toBeVisible();
-  // Titles and skill names follow the content language; the e2e browser reads Vietnamese.
+  // Titles, skill names and the library's own words follow the content language
+  // (2026-12-02); the e2e browser reads Vietnamese.
+  await expect(page.getByRole("heading", { name: /Phỏng vấn Python/ })).toBeVisible();
   await expect(page.getByRole("heading", { level: 2, name: "Mảng & hashing" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Hai số có tổng bằng mục tiêu" })).toBeVisible();
   await page.screenshot({ path: "test-results/python-interviews-library.png", fullPage: false });
   // The choice is remembered; SQL comes back with one click.
   await page.reload();
-  await expect(page.getByRole("heading", { name: /Python interviews/ })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /Phỏng vấn Python/ })).toBeVisible();
   await page.getByRole("button", { name: "SQL", exact: true }).click();
-  await expect(page.getByRole("heading", { name: /SQL interviews/ })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /Phỏng vấn SQL/ })).toBeVisible();
 });
 
 test("a Python problem is a function: Run on the examples, Submit on every case", async ({

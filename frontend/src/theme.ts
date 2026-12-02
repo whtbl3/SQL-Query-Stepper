@@ -172,15 +172,10 @@ const THEME_KEY = "chalkline.theme";
 
 export type Theme = "light" | "dark";
 
-/** The chosen theme; with no choice, the system's colour scheme decides. */
+/** One theme since 2026-12-02: the app is dark only (Midnight, learn/midnight.css). A choice an
+ *  older visit stored is ignored. */
 export function readTheme(): Theme {
-  try {
-    const stored = localStorage.getItem(THEME_KEY);
-    if (stored === "light" || stored === "dark") return stored;
-  } catch {
-    // No storage: follow the system.
-  }
-  return window.matchMedia?.("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  return "dark";
 }
 
 export function applyTheme(theme: Theme, remember: boolean): void {

@@ -48,9 +48,9 @@ test("the Home Sandbox steps on its own, each step can be clicked, it speaks Eng
     if (column === "amount") {
       await expect(sandbox.locator(".result-note")).toHaveCSS(
         "background-color",
-        "rgb(23, 58, 66)",
+        "rgb(23, 26, 52)",
       );
-      await expect(sandbox.locator(".result-note")).toHaveCSS("color", "rgb(245, 241, 232)");
+      await expect(sandbox.locator(".result-note")).toHaveCSS("color", "rgb(248, 250, 252)");
     }
   }
   expect(await (await page.request.get("/api/tables")).json()).toEqual(tables);

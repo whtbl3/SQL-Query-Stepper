@@ -1,14 +1,25 @@
 import { type ReactNode, useCallback, useEffect, useState } from "react";
-import { PracticeStatusIcon } from "../../content/PracticeStatusIcon";
 import type { PythonSolution } from "../../content/adapters";
 import type { PythonExercise } from "../../content/contract";
 import { type ContentLang, useContentLang } from "../../content/lang";
 import { PremiumGate } from "../premium/Premium";
 import "../../content/practice-editor.css";
 import { FilterSelect } from "../FilterSelect";
-import { PracticeHero } from "../PracticeHero";
 import { PASSED_KEY, PROGRESS_SYNCED, keepsProgress, progressChanged } from "../cloud";
 import { hrefOf } from "../router";
+import {
+  LIBRARY_WORDS,
+  LibraryIndex,
+  STATUSES,
+  STATUS_LABEL,
+  SolvedSummary,
+  type Status,
+  StatusMark,
+  TopicGroup,
+  countLevels,
+  countStatuses,
+  useFolded,
+} from "./LibraryIndex";
 import {
   type FunctionExample,
   type FunctionResult,
@@ -165,11 +176,17 @@ export function PythonInterviewLibrary({ switcher }: { switcher: ReactNode }) {
   const [query, setQuery] = useState("");
   const [topic, setTopic] = useState<string | null>(null);
   const [difficulty, setDifficulty] = useState<string | null>(null);
+  const [status, setStatus] = useState<Status | null>(null);
+  const [isFolded, fold_] = useFolded();
   if (!list) return <Loading error={error} retry={retry} />;
+  const statusOf = (p: { id: string }): Status =>
+    // A Python draft is not kept, so a problem is solved or not started (2026-12-02).
+    passed.includes(p.id) ? "solved" : "todo";
   const needle = fold(query.trim());
   const shown = list.filter(
     (p) =>
       (!difficulty || p.difficulty === difficulty) &&
+      (!status || statusOf(p) === status) &&
       fold(
         [
           p.title,
@@ -186,123 +203,139 @@ export function PythonInterviewLibrary({ switcher }: { switcher: ReactNode }) {
     .map((tag) => ({ tag, items: shown.filter((p) => p.topic === tag) }))
     .filter((g) => g.items.length > 0 && (!topic || g.tag === topic));
   const solved = (p: PythonProblem) => passed.includes(p.id);
+  // The library speaks the content language (2026-12-02).
+  const ui = contentLang;
+  const words = LIBRARY_WORDS[ui];
   return (
-    <main className="ui page practice iv-library" lang="en">
-      <PracticeHero
-        title="Python interviews."
-        accent="Explain your algorithm."
-        lead="Classic coding-interview problems in Python. Write the function, run it on the examples, then submit it to hidden tests that include edge cases and large inputs."
-        process={[
-          "Read the problem and its example",
-          "Write the function and run it",
-          "Submit it to the hidden tests",
-        ]}
-      >
-        {switcher}
-        <p className="iv-library-stats">
-          <span>
-            <strong>{list.length}</strong> problems
-          </span>
-          <span>
-            <strong>{topics.length}</strong> tags
-          </span>
-          <span>
-            <strong>{list.filter(solved).length}</strong> solved
-          </span>
-        </p>
-      </PracticeHero>
-      <div className="practice-catalog iv-library-body">
-        <section className="iv-catalog" aria-label="Problem library">
-          <div className="iv-filters">
-            <label className="iv-search">
-              <svg viewBox="0 0 20 20" width="16" height="16" fill="none" aria-hidden="true">
-                <circle cx="8.5" cy="8.5" r="5.5" stroke="currentColor" strokeWidth="1.5" />
-                <path d="m13 13 4 4" stroke="currentColor" strokeWidth="1.5" />
-              </svg>
-              <span className="visually-hidden">Search problems, tags or patterns…</span>
-              <input
-                type="search"
-                value={query}
-                placeholder="Search problems, tags or patterns…"
-                onChange={(event) => setQuery(event.target.value)}
-              />
-            </label>
-            <FilterSelect
-              locale="en"
-              label="Difficulty"
-              allLabel="All levels"
-              countWord="Difficulty"
-              options={(["Easy", "Medium", "Hard"] as const).map((id) => ({
-                id,
-                label: id,
-                tag: `exercise-tag level-${id.toLowerCase()}`,
-              }))}
-              value={difficulty}
-              onChange={setDifficulty}
-            />
-          </div>
-          <nav className="iv-tags" aria-label="Tags">
-            <button type="button" aria-pressed={!topic} onClick={() => setTopic(null)}>
-              All <span>{shown.length}</span>
-            </button>
-            {topics.map((tag) => {
-              const count = shown.filter((p) => p.topic === tag).length;
-              return (
-                <button
-                  key={tag}
-                  type="button"
-                  aria-pressed={topic === tag}
-                  disabled={count === 0}
-                  onClick={() => setTopic(topic === tag ? null : tag)}
-                >
-                  {topicOf(tag, contentLang)} <span>{count}</span>
-                </button>
-              );
-            })}
-          </nav>
-          {groups.map((group) => {
-            const headingId = `iv-py-${fold(group.tag).replace(/\W+/g, "-")}`;
+    <LibraryIndex
+      lang={ui}
+      title={ui === "vi" ? "Phỏng vấn Python." : "Python interviews."}
+      intro={
+        ui === "vi"
+          ? "Các bài phỏng vấn lập trình kinh điển bằng Python. Viết hàm, chạy thử trên ví dụ, rồi nộp cho bộ test ẩn có cả trường hợp biên và dữ liệu lớn."
+          : "Classic coding-interview problems in Python. Write the function, run it on the examples, then submit it to hidden tests that include edge cases and large inputs."
+      }
+      label={words.library}
+      tags={
+        <nav className="iv-tags" aria-label="Tags">
+          <button type="button" aria-pressed={!topic} onClick={() => setTopic(null)}>
+            {words.all} <span>{shown.length}</span>
+          </button>
+          {topics.map((tag) => {
+            const count = shown.filter((p) => p.topic === tag).length;
             return (
-              <section key={group.tag} className="iv-group" aria-labelledby={headingId}>
-                <header className="iv-group-head">
-                  <h2 id={headingId}>{topicOf(group.tag, contentLang)}</h2>
-                  <span>
-                    {group.items.length} problems · {group.items.filter(solved).length}/
-                    {group.items.length} done
-                  </span>
-                </header>
-                <ol className="iv-rows">
-                  {group.items.map((p, index) => (
-                    <li key={p.id} data-passed={solved(p) || undefined}>
-                      <span className="iv-state" aria-label={solved(p) ? "Solved" : undefined}>
-                        {solved(p) ? <PracticeStatusIcon /> : <span className="iv-open" />}
-                      </span>
-                      <span className="iv-number">{String(index + 1).padStart(2, "0")}</span>
-                      <a
-                        className="iv-problem-title"
-                        href={hrefOf({ name: "practice", area: "interviews", item: p.id })}
-                      >
-                        {titleOf(p, contentLang)}
-                      </a>
-                      <span className="iv-pattern">{patternOf(p, contentLang)}</span>
-                      <span className={`exercise-tag level-${p.difficulty.toLowerCase()}`}>
-                        {p.difficulty}
-                      </span>
-                      <span className="iv-duration">
-                        {p.locked ? <span className="pm-lock">Premium</span> : `${p.minutes} min`}
-                      </span>
-                    </li>
-                  ))}
-                </ol>
-              </section>
+              <button
+                key={tag}
+                type="button"
+                aria-pressed={topic === tag}
+                disabled={count === 0}
+                onClick={() => setTopic(topic === tag ? null : tag)}
+              >
+                {topicOf(tag, contentLang)} <span>{count}</span>
+              </button>
             );
           })}
-          {groups.length === 0 && (
-            <p className="iv-empty">No matching problems. Try another search or filter.</p>
-          )}
-        </section>
-      </div>
-    </main>
+        </nav>
+      }
+      toolbar={
+        <>
+          <label className="iv-search">
+            <svg viewBox="0 0 20 20" width="16" height="16" fill="none" aria-hidden="true">
+              <circle cx="8.5" cy="8.5" r="5.5" stroke="currentColor" strokeWidth="1.5" />
+              <path d="m13 13 4 4" stroke="currentColor" strokeWidth="1.5" />
+            </svg>
+            <span className="visually-hidden">{words.search}</span>
+            <input
+              type="search"
+              value={query}
+              placeholder={words.search}
+              onChange={(event) => setQuery(event.target.value)}
+            />
+          </label>
+          <FilterSelect
+            locale={ui}
+            label={words.difficulty}
+            allLabel={words.allLevels}
+            countWord={words.difficulty}
+            options={(["Easy", "Medium", "Hard"] as const).map((id) => ({
+              id,
+              label: words.levels[id],
+              tag: `exercise-tag level-${id.toLowerCase()}`,
+            }))}
+            value={difficulty}
+            onChange={setDifficulty}
+          />
+          <FilterSelect
+            locale={ui}
+            label={words.status}
+            allLabel={words.allStatuses}
+            countWord={words.status}
+            options={STATUSES.filter((id) => id !== "started").map((id) => ({
+              id,
+              label: STATUS_LABEL[ui][id],
+            }))}
+            value={status}
+            onChange={(value) => setStatus(value as Status | null)}
+          />
+          {switcher}
+        </>
+      }
+      summary={
+        <SolvedSummary
+          counts={countStatuses(list, statusOf)}
+          total={list.length}
+          levels={countLevels(list)}
+          lang={ui}
+        />
+      }
+    >
+      {groups.map((group) => (
+        <TopicGroup
+          key={group.tag}
+          id={`iv-py-${fold(group.tag).replace(/\W+/g, "-")}`}
+          title={topicOf(group.tag, contentLang)}
+          open={!isFolded(group.tag)}
+          onToggle={() => fold_(group.tag)}
+          meta={
+            <span className="iv-group-meta">
+              <span>
+                {group.items.length} {words.problems}
+              </span>
+              <span>
+                {group.items.filter(solved).length}/{group.items.length} {words.done}
+              </span>
+            </span>
+          }
+        >
+          <ol className="iv-rows">
+            {group.items.map((p, index) => (
+              <li key={p.id} data-passed={solved(p) || undefined} data-status={statusOf(p)}>
+                <StatusMark status={statusOf(p)} lang={ui} />
+                <span className="iv-number">{String(index + 1).padStart(2, "0")}</span>
+                <a
+                  className="iv-problem-title"
+                  href={hrefOf({ name: "practice", area: "interviews", item: p.id })}
+                >
+                  {titleOf(p, contentLang)}
+                </a>
+                <span className="iv-pattern">{patternOf(p, contentLang)}</span>
+                <span className={`exercise-tag level-${p.difficulty.toLowerCase()}`}>
+                  {words.levels[p.difficulty as "Easy" | "Medium" | "Hard"] ?? p.difficulty}
+                </span>
+                <span className="iv-duration">
+                  {p.locked ? (
+                    <span className="pm-lock">Premium</span>
+                  ) : (
+                    `${p.minutes} ${words.minutes}`
+                  )}
+                </span>
+              </li>
+            ))}
+          </ol>
+        </TopicGroup>
+      ))}
+      {groups.length === 0 && <p className="iv-empty">{words.empty}</p>}
+    </LibraryIndex>
   );
 }
 

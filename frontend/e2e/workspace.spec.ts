@@ -36,9 +36,7 @@ test("VI and EN share the grouping diagram with localized alt text", async ({ pa
   await expect(trace).toHaveCSS("opacity", "0");
 });
 
-test("the SQL diagram uses the lesson theme even when the system stays light", async ({
-  page,
-}, testInfo) => {
+test("the SQL diagram is dark even when the system stays light", async ({ page }, testInfo) => {
   await page.emulateMedia({ colorScheme: "light", reducedMotion: "reduce" });
   await page.goto("/#/lesson/basic-41/learn");
   const diagram = page.getByRole("img", { name: /Đơn 10 và 11 nhập vào nhóm/ });
@@ -47,7 +45,7 @@ test("the SQL diagram uses the lesson theme even when the system stays light", a
     .poll(() => diagram.evaluate((image) => (image as HTMLImageElement).naturalWidth))
     .toBeGreaterThan(0);
 
-  const tileColor = async (theme: "light" | "dark") => {
+  const tileColor = async (theme: "dark") => {
     const screenshot = await diagram.screenshot({
       path: testInfo.outputPath(`${theme}.png`),
     });
@@ -65,18 +63,16 @@ test("the SQL diagram uses the lesson theme even when the system stays light", a
     }, screenshot.toString("base64"));
   };
 
-  await expect(diagram).toHaveCSS("color-scheme", "light");
-  expect(await tileColor("light")).toEqual([252, 249, 240, 255]);
-  await page.getByRole("button", { name: "Switch to dark theme" }).click();
+  // One theme since 2026-12-02: the app is dark whatever the system says, and has no switch.
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await expect(page.getByRole("button", { name: /Switch to (light|dark) theme/ })).toHaveCount(0);
   await expect(diagram).toHaveCSS("color-scheme", "dark");
-  expect(await tileColor("dark")).toEqual([38, 65, 73, 255]);
+  const [red, green, blue] = await tileColor("dark");
+  expect(Math.max(red, green, blue)).toBeLessThan(80);
 });
 
-test("the database architecture follows the lesson language and theme", async ({
-  page,
-}, testInfo) => {
+test("the database architecture follows the lesson language", async ({ page }, testInfo) => {
   await page.emulateMedia({ colorScheme: "light", reducedMotion: "reduce" });
-  await page.addInitScript(() => localStorage.setItem("chalkline.theme", "dark"));
   await page.goto("/#/lesson/basic-01/learn");
   const diagram = page.locator("figure.database-architecture");
   await expect(diagram).toHaveAttribute("lang", "vi");
@@ -95,9 +91,7 @@ test("the database architecture follows the lesson language and theme", async ({
     ["mobile", 360],
   ] as const) {
     await page.setViewportSize({ width, height: 860 });
-    const fills = [];
-    for (const theme of ["light", "dark"] as const) {
-      await page.getByRole("button", { name: `Switch to ${theme} theme` }).click();
+    for (const theme of ["dark"] as const) {
       await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
       await diagram.scrollIntoViewIfNeeded();
       const geometry = await diagram.evaluate((figure) => {
@@ -121,12 +115,10 @@ test("the database architecture follows the lesson language and theme", async ({
       expect(Math.max(...geometry.tableColumns) - Math.min(...geometry.tableColumns)).toBeLessThan(
         1,
       );
-      fills.push(geometry.engine);
       await diagram.screenshot({
         path: testInfo.outputPath(`${size}-${theme}.png`),
       });
     }
-    expect(fills[0]).not.toBe(fills[1]);
   }
 });
 
@@ -159,7 +151,7 @@ test("SQL visual pedagogy · JOIN changes rows and NULL padding", async ({ page 
     .getByRole("group", { name: "Content language" })
     .getByRole("button", { name: "EN" })
     .click();
-  await page.getByRole("button", { name: "Switch to dark theme" }).click();
+  // Dark only since 2026-12-02: no switch to press.
   await page.setViewportSize({ width: 360, height: 900 });
   await expect(visual).toHaveAttribute("lang", "en");
   await expect(visual.getByRole("radio", { name: "FULL OUTER JOIN" })).toBeChecked();
@@ -191,7 +183,7 @@ test("SQL visual pedagogy · frame changes by row, mode and partition", async ({
     .getByRole("group", { name: "Content language" })
     .getByRole("button", { name: "EN" })
     .click();
-  await page.getByRole("button", { name: "Switch to dark theme" }).click();
+  // Dark only since 2026-12-02: no switch to press.
   await page.setViewportSize({ width: 360, height: 900 });
   await expect(visual).toHaveAttribute("lang", "en");
   await expect(visual.getByRole("radio", { name: "Entire partition" })).toBeChecked();

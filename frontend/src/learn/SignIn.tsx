@@ -1,6 +1,5 @@
 import { type FormEvent, useEffect, useRef, useState } from "react";
 import { ApiError, googleSignInHref, googleSignInReady } from "../api";
-import { BrandMark } from "./Brand";
 import "./sign-in.css";
 
 /** The sign-in box (spec 043, spec 059; redesigned 2026-11-13): the brand, the shared
@@ -85,7 +84,6 @@ export function SignIn({
         </button>
       )}
       <div className="sign-in-brand">
-        <BrandMark size={48} />
         <h1 id="sign-in-title">Sign in to Chalkline</h1>
         {reason && <p className="sign-in-reason">{reason}</p>}
       </div>

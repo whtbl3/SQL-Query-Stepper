@@ -88,20 +88,6 @@
   background: var(--color-accent-soft, color-mix(in srgb, var(--color-accent) 14%, transparent));
   color: var(--color-accent);
 }
-/* The library's counts, on the board under the lead (PracticeHero, 2026-11-13). */
-.practice-hero .iv-library-stats {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px 32px;
-  margin: 26px 0 0;
-  color: var(--landing-muted);
-  font-size: 13px;
-}
-.practice-hero .iv-library-stats strong {
-  margin-right: 6px;
-  color: var(--color-chalk-white);
-  font: 500 16px / 1.5 var(--font-code);
-}
 .iv-catalog {
   border: 1px solid var(--color-line);
   border-radius: 10px;
@@ -211,13 +197,14 @@
 :root .iv-group-head h2 {
   margin: 0;
   color: var(--color-text);
-  font: 600 12px / 1.4 var(--font-body);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font: 600 15px / 1.4 var(--font-body);
 }
-.iv-group-head > span {
+.iv-group-head > .iv-group-meta {
+  display: inline-flex;
+  gap: var(--space-md);
   color: var(--color-muted);
-  font: 11px / 1.4 var(--font-code);
+  font: 13px / 1.4 var(--font-body);
+  font-variant-numeric: tabular-nums;
 }
 .iv-rows {
   margin: 0;
@@ -257,7 +244,8 @@
 }
 .iv-rows .iv-number {
   color: var(--color-faint);
-  font: 11px / 1 var(--font-code);
+  font: 12px / 1 var(--font-body);
+  font-variant-numeric: tabular-nums;
 }
 .iv-problem-title {
   overflow: hidden;
@@ -289,7 +277,8 @@
 }
 .iv-duration {
   color: var(--color-muted);
-  font: 11px / 1 var(--font-code);
+  font: 12px / 1 var(--font-body);
+  font-variant-numeric: tabular-nums;
   text-align: right;
   white-space: nowrap;
 }
@@ -1299,4 +1288,312 @@
 .exercise-console[data-busy] > :not(.iv-progress) {
   opacity: 0.45;
   transition: opacity 0.15s;
+}
+
+/* ---------- The library as the page (2026-12-02, option B) ----------
+   No hero: the title, one sentence and the tags down the left; the search, the filters, the
+   SQL / Python switch and the solved count above the problems on the right. */
+.practice.page.iv-index-page {
+  padding: 0;
+}
+.iv-index {
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1fr);
+  gap: var(--space-2xl);
+  /* The bar's own measure and edges, so the page lines up under it. */
+  width: min(100% - 72px, var(--home-measure));
+  margin-inline: auto;
+  padding: var(--space-xl) 0 var(--space-3xl);
+}
+/* The page holds still under the bar (2026-12-02): the tags scroll on their own on the left,
+   and on the right the toolbar and the summary stay put while the list scrolls in its own
+   box, each topic's head held at the box's top as its rows pass under it. */
+@media (min-width: 901px) {
+  .iv-index {
+    height: calc(100dvh - var(--learn-bar-height, 76px));
+    padding-bottom: 0;
+  }
+  .iv-side,
+  .iv-index-page .iv-catalog {
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-line-2) transparent;
+  }
+  .iv-side {
+    padding-right: var(--space-xs);
+  }
+  .iv-index-main {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    padding-bottom: var(--space-xl);
+  }
+  .iv-index-page .iv-catalog {
+    flex: 1 1 auto;
+  }
+  .iv-index-page .iv-group-head {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: var(--color-surface);
+  }
+}
+:root .ui .iv-side h1 {
+  margin: 0 0 var(--space-xs);
+  min-width: 0;
+  overflow-wrap: break-word;
+  font: 600 1.75rem / 1.15 var(--font-body);
+  letter-spacing: -0.03em;
+  color: var(--color-text);
+}
+.ui .iv-side-intro {
+  margin: 0 0 var(--space-lg);
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+  line-height: 1.55;
+}
+/* The tags, one per line: the chosen one lifted with an emerald edge. */
+.iv-index-page .iv-tags {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 0;
+  border: 0;
+}
+:root .ui.iv-index-page .iv-tags button {
+  justify-content: space-between;
+  width: 100%;
+  height: 36px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 6px;
+  color: var(--color-text-2);
+  font: 400 var(--text-sm) / 1 var(--font-body);
+  text-align: left;
+}
+:root .iv-index-page .iv-tags button span {
+  color: var(--color-muted);
+  font: 400 var(--text-sm) / 1 var(--font-body);
+  font-variant-numeric: tabular-nums;
+}
+:root .ui.iv-index-page .iv-tags button:hover:not(:disabled) {
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+:root .ui.iv-index-page .iv-tags button[aria-pressed="true"] {
+  background: var(--color-surface-2);
+  box-shadow: inset 2px 0 0 var(--color-accent);
+  color: var(--color-text);
+}
+:root .ui.iv-index-page .iv-tags button:disabled {
+  opacity: 1;
+  background: none;
+  color: var(--color-faint);
+  cursor: not-allowed;
+}
+.iv-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm);
+  margin-bottom: var(--space-md);
+}
+.iv-toolbar .iv-search {
+  flex: 1 1 320px;
+}
+:root .iv-toolbar .iv-search input {
+  height: 44px;
+  background: var(--color-surface);
+  font-size: var(--text-sm);
+}
+.iv-toolbar .filter-select {
+  gap: 0;
+  min-width: 150px;
+}
+.iv-toolbar .filter-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+:root .iv-toolbar .filter-trigger {
+  min-height: 44px;
+  height: 44px;
+  padding: 0 14px;
+  border-radius: 6px;
+  font-size: var(--text-sm);
+}
+/* The switch as a segmented control, the chosen cell lifted. */
+:root .iv-toolbar .iv-lang-switch {
+  margin: 0;
+  padding: 3px;
+  border-radius: 6px;
+  background: var(--color-surface);
+}
+:root .ui .iv-toolbar .iv-lang-switch button {
+  height: 36px;
+  border-radius: 4px;
+  font-weight: 500;
+}
+:root .ui .iv-toolbar .iv-lang-switch button[aria-pressed="true"] {
+  background: var(--color-surface-2);
+  box-shadow: none;
+}
+.iv-solved {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm) var(--space-lg);
+  margin-bottom: var(--space-md);
+  padding: var(--space-md) var(--space-lg);
+  border: 1px solid var(--color-line);
+  border-radius: 10px;
+  background: var(--color-surface);
+}
+.ui .iv-solved-count {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+}
+.iv-solved-count strong {
+  margin-right: var(--space-2xs);
+  color: var(--color-text);
+  font: 600 var(--text-xl) / 1 var(--font-body);
+  font-variant-numeric: tabular-nums;
+}
+.iv-solved-bar {
+  flex: 1 1 160px;
+  height: 6px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--color-surface-2);
+}
+.iv-solved-bar > span {
+  display: block;
+  height: 100%;
+  background: var(--color-accent);
+  transform-origin: left;
+}
+.iv-solved-levels {
+  display: flex;
+  gap: var(--space-xs);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.iv-index-page .iv-catalog {
+  padding-top: 0;
+}
+/* A topic's name is the button that folds its rows away; the chevron turns when shut. */
+:root .ui .iv-group-head h2 button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  margin: 0 0 0 -4px;
+  padding: 2px 4px;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+:root .ui .iv-group-head h2 button:hover {
+  color: var(--color-accent);
+}
+:root .ui .iv-group-head h2 button:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+.iv-fold {
+  color: var(--color-muted);
+  transition: transform 0.15s ease;
+}
+.iv-group[data-open="false"] .iv-fold {
+  transform: rotate(-90deg);
+}
+.iv-group[data-open="false"] .iv-group-head {
+  padding-bottom: 18px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .iv-fold {
+    transition: none;
+  }
+}
+@media (max-width: 900px) {
+  .iv-index {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-lg);
+    width: min(100% - 36px, var(--home-measure));
+    padding: var(--space-lg) 0 var(--space-2xl);
+  }
+  /* One row that scrolls sideways, so the problems still start on the first screen. */
+  .iv-index-page .iv-tags {
+    flex-direction: row;
+    flex-wrap: nowrap;
+    gap: var(--space-xs);
+    margin-inline: -18px;
+    padding: 0 18px var(--space-2xs);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  :root .ui.iv-index-page .iv-tags button {
+    flex: none;
+  }
+  :root .ui.iv-index-page .iv-tags button {
+    width: auto;
+    gap: var(--space-xs);
+    border: 1px solid var(--color-line);
+    border-radius: 999px;
+  }
+  :root .ui.iv-index-page .iv-tags button[aria-pressed="true"] {
+    border-color: var(--color-accent);
+    box-shadow: none;
+  }
+}
+@media (max-width: 540px) {
+  .iv-toolbar .iv-search {
+    flex-basis: 100%;
+  }
+  .iv-toolbar .filter-select {
+    flex: 1;
+    min-width: 0;
+  }
+}
+
+/* The status of a problem: a check when solved, a ring half filled in amber when a draft is
+   written, an empty ring before. */
+.iv-state[data-status="started"] {
+  color: var(--color-warning);
+}
+.iv-open.iv-half {
+  border-color: currentColor;
+  background: linear-gradient(90deg, currentColor 50%, transparent 50%);
+}
+/* The summary: solved and in progress, the bar in emerald with the amber of the started
+   ones after it. */
+.ui .iv-solved-started {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+}
+.iv-solved-started strong {
+  margin-right: var(--space-2xs);
+  color: var(--color-warning);
+  font: 600 var(--text-lg) / 1 var(--font-body);
+  font-variant-numeric: tabular-nums;
+}
+.iv-solved-bar {
+  position: relative;
+}
+.iv-solved-bar > span {
+  position: absolute;
+  inset: 0;
+}
+.iv-solved-bar > span.started {
+  background: var(--color-warning);
 }

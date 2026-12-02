@@ -46,7 +46,8 @@ export function BrandMark({ size = 24 }: { size?: number }) {
   );
 }
 
-/** The mark and the wordmark side by side. */
+/** The wordmark alone: since 2026-12-02 the bar shows the name, not the mark (the mark stays
+ *  as the favicon). */
 export function BrandLockup({
   height = 28,
   onDark = false,
@@ -60,7 +61,6 @@ export function BrandLockup({
       style={{ fontSize: height * 0.82 }}
       aria-hidden="true"
     >
-      <BrandMark size={height} />
       <span className="brand-word">chalkline</span>
     </span>
   );

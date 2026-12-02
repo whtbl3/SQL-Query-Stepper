@@ -1,3 +1,7 @@
+/* Hallmark · shape: Index-First (draw 6cf936, Conversational FAQ swapped: the library is the page) · genre: modern-minimal · theme: brand (Midnight, the user's palette: navy #0A1022, emerald #34D399, Geist and JetBrains Mono) · redesign: full · scope: page (/, #/practice/interviews, #/practice/modeling) · hero: Banner · signature: the library itself on the first screen · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H4 E4 S3 R4 V3 · weakest: S, the library rows below keep their composition */
+/* Hallmark · waive 8 · kept sequence · the sections keep their order: the head, then the library, as the content asks */
+/* Hallmark · waive 38iii · the span is a second line at a second size, one colour · the head reads as two lines, the second 0.62em in the same ink, the fix the gate names */
 /* The Practice pages (PracticePage.tsx): Data Modeling and Interviews, in Home's language:
    a green board for what the area trains, then its exercises on the paper ground. */
 .practice.page {
@@ -9,70 +13,84 @@
   width: var(--home-measure);
 }
 
-/* ---------- The board ---------- */
-.practice-hero {
-  --landing-line: color-mix(in srgb, var(--color-mint-chalk) 27%, transparent);
-  --landing-muted: color-mix(in srgb, var(--color-mint-chalk) 62%, var(--color-chalk-white));
-  --landing-accent: var(--color-yellow-chalk);
-  --color-focus: var(--color-yellow-chalk);
-  position: relative;
-  isolation: isolate;
+/* ---------- The head (Hallmark redesign 2026-12-02) ----------
+   A banner, not a board: the title, its second line a size down, the lead and the counts on
+   the left; the three steps as one row on the right; the library starts on the first screen.
+   One lift of the navy ground, no ruling, no chalk line. */
+:root .practice.page .practice-hero {
+  --landing-line: var(--color-line);
+  --landing-muted: var(--color-muted);
+  --landing-accent: var(--color-accent);
+  --color-focus: var(--color-accent);
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 380px);
-  align-items: center;
-  gap: clamp(32px, 6vw, 112px);
-  padding: clamp(56px, 9svh, 104px) var(--home-gutter) clamp(72px, 11svh, 128px);
-  background-color: var(--color-board-green);
-  background-image: linear-gradient(90deg, #cbe5d316 1px, transparent 1px),
-    linear-gradient(#cbe5d316 1px, transparent 1px),
-    linear-gradient(90deg, #cbe5d30e 1px, transparent 1px),
-    linear-gradient(#cbe5d30e 1px, transparent 1px);
-  background-size: 68px 68px, 68px 68px, 272px 272px, 272px 272px;
-  background-position: left bottom;
-  color: var(--color-chalk-white);
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  align-items: end;
+  gap: var(--space-xl) var(--space-3xl);
+  padding: var(--space-2xl) var(--home-gutter) var(--space-xl);
+  background: var(--color-surface);
+  color: var(--color-text);
 }
-.ui .practice-hero h1 {
-  margin-block: 28px 22px;
+:root .ui.page .practice-hero h1 {
+  margin: 0 0 var(--space-md);
+  min-width: 0;
+  overflow-wrap: break-word;
   font-family: var(--font-body);
-  font-size: clamp(44px, 5.4vw, 80px);
-  font-weight: 800;
-  letter-spacing: -0.07em;
-  line-height: 1.06;
-  color: var(--color-chalk-white);
+  font-size: clamp(2.25rem, 3.6vw, 3.25rem);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  text-wrap: balance;
+  color: var(--color-text);
 }
-.practice-hero h1 span {
+:root .ui.page .practice-hero h1 span {
   display: block;
-  color: var(--color-yellow-chalk);
+  margin-top: var(--space-2xs);
+  font-size: 0.62em;
+  color: var(--color-text);
 }
-.ui .practice-hero .lead {
-  max-width: 600px;
-  color: var(--landing-muted);
-  font-size: 15px;
-  line-height: 1.8;
+:root .ui.page .practice-hero .lead {
+  max-width: 60ch;
+  color: var(--color-muted);
+  font-size: var(--text-md);
+  line-height: 1.6;
 }
-.practice-process {
+:root .practice.page .practice-process {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-md);
   margin: 0;
   padding: 0;
-  border-top: 1px solid var(--landing-line);
   list-style: none;
 }
-.practice-process li {
+:root .practice.page .practice-process li {
   display: flex;
-  align-items: baseline;
-  gap: 20px;
-  padding-block: 16px;
-  border-bottom: 1px solid var(--landing-line);
-  font-size: 15px;
-  font-weight: 600;
+  flex-direction: column;
+  gap: var(--space-xs);
+  padding: var(--space-md);
+  border-radius: var(--radius-card);
+  background: var(--color-surface-2);
+  color: var(--color-text-2);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  line-height: 1.45;
 }
-.practice-process span {
-  color: var(--color-yellow-chalk);
-  font: 400 11px / 1 var(--font-code);
+:root .practice.page .practice-process span {
+  color: var(--color-accent);
+  font: 600 var(--text-sm) / 1 var(--font-body);
+  font-variant-numeric: tabular-nums;
 }
 
 /* ---------- The exercises ---------- */
 .practice-catalog {
-  padding: clamp(54px, 7vw, 96px) var(--home-gutter);
+  padding: var(--space-xl) var(--home-gutter) clamp(54px, 7vw, 96px);
+}
+/* The library's head in the body face, as the page's own head (theme.css set it in the
+   serif). */
+:root .ui.page .practice-head h2 {
+  font-family: var(--font-body);
+  font-size: clamp(1.75rem, 2.6vw, 2.25rem);
+  font-weight: 600;
+  letter-spacing: -0.03em;
 }
 .practice-head {
   display: flex;
@@ -188,7 +206,7 @@
   height: 8px;
   border-radius: 50%;
   background: var(--color-mint-chalk);
-  box-shadow: inset 0 0 0 1px #0b2e2a40;
+  box-shadow: inset 0 0 0 1px var(--color-line);
 }
 .practice-level.medium::before {
   background: var(--color-yellow-chalk);
@@ -256,14 +274,14 @@
   border-radius: 6px;
   background: var(--color-paper-white);
   color: var(--color-graphite-ink);
-  box-shadow: 0 30px 60px -30px #0b2e2a80;
+  box-shadow: 0 30px 60px -30px var(--color-shadow);
 }
 .practice-dialog[open] {
   display: flex;
   flex-direction: column;
 }
 .practice-dialog::backdrop {
-  background: #0b2e2a99;
+  background: var(--color-scrim);
 }
 .practice-dialog > header {
   display: flex;
@@ -469,8 +487,20 @@
   }
 }
 @media (max-width: 900px) {
-  .practice-hero {
+  :root .practice.page .practice-hero {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 640px) {
+  :root .practice.page .practice-process {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-xs);
+  }
+  :root .practice.page .practice-process li {
+    flex-direction: row;
+    align-items: baseline;
+    gap: var(--space-sm);
+    padding: var(--space-sm) var(--space-md);
   }
   .practice-search {
     max-width: none;
@@ -505,8 +535,8 @@
   text-decoration: none;
 }
 .modeling-page.page {
-  --mw-ok: #39724f;
-  --mw-bad: #a3444a;
+  --mw-ok: var(--color-success);
+  --mw-bad: var(--color-error);
   --mw-card: var(--color-surface);
   --mw-sunk: var(--color-bg);
   --mw-raised: var(--color-surface-2);
@@ -518,23 +548,15 @@
     --color-accent-soft,
     color-mix(in srgb, var(--color-accent) 14%, transparent)
   );
-  --mw-shadow: color-mix(in srgb, #000 16%, transparent);
+  --mw-shadow: var(--color-shadow);
   max-width: none;
   padding: 0 var(--gutter) 32px;
   color: var(--mw-ink);
 }
-/* Dark: the SQL lesson's lifted ground (theme.css, "Lesson ground"), so the two
-   workspaces read as one product. */
+/* Dark: the lesson's lifted ground (midnight.css), so the two workspaces read as one
+   product. */
 :root[data-theme="dark"] .modeling-page.page {
-  --color-bg: #1e363e;
-  --color-surface: #264149;
-  --color-surface-2: #2e4c55;
-  --color-surface-3: #375862;
-  --color-line: #3b5f69;
   background: var(--color-bg);
-  --mw-ok: var(--color-success);
-  --mw-bad: var(--color-error);
-  --mw-shadow: color-mix(in srgb, #000 45%, transparent);
 }
 /* The head of a lesson's practice (practice-editor.css): the same padding, crumbs and title,
    so the three workspaces start at the same place. */
@@ -888,8 +910,8 @@
 /* Dark: the diagram sits on the code editor's ground (code-surface.css, --sandbox-shell),
    so the cards stand out the way the editor's text does. */
 :root[data-theme="dark"] .er-canvas {
-  --mw-sunk: color-mix(in srgb, var(--color-board-green) 74%, black);
-  --mw-shadow: color-mix(in srgb, #000 60%, transparent);
+  --mw-sunk: var(--color-editor);
+  --mw-shadow: var(--color-shadow);
   background: var(--mw-sunk);
 }
 /* The chalkboard ruling: 68px cells (the Practice board's), a finer 17px one inside. */
@@ -1144,12 +1166,11 @@
 }
 .ui .er-pk {
   border: 1px dashed color-mix(in srgb, var(--mw-muted) 55%, transparent);
-  color: var(--mw-muted);
-  opacity: 0.55;
+  color: color-mix(in srgb, var(--mw-muted) 60%, transparent);
   cursor: pointer;
 }
 .ui .er-pk:hover:not(:disabled) {
-  opacity: 1;
+  color: var(--mw-ink);
 }
 .ui .er-pk.on {
   border: 1px solid transparent;
@@ -1609,30 +1630,4 @@
     grid-template-columns: minmax(0, 1fr);
     gap: 2px;
   }
-}
-
-/* ---------- The board on the light theme: paper, as Home's landing (theme.css) ----------
-   The dark green board is the dark theme's alone; on light, the Practice pages open on the
-   same ruled paper, ink and accent as Home (chat 2026-11-13). */
-:root:not([data-theme="dark"]) .practice-hero {
-  --landing-line: var(--color-line);
-  --landing-muted: var(--color-muted);
-  --landing-accent: var(--color-accent);
-  --color-focus: var(--color-accent);
-  background-color: var(--color-bg);
-  background-image: linear-gradient(90deg, #29251910 1px, transparent 1px),
-    linear-gradient(#29251910 1px, transparent 1px),
-    linear-gradient(90deg, #2925190a 1px, transparent 1px),
-    linear-gradient(#2925190a 1px, transparent 1px);
-  color: var(--color-text);
-}
-:root:not([data-theme="dark"]) .ui .practice-hero h1 {
-  color: var(--color-text);
-}
-:root:not([data-theme="dark"]) .practice-hero h1 span,
-:root:not([data-theme="dark"]) .practice-process span {
-  color: var(--color-accent);
-}
-:root:not([data-theme="dark"]) .practice-hero .iv-library-stats strong {
-  color: var(--color-text);
 }

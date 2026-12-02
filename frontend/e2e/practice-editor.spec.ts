@@ -148,7 +148,7 @@ test("the practice title selects published topics and keeps the existing quiz ga
   await expect(menu.locator('[aria-current="page"]')).toHaveCount(1);
   await page.screenshot({ path: "/tmp/practice-topics-desktop.png", animations: "disabled" });
   await page.keyboard.press("Escape");
-  await page.getByRole("button", { name: "Switch to dark theme" }).click();
+  // Dark only since 2026-12-02: no switch to press.
   await picker.click();
   await page.screenshot({ path: "/tmp/practice-topics-dark.png", animations: "disabled" });
   await page.keyboard.press("Escape");
@@ -320,7 +320,7 @@ test("schema suggestions include allowed tables and alias columns; syntax colors
     ]);
   expect(new Set(await colors()).size).toBe(3);
   await page.screenshot({ path: "/tmp/practice-syntax-light.png", animations: "disabled" });
-  await page.getByRole("button", { name: "Switch to dark theme" }).click();
+  // Dark only since 2026-12-02: no switch to press.
   expect(new Set(await colors()).size).toBe(3);
   await page.screenshot({ path: "/tmp/practice-syntax-dark.png", animations: "disabled" });
   await setSql("SELECT * FROM customers c WHERE c.");

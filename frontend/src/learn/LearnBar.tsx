@@ -1,55 +1,9 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { type ContentLang, useContentLang } from "../content/lang";
-import { type Theme, applyTheme, currentTheme } from "../theme";
 import { BrandLockup } from "./Brand";
 import { Avatar, ChalkIcon, useRewards } from "./Dashboard";
 import { untilDate, usePremium } from "./premium/Premium";
 import { INTERVIEWS_ONLY, type Route, hrefOf } from "./router";
-
-/** Sáng / tối: the choice is remembered; with none, the system's setting decides. */
-function ThemeToggle() {
-  const [theme, setTheme] = useState<Theme>(currentTheme);
-  const next: Theme = theme === "dark" ? "light" : "dark";
-  const label = next === "dark" ? "Switch to dark theme" : "Switch to light theme";
-  return (
-    <button
-      type="button"
-      className="theme-toggle"
-      aria-label={label}
-      title={label}
-      onClick={() => {
-        applyTheme(next, true);
-        setTheme(next);
-      }}
-    >
-      {theme === "dark" ? (
-        <svg
-          viewBox="0 0 20 20"
-          aria-hidden="true"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.6"
-          strokeLinecap="round"
-        >
-          <circle cx="10" cy="10" r="3.6" />
-          <path d="M10 2.5v2M10 15.5v2M2.5 10h2M15.5 10h2M4.7 4.7l1.4 1.4M13.9 13.9l1.4 1.4M4.7 15.3l1.4-1.4M13.9 6.1l1.4-1.4" />
-        </svg>
-      ) : (
-        <svg
-          viewBox="0 0 20 20"
-          aria-hidden="true"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.6"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        >
-          <path d="M16.5 11.6A6.6 6.6 0 0 1 8.4 3.5a6.6 6.6 0 1 0 8.1 8.1Z" />
-        </svg>
-      )}
-    </button>
-  );
-}
 
 /** Practice's two destinations, under one nav item. It closes on a click outside it and on
  *  Escape, which hands the focus back to the item. */
@@ -289,7 +243,6 @@ export function LearnBar({
           </>
         )}
         <ContentLangSwitch />
-        <ThemeToggle />
         {compact && (
           <details
             className="workspace-menu"

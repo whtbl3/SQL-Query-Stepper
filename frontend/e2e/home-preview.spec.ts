@@ -6,24 +6,18 @@ test.use({ storageState: { cookies: [], origins: [] } });
 const HOME_TITLE = "Learn data. See how it works.";
 
 test("Home uses the Hybrid V8 layout and the Chalk palette", async ({ page }) => {
-  // The dark board is the dark theme's; the light theme puts Home on paper.
+  // Dark only since 2026-12-02 (Midnight): Home sits on the navy board.
   await page.goto("/");
-  await expect(page.locator(".home-landing-content")).toHaveCSS(
-    "background-color",
-    "rgb(246, 241, 227)",
-  );
-  await page.evaluate(() => localStorage.setItem("chalkline.theme", "dark"));
-  await page.reload();
   const hero = page.locator(".home-landing-content");
   const heading = hero.getByRole("heading", { name: HOME_TITLE });
   const sandbox = hero.getByRole("region", { name: "Sandbox" });
   await expect(sandbox.getByRole("table")).toBeVisible();
   await expect(sandbox.getByRole("heading", { name: "Sandbox", exact: true })).toHaveCount(0);
   expect(await page.evaluate(() => window.scrollY)).toBe(0);
-  await expect(hero).toHaveCSS("background-color", "rgb(14, 34, 41)");
+  await expect(hero).toHaveCSS("background-color", "rgb(9, 11, 29)");
   await expect(hero.getByRole("link", { name: "Explore the courses" })).toHaveCSS(
     "background-color",
-    "rgb(169, 211, 229)",
+    "rgb(59, 200, 255)",
   );
   for (const width of [1920, 1440, 800, 390, 320]) {
     await page.setViewportSize({ width, height: 900 });

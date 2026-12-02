@@ -117,7 +117,15 @@ test("Interviews: a tag-grouped library, real SQL, a kept draft and a passed mar
   await page.request.post("/api/session", { data: { name: "admin", password: "admin" } });
   await page.goto("/#/practice/interviews");
   const rows = page.locator(".iv-rows li");
-  // The 16 committed cases and the 41 Chalkline originals (2026-11-27).
+  // The 16 committed cases and the 41 Chalkline originals (2026-11-27), in one list that
+  // scrolls in its own box; a topic's name folds its rows away (2026-12-02).
+  await expect(page.locator(".iv-solved-count")).toContainText("of 57");
+  await expect(rows).toHaveCount(57);
+  const firstTopic = page.locator(".iv-group-head h2 button").first();
+  await firstTopic.click();
+  await expect(firstTopic).toHaveAttribute("aria-expanded", "false");
+  await expect(rows).not.toHaveCount(57);
+  await firstTopic.click();
   await expect(rows).toHaveCount(57);
   await page.getByRole("searchbox").fill("salary");
   await expect(rows).toHaveCount(3);
@@ -152,7 +160,10 @@ test("Interviews: a tag-grouped library, real SQL, a kept draft and a passed mar
     .getByRole("link", { name: /Library/ })
     .first()
     .click();
-  await expect(page.locator(".iv-rows [aria-label='Sample checks passed']")).toHaveCount(1);
+  // The library is paged and marks each problem's status (2026-12-02): find it, then its mark.
+  await page.getByRole("searchbox").fill("Second distinct pay level");
+  await expect(page.locator(".iv-rows li[data-status='solved']")).toHaveCount(1);
+  await expect(page.locator(".iv-solved-count")).toContainText("1 of 57 solved");
 });
 
 test("Interview: a missing problem and the small-screen layout", async ({ page }) => {
