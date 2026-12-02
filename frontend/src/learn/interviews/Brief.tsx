@@ -28,9 +28,9 @@ const COPY = {
 };
 
 /** The brief in the language the learner reads content in (VI|EN, shared with lessons). A
- *  problem without a Vietnamese brief stays English and shows no switch. */
+ *  problem without a Vietnamese brief stays English. The switch is the one in the header. */
 export function BriefView({ brief: both }: { brief: Brief }) {
-  const [chosen, setLang] = useContentLang();
+  const [chosen] = useContentLang();
   const hasVi = Boolean(both.vi && both.en);
   const lang = hasVi ? chosen : "en";
   const brief = both[lang] ?? both.en ?? both.vi;
@@ -38,16 +38,6 @@ export function BriefView({ brief: both }: { brief: Brief }) {
   const copy = COPY[lang];
   return (
     <div className="exercise-instructions iv-brief" lang={lang}>
-      {hasVi && (
-        <fieldset className="iv-brief-lang">
-          <legend className="visually-hidden">Language of the brief</legend>
-          {(["vi", "en"] as const).map((id) => (
-            <button key={id} type="button" aria-pressed={lang === id} onClick={() => setLang(id)}>
-              {id.toUpperCase()}
-            </button>
-          ))}
-        </fieldset>
-      )}
       <div>
         <strong className="exercise-label">{copy.task}:</strong>
         {brief.goal.map((line) => (
