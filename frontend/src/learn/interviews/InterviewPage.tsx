@@ -171,6 +171,11 @@ function CaseTable({
 }) {
   const lacks = (column: string) =>
     other !== undefined && !other.some((o) => o.toLowerCase() === column.toLowerCase());
+  // A column whose every value is a number reads right-aligned, so the digits line up.
+  const numeric = columns.map(
+    (_, at) =>
+      rows.length > 0 && rows.every((row) => row[at] === null || typeof row[at] === "number"),
+  );
   return (
     <section className="iv-case-table">
       <header>
@@ -184,7 +189,11 @@ function CaseTable({
           <thead>
             <tr>
               {columns.map((column) => (
-                <th key={column} data-miss={lacks(column) || undefined}>
+                <th
+                  key={column}
+                  data-miss={lacks(column) || undefined}
+                  className={numeric[columns.indexOf(column)] ? "num" : undefined}
+                >
                   {column}
                 </th>
               ))}
@@ -196,7 +205,10 @@ function CaseTable({
               <tr key={index} data-miss={miss?.[index] || undefined}>
                 {row.map((value, at) => (
                   // biome-ignore lint/suspicious/noArrayIndexKey: cells of a fixed row
-                  <td key={at} className={value === null ? "null" : undefined}>
+                  <td
+                    key={at}
+                    className={value === null ? "null" : numeric[at] ? "num" : undefined}
+                  >
                     {value === null ? "NULL" : cellText(value)}
                   </td>
                 ))}
@@ -1445,6 +1457,7 @@ function InterviewWorkspace({
                   <div
                     className="exercise-work"
                     ref={work}
+                    data-idle={!result && !error && !busy ? "" : undefined}
                     style={{ "--editor-share": `${editorShare * 100}%` } as React.CSSProperties}
                   >
                     <div
