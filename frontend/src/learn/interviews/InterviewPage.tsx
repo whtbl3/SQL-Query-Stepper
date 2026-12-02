@@ -1088,13 +1088,18 @@ function InterviewWorkspace({
     : `chalkline.interviews.sql.${exercise.id}`;
   // SQL starts empty (2026-11-26); a dataframe answer starts from its function, as on LeetCode.
   const starter = python ? pythonStarter(engine, exercise.tables, exercise.entry ?? "solve") : "";
-  const [sql, setSql] = useState(() => stored(draftKey, starter));
+  // A blank draft is no draft: the function to fill in comes back (2026-12-02).
+  const draftOr = (key: string) => {
+    const draft = stored(key, "");
+    return draft.trim() === "" ? starter : draft;
+  };
+  const [sql, setSql] = useState(() => draftOr(draftKey));
   const shownKey = useRef(draftKey);
   // biome-ignore lint/correctness/useExhaustiveDependencies: reload only when the draft changes
   useEffect(() => {
     if (shownKey.current === draftKey) return;
     shownKey.current = draftKey;
-    setSql(stored(draftKey, starter));
+    setSql(draftOr(draftKey));
     setResult(null);
     setError(null);
   }, [draftKey]);
