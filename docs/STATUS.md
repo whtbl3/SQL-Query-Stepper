@@ -10,7 +10,7 @@ _Last updated: 2026-12-02 (stable tag `stable-2026-12-02`: everything below comm
   Oracle VM `chalkline`, ap-tokyo-1, 2 OCPU / 12 GB, 1 uvicorn worker).
 - Deploy: `deploy/push.sh chalkline` from `app/` (builds, rsyncs, runs `interviews-init`,
   `backup.sh`, `df-sandbox.sh`, restarts, copies the accounts DB to `~/chalkline-backups`,
-  updates Vercel). Last deploy: 2026-12-03 (left rail; System Design group with "coming soon" pages, spec 067), Premium OFF (owner: everything free for now).
+  updates Vercel). Last deploy: 2026-12-03 (System Design: Idempotency node with 4 sample questions, spec 067), Premium OFF (owner: everything free for now).
 - Server `.env` (never in git): Google sign-in, `CHALKLINE_PREMIUM=off` (2026-11-28: all free;
   set `on` and restart to bring the gate back),
   `CHALKLINE_OWNER_EMAILS` (the owner's two Google emails; always Premium).
@@ -218,7 +218,16 @@ _Last updated: 2026-12-02 (stable tag `stable-2026-12-02`: everything below comm
   runs each reference through the server's driver, checks it against the crawl's example,
   and keeps 3 shown + hidden cases. Graded in the Python sandbox (`/api/de-track/<id>/run`,
   `/grade`); first pass 2/3/5 chalk by level; answer 5 chalk. Build with `python3.12 -I`.
-  Next phases (spec 066): Spark batch (50), modeling (30), debug/design (20).
+  Spec 066 is to be removed (owner 2026-12-02: "cái cũ tệ"), replaced by spec 067.
+- **System Design (spec 067, started 2026-12-03)**: left-rail group (Roadmap, Patterns ▸ 9
+  groups, Công cụ ▸ 10 tools, Case tổng hợp, Mock), `#/system/<section>[/<id>]`. Vietnamese
+  first; English later. Content `scripts/system_content.py` → `python3 -I
+  scripts/build_system.py` (refuses an item missing a required answer field) →
+  `datasets/system/catalog.json` + `private/grading/system/answers.json`. `/api/system`,
+  `/api/system/<id>/check`: graded on the server, every submit returns the full explanation,
+  a first right answer earns XP 10/20/30 + 1 chalk (`sys-quiz`). Live: Idempotency node, 4
+  sample questions (single, multi, ordering, matching) waiting for the owner's review of tone
+  and difficulty; other nodes show "Sắp ra mắt". 066 not removed yet.
 - **Dashboard and chalk (spec 065, live 2026-11-28)**: Home shows streak/XP-level/chalk/solved
   tiles, a year-of-days heatmap and the chalk panel. Chalk is earned on the server (first
   correct interview submit 2/3/5, lesson exercise 1, 5 to start) and opens an interview's

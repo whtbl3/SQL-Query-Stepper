@@ -1,0 +1,173 @@
+{
+ "sys-idem-partition-retry": {
+  "explain": {
+   "vi": "Nguyên nhân là cách ghi không idempotent: append cộng thêm mỗi lần chạy. Khi mỗi lần chạy sở hữu trọn một partition, ghi đè partition đó là cách đơn giản và rẻ nhất để chạy lại an toàn."
+  },
+  "tradeoff": {
+   "vi": "Mỗi lần chạy phải tính lại toàn bộ partition, kể cả khi chỉ vài dòng thay đổi."
+  },
+  "changes_when": {
+   "vi": "Nếu đơn của ngày cũ còn đến trễ hoặc bị sửa sau đó, cần ghi đè thêm các partition bị ảnh hưởng, hoặc dùng MERGE theo `ma_don` trong một khoảng lookback vài ngày."
+  },
+  "follow_up": {
+   "vi": "Nếu đơn hàng có thể đến trễ tới 3 ngày, bạn đổi thiết kế thế nào?"
+  },
+  "spoken": {
+   "vi": "Lỗi nằm ở chỗ ghi append không idempotent nên retry ghi thêm một lần. Tôi đổi sang ghi đè đúng partition của lần chạy, để chạy lại bao nhiêu lần kết quả vẫn vậy. Cái giá là phải tính lại cả partition; nếu có dữ liệu trễ thì tôi mở rộng phạm vi ghi đè hoặc chuyển sang MERGE trong khoảng lookback."
+  },
+  "kind": "single",
+  "pitfalls": [
+   {
+    "vi": "Quên `spark.sql.sources.partitionOverwriteMode=dynamic`: ở chế độ mặc định (static), `overwrite` xóa mọi partition của bảng chứ không chỉ ngày đang ghi."
+   }
+  ],
+  "correct": [
+   1
+  ],
+  "why": [
+   {
+    "vi": "Chỉ che triệu chứng: bản trùng vẫn nằm trong bảng, mọi người đọc khác phải tự lọc, và mỗi truy vấn tốn thêm công tính toán."
+   },
+   {
+    "vi": "Lần chạy lại thay toàn bộ dữ liệu của ngày đó: chạy 1 lần hay 5 lần đều cho cùng kết quả, và chỉ đụng tới một partition nên rẻ."
+   },
+   {
+    "vi": "Mất khả năng tự phục hồi khi lỗi tạm thời (mạng, executor bị thu hồi), và lần chạy lại bằng tay vẫn nhân đôi dữ liệu."
+   },
+   {
+    "vi": "Đúng về kết quả, nhưng quét và gộp cả bảng mỗi đêm rất tốn khi bảng lớn. Hợp hơn khi đơn hàng có thể đổi trạng thái ở những ngày sau."
+   }
+  ]
+ },
+ "sys-idem-not-idempotent": {
+  "explain": {
+   "vi": "Một thao tác an toàn khi chạy lại nếu kết quả chỉ phụ thuộc dữ liệu đầu vào, không phụ thuộc việc nó đã chạy bao nhiêu lần. Append, cộng dồn và tác động ra bên ngoài đều phụ thuộc số lần chạy."
+  },
+  "tradeoff": {
+   "vi": "Làm cho cộng dồn hay gửi email an toàn cần lưu thêm một bảng khóa đã xử lý, và phải kiểm tra bảng đó trong cùng giao dịch với thao tác chính."
+  },
+  "kind": "multi",
+  "pitfalls": [
+   {
+    "vi": "Kiểm tra khóa rồi mới ghi ở hai bước tách rời: hai lần chạy song song cùng thấy \"chưa có\" và cùng ghi."
+   }
+  ],
+  "correct": [
+   0,
+   2,
+   4
+  ],
+  "why": [
+   {
+    "vi": "Mỗi lần chạy thêm một bản sao của cùng dữ liệu: đây là append thuần."
+   },
+   {
+    "vi": "Lần chạy thứ hai gặp cùng khóa nên chỉ cập nhật lại cùng giá trị: an toàn."
+   },
+   {
+    "vi": "Cộng dồn phụ thuộc trạng thái trước đó: chạy hai lần là cộng hai lần. Cần ghi lại mã giao dịch đã áp dụng (Keyed Idempotency)."
+   },
+   {
+    "vi": "Lần chạy sau thay đúng partition đó bằng cùng kết quả: an toàn."
+   },
+   {
+    "vi": "Email đã gửi không thu hồi được: khách nhận hai email. Cần lưu mã đơn đã gửi và bỏ qua mã đã có."
+   }
+  ]
+ },
+ "sys-idem-rerun-steps": {
+  "explain": {
+   "vi": "Thứ tự cốt lõi: dừng nguồn ghi đè, sửa và kiểm tra logic, chạy lại, đối soát, rồi mới mở lại. Xác định phạm vi và tạm dừng DAG có thể làm theo thứ tự nào cũng được, miễn là trước khi chạy lại."
+  },
+  "tradeoff": {
+   "vi": "Tạm dừng DAG làm dữ liệu hôm nay đến trễ; đổi lại không có hai luồng ghi chồng lên nhau trong lúc sửa."
+  },
+  "follow_up": {
+   "vi": "Nếu không được dừng DAG (bảng phải có số mỗi sáng), bạn sửa 30 ngày cũ thế nào?"
+  },
+  "kind": "ordering",
+  "solution": [
+   1,
+   4,
+   3,
+   5,
+   0,
+   2
+  ],
+  "must": [
+   [
+    1,
+    5
+   ],
+   [
+    4,
+    5
+   ],
+   [
+    3,
+    5
+   ],
+   [
+    5,
+    0
+   ],
+   [
+    0,
+    2
+   ]
+  ],
+  "why": [
+   {
+    "vi": "Đối soát trước khi mở lại, để không ai đọc phải số chưa được kiểm chứng."
+   },
+   {
+    "vi": "Biết phạm vi trước thì mới chạy lại đúng và báo đúng người."
+   },
+   {
+    "vi": "Mở lại cuối cùng, khi dữ liệu đã đúng."
+   },
+   {
+    "vi": "Chạy lại hàng loạt với logic chưa kiểm tra chỉ nhân lỗi lên 30 lần."
+   },
+   {
+    "vi": "Nếu DAG vẫn chạy, lần chạy đêm có thể ghi đè giữa chừng bằng logic cũ."
+   },
+   {
+    "vi": "Ghi đè theo partition nên chạy lại không trùng; giới hạn song song để không làm nghẽn warehouse."
+   }
+  ]
+ },
+ "sys-idem-match-patterns": {
+  "explain": {
+   "vi": "Chọn pattern theo phạm vi thay đổi: theo partition thì ghi đè hoặc xóa nhanh bằng metadata; theo khóa thì merge; tác động ra ngoài thì cần khóa; còn nhiều phần phải hiện cùng lúc thì cần giao dịch hoặc một lớp trỏ."
+  },
+  "tradeoff": {
+   "vi": "Transactional Writer và Proxy cần chỗ lưu cho cả bản cũ lẫn bản mới trong lúc chuyển; Keyed Idempotency cần một kho khóa sống lâu hơn khoảng thời gian event có thể bị giao lại."
+  },
+  "kind": "matching",
+  "solution": [
+   1,
+   3,
+   4,
+   2,
+   0
+  ],
+  "why": [
+   {
+    "vi": "Drop/truncate partition chỉ đổi metadata, nhanh hơn nhiều so với DELETE từng dòng."
+   },
+   {
+    "vi": "Thay đổi rải rác theo khóa, không theo ngày: gộp theo khóa là cách đúng."
+   },
+   {
+    "vi": "Không thể ghi đè một lần trừ tiền: lưu mã event đã xử lý và bỏ qua mã đã thấy."
+   },
+   {
+    "vi": "Commit một lần cho cả lần chạy (như table format Iceberg/Delta) nên không ai thấy kết quả dở dang."
+   },
+   {
+    "vi": "Người đọc đi qua một view hay alias; đổi chỗ nó trỏ tới là chuyển xong, lỗi thì trỏ về bản cũ."
+   }
+  ]
+ }
+}

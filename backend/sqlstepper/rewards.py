@@ -39,6 +39,8 @@ KINDS = {
     "modeling",
     # A Data Engineer track question answered right (spec 066).
     "de-quiz",
+    # A System Design question answered right (spec 067).
+    "sys-quiz",
 }
 MODELING_XP = 30
 # The tool groups a SQL interview answer counts towards.

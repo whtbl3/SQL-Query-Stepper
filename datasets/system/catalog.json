@@ -1,0 +1,174 @@
+{
+ "schema_version": 1,
+ "nodes": [
+  {
+   "id": "pattern:idempotency",
+   "title": {
+    "vi": "Idempotency"
+   },
+   "summary": {
+    "vi": "Chạy lại bao nhiêu lần, kết quả vẫn như nhau."
+   },
+   "reading": {
+    "vi": "Một job dữ liệu sớm muộn gì cũng chạy lại: scheduler retry khi gặp lỗi mạng, người vận hành\nchạy lại một ngày bị lỗi, hay cả một đợt backfill vài tháng. Job **idempotent** khi chạy một\nlần hay năm lần thì bảng đích vẫn y như nhau.\n\nBa câu cần trả lời trước khi chọn cách ghi:\n\n- **Phạm vi của một lần chạy là gì?** Một partition ngày, một tập khóa, hay cả bảng. Lần chạy\n  lại phải thay đúng phạm vi đó, không thừa, không thiếu.\n- **Dữ liệu có thay đổi theo khóa không?** Nếu một bản ghi có thể được cập nhật hoặc xóa ở\n  ngày sau, ghi đè theo ngày là chưa đủ; cần gộp theo khóa (merge).\n- **Kết quả có đi ra ngoài hệ thống không?** Gửi email, gọi API, cộng dồn số dư: những việc\n  này không thể \"ghi đè\", nên cần một khóa để nhận ra việc đã làm rồi.\n\nCác pattern trong nhóm này trả lời từng tình huống:\n\n| Pattern | Ý chính |\n|---|---|\n| Fast Metadata Cleaner | Xóa phạm vi cũ bằng thao tác metadata (drop partition, truncate) rồi ghi lại |\n| Data Overwrite | Ghi đè đúng phạm vi của lần chạy |\n| Merger | Gộp theo khóa: có thì cập nhật, chưa có thì thêm |\n| Stateful Merger | Merger có nhớ trạng thái để xử lý cả xóa và thứ tự thay đổi |\n| Keyed Idempotency | Mỗi sự kiện mang một khóa; khóa đã thấy thì bỏ qua |\n| Transactional Writer | Mọi thứ của một lần chạy hiện ra cùng lúc, hoặc không gì cả |\n| Proxy | Người đọc đi qua một lớp trỏ tới bản dữ liệu hoàn chỉnh gần nhất |\n\nCái giá chung: idempotency thường đổi lấy việc tính lại nhiều hơn (ghi đè cả partition) hoặc\nlưu thêm thông tin (khóa, trạng thái, phiên bản)."
+   },
+   "items": [
+    "sys-idem-partition-retry",
+    "sys-idem-not-idempotent",
+    "sys-idem-rerun-steps",
+    "sys-idem-match-patterns"
+   ]
+  }
+ ],
+ "items": [
+  {
+   "id": "sys-idem-partition-retry",
+   "kind": "single",
+   "node": "pattern:idempotency",
+   "level": "Middle",
+   "skill": "reliability",
+   "minutes": 2,
+   "tags": [
+    "pattern:data-overwrite",
+    "tool:spark",
+    "tool:airflow"
+   ],
+   "prompt": {
+    "vi": "Job Spark mỗi đêm **append** đơn hàng của ngày hôm trước vào bảng `don_hang`, partition theo\n`ngay_dat`. Đêm 15/11 job lỗi ở 70% và Airflow tự retry. Sáng ra, doanh thu ngày 15/11 cao gần\ngấp đôi. Cách sửa nào phù hợp nhất cho lần chạy sau?"
+   },
+   "options": [
+    {
+     "vi": "Thêm `DISTINCT` vào các view và dashboard đọc bảng `don_hang`."
+    },
+    {
+     "vi": "Ghi đè đúng partition `ngay_dat` của lần chạy (dynamic partition overwrite) thay cho append."
+    },
+    {
+     "vi": "Đặt `retries=0` cho task để không bao giờ chạy hai lần."
+    },
+    {
+     "vi": "Chuyển sang `MERGE` theo `ma_don` trên toàn bộ bảng mỗi đêm."
+    }
+   ]
+  },
+  {
+   "id": "sys-idem-not-idempotent",
+   "kind": "multi",
+   "node": "pattern:idempotency",
+   "level": "Junior",
+   "skill": "reliability",
+   "minutes": 2,
+   "tags": [
+    "pattern:keyed-idempotency",
+    "pattern:merger"
+   ],
+   "prompt": {
+    "vi": "Một task có thể bị scheduler chạy lại bất kỳ lúc nào. Những thao tác nào sau đây **sẽ cho kết\nquả sai** nếu task chạy hai lần? Chọn tất cả đáp án đúng."
+   },
+   "options": [
+    {
+     "vi": "`INSERT INTO giao_dich SELECT ... FROM nguon_hom_nay` (không có khóa)."
+    },
+    {
+     "vi": "`MERGE INTO khach_hang USING moi ON ma_kh` (có thì cập nhật, chưa có thì thêm)."
+    },
+    {
+     "vi": "`UPDATE vi_tien SET so_du = so_du + 50000 WHERE ma_kh = 7`."
+    },
+    {
+     "vi": "Ghi đè partition `ngay = '2026-11-15'` bằng kết quả tính lại."
+    },
+    {
+     "vi": "Gửi email \"Đơn hàng đã giao\" cho mỗi đơn có trạng thái `da_giao` hôm nay."
+    }
+   ]
+  },
+  {
+   "id": "sys-idem-rerun-steps",
+   "kind": "ordering",
+   "node": "pattern:idempotency",
+   "level": "Middle",
+   "skill": "operations",
+   "minutes": 3,
+   "tags": [
+    "pattern:data-overwrite",
+    "tool:airflow"
+   ],
+   "prompt": {
+    "vi": "Bảng `doanh_thu_ngay` bị tính sai từ 01/09 đến 30/09 do một lỗi logic, và DAG vẫn đang chạy\nhằng đêm. Job ghi đè theo partition ngày. Sắp xếp các bước để sửa dữ liệu an toàn."
+   },
+   "steps": [
+    {
+     "vi": "Đối soát số dòng và tổng tiền của các ngày đã chạy lại với hệ thống nguồn."
+    },
+    {
+     "vi": "Xác định các partition bị ảnh hưởng (01/09 → 30/09) và các bảng phía sau dùng chúng."
+    },
+    {
+     "vi": "Bật lại DAG và báo cho các bên đang dùng bảng."
+    },
+    {
+     "vi": "Sửa logic và chạy thử trên staging với một vài ngày mẫu."
+    },
+    {
+     "vi": "Tạm dừng DAG để lần chạy đêm nay không ghi đè lên lúc đang sửa."
+    },
+    {
+     "vi": "Chạy lại từng partition bị ảnh hưởng, giới hạn số lần chạy song song."
+    }
+   ]
+  },
+  {
+   "id": "sys-idem-match-patterns",
+   "kind": "matching",
+   "node": "pattern:idempotency",
+   "level": "Senior",
+   "skill": "tradeoff",
+   "minutes": 3,
+   "tags": [
+    "pattern:fast-metadata-cleaner",
+    "pattern:merger",
+    "pattern:keyed-idempotency",
+    "pattern:transactional-writer",
+    "pattern:proxy"
+   ],
+   "prompt": {
+    "vi": "Nối mỗi tình huống với pattern idempotency phù hợp nhất."
+   },
+   "left": [
+    {
+     "vi": "Bảng partition theo ngày rất lớn; lần chạy lại cần xóa ngày cũ thật nhanh trước khi ghi."
+    },
+    {
+     "vi": "Khách hàng có thể đổi địa chỉ bất kỳ lúc nào; bảng đích phải giữ bản mới nhất theo mã khách."
+    },
+    {
+     "vi": "Consumer stream gọi API trừ tiền; cùng một event có thể được giao hai lần."
+    },
+    {
+     "vi": "Một lần chạy ghi 200 file; người đọc không được thấy khi mới có 120 file."
+    },
+    {
+     "vi": "Mỗi lần chạy dựng bảng mới hoàn chỉnh; báo cáo phải chuyển sang bảng mới trong một bước."
+    }
+   ],
+   "right": [
+    {
+     "vi": "Proxy"
+    },
+    {
+     "vi": "Fast Metadata Cleaner"
+    },
+    {
+     "vi": "Transactional Writer"
+    },
+    {
+     "vi": "Merger"
+    },
+    {
+     "vi": "Keyed Idempotency"
+    }
+   ]
+  }
+ ]
+}
