@@ -111,6 +111,16 @@ Chất lượng câu hỏi:
 - **Hints** theo bậc (2 câu cho Junior, 3 câu cho Middle/Senior). Mỗi hint chỉ vào một ràng buộc
   hoặc một trạng thái của hệ thống, không chỉ vào đáp án.
 - `why` giải thích vì sao option đúng hoặc sai *trong đúng tình huống này*.
+- **Độ dài:** `prompt` 70–120 từ, nêu đủ hệ thống, số liệu và ràng buộc; `explain` 60–100 từ theo
+  chuỗi nguyên nhân → cơ chế → hệ quả. `tradeoff`, `changes_when`, `follow_up` là câu hoàn chỉnh,
+  không viết kiểu ghi chú.
+- **Option** của câu Junior cũng phải là một phương án hoàn chỉnh, không chỉ một giá trị trơ trọi
+  (trừ câu hỏi tính toán).
+- `spoken` viết như người nói khi phỏng vấn, tiếng Việt tự nhiên, không chèn cụm tiếng Anh tự đặt
+  ("fast path", "false clean", "disposition").
+- Không mâu thuẫn với bài đọc: nếu bài đọc nói watermark không phải giờ hệ thống, đề không được
+  dùng mốc giờ hệ thống như một quy tắc.
+- Kịch bản dùng năm 2026.
 
 ## 6. Hình minh họa
 
@@ -128,29 +138,84 @@ Hình không được thêm khẳng định mới so với bài đọc.
 
 Trả về đúng ba phần theo thứ tự:
 
-**A. Code Python** dán được vào `scripts/system_content.py`, dùng các helper có sẵn:
-`vi(text)`, `bilingual(vi, en)`, `opt(text, why)`, hằng `J, M, S`, và `P(slug)` cho id pattern
-(đặt `G = "pattern:<family-id>"`). Gồm danh sách `NODES` (node family có `subgroups`, từng node
-pattern có `reading` dùng `bilingual(...)` và `sources`) và danh sách `ITEMS`. Mẫu một node
-pattern:
+**A. Một file Python** tên `system_content_<family-id>.py` (ví dụ `system_content_ingestion.py`),
+đúng schema dưới đây. Build sẽ từ chối file sai schema, nên làm đúng từng khóa:
 
 ```python
-{
-    "id": P("dead-letter"),
-    "kind": "pattern",
-    "group": G,
-    "title": vi("Dead-Letter"),
-    "summary": bilingual("...", "..."),
-    "reading": bilingual("""...""", """..."""),
-    "sources": [
-        {"title": "...", "url": "https://...", "note": "Khẳng định nào trong bài dựa vào nguồn này."},
-    ],
-}
+"""System Design content (spec 067): the <Family> family."""
+
+from system_content import J, M, S, bilingual, opt, vi
+
+G = "pattern:<family-id>"          # ví dụ "pattern:ingestion"
+
+
+def P(slug: str) -> str:
+    return f"{G}/{slug}"
+
+
+NODES = [
+    {
+        "id": G,
+        "kind": "group",           # không phải "family"
+        "title": vi("Ingestion"),
+        "summary": bilingual("...", "..."),
+        "reading": bilingual("""...""", """..."""),
+        "subgroups": [            # mỗi pattern nằm trong đúng một subgroup
+            {"label": bilingual("Nạp toàn bộ", "Full loads"), "items": ["full-loader", "incremental-loader"]},
+        ],
+        "sources": [{"title": "...", "url": "https://...", "note": "..."}],
+    },
+    {
+        "id": P("full-loader"),
+        "kind": "pattern",
+        "group": G,
+        "title": vi("Full Loader"),
+        "summary": bilingual("...", "..."),
+        "reading": bilingual("""...""", """..."""),   # có một dòng "::fig <tên>"
+        "sources": [...],
+    },
+]
+
+QUESTIONS = [                      # không phải ITEMS
+    {
+        "id": "sys-fl-...", "title": vi("..."), "kind": "single",
+        "node": P("full-loader"), "level": J, "skill": "reliability", "minutes": 3,
+        "objective": vi("..."), "tags": ["pattern:full-loader", "tool:spark"],
+        "prompt": vi("..."),
+        "hints": [vi("..."), vi("...")],             # tối đa 3
+        "options": [opt("text", "why"), ...],         # 3 đến 6 option
+        "correct": [1],                              # LUÔN là list, index từ 0
+        "explain": vi("..."), "tradeoff": vi("..."),
+        "changes_when": vi("..."), "follow_up": vi("..."),
+        "spoken": vi("..."), "pitfalls": [vi("...")],
+    },
+    {
+        "id": "sys-in-case", "kind": "case", "level": S, "node": G, ...,
+        "requirements": [                              # cặp (nhãn ngắn, giá trị)
+            [vi("Khối lượng"), vi("500 GB/ngày")],
+        ],
+        "steps": [                                     # 3 đến 8 bước, tổng points = 100
+            {
+                "kind": "single",
+                "criterion": vi("Chọn cách nạp"),      # nhãn ngắn của bước
+                "points": 20,
+                "prompt": vi("..."),
+                "options": [opt("...", "..."), ...],
+                "correct": [2],
+            },
+        ],
+    },
+]
 ```
+
+- `multi` dùng điểm từng phần sẵn có; không thêm trường `scoring`.
+- `ordering`: `steps` (list `vi`), `why` (một `vi` cho mỗi bước), `must` (cặp index trước/sau).
+- `matching`: `pairs`, mỗi phần tử `{"left": vi, "right": vi, "why": vi}`.
+- Không thêm khóa nào khác ngoài các khóa trên.
 
 **B. Spec hình** cho từng `::fig` đã dùng.
 
-**C. Báo cáo self-review** (Markdown), theo mẫu `reviews/fast-metadata-cleaner.md`:
+**C. Báo cáo self-review** (tự kiểm: chạy file với helper giả lập, đếm từ, kiểm tra không còn tiếng Việt trong bản EN và ngược lại) (Markdown), theo mẫu `reviews/fast-metadata-cleaner.md`:
 - Bảng **Accuracy**: mỗi khẳng định kỹ thuật → nguồn → "Verified" / "Chưa kiểm chứng" /
   "Minh họa" / "Suy luận, đã nói rõ trong bài".
 - **Competency objectives** của từng câu hỏi.
