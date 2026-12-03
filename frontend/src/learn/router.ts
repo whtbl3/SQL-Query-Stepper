@@ -16,13 +16,27 @@ export type Route =
   | { name: "draft-preview"; lesson: string; step?: StepId | null }
   | { name: "practice"; area: PracticeArea; item?: string }
   /** System Design (spec 067): #/system/<section>[/<item>[/<sub>]], sub a pattern of a group. */
-  | { name: "system"; section: SystemSection; item?: string; sub?: string }
+  | {
+      name: "system";
+      section: SystemSection;
+      item?: string;
+      sub?: string;
+      tab?: SystemTab;
+      /** The question open in the workspace: #/system/pattern/<group>[/<pattern>]/<tab>/<id>. */
+      q?: string;
+    }
   | { name: "sandbox" }
   | { name: "pricing" }
   | { name: "profile" };
 
 /** The sandbox has a path of its own (`/sandbox`), so opening it always loads the page;
  *  the learning screens are hash routes on `/`. Anything unknown is Home. */
+/** System Design tabs (2026-12-03): a group reads as Patterns (no tab), Concepts, Questions
+ *  (all of them, or only the mixed ones as "practice") and Design cases; a pattern as Reference
+ *  (no tab) and Questions. A question id after a list tab opens it in the workspace. */
+export type SystemTab = "concepts" | "practice" | "cases" | "questions";
+const GROUP_TABS = ["concepts", "questions", "practice", "cases"] as const;
+
 export function parseRoute(hash: string, pathname = "/"): Route {
   const route = parseRouteAll(hash, pathname);
   if (!INTERVIEWS_ONLY) return route;
@@ -47,9 +61,18 @@ function parseRouteAll(hash: string, pathname = "/"): Route {
   if (parts[0] === "system") {
     const section = SYSTEM_SECTIONS.find((id) => id === parts[1]) ?? "roadmap";
     if (!parts[2]) return { name: "system", section };
-    return parts[3]
-      ? { name: "system", section, item: parts[2], sub: parts[3] }
-      : { name: "system", section, item: parts[2] };
+    // A group's tab sits where a pattern would (#/system/pattern/<group>/concepts); a
+    // pattern's tab comes after it (#/system/pattern/<group>/<pattern>/questions).
+    const groupTab = GROUP_TABS.find((tab) => tab === parts[3]);
+    if (groupTab)
+      return parts[4]
+        ? { name: "system", section, item: parts[2], tab: groupTab, q: parts[4] }
+        : { name: "system", section, item: parts[2], tab: groupTab };
+    if (!parts[3]) return { name: "system", section, item: parts[2] };
+    if (parts[4] !== "questions") return { name: "system", section, item: parts[2], sub: parts[3] };
+    return parts[5]
+      ? { name: "system", section, item: parts[2], sub: parts[3], tab: "questions", q: parts[5] }
+      : { name: "system", section, item: parts[2], sub: parts[3], tab: "questions" };
   }
   if (parts[0] === "profile") return { name: "profile" };
   if (parts[0] === "practice" && AREAS.includes(parts[1] as PracticeArea)) {
@@ -93,7 +116,7 @@ export function hrefOf(route: Route): string {
     case "profile":
       return "/#/profile";
     case "system":
-      return `/#/system/${route.section}${route.item ? `/${encodeURIComponent(route.item)}` : ""}${route.item && route.sub ? `/${encodeURIComponent(route.sub)}` : ""}`;
+      return `/#/system/${route.section}${route.item ? `/${encodeURIComponent(route.item)}` : ""}${route.item && route.sub ? `/${encodeURIComponent(route.sub)}` : ""}${route.item && route.tab ? `/${route.tab}` : ""}${route.item && route.tab && route.q ? `/${encodeURIComponent(route.q)}` : ""}`;
     case "practice":
       return `/#/practice/${route.area}${route.item ? `/${encodeURIComponent(route.item)}` : ""}`;
     case "course":

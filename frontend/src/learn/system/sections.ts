@@ -11,6 +11,8 @@ export interface SystemItem {
   label: Text;
   /** What the item will hold: patterns of a group, or a tool's area. */
   detail: Text;
+  /** The problem a pattern family solves, in one line (a pattern group only). */
+  problem?: Text;
   /** Pattern names (a pattern group only). */
   patterns?: string[];
 }
@@ -22,6 +24,10 @@ export const PATTERN_GROUPS: SystemItem[] = [
     detail: {
       vi: "Chạy lại bao nhiêu lần kết quả vẫn như nhau",
       en: "Re-runs give the same result",
+    },
+    problem: {
+      vi: "Chạy lại bao nhiêu lần, bảng đích vẫn đúng.",
+      en: "Re-run a job any number of times and the target stays right.",
     },
     patterns: [
       "Fast Metadata Cleaner",
@@ -40,6 +46,10 @@ export const PATTERN_GROUPS: SystemItem[] = [
       vi: "Record lỗi, dữ liệu trùng, dữ liệu đến trễ",
       en: "Bad records, duplicates, late data",
     },
+    problem: {
+      vi: "Record lỗi, trùng hoặc đến trễ không làm dừng cả pipeline.",
+      en: "Bad, duplicate or late records don't stop the whole pipeline.",
+    },
     patterns: [
       "Dead-Letter",
       "Windowed Deduplicator",
@@ -56,6 +66,10 @@ export const PATTERN_GROUPS: SystemItem[] = [
     detail: {
       vi: "Full load, incremental, CDC, replication",
       en: "Full load, incremental, CDC, replication",
+    },
+    problem: {
+      vi: "Đưa dữ liệu vào nền tảng: toàn bộ, từng phần hay theo thay đổi.",
+      en: "Bring data in: in full, incrementally or as changes.",
     },
     patterns: [
       "Full Loader",
@@ -75,6 +89,10 @@ export const PATTERN_GROUPS: SystemItem[] = [
       vi: "Enrich, aggregate, sessionize, sắp thứ tự",
       en: "Enrich, aggregate, sessionize, order",
     },
+    problem: {
+      vi: "Biến dữ liệu thô thành dữ liệu dùng được: join, tổng hợp, sessionize.",
+      en: "Turn raw data into usable data: join, aggregate, sessionize.",
+    },
     patterns: [
       "Static Joiner",
       "Dynamic Joiner",
@@ -92,6 +110,10 @@ export const PATTERN_GROUPS: SystemItem[] = [
     id: "data-flow",
     label: { vi: "Data Flow", en: "Data Flow" },
     detail: { vi: "Thứ tự chạy, fan-in, fan-out", en: "Sequencing, fan-in, fan-out" },
+    problem: {
+      vi: "Các bước phụ thuộc nhau chạy đúng thứ tự, tuần tự hay song song.",
+      en: "Run dependent steps in the right order, in sequence or in parallel.",
+    },
     patterns: [
       "Local Sequencer",
       "Isolated Sequencer",
@@ -109,6 +131,10 @@ export const PATTERN_GROUPS: SystemItem[] = [
     detail: {
       vi: "Xóa dữ liệu, phân quyền, ẩn danh, secret",
       en: "Removal, access, anonymizing, secrets",
+    },
+    problem: {
+      vi: "Ai được đọc gì, xóa dữ liệu cá nhân thế nào, giữ secret ở đâu.",
+      en: "Who reads what, how personal data is removed, where secrets live.",
     },
     patterns: [
       "Vertical Partitioner",
@@ -128,6 +154,10 @@ export const PATTERN_GROUPS: SystemItem[] = [
       vi: "Partition, bucket, sort, materialize",
       en: "Partition, bucket, sort, materialize",
     },
+    problem: {
+      vi: "Tổ chức dữ liệu để đọc nhanh và rẻ: partition, bucket, sắp xếp.",
+      en: "Lay data out to read it fast and cheaply: partition, bucket, sort.",
+    },
     patterns: [
       "Horizontal Partitioner",
       "Vertical Partitioner",
@@ -144,6 +174,10 @@ export const PATTERN_GROUPS: SystemItem[] = [
     id: "data-quality",
     label: { vi: "Data Quality", en: "Data Quality" },
     detail: { vi: "Kiểm tra trước khi publish, schema", en: "Checks before publish, schemas" },
+    problem: {
+      vi: "Chặn dữ liệu sai trước khi người dùng nhìn thấy.",
+      en: "Stop wrong data before anyone reads it.",
+    },
     patterns: [
       "Audit-Write-Audit-Publish",
       "Constraints Enforcer",
@@ -159,6 +193,10 @@ export const PATTERN_GROUPS: SystemItem[] = [
     detail: {
       vi: "Phát hiện gián đoạn, skew, lag, trễ SLA",
       en: "Interruptions, skew, lag, SLA misses",
+    },
+    problem: {
+      vi: "Biết pipeline chậm, lệch hay ngừng trước khi người dùng báo.",
+      en: "Know a pipeline is late, skewed or stalled before users say so.",
     },
     patterns: [
       "Flow Interruption Detector",

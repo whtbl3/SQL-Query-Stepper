@@ -1,5 +1,6 @@
 import { type ReactNode, useEffect, useState } from "react";
 import type { ContentLang } from "../../content/lang";
+import { ReadingFigure } from "./readingFigures";
 
 /** System Design's catalog and grading (spec 067). Texts are Vietnamese first; English is
  *  added later, so a text may have only `vi`. */
@@ -13,6 +14,8 @@ export interface SysItem {
   level: "Junior" | "Middle" | "Senior";
   skill: string;
   minutes: number;
+  /** A short name for lists; never names the expected pattern. */
+  title: Text;
   prompt: Text;
   /** Graduated hints, shown one at a time on request. */
   hints?: Text[];
@@ -134,15 +137,17 @@ export const pick = (text: Text | undefined, lang: ContentLang) =>
 
 function inline(text: string): ReactNode[] {
   const out: ReactNode[] = [];
-  const pattern = /\*\*([^*]+)\*\*|`([^`]+)`/g;
+  const pattern = /\*\*([^*]+)\*\*|`([^`]+)`|\*([^*\s][^*]*)\*/g;
   let last = 0;
   for (let m = pattern.exec(text); m; m = pattern.exec(text)) {
     if (m.index > last) out.push(text.slice(last, m.index));
     out.push(
       m[1] !== undefined ? (
         <strong key={m.index}>{m[1]}</strong>
-      ) : (
+      ) : m[2] !== undefined ? (
         <code key={m.index}>{m[2]}</code>
+      ) : (
+        <em key={m.index}>{m[3]}</em>
       ),
     );
     last = m.index + m[0].length;
@@ -158,12 +163,59 @@ const cells = (row: string) =>
     .split("|")
     .map((c) => c.trim());
 
+/** "## The problem" → "the-problem": a heading's anchor, for the page's contents. */
+export const anchorOf = (label: string) =>
+  `sec-${label
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/\p{M}/gu, "")
+    .replace(/đ/g, "d")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "")}`;
+
+/** The reading's "## " sections, in order: what "On this page" lists. */
+export function headingsOf(text: string): { id: string; label: string }[] {
+  return text
+    .split("\n")
+    .map((line) => line.trim())
+    .filter((line) => /^## /.test(line))
+    .map((line) => {
+      const label = line.slice(3).trim();
+      return { id: anchorOf(label), label };
+    });
+}
+
 export function Rich({ text, className }: { text: string; className?: string }) {
-  const blocks = text.trim().split(/\n\s*\n/);
+  // A heading is a block of its own even when no blank line follows it.
+  const blocks = text
+    .trim()
+    .replace(/^(#{2,3} .*)$/gm, "\n$1\n")
+    .trim()
+    .split(/\n\s*\n/);
+  let figure = 0;
   return (
     <div className={className}>
       {blocks.map((block, i) => {
         const lines = block.split("\n").map((l) => l.trim());
+        // "::fig <name>": a figure from readingFigures, numbered in reading order.
+        const fig = lines.length === 1 ? /^::fig ([a-z0-9-]+)$/.exec(lines[0]) : null;
+        if (fig) {
+          figure += 1;
+          // biome-ignore lint/suspicious/noArrayIndexKey: fixed text, never reordered
+          return <ReadingFigure key={i} name={fig[1]} n={figure} />;
+        }
+        if (lines.length === 1 && /^#{2,3} /.test(lines[0])) {
+          const label = lines[0].replace(/^#+ /, "");
+          return lines[0].startsWith("### ") ? (
+            // biome-ignore lint/suspicious/noArrayIndexKey: fixed text, never reordered
+            <h3 key={i}>{inline(label)}</h3>
+          ) : (
+            // biome-ignore lint/suspicious/noArrayIndexKey: fixed text, never reordered
+            <h2 key={i} id={anchorOf(label)}>
+              {inline(label)}
+            </h2>
+          );
+        }
         // A list: "- " or "1. " items; a line that starts neither runs on from the item above.
         const marker = /^(- |\d+\. )/;
         if (marker.test(lines[0]) && !lines[0].startsWith("|")) {

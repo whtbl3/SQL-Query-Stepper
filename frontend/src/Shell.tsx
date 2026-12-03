@@ -173,7 +173,13 @@ export function Shell() {
               <PracticePage area={route.area} />
             ))}
           {route.name === "system" && (
-            <SystemPage section={route.section} item={route.item} sub={route.sub} />
+            <SystemPage
+              section={route.section}
+              item={route.item}
+              sub={route.sub}
+              tab={route.tab}
+              q={route.q}
+            />
           )}
           {route.name === "profile" && (
             <ProfilePage

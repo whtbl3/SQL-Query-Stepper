@@ -240,6 +240,17 @@ _Last updated: 2026-12-02 (stable tag `stable-2026-12-02`: everything below comm
   sources, hints, accuracy fixes); identifiers in examples are English (owner). Self-review in
   `reviews/idempotency-rest.md`: Stateful Merger, Transactional Writer, Proxy and the overview are
   REVISE (too few questions; book naming to check). The owner does the independent review.
+  UI pass (2026-12-03, Linear-style brief; owner approved): `#/system/pattern` has two views,
+  Overview (an article "Introducing Data Engineering Design Patterns", vi + en, with figures;
+  `PatternsOverview.tsx`) and Pattern Library (`#/system/pattern/library`, the 9 families as
+  rows; only Idempotency has content). Questions have a `title` (required by the build) and are
+  listed with filters (`QuestionList.tsx`); each opens at its own address
+  `#/system/pattern/<group>[/<pattern>]/<tab>/<id>`. Cases have a decision map for revisiting
+  decisions before submit. Pattern readings use `## ` headings and one `::fig <name>` figure
+  each (`readingFigures.tsx`; the build rejects unknown names). Rules from the owner: figure
+  labels and code are English in both languages, figures stay terse, and navigation links are
+  plain text with hover (no arrow glyphs, no outlined buttons). The book's Chapter 1 traits and
+  Chalkline's six-part analysis framework are separate sections; the framework is Chalkline's.
 - **Dashboard and chalk (spec 065, live 2026-11-28)**: Home shows streak/XP-level/chalk/solved
   tiles, a year-of-days heatmap and the chalk panel. Chalk is earned on the server (first
   correct interview submit 2/3/5, lesson exercise 1, 5 to start) and opens an interview's

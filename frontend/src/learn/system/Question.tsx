@@ -5,10 +5,14 @@ import { Hints, LEVEL_CLASS, Notes } from "./Notes";
 import { type Answer, Rich, type SysItem, type Text, type Verdict, check, pick } from "./content";
 import { type Strings, UI } from "./strings";
 
+export type QuestionLayout = "list" | "workspace";
+
 export function Question(props: {
   item: SysItem;
   index: number;
   onRight: (id: string) => void;
+  /** "workspace": the brief on the left, the answer on the right (2026-12-03). */
+  layout?: QuestionLayout;
 }) {
   return props.item.kind === "case" ? <CaseQuestion {...props} /> : <OneQuestion {...props} />;
 }
@@ -17,10 +21,12 @@ function OneQuestion({
   item,
   index,
   onRight,
+  layout = "list",
 }: {
   item: SysItem;
   index: number;
   onRight: (id: string) => void;
+  layout?: QuestionLayout;
 }) {
   const [lang] = useContentLang();
   const t = UI[lang];
@@ -82,23 +88,23 @@ function OneQuestion({
         ? "partly"
         : "wrong";
 
-  return (
-    <article
-      className={`sys-q${status ? ` is-${status}` : ""}`}
-      aria-labelledby={`${item.id}-title`}
-    >
-      <header className="sys-q-head">
-        <span className="sys-q-no">{String(index + 1).padStart(2, "0")}</span>
-        <span className="sys-q-kind">{t[item.kind]}</span>
-        <span className={`sys-q-level ${LEVEL_CLASS[item.level]}`}>{item.level}</span>
-        <span className="sys-q-min">
-          {item.minutes} {t.min}
-        </span>
-      </header>
-      <div id={`${item.id}-title`}>
-        <Rich text={p(item.prompt)} className="sys-q-prompt" />
-      </div>
-
+  const head = (
+    <header className="sys-q-head">
+      <span className="sys-q-no">{String(index + 1).padStart(2, "0")}</span>
+      <span className="sys-q-kind">{t[item.kind]}</span>
+      <span className={`sys-q-level ${LEVEL_CLASS[item.level]}`}>{item.level}</span>
+      <span className="sys-q-min">
+        {item.minutes} {t.min}
+      </span>
+    </header>
+  );
+  const prompt = (
+    <div id={`${item.id}-title`}>
+      <Rich text={p(item.prompt)} className="sys-q-prompt" />
+    </div>
+  );
+  const answer = (
+    <>
       {(item.kind === "single" || item.kind === "multi") && item.options && (
         <ul className="sys-options">
           {item.options.map((option, i) => {
@@ -197,30 +203,71 @@ function OneQuestion({
           {filled && !distinct && <p className="sys-note">{t.distinct}</p>}
         </div>
       )}
+    </>
+  );
+  const actions = !done && (
+    <div className="sys-actions">
+      <button type="button" className="sys-submit" disabled={!ready || busy} onClick={submit}>
+        {t.submit}
+      </button>
+      {error && <span className="sys-note">{t.failed}</span>}
+    </div>
+  );
+  const hints = !done && <Hints hints={item.hints} lang={lang} />;
+  const explained = verdict && (
+    <Explained
+      item={item}
+      verdict={verdict}
+      order={order}
+      pairs={pairs}
+      lang={lang}
+      status={status ?? "wrong"}
+      onAgain={reset}
+    />
+  );
+  const className = `sys-q${status ? ` is-${status}` : ""}`;
 
-      {!done && <Hints hints={item.hints} lang={lang} />}
-
-      {!done && (
-        <div className="sys-actions">
-          <button type="button" className="sys-submit" disabled={!ready || busy} onClick={submit}>
-            {t.submit}
-          </button>
-          {error && <span className="sys-note">{t.failed}</span>}
+  if (layout === "workspace")
+    return (
+      <article className={`${className} sys-ws`} aria-labelledby={`${item.id}-title`}>
+        <div className="sys-ws-brief">
+          <WorkspaceMeta item={item} label={t[item.kind]} min={t.min} />
+          <h1 className="sys-ws-title">{p(item.title)}</h1>
+          {prompt}
+          {explained}
         </div>
-      )}
+        <div className="sys-ws-answer">
+          <h3>{t.yourAnswer}</h3>
+          <p className="sys-ws-hint">{t[item.kind]}</p>
+          {answer}
+          {actions}
+          {hints}
+        </div>
+      </article>
+    );
 
-      {verdict && (
-        <Explained
-          item={item}
-          verdict={verdict}
-          order={order}
-          pairs={pairs}
-          lang={lang}
-          status={status ?? "wrong"}
-          onAgain={reset}
-        />
-      )}
+  return (
+    <article className={className} aria-labelledby={`${item.id}-title`}>
+      {head}
+      {prompt}
+      {answer}
+      {hints}
+      {actions}
+      {explained}
     </article>
+  );
+}
+
+/** "MIDDLE · Single choice · 5 min", above a workspace brief. */
+export function WorkspaceMeta({ item, label, min }: { item: SysItem; label: string; min: string }) {
+  return (
+    <p className="sys-ws-meta">
+      <span className={`sys-ws-level ${LEVEL_CLASS[item.level]}`}>{item.level}</span>
+      <span>{label}</span>
+      <span>
+        {item.minutes} {min}
+      </span>
+    </p>
   );
 }
 

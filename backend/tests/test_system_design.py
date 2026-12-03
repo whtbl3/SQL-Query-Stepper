@@ -63,7 +63,7 @@ def builder():
 def test_the_catalog_carries_no_answers():
     body = call("GET", "/api/system").json()
     assert body["items"] and body["nodes"] and body["solved"] == []
-    allowed = {"id", "kind", "node", "level", "skill", "minutes", "prompt", "hints"}
+    allowed = {"id", "kind", "node", "level", "skill", "minutes", "title", "prompt", "hints"}
     allowed |= {"options", "steps", "left", "right", "requirements"}
     for item in body["items"]:
         assert set(item) <= allowed, set(item) - allowed

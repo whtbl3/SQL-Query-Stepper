@@ -15,6 +15,7 @@ Vietnamese is required; English is optional until the en pass (owner, 2026-12-02
 import importlib.util
 import json
 import random
+import re
 import sys
 from pathlib import Path
 
@@ -24,6 +25,15 @@ ANSWERS = ROOT / "private/grading/system/answers.json"
 LEVELS = ("Junior", "Middle", "Senior")
 SKILLS = ("diagnosis", "reliability", "operations", "cost", "tradeoff", "governance", "modeling")
 KINDS = ("single", "multi", "ordering", "matching", "case")
+FIGURES = {
+    "fmc-mechanism",
+    "do-scope",
+    "merger-merge",
+    "smerge-order",
+    "keyed-boundary",
+    "tx-commit",
+    "proxy-swap",
+}
 NODE_KINDS = ("group", "pattern")
 REQUIRED = (
     "id",
@@ -33,6 +43,7 @@ REQUIRED = (
     "skill",
     "minutes",
     "tags",
+    "title",
     "prompt",
     "explain",
     "tradeoff",
@@ -65,6 +76,11 @@ def problems(nodes, questions) -> list[str]:
         for field in ("title", "summary", "reading"):
             if not _text(n.get(field)):
                 out.append(f"{nid}: node needs {field}.vi")
+        # "::fig <name>" lines must name a figure the frontend has (readingFigures.tsx).
+        for text in (n.get("reading") or {}).values():
+            for name in re.findall(r"^::fig (\S+)$", text, re.M):
+                if name not in FIGURES:
+                    out.append(f"{nid}: unknown figure {name}")
         for src in n.get("sources", []):
             if not (src.get("title") and str(src.get("url", "")).startswith("https://")):
                 out.append(f"{nid}: a source needs a title and an https url")
@@ -108,7 +124,7 @@ def problems(nodes, questions) -> list[str]:
         hints = q.get("hints", [])
         if len(hints) > 3 or not all(_text(h) for h in hints):
             out.append(f"{qid}: at most 3 hints, each with vi text")
-        for field in ("prompt", "explain", "tradeoff", "objective"):
+        for field in ("title", "prompt", "explain", "tradeoff", "objective"):
             if field in q and not _text(q[field]):
                 out.append(f"{qid}: {field}.vi is empty")
         for field in OPTIONAL_TEXT:
@@ -196,7 +212,8 @@ def _shuffled(n: int, seed: str) -> list[int]:
 def build(nodes, questions):
     items, answers = [], {}
     for q in questions:
-        shown = {k: q[k] for k in ("id", "kind", "node", "level", "skill", "minutes", "prompt")}
+        keys = ("id", "kind", "node", "level", "skill", "minutes", "title", "prompt")
+        shown = {k: q[k] for k in keys}
         # Hints are part of the attempt; tags and the objective could name the expected
         # pattern, so they come back only with the verdict.
         if q.get("hints"):

@@ -40,6 +40,11 @@ export const UI = {
     pass: "Đạt",
     fail: "Chưa đạt",
     passAt: "Đạt từ 80/100",
+    yourAnswer: "Câu trả lời của bạn",
+    decisions: "Các quyết định",
+    back: "Quay lại",
+    decisionsMap: "Tiến trình case",
+    answered: "đã chọn",
   },
   en: {
     single: "Pick one",
@@ -81,6 +86,11 @@ export const UI = {
     pass: "Pass",
     fail: "Not yet",
     passAt: "Pass from 80/100",
+    yourAnswer: "Your answer",
+    decisions: "Your decisions",
+    back: "Back",
+    decisionsMap: "Case progress",
+    answered: "answered",
   },
 };
 
