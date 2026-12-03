@@ -21,15 +21,18 @@ test("Home uses the Hybrid V8 layout and the Chalk palette", async ({ page }) =>
   );
   for (const width of [1920, 1440, 800, 390, 320]) {
     await page.setViewportSize({ width, height: 900 });
+    const railWidth = width > 900 ? 232 : 0;
+    if (railWidth) await expect(page.locator(".app-shell > .side-nav")).toBeVisible();
+    else await expect(page.getByRole("button", { name: "Menu", exact: true })).toBeVisible();
     const bounds = await hero.boundingBox();
     const title = await heading.boundingBox();
     const demo = await sandbox.boundingBox();
     assert(bounds && title && demo);
-    expect(bounds.x).toBe(0);
-    expect(bounds.width).toBe(width);
+    expect(bounds.x).toBe(railWidth);
+    expect(bounds.width).toBe(width - railWidth);
     if (width > 900) {
       expect(bounds.y + bounds.height).toBeGreaterThanOrEqual(900);
-      expect(demo.width).toBeGreaterThan(600);
+      expect(demo.width).toBeGreaterThan(500);
       expect(demo.x).toBeGreaterThan(title.x + title.width);
       expect(demo.y).toBeLessThan(title.y + title.height);
       await expect(sandbox.getByRole("table")).toBeInViewport();
@@ -42,10 +45,7 @@ test("Home uses the Hybrid V8 layout and the Chalk palette", async ({ page }) =>
   await hero.getByRole("link", { name: "Explore the courses" }).click();
   const catalogTitle = page.getByRole("heading", { name: "Courses", exact: true });
   await expect(catalogTitle).toBeInViewport();
-  const navigation = await page.getByRole("banner").boundingBox();
-  const title = await catalogTitle.boundingBox();
-  assert(navigation && title);
-  expect(title.y).toBeGreaterThan(navigation.y + navigation.height);
+  await expect(page.locator(".learn-bar")).toHaveCount(0);
 });
 
 test("the hero background is still chalk, with no canvas or effects button", async ({ page }) => {
@@ -95,7 +95,10 @@ test("the three Home states use the real sign-in and progress", async ({ page })
   await expect(page).toHaveURL(/course\/basic$/);
   await page.goto("/#/lesson/basic-01/learn");
   await page.getByRole("link", { name: /take the quiz/i }).click();
-  await page.locator(".pill-nav").getByRole("link", { name: "My learning", exact: true }).click();
+  await page
+    .getByRole("navigation", { name: "Learning", exact: true })
+    .getByRole("link", { name: "My learning", exact: true })
+    .click();
   const resume = page.locator(".continue-card");
   await expect(
     resume.getByRole("link", { name: "Continue learning", exact: true }),

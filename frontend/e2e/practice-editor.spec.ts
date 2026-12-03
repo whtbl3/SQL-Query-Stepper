@@ -362,12 +362,11 @@ test("task, schema and editor stay together without view switches on mobile", as
   await editor.click();
   await page.keyboard.press("ControlOrMeta+z");
   await expect(editor).not.toContainText("-- kept");
-  await page.locator(".workspace-menu summary").click();
-  await expect(
-    page.locator(".workspace-menu").getByRole("link", { name: "Sandbox" }),
-  ).toBeVisible();
+  await page.getByRole("button", { name: "Menu", exact: true }).click();
+  const navigation = page.getByRole("dialog", { name: "Main navigation" });
+  await expect(navigation.getByRole("link", { name: "Sandbox" })).toBeVisible();
   await page.keyboard.press("Escape");
-  await expect(page.locator(".workspace-menu")).not.toHaveAttribute("open", "");
+  await expect(navigation).toBeHidden();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await page.screenshot({ path: "/tmp/practice-workspace-mobile.png", animations: "disabled" });
 });

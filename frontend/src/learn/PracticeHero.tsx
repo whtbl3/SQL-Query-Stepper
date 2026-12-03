@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { PageTitleRow } from "./PageActions";
 import "./practice.css";
 
 const two = (n: number) => String(n).padStart(2, "0");
@@ -22,11 +23,13 @@ export function PracticeHero({
 }) {
   return (
     <section className="practice-hero" aria-labelledby="practice-title">
-      <div>
+      <PageTitleRow>
         <h1 id="practice-title">
           {title}
           <span>{accent}</span>
         </h1>
+      </PageTitleRow>
+      <div>
         <p className="lead">{lead}</p>
         {children}
       </div>

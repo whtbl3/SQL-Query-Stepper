@@ -1,4 +1,5 @@
 import { type CSSProperties, useCallback, useEffect, useRef, useState } from "react";
+import { PageActions, PageTitleRow } from "./PageActions";
 import "./code-surface.css";
 import { Stepper, type StepperRan, type StepperRequest } from "../App";
 import { checkAnswer } from "../api";
@@ -344,7 +345,9 @@ export function UnitPage({
   if (!unit || !step) {
     return (
       <main className="ui page">
-        <h1>Lesson not found</h1>
+        <PageTitleRow>
+          <h1>Lesson not found</h1>
+        </PageTitleRow>
         <p>
           <a href={hrefOf({ name: "home" })}>All courses</a>
         </p>
@@ -765,28 +768,31 @@ export function UnitPage({
             </div>
           </div>
         </div>
-        {/* The head's right side: instead of the course's progress, the way back to the steps
+        <div className="shell-heading-end">
+          {/* The head's right side: instead of the course's progress, the way back to the steps
             before this one. The lesson's language is the bar's VI | EN (2026-11-28). */}
-        {fileLesson && step !== "learn" && (
-          <nav className="unit-back" aria-label="Back">
-            {unit.steps
-              .slice(0, unit.steps.indexOf(step))
-              .filter((s) => s !== "practice")
-              .map((s) => (
-                <a
-                  key={s}
-                  className="btn btn-quiet btn-small"
-                  href={
-                    previewLesson
-                      ? hrefOf({ name: "draft-preview", lesson: previewLesson.id, step: s })
-                      : unitHref(unit, s)
-                  }
-                >
-                  ← {s === "learn" ? "Lesson" : "Quiz"}
-                </a>
-              ))}
-          </nav>
-        )}
+          {fileLesson && step !== "learn" && (
+            <nav className="unit-back" aria-label="Back">
+              {unit.steps
+                .slice(0, unit.steps.indexOf(step))
+                .filter((s) => s !== "practice")
+                .map((s) => (
+                  <a
+                    key={s}
+                    className="btn btn-quiet btn-small"
+                    href={
+                      previewLesson
+                        ? hrefOf({ name: "draft-preview", lesson: previewLesson.id, step: s })
+                        : unitHref(unit, s)
+                    }
+                  >
+                    ← {s === "learn" ? "Lesson" : "Quiz"}
+                  </a>
+                ))}
+            </nav>
+          )}
+          <PageActions />
+        </div>
       </header>
 
       <div className="unit-body">

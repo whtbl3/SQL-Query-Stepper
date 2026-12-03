@@ -2,6 +2,7 @@ import { useCallback } from "react";
 import type { PythonSolution } from "../../content/adapters";
 import type { PythonExercise } from "../../content/contract";
 import type { ContentLang } from "../../content/lang";
+import { PageActions } from "../PageActions";
 import {
   type FunctionExample,
   type FunctionResult,
@@ -95,11 +96,14 @@ export function StreamProblem({
           </nav>
           <h1 id="unit-title">{say(item.title, lang)}</h1>
         </div>
-        <nav className="unit-back" aria-label="Library">
-          <a className="btn btn-quiet btn-small" href={library}>
-            ← {lang === "vi" ? "Lộ trình" : "Track"}
-          </a>
-        </nav>
+        <div className="shell-heading-end">
+          <nav className="unit-back" aria-label="Library">
+            <a className="btn btn-quiet btn-small" href={library}>
+              ← {lang === "vi" ? "Lộ trình" : "Track"}
+            </a>
+          </nav>
+          <PageActions />
+        </div>
       </header>
       <div className="unit-body">
         <section className="unit-column ui" aria-labelledby="unit-title">

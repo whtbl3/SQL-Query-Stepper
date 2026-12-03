@@ -27,7 +27,7 @@
 }
 /* A long contents list scrolls inside its own column instead of running off the screen. */
 :root .unit.with-rail .learn-contents.rail {
-  max-height: calc(100vh - var(--bar-h) - 9rem);
+  max-height: calc(100dvh - 9rem);
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-width: thin;

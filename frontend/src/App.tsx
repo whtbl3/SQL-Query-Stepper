@@ -26,7 +26,7 @@ import {
 } from "./api";
 import { clauseOf } from "./clause";
 import { orderBadges } from "./highlight";
-import { BrandLockup } from "./learn/Brand";
+import { PageActions } from "./learn/PageActions";
 import course from "./learn/course-data.json";
 import { SPEEDS, type Speed, play, readSpeed, tick, writeSpeed } from "./playback";
 import { usedAliases } from "./queryTables";
@@ -759,22 +759,13 @@ export function Stepper({
             </svg>
           </button>
           <div className="brand">
-            {/* The Chalkline brand, as on every other page (2026-11-13), then the page. */}
-            <a className="brand-home" href="/" target="_top" aria-label="Chalkline, home">
-              <BrandLockup height={24} />
-            </a>
-            <span className="brand-sep" aria-hidden="true" />
             <h1>Sandbox</h1>
           </div>
-          {!embedded && (
-            <a className="topbar-link" href="/" target="_top" title="Chalkline's courses">
-              Courses
-            </a>
-          )}
           <span className="engine" title="Every step is computed by DuckDB">
             DuckDB
           </span>
           {motionButton}
+          <PageActions />
         </header>
       )}
 

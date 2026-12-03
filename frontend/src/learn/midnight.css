@@ -212,10 +212,7 @@
 :root[data-theme="dark"] body {
   background: var(--ground-light) no-repeat, var(--color-bg);
   background-attachment: fixed;
-  background-position: 0 76px;
-}
-:root[data-theme="dark"] .learn-bar.ui {
-  background: linear-gradient(180deg, var(--color-sky-top), var(--color-sky-bar));
+  background-position: 0 0;
 }
 :root[data-theme="dark"] {
   background: var(--color-bg);

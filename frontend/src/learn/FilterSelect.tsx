@@ -1,4 +1,4 @@
-import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 
 export interface FilterOption {
   id: string;
@@ -19,6 +19,7 @@ type Props = {
   countWord: string;
   hint?: string;
   locale?: "vi" | "en";
+  fitViewport?: boolean;
 } & (
   | { multiple: true; value: string[]; onChange: (next: string[]) => void }
   | { multiple?: false; value: string | null; onChange: (next: string | null) => void }
@@ -27,11 +28,12 @@ type Props = {
 /** A dropdown filter: one choice or several, a reset, and a box to narrow a long list. It
  *  closes on a click outside and on Escape, which hands the focus back to the trigger. */
 export function FilterSelect(props: Props) {
-  const { label, options, allLabel, countWord, hint } = props;
+  const { label, options, allLabel, countWord, hint, fitViewport } = props;
   const [open, setOpen] = useState(false);
   const [needle, setNeedle] = useState("");
   const root = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
   const panelId = useId();
   const chosen: string[] = props.multiple ? props.value : props.value ? [props.value] : [];
 
@@ -52,6 +54,35 @@ export function FilterSelect(props: Props) {
       document.removeEventListener("keydown", onKey);
     };
   }, [open]);
+
+  useLayoutEffect(() => {
+    const panel = panelRef.current;
+    const button = trigger.current;
+    if (!open || !fitViewport || !panel || !button) return;
+    const viewport = window.visualViewport;
+    const fit = () => {
+      const visibleTop = viewport?.offsetTop ?? 0;
+      const visibleBottom = visibleTop + (viewport?.height ?? window.innerHeight);
+      const anchor = button.getBoundingClientRect();
+      // Keep the 6px gap from the trigger and an 8px margin at the screen edge.
+      const below = visibleBottom - anchor.bottom - 14;
+      const above = anchor.top - visibleTop - 14;
+      panel.style.removeProperty("--filter-panel-max-height");
+      const opensAbove = panel.getBoundingClientRect().height > below && above > below;
+      panel.toggleAttribute("data-opens-above", opensAbove);
+      panel.style.setProperty(
+        "--filter-panel-max-height",
+        `${Math.max(0, opensAbove ? above : below)}px`,
+      );
+    };
+    fit();
+    window.addEventListener("resize", fit);
+    viewport?.addEventListener("resize", fit);
+    return () => {
+      window.removeEventListener("resize", fit);
+      viewport?.removeEventListener("resize", fit);
+    };
+  }, [open, fitViewport]);
 
   const shown = useMemo(() => {
     const q = needle.trim().toLowerCase();
@@ -104,7 +135,12 @@ export function FilterSelect(props: Props) {
         </svg>
       </button>
       {open && (
-        <div className="filter-panel" id={panelId}>
+        <div
+          className="filter-panel"
+          id={panelId}
+          ref={panelRef}
+          data-fit-viewport={fitViewport || undefined}
+        >
           <button
             type="button"
             className="filter-panel-head"

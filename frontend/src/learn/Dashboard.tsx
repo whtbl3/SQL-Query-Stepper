@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { PageActions, PageTitleRow } from "./PageActions";
 import { SkillRadar, skillsOf } from "./SkillRadar";
 import { dayOf, readDays, streakOf, xpOf } from "./activity";
 import { ProgressBar } from "./bits";
@@ -439,7 +440,9 @@ export function ProfilePage({
     return (
       <main className="ui page profile">
         <section className="profile-empty">
-          <h1>Your profile</h1>
+          <PageTitleRow>
+            <h1>Your profile</h1>
+          </PageTitleRow>
           <p className="lead">Sign in to see your streak, XP and chalk.</p>
           <button type="button" className="btn btn-primary" onClick={onSignIn}>
             Sign in
@@ -464,6 +467,7 @@ export function ProfilePage({
           <ChalkIcon size={22} />
           {rewards?.free ? "∞" : (rewards?.balance ?? 0)}
         </span>
+        <PageActions />
       </header>
       <div className="dashboard">
         <SkillRadar skills={skillsOf(progress, rewards, new Set(counts.keys()), today)} />

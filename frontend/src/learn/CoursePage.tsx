@@ -9,6 +9,7 @@ import {
   unitTitleIn,
   useContentLang,
 } from "../content/lang";
+import { PageActions, PageTitleRow } from "./PageActions";
 import { Check, Lock, ProgressBar, ReadingTime, Title } from "./bits";
 import {
   type Course,
@@ -383,7 +384,9 @@ export function CoursePage({
   if (!course) {
     return (
       <main className="ui page">
-        <h1>Course not found</h1>
+        <PageTitleRow>
+          <h1>Course not found</h1>
+        </PageTitleRow>
         <p>
           <a href={hrefOf({ name: "home" })}>All courses</a>
         </p>
@@ -437,21 +440,24 @@ export function CoursePage({
             )}
           </p>
         </div>
-        <div className="course-progress">
-          <ProgressBar
-            done={n.done}
-            total={n.units}
-            label={`Progress in ${course.title}`}
-            tone="course"
-          />
-          <p className="meta">
-            {n.done}/{n.units} items
-          </p>
-          {target && (
-            <a className="btn btn-primary btn-large" href={unitHref(target.unit, target.step)}>
-              {n.done === 0 && !progress.last ? "Start the course" : "Continue"}
-            </a>
-          )}
+        <div className="course-heading-end">
+          <PageActions />
+          <div className="course-progress">
+            <ProgressBar
+              done={n.done}
+              total={n.units}
+              label={`Progress in ${course.title}`}
+              tone="course"
+            />
+            <p className="meta">
+              {n.done}/{n.units} items
+            </p>
+            {target && (
+              <a className="btn btn-primary btn-large" href={unitHref(target.unit, target.step)}>
+                {n.done === 0 && !progress.last ? "Start the course" : "Continue"}
+              </a>
+            )}
+          </div>
         </div>
       </header>
       {/* The knowledge map places SQL lessons on a SELECT's clauses; Python has contents only. */}

@@ -1,6 +1,7 @@
 import { type FormEvent, useEffect, useState } from "react";
 import { googleSignInHref } from "../../api";
 import { forgetLocks } from "../../content/index";
+import { PageTitleRow } from "../PageActions";
 import { hrefOf } from "../router";
 import "./premium.css";
 
@@ -183,7 +184,9 @@ export function PricingPage() {
   return (
     <main className="ui page pm-page">
       <header className="pm-head">
-        <h1>Learn free, go Premium when you are ready</h1>
+        <PageTitleRow>
+          <h1>Learn free, go Premium when you are ready</h1>
+        </PageTitleRow>
         <p>Start with the free part. Upgrade for the whole path to data interviews.</p>
       </header>
       {state?.premium && !state.always && state.until && (

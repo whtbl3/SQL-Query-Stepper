@@ -432,7 +432,7 @@ a.dash-tile:focus-visible {
   gap: 4px;
   font-size: 0.75rem;
 }
-.pill-nav .avatar-panel a,
+.avatar-panel a,
 .avatar-panel button {
   display: block;
   width: 100%;
@@ -444,9 +444,10 @@ a.dash-tile:focus-visible {
   font: inherit;
   font-size: 0.875rem;
   text-align: left;
+  text-decoration: none;
   cursor: pointer;
 }
-.pill-nav .avatar-panel a:hover,
+.avatar-panel a:hover,
 .avatar-panel button:hover {
   background: var(--color-surface-2);
 }

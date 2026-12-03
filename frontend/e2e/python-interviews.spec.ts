@@ -3,13 +3,17 @@ import { expect, test } from "@playwright/test";
 // Interviews → Python: LeetCode-shaped functions, run and graded on the server's sandbox;
 // a pass shows in the library.
 
-test("the Interviews page switches to the Python library, grouped by topic", async ({ page }) => {
+test("the Interviews page switches to the Python library and filters by topic", async ({
+  page,
+}) => {
   await page.goto("/#/practice/interviews");
   await page.getByRole("button", { name: "Python", exact: true }).click();
   // Titles, skill names and the library's own words follow the content language
   // (2026-12-02); the e2e browser reads Vietnamese.
   await expect(page.getByRole("heading", { name: /Phỏng vấn Python/ })).toBeVisible();
-  await expect(page.getByRole("heading", { level: 2, name: "Mảng & hashing" })).toBeVisible();
+  await page.getByRole("button", { name: "Chủ đề", exact: true }).click();
+  await page.locator(".filter-options").getByText("Mảng & hashing", { exact: true }).click();
+  await expect(page.getByRole("button", { name: "Mảng & hashing", exact: true })).toBeVisible();
   await expect(page.getByRole("link", { name: "Hai số có tổng bằng mục tiêu" })).toBeVisible();
   await page.screenshot({ path: "test-results/python-interviews-library.png", fullPage: false });
   // The choice is remembered; SQL comes back with one click.
@@ -62,6 +66,6 @@ test("a Python problem is a function: Run on the examples, Submit on every case"
   await page.goto("/#/practice/interviews");
   await page.getByRole("button", { name: "Python", exact: true }).click();
   await expect(
-    page.locator("li[data-passed]").filter({ hasText: "Hai số có tổng bằng mục tiêu" }),
+    page.locator(".iv-rows tr[data-passed]").filter({ hasText: "Hai số có tổng bằng mục tiêu" }),
   ).toHaveCount(1);
 });

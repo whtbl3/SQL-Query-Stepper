@@ -1,48 +1,245 @@
-import { type ReactNode, useState } from "react";
+import { type ReactNode, useLayoutEffect, useRef, useState } from "react";
 import { PracticeStatusIcon } from "../../content/PracticeStatusIcon";
+import { PageActions } from "../PageActions";
 
-/** The interview libraries' page (2026-12-02, option B): no hero. The title, one sentence and
- *  the tags down the left; the search, the filters and the solved count above the problems on
- *  the right, so the list is the page and its first rows are on the first screen. */
-export function LibraryIndex({
+const MAX_PAGE_SIZE = 15;
+
+export function LibraryIndex<T>({
   lang,
   title,
-  intro,
-  tags,
   toolbar,
-  summary,
-  label,
-  children,
+  counts,
+  status,
+  onStatusChange,
+  tracksDrafts = true,
+  switcher,
+  items,
+  renderRow,
+  pageOffset,
+  onPageOffsetChange,
 }: {
-  lang: string;
+  lang: UiLang;
   title: string;
-  intro: string;
-  /** The tag filter (a nav of buttons). */
-  tags: ReactNode;
-  /** The search, the level filter and the SQL / Python switch. */
   toolbar: ReactNode;
-  summary: ReactNode;
-  label: string;
-  children: ReactNode;
+  counts: Record<Status, number>;
+  status: Status | null;
+  onStatusChange: (status: Status | null) => void;
+  tracksDrafts?: boolean;
+  switcher: ReactNode;
+  items: readonly T[];
+  renderRow: (item: T) => ReactNode;
+  pageOffset: number;
+  onPageOffsetChange: (offset: number) => void;
 }) {
+  const words = LIBRARY_WORDS[lang];
+  const resultsRef = useRef<HTMLDivElement>(null);
+  const tableRef = useRef<HTMLTableElement>(null);
+  const [pageSize, setPageSize] = useState<number | null>(null);
+  useLayoutEffect(() => {
+    const results = resultsRef.current;
+    if (!results) return;
+    const measure = () => {
+      const style = getComputedStyle(results);
+      if (style.getPropertyValue("--iv-fit-page").trim() !== "1") {
+        setPageSize(null);
+        return;
+      }
+      const rowHeight = Number.parseFloat(style.getPropertyValue("--iv-row-height"));
+      const headerHeight = Number.parseFloat(style.getPropertyValue("--iv-table-head-height"));
+      const availableRows = Math.floor(
+        (results.getBoundingClientRect().height - headerHeight) / rowHeight,
+      );
+      setPageSize(Math.min(MAX_PAGE_SIZE, Math.max(1, availableRows)));
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(results);
+    return () => observer.disconnect();
+  }, []);
+  const resultCount = items.length;
+  const size = pageSize ?? MAX_PAGE_SIZE;
+  const pageCount = Math.max(1, Math.ceil(resultCount / size));
+  const currentPage = Math.min(Math.floor(pageOffset / size) + 1, pageCount);
+  const start = (currentPage - 1) * size;
+  const end = Math.min(start + size, resultCount);
+  const countLabel = lang === "vi" ? "bài" : resultCount === 1 ? "problem" : "problems";
   return (
     <main className="ui page practice iv-library iv-index-page" lang={lang}>
       <div className="iv-index">
-        <aside className="iv-side">
-          <h1 id="practice-title">{title}</h1>
-          <p className="iv-side-intro">{intro}</p>
-          {tags}
-        </aside>
-        <div className="iv-index-main">
-          <div className="iv-toolbar">{toolbar}</div>
-          {summary}
-          <section className="iv-catalog" aria-label={label}>
-            {children}
-          </section>
+        <header className="iv-library-head">
+          <div className="iv-title">
+            <h1>{title}</h1>
+            <ProgressSummary lang={lang} counts={counts} tracksDrafts={tracksDrafts} />
+          </div>
+          <PageActions />
+        </header>
+        <div className="iv-library-tabs">{switcher}</div>
+        <div className="iv-toolbar">
+          {toolbar}
+          <ProgressFilters
+            lang={lang}
+            counts={counts}
+            status={status}
+            onChange={onStatusChange}
+            tracksDrafts={tracksDrafts}
+          />
+        </div>
+        <div className="iv-results" ref={resultsRef}>
+          {resultCount > 0 ? (
+            <table ref={tableRef} tabIndex={-1} className="iv-catalog" aria-label={words.library}>
+              <thead>
+                <tr>
+                  <th scope="col" className="iv-status-cell">
+                    <span className="visually-hidden">{words.status}</span>
+                  </th>
+                  <th scope="col" className="iv-num-cell">
+                    #
+                  </th>
+                  <th scope="col">{words.problem}</th>
+                  <th scope="col" className="iv-topic-cell">
+                    {words.topics}
+                  </th>
+                  <th scope="col" className="iv-level-cell">
+                    {words.difficulty}
+                  </th>
+                </tr>
+              </thead>
+              <tbody className="iv-rows" style={{ counterReset: `iv-row ${start}` }}>
+                {items.slice(start, end).map(renderRow)}
+              </tbody>
+            </table>
+          ) : (
+            <p className="iv-empty">{words.empty}</p>
+          )}
+        </div>
+        <div className="iv-pagination-footer">
+          <output>
+            {pageCount > 1 ? `${start + 1}–${end} / ` : ""}
+            {resultCount} {countLabel}
+          </output>
+          {pageCount > 1 && (
+            <LibraryPagination
+              lang={lang}
+              page={currentPage}
+              pageCount={pageCount}
+              onPageChange={(nextPage) => {
+                onPageOffsetChange((nextPage - 1) * size);
+                if (pageSize === null) {
+                  tableRef.current?.scrollIntoView({ block: "start" });
+                  tableRef.current?.focus({ preventScroll: true });
+                } else if (resultsRef.current) {
+                  resultsRef.current.scrollTop = 0;
+                }
+              }}
+            />
+          )}
         </div>
       </div>
     </main>
   );
+}
+
+function LibraryPagination({
+  lang,
+  page,
+  pageCount,
+  onPageChange,
+}: {
+  lang: UiLang;
+  page: number;
+  pageCount: number;
+  onPageChange: (page: number) => void;
+}) {
+  const words = LIBRARY_WORDS[lang];
+  return (
+    <nav className="iv-pagination" aria-label={words.pagination}>
+      <button
+        type="button"
+        className="iv-page-step"
+        aria-label={words.previousPage}
+        disabled={page === 1}
+        onClick={() => onPageChange(page - 1)}
+      >
+        <Chevron flip />
+      </button>
+      {pageItems(page, pageCount).map((item, index) =>
+        item === null ? (
+          // biome-ignore lint/suspicious/noArrayIndexKey: an ellipsis has no identity but its slot
+          <span key={`gap-${index}`} className="iv-page-gap" aria-hidden="true">
+            …
+          </span>
+        ) : (
+          <button
+            key={item}
+            type="button"
+            aria-label={`${words.page} ${item}`}
+            aria-current={item === page ? "page" : undefined}
+            onClick={() => onPageChange(item)}
+          >
+            {item}
+          </button>
+        ),
+      )}
+      <button
+        type="button"
+        className="iv-page-step"
+        aria-label={words.nextPage}
+        disabled={page === pageCount}
+        onClick={() => onPageChange(page + 1)}
+      >
+        <Chevron />
+      </button>
+    </nav>
+  );
+}
+
+/** Page buttons in seven fixed slots, so the pager never jumps in width: the first and last
+ *  page always, the current one with its neighbours, and an ellipsis (null) for the rest. */
+function pageItems(page: number, count: number): (number | null)[] {
+  const range = (from: number, to: number) =>
+    Array.from({ length: to - from + 1 }, (_, index) => from + index);
+  if (count <= 7) return range(1, count);
+  if (page <= 4) return [...range(1, 5), null, count];
+  if (page >= count - 3) return [1, null, ...range(count - 4, count)];
+  return [1, null, page - 1, page, page + 1, null, count];
+}
+
+function Chevron({ flip = false }: { flip?: boolean }) {
+  return (
+    <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" fill="none">
+      <path
+        d={flip ? "M10 3.5 5.5 8l4.5 4.5" : "M6 3.5 10.5 8 6 12.5"}
+        stroke="currentColor"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+type LibraryFilters = {
+  query: string;
+  topic: string | null;
+  difficulty: string | null;
+  status: Status | null;
+};
+
+export function useLibraryFilters() {
+  const [filters, setFilters] = useState<LibraryFilters>({
+    query: "",
+    topic: null,
+    difficulty: null,
+    status: null,
+  });
+  const [pageOffset, setPageOffset] = useState(0);
+
+  function updateFilters(changes: Partial<LibraryFilters>) {
+    setFilters((current) => ({ ...current, ...changes }));
+    setPageOffset(0);
+  }
+
+  return { filters, updateFilters, pageOffset, setPageOffset };
 }
 
 type Level = "Easy" | "Medium" | "Hard";
@@ -50,8 +247,8 @@ type Level = "Easy" | "Medium" | "Hard";
 /** Where a learner stands on one problem: never opened or left empty, a draft written but no
  *  pass yet, or passed (2026-12-02). */
 export type Status = "todo" | "started" | "solved";
-export const STATUSES: readonly Status[] = ["todo", "started", "solved"];
-export const STATUS_LABEL: Record<UiLang, Record<Status, string>> = {
+const STATUSES: readonly Status[] = ["solved", "started", "todo"];
+const STATUS_LABEL: Record<UiLang, Record<Status, string>> = {
   en: { todo: "Not started", started: "In progress", solved: "Solved" },
   vi: { todo: "Chưa giải", started: "Đang giải", solved: "Đã giải" },
 };
@@ -69,9 +266,7 @@ export function startedSql(id: string): boolean {
   }
 }
 
-/** The mark at the start of a row: a check, a half-filled ring, or an empty ring; its name is
- *  the status. */
-export function StatusMark({ status, lang }: { status: Status; lang: UiLang }) {
+function StatusMark({ status, lang }: { status: Status; lang: UiLang }) {
   const label = STATUS_LABEL[lang][status];
   return (
     <span className="iv-state" data-status={status} title={label}>
@@ -79,62 +274,143 @@ export function StatusMark({ status, lang }: { status: Status; lang: UiLang }) {
       {status === "solved" ? (
         <PracticeStatusIcon />
       ) : (
-        <span className={status === "started" ? "iv-open iv-half" : "iv-open"} aria-hidden="true" />
+        <svg
+          className="iv-state-ring"
+          viewBox="0 0 16 16"
+          width="16"
+          height="16"
+          aria-hidden="true"
+        >
+          <circle cx="8" cy="8" r="6.25" fill="none" stroke="currentColor" strokeWidth="1.5" />
+          {status === "started" && <path d="M8 3.25a4.75 4.75 0 0 1 0 9.5z" fill="currentColor" />}
+        </svg>
       )}
     </span>
   );
 }
 
-/** How many are solved and in progress, as figures and a bar, beside how many of each level
- *  the library has. */
-export function SolvedSummary({
+export function ProblemRow({
+  href,
+  title,
+  topic,
+  ungraded,
+  difficulty,
+  locked,
+  status,
+  lang,
+}: {
+  href: string;
+  title: string;
+  topic: string;
+  ungraded?: string;
+  difficulty: string;
+  locked?: boolean;
+  status: Status;
+  lang: UiLang;
+}) {
+  const words = LIBRARY_WORDS[lang];
+  return (
+    <tr data-passed={status === "solved" || undefined} data-status={status}>
+      <td className="iv-status-cell">
+        <StatusMark status={status} lang={lang} />
+      </td>
+      <td className="iv-num-cell" aria-hidden="true" />
+      <td className="iv-problem">
+        <span className="iv-problem-line">
+          <a className="iv-problem-title" href={href} title={title}>
+            {title}
+          </a>
+          {locked && <span className="pm-lock">Premium</span>}
+        </span>
+        <div className="iv-problem-details">
+          <span className="iv-topic-inline" title={topic}>
+            {topic}
+          </span>
+          {ungraded && <span className="iv-ungraded">{ungraded}</span>}
+        </div>
+      </td>
+      <td className="iv-topic-cell">
+        <span className="iv-topic-chip">{topic}</span>
+      </td>
+      <td className="iv-level-cell">
+        <span className={`iv-level exercise-tag level-${difficulty.toLowerCase()}`}>
+          {words.levels[difficulty as Level] ?? difficulty}
+        </span>
+      </td>
+    </tr>
+  );
+}
+
+function ProgressFilters({
   counts,
-  total,
-  levels,
+  status,
+  onChange,
+  tracksDrafts,
   lang,
 }: {
   counts: Record<Status, number>;
-  total: number;
-  levels: Record<Level, number>;
+  status: Status | null;
+  onChange: (status: Status | null) => void;
+  tracksDrafts: boolean;
   lang: UiLang;
 }) {
-  const vi = lang === "vi";
-  const solved = total > 0 ? counts.solved / total : 0;
-  const started = total > 0 ? counts.started / total : 0;
+  const words = LIBRARY_WORDS[lang];
+  const statuses = tracksDrafts ? STATUSES : STATUSES.filter((id) => id !== "started");
   return (
-    <div className="iv-solved">
-      <p className="iv-solved-count">
-        <strong>{counts.solved}</strong> {vi ? `/ ${total} đã giải` : `of ${total} solved`}
-      </p>
-      <p className="iv-solved-started">
-        <strong>{counts.started}</strong> {vi ? "đang giải" : "in progress"}
-      </p>
-      <span className="iv-solved-bar" aria-hidden="true">
-        <span className="started" style={{ transform: `scaleX(${solved + started})` }} />
-        <span className="solved" style={{ transform: `scaleX(${solved})` }} />
-      </span>
-      <ul className="iv-solved-levels" aria-label={vi ? "Số bài theo độ khó" : "Problems by level"}>
-        {(["Easy", "Medium", "Hard"] as const).map((level) => (
-          <li key={level} className={`exercise-tag level-${level.toLowerCase()}`}>
-            {LIBRARY_WORDS[lang].levels[level]} {levels[level]}
-          </li>
+    <fieldset className="iv-status-progress">
+      <legend className="visually-hidden">{words.status}</legend>
+      <div className="iv-progress-buttons">
+        <button type="button" aria-pressed={status === null} onClick={() => onChange(null)}>
+          {words.all}
+        </button>
+        {statuses.map((id) => (
+          <button
+            key={id}
+            type="button"
+            data-status={id}
+            aria-pressed={status === id}
+            onClick={() => onChange(id)}
+          >
+            <span>{id === "todo" ? words.todo : STATUS_LABEL[lang][id]}</span>
+            <strong>{counts[id]}</strong>
+          </button>
         ))}
-      </ul>
-    </div>
+      </div>
+    </fieldset>
+  );
+}
+
+/** How far the learner is through the library: a slim bar and "4 / 233 solved", beside the
+ *  title. The filter buttons live with the other filters (2026-12-03). */
+function ProgressSummary({
+  lang,
+  counts,
+  tracksDrafts,
+}: {
+  lang: UiLang;
+  counts: Record<Status, number>;
+  tracksDrafts: boolean;
+}) {
+  const total = counts.solved + counts.started + counts.todo;
+  const statuses = tracksDrafts ? STATUSES : STATUSES.filter((id) => id !== "started");
+  return (
+    <p className="iv-progress-summary">
+      <span className="iv-progress-track" aria-hidden="true">
+        {statuses.map((id) => (
+          <span key={id} data-status={id} style={{ flexGrow: counts[id] }} />
+        ))}
+      </span>
+      <span>
+        <strong>{counts.solved}</strong> / {total}
+        <small>{LIBRARY_WORDS[lang].solvedOf}</small>
+      </span>
+    </p>
   );
 }
 
 export function countStatuses<T>(items: readonly T[], statusOf: (item: T) => Status) {
   const counts: Record<Status, number> = { todo: 0, started: 0, solved: 0 };
   for (const item of items) counts[statusOf(item)] += 1;
-  return counts;
-}
-
-export function countLevels(items: readonly { difficulty: string }[]): Record<Level, number> {
-  const counts: Record<Level, number> = { Easy: 0, Medium: 0, Hard: 0 };
-  for (const item of items) {
-    if (item.difficulty in counts) counts[item.difficulty as Level] += 1;
-  }
   return counts;
 }
 
@@ -145,97 +421,35 @@ export const LIBRARY_WORDS = {
   en: {
     search: "Search problems, tags or patterns…",
     difficulty: "Difficulty",
-    allLevels: "All levels",
     status: "Status",
-    allStatuses: "All statuses",
     all: "All",
-    problems: "problems",
-    done: "done",
-    minutes: "min",
+    todo: "To do",
+    solvedOf: "solved",
+    topics: "Topics",
+    problem: "Problem",
+    page: "Page",
+    pagination: "Change result page",
+    previousPage: "Previous page",
+    nextPage: "Next page",
     empty: "No matching problems. Try another search or filter.",
     library: "Problem library",
     levels: { Easy: "Easy", Medium: "Medium", Hard: "Hard" },
-    collapse: "Collapse",
-    expand: "Expand",
   },
   vi: {
     search: "Tìm bài, chủ đề hoặc kỹ thuật…",
     difficulty: "Độ khó",
-    allLevels: "Mọi độ khó",
     status: "Trạng thái",
-    allStatuses: "Mọi trạng thái",
     all: "Tất cả",
-    problems: "bài",
-    done: "đã giải",
-    minutes: "phút",
+    todo: "Chưa giải",
+    solvedOf: "đã giải",
+    topics: "Chủ đề",
+    problem: "Bài tập",
+    page: "Trang",
+    pagination: "Chuyển trang kết quả",
+    previousPage: "Trang trước",
+    nextPage: "Trang sau",
     empty: "Không có bài nào khớp. Thử từ khóa hoặc bộ lọc khác.",
     library: "Thư viện bài",
     levels: { Easy: "Dễ", Medium: "Vừa", Hard: "Khó" },
-    collapse: "Thu gọn",
-    expand: "Mở ra",
   },
 } as const;
-
-/** Which topics are folded shut; all are open at first. */
-export function useFolded(): [(tag: string) => boolean, (tag: string) => void] {
-  const [folded, setFolded] = useState<ReadonlySet<string>>(new Set());
-  const toggle = (tag: string) =>
-    setFolded((before) => {
-      const next = new Set(before);
-      if (!next.delete(tag)) next.add(tag);
-      return next;
-    });
-  return [(tag) => folded.has(tag), toggle];
-}
-
-/** One topic of the list: its head stays at the top of the list while its rows scroll under
- *  it, and a click on its name folds the rows away or brings them back (2026-12-02). */
-export function TopicGroup({
-  id,
-  title,
-  meta,
-  open,
-  onToggle,
-  children,
-}: {
-  id: string;
-  title: string;
-  meta: ReactNode;
-  open: boolean;
-  onToggle: () => void;
-  children: ReactNode;
-}) {
-  return (
-    <section className="iv-group" aria-labelledby={id} data-open={open}>
-      <header className="iv-group-head">
-        <h2 id={id}>
-          <button type="button" aria-expanded={open} onClick={onToggle}>
-            <Chevron />
-            {title}
-          </button>
-        </h2>
-        {meta}
-      </header>
-      {open && children}
-    </section>
-  );
-}
-
-function Chevron() {
-  return (
-    <svg
-      className="iv-fold"
-      viewBox="0 0 16 16"
-      width="14"
-      height="14"
-      aria-hidden="true"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.8"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <path d="M4 6l4 4 4-4" />
-    </svg>
-  );
-}

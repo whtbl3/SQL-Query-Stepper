@@ -7,14 +7,14 @@ test("Practice is an app page: open it from the nav, filter, search and open an 
 }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
-  await page.locator(".practice-nav summary").click();
-  await page
-    .getByRole("link", { name: /Data modeling/ })
-    .first()
-    .click();
+  const practiceNav = page.getByRole("navigation", { name: "Practice", exact: true });
+  await practiceNav.getByRole("link", { name: "Data modeling", exact: true }).click();
   await expect(page).toHaveURL(/#\/practice\/modeling$/);
   await expect(page).toHaveTitle("Chalkline | Data modeling");
-  await expect(page.locator(".practice-nav")).not.toHaveAttribute("open", "");
+  await expect(practiceNav.getByRole("link", { name: "Data modeling" })).toHaveAttribute(
+    "aria-current",
+    "page",
+  );
   await expect(page.getByRole("link", { name: "Chalkline, home" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Sign in" })).toBeVisible();
   const cards = page.locator(".practice-card");
@@ -110,23 +110,60 @@ test("a modeling exercise that does not exist says it was not found", async ({ p
   await expect(page.getByRole("link", { name: "Back to the exercise library" })).toBeVisible();
 });
 
-test("Interviews: a tag-grouped library, real SQL, a kept draft and a passed mark", async ({
+test("Interviews: a filterable library, real SQL, a kept draft and a passed mark", async ({
   page,
 }) => {
   // A pass is progress, kept only for someone signed in (2026-11-13).
   await page.request.post("/api/session", { data: { name: "admin", password: "admin" } });
+  await page.addInitScript(() => {
+    localStorage.setItem("chalkline.interviews.sql.paid-revenue", "SELECT 1");
+  });
   await page.goto("/#/practice/interviews");
-  const rows = page.locator(".iv-rows li");
-  // The 16 committed cases and the 41 Chalkline originals (2026-11-27), in one list that
-  // scrolls in its own box; a topic's name folds its rows away (2026-12-02).
-  await expect(page.locator(".iv-solved-count")).toContainText("of 57");
-  await expect(rows).toHaveCount(57);
-  const firstTopic = page.locator(".iv-group-head h2 button").first();
-  await firstTopic.click();
-  await expect(firstTopic).toHaveAttribute("aria-expanded", "false");
-  await expect(rows).not.toHaveCount(57);
-  await firstTopic.click();
-  await expect(rows).toHaveCount(57);
+  const rows = page.locator(".iv-rows tr");
+  const paging = page.getByRole("navigation", { name: "Change result page", exact: true });
+  const range = page.locator(".iv-pagination-footer output");
+  const status = page.getByRole("group", { name: "Status", exact: true });
+  await expect(status.getByRole("button", { name: "All", exact: true })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await expect(status.getByRole("button", { name: "To do 56", exact: true })).toBeVisible();
+  await expect(paging).toBeInViewport();
+  const perPage = await rows.count();
+  expect(perPage).toBeGreaterThan(0);
+  expect(perPage).toBeLessThan(15);
+  await expect(range).toHaveText(`1–${perPage} / 57 problems`);
+  await expect(paging.getByRole("button", { name: "Previous page" })).toBeDisabled();
+  const lastPage = Math.ceil(57 / perPage);
+  const lastPageOffset = (lastPage - 1) * perPage;
+  await paging.getByRole("button", { name: `Page ${lastPage}`, exact: true }).click();
+  await expect(
+    paging.getByRole("button", { name: `Page ${lastPage}`, exact: true }),
+  ).toHaveAttribute("aria-current", "page");
+  await expect(rows).toHaveCount(57 - lastPageOffset);
+  await expect(range).toHaveText(`${lastPageOffset + 1}–57 / 57 problems`);
+  await expect(paging.getByRole("button", { name: "Next page" })).toBeDisabled();
+  await status.getByRole("button", { name: "In progress 1", exact: true }).click();
+  await expect(rows).toHaveCount(1);
+  await expect(rows.first()).toHaveAttribute("data-status", "started");
+  await expect(rows.getByRole("link")).toHaveAttribute("href", /paid-revenue$/);
+  await status.getByRole("button", { name: "To do 56", exact: true }).click();
+  await expect(rows.locator(".iv-state[data-status='todo']")).toHaveCount(perPage);
+  await status.getByRole("button", { name: "All", exact: true }).click();
+  await page.getByRole("button", { name: "Topics", exact: true }).click();
+  const pageOverflow = await page.evaluate(
+    () => document.documentElement.scrollHeight - innerHeight,
+  );
+  expect(pageOverflow).toBeLessThanOrEqual(0);
+  await page.locator(".filter-options").getByText("Joins", { exact: true }).click();
+  await expect(rows).toHaveCount(2);
+  await expect(rows.first().locator(".iv-topic-cell")).toHaveText("Joins");
+  await expect(paging).toHaveCount(0);
+  await page.getByRole("button", { name: "Joins", exact: true }).click();
+  await page.getByRole("button", { name: "Reset", exact: true }).click();
+  await page.keyboard.press("Escape");
+  await expect(rows).toHaveCount(perPage);
+  await expect(range).toHaveText(`1–${perPage} / 57 problems`);
   await page.getByRole("searchbox").fill("salary");
   await expect(rows).toHaveCount(3);
   await page.getByRole("searchbox").fill("");
@@ -160,10 +197,13 @@ test("Interviews: a tag-grouped library, real SQL, a kept draft and a passed mar
     .getByRole("link", { name: /Library/ })
     .first()
     .click();
-  // The library is paged and marks each problem's status (2026-12-02): find it, then its mark.
   await page.getByRole("searchbox").fill("Second distinct pay level");
-  await expect(page.locator(".iv-rows li[data-status='solved']")).toHaveCount(1);
-  await expect(page.locator(".iv-solved-count")).toContainText("1 of 57 solved");
+  await expect(page.locator(".iv-rows tr[data-status='solved']")).toHaveCount(1);
+  await page.getByRole("searchbox").fill("");
+  await status.getByRole("button", { name: "Solved 1", exact: true }).click();
+  await expect(rows).toHaveCount(1);
+  await rows.getByRole("link").click();
+  await expect(page).toHaveURL(/\/second-salary$/);
 });
 
 test("Interview: a missing problem and the small-screen layout", async ({ page }) => {

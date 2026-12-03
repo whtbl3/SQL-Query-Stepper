@@ -129,21 +129,12 @@
 }
 
 /* Places the older files wired to the light palette by name. */
-:root[data-theme="dark"] .learn-bar.ui {
-  background: var(--color-bg);
-  border-bottom-color: var(--color-line);
-}
 :root[data-theme="dark"] .brand-rim {
   stroke: color-mix(in srgb, var(--color-chalk-white) 26%, transparent);
 }
 :root[data-theme="dark"] .brand-word {
   color: var(--color-text);
 }
-:root[data-theme="dark"] .practice-menu {
-  background: var(--color-surface-2);
-  border-color: var(--color-line);
-}
-:root[data-theme="dark"] .practice-menu strong,
 :root[data-theme="dark"] .area-grid > a {
   color: var(--color-text);
 }
@@ -219,22 +210,6 @@
 /* One bar on every screen: the same width, the wordmark at the left, the links and
    actions at the right. Home's landing used to differ (links beside the wordmark, an
    extra Sandbox button); Sandbox is already a link of the bar. */
-.pill-nav,
-.home-landing .pill-nav,
-.learn:has(.practice) .pill-nav {
-  width: var(--home-measure);
-}
-.pill-nav .wordmark,
-.home-landing .wordmark {
-  margin-right: auto;
-}
-.home-landing .pill-nav .landing-sandbox-link {
-  display: none;
-}
-.pill-nav .sign-out,
-.home-landing .sign-in-link {
-  border-radius: 4px;
-}
 
 /* Dropdown filters (FilterSelect.tsx): the card ground and a thin line, so one rule serves
    both themes. */
@@ -292,6 +267,26 @@
   border-radius: 12px;
   background: var(--color-surface);
   box-shadow: 0 4px 16px -8px var(--color-shadow);
+}
+.filter-panel[data-fit-viewport] {
+  display: flex;
+  flex-direction: column;
+  max-height: var(--filter-panel-max-height, none);
+}
+.filter-panel[data-opens-above] {
+  z-index: 310;
+  top: auto;
+  bottom: calc(100% + 6px);
+}
+.filter-panel[data-fit-viewport] > :not(.filter-options) {
+  flex: none;
+}
+.filter-panel[data-fit-viewport] .filter-options {
+  min-height: 0;
+  overscroll-behavior: contain;
+}
+.filter-panel[data-fit-viewport] .filter-options label {
+  position: relative;
 }
 .filter-panel-head {
   display: flex;
@@ -600,11 +595,6 @@
   height: 8px;
 }
 /* The page you are on in the bar stands out in both themes. */
-.pill-nav a[aria-current="page"] {
-  background-color: var(--color-surface-3);
-  box-shadow: inset 0 0 0 1px var(--color-text-2);
-  font-weight: 600;
-}
 
 /* ---------- Home ---------- */
 /* The three areas side by side. */
@@ -711,25 +701,6 @@
   letter-spacing: -0.02em;
 }
 /* Cards and dialogs share one radius; controls another. */
-:root
-  :is(
-    .course-card,
-    .section-card,
-    .activity-card,
-    .planned-card,
-    .continue-card,
-    .first-course-note,
-    .start-card,
-    .quiz-card,
-    .practice-card,
-    .area-grid > a,
-    .practice-dialog,
-    .dialog,
-    .practice-menu,
-    .filter-panel
-  ) {
-  border-radius: var(--radius-card);
-}
 :root :is(.ui .btn, .filter-trigger, .practice-search input, .ui :is(input, textarea, select)) {
   border-radius: var(--radius-control);
 }
@@ -975,9 +946,6 @@
 }
 :root[data-theme="dark"] {
   --code-ink: #f0b27e;
-}
-:root:not([data-theme="dark"]) .learn-bar.ui {
-  background-color: var(--color-bg);
 }
 
 /* ---------- Reading technical text ----------

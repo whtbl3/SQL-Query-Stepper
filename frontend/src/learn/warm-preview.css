@@ -103,14 +103,6 @@ body {
   letter-spacing: -0.025em;
   font-weight: 500;
 }
-.learn-bar::before {
-  background: var(--color-bg);
-}
-.pill-nav {
-  background: var(--color-surface);
-  backdrop-filter: none;
-  box-shadow: inset 0 0 0 1px var(--color-line), 0 3px 12px -6px var(--color-shadow);
-}
 .ui :is(.course-card, .section-card, .activity-card) {
   background-color: var(--color-surface);
 }
@@ -240,42 +232,13 @@ body {
 }
 
 /* Keep every existing navigation action reachable on a small screen. */
-@media (max-width: 600px) {
-  .learn-bar {
-    padding-inline: 12px;
-  }
-  .pill-nav {
-    gap: 0;
-  }
-  .pill-nav a,
-  .pill-nav .sign-out {
-    padding-inline: 8px;
-    font-size: 12px;
-    white-space: nowrap;
-  }
-  .pill-nav .wordmark {
-    padding-inline: 8px;
-  }
-  .pill-nav .wordmark svg {
-    width: auto;
-    height: 18px;
-  }
-  .pill-nav .sign-out {
-    margin-left: 0;
-  }
-  .pill-nav .effects {
-    flex-shrink: 0;
-    width: 28px;
-  }
-}
 
 /* DESIGN.md surface-card, canvas and hairline-soft; no custom cream substitutes. */
 .ui :is(.course-card, .section-card, .activity-card) {
   background-color: var(--color-surface-2);
 }
 .learning-workspace .editor,
-.app .editor,
-.pill-nav {
+.app .editor {
   background-color: var(--color-bg);
 }
 /* The light theme's cream cell lines: bottom and right only, so the row-number column's
@@ -428,17 +391,6 @@ body {
   }
 }
 @media (max-width: 420px) {
-  .pill-nav a,
-  .pill-nav .sign-out {
-    padding-inline: 6px;
-    font-size: 11px;
-  }
-  .pill-nav .wordmark {
-    padding-inline: 6px;
-  }
-  .pill-nav .wordmark svg {
-    height: 16px;
-  }
   .welcome-copy .actions {
     gap: 8px;
   }
@@ -496,7 +448,7 @@ body {
 }
 
 .home #courses-title {
-  scroll-margin-top: calc(var(--bar-h) + 16px);
+  scroll-margin-top: 16px;
 }
 @media (max-width: 600px) {
   .home .cards {

@@ -2,6 +2,7 @@ import { type CSSProperties, Suspense, lazy, useEffect, useRef, useState } from 
 import { unitTitleIn, useContentLang } from "../content/lang";
 import { ChalkPlot } from "./Brand";
 import { StatTiles, useRewards } from "./Dashboard";
+import { PageTitleRow } from "./PageActions";
 import { AreaIcon, SubjectIcon } from "./SubjectIcon";
 import { Lock, ProgressBar } from "./bits";
 import {
@@ -95,11 +96,13 @@ function Hero({
       <div className="home-landing-content">
         <ChalkPlot points={HERO_LINE} cell={68} lit={3} />
         <section className="home-introduction" aria-labelledby="home-title">
-          <h1 id="home-title">
-            Learn data.
-            <br />
-            See how it <span>works.</span>
-          </h1>
+          <PageTitleRow>
+            <h1 id="home-title">
+              Learn data.
+              <br />
+              See how it <span>works.</span>
+            </h1>
+          </PageTitleRow>
           <p className="lead">
             Learn SQL, Python, Spark and other data tools step by step. Practice data modeling and
             work through real-world problems.
@@ -134,7 +137,9 @@ function Hero({
       <section className="hero member-start" aria-labelledby="continue-title">
         <div className="welcome-copy">
           <p className="home-intro">Hi, {name}</p>
-          <h1 id="continue-title">Pick a course to start</h1>
+          <PageTitleRow>
+            <h1 id="continue-title">Pick a course to start</h1>
+          </PageTitleRow>
           <p className="lead">
             You have not started a course yet. Basic is where you meet SQL, from your first SELECT.
           </p>
@@ -167,7 +172,9 @@ function Hero({
     >
       <div className="member-heading">
         <p className="home-intro">Hi, {name}</p>
-        <h1 id="continue-title">Continue learning</h1>
+        <PageTitleRow>
+          <h1 id="continue-title">Continue learning</h1>
+        </PageTitleRow>
         <p className="meta">{savedWhere(personal)}</p>
       </div>
       <div className="continue-row">

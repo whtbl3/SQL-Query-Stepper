@@ -1,24 +1,25 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { useContentLang } from "../content/lang";
-import { type Route, hrefOf } from "./router";
+import { PremiumLink } from "./AccountControls";
+import { BrandLockup } from "./Brand";
+import { INTERVIEWS_ONLY, type Route, hrefOf } from "./router";
 import { SECTION_TEXT, SYSTEM_SECTIONS, type SystemSection, itemsOf } from "./system/sections";
-import "./side-nav.css";
 
-/** The open areas, on a rail at the left (2026-12-02; they were links in the top bar), then
- *  System Design (spec 067), whose Patterns and Tools open into their items. On a narrow
- *  screen the rail becomes a row under the bar. */
 const PRACTICE = [
   {
     area: "interviews",
     label: "Interviews",
-    hint: "SQL interview problems",
     icon: "M4 5h16v11H8l-4 4z",
   },
   {
     area: "modeling",
     label: "Data modeling",
-    hint: "Schemas and relationships",
     icon: "M4 4h7v7H4zM13 13h7v7h-7zM7.5 11v5.5H13",
+  },
+  {
+    area: "data-engineer",
+    label: "Data Engineer",
+    icon: "M4 6h16M4 12h16M4 18h16M7 4v4M12 10v4M17 16v4",
   },
 ] as const;
 
@@ -55,7 +56,11 @@ function readOpen(): SystemSection[] {
   }
 }
 
-export function SideNav({ route }: { route: Route }) {
+export function SideNav({
+  route,
+  signedIn,
+  onClose,
+}: { route: Route; signedIn: boolean; onClose?: () => void }) {
   const [lang] = useContentLang();
   const [open, setOpen] = useState<SystemSection[]>(readOpen);
   const here = route.name === "system" ? route : null;
@@ -65,16 +70,6 @@ export function SideNav({ route }: { route: Route }) {
     if (hereSection && itemsOf(hereSection).length > 0)
       setOpen((list) => (list.includes(hereSection) ? list : [...list, hereSection]));
   }, [hereSection]);
-  // On a narrow screen the rail is a row that scrolls: bring the current page into view.
-  const rail = useRef<HTMLElement>(null);
-  const routeKey = JSON.stringify(route);
-  // biome-ignore lint/correctness/useExhaustiveDependencies: runs again on every new page.
-  useEffect(() => {
-    if (!window.matchMedia("(max-width: 900px)").matches) return;
-    const link = rail.current?.querySelector<HTMLElement>('[aria-current="page"], a.is-within');
-    if (link && rail.current)
-      rail.current.scrollLeft = link.offsetLeft - (rail.current.clientWidth - link.offsetWidth) / 2;
-  }, [routeKey]);
   useEffect(() => localStorage.setItem(OPEN_KEY, JSON.stringify(open)), [open]);
   const toggle = (section: SystemSection) =>
     setOpen((list) =>
@@ -82,84 +77,127 @@ export function SideNav({ route }: { route: Route }) {
     );
 
   return (
-    <aside className="side-nav ui" ref={rail}>
-      <nav aria-label="Practice">
-        <p className="side-nav-label">Practice</p>
-        {PRACTICE.map((item) => (
-          <a
-            key={item.area}
-            href={hrefOf({ name: "practice", area: item.area })}
-            aria-current={
-              route.name === "practice" && route.area === item.area ? "page" : undefined
-            }
+    <aside className="side-nav ui">
+      <div className="side-brand">
+        <a href={hrefOf({ name: "home" })} aria-label="Chalkline, home">
+          <BrandLockup height={28} onDark />
+        </a>
+        {onClose && (
+          <button
+            type="button"
+            className="side-close"
+            aria-label="Close navigation"
+            onClick={onClose}
           >
-            <Icon d={item.icon} />
-            <span>
-              <strong>{item.label}</strong>
-              <small>{item.hint}</small>
-            </span>
+            ×
+          </button>
+        )}
+      </div>
+      <div className="side-links">
+        {!INTERVIEWS_ONLY && (
+          <nav aria-label="Learning">
+            <p className="side-nav-label">Learning</p>
+            <a
+              href={
+                route.name === "home" && !signedIn ? "#courses-title" : hrefOf({ name: "home" })
+              }
+              aria-current={route.name === "home" || route.name === "course" ? "page" : undefined}
+            >
+              <Icon d="M12 5 3 8l9 3 9-3-9-3zM6 10v7l6 2 6-2v-7" />
+              {signedIn && route.name !== "sandbox" ? "My learning" : "Courses"}
+            </a>
+            {onClose &&
+              (route.name === "unit" || route.name === "draft-preview") &&
+              route.step === "practice" && (
+                <div className="side-sub">
+                  <a href={hrefOf({ ...route, step: "learn" })}>View lesson</a>
+                  <a href={hrefOf({ ...route, step: "quiz" })}>Xem quiz</a>
+                </div>
+              )}
+          </nav>
+        )}
+        <nav aria-label="Practice">
+          <p className="side-nav-label">Practice</p>
+          {PRACTICE.filter((item) => !INTERVIEWS_ONLY || item.area !== "data-engineer").map(
+            (item) => (
+              <a
+                key={item.area}
+                href={hrefOf({ name: "practice", area: item.area })}
+                aria-current={
+                  route.name === "practice" && route.area === item.area ? "page" : undefined
+                }
+              >
+                <Icon d={item.icon} />
+                {item.label}
+              </a>
+            ),
+          )}
+          <a
+            href={hrefOf({ name: "sandbox" })}
+            aria-current={route.name === "sandbox" ? "page" : undefined}
+          >
+            <Icon d="M4 5h16v14H4zM8 9l3 3-3 3M13 15h3" />
+            Sandbox
           </a>
-        ))}
-      </nav>
-
-      <nav aria-label="System Design">
-        <p className="side-nav-label">System Design</p>
-        {SYSTEM_SECTIONS.map((section) => {
-          const items = itemsOf(section);
-          const isOpen = open.includes(section);
-          const onSection = here?.section === section;
-          return (
-            <div key={section} className="side-group">
-              <div className="side-row">
-                <a
-                  href={hrefOf({ name: "system", section })}
-                  aria-current={onSection && !here?.item ? "page" : undefined}
-                  className={onSection ? "is-within" : undefined}
-                >
-                  <Icon d={SYSTEM_ICONS[section]} />
-                  <span>
-                    <strong>{SECTION_TEXT[section].label[lang]}</strong>
-                  </span>
-                </a>
-                {items.length > 0 && (
-                  <button
-                    type="button"
-                    className="side-toggle"
-                    aria-expanded={isOpen}
-                    aria-label={`${SECTION_TEXT[section].label[lang]}: ${isOpen ? "collapse" : "expand"}`}
-                    onClick={() => toggle(section)}
+        </nav>
+        <nav aria-label="System Design">
+          <p className="side-nav-label">System Design</p>
+          {SYSTEM_SECTIONS.map((section) => {
+            const items = itemsOf(section);
+            const isOpen = open.includes(section);
+            const onSection = here?.section === section;
+            return (
+              <div key={section} className="side-group">
+                <div className="side-row">
+                  <a
+                    href={hrefOf({ name: "system", section })}
+                    aria-current={onSection && !here?.item ? "page" : undefined}
+                    className={onSection ? "is-within" : undefined}
                   >
-                    <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true">
-                      <path
-                        d="M4.5 2.5 8 6l-3.5 3.5"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="1.6"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                      />
-                    </svg>
-                  </button>
+                    <Icon d={SYSTEM_ICONS[section]} />
+                    {SECTION_TEXT[section].label[lang]}
+                  </a>
+                  {items.length > 0 && (
+                    <button
+                      type="button"
+                      className="side-toggle"
+                      aria-expanded={isOpen}
+                      aria-label={`${SECTION_TEXT[section].label[lang]}: ${isOpen ? "collapse" : "expand"}`}
+                      onClick={() => toggle(section)}
+                    >
+                      <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true">
+                        <path
+                          d="M4.5 2.5 8 6l-3.5 3.5"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="1.6"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        />
+                      </svg>
+                    </button>
+                  )}
+                </div>
+                {items.length > 0 && isOpen && (
+                  <ul className="side-sub">
+                    {items.map((item) => (
+                      <li key={item.id}>
+                        <a
+                          href={hrefOf({ name: "system", section, item: item.id })}
+                          aria-current={onSection && here?.item === item.id ? "page" : undefined}
+                        >
+                          {item.label[lang]}
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
                 )}
               </div>
-              {items.length > 0 && isOpen && (
-                <ul className="side-sub">
-                  {items.map((item) => (
-                    <li key={item.id}>
-                      <a
-                        href={hrefOf({ name: "system", section, item: item.id })}
-                        aria-current={onSection && here?.item === item.id ? "page" : undefined}
-                      >
-                        {item.label[lang]}
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </div>
-          );
-        })}
-      </nav>
+            );
+          })}
+        </nav>
+        {!INTERVIEWS_ONLY && <PremiumLink current={route.name === "pricing"} />}
+      </div>
     </aside>
   );
 }

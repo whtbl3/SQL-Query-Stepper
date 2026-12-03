@@ -88,201 +88,6 @@
   background: var(--color-accent-soft, color-mix(in srgb, var(--color-accent) 14%, transparent));
   color: var(--color-accent);
 }
-.iv-catalog {
-  border: 1px solid var(--color-line);
-  border-radius: 10px;
-  background: var(--color-surface);
-}
-/* One bar: the search and the filters, all one height, labels inside the triggers. */
-.iv-filters {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  padding: 16px 20px 12px;
-}
-.iv-search {
-  position: relative;
-  display: flex;
-  flex: 1 1 280px;
-  align-items: center;
-}
-.iv-search > svg {
-  position: absolute;
-  left: 11px;
-  color: var(--color-muted);
-  pointer-events: none;
-}
-:root .iv-search input {
-  width: 100%;
-  height: 36px;
-  padding: 0 12px 0 34px;
-  border: 1px solid var(--color-line-2);
-  border-radius: 6px;
-  background: var(--color-bg);
-  color: var(--color-text);
-  font: 13px / 1 var(--font-body);
-}
-.iv-search input::placeholder {
-  color: var(--color-faint);
-  opacity: 1;
-}
-.iv-filters .filter-select {
-  gap: 0;
-  min-width: 170px;
-}
-.iv-filters .filter-label {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-:root .iv-filters .filter-trigger {
-  min-height: 36px;
-  height: 36px;
-  padding: 0 12px;
-  border-radius: 6px;
-  font-size: 13px;
-}
-/* The tag chips: jump to one section, or every section again. */
-.iv-tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  padding: 0 20px 16px;
-  border-bottom: 1px solid var(--color-line);
-}
-.ui .iv-tags button {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  height: 28px;
-  padding: 0 10px;
-  border: 1px solid var(--color-line);
-  border-radius: 999px;
-  background: none;
-  color: var(--color-text-2);
-  font: 500 12px / 1 var(--font-body);
-  cursor: pointer;
-}
-.iv-tags button span {
-  color: var(--color-faint);
-  font: 11px / 1 var(--font-code);
-}
-.ui .iv-tags button:hover:not(:disabled) {
-  border-color: var(--color-line-2);
-  color: var(--color-text);
-}
-.ui .iv-tags button[aria-pressed="true"] {
-  border-color: var(--color-accent);
-  background: var(--color-accent-soft);
-  color: var(--color-text);
-}
-.ui .iv-tags button:disabled {
-  opacity: 0.4;
-  cursor: default;
-}
-.iv-group + .iv-group {
-  border-top: 1px solid var(--color-line);
-}
-.iv-group-head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 18px 20px 8px;
-}
-:root .iv-group-head h2 {
-  margin: 0;
-  color: var(--color-text);
-  font: 600 15px / 1.4 var(--font-body);
-}
-.iv-group-head > .iv-group-meta {
-  display: inline-flex;
-  gap: var(--space-md);
-  color: var(--color-muted);
-  font: 13px / 1.4 var(--font-body);
-  font-variant-numeric: tabular-nums;
-}
-.iv-rows {
-  margin: 0;
-  padding: 0 8px 10px;
-  list-style: none;
-}
-/* One problem per line: state, number, title and pattern, then level and time on the right. */
-.iv-rows li {
-  position: relative;
-  display: grid;
-  grid-template-columns: 20px 26px minmax(0, auto) minmax(0, 1fr) 92px 56px;
-  align-items: center;
-  gap: 12px;
-  min-height: 44px;
-  padding: 0 12px;
-  border-radius: 6px;
-  cursor: pointer;
-}
-.iv-rows li:hover,
-.iv-rows li:focus-within {
-  background: var(--color-surface-2);
-}
-.iv-rows li:has(.iv-problem-title:focus-visible) {
-  outline: 2px solid var(--color-focus);
-  outline-offset: -2px;
-}
-.iv-state {
-  display: inline-flex;
-  justify-content: center;
-  color: var(--color-success);
-}
-.iv-open {
-  width: 12px;
-  height: 12px;
-  border: 1.5px solid var(--color-line-2);
-  border-radius: 50%;
-}
-.iv-rows .iv-number {
-  color: var(--color-faint);
-  font: 12px / 1 var(--font-body);
-  font-variant-numeric: tabular-nums;
-}
-.iv-problem-title {
-  overflow: hidden;
-  color: var(--color-text);
-  font: 500 14px / 1.4 var(--font-body);
-  text-decoration: none;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-/* The title's link is stretched over its row, so the whole row opens the problem. */
-.iv-problem-title::after {
-  position: absolute;
-  inset: 0;
-  content: "";
-}
-.iv-problem-title:focus-visible {
-  outline: none;
-}
-.iv-pattern {
-  overflow: hidden;
-  color: var(--color-muted);
-  font-size: 12px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.iv-rows .exercise-tag {
-  justify-self: end;
-  white-space: nowrap;
-}
-.iv-duration {
-  color: var(--color-muted);
-  font: 12px / 1 var(--font-body);
-  font-variant-numeric: tabular-nums;
-  text-align: right;
-  white-space: nowrap;
-}
-.iv-empty,
 .iv-loading {
   padding: 40px 20px;
   color: var(--color-muted);
@@ -290,36 +95,6 @@
 @media (max-width: 900px) {
   .iv-page {
     padding: 24px 18px;
-  }
-}
-@media (max-width: 540px) {
-  .iv-search {
-    flex-basis: 100%;
-  }
-  .iv-filters .filter-select {
-    flex: 1;
-    min-width: 0;
-  }
-  .iv-rows li {
-    grid-template-columns: 20px minmax(0, 1fr) auto;
-    gap: 2px 10px;
-    padding-block: 8px;
-  }
-  .iv-rows .iv-number,
-  .iv-rows .iv-duration {
-    display: none;
-  }
-  .iv-rows .iv-pattern {
-    grid-column: 2;
-    grid-row: 2;
-  }
-  .iv-rows .exercise-tag {
-    grid-column: 3;
-    grid-row: 1 / 3;
-  }
-  .iv-library-stats {
-    gap: 8px 16px;
-    font-size: 11px;
   }
 }
 
@@ -527,35 +302,6 @@
 /* A problem with no hints leaves its hints list empty; no gap for it. */
 .iv-unit .exercise-hints:empty {
   display: none;
-}
-
-/* Interviews → SQL | Python, under the library's lead. */
-.iv-lang-switch {
-  display: inline-flex;
-  gap: 2px;
-  min-width: 0;
-  margin: 4px 0 14px;
-  padding: 3px;
-  border: 1px solid var(--color-line);
-  border-radius: 999px;
-}
-.ui .iv-lang-switch button {
-  height: 30px;
-  padding: 0 16px;
-  border: 0;
-  border-radius: 999px;
-  background: none;
-  color: var(--color-text-2);
-  font: 600 13px / 1 var(--font-body);
-  cursor: pointer;
-}
-.ui .iv-lang-switch button:hover {
-  color: var(--color-text);
-}
-.ui .iv-lang-switch button[aria-pressed="true"] {
-  background: var(--color-accent-soft);
-  color: var(--color-text);
-  box-shadow: inset 0 0 0 1px var(--color-accent);
 }
 
 /* The structured brief (2026-11-26): task, output columns, rules. */
@@ -1290,129 +1036,193 @@
   transition: opacity 0.15s;
 }
 
-/* ---------- The library as the page (2026-12-02, option B) ----------
-   No hero: the title, one sentence and the tags down the left; the search, the filters, the
-   SQL / Python switch and the solved count above the problems on the right. */
 .practice.page.iv-index-page {
   padding: 0;
 }
 .iv-index {
-  display: grid;
-  grid-template-columns: 260px minmax(0, 1fr);
-  gap: var(--space-2xl);
-  /* The bar's own measure and edges, so the page lines up under it. */
-  width: min(100% - 72px, var(--home-measure));
+  --iv-row-height: 48px;
+  --iv-table-head-height: 38px;
+  width: calc(100% - 2 * var(--gutter));
   margin-inline: auto;
-  padding: var(--space-xl) 0 var(--space-3xl);
+  padding: 22px 0 22px;
 }
-/* The page holds still under the bar (2026-12-02): the tags scroll on their own on the left,
-   and on the right the toolbar and the summary stay put while the list scrolls in its own
-   box, each topic's head held at the box's top as its rows pass under it. */
-@media (min-width: 901px) {
-  .iv-index {
-    height: calc(100dvh - var(--learn-bar-height, 76px));
-    padding-bottom: 0;
-  }
-  .iv-side,
-  .iv-index-page .iv-catalog {
-    min-height: 0;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    scrollbar-width: thin;
-    scrollbar-color: var(--color-line-2) transparent;
-  }
-  .iv-side {
-    padding-right: var(--space-xs);
-  }
-  .iv-index-main {
-    display: flex;
-    flex-direction: column;
-    min-height: 0;
-    padding-bottom: var(--space-xl);
-  }
-  .iv-index-page .iv-catalog {
-    flex: 1 1 auto;
-  }
-  .iv-index-page .iv-group-head {
-    position: sticky;
-    top: 0;
-    z-index: 1;
-    background: var(--color-surface);
-  }
-}
-:root .ui .iv-side h1 {
-  margin: 0 0 var(--space-xs);
-  min-width: 0;
-  overflow-wrap: break-word;
-  font: 600 1.75rem / 1.15 var(--font-body);
-  letter-spacing: -0.03em;
-  color: var(--color-text);
-}
-.ui .iv-side-intro {
-  margin: 0 0 var(--space-lg);
-  color: var(--color-muted);
-  font-size: var(--text-sm);
-  line-height: 1.55;
-}
-/* The tags, one per line: the chosen one on a lifted fill, in bold; no coloured edge
-   (2026-12-02, the owner found the lit edge generic). */
-.iv-index-page .iv-tags {
+.iv-library-head,
+.iv-library-tabs {
   display: flex;
-  flex-direction: column;
-  gap: 2px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+:root .ui .iv-library-head h1 {
+  margin: 0;
+  margin-inline-end: auto;
+  color: var(--color-text);
+  font: 650 clamp(1.5rem, 1.2rem + 1.15vw, 2rem) / 1.2 var(--font-body);
+  letter-spacing: -0.035em;
+}
+.iv-library-head .shell-page-actions {
+  margin-inline-start: 0;
+}
+.iv-status-progress {
+  min-width: 0;
+  margin: 0;
   padding: 0;
   border: 0;
 }
-:root .ui.iv-index-page .iv-tags button {
-  justify-content: space-between;
-  width: 100%;
-  height: 36px;
-  padding: 0 12px;
-  border: 0;
+.iv-progress-track {
+  display: flex;
+  height: 4px;
+  margin-bottom: 5px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--color-line-2);
+}
+.iv-progress-track > span {
+  flex-basis: 0;
+  background: var(--iv-progress-color, var(--color-line-2));
+}
+.iv-status-progress [data-status="solved"] {
+  --iv-progress-color: var(--color-success);
+}
+.iv-status-progress [data-status="started"] {
+  --iv-progress-color: var(--color-warning);
+}
+.iv-progress-buttons {
+  display: flex;
+  gap: 4px;
+}
+:root .ui .iv-progress-buttons button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 30px;
+  padding: 0 8px;
+  border: 1px solid transparent;
   border-radius: 6px;
-  color: var(--color-text-2);
-  font: 400 var(--text-sm) / 1 var(--font-body);
-  text-align: left;
-}
-:root .iv-index-page .iv-tags button span {
+  background: transparent;
   color: var(--color-muted);
-  font: 400 var(--text-sm) / 1 var(--font-body);
+  font: 550 13px / 1.3 var(--font-body);
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  cursor: pointer;
 }
-:root .ui.iv-index-page .iv-tags button:hover:not(:disabled) {
+:root .ui .iv-progress-buttons button:hover {
+  color: var(--color-text);
+  background: var(--color-surface);
+}
+:root .ui .iv-progress-buttons button[aria-pressed="true"] {
+  border-color: var(--color-line-2);
+  background: var(--color-surface-2);
+  color: var(--color-text);
+}
+.iv-progress-buttons strong {
+  color: var(--iv-progress-color, var(--color-text-2));
+}
+.iv-library-tabs {
+  margin-top: 16px;
+  border-bottom: 1px solid var(--color-line);
+}
+.iv-pagination {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.iv-pagination-footer {
+  display: flex;
+  justify-content: flex-end;
+  min-height: 34px;
+  margin-top: 12px;
+}
+:root .ui .iv-pagination :is(button, select) {
+  min-height: 34px;
+  border: 1px solid var(--color-line);
+  border-radius: 6px;
   background: var(--color-surface);
   color: var(--color-text);
+  cursor: pointer;
 }
-:root .ui.iv-index-page .iv-tags button[aria-pressed="true"] {
-  background: var(--color-surface-2);
-  box-shadow: none;
-  color: var(--color-text);
-  font-weight: 600;
+:root .ui .iv-pagination button {
+  min-width: 34px;
+  padding: 0;
+  font: 20px / 1 var(--font-body);
 }
-:root .ui.iv-index-page .iv-tags button:disabled {
-  opacity: 1;
+:root .ui .iv-pagination button:hover:not(:disabled) {
+  border-color: var(--color-accent);
+}
+:root .ui .iv-pagination button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+:root .ui .iv-pagination select {
+  padding-inline: 7px;
+  font: 13px / 1 var(--font-body);
+}
+.iv-lang-switch {
+  display: flex;
+  gap: 12px;
+  min-width: 0;
+  margin: 0 0 -1px;
+  padding: 0;
+  border: 0;
+}
+:root .ui .iv-lang-switch button {
+  min-height: 40px;
+  padding: 0 11px;
+  border: 0;
+  border-bottom: 2px solid transparent;
   background: none;
-  color: var(--color-faint);
-  cursor: not-allowed;
+  color: var(--color-muted);
+  font: 600 14px / 1 var(--font-body);
+  cursor: pointer;
+}
+:root .ui .iv-lang-switch button:hover {
+  color: var(--color-text);
+}
+:root .ui .iv-lang-switch button[aria-pressed="true"] {
+  border-bottom-color: var(--color-accent);
+  color: var(--color-text);
+}
+:root .ui .iv-lang-switch button:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: -2px;
 }
 .iv-toolbar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) repeat(2, minmax(112px, 15%));
+  gap: 8px;
+  margin: 14px 0 18px;
+}
+.iv-search {
+  position: relative;
   display: flex;
-  flex-wrap: wrap;
+  min-width: 0;
   align-items: center;
-  gap: var(--space-sm);
-  margin-bottom: var(--space-md);
 }
-.iv-toolbar .iv-search {
-  flex: 1 1 320px;
+.iv-search > svg {
+  position: absolute;
+  left: 12px;
+  color: var(--color-muted);
+  pointer-events: none;
 }
-:root .iv-toolbar .iv-search input {
-  height: 44px;
+:root .iv-search input {
+  min-width: 0;
+  width: 100%;
+  min-height: 40px;
+  padding: 0 12px 0 36px;
+  border: 1px solid var(--color-line);
+  border-radius: 6px;
   background: var(--color-surface);
-  font-size: var(--text-sm);
+  color: var(--color-text);
+  font: 14px / 1 var(--font-body);
+}
+.iv-search input::placeholder {
+  color: var(--color-muted);
+  opacity: 1;
 }
 .iv-toolbar .filter-select {
   gap: 0;
-  min-width: 150px;
+  min-width: 0;
 }
 .iv-toolbar .filter-label {
   position: absolute;
@@ -1423,183 +1233,250 @@
   white-space: nowrap;
 }
 :root .iv-toolbar .filter-trigger {
-  min-height: 44px;
-  height: 44px;
-  padding: 0 14px;
+  min-width: 0;
+  min-height: 40px;
+  padding: 0 11px;
+  gap: 6px;
+  border-color: var(--color-line);
   border-radius: 6px;
-  font-size: var(--text-sm);
+  font-size: 13px;
+  text-align: left;
 }
-/* The switch as a segmented control, the chosen cell lifted. */
-:root .iv-toolbar .iv-lang-switch {
-  margin: 0;
-  padding: 3px;
-  border-radius: 6px;
-  background: var(--color-surface);
+:root .iv-toolbar .filter-trigger:is(:hover, [aria-expanded="true"]),
+:root .iv-toolbar .filter-select[data-active] .filter-trigger {
+  border-color: var(--color-accent);
 }
-:root .ui .iv-toolbar .iv-lang-switch button {
-  height: 36px;
-  border-radius: 4px;
-  font-weight: 500;
-}
-:root .ui .iv-toolbar .iv-lang-switch button[aria-pressed="true"] {
-  background: var(--color-surface-2);
-  box-shadow: none;
-}
-.iv-solved {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-sm) var(--space-lg);
-  margin-bottom: var(--space-md);
-  padding: var(--space-md) var(--space-lg);
-  border: 1px solid var(--color-line);
-  border-radius: 10px;
-  background: var(--color-surface);
-}
-.ui .iv-solved-count {
-  margin: 0;
-  color: var(--color-muted);
-  font-size: var(--text-sm);
-}
-.iv-solved-count strong {
-  margin-right: var(--space-2xs);
-  color: var(--color-text);
-  font: 600 var(--text-xl) / 1 var(--font-body);
-  font-variant-numeric: tabular-nums;
-}
-.iv-solved-bar {
-  flex: 1 1 160px;
-  height: 6px;
+.iv-toolbar .filter-trigger > span {
   overflow: hidden;
-  border-radius: 999px;
-  background: var(--color-surface-2);
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
-.iv-solved-bar > span {
-  display: block;
-  height: 100%;
-  background: var(--color-accent);
-  transform-origin: left;
+.iv-toolbar .filter-panel {
+  right: 0;
+  left: auto;
+  width: max(100%, 240px);
 }
-.iv-solved-levels {
-  display: flex;
-  gap: var(--space-xs);
-  margin: 0;
-  padding: 0;
-  list-style: none;
+.iv-catalog {
+  width: 100%;
+  scroll-margin-top: 32px;
+  table-layout: fixed;
+  border-collapse: separate;
+  border-spacing: 0;
+  text-align: left;
 }
-.iv-index-page .iv-catalog {
-  padding-top: 0;
+.iv-catalog :is(th, td) {
+  padding: 0 12px;
 }
-/* A topic's name is the button that folds its rows away; the chevron turns when shut. */
-:root .ui .iv-group-head h2 button {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-xs);
-  margin: 0 0 0 -4px;
-  padding: 2px 4px;
-  border: 0;
-  border-radius: 4px;
-  background: none;
-  color: inherit;
-  font: inherit;
-  cursor: pointer;
-}
-:root .ui .iv-group-head h2 button:hover {
-  color: var(--color-accent);
-}
-:root .ui .iv-group-head h2 button:focus-visible {
-  outline: 2px solid var(--color-focus);
-  outline-offset: 2px;
-}
-.iv-fold {
+.iv-catalog th {
+  height: var(--iv-table-head-height);
+  border-bottom: 1px solid var(--color-line);
+  background: var(--color-surface);
   color: var(--color-muted);
-  transition: transform 0.15s ease;
+  font: 600 12px / 1.3 var(--font-body);
 }
-.iv-group[data-open="false"] .iv-fold {
-  transform: rotate(-90deg);
+.iv-catalog th:first-child {
+  border-top-left-radius: 6px;
 }
-.iv-group[data-open="false"] .iv-group-head {
-  padding-bottom: 18px;
+.iv-catalog th:last-child {
+  border-top-right-radius: 6px;
 }
-@media (prefers-reduced-motion: reduce) {
-  .iv-fold {
-    transition: none;
-  }
-}
-@media (max-width: 900px) {
-  .iv-index {
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-lg);
-    width: min(100% - 36px, var(--home-measure));
-    padding: var(--space-lg) 0 var(--space-2xl);
-  }
-  /* One row that scrolls sideways, so the problems still start on the first screen. */
-  .iv-index-page .iv-tags {
-    flex-direction: row;
-    flex-wrap: nowrap;
-    gap: var(--space-xs);
-    margin-inline: -18px;
-    padding: 0 18px var(--space-2xs);
-    overflow-x: auto;
-    scrollbar-width: none;
-  }
-  :root .ui.iv-index-page .iv-tags button {
-    flex: none;
-  }
-  :root .ui.iv-index-page .iv-tags button {
-    width: auto;
-    gap: var(--space-xs);
-    border: 1px solid var(--color-line);
-    border-radius: 999px;
-  }
-  :root .ui.iv-index-page .iv-tags button[aria-pressed="true"] {
-    border-color: var(--color-accent);
-    box-shadow: none;
-  }
-}
-@media (max-width: 540px) {
-  .iv-toolbar .iv-search {
-    flex-basis: 100%;
-  }
-  .iv-toolbar .filter-select {
-    flex: 1;
-    min-width: 0;
-  }
-}
-
-/* The status of a problem: a check when solved, a ring half filled in amber when a draft is
-   written, an empty ring before. */
-.iv-state[data-status="started"] {
-  color: var(--color-warning);
-}
-.iv-open.iv-half {
-  border-color: currentColor;
-  background: linear-gradient(90deg, currentColor 50%, transparent 50%);
-}
-/* The summary: solved and in progress, the bar in emerald with the amber of the started
-   ones after it. */
-.ui .iv-solved-started {
-  margin: 0;
+.iv-catalog td {
+  height: var(--iv-row-height);
+  padding-block: 4px;
+  border-bottom: 1px solid var(--color-line);
   color: var(--color-muted);
-  font-size: var(--text-sm);
+  font: 13px / 1.4 var(--font-body);
 }
-.iv-solved-started strong {
-  margin-right: var(--space-2xs);
-  color: var(--color-warning);
-  font: 600 var(--text-lg) / 1 var(--font-body);
+.iv-catalog .iv-status-cell {
+  width: 38px;
+  padding-inline: 6px;
+  text-align: center;
+}
+.iv-catalog .iv-topic-cell {
+  width: 25%;
+  overflow-wrap: anywhere;
+}
+.iv-catalog .iv-level-cell {
+  width: 86px;
+}
+.iv-catalog .iv-time-cell {
+  width: 88px;
+  text-align: right;
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
-.iv-solved-bar {
+.iv-rows tr {
   position: relative;
 }
-.iv-solved-bar > span {
-  position: absolute;
-  inset: 0;
+.iv-rows tr:is(:hover, :focus-within) {
+  background: var(--color-surface);
 }
-.iv-solved-bar > span.started {
+:root .ui .iv-rows tr:has(.iv-problem-title:focus-visible) {
+  outline: 2px solid var(--color-focus);
+  outline-offset: -2px;
+}
+.iv-state {
+  display: inline-flex;
+  align-items: center;
+  vertical-align: middle;
+  color: var(--color-success);
+}
+.iv-state-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
   background: var(--color-warning);
 }
+:root .ui .iv-problem-title {
+  color: var(--color-text);
+  font: 550 14px / 1.4 var(--font-body);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.iv-problem-title::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+}
+:root .ui .iv-problem-title:focus-visible {
+  outline: none;
+}
+.iv-ungraded {
+  font-size: 12px;
+  white-space: nowrap;
+}
+.iv-topic-inline {
+  display: none;
+}
+.ui .iv-empty {
+  margin: 0;
+  padding: 28px 12px;
+  border-top: 1px solid var(--color-line);
+  color: var(--color-muted);
+  font-size: 14px;
+}
+@media (min-width: 901px) {
+  .iv-catalog th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+  }
+}
+@media (max-width: 620px) {
+  .iv-index {
+    --iv-row-height: 70px;
+    --iv-table-head-height: 34px;
+    width: calc(100% - 32px);
+    padding-top: 12px;
+  }
+  .iv-library-head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 5px;
+    align-items: start;
+  }
+  .iv-library-head .iv-status-progress {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+  .iv-library-head .shell-page-actions {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .iv-progress-buttons {
+    justify-content: space-between;
+  }
+  :root .ui .iv-progress-buttons button {
+    gap: 4px;
+    padding-inline: 5px;
+    font-size: 12px;
+  }
+  .iv-library-tabs {
+    margin-top: 4px;
+  }
+  .iv-toolbar {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-block: 8px;
+  }
+  .iv-search {
+    grid-column: 1 / -1;
+  }
+  .iv-toolbar .filter-select:first-of-type .filter-panel {
+    right: auto;
+    left: 0;
+  }
+  :root .iv-toolbar .filter-trigger {
+    padding-inline: 8px;
+  }
+  :root :is(.iv-toolbar .filter-trigger, .iv-search input) {
+    min-height: 36px;
+  }
+  .iv-catalog :is(td, th) {
+    padding-inline: 6px;
+  }
+  .iv-catalog .iv-status-cell {
+    width: 24px;
+  }
+  .iv-catalog .iv-level-cell,
+  .iv-catalog .iv-time-cell {
+    width: 64px;
+  }
+  .iv-catalog .iv-topic-cell {
+    display: none;
+  }
+  .iv-topic-inline {
+    display: block;
+    font-size: 12px;
+    overflow-wrap: anywhere;
+  }
+  .iv-problem-details {
+    display: flex;
+    gap: 5px;
+    margin-top: 2px;
+  }
+}
 
+/* The pager occupies the same space even when a filter returns a single page. */
+@media (min-height: 550px) {
+  .iv-index {
+    --iv-fit-page: 1;
+    display: grid;
+    grid-template-rows: auto auto auto minmax(0, 1fr) auto;
+    height: 100dvh;
+    min-height: 0;
+    padding-bottom: 16px;
+  }
+  .iv-results {
+    min-height: 0;
+    overflow-y: auto;
+  }
+  .iv-catalog th {
+    top: 0;
+  }
+  :root .ui .iv-problem-title {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .iv-catalog .iv-topic-cell,
+  .iv-topic-inline {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .iv-toolbar .filter-options {
+    max-height: min(220px, 24dvh);
+  }
+}
+@media (min-height: 550px) and (max-width: 620px) {
+  :root .ui .iv-problem-title {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    white-space: normal;
+  }
+}
 /* Panels stand off the ink ground by light (2026-12-02, the owner's ask): a lit hairline all
    round (#26344d, the owner's pick, the top a shade brighter), the fill a step up, lit from
    its top edge and fading down, and a faint glow of the accent beneath. Solved or not, the
@@ -1608,17 +1485,400 @@
   --panel-light: linear-gradient(180deg, #ffffff0d 0, #ffffff03 140px, #ffffff00 320px);
   --panel-glow: 0 28px 70px -30px #3bc8ff2e, 0 2px 24px -6px #00000080;
 }
-:root[data-theme="dark"]
-  :is(.iv-unit .exercise, .iv-unit .exercise[data-solved], .iv-index-page .iv-catalog, .iv-solved) {
+:root[data-theme="dark"] :is(.iv-unit .exercise, .iv-unit .exercise[data-solved]) {
   border: 1px solid #26344d;
   border-top-color: #33445f;
   background: var(--panel-light), var(--color-surface);
   box-shadow: var(--panel-glow);
 }
 
-/* The progress bar's track reads on the card (2026-12-02): the card's own surface-2 was too
-   close to it, so the track is a lit groove with a hairline. */
-:root[data-theme="dark"] .iv-solved-bar {
-  background: #2a3a57;
-  box-shadow: inset 0 0 0 1px #ffffff0f;
+/* Library index, refined table (2026-12-02, the owner's pick "A"): the list sits in the same lit
+   panel as the exercises, numbered rows, topic chips, difficulty pills, a segmented status
+   control. The panel's 2px of border is folded into --iv-table-head-height so the fit-to-page
+   row count still holds. */
+.iv-index {
+  --iv-row-height: 50px;
+  --iv-table-head-height: 42px;
+  max-width: 1320px;
+}
+.iv-results {
+  border: 1px solid #26344d;
+  border-top-color: #33445f;
+  border-radius: 12px;
+  background: var(--panel-light, none), var(--color-surface);
+  box-shadow: var(--panel-glow, none);
+}
+.iv-results:has(.iv-empty) {
+  align-self: start;
+}
+.ui .iv-results .iv-empty {
+  border-top: 0;
+  padding: 36px 20px;
+  text-align: center;
+}
+.iv-catalog th {
+  height: calc(var(--iv-table-head-height) - 2px);
+  border-bottom-color: #26344d;
+  background: oklch(17.5% 0.033 258);
+  color: var(--color-muted);
+  font: 650 11px / 1.3 var(--font-body);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.iv-catalog th:first-child {
+  border-top-left-radius: 11px;
+}
+.iv-catalog th:last-child {
+  border-top-right-radius: 11px;
+}
+.iv-catalog td {
+  border-bottom-color: oklch(22% 0.034 258);
+}
+.iv-rows tr:last-child td {
+  border-bottom-color: transparent;
+}
+.iv-catalog :is(th, td):first-child {
+  padding-inline-start: 16px;
+}
+.iv-catalog :is(th, td):last-child {
+  padding-inline-end: 20px;
+}
+.iv-catalog .iv-status-cell {
+  width: 46px;
+}
+.iv-catalog .iv-num-cell {
+  width: 44px;
+  padding-inline: 0 4px;
+  color: oklch(55% 0.03 255);
+  font: 500 12px / 1 var(--font-mono, ui-monospace, monospace);
+  font-variant-numeric: tabular-nums;
+}
+.iv-rows tr {
+  counter-increment: iv-row;
+  transition: background-color 0.12s;
+}
+.iv-rows .iv-num-cell::before {
+  content: counter(iv-row, decimal-leading-zero);
+}
+.iv-rows tr:is(:hover, :focus-within) {
+  background: oklch(84% 0.075 225 / 0.06);
+}
+.iv-rows tr:is(:hover, :focus-within) td:first-child {
+  box-shadow: inset 2px 0 0 var(--color-accent);
+}
+:root .ui .iv-rows tr:hover .iv-problem-title {
+  color: var(--color-accent-strong);
+}
+.iv-rows tr[data-status="solved"] .iv-num-cell {
+  color: oklch(80% 0.14 155 / 0.7);
+}
+.iv-catalog .iv-topic-cell {
+  width: 22%;
+}
+.iv-topic-chip {
+  display: inline-block;
+  max-width: 100%;
+  padding: 3px 9px;
+  overflow: hidden;
+  border: 1px solid #26344d;
+  border-radius: 6px;
+  background: oklch(20% 0.034 258 / 0.7);
+  color: var(--color-text-2);
+  font-size: 12px;
+  line-height: 1.4;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+.iv-catalog .iv-level-cell {
+  width: 104px;
+}
+/* Difficulty is the same pill as the Difficulty filter's options (.exercise-tag): one look. */
+.iv-level {
+  display: inline-block;
+  min-width: 52px;
+  text-align: center;
+}
+.iv-catalog .iv-time-cell {
+  width: 96px;
+  color: var(--color-muted);
+}
+/* Status reads as one ring that fills: empty to do, half in progress, full solved. */
+.iv-state[data-status="solved"] {
+  display: inline-grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--color-success);
+  color: var(--color-bg);
+}
+.iv-state[data-status="solved"] svg {
+  width: 11px;
+  height: 11px;
+  stroke-width: 2.4;
+}
+.iv-state[data-status="started"] {
+  color: var(--color-warning);
+}
+.iv-state[data-status="todo"] {
+  color: oklch(52% 0.03 255);
+}
+.iv-rows tr:hover .iv-state[data-status="todo"] {
+  color: var(--color-text-2);
+}
+
+/* Title row: the page's name and a quiet progress line; only page-wide controls sit right. */
+.iv-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 18px;
+  min-width: 0;
+  margin-inline-end: auto;
+}
+:root .ui .iv-title h1 {
+  margin-inline-end: 0;
+}
+.ui .iv-progress-summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.iv-progress-summary strong {
+  color: var(--color-text);
+  font-size: 17px;
+  font-weight: 700;
+}
+.iv-progress-summary small {
+  margin-inline-start: 4px;
+  font-size: 12px;
+}
+.iv-progress-summary .iv-progress-track {
+  width: 240px;
+  height: 7px;
+  margin: 0;
+  overflow: hidden;
+  border-radius: 999px;
+  background: oklch(28% 0.04 258);
+}
+.iv-progress-summary .iv-progress-track > span {
+  border-radius: 0;
+}
+.iv-progress-summary [data-status="solved"] {
+  background: oklch(76% 0.13 228);
+}
+.iv-progress-summary [data-status="started"] {
+  background: var(--color-warning);
+}
+.iv-progress-summary [data-status="todo"] {
+  background: transparent;
+}
+
+/* Status filter: a segmented control in the toolbar, after search, before the dropdowns. */
+.iv-toolbar {
+  grid-template-columns: minmax(0, 1fr) auto repeat(2, minmax(120px, 13%));
+}
+.iv-toolbar .iv-status-progress {
+  order: 1;
+}
+.iv-toolbar .filter-select {
+  order: 2;
+}
+.iv-status-progress {
+  display: flex;
+  align-items: center;
+  padding: 3px;
+  border: 1px solid #26344d;
+  border-radius: 8px;
+  background: var(--color-surface);
+}
+:root .ui .iv-progress-buttons button {
+  min-height: 32px;
+  padding: 0 11px;
+  border-radius: 6px;
+}
+:root .ui .iv-progress-buttons button[aria-pressed="true"] {
+  border-color: #33445f;
+  background: var(--color-surface-3);
+  box-shadow: 0 1px 0 #ffffff0d inset;
+}
+
+/* Toolbar and pager share the panel's hairline and corner. */
+:root .iv-search input,
+:root .iv-toolbar .filter-trigger,
+:root .ui .iv-pagination :is(button, select) {
+  border-color: #26344d;
+  border-radius: 8px;
+  background: var(--color-surface);
+}
+:root .iv-search input:hover {
+  border-color: #33445f;
+}
+:root .iv-search input:focus {
+  border-color: var(--color-accent);
+  outline: none;
+  box-shadow: 0 0 0 3px var(--color-accent-soft);
+}
+:root .iv-toolbar .filter-trigger:is(:hover, [aria-expanded="true"]),
+:root .iv-toolbar .filter-select[data-active] .filter-trigger {
+  border-color: var(--color-accent);
+}
+.iv-toolbar {
+  margin: 16px 0 14px;
+}
+
+@media (max-width: 620px) {
+  .iv-index {
+    --iv-row-height: 72px;
+    --iv-table-head-height: 36px;
+  }
+  .iv-catalog .iv-num-cell {
+    display: none;
+  }
+  .iv-catalog :is(th, td):first-child {
+    padding-inline-start: 6px;
+  }
+  .iv-catalog :is(th, td):last-child {
+    padding-inline-end: 10px;
+  }
+  .iv-catalog .iv-status-cell {
+    width: 30px;
+  }
+  .iv-catalog .iv-level-cell {
+    width: 74px;
+  }
+  .iv-catalog .iv-time-cell {
+    width: 70px;
+  }
+  .iv-level {
+    min-width: 0;
+  }
+  .iv-toolbar {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .iv-toolbar .iv-status-progress {
+    grid-column: 1 / -1;
+  }
+  .iv-progress-buttons {
+    flex: 1;
+  }
+  :root .ui .iv-progress-buttons button {
+    flex: 1;
+    min-height: 28px;
+    padding-inline: 4px;
+  }
+  .iv-progress-summary .iv-progress-track {
+    width: 120px;
+    height: 6px;
+  }
+}
+
+/* Time column dropped (2026-12-03, the owner's ask); a Premium mark rides beside the title. */
+.iv-problem-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.iv-problem-line .iv-problem-title {
+  min-width: 0;
+}
+.iv-problem-line .pm-lock {
+  flex: none;
+  font-size: 11px;
+}
+.iv-catalog .iv-level-cell {
+  width: 120px;
+}
+@media (max-width: 620px) {
+  .iv-catalog .iv-level-cell {
+    width: 78px;
+  }
+}
+
+/* Pager (2026-12-03, the owner's pick): the result count on the left, numbered pages on the
+   right, the current page lit in the accent; arrows are quiet until hovered. */
+.iv-pagination-footer {
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 12px;
+}
+.iv-pagination {
+  margin-inline-start: auto;
+}
+.iv-pagination-footer > output {
+  color: var(--color-muted);
+  white-space: nowrap;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.iv-pagination {
+  gap: 4px;
+}
+:root .ui .iv-pagination button {
+  display: inline-grid;
+  place-items: center;
+  min-width: 34px;
+  height: 34px;
+  min-height: 34px;
+  padding: 0 6px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--color-text-2);
+  font: 550 13px / 1 var(--font-body);
+  font-variant-numeric: tabular-nums;
+  transition: background-color 0.12s, color 0.12s;
+}
+:root .ui .iv-pagination button:hover:not(:disabled) {
+  border-color: transparent;
+  background: var(--color-surface-2);
+  color: var(--color-text);
+}
+:root .ui .iv-pagination button[aria-current="page"] {
+  border-color: oklch(84% 0.075 225 / 0.35);
+  background: var(--color-accent-soft);
+  color: var(--color-accent-strong);
+  font-weight: 700;
+}
+:root .ui .iv-pagination .iv-page-step {
+  border-color: #26344d;
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+:root .ui .iv-pagination .iv-page-step:disabled {
+  opacity: 0.35;
+}
+:root .ui .iv-pagination button:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 1px;
+}
+.iv-page-gap {
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  color: var(--color-muted);
+}
+@media (max-width: 620px) {
+  .iv-pagination-footer > output {
+    font-size: 12px;
+  }
+  .iv-pagination {
+    gap: 2px;
+  }
+  :root .ui .iv-pagination button {
+    min-width: 30px;
+    height: 32px;
+    min-height: 32px;
+    padding: 0 4px;
+  }
+  .iv-page-gap {
+    width: 14px;
+  }
 }

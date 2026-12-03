@@ -1,4 +1,5 @@
 import { Component, type ReactNode } from "react";
+import { PageTitleRow } from "./PageActions";
 
 /** If a screen fails to draw, say so and how to go on, instead of a blank or frozen page;
  *  the message is what to report. Keyed by route, so the next screen starts clean. */
@@ -15,7 +16,9 @@ export class ScreenError extends Component<{ children: ReactNode }, { error: Err
     return (
       <main className="ui page">
         <div className="empty-note" role="alert">
-          <h1>This screen did not load</h1>
+          <PageTitleRow>
+            <h1>This screen did not load</h1>
+          </PageTitleRow>
           <p>
             <code>{error.message}</code>
           </p>

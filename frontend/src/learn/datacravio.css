@@ -39,26 +39,6 @@
   --color-success-soft: color-mix(in srgb, var(--color-mint-chalk) 38%, transparent);
   --color-error-soft: color-mix(in srgb, var(--color-coral-chalk) 28%, transparent);
 }
-.learn-bar.ui {
-  background: var(--color-chalk-white);
-  border-bottom: 1px solid var(--color-grid-line);
-  padding-inline: 36px;
-}
-.learn-bar::before {
-  display: none;
-}
-.pill-nav {
-  width: 1168px;
-  max-width: 100%;
-  border-radius: 0;
-  background: transparent;
-  box-shadow: none;
-  gap: 12px;
-}
-.pill-nav .wordmark {
-  margin-right: auto;
-  padding-left: 0;
-}
 /* The brand (Brand.tsx): L and C drawn as a chart (axes and a donut) on a green board. */
 .brand-lockup {
   display: inline-flex;
@@ -66,8 +46,7 @@
   gap: 0.42em;
   line-height: 1;
 }
-.brand-mark,
-.pill-nav .wordmark .brand-mark {
+.brand-mark {
   flex: none;
   width: 1.22em;
   height: 1.22em;
@@ -117,78 +96,6 @@
   fill: var(--color-yellow-chalk);
   stroke: var(--color-yellow-chalk);
 }
-.pill-nav a {
-  border-radius: 4px;
-}
-.pill-nav .sign-in-link {
-  border: 1px solid var(--color-accent);
-  border-radius: 4px;
-  padding: 10px 18px;
-}
-.practice-nav {
-  position: relative;
-}
-.practice-nav summary {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: var(--space-xs) var(--space-md);
-  border-radius: 4px;
-  color: var(--color-text-2);
-  font-size: var(--text-sm);
-  font-weight: 500;
-  list-style: none;
-  cursor: pointer;
-  user-select: none;
-  transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro)
-    var(--ease-out);
-}
-.practice-nav summary::-webkit-details-marker {
-  display: none;
-}
-.practice-nav summary svg {
-  color: var(--color-muted);
-  transition: transform var(--dur-micro) var(--ease-out);
-}
-.practice-nav summary:hover,
-.practice-nav[open] summary,
-.practice-nav summary[aria-current="page"] {
-  background-color: var(--color-surface-2);
-  color: var(--color-text);
-}
-.practice-nav[open] summary svg {
-  transform: rotate(180deg);
-}
-.practice-menu {
-  position: absolute;
-  top: calc(100% + 10px);
-  left: 0;
-  z-index: 10;
-  display: grid;
-  gap: 2px;
-  width: 264px;
-  padding: 6px;
-  background: var(--color-paper-white);
-  border: 1px solid var(--color-grid-line);
-  border-radius: 6px;
-  box-shadow: 0 18px 36px -14px #0b2e2a40;
-}
-.pill-nav .practice-menu a {
-  display: grid;
-  gap: 3px;
-  padding: 10px 12px;
-  white-space: normal;
-}
-.practice-menu strong {
-  color: var(--color-graphite-ink);
-  font-size: var(--text-sm);
-  font-weight: 600;
-}
-.practice-menu small {
-  color: var(--color-muted);
-  font-size: var(--text-xs);
-  font-weight: 400;
-}
 .home.page {
   max-width: none;
   padding: 0;
@@ -209,26 +116,6 @@
   background-color: var(--landing-bg);
   color: var(--landing-ink);
 }
-.home-landing .pill-nav {
-  width: var(--home-measure);
-  gap: 12px;
-}
-.home-landing .wordmark {
-  margin-right: 0;
-  padding-right: 0;
-}
-.home-landing .pill-nav .landing-sandbox-link {
-  margin-left: auto;
-  background: var(--color-deep-teal);
-  color: var(--color-chalk-white);
-  border-radius: 0;
-}
-.home-landing .pill-nav .landing-sandbox-link:hover {
-  background: var(--color-board-green);
-}
-.home-landing .sign-in-link {
-  border-radius: 0;
-}
 .home-landing-content {
   position: relative;
   isolation: isolate;
@@ -236,7 +123,7 @@
   grid-template-columns: minmax(0, 1.03fr) minmax(0, 0.97fr);
   align-items: center;
   gap: clamp(40px, 5vw, 88px);
-  min-height: max(650px, calc(100svh - var(--bar-h)));
+  min-height: max(650px, 100svh);
   padding: clamp(36px, 5svh, 76px) var(--home-gutter) clamp(60px, 7svh, 88px);
   background-image: linear-gradient(90deg, #cbe5d316 1px, transparent 1px),
     linear-gradient(#cbe5d316 1px, transparent 1px),
@@ -454,7 +341,6 @@
   margin: 40px auto 0;
   padding: 32px;
 }
-.practice-nav summary:focus-visible,
 .area-grid a:focus-visible {
   outline: 2px solid var(--color-focus);
   outline-offset: 4px;
@@ -462,13 +348,6 @@
 @media (max-width: 900px) {
   :root {
     --home-gutter: 24px;
-  }
-  .pill-nav,
-  .home-landing .pill-nav {
-    gap: 0;
-  }
-  .learn-bar.ui {
-    padding-inline: 20px;
   }
   .home .catalog-head {
     flex-direction: column;
@@ -491,32 +370,6 @@
 @media (max-width: 640px) {
   :root {
     --home-gutter: 20px;
-  }
-  .learn-bar.ui {
-    height: auto;
-    min-height: 100px;
-    padding: 10px 16px;
-  }
-  .pill-nav {
-    flex-wrap: wrap;
-    justify-content: center;
-  }
-  .pill-nav .wordmark,
-  .home-landing .wordmark {
-    flex-basis: 100%;
-    margin: 0;
-    display: flex;
-    justify-content: center;
-    padding: 0 0 8px;
-  }
-  .pill-nav a,
-  .pill-nav .sign-out,
-  .practice-nav summary {
-    font-size: 12px;
-    padding: 8px;
-  }
-  .home-landing .pill-nav .landing-sandbox-link {
-    display: none;
   }
   .home-landing-content {
     min-height: 0;
@@ -547,14 +400,6 @@
   .home-member > .hero {
     margin: 20px;
     padding: 20px;
-  }
-}
-@media (max-width: 360px) {
-  .learn-bar.home-landing {
-    padding-inline: 10px;
-  }
-  .home-landing .pill-nav :is(a, .sign-in-link, summary) {
-    padding-inline: 6px;
   }
 }
 

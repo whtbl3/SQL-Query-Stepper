@@ -189,6 +189,9 @@ test("screens keep switching when scrollTo returns a Promise, as in newer Chrome
 test("the sandbox links back to the courses", async ({ page }) => {
   await page.goto("/sandbox");
   await expect(page.getByRole("heading", { name: "Sandbox" })).toBeVisible();
+  // The Sandbox is a workspace: no sidebar, the navigation is in the menu (2026-12-03).
+  await expect(page.locator(".app-shell > .side-nav")).toHaveCount(0);
+  await page.getByRole("button", { name: "Menu" }).click();
   await page.getByRole("link", { name: "Courses" }).click();
   await expect(page.locator(".course-card")).toHaveCount(6);
 });
@@ -196,7 +199,7 @@ test("the sandbox links back to the courses", async ({ page }) => {
 test("the bar holds no Continue: continuing is on Home and the course page", async ({ page }) => {
   await fresh(page, "#/lesson/intermediate-05/learn");
   await page.goto("/#/course/basic");
-  await expect(page.locator(".learn-bar")).not.toContainText("Continue here");
+  await expect(page.locator(".side-nav")).not.toContainText("Continue here");
 });
 
 test("no cursor glow: a course card, a page and the focus ring", async ({ page }) => {

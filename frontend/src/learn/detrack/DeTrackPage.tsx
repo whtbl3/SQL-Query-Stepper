@@ -3,6 +3,7 @@ import { Verdict } from "../../content/Verdict";
 import { type ContentLang, useContentLang } from "../../content/lang";
 import { ChalkGate } from "../ChalkGate";
 import { ChalkIcon } from "../Dashboard";
+import { PageActions, PageTitleRow } from "../PageActions";
 import { PracticeHero } from "../PracticeHero";
 import { type Earned, announceEarned, earnedText } from "../rewards";
 import { hrefOf } from "../router";
@@ -100,6 +101,9 @@ export function DeTrackPage({ itemId }: { itemId?: string }) {
   if (failed)
     return (
       <main className="ui page de-page">
+        <PageTitleRow>
+          <h1>Data Engineer</h1>
+        </PageTitleRow>
         <p className="meta">{failed}</p>
       </main>
     );
@@ -111,7 +115,9 @@ export function DeTrackPage({ itemId }: { itemId?: string }) {
     if (!item)
       return (
         <main className="ui page de-page">
-          <h1>Question not found.</h1>
+          <PageTitleRow>
+            <h1>Question not found.</h1>
+          </PageTitleRow>
           <a href={library}>Back to the Data Engineer track</a>
         </main>
       );
@@ -363,11 +369,14 @@ function Question({
             {solved && <span className="exercise-tag done">{vi ? "Đã làm đúng" : "Solved"}</span>}
           </p>
         </div>
-        <nav className="unit-back" aria-label={vi ? "Thư viện" : "Library"}>
-          <a className="btn btn-quiet btn-small" href={library}>
-            ← {vi ? "Lộ trình" : "Track"}
-          </a>
-        </nav>
+        <div className="shell-heading-end">
+          <nav className="unit-back" aria-label={vi ? "Thư viện" : "Library"}>
+            <a className="btn btn-quiet btn-small" href={library}>
+              ← {vi ? "Lộ trình" : "Track"}
+            </a>
+          </nav>
+          <PageActions />
+        </div>
       </header>
 
       <section className="de-card" aria-labelledby="de-prompt">

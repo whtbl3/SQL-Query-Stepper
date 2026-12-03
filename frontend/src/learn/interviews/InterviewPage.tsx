@@ -21,6 +21,7 @@ import { speak, speaking } from "../../lang";
 import { Celebrate } from "../Celebrate";
 import { ChalkGate } from "../ChalkGate";
 import { ChalkIcon } from "../Dashboard";
+import { PageActions, PageTitleRow } from "../PageActions";
 import { type Earned, announceEarned, earnedText } from "../rewards";
 import "../../content/practice-editor.css";
 import "../code-surface.css";
@@ -35,16 +36,11 @@ import { type EngineInfo, EnginePicker } from "./EnginePicker";
 import {
   LIBRARY_WORDS,
   LibraryIndex,
-  STATUSES,
-  STATUS_LABEL,
-  SolvedSummary,
+  ProblemRow,
   type Status,
-  StatusMark,
-  TopicGroup,
-  countLevels,
   countStatuses,
   startedSql,
-  useFolded,
+  useLibraryFilters,
 } from "./LibraryIndex";
 import { Md } from "./Md";
 import {
@@ -496,8 +492,6 @@ async function json<T>(url: string, init?: RequestInit): Promise<T> {
 const TOPIC_VI: Record<string, string> = TOPICS_VI;
 const titleOf = (item: Case, lang: ContentLang) =>
   (lang === "vi" && item.title.vi) || item.title.en;
-const patternOf = (item: Case, lang: ContentLang) =>
-  lang === "vi" ? (item.pattern_vi ?? item.pattern) : item.pattern;
 const topicOf = (topic: string, lang: ContentLang) => (lang === "vi" && TOPIC_VI[topic]) || topic;
 
 function library() {
@@ -543,15 +537,13 @@ function savedPasses(): string[] {
 /** The workspace's words, in English (spec 056). Problems are shown in English only; the
  *  VI / EN switch was removed (2026-11-12). */
 const ENGLISH = {
-  title: "SQL interviews.",
+  title: "SQL interviews",
   lead: "Explain your query.",
   process: [
     "Read the problem and its tables",
     "Write the query and run it",
     "Submit it to the hidden tests",
   ],
-  intro:
-    "Practice the SQL patterns used in data interviews. Run queries against sample data, then work through an original explanation.",
   library: "Problem library",
   search: "Search problems, tags or patterns…",
   topic: "Skill",
@@ -637,11 +629,12 @@ export function InterviewPage({ caseId }: { caseId?: string }) {
   const [catalog, setCatalog] = useState<Catalog | null>(null);
   const [error, setError] = useState("");
   const [revision, setRevision] = useState(0);
-  const [query, setQuery] = useState("");
-  const [topic, setTopic] = useState<string | null>(null);
-  const [difficulty, setDifficulty] = useState<string | null>(null);
-  const [status, setStatus] = useState<Status | null>(null);
-  const [isFolded, fold_] = useFolded();
+  const {
+    filters: { query, topic, difficulty, status },
+    updateFilters,
+    pageOffset,
+    setPageOffset,
+  } = useLibraryFilters();
   const [passed, setPassed] = useState(savedPasses);
   // A Google account's passes merged in (spec 059).
   useEffect(() => {
@@ -679,6 +672,9 @@ export function InterviewPage({ caseId }: { caseId?: string }) {
   if (!catalog)
     return (
       <main className="ui page iv-page">
+        <PageTitleRow>
+          <h1>{contentLang === "vi" ? "Phỏng vấn SQL" : copy.title}</h1>
+        </PageTitleRow>
         <div className="iv-loading">
           {error ? (
             <>
@@ -703,7 +699,9 @@ export function InterviewPage({ caseId }: { caseId?: string }) {
           <span aria-hidden="true">/</span>
           <span>{topicOf(selected.topic, contentLang)}</span>
         </nav>
-        <h1>{titleOf(selected, contentLang)}</h1>
+        <PageTitleRow>
+          <h1>{titleOf(selected, contentLang)}</h1>
+        </PageTitleRow>
         <PremiumGate what="problem" />
       </main>
     );
@@ -728,7 +726,9 @@ export function InterviewPage({ caseId }: { caseId?: string }) {
       />
     ) : (
       <main className="ui page iv-page">
-        <h1>{copy.notFound}</h1>
+        <PageTitleRow>
+          <h1>{copy.notFound}</h1>
+        </PageTitleRow>
         <a href={hrefOf({ name: "practice", area: "interviews" })}>{copy.back}</a>
       </main>
     );
@@ -737,6 +737,7 @@ export function InterviewPage({ caseId }: { caseId?: string }) {
   const needle = fold(query.trim());
   const shown = catalog.cases.filter(
     (item) =>
+      (!topic || item.topic === topic) &&
       (!difficulty || item.difficulty === difficulty) &&
       (!status || statusOf(item) === status) &&
       fold(
@@ -751,46 +752,17 @@ export function InterviewPage({ caseId }: { caseId?: string }) {
         ].join(" "),
       ).includes(needle),
   );
-  // Sections by tag, in the order the tags first appear in the catalogue.
-  const tags = [...new Set(catalog.cases.map((item) => item.topic))];
-  const groups = tags
-    .map((tag) => ({ tag, cases: shown.filter((item) => item.topic === tag) }))
-    .filter((group) => group.cases.length > 0 && (!topic || group.tag === topic));
-  const solved = (item: Case) => passed.includes(item.id);
-  // The library speaks the content language; the workspace stays English (2026-12-02).
+  const topics = [...new Set(catalog.cases.map((item) => item.topic))];
   const ui = contentLang;
   const words = LIBRARY_WORDS[ui];
   return (
     <LibraryIndex
       lang={ui}
-      title={ui === "vi" ? "Phỏng vấn SQL." : copy.title}
-      intro={
-        ui === "vi"
-          ? "Luyện các dạng SQL hay gặp khi phỏng vấn dữ liệu. Chạy truy vấn trên dữ liệu mẫu, rồi đọc lời giải thích riêng của từng bài."
-          : copy.intro
-      }
-      label={words.library}
-      tags={
-        <nav className="iv-tags" aria-label="Tags">
-          <button type="button" aria-pressed={!topic} onClick={() => setTopic(null)}>
-            {words.all} <span>{shown.length}</span>
-          </button>
-          {tags.map((tag) => {
-            const count = shown.filter((item) => item.topic === tag).length;
-            return (
-              <button
-                key={tag}
-                type="button"
-                aria-pressed={topic === tag}
-                disabled={count === 0}
-                onClick={() => setTopic(topic === tag ? null : tag)}
-              >
-                {topicOf(tag, contentLang)} <span>{count}</span>
-              </button>
-            );
-          })}
-        </nav>
-      }
+      title={ui === "vi" ? "Phỏng vấn SQL" : copy.title}
+      switcher={switcher}
+      items={shown}
+      pageOffset={pageOffset}
+      onPageOffsetChange={setPageOffset}
       toolbar={
         <>
           <label className="iv-search">
@@ -803,13 +775,24 @@ export function InterviewPage({ caseId }: { caseId?: string }) {
               type="search"
               value={query}
               placeholder={words.search}
-              onChange={(event) => setQuery(event.target.value)}
+              onChange={(event) => updateFilters({ query: event.target.value })}
             />
           </label>
           <FilterSelect
+            fitViewport
+            locale={ui}
+            label={words.topics}
+            allLabel={words.topics}
+            countWord={words.topics}
+            options={topics.map((id) => ({ id, label: topicOf(id, ui) }))}
+            value={topic}
+            onChange={(topic) => updateFilters({ topic })}
+          />
+          <FilterSelect
+            fitViewport
             locale={ui}
             label={words.difficulty}
-            allLabel={words.allLevels}
+            allLabel={words.difficulty}
             countWord={words.difficulty}
             options={(["Easy", "Medium", "Hard"] as const).map((id) => ({
               id,
@@ -817,87 +800,27 @@ export function InterviewPage({ caseId }: { caseId?: string }) {
               tag: `exercise-tag level-${id.toLowerCase()}`,
             }))}
             value={difficulty}
-            onChange={setDifficulty}
+            onChange={(difficulty) => updateFilters({ difficulty })}
           />
-          <FilterSelect
-            locale={ui}
-            label={words.status}
-            allLabel={words.allStatuses}
-            countWord={words.status}
-            options={STATUSES.map((id) => ({ id, label: STATUS_LABEL[ui][id] }))}
-            value={status}
-            onChange={(value) => setStatus(value as Status | null)}
-          />
-          {switcher}
         </>
       }
-      summary={
-        <SolvedSummary
-          counts={countStatuses(catalog.cases, statusOf)}
-          total={catalog.cases.length}
-          levels={countLevels(catalog.cases)}
+      counts={countStatuses(catalog.cases, statusOf)}
+      status={status}
+      onStatusChange={(status) => updateFilters({ status })}
+      renderRow={(item) => (
+        <ProblemRow
+          key={item.id}
+          href={hrefOf({ name: "practice", area: "interviews", item: item.id })}
+          title={titleOf(item, ui)}
+          topic={topicOf(item.topic, ui)}
+          ungraded={item.gradable === false ? copy.ungraded : undefined}
+          difficulty={item.difficulty}
+          locked={item.locked}
+          status={statusOf(item)}
           lang={ui}
         />
-      }
-    >
-      {groups.map((group) => (
-        <TopicGroup
-          key={group.tag}
-          id={`iv-tag-${fold(group.tag).replace(/\W+/g, "-")}`}
-          title={topicOf(group.tag, contentLang)}
-          open={!isFolded(group.tag)}
-          onToggle={() => fold_(group.tag)}
-          meta={
-            <span className="iv-group-meta">
-              <span>
-                {group.cases.length} {words.problems}
-              </span>
-              <span>
-                {group.cases.filter(solved).length}/{group.cases.length} {words.done}
-              </span>
-            </span>
-          }
-        >
-          <ol className="iv-rows">
-            {group.cases.map((item, index) => (
-              <li
-                key={item.id}
-                data-passed={solved(item) || undefined}
-                data-status={statusOf(item)}
-              >
-                <StatusMark status={statusOf(item)} lang={ui} />
-                <span className="iv-number">{String(index + 1).padStart(2, "0")}</span>
-                {/* The link covers the whole row: a click anywhere opens the problem. */}
-                <a
-                  className="iv-problem-title"
-                  href={hrefOf({ name: "practice", area: "interviews", item: item.id })}
-                >
-                  {titleOf(item, contentLang)}
-                </a>
-                <span className="iv-pattern">
-                  {[patternOf(item, contentLang), item.gradable === false && copy.ungraded]
-                    .filter(Boolean)
-                    .join(" · ")}
-                </span>
-                <span className={`exercise-tag level-${item.difficulty.toLowerCase()}`}>
-                  {words.levels[item.difficulty]}
-                </span>
-                <span className="iv-duration">
-                  {item.locked ? (
-                    <span className="pm-lock" title="Premium">
-                      Premium
-                    </span>
-                  ) : (
-                    `${item.minutes} ${words.minutes}`
-                  )}
-                </span>
-              </li>
-            ))}
-          </ol>
-        </TopicGroup>
-      ))}
-      {groups.length === 0 && <p className="iv-empty">{words.empty}</p>}
-    </LibraryIndex>
+      )}
+    />
   );
 }
 
@@ -1309,14 +1232,17 @@ function InterviewWorkspace({
           </nav>
           <ProblemPicker exercise={exercise} catalog={catalog} lang={lang} />
         </div>
-        <nav className="unit-back" aria-label={copy.back}>
-          <a
-            className="btn btn-quiet btn-small"
-            href={hrefOf({ name: "practice", area: "interviews" })}
-          >
-            ← {copy.back}
-          </a>
-        </nav>
+        <div className="shell-heading-end">
+          <nav className="unit-back" aria-label={copy.back}>
+            <a
+              className="btn btn-quiet btn-small"
+              href={hrefOf({ name: "practice", area: "interviews" })}
+            >
+              ← {copy.back}
+            </a>
+          </nav>
+          <PageActions />
+        </div>
       </header>
       <div className="unit-body">
         <section className="unit-column ui" aria-labelledby="unit-title">

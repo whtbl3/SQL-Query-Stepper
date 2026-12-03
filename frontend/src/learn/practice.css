@@ -8,11 +8,6 @@
   max-width: none;
   padding: 0;
 }
-/* The bar lines up with the page's wide measure, as on Home. */
-.learn:has(.practice) .pill-nav {
-  width: var(--home-measure);
-}
-
 /* ---------- The head (Hallmark redesign 2026-12-02) ----------
    A banner, not a board: the title, its second line a size down, the lead and the counts on
    the left; the three steps as one row on the right; the library starts on the first screen.
@@ -29,6 +24,9 @@
   padding: var(--space-2xl) var(--home-gutter) var(--space-xl);
   background: var(--color-surface);
   color: var(--color-text);
+}
+.practice-hero > .shell-title-row {
+  grid-column: 1 / -1;
 }
 :root .ui.page .practice-hero h1 {
   margin: 0 0 var(--space-md);
@@ -592,7 +590,7 @@
   --brief: minmax(300px, var(--brief-share, 30%));
   display: grid;
   grid-template-rows: auto minmax(0, 1fr);
-  height: max(640px, calc(100svh - var(--bar-h) - 110px));
+  height: max(640px, calc(100svh - 110px));
   border: 1px solid var(--mw-line);
   border-radius: 12px;
   overflow: hidden;
@@ -606,7 +604,7 @@
     display: flex;
     flex-direction: column;
     box-sizing: border-box;
-    height: calc(100svh - var(--bar-h));
+    height: 100dvh;
     padding-bottom: 16px;
   }
   .modeling-page.page > .mw {

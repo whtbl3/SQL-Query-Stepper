@@ -3,6 +3,7 @@ import { PracticeStatusIcon } from "../content/PracticeStatusIcon";
 import { Verdict } from "../content/Verdict";
 import { useContentLang } from "../content/lang";
 import { ChalkGate } from "./ChalkGate";
+import { PageActions, PageTitleRow } from "./PageActions";
 import { Inline } from "./bits";
 import { type CanvasApi, type PlacedTable, SchemaCanvas, layout } from "./modeling/SchemaCanvas";
 import {
@@ -58,6 +59,9 @@ export function ModelingExercise({ slug }: { slug: string }) {
   if (exercise === "premium") {
     return (
       <main className="ui page modeling-page">
+        <PageTitleRow>
+          <h1>Data modeling</h1>
+        </PageTitleRow>
         <PremiumGate what="exercise" />
       </main>
     );
@@ -66,7 +70,9 @@ export function ModelingExercise({ slug }: { slug: string }) {
     return (
       <main className="ui page modeling-page">
         <div className="modeling-missing">
-          <h1>Exercise not found.</h1>
+          <PageTitleRow>
+            <h1>Exercise not found.</h1>
+          </PageTitleRow>
           <a href={library}>Back to the exercise library</a>
         </div>
       </main>
@@ -85,11 +91,14 @@ export function ModelingExercise({ slug }: { slug: string }) {
           </nav>
           <h1>{(lang === "en" && exercise.en?.title) || exercise.title}</h1>
         </div>
-        <nav className="unit-back" aria-label="Library">
-          <a className="btn btn-quiet btn-small" href={library}>
-            ← Library
-          </a>
-        </nav>
+        <div className="shell-heading-end">
+          <nav className="unit-back" aria-label="Library">
+            <a className="btn btn-quiet btn-small" href={library}>
+              ← Library
+            </a>
+          </nav>
+          <PageActions />
+        </div>
       </header>
       <Workspace
         exercise={exercise}
