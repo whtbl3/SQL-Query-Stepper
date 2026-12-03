@@ -860,6 +860,43 @@
    }
   ]
  },
+ "sys-smerge-version-source": {
+  "explain": {
+   "vi": "Phiên bản dùng để so phải phản ánh thứ tự thay đổi ở nguồn. Mọi giá trị sinh ra trên đường đi (thời điểm nhận, offset) chỉ phản ánh thứ tự đến, thứ mà Stateful Merger đang cố không phụ thuộc vào."
+  },
+  "tradeoff": {
+   "vi": "LSN gắn bảng đích với một nguồn cụ thể: nếu sau này gộp hai database nguồn vào cùng bảng, LSN của hai bên không so sánh được với nhau."
+  },
+  "changes_when": {
+   "vi": "Nếu nguồn không có CDC, một cột `version` do database tăng trong cùng câu `UPDATE` (`SET version = version + 1`) cũng cho thứ tự tin cậy theo từng dòng."
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Chọn cột phiên bản phản ánh thứ tự thay đổi ở nguồn, không phụ thuộc đường đi của event."
+  },
+  "tags": [
+   "pattern:stateful-merger",
+   "tool:kafka",
+   "tool:cdc"
+  ],
+  "correct": [
+   0
+  ],
+  "why": [
+   {
+    "vi": "Đúng. Do database nguồn sinh cho mỗi thay đổi; với cùng một dòng, thay đổi sau luôn có vị trí WAL lớn hơn, bất kể event đi đường nào."
+   },
+   {
+    "vi": "Ba máy chủ có đồng hồ lệch nhau vài trăm mili giây là chuyện thường; hai cập nhật sát nhau có thể mang thứ tự ngược."
+   },
+   {
+    "vi": "Đây là thứ tự đến, chính là thứ có thể sai; event bị retry hay phát lại sẽ có `ingested_at` mới hơn."
+   },
+   {
+    "vi": "Offset chỉ có thứ tự trong một partition, và một event được gửi lại nằm ở offset mới, lớn hơn."
+   }
+  ]
+ },
  "sys-keyed-choose-key": {
   "explain": {
    "vi": "Khóa idempotency phải định danh **sự kiện**, được sinh tại nơi tạo sự kiện và không đổi khi gửi lại."
@@ -969,6 +1006,43 @@
    }
   ]
  },
+ "sys-tx-half-visible": {
+  "explain": {
+   "vi": "Trên một thư mục Parquet, mỗi file hiện ra ngay khi task của nó xong, nên người đọc có thể thấy một lần ghi chưa hoàn tất. Table format như Iceberg hay Delta tách việc ghi file khỏi việc công bố: chỉ commit mới làm file xuất hiện, và commit là một thao tác duy nhất."
+  },
+  "tradeoff": {
+   "vi": "Commit không chống ghi lặp: nếu job bị retry sau khi đã commit, append vẫn thêm dữ liệu hai lần. Job chết trước commit để lại file mồ côi cần job dọn dẹp."
+  },
+  "changes_when": {
+   "vi": "Nếu chưa đổi được table format, có thể ghi ra thư mục mới cho mỗi lần chạy rồi đổi location của partition (Fast Metadata Cleaner, Proxy)."
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Nhận ra lỗi đọc dở dang khi các file của một lần ghi hiện ra lần lượt, và chọn cơ chế commit."
+  },
+  "tags": [
+   "pattern:transactional-writer",
+   "tool:spark",
+   "tool:iceberg"
+  ],
+  "correct": [
+   0
+  ],
+  "why": [
+   {
+    "vi": "Đúng. File được ghi trước nhưng chỉ được bảng tham chiếu khi commit; truy vấn thấy toàn bộ lần ghi hoặc không thấy gì."
+   },
+   {
+    "vi": "Thu hẹp cửa sổ, không loại bỏ nó; truy vấn rơi vào vài giây đó vẫn thấy một phần."
+   },
+   {
+    "vi": "Chỉ có tác dụng với ai tự kiểm tra; Trino liệt kê thư mục và đọc mọi file Parquet nó thấy."
+   },
+   {
+    "vi": "Chỉ chặn được engine tôn trọng lock đó, và biến lần ghi thành thời gian người đọc phải chờ."
+   }
+  ]
+ },
  "sys-proxy-swap": {
   "explain": {
    "vi": "Dữ liệu bất biến cộng một lớp trỏ: mỗi lần chạy tạo bản mới, công bố và quay lại chỉ là đổi chỗ trỏ."
@@ -998,6 +1072,46 @@
    },
    {
     "vi": "Vấn đề là thiếu dữ liệu trong lúc dựng, không phải dữ liệu trùng."
+   }
+  ]
+ },
+ "sys-proxy-cleanup": {
+  "explain": {
+   "vi": "Báo cáo bắt đầu trước khi view đổi vẫn đang đọc bản cũ, như lỗi đêm qua cho thấy. Vì vậy bản cũ chỉ được xóa khi nó đã thôi được trỏ tới lâu hơn truy vấn dài nhất. Chính sách phải dựa trên \"view đang trỏ vào đâu\", không dựa trên tuổi của bản, vì job dựng có thể lỗi nhiều ngày."
+  },
+  "tradeoff": {
+   "vi": "Giữ K bản trước tốn dung lượng gấp K lần; đổi lại quay về bản cũ chỉ là một lần đổi view. Cần biết thời gian truy vấn dài nhất, nên phải đo, không đoán."
+  },
+  "follow_up": {
+   "vi": "Làm sao để không ai đọc thẳng `leaderboard_20261114` mà bỏ qua view?"
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Thiết kế chính sách dọn bản cũ cho Proxy sao cho không phá truy vấn đang chạy và không xóa bản đang được trỏ tới."
+  },
+  "tags": [
+   "pattern:proxy"
+  ],
+  "pitfalls": [
+   {
+    "vi": "Dọn theo tuổi của bản thay vì theo việc nó còn được trỏ tới hay không."
+   }
+  ],
+  "correct": [
+   1
+  ],
+  "why": [
+   {
+    "vi": "Khi job dựng lỗi hai đêm, view vẫn trỏ vào một bản hơn 1 ngày tuổi: chính sách này xóa luôn bản đang được đọc."
+   },
+   {
+    "vi": "Đúng. Không bao giờ xóa bản đang được trỏ, truy vấn bắt đầu trước khi đổi view có đủ thời gian chạy xong, và K bản trước là đường quay lại khi bản mới sai."
+   },
+   {
+    "vi": "Tránh được lỗi nhưng dung lượng tăng mãi, và danh sách bảng cũ làm người khác đọc nhầm bản trực tiếp."
+   },
+   {
+    "vi": "Báo cáo 15 phút tuổi phải chạy lại từ đầu, và không giải quyết việc xóa bản đang được view trỏ tới."
    }
   ]
  }

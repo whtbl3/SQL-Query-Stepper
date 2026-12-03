@@ -96,3 +96,16 @@ Idempotency family, not adding a new pattern family.
   for the earlier one to commit). This is reasoning from the locking docs, not a Debezium
   guarantee.
 - The Iceberg multi-match error comes from a mailing-list copy of a PR, not from the user docs.
+
+## Update 2026-12-03: questions added to the thin patterns
+
+| Pattern | New question | Level | Objective |
+|---|---|---|---|
+| Stateful Merger | `sys-smerge-version-source` | Junior | Choose a version column that reflects the order of changes at the source |
+| Transactional Writer | `sys-tx-half-visible` | Junior | Recognise partial reads when files appear one by one; choose a commit mechanism |
+| Proxy | `sys-proxy-cleanup` | Middle | Clean old versions without breaking running queries or the version in use |
+
+Each has graduated hints, balanced options and a "why" for every option. With these, the three
+patterns have a Junior and a Middle question each. Self-assessed Assessment coverage rises from 3
+to 4, which moves Stateful Merger (pending open question 1), Transactional Writer and Proxy to
+about 4.2. None has a Senior question yet. Still awaiting the owner's review.

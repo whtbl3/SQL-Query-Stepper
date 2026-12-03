@@ -1631,6 +1631,58 @@ về `'shipping'`. Sửa thế nào?
         "follow_up": vi("Đơn bị xóa (LSN 530) rồi event LSN 520 đến trễ. Thiết kế của bạn có hồi sinh đơn không?"),
         "pitfalls": [vi("Dùng `updated_at` của ứng dụng làm phiên bản khi nhiều máy chủ có đồng hồ lệch nhau.")],
     },
+    {
+        "id": "sys-smerge-version-source",
+        "kind": "single",
+        "node": P("stateful-merger"),
+        "level": J,
+        "skill": "modeling",
+        "minutes": 2,
+        "objective": vi("Chọn cột phiên bản phản ánh thứ tự thay đổi ở nguồn, không phụ thuộc đường đi của event."),
+        "tags": ["pattern:stateful-merger", "tool:kafka", "tool:cdc"],
+        "prompt": vi(
+            """
+Bảng `orders_current` nhận thay đổi CDC từ PostgreSQL qua Kafka. Ba máy chủ ứng dụng cùng cập nhật
+bảng `orders` ở nguồn. Bạn muốn MERGE chỉ áp một thay đổi khi nó mới hơn thay đổi đang có trong bảng
+đích. So sánh theo cột nào?
+"""
+        ),
+        "hints": [
+            vi("Cột nào được sinh ra ở nơi thay đổi thực sự xảy ra, chứ không phải ở nơi nhận?"),
+            vi("Ba máy chủ ứng dụng có cùng một đồng hồ không?"),
+        ],
+        "options": [
+            opt(
+                "`lsn`: vị trí trong WAL của PostgreSQL mà connector CDC ghi kèm mỗi event.",
+                "Đúng. Do database nguồn sinh cho mỗi thay đổi; với cùng một dòng, thay đổi sau luôn có vị trí WAL lớn hơn, bất kể event đi đường nào.",
+            ),
+            opt(
+                "`updated_at`: thời điểm máy chủ ứng dụng ghi vào dòng khi cập nhật đơn.",
+                "Ba máy chủ có đồng hồ lệch nhau vài trăm mili giây là chuyện thường; hai cập nhật sát nhau có thể mang thứ tự ngược.",
+            ),
+            opt(
+                "`ingested_at`: thời điểm pipeline nhận được event từ Kafka.",
+                "Đây là thứ tự đến, chính là thứ có thể sai; event bị retry hay phát lại sẽ có `ingested_at` mới hơn.",
+            ),
+            opt(
+                "Offset của message trong partition Kafka chứa event đó.",
+                "Offset chỉ có thứ tự trong một partition, và một event được gửi lại nằm ở offset mới, lớn hơn.",
+            ),
+        ],
+        "correct": [0],
+        "explain": vi(
+            "Phiên bản dùng để so phải phản ánh thứ tự thay đổi ở nguồn. Mọi giá trị sinh ra trên đường đi "
+            "(thời điểm nhận, offset) chỉ phản ánh thứ tự đến, thứ mà Stateful Merger đang cố không phụ thuộc vào."
+        ),
+        "tradeoff": vi(
+            "LSN gắn bảng đích với một nguồn cụ thể: nếu sau này gộp hai database nguồn vào cùng bảng, LSN "
+            "của hai bên không so sánh được với nhau."
+        ),
+        "changes_when": vi(
+            "Nếu nguồn không có CDC, một cột `version` do database tăng trong cùng câu `UPDATE` "
+            "(`SET version = version + 1`) cũng cho thứ tự tin cậy theo từng dòng."
+        ),
+    },
     # ===================================================================== Keyed Idempotency
     {
         "id": "sys-keyed-choose-key",
@@ -1777,6 +1829,59 @@ khách bị trừ tiền hai lần. API thanh toán nhận header `Idempotency-K
             "id), không phải số ngẫu nhiên mỗi lần. Đổi checkpoint của stream thì phải đổi `txnAppId`."
         ),
     },
+    {
+        "id": "sys-tx-half-visible",
+        "kind": "single",
+        "node": P("transactional-writer"),
+        "level": J,
+        "skill": "reliability",
+        "minutes": 2,
+        "objective": vi("Nhận ra lỗi đọc dở dang khi các file của một lần ghi hiện ra lần lượt, và chọn cơ chế commit."),
+        "tags": ["pattern:transactional-writer", "tool:spark", "tool:iceberg"],
+        "prompt": vi(
+            """
+Job Spark ghi kết quả mỗi giờ vào thư mục Parquet của bảng `transactions` trên S3 bằng 200 task, mỗi
+task một file. Một truy vấn Trino chạy đúng lúc job đang ghi trả về tổng tiền thấp hơn thực tế khoảng
+40%. Chạy lại truy vấn sau khi job xong thì số đúng. Cách sửa nào loại bỏ được lỗi này?
+"""
+        ),
+        "hints": [
+            vi("Truy vấn thấy bao nhiêu trong 200 file tại thời điểm nó liệt kê thư mục?"),
+            vi("Cần cơ chế nào để 200 file hiện ra cùng một lúc?"),
+        ],
+        "options": [
+            opt(
+                "Chuyển bảng sang Iceberg hoặc Delta, để cả 200 file hiện ra trong một commit.",
+                "Đúng. File được ghi trước nhưng chỉ được bảng tham chiếu khi commit; truy vấn thấy toàn bộ lần ghi hoặc không thấy gì.",
+            ),
+            opt(
+                "Thêm executor để job ghi xong 200 file trong vài giây thay vì vài phút.",
+                "Thu hẹp cửa sổ, không loại bỏ nó; truy vấn rơi vào vài giây đó vẫn thấy một phần.",
+            ),
+            opt(
+                "Ghi file `_SUCCESS` khi xong và nhắc người viết truy vấn kiểm tra file đó trước.",
+                "Chỉ có tác dụng với ai tự kiểm tra; Trino liệt kê thư mục và đọc mọi file Parquet nó thấy.",
+            ),
+            opt(
+                "Bật lock của Hive metastore trong lúc ghi để truy vấn phải chờ job xong.",
+                "Chỉ chặn được engine tôn trọng lock đó, và biến lần ghi thành thời gian người đọc phải chờ.",
+            ),
+        ],
+        "correct": [0],
+        "explain": vi(
+            "Trên một thư mục Parquet, mỗi file hiện ra ngay khi task của nó xong, nên người đọc có thể thấy "
+            "một lần ghi chưa hoàn tất. Table format như Iceberg hay Delta tách việc ghi file khỏi việc công "
+            "bố: chỉ commit mới làm file xuất hiện, và commit là một thao tác duy nhất."
+        ),
+        "tradeoff": vi(
+            "Commit không chống ghi lặp: nếu job bị retry sau khi đã commit, append vẫn thêm dữ liệu hai lần. "
+            "Job chết trước commit để lại file mồ côi cần job dọn dẹp."
+        ),
+        "changes_when": vi(
+            "Nếu chưa đổi được table format, có thể ghi ra thư mục mới cho mỗi lần chạy rồi đổi location "
+            "của partition (Fast Metadata Cleaner, Proxy)."
+        ),
+    },
     # ===================================================================== Proxy
     {
         "id": "sys-proxy-swap",
@@ -1816,5 +1921,60 @@ khách bị trừ tiền hai lần. API thanh toán nhận header `Idempotency-K
         "correct": [0],
         "explain": vi("Dữ liệu bất biến cộng một lớp trỏ: mỗi lần chạy tạo bản mới, công bố và quay lại chỉ là đổi chỗ trỏ."),
         "tradeoff": vi("Giữ ít nhất hai bản cùng lúc, cần job dọn các bản cũ, và mọi người đọc phải đi qua view."),
+    },
+    {
+        "id": "sys-proxy-cleanup",
+        "kind": "single",
+        "node": P("proxy"),
+        "level": M,
+        "skill": "operations",
+        "minutes": 3,
+        "objective": vi("Thiết kế chính sách dọn bản cũ cho Proxy sao cho không phá truy vấn đang chạy và không xóa bản đang được trỏ tới."),
+        "tags": ["pattern:proxy"],
+        "prompt": vi(
+            """
+Mỗi đêm job dựng `leaderboard_<ngày>` rồi đổi view `leaderboard` sang bản mới. Job dọn dẹp chạy
+ngay sau đó và xóa mọi bản không phải bản mới nhất. Đêm qua, một báo cáo bắt đầu lúc 01:50 đọc bản
+`leaderboard_20261114`; lúc 02:05 view được đổi và bản 14/11 bị xóa, báo cáo lỗi vì file đã mất. Một
+tuần trước, job dựng lỗi hai đêm liền và view vẫn trỏ vào bản cũ. Chính sách dọn nào đúng?
+"""
+        ),
+        "hints": [
+            vi("Báo cáo bắt đầu trước khi view đổi. Nó đang đọc bản nào?"),
+            vi("Khi job dựng lỗi nhiều đêm, bản mà view đang trỏ tới bao nhiêu tuổi?"),
+            vi("Ngoài truy vấn đang chạy, bạn còn cần bản cũ cho việc gì?"),
+        ],
+        "options": [
+            opt(
+                "Xóa bản cũ hơn 1 ngày, tính theo ngày trong tên bảng.",
+                "Khi job dựng lỗi hai đêm, view vẫn trỏ vào một bản hơn 1 ngày tuổi: chính sách này xóa luôn bản đang được đọc.",
+            ),
+            opt(
+                "Giữ bản view đang trỏ và K bản trước; chỉ xóa bản đã thôi được trỏ lâu hơn truy vấn dài nhất.",
+                "Đúng. Không bao giờ xóa bản đang được trỏ, truy vấn bắt đầu trước khi đổi view có đủ thời gian chạy xong, và K bản trước là đường quay lại khi bản mới sai.",
+            ),
+            opt(
+                "Không xóa bản nào, vì dung lượng lưu trữ rẻ hơn rủi ro mất dữ liệu.",
+                "Tránh được lỗi nhưng dung lượng tăng mãi, và danh sách bảng cũ làm người khác đọc nhầm bản trực tiếp.",
+            ),
+            opt(
+                "Giữ nguyên lịch dọn, nhưng cho báo cáo tự retry khi gặp lỗi mất file.",
+                "Báo cáo 15 phút tuổi phải chạy lại từ đầu, và không giải quyết việc xóa bản đang được view trỏ tới.",
+            ),
+        ],
+        "correct": [1],
+        "explain": vi(
+            "Báo cáo bắt đầu trước khi view đổi vẫn đang đọc bản cũ, như lỗi đêm qua cho thấy. Vì vậy bản cũ "
+            "chỉ được xóa khi nó đã thôi được trỏ tới lâu hơn truy vấn dài nhất. Chính sách phải dựa trên "
+            "\"view đang trỏ vào đâu\", không dựa trên tuổi của bản, vì job dựng có thể lỗi nhiều ngày."
+        ),
+        "tradeoff": vi(
+            "Giữ K bản trước tốn dung lượng gấp K lần; đổi lại quay về bản cũ chỉ là một lần đổi view. Cần "
+            "biết thời gian truy vấn dài nhất, nên phải đo, không đoán."
+        ),
+        "follow_up": vi("Làm sao để không ai đọc thẳng `leaderboard_20261114` mà bỏ qua view?"),
+        "pitfalls": [
+            vi("Dọn theo tuổi của bản thay vì theo việc nó còn được trỏ tới hay không."),
+        ],
     },
 ]
