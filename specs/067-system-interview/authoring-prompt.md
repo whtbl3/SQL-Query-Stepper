@@ -78,6 +78,10 @@ lại đúng kịch bản đó. Thứ tự gợi ý, đặt tiêu đề `##` the
 - Bảng Markdown.
 - Một dòng `::fig <tên-hình>` ở đúng chỗ cơ chế được giải thích (xem mục 6).
 
+Không đặt ký hiệu trích dẫn kiểu `[PG isolation]` trong bài: trang không nối chúng tới đâu, nguồn
+đã nằm trong `sources`. Câu mở đầu tiếng Việt không dịch sát "Take …" thành "Lấy bảng …"; viết
+"Xét bảng …" hoặc kể thẳng vào tình huống.
+
 ## 5. Câu hỏi
 
 Mỗi pattern có 2–4 câu, phủ đủ các cấp:
@@ -121,6 +125,11 @@ Chất lượng câu hỏi:
 - Không mâu thuẫn với bài đọc: nếu bài đọc nói watermark không phải giờ hệ thống, đề không được
   dùng mốc giờ hệ thống như một quy tắc.
 - Kịch bản dùng năm 2026.
+- **Đáp án đúng không được là phương án duy nhất "kể đủ mọi bước an toàn".** Distractor mạnh nhất
+  cũng phải là một thiết kế đầy đủ, hợp lý, chỉ sai ở đúng một ràng buộc của đề (một điều kiện bị
+  vi phạm, một giả định không còn đúng). Người đọc lướt không được đoán ra đáp án nhờ độ "cẩn
+  thận" của câu chữ.
+- Mỗi bước của case có 4 lựa chọn, dài tương đương các câu `single`.
 
 ## 6. Hình minh họa
 
