@@ -81,6 +81,8 @@ lại đúng kịch bản đó. Thứ tự gợi ý, đặt tiêu đề `##` the
 Không đặt ký hiệu trích dẫn kiểu `[PG isolation]` trong bài: trang không nối chúng tới đâu, nguồn
 đã nằm trong `sources`. Câu mở đầu tiếng Việt không dịch sát "Take …" thành "Lấy bảng …"; viết
 "Xét bảng …" hoặc kể thẳng vào tình huống.
+Bảng timeline "Hỏng ra sao" trong bài tiếng Việt viết bằng tiếng Việt (tiêu đề cột và nội dung);
+chỉ identifier, tên bảng và giá trị dữ liệu giữ nguyên tiếng Anh.
 
 ## 5. Câu hỏi
 
@@ -130,6 +132,9 @@ Chất lượng câu hỏi:
   vi phạm, một giả định không còn đúng). Người đọc lướt không được đoán ra đáp án nhờ độ "cẩn
   thận" của câu chữ.
 - Mỗi bước của case có 4 lựa chọn, dài tương đương các câu `single`.
+- Các câu cùng pattern dùng chung kịch bản nhưng **không chép lại nguyên văn đoạn mở đầu**: mỗi
+  prompt chỉ nhắc lại phần số liệu nó cần rồi đi vào tình huống riêng. Câu hỏi đặt ở cuối prompt,
+  không thêm ràng buộc sau câu hỏi.
 
 ## 6. Hình minh họa
 
