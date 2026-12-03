@@ -7,16 +7,10 @@ const MAX_PAGE_SIZE = 15;
 export function LibraryIndex<T>({
   lang,
   title,
-  toolbar,
   counts,
-  status,
-  onStatusChange,
   tracksDrafts = true,
   switcher,
-  items,
-  renderRow,
-  pageOffset,
-  onPageOffsetChange,
+  ...table
 }: {
   lang: UiLang;
   title: string;
@@ -30,6 +24,52 @@ export function LibraryIndex<T>({
   renderRow: (item: T) => ReactNode;
   pageOffset: number;
   onPageOffsetChange: (offset: number) => void;
+}) {
+  return (
+    <main className="ui page practice iv-library iv-index-page" lang={lang}>
+      <div className="iv-index">
+        <header className="iv-library-head">
+          <div className="iv-title">
+            <h1>{title}</h1>
+            <ProgressSummary lang={lang} counts={counts} tracksDrafts={tracksDrafts} />
+          </div>
+          <PageActions />
+        </header>
+        <div className="iv-library-tabs">{switcher}</div>
+        <LibraryTable lang={lang} counts={counts} tracksDrafts={tracksDrafts} {...table} />
+      </div>
+    </main>
+  );
+}
+
+/** The library's toolbar, table and pager, without the page around them: the Interviews pages
+ *  and the System Design question lists share it (owner, 2026-12-03). Its children sit directly
+ *  in the caller's container, so the Interviews page grid can fit the table to the screen. */
+export function LibraryTable<T>({
+  lang,
+  toolbar,
+  counts,
+  status,
+  onStatusChange,
+  tracksDrafts = true,
+  items,
+  renderRow,
+  pageOffset,
+  onPageOffsetChange,
+  labels,
+}: {
+  lang: UiLang;
+  toolbar: ReactNode;
+  counts: Record<Status, number>;
+  status: Status | null;
+  onStatusChange: (status: Status | null) => void;
+  tracksDrafts?: boolean;
+  items: readonly T[];
+  renderRow: (item: T) => ReactNode;
+  pageOffset: number;
+  onPageOffsetChange: (offset: number) => void;
+  /** Column heads and the count word, where the rows are not SQL or Python problems. */
+  labels?: { problem: string; topics: string; difficulty: string; unit: (n: number) => string };
 }) {
   const words = LIBRARY_WORDS[lang];
   const resultsRef = useRef<HTMLDivElement>(null);
@@ -62,80 +102,76 @@ export function LibraryIndex<T>({
   const currentPage = Math.min(Math.floor(pageOffset / size) + 1, pageCount);
   const start = (currentPage - 1) * size;
   const end = Math.min(start + size, resultCount);
-  const countLabel = lang === "vi" ? "bài" : resultCount === 1 ? "problem" : "problems";
+  const countLabel = labels
+    ? labels.unit(resultCount)
+    : lang === "vi"
+      ? "bài"
+      : resultCount === 1
+        ? "problem"
+        : "problems";
   return (
-    <main className="ui page practice iv-library iv-index-page" lang={lang}>
-      <div className="iv-index">
-        <header className="iv-library-head">
-          <div className="iv-title">
-            <h1>{title}</h1>
-            <ProgressSummary lang={lang} counts={counts} tracksDrafts={tracksDrafts} />
-          </div>
-          <PageActions />
-        </header>
-        <div className="iv-library-tabs">{switcher}</div>
-        <div className="iv-toolbar">
-          {toolbar}
-          <ProgressFilters
-            lang={lang}
-            counts={counts}
-            status={status}
-            onChange={onStatusChange}
-            tracksDrafts={tracksDrafts}
-          />
-        </div>
-        <div className="iv-results" ref={resultsRef}>
-          {resultCount > 0 ? (
-            <table ref={tableRef} tabIndex={-1} className="iv-catalog" aria-label={words.library}>
-              <thead>
-                <tr>
-                  <th scope="col" className="iv-status-cell">
-                    <span className="visually-hidden">{words.status}</span>
-                  </th>
-                  <th scope="col" className="iv-num-cell">
-                    #
-                  </th>
-                  <th scope="col">{words.problem}</th>
-                  <th scope="col" className="iv-topic-cell">
-                    {words.topics}
-                  </th>
-                  <th scope="col" className="iv-level-cell">
-                    {words.difficulty}
-                  </th>
-                </tr>
-              </thead>
-              <tbody className="iv-rows" style={{ counterReset: `iv-row ${start}` }}>
-                {items.slice(start, end).map(renderRow)}
-              </tbody>
-            </table>
-          ) : (
-            <p className="iv-empty">{words.empty}</p>
-          )}
-        </div>
-        <div className="iv-pagination-footer">
-          <output>
-            {pageCount > 1 ? `${start + 1}–${end} / ` : ""}
-            {resultCount} {countLabel}
-          </output>
-          {pageCount > 1 && (
-            <LibraryPagination
-              lang={lang}
-              page={currentPage}
-              pageCount={pageCount}
-              onPageChange={(nextPage) => {
-                onPageOffsetChange((nextPage - 1) * size);
-                if (pageSize === null) {
-                  tableRef.current?.scrollIntoView({ block: "start" });
-                  tableRef.current?.focus({ preventScroll: true });
-                } else if (resultsRef.current) {
-                  resultsRef.current.scrollTop = 0;
-                }
-              }}
-            />
-          )}
-        </div>
+    <>
+      <div className="iv-toolbar">
+        {toolbar}
+        <ProgressFilters
+          lang={lang}
+          counts={counts}
+          status={status}
+          onChange={onStatusChange}
+          tracksDrafts={tracksDrafts}
+        />
       </div>
-    </main>
+      <div className="iv-results" ref={resultsRef}>
+        {resultCount > 0 ? (
+          <table ref={tableRef} tabIndex={-1} className="iv-catalog" aria-label={words.library}>
+            <thead>
+              <tr>
+                <th scope="col" className="iv-status-cell">
+                  <span className="visually-hidden">{words.status}</span>
+                </th>
+                <th scope="col" className="iv-num-cell">
+                  #
+                </th>
+                <th scope="col">{labels?.problem ?? words.problem}</th>
+                <th scope="col" className="iv-topic-cell">
+                  {labels?.topics ?? words.topics}
+                </th>
+                <th scope="col" className="iv-level-cell">
+                  {labels?.difficulty ?? words.difficulty}
+                </th>
+              </tr>
+            </thead>
+            <tbody className="iv-rows" style={{ counterReset: `iv-row ${start}` }}>
+              {items.slice(start, end).map(renderRow)}
+            </tbody>
+          </table>
+        ) : (
+          <p className="iv-empty">{words.empty}</p>
+        )}
+      </div>
+      <div className="iv-pagination-footer">
+        <output>
+          {pageCount > 1 ? `${start + 1}–${end} / ` : ""}
+          {resultCount} {countLabel}
+        </output>
+        {pageCount > 1 && (
+          <LibraryPagination
+            lang={lang}
+            page={currentPage}
+            pageCount={pageCount}
+            onPageChange={(nextPage) => {
+              onPageOffsetChange((nextPage - 1) * size);
+              if (pageSize === null) {
+                tableRef.current?.scrollIntoView({ block: "start" });
+                tableRef.current?.focus({ preventScroll: true });
+              } else if (resultsRef.current) {
+                resultsRef.current.scrollTop = 0;
+              }
+            }}
+          />
+        )}
+      </div>
+    </>
   );
 }
 

@@ -1037,9 +1037,12 @@ a.sys-card:hover {
 /* Patterns tab */
 .sx-callout {
   display: flex;
+  box-sizing: border-box;
+  width: fit-content;
+  max-width: 100%;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 24px;
+  gap: 48px;
   padding: 18px 22px;
   border: 1px solid #26344d;
   border-left: 3px solid var(--color-accent);
@@ -1157,8 +1160,8 @@ a.sys-card:hover {
 .sx-article-layout {
   display: grid;
   grid-template-columns: minmax(0, 68ch) 220px;
-  justify-content: space-between;
-  gap: 56px;
+  justify-content: center;
+  gap: 72px;
   align-items: start;
 }
 .sx-prose {
@@ -1920,4 +1923,66 @@ a:hover .sx-glyph {
 .sx-row-go {
   color: var(--color-muted);
   font-size: 16px;
+}
+
+/* Question lists use the Interviews table (owner, 2026-12-03); levels take its three colours. */
+/* The Interviews page fits its table to the screen; here the list flows under the tabs. */
+:root .sx-qlist.iv-index {
+  display: block;
+  width: 100%;
+  max-width: none;
+  height: auto;
+  margin-top: 20px;
+  padding: 0;
+}
+.sx-qlist .iv-results {
+  height: auto;
+  overflow: visible;
+}
+.sx-qlist .iv-pagination-footer {
+  margin-top: 12px;
+}
+.exercise-tag.level-junior {
+  color: var(--color-success);
+  background: var(--color-success-soft);
+}
+.exercise-tag.level-middle {
+  color: var(--level-intermediate);
+  background: color-mix(in srgb, var(--level-intermediate) 14%, transparent);
+}
+.exercise-tag.level-senior {
+  color: var(--level-advanced);
+  background: color-mix(in srgb, var(--level-advanced) 14%, transparent);
+}
+
+/* Code in readings, questions and answers, in the editor's colours on its ground (owner,
+   2026-12-03): short names inline, a statement as a block. */
+:root .sys-page code.sys-code {
+  padding: 1px 6px;
+  border: 1px solid var(--color-line);
+  border-radius: 5px;
+  background: var(--color-editor, #050a14);
+  color: #d9e3ee;
+  font-family: var(--font-code, monospace);
+  font-size: 0.86em;
+  overflow-wrap: anywhere;
+}
+:root .sys-page code.sys-code.is-block {
+  display: block;
+  margin: 6px 0;
+  padding: 10px 12px;
+  border-radius: 8px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+}
+:root .sys-page pre.sys-code-block {
+  margin: 16px 0;
+  padding: 0;
+  background: none;
+}
+:root .sys-page pre.sys-code-block code.sys-code {
+  margin: 0;
+  padding: 14px 16px;
+  white-space: pre;
+  overflow-x: auto;
 }

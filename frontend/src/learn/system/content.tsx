@@ -1,5 +1,7 @@
 import { type ReactNode, useEffect, useState } from "react";
 import type { ContentLang } from "../../content/lang";
+import { pythonSpans } from "../PythonCode";
+import { sqlSpans } from "../SqlCode";
 import { ReadingFigure } from "./readingFigures";
 
 /** System Design's catalog and grading (spec 067). Texts are Vietnamese first; English is
@@ -135,6 +137,30 @@ export const pick = (text: Text | undefined, lang: ContentLang) =>
 
 // ---- A small Markdown: paragraphs, - lists, | tables |, **bold** and `code` -------------
 
+const SQL_START =
+  /^(SELECT|INSERT|UPDATE|DELETE|MERGE|ALTER|WHEN|SET|CREATE|DROP|WITH|TRUNCATE)\b/i;
+const PYTHON_CALL = /^[A-Za-z_][\w.]*\(.*\)|\)\.[A-Za-z_]+\(/;
+
+/** Code coloured as in the editor (owner, 2026-12-03): SQL and Python by their grammar, names
+ *  and settings in the editor's text colour. A statement too long for a line of prose stands
+ *  as a block of its own, one clause a line. */
+function Code({ text, lang }: { text: string; lang?: string }) {
+  const kind = lang ?? (SQL_START.test(text) ? "sql" : PYTHON_CALL.test(text) ? "python" : "");
+  const block = lang !== undefined || text.length >= 56;
+  const shown =
+    block && kind === "sql" && !text.includes("\n")
+      ? text.replace(/ (WHEN|USING|SET|WHERE|SELECT|FROM|PARTITION|THEN) /g, (m, k, at) =>
+          at > 0 && (k === "WHEN" || k === "WHERE" || k === "SELECT") ? `\n${k} ` : m,
+        )
+      : text;
+  const spans = kind === "sql" ? sqlSpans(shown) : kind === "python" ? pythonSpans(shown) : shown;
+  return block ? (
+    <code className="sql-code sys-code is-block">{spans}</code>
+  ) : (
+    <code className="sql-code sys-code">{spans}</code>
+  );
+}
+
 function inline(text: string): ReactNode[] {
   const out: ReactNode[] = [];
   const pattern = /\*\*([^*]+)\*\*|`([^`]+)`|\*([^*\s][^*]*)\*/g;
@@ -145,14 +171,17 @@ function inline(text: string): ReactNode[] {
       m[1] !== undefined ? (
         <strong key={m.index}>{m[1]}</strong>
       ) : m[2] !== undefined ? (
-        <code key={m.index}>{m[2]}</code>
+        <Code key={m.index} text={m[2]} />
       ) : (
         <em key={m.index}>{m[3]}</em>
       ),
     );
     last = m.index + m[0].length;
   }
-  if (last < text.length) out.push(text.slice(last));
+  // A sentence's full stop after a statement shown as a block would sit alone on its line.
+  const rest = text.slice(last);
+  const afterBlock = /`([^`]{56,})`$/.test(text.slice(0, last));
+  if (rest && !(afterBlock && /^[.,;:]\s*$/.test(rest))) out.push(rest);
   return out;
 }
 
@@ -187,15 +216,31 @@ export function headingsOf(text: string): { id: string; label: string }[] {
 
 export function Rich({ text, className }: { text: string; className?: string }) {
   // A heading is a block of its own even when no blank line follows it.
+  // A fenced block (```sql … ```) is kept whole, blank lines and indentation included.
   const blocks = text
     .trim()
-    .replace(/^(#{2,3} .*)$/gm, "\n$1\n")
-    .trim()
-    .split(/\n\s*\n/);
+    .split(/(^```[a-z]*\n[\s\S]*?\n```$)/m)
+    .flatMap((part) =>
+      part.startsWith("```")
+        ? [part]
+        : part
+            .replace(/^(#{2,3} .*)$/gm, "\n$1\n")
+            .trim()
+            .split(/\n\s*\n/)
+            .filter(Boolean),
+    );
   let figure = 0;
   return (
     <div className={className}>
       {blocks.map((block, i) => {
+        const fence = /^```([a-z]*)\n([\s\S]*)\n```$/.exec(block);
+        if (fence)
+          return (
+            // biome-ignore lint/suspicious/noArrayIndexKey: fixed text, never reordered
+            <pre key={i} className="sys-code-block">
+              <Code text={fence[2]} lang={fence[1] || "text"} />
+            </pre>
+          );
         const lines = block.split("\n").map((l) => l.trim());
         // "::fig <name>": a figure from readingFigures, numbered in reading order.
         const fig = lines.length === 1 ? /^::fig ([a-z0-9-]+)$/.exec(lines[0]) : null;

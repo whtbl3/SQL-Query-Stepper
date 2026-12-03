@@ -432,12 +432,7 @@ function GroupView({
 
           <div className="sx-section-head">
             <h2>{w.catalog}</h2>
-            <span>
-              {w.nPatterns(patterns.length)} ·{" "}
-              {w.nQuestions(
-                catalog.items.filter((x) => patterns.some((n) => n.id === x.node)).length,
-              )}
-            </span>
+            <span>{w.nPatterns(patterns.length)}</span>
           </div>
           <div className="sx-catalog">
             {node.subgroups?.map((group) => {
