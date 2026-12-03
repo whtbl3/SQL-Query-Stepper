@@ -13,6 +13,9 @@ const classes = tagHighlighter([
     tag: [tags.function(tags.variableName), tags.function(tags.definition(tags.variableName))],
     class: "sx-fn",
   },
+  // The Python editor's own kinds: a method call and an attribute (PythonEditor syntaxStyle).
+  { tag: tags.function(tags.propertyName), class: "sx-fn sx-call" },
+  { tag: tags.propertyName, class: "sx-attr" },
   { tag: [tags.className, tags.definition(tags.className)], class: "sx-fn" },
 ]);
 

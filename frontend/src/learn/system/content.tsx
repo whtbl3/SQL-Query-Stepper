@@ -2,6 +2,7 @@ import { type ReactNode, useEffect, useState } from "react";
 import type { ContentLang } from "../../content/lang";
 import { pythonSpans } from "../PythonCode";
 import { sqlSpans } from "../SqlCode";
+import { Code as CodeSample } from "./figures";
 import { ReadingFigure } from "./readingFigures";
 
 /** System Design's catalog and grading (spec 067). Texts are Vietnamese first; English is
@@ -237,9 +238,9 @@ export function Rich({ text, className }: { text: string; className?: string }) 
         if (fence)
           return (
             // biome-ignore lint/suspicious/noArrayIndexKey: fixed text, never reordered
-            <pre key={i} className="sys-code-block">
-              <Code text={fence[2]} lang={fence[1] || "text"} />
-            </pre>
+            <CodeSample key={i} lang={fence[1] || "text"}>
+              {fence[2]}
+            </CodeSample>
           );
         const lines = block.split("\n").map((l) => l.trim());
         // "::fig <name>": a figure from readingFigures, numbered in reading order.

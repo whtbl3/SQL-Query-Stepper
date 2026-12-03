@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
 import type { ContentLang } from "../../content/lang";
+import { pythonSpans } from "../PythonCode";
+import { sqlSpans } from "../SqlCode";
 
 /** Reading components for System Design articles (2026-12-03): each one carries a kind of
  *  knowledge prose alone carries badly (a flow, a sequence in time, a state before and after,
@@ -125,12 +127,35 @@ export function StateChange({
 }
 
 /** A code example with its language and, optionally, a line of what it shows. */
+/** A code sample as the editor shows it (owner, 2026-12-03): its colours, its ground and line
+ *  numbers. `lang` labels the block; one starting "python" or "sql" is coloured by its grammar. */
 export function Code({ lang, children }: { lang: string; children: string }) {
+  const code = children.trim();
+  const spans = /^python/i.test(lang)
+    ? pythonSpans(code)
+    : /^sql/i.test(lang)
+      ? sqlSpans(code)
+      : code.split(/(\n)/);
+  const lines: ReactNode[][] = [[]];
+  for (const s of spans) {
+    if (s === "\n") lines.push([]);
+    else lines[lines.length - 1].push(s);
+  }
   return (
-    <div className="fx-code">
+    <div className="fx-code sql-code">
       <span className="fx-code-lang">{lang}</span>
       <pre>
-        <code>{children.trim()}</code>
+        <code>
+          {lines.map((line, i) => (
+            // biome-ignore lint/suspicious/noArrayIndexKey: lines of fixed text
+            <span key={i} className="fx-code-line">
+              <span className="fx-code-n" aria-hidden="true">
+                {i + 1}
+              </span>
+              <span>{line.length ? line : " "}</span>
+            </span>
+          ))}
+        </code>
       </pre>
     </div>
   );
