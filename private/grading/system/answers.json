@@ -2208,5 +2208,1158 @@
     ]
    }
   ]
+ },
+ "sys-fl-scope": {
+  "explain": {
+   "vi": "Nguồn nhỏ hơn ngân sách và báo cáo chỉ cần một trạng thái đầy đủ. Việc đọc toàn bộ snapshot cho biết cả những khóa còn tồn tại lẫn những khóa không còn tồn tại. Thay thế bản hiện tại sau kiểm tra loại bỏ các dòng của phiên bản cũ. Nếu chỉ merge các dòng nhìn thấy, sản phẩm bị xóa vật lý không có bản ghi đầu vào để báo cho đích biết. Không cần xây dựng CDC chỉ để đáp ứng yêu cầu hiện tại."
+  },
+  "tradeoff": {
+   "vi": "Chi phí đọc tăng cùng kích thước bảng, nhưng trạng thái tiến độ đơn giản hơn."
+  },
+  "changes_when": {
+   "vi": "Nếu bảng tăng vượt 300 MB, cần thương lượng nguồn thay đổi hoặc ngân sách."
+  },
+  "follow_up": {
+   "vi": "Nếu cần giữ lịch sử thay đổi giá trong ngày, bạn bổ sung thiết kế gì?"
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Chọn phạm vi nạp theo kích thước và nhu cầu trạng thái."
+  },
+  "tags": [
+   "pattern:full-loader",
+   "tool:postgresql"
+  ],
+  "correct": [
+   1
+  ],
+  "why": [
+   {
+    "vi": "Bỏ sót cập nhật và xóa khóa cũ."
+   },
+   {
+    "vi": "Phạm vi đầy đủ vừa ngân sách, phản ánh cả sự vắng mặt của sản phẩm."
+   },
+   {
+    "vi": "Merge không tự nhận ra khóa đã bị xóa."
+   },
+   {
+    "vi": "Khóa biến mất khỏi snapshot vẫn giữ phiên bản cũ nếu không có dấu xóa."
+   }
+  ]
+ },
+ "sys-fl-snapshot": {
+  "explain": {
+   "vi": "Ở mức READ COMMITTED, một transaction nhiều câu SELECT vẫn có thể lấy nhiều điểm nhìn. REPEATABLE READ giữ snapshot từ câu lệnh đầu tiên không điều khiển transaction, nên các trang và count trong một kết nối có cùng phạm vi quan sát. Việc khóa toàn bộ bảng không cần thiết trong kịch bản đã cho. Chia sang nhiều session chỉ an toàn nếu có cơ chế chia sẻ snapshot được thiết kế riêng; cùng mức isolation chưa đủ."
+  },
+  "tradeoff": {
+   "vi": "Giữ snapshot lâu có chi phí cho hệ thống nguồn và phải nằm trong giới hạn DBA."
+  },
+  "changes_when": {
+   "vi": "Nếu một kết nối không đáp ứng thời gian, cần cơ chế export snapshot phối hợp hoặc bản sao nguồn."
+  },
+  "follow_up": {
+   "vi": "Bạn sẽ ghi timestamp và ID lần đọc ở đâu để người dùng biết độ mới?"
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Phân biệt transaction mặc định với snapshot nhất quán."
+  },
+  "tags": [
+   "pattern:full-loader",
+   "tool:postgresql"
+  ],
+  "correct": [
+   2
+  ],
+  "why": [
+   {
+    "vi": "Các câu SELECT vẫn có thể thấy snapshot khác nhau."
+   },
+   {
+    "vi": "Các kết nối không tự dùng cùng snapshot."
+   },
+   {
+    "vi": "Cùng điểm nhìn trong transaction, đáp ứng hạn chế không khóa ghi toàn bảng."
+   },
+   {
+    "vi": "Count có thể khớp trong khi giá trị và thành viên đã thay đổi."
+   }
+  ]
+ },
+ "sys-fl-publish": {
+  "explain": {
+   "vi": "Ranh giới cần bảo vệ là phiên bản dữ liệu mà người dùng nhìn thấy. Một transaction đích chứa thay thế từ staging và dấu load_id sẽ làm hai thay đổi xuất hiện cùng nhau. Nếu mất phản hồi, việc kiểm tra dấu đã commit cho biết phiên bản đã công bố hay chưa. Staging bất biến cho phép thực hiện lại cùng phiên bản khi cần. Transaction nguồn và transaction đích không được coi là một transaction phân tán."
+  },
+  "tradeoff": {
+   "vi": "Ghi cùng transaction và giữ staging tiêu tốn dung lượng, nhưng giảm sự không chắc chắn khi phục hồi."
+  },
+  "changes_when": {
+   "vi": "Nếu đích là Iceberg và control ở PostgreSQL, cần giao thức đối soát hai commit riêng."
+  },
+  "follow_up": {
+   "vi": "Bạn kiểm thử crash trước, trong và sau commit bằng những trạng thái nào?"
+  },
+  "spoken": {
+   "vi": "Tôi tách dữ liệu chuẩn bị khỏi bản đang phục vụ. Sau khi kiểm tra, tôi thay thế bản hiện tại và lưu dấu lần nạp trong một transaction đích. Nếu mất phản hồi, tôi tra dấu đã ghi trước khi quyết định chạy lại. Tôi giữ staging để lần chạy lại không lấy nhầm trạng thái mới của nguồn. Tôi báo rõ nếu bản cũ vẫn đang được phục vụ."
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Thiết kế thay thế nguyên tử và xác nhận commit."
+  },
+  "tags": [
+   "pattern:full-loader",
+   "tool:postgresql"
+  ],
+  "correct": [
+   0
+  ],
+  "why": [
+   {
+    "vi": "Dấu và trạng thái đích cùng ranh giới, giải quyết commit không rõ kết quả."
+   },
+   {
+    "vi": "Người đọc có thể thấy bảng trống hoặc thiếu."
+   },
+   {
+    "vi": "Nguồn mới không tái hiện snapshot cũ và có khoảng trống xác nhận."
+   },
+   {
+    "vi": "Có thể xác nhận thành công dù transaction dữ liệu chưa commit."
+   }
+  ]
+ },
+ "sys-il-gap": {
+  "explain": {
+   "vi": "Item 81 có timestamp 05:58 nên không thuộc khoảng chỉ đọc sau 06:00. Khi job đọc lần đầu, transaction chưa commit; khi dữ liệu trở nên nhìn thấy, cursor đã đi qua timestamp. Khoảng đọc chồng lấn mười phút cho lần 07:00 đưa dòng này trở lại phạm vi. Vì những dòng khác cũng có thể xuất hiện lần nữa, đích cần áp dụng theo khóa và version để không thay trạng thái mới bằng trạng thái cũ."
+  },
+  "tradeoff": {
+   "vi": "Đọc trùng một phần dữ liệu làm tăng I/O nhưng vẫn nằm trong ngân sách đã cho."
+  },
+  "changes_when": {
+   "vi": "Nếu transaction có thể mở lâu hơn đoạn chồng lấn, cách này không còn bảo đảm."
+  },
+  "follow_up": {
+   "vi": "Vì sao tăng tần suất chạy không tự giải quyết lỗi này?"
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Nhận ra khoảng trống do commit muộn."
+  },
+  "tags": [
+   "pattern:incremental-loader",
+   "tool:postgresql"
+  ],
+  "correct": [
+   1
+  ],
+  "why": [
+   {
+    "vi": "05:58 vẫn nằm ngoài phạm vi."
+   },
+   {
+    "vi": "Đoạn chồng lấn chứa update đã commit và version tránh ghi lặp trạng thái cũ."
+   },
+   {
+    "vi": "Lặp phạm vi sai không thể tìm được timestamp 05:58."
+   },
+   {
+    "vi": "Không giải quyết khác biệt giữa thời điểm gán timestamp và commit."
+   }
+  ]
+ },
+ "sys-il-retry": {
+  "explain": {
+   "vi": "Version 13 đã đại diện cho trạng thái mới hơn, nên việc đọc lại version 12 không được phép làm giảm độ mới của bản ghi. Điều kiện cập nhật theo source_version giúp bảo vệ quan hệ này. Cursor 07:00 chỉ nên xuất hiện khi toàn bộ phần ghi tương ứng thành công. Cùng transaction đích có thể gắn hai thay đổi lại với nhau. Khi mất phản hồi, đọc control hoặc lặp an toàn thay vì tự nâng cursor."
+  },
+  "tradeoff": {
+   "vi": "Cần duy trì version nguồn và kiểm tra cả dấu xóa, tăng độ phức tạp của bảng đích."
+  },
+  "changes_when": {
+   "vi": "Nếu control nằm ở hệ thống khác, phải thiết kế đối soát và retry riêng."
+  },
+  "follow_up": {
+   "vi": "Bạn sẽ xử lý tombstone version 14 rồi replay update version 13 thế nào?"
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Đặt tiến độ sau công bố và chống lùi version."
+  },
+  "tags": [
+   "pattern:incremental-loader",
+   "tool:postgresql"
+  ],
+  "correct": [
+   3
+  ],
+  "why": [
+   {
+    "vi": "Version 12 có thể ghi đè version 13."
+   },
+   {
+    "vi": "Có thể bỏ phạm vi khi ghi thất bại."
+   },
+   {
+    "vi": "Giờ nạp không phải thứ tự version, mô hình đích thay đổi."
+   },
+   {
+    "vi": "Không lùi trạng thái và tiến độ khớp với công bố."
+   }
+  ]
+ },
+ "sys-il-contract": {
+  "explain": {
+   "vi": "Hợp đồng mới làm mất hai tiền đề của cách nạp hiện tại: giới hạn độ trễ commit và dấu vết của mọi thao tác xóa. Mở rộng overlap chỉ giảm một phần rủi ro, không chứng minh được tính đầy đủ. Đọc log có thể cung cấp thay đổi đã commit, bao gồm delete, nếu khởi tạo và lưu vị trí đúng. Đội phải tính thêm chi phí WAL, sự cố connector và khả năng phát lại; không nên đổi chỉ vì muốn dùng streaming."
+  },
+  "tradeoff": {
+   "vi": "Đọc log giảm scan nhưng tạo thêm trạng thái phục hồi và trách nhiệm với nguồn."
+  },
+  "changes_when": {
+   "vi": "Nếu ứng dụng giữ lại xóa logic và bound đáng tin cậy, phương án cũ vẫn đáng cân nhắc."
+  },
+  "follow_up": {
+   "vi": "Nếu WAL cần thiết bị mất, bạn xác định phạm vi rebootstrap thế nào?"
+  },
+  "spoken": {
+   "vi": "Tôi không thể cam kết đúng bằng một overlap cố định khi transaction không có giới hạn. Xóa vật lý cũng không để lại dòng để truy vấn. Tôi sẽ đề xuất snapshot ban đầu nối với luồng thay đổi từ log, rồi áp dụng trạng thái theo thứ tự khóa. Tôi theo dõi lag và dung lượng WAL. Nếu mất log, tôi có quy trình khởi tạo lại và đối soát."
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Quyết định thay đổi chiến lược khi không còn bound."
+  },
+  "tags": [
+   "pattern:incremental-loader",
+   "tool:postgresql"
+  ],
+  "correct": [
+   2
+  ],
+  "why": [
+   {
+    "vi": "Không có giới hạn transaction và vẫn không thấy xóa vật lý."
+   },
+   {
+    "vi": "Version theo khóa không phải tiến độ toàn bảng, xóa vẫn mất dấu."
+   },
+   {
+    "vi": "Giải quyết hai điều kiện đã mất; cần giới hạn và phục hồi log."
+   },
+   {
+    "vi": "Vi phạm ngân sách đọc nguồn đã nêu."
+   }
+  ]
+ },
+ "sys-cdc-source": {
+  "explain": {
+   "vi": "Bảng hiện tại mô tả những dòng đang tồn tại, không mô tả đầy đủ các thao tác đã xảy ra giữa hai lần đọc. Một xóa vật lý khiến khóa không còn nằm trong tập kết quả, vì vậy polling theo timestamp có thể giữ đơn cũ tại đích. Logical decoding cung cấp đường nhận sự kiện thay đổi; consumer phải áp dụng đúng thao tác xóa. Cần snapshot ban đầu tương ứng với vị trí log để tránh bỏ những thay đổi trong lúc khởi tạo."
+  },
+  "tradeoff": {
+   "vi": "CDC đòi hỏi cấu hình nguồn và kiểm soát lag thay vì chỉ có câu truy vấn định kỳ."
+  },
+  "changes_when": {
+   "vi": "Nếu nguồn chuyển sang xóa logic và chỉ cần dữ liệu theo giờ, polling có thể phù hợp."
+  },
+  "follow_up": {
+   "vi": "Bạn phân biệt delete event với tombstone thế nào?"
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Nhận ra giới hạn của polling với xóa vật lý."
+  },
+  "tags": [
+   "pattern:change-data-capture",
+   "tool:debezium"
+  ],
+  "correct": [
+   2
+  ],
+  "why": [
+   {
+    "vi": "Tăng tần suất không bảo đảm nhìn thấy một dòng đã biến mất."
+   },
+   {
+    "vi": "Insert đồng thời có thể che giảm count; scan vượt giới hạn."
+   },
+   {
+    "vi": "Đáp ứng yêu cầu nhận thay đổi mà không scan toàn bảng mỗi phút."
+   },
+   {
+    "vi": "Không có bằng chứng đầy đủ cho update và delete."
+   }
+  ]
+ },
+ "sys-cdc-bootstrap": {
+  "explain": {
+   "vi": "Ảnh chụp chứa order 42 nhưng log bắt đầu sau DELETE thì không còn thông tin để đích xóa đơn này. Cần khởi tạo với snapshot và vị trí log được phối hợp, không chọn hai thời điểm độc lập. Quy trình snapshot ban đầu của connector được thiết kế cho mục tiêu đó. Sau khi nhận dữ liệu khởi tạo, consumer áp dụng thay đổi theo thứ tự của khóa và xử lý replay; không suy ra đích tự động exactly-once."
+  },
+  "tradeoff": {
+   "vi": "Snapshot ban đầu có chi phí đọc và cần giữ WAL trong quá trình bootstrap."
+  },
+  "changes_when": {
+   "vi": "Nếu đích đã có một snapshot đáng tin cậy gắn với log position, có thể khởi tạo theo giao thức khác đã kiểm chứng."
+  },
+  "follow_up": {
+   "vi": "Nếu connector dừng giữa snapshot, bạn cần quan sát trạng thái nào trước khi tiếp tục?"
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Kết nối snapshot và vị trí WAL."
+  },
+  "tags": [
+   "pattern:change-data-capture",
+   "tool:debezium"
+  ],
+  "correct": [
+   0
+  ],
+  "why": [
+   {
+    "vi": "Thu nhận trạng thái và thay đổi không tạo khoảng trống tùy ý."
+   },
+   {
+    "vi": "Bỏ update và delete trong thời gian export."
+   },
+   {
+    "vi": "Log từ 06:03 không còn sự kiện xóa lúc 06:02, và snapshot nạp sau có thể ghi đè trạng thái mới."
+   },
+   {
+    "vi": "Vẫn không xác định ranh giới log nếu nguồn tiếp tục ghi."
+   }
+  ]
+ },
+ "sys-cdc-recovery": {
+  "explain": {
+   "vi": "Sau crash, connector có thể phát lại những sự kiện chưa flush offset, nên đích cần thứ tự áp dụng và dấu xóa đủ bền vững. Replication slot giúp xác định WAL cần giữ nhưng cũng tạo rủi ro dung lượng. Nếu vị trí cần đọc vẫn còn, resume và đối soát tiến độ là hợp lý. Nếu vị trí đã mất, không thể chỉ nhảy tới log mới nhất rồi tuyên bố đầy đủ; cần khởi tạo hoặc phục hồi từ nguồn đã xác định."
+  },
+  "tradeoff": {
+   "vi": "Giữ WAL tăng khả năng khôi phục nhưng phải có ngân sách đĩa và thời hạn sự cố."
+  },
+  "changes_when": {
+   "vi": "Nếu có một bản lưu log độc lập đã kiểm chứng, có thể phục hồi khoảng thiếu trước khi rebootstrap."
+  },
+  "follow_up": {
+   "vi": "Bạn đo độ trễ đầu cuối và đặt cảnh báo dung lượng slot ra sao?"
+  },
+  "spoken": {
+   "vi": "Tôi xem khả năng phục hồi log và khả năng ghi lặp là hai vấn đề khác nhau. Khi WAL còn, tôi tiếp tục từ vị trí đã ghi nhận và để đích xử lý sự kiện lặp. Tôi kiểm tra cả dấu xóa để bản cũ không quay lại. Tôi theo dõi slot và dung lượng đĩa. Nếu mất WAL, tôi không nhảy qua khoảng thiếu mà khởi tạo lại theo quy trình có đối soát."
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Quản lý WAL và phân biệt replay với mất log."
+  },
+  "tags": [
+   "pattern:change-data-capture",
+   "tool:debezium"
+  ],
+  "correct": [
+   3
+  ],
+  "why": [
+   {
+    "vi": "Log có thể không còn, tạo khoảng trống không được kiểm soát."
+   },
+   {
+    "vi": "Không giới hạn rủi ro đĩa và không bảo vệ replay tại đích."
+   },
+   {
+    "vi": "Bỏ qua các thay đổi chưa áp dụng nếu chúng nằm trước vị trí mới."
+   },
+   {
+    "vi": "Tách khả năng phục hồi log khỏi chống lặp tại đích."
+   }
+  ]
+ },
+ "sys-pr-reproduce": {
+  "explain": {
+   "vi": "Đầu vào kiểm thử phải là chính phiên bản đã tạo kết quả tại production. Một lần gọi API mới có thể thay đổi giá và khiến sai lệch khó phân tích. Copy đúng các object của manifest r17 giữ bản vật lý đã dùng; đối chiếu checksum xác nhận nội dung không bị thay đổi trong quá trình chuyển. Vì dữ liệu đã được phê duyệt ở cả hai môi trường, không có lý do phải biến đổi nó trong kịch bản này."
+  },
+  "tradeoff": {
+   "vi": "Bản sao đầy đủ tốn 600 MB lưu trữ và băng thông, nhưng giảm chi phí điều tra lỗi."
+  },
+  "changes_when": {
+   "vi": "Nếu chỉ cần tương đương logic, re-encode có thể được chấp nhận với kiểm tra khác."
+  },
+  "follow_up": {
+   "vi": "Nếu nhà cung cấp sửa một object cùng tên, bạn pin nguồn như thế nào?"
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Chọn bản sao theo phiên bản nguồn."
+  },
+  "tags": [
+   "pattern:passthrough-replicator",
+   "tool:s3"
+  ],
+  "correct": [
+   2
+  ],
+  "why": [
+   {
+    "vi": "API có thể trả giá khác dù tham số và count giống nhau."
+   },
+   {
+    "vi": "Có thể tương đương logic nhưng không bảo đảm giống byte."
+   },
+   {
+    "vi": "Bảo toàn bản đã dùng, phù hợp quyền và yêu cầu giống từng byte."
+   },
+   {
+    "vi": "Kết hợp hai phiên bản không tái lập được kết quả."
+   }
+  ]
+ },
+ "sys-pr-partial": {
+  "explain": {
+   "vi": "Manifest r17 mô tả đầy đủ tập object cần có. Tám file đã nhận có thể tái sử dụng nếu checksum khớp với chính manifest đó; bốn file còn thiếu phải được lấy từ các tham chiếu r17. Việc đọc prefix mới nhất sẽ đưa r18 vào cùng phạm vi. Chỉ sau khi đối soát tất cả thành viên mới công bố release đích. Cách này tránh phải tải lại dữ liệu hợp lệ mà vẫn giữ tính tái lập."
+  },
+  "tradeoff": {
+   "vi": "Cần giữ manifest và object nguồn bất biến trong suốt thời gian phục hồi."
+  },
+  "changes_when": {
+   "vi": "Nếu các object r17 đã bị xóa, phải phục hồi từ bản lưu hoặc báo không tái lập được."
+  },
+  "follow_up": {
+   "vi": "Bạn xử lý file có cùng tên nhưng checksum khác ra sao?"
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Phục hồi replica bằng manifest bất biến."
+  },
+  "tags": [
+   "pattern:passthrough-replicator",
+   "tool:s3"
+  ],
+  "correct": [
+   1
+  ],
+  "why": [
+   {
+    "vi": "Tên file không chứng minh thuộc r17."
+   },
+   {
+    "vi": "Giữ phạm vi và kiểm tra đúng release trước công bố."
+   },
+   {
+    "vi": "Consumer có thể đọc lô không đầy đủ."
+   },
+   {
+    "vi": "Không đáp ứng yêu cầu r17 và có thể trộn lô."
+   }
+  ]
+ },
+ "sys-pr-infra": {
+  "explain": {
+   "vi": "S3 live replication và việc hoàn thành một release là hai trách nhiệm khác nhau. Các object đã tồn tại trước rule cần cơ chế sao chép phù hợp, chẳng hạn Batch Replication nếu đủ điều kiện. Sau đó phải xác minh từng thành viên theo manifest tại đích, bởi marker có thể không đến cùng các file khác. Không nên cam kết deadline chỉ từ việc bật rule; cần đo tiến độ thật và giữ phương án khôi phục trong thời gian chuyển đổi."
+  },
+  "tradeoff": {
+   "vi": "Dịch vụ hạ tầng giảm code copy nhưng vẫn cần đối soát và quản lý quyền, version, chi phí."
+  },
+  "changes_when": {
+   "vi": "Nếu không cần r17 lịch sử, có thể chỉ thiết lập live replication cho các release mới."
+  },
+  "follow_up": {
+   "vi": "Bạn đo độ trễ ở cấp object hay cấp release và vì sao?"
+  },
+  "spoken": {
+   "vi": "Tôi xác định r17 là lô lịch sử cần hoàn tất riêng. Tôi dùng cơ chế backfill phù hợp và kiểm tra đủ mười hai file tại đích. Sau đó tôi dùng rule live cho các lô mới nhưng vẫn giữ kiểm tra manifest. Tôi không xem một marker đã đến là bằng chứng cả lô đã đến. Nếu chưa đủ trước deadline, tôi báo trạng thái chứ không mở lô."
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Bảo vệ yêu cầu fidelity khi chuyển cơ chế sao chép."
+  },
+  "tags": [
+   "pattern:passthrough-replicator",
+   "tool:s3"
+  ],
+  "correct": [
+   3
+  ],
+  "why": [
+   {
+    "vi": "Không kiểm tra object cũ và không chứng minh đủ thành viên."
+   },
+   {
+    "vi": "Marker thành công không chứng minh từng object trong lô thành công."
+   },
+   {
+    "vi": "Có thể trộn release và tạo cạnh tranh ghi."
+   },
+   {
+    "vi": "Bao phủ dữ liệu cũ và giữ ranh giới công bố rõ ràng."
+   }
+  ]
+ },
+ "sys-tr-boundary": {
+  "explain": {
+   "vi": "Ranh giới quyền áp dụng ngay khi dữ liệu tới staging, không chỉ khi người dùng truy vấn bảng cuối. Vì vậy phép chiếu và thay thế khóa phải thực hiện trong vùng production được phép xử lý bản gốc. Mapping dùng chung giúp khách hàng và đơn hàng vẫn có thể join. Sau chuyển đổi, cần kiểm tra số dòng, khóa và schema trước khi xuất; không xem token hóa là bảo đảm ẩn danh trong mọi tình huống."
+  },
+  "tradeoff": {
+   "vi": "Bản sao không còn dùng để kiểm tra lỗi phụ thuộc email hoặc phone gốc."
+  },
+  "changes_when": {
+   "vi": "Nếu dataset được phê duyệt cho copy nguyên bản, có thể bỏ bước chuyển đổi."
+  },
+  "follow_up": {
+   "vi": "Bạn kiểm tra file lỗi và log có chứa dữ liệu cấm không?"
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Đặt chuyển đổi trước ranh giới quyền."
+  },
+  "tags": [
+   "pattern:transformation-replicator",
+   "tool:postgresql"
+  ],
+  "correct": [
+   3
+  ],
+  "why": [
+   {
+    "vi": "Vẫn đưa trường bị cấm qua ranh giới."
+   },
+   {
+    "vi": "Không giữ phân bố và quan hệ thật cần kiểm thử."
+   },
+   {
+    "vi": "ID gốc vẫn bị cấm."
+   },
+   {
+    "vi": "Giữ liên kết và không gửi trường cấm."
+   }
+  ]
+ },
+ "sys-tr-mapping": {
+  "explain": {
+   "vi": "Việc thiếu 200 dòng không phải lỗi lưu trữ ở staging mà là hệ quả của inner join với mapping chưa đầy đủ. Cần bổ sung mapping trong vùng được phép, kiểm tra một-một và dùng cùng phiên bản khi tạo lại hai bảng. Dùng NULL có thể làm count đúng nhưng quan hệ sai. Chỉ công bố bản chuẩn bị sau khi kiểm tra độ bao phủ và khóa, vì kiểm tra sau transfer không bảo vệ ranh giới dữ liệu."
+  },
+  "tradeoff": {
+   "vi": "Xây lại bản chuẩn bị tốn thời gian, đổi lại tránh trộn các phiên bản mapping."
+  },
+  "changes_when": {
+   "vi": "Nếu hợp đồng cho phép bỏ một nhóm khách hàng, phải đổi cả điều kiện đối chiếu và phạm vi orders."
+  },
+  "follow_up": {
+   "vi": "Bạn thiết kế kiểm tra độ bao phủ và token trùng nhau bằng SQL ra sao?"
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Kiểm tra tính đầy đủ và ổn định của mapping."
+  },
+  "tags": [
+   "pattern:transformation-replicator",
+   "tool:spark"
+  ],
+  "correct": [
+   0
+  ],
+  "why": [
+   {
+    "vi": "Khôi phục độ bao phủ và giữ mapping nhất quán trước transfer."
+   },
+   {
+    "vi": "Đủ count nhưng làm mất khóa và quan hệ cần kiểm thử."
+   },
+   {
+    "vi": "Không bảo đảm hai bảng sử dụng cùng token."
+   },
+   {
+    "vi": "Vi phạm count và chính sách ID gốc."
+   }
+  ]
+ },
+ "sys-tr-evolution": {
+  "explain": {
+   "vi": "Quy định hiện tại phê duyệt một tập trường rõ ràng, không phê duyệt mọi thứ trừ vài tên đã biết. Allowlist và kiểm tra schema trước export làm cho cột mới không tự vượt ranh giới. Mapping vẫn phải dùng chung cho các bảng và gắn phiên bản chính sách. Nếu chưa có quyết định về contact_details, giữ trường đó ngoài bản chuẩn bị hoặc dừng công bố khi schema không hợp lệ; không thử đưa sang staging để kiểm tra."
+  },
+  "tradeoff": {
+   "vi": "Allowlist cần được cập nhật có kiểm soát và có thể trì hoãn release khi schema đổi."
+  },
+  "changes_when": {
+   "vi": "Nếu policy phê duyệt một cấu trúc lồng nhau, cần mở rộng kiểm tra tới các trường con."
+  },
+  "follow_up": {
+   "vi": "Bạn sẽ kiểm tra dữ liệu hạn chế trong đường xử lý lỗi ra sao?"
+  },
+  "spoken": {
+   "vi": "Tôi chỉ xuất các trường đã được phê duyệt. Cột mới không được tự động đi theo schema nguồn. Tôi giữ cùng phiên bản mapping cho cả khách hàng và đơn hàng. Tôi kiểm tra cấu trúc bản chuẩn bị trước khi truyền, kể cả các trường lồng nhau nếu có. Nếu chưa rõ chính sách, tôi giữ bản staging cũ và yêu cầu phê duyệt."
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Thiết kế projection và policy version chống rò rỉ."
+  },
+  "tags": [
+   "pattern:transformation-replicator",
+   "tool:spark"
+  ],
+  "correct": [
+   1
+  ],
+  "why": [
+   {
+    "vi": "Phát hiện sau khi gửi không bảo vệ ranh giới."
+   },
+   {
+    "vi": "Cột mới không tự đi qua; giữ đúng quan hệ được phép."
+   },
+   {
+    "vi": "Không có phê duyệt cho trường mới và hash không tự bảo đảm an toàn."
+   },
+   {
+    "vi": "Tên không đủ để phân loại nội dung nhạy cảm."
+   }
+  ]
+ },
+ "sys-co-files": {
+  "explain": {
+   "vi": "Bốn GiB không quá lớn trong kịch bản nhưng được chia thành 2.048 đối tượng nhỏ. Rewrite có thể tổ chức lại các bản ghi thành ít file hơn và cập nhật tham chiếu trong bảng. Mục tiêu 256 MiB cho khoảng 4 GiB gợi ý 16 file nếu kích thước mã hóa không đổi, không phải số chính xác. Vì không được kéo dài micro-batch, công việc bảo trì sau ingestion phù hợp hơn việc chờ thêm dữ liệu."
+  },
+  "tradeoff": {
+   "vi": "Rewrite cần đọc và ghi lại dữ liệu, nên phải đo lợi ích so với chi phí."
+  },
+  "changes_when": {
+   "vi": "Nếu có thể tăng kích thước ghi mà không ảnh hưởng SLA, tối ưu writer cũng đáng cân nhắc."
+  },
+  "follow_up": {
+   "vi": "Bạn đo giảm overhead bằng chỉ số nào ngoài file count?"
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Nhận ra chi phí file nhỏ và chọn rewrite."
+  },
+  "tags": [
+   "pattern:compactor",
+   "tool:iceberg"
+  ],
+  "correct": [
+   2
+  ],
+  "why": [
+   {
+    "vi": "Có thể giảm file nhưng vi phạm SLA và ràng buộc chu kỳ."
+   },
+   {
+    "vi": "Đổi tập bản ghi và mục tiêu báo cáo."
+   },
+   {
+    "vi": "Giảm phân mảnh mà giữ dữ liệu logic, không phải đổi chu kỳ ingest."
+   },
+   {
+    "vi": "Tăng phân mảnh và không giải quyết báo cáo quét cả ngày."
+   }
+  ]
+ },
+ "sys-co-snapshots": {
+  "explain": {
+   "vi": "Việc tạo file mới chưa thay đổi những file mà bảng đang tham chiếu. Rewrite cần công bố metadata thay thế các file đầu vào, thay vì thêm bản sao logic. Sau commit, snapshot trước vẫn có thể cần file cũ để đọc lịch sử. Vì vậy xóa vật lý phải theo quy trình giữ và hết hạn snapshot, có tính tới thời gian truy vấn. Không dùng danh sách file đầu vào của job làm danh sách xóa trực tiếp."
+  },
+  "tradeoff": {
+   "vi": "Dung lượng có thể tăng tạm thời vì file cũ và mới cùng tồn tại."
+  },
+  "changes_when": {
+   "vi": "Nếu không cần lịch sử, retention có thể ngắn hơn nhưng vẫn phải bảo vệ truy vấn đang chạy."
+  },
+  "follow_up": {
+   "vi": "Làm thế nào bạn nhận biết file nào còn được tham chiếu?"
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Phân biệt rewrite với cleanup vật lý."
+  },
+  "tags": [
+   "pattern:compactor",
+   "tool:iceberg"
+  ],
+  "correct": [
+   1
+  ],
+  "why": [
+   {
+    "vi": "Tạo bản sao logic và làm hỏng tham chiếu snapshot."
+   },
+   {
+    "vi": "Bảo toàn tham chiếu snapshot còn cần và thay file đúng phạm vi."
+   },
+   {
+    "vi": "Người đọc snapshot cũ có thể gặp file không tồn tại."
+   },
+   {
+    "vi": "Nếu cả hai cùng tham chiếu như dữ liệu, bản ghi bị nhân đôi."
+   }
+  ]
+ },
+ "sys-co-concurrent": {
+  "explain": {
+   "vi": "Compaction phải làm việc trên file còn hợp lệ tại thời điểm commit. Khi một writer khác thay cùng file, dùng lại kế hoạch cũ không phải cách phục hồi an toàn. Có thể bật partial progress nếu vận hành chấp nhận các nhóm hoàn thành độc lập; cần theo dõi số file đã rewrite và nhóm thất bại. Append hợp lệ làm tổng dòng tăng, nên kiểm tra bảo toàn dữ liệu phải tách phần append khỏi phần rewrite."
+  },
+  "tradeoff": {
+   "vi": "Commit từng nhóm giảm phạm vi phải làm lại nhưng tăng số commit và trạng thái theo dõi."
+  },
+  "changes_when": {
+   "vi": "Nếu yêu cầu bảo trì phải công bố một lần, giữ partial progress tắt và thu hẹp phạm vi."
+  },
+  "follow_up": {
+   "vi": "Bạn sẽ dừng compaction khi vượt ngân sách thời gian mà không xóa file tùy ý thế nào?"
+  },
+  "spoken": {
+   "vi": "Tôi chọn các nhóm file nhỏ trong partition cần bảo trì. Tôi giữ ingestion chạy và dùng cơ chế rewrite của Iceberg. Nếu bật partial progress, tôi theo dõi nhóm nào đã commit thay vì chỉ nhìn màu của job. Khi conflict, tôi lập kế hoạch lại từ snapshot hiện tại. Tôi tách việc xóa file cũ sang chính sách retention."
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Thiết kế compaction có giới hạn và xử lý xung đột."
+  },
+  "tags": [
+   "pattern:compactor",
+   "tool:iceberg"
+  ],
+  "correct": [
+   3
+  ],
+  "why": [
+   {
+    "vi": "Phạm vi lớn và kế hoạch cũ có thể không còn hợp lệ."
+   },
+   {
+    "vi": "Vi phạm SLA đã đặt ra."
+   },
+   {
+    "vi": "Một số nhóm có thể commit trong khi nhóm khác chưa hoàn tất."
+   },
+   {
+    "vi": "Phù hợp giới hạn và bảo vệ dữ liệu trong lúc writer vẫn hoạt động."
+   }
+  ]
+ },
+ "sys-rm-complete": {
+  "explain": {
+   "vi": "Ở 06:00, prefix không rỗng nhưng vẫn thiếu một giờ. Khoảng thời gian không có file mới cũng không chứng minh publisher đã hoàn tất. Marker được tạo sau khi đối chiếu đủ 24 giờ giúp consumer nhận biết lô cụ thể. Việc kiểm tra thành viên tại nơi đọc bảo vệ trường hợp file chưa tới đầy đủ. Với file cuối đến 06:18, công bố marker 06:20 và xử lý 20 phút vẫn có thể đáp ứng deadline."
+  },
+  "tradeoff": {
+   "vi": "Consumer phụ thuộc vào hợp đồng marker và có thể phải chờ lâu khi nguồn chậm."
+  },
+  "changes_when": {
+   "vi": "Nếu báo cáo được phép provisional, có thể công bố bản thiếu với trạng thái rõ ràng theo hợp đồng khác."
+  },
+  "follow_up": {
+   "vi": "Bạn làm gì nếu 06:40 mà lô vẫn chưa đủ?"
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Xác định điều kiện hoàn tất lô."
+  },
+  "tags": [
+   "pattern:readiness-marker",
+   "tool:airflow"
+  ],
+  "correct": [
+   3
+  ],
+  "why": [
+   {
+    "vi": "Trái hợp đồng chỉ công bố lô đủ."
+   },
+   {
+    "vi": "Thời gian cố định không chứng minh đủ dữ liệu khi nguồn đến muộn."
+   },
+   {
+    "vi": "File cuối có thể chưa đến sau một khoảng yên lặng."
+   },
+   {
+    "vi": "Dựa trên điều kiện hoàn tất và phạm vi rõ ràng."
+   }
+  ]
+ },
+ "sys-rm-revision": {
+  "explain": {
+   "vi": "Một marker phải đại diện một tập dữ liệu xác định. Khi thay đổi file dưới cùng revision, consumer có thể bỏ qua lô vì khóa đã xử lý hoặc đọc một tập không khớp marker cũ. Revision mới biểu diễn thay đổi nghiệp vụ và giữ khả năng tái hiện phiên bản trước. Retry cùng revision chỉ tiếp tục công việc chưa hoàn tất; correction là một phiên bản mới cần quyết định công bố riêng."
+  },
+  "tradeoff": {
+   "vi": "Giữ nhiều revision tốn lưu trữ nhưng cung cấp lịch sử có thể đối soát."
+  },
+  "changes_when": {
+   "vi": "Nếu dữ liệu chỉ phục vụ trạng thái mới nhất, có thể giảm retention theo hợp đồng nhưng vẫn phải phân biệt revision."
+  },
+  "follow_up": {
+   "vi": "Bạn làm thế nào để người đọc nhận ra báo cáo đã được sửa?"
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Gắn readiness với revision bất biến."
+  },
+  "tags": [
+   "pattern:readiness-marker",
+   "tool:airflow"
+  ],
+  "correct": [
+   0
+  ],
+  "why": [
+   {
+    "vi": "Có thể phân biệt correction với retry và tái hiện kết quả cũ."
+   },
+   {
+    "vi": "Marker không còn đại diện nội dung đã xác nhận."
+   },
+   {
+    "vi": "Consumer có thể bỏ qua vì đã hoàn tất cùng khóa."
+   },
+   {
+    "vi": "Mất lịch sử xử lý và không định danh được correction."
+   }
+  ]
+ },
+ "sys-rm-multi": {
+  "explain": {
+   "vi": "Airflow dataset scheduling phối hợp tín hiệu cập nhật, không tự kiểm tra giá trị business_date của các phiên bản. Hóa đơn ngày 15 và tỷ giá ngày 14 có thể cùng kích hoạt DAG mà không tạo thành đầu vào hợp lệ. Kiểm tra manifest của từng dataset trước khi xử lý giúp giữ nguyên lịch hiện tại và tách điều kiện nghiệp vụ khỏi điều kiện lên lịch. Nếu chưa đủ cặp đúng ngày, cần chờ hoặc báo lỗi SLA."
+  },
+  "tradeoff": {
+   "vi": "Kiểm tra thêm trạng thái phiên bản làm tăng việc điều phối nhưng tránh công bố sai kỳ."
+  },
+  "changes_when": {
+   "vi": "Nếu nghiệp vụ cho phép tỷ giá ngày gần nhất, phải ghi rõ quy tắc và phiên bản được dùng."
+  },
+  "follow_up": {
+   "vi": "Bạn sẽ biểu diễn dependency cùng ngày trong bảng control như thế nào?"
+  },
+  "spoken": {
+   "vi": "Tôi không coi hai dataset updated là bằng chứng cùng ngày nghiệp vụ. Tôi dùng manifest để xác định ngày và revision của cả hai nguồn. Tôi chỉ bắt đầu khi cặp đầu vào thỏa hợp đồng kế toán. Nếu tỷ giá chưa tới, tôi giữ báo cáo cũ và cảnh báo deadline. Sau khi đủ dữ liệu, tôi lưu lại hai phiên bản đã sử dụng."
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Phân biệt tín hiệu điều phối với cùng kỳ nghiệp vụ."
+  },
+  "tags": [
+   "pattern:readiness-marker",
+   "tool:airflow"
+  ],
+  "correct": [
+   1
+  ],
+  "why": [
+   {
+    "vi": "Cả hai update không chứng minh cùng ngày."
+   },
+   {
+    "vi": "Giữ scheduler hiện tại nhưng bảo vệ điều kiện nghiệp vụ."
+   },
+   {
+    "vi": "Lịch không sửa việc tỷ giá thuộc ngày khác."
+   },
+   {
+    "vi": "Thời điểm chạy không thay đổi nội dung manifest."
+   }
+  ]
+ },
+ "sys-et-frequency": {
+  "explain": {
+   "vi": "Mức độ không đều của dữ liệu khiến lịch cố định có nhiều lần chạy không cần thiết. Tín hiệu marker cho phép handler nhận biết khi một phiên bản đã được publisher công bố và tạo yêu cầu cho job. Handler vẫn cần xác minh phiên bản và điều kiện hoàn tất. Cách này giảm số lần chạy rỗng nhưng không bảo đảm mọi thông báo tới đúng hạn; phải đo độ trễ thực tế và có đối soát."
+  },
+  "tradeoff": {
+   "vi": "Thêm handler và bảng yêu cầu tạo chi phí vận hành nhỏ để giảm số job nặng rỗng."
+  },
+  "changes_when": {
+   "vi": "Nếu nguồn có lịch đều và SLA lỏng hơn, lịch cố định kèm marker có thể đủ."
+  },
+  "follow_up": {
+   "vi": "Bạn theo dõi bao nhiêu lần chạy rỗng và bao nhiêu release trễ thế nào?"
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Chọn cơ chế khởi động theo đặc điểm arrival."
+  },
+  "tags": [
+   "pattern:external-trigger",
+   "tool:s3"
+  ],
+  "correct": [
+   2
+  ],
+  "why": [
+   {
+    "vi": "Giảm cost nhưng có thể vượt mục tiêu mười phút."
+   },
+   {
+    "vi": "Không giải quyết số lần khởi động không có dữ liệu."
+   },
+   {
+    "vi": "Khởi động theo arrival thay vì lịch cố định; vẫn cần kiểm tra readiness."
+   },
+   {
+    "vi": "Có thể xử lý nhiều lần trước khi release hoàn tất."
+   }
+  ]
+ },
+ "sys-et-duplicate": {
+  "explain": {
+   "vi": "Notification thứ hai không phải một release mới vì manifest mang cùng nhận dạng nghiệp vụ. Unique key giúp ledger chỉ có một yêu cầu logic. Sau crash, trạng thái chưa SUBMITTED không chứng minh Airflow chưa tạo run; dispatcher phải tra nhận dạng run ổn định trước khi gửi lại. SUCCEEDED chỉ xuất hiện khi kết quả đích đã công bố. Vì hai hệ thống không chung transaction, job cũng cần ghi chịu được retry."
+  },
+  "tradeoff": {
+   "vi": "Ledger và đối soát run làm tăng trạng thái quản lý nhưng xử lý được phản hồi không chắc chắn."
+  },
+  "changes_when": {
+   "vi": "Nếu dispatcher và bộ thực thi có giao thức transaction chung đã chứng minh, có thể giảm bước đối soát."
+  },
+  "follow_up": {
+   "vi": "Bạn xử lý run đã tồn tại nhưng task cuối thất bại ra sao?"
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Khôi phục yêu cầu khi gửi trigger chưa rõ kết quả."
+  },
+  "tags": [
+   "pattern:external-trigger",
+   "tool:airflow"
+  ],
+  "correct": [
+   1
+  ],
+  "why": [
+   {
+    "vi": "Không bảo vệ một yêu cầu logic và tạo job thừa."
+   },
+   {
+    "vi": "Xử lý cả thông báo lặp và phản hồi không rõ kết quả."
+   },
+   {
+    "vi": "Có thể bỏ release khi run chưa được tạo hoặc thất bại."
+   },
+   {
+    "vi": "Khoảng thời gian không phải nhận dạng release và không giải quyết crash."
+   }
+  ]
+ },
+ "sys-et-order": {
+  "explain": {
+   "vi": "Thứ tự đến chỉ mô tả việc truyền thông báo, không phải thứ tự nghiệp vụ của các revision. Khi người dùng chỉ cần trạng thái mới nhất, consumer có thể bỏ bản cũ theo quy tắc đã thỏa thuận, nhưng điều kiện tại commit vẫn cần ngăn một run chậm ghi đè bản mới. Đối soát định kỳ marker với ledger giúp phát hiện công việc chưa được xử lý khi đường thông báo gặp lỗi. SLA sự cố cần được báo riêng."
+  },
+  "tradeoff": {
+   "vi": "Kiểm tra version ở commit và đối soát định kỳ thêm chi phí, nhưng bảo vệ độ mới."
+  },
+  "changes_when": {
+   "vi": "Nếu phải xử lý mọi revision vì có tác động nghiệp vụ, cần lưu lịch sử và quy tắc thứ tự khác."
+  },
+  "follow_up": {
+   "vi": "Bạn phân biệt trạng thái bị thay thế hợp lệ với release bị bỏ sót thế nào?"
+  },
+  "spoken": {
+   "vi": "Tôi sử dụng revision của nguồn thay vì giờ nhận message. Nếu đã công bố revision mới, tôi không cho bản cũ ghi đè dù run cũ hoàn thành sau. Tôi lưu trạng thái xử lý để phân biệt bản bị thay thế với bản chưa nhận. Tôi cũng đối soát marker định kỳ. Tôi báo riêng độ trễ khi đường thông báo gặp sự cố."
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Thiết kế thứ tự công bố và đường đối soát."
+  },
+  "tags": [
+   "pattern:external-trigger",
+   "tool:s3"
+  ],
+  "correct": [
+   0
+  ],
+  "why": [
+   {
+    "vi": "Ngăn lùi trạng thái và phát hiện yêu cầu còn thiếu."
+   },
+   {
+    "vi": "Tuần tự không đồng nghĩa đúng thứ tự nghiệp vụ."
+   },
+   {
+    "vi": "Sequencer không phải thứ tự toàn cục giữa key khác nhau."
+   },
+   {
+    "vi": "Có thể bỏ correction mới hơn hoặc bỏ release nếu lần đầu lỗi."
+   }
+  ]
+ },
+ "sys-in-mixed": {
+  "explain": {
+   "vi": "Ba nguồn có ba hợp đồng khác nhau nên không cần dùng một công nghệ cho tất cả. Products đủ nhỏ để đọc toàn bộ và phản ánh xóa qua tập khóa hiện tại. Inventory có dấu thay đổi và giới hạn độ trễ, phù hợp phạm vi đọc chồng lấn với kiểm soát version. Orders có xóa vật lý và yêu cầu độ trễ thấp nên cần log thay đổi. Mỗi đường vẫn cần cơ chế công bố và phục hồi riêng."
+  },
+  "tradeoff": {
+   "vi": "Đa dạng chiến lược tăng số quy trình vận hành nhưng tránh chi phí dùng một cơ chế quá mức cho mọi nguồn."
+  },
+  "changes_when": {
+   "vi": "Nếu các hợp đồng nguồn thay đổi, phải đánh giá lại phạm vi và yêu cầu lịch sử."
+  },
+  "follow_up": {
+   "vi": "Bạn sẽ chuẩn hóa metric freshness cho ba cách nạp ra sao?"
+  },
+  "kind": "multi",
+  "objective": {
+   "vi": "Ghép quyết định với hợp đồng của từng nguồn."
+  },
+  "tags": [
+   "pattern:ingestion",
+   "pattern:full-loader",
+   "pattern:incremental-loader",
+   "pattern:change-data-capture",
+   "tool:postgresql"
+  ],
+  "correct": [
+   0,
+   2,
+   3
+  ],
+  "why": [
+   {
+    "vi": "Đáp ứng ngân sách và trạng thái mỗi sáng."
+   },
+   {
+    "vi": "100 GB vượt ngân sách 2 GB."
+   },
+   {
+    "vi": "Phù hợp bound, xóa logic và yêu cầu trạng thái."
+   },
+   {
+    "vi": "Đáp ứng yêu cầu xóa vật lý và tránh scan định kỳ."
+   },
+   {
+    "vi": "Không đảm bảo nhận các xóa vật lý."
+   }
+  ]
+ },
+ "sys-in-case": {
+  "explain": {
+   "vi": "Các quyết định giải quyết năm ranh giới khác nhau. Orders cần snapshot nối đúng log và bảo vệ replay; customers cần giữ trường cấm trong vùng nguồn. Compaction thay đổi file chứ không thay đổi dữ liệu logic. Invoices cần bằng chứng đủ lô trước công bố, còn catalog cần một yêu cầu logic theo revision và khả năng phục hồi trigger. Dùng chung một scheduler không tạo transaction chung hay chứng minh tính đúng của từng đường. Mỗi đường cần metric và điều kiện công bố riêng."
+  },
+  "tradeoff": {
+   "vi": "Thiết kế nhiều ranh giới làm tăng trạng thái điều phối, nhưng tránh áp dụng một cơ chế cho các hợp đồng không tương thích."
+  },
+  "changes_when": {
+   "vi": "Nếu nguồn thay đổi yêu cầu lịch sử, quyền dữ liệu hoặc độ trễ, đánh giá lại từng đường và các điều kiện phục hồi."
+  },
+  "follow_up": {
+   "vi": "Hãy vẽ fault matrix cho crash trước công bố, sau công bố trước acknowledgement và khi WAL không còn."
+  },
+  "spoken": {
+   "vi": "Tôi chọn phạm vi thu nhận theo hợp đồng của từng nguồn. Với orders, tôi phối hợp snapshot và log để không bỏ thao tác xóa. Dữ liệu kiểm thử được chuyển đổi trước khi rời vùng production. Tôi bảo trì file độc lập với ingestion và kiểm tra đủ lô trước công bố. Cuối cùng tôi quản lý trigger theo nhận dạng release và theo dõi tiến độ thực tế."
+  },
+  "kind": "case",
+  "objective": {
+   "vi": "Phối hợp phạm vi đọc, bảo mật bản sao, công bố lô và phục hồi trigger trong các ràng buộc độc lập."
+  },
+  "tags": [
+   "pattern:ingestion",
+   "pattern:change-data-capture",
+   "pattern:transformation-replicator",
+   "pattern:compactor",
+   "pattern:readiness-marker",
+   "pattern:external-trigger",
+   "tool:postgresql",
+   "tool:iceberg",
+   "tool:airflow",
+   "tool:s3"
+  ],
+  "pitfalls": [
+   {
+    "vi": "Dùng một công nghệ cho mọi nguồn."
+   },
+   {
+    "vi": "Đồng nhất trigger với readiness."
+   },
+   {
+    "vi": "Đánh đồng commit bảng với transaction xuyên hệ thống."
+   }
+  ],
+  "steps": [
+   {
+    "criterion": {
+     "vi": "Thu nhận thay đổi và xóa"
+    },
+    "points": 25,
+    "correct": [
+     1
+    ],
+    "why": [
+     {
+      "vi": "Tạo khoảng trống thay đổi trong lúc export."
+     },
+     {
+      "vi": "Thu nhận cả delete và có cơ sở khôi phục."
+     },
+     {
+      "vi": "Có thể bỏ xóa và không đáp ứng độ trễ chính xác."
+     }
+    ]
+   },
+   {
+    "criterion": {
+     "vi": "Ranh giới dữ liệu hạn chế"
+    },
+    "points": 20,
+    "correct": [
+     2
+    ],
+    "why": [
+     {
+      "vi": "Vi phạm ngay khi copy dữ liệu vào staging."
+     },
+     {
+      "vi": "ID gốc cũng bị cấm."
+     },
+     {
+      "vi": "Giữ quan hệ và bảo vệ ranh giới quyền."
+     }
+    ]
+   },
+   {
+    "criterion": {
+     "vi": "Bảo trì vật lý"
+    },
+    "points": 15,
+    "correct": [
+     0
+    ],
+    "why": [
+     {
+      "vi": "Giữ bản ghi logic và tham chiếu snapshot."
+     },
+     {
+      "vi": "Tạo duplicate và có thể làm hỏng snapshot."
+     },
+     {
+      "vi": "Không đáp ứng SLA 90 giây."
+     }
+    ]
+   },
+   {
+    "criterion": {
+     "vi": "Điều kiện công bố hóa đơn"
+    },
+    "points": 20,
+    "correct": [
+     1
+    ],
+    "why": [
+     {
+      "vi": "Công bố thiếu trái hợp đồng."
+     },
+     {
+      "vi": "Bảo vệ điều kiện hoàn tất mà không che giấu SLA."
+     },
+     {
+      "vi": "Không bảo đảm hoàn tất khi nguồn trễ hơn thường lệ."
+     }
+    ]
+   },
+   {
+    "criterion": {
+     "vi": "Phục hồi điều phối"
+    },
+    "points": 20,
+    "correct": [
+     2
+    ],
+    "why": [
+     {
+      "vi": "Có thể tạo nhiều run cho một revision."
+     },
+     {
+      "vi": "Có thể mất yêu cầu khi chưa công bố dữ liệu."
+     },
+     {
+      "vi": "Bảo vệ cả thông báo lặp, crash và công việc chưa được nhận."
+     }
+    ]
+   }
+  ]
  }
 }

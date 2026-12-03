@@ -692,6 +692,393 @@
     "sys-cp-sink",
     "sys-cp-contract"
    ]
+  },
+  {
+   "id": "pattern:ingestion",
+   "kind": "group",
+   "title": {
+    "vi": "Ingestion"
+   },
+   "summary": {
+    "vi": "Nạp, sao chép và công bố dữ liệu đúng phạm vi, đúng phiên bản và đúng thời điểm.",
+    "en": "Load, replicate and publish data with explicit scope, version and readiness boundaries."
+   },
+   "reading": {
+    "vi": "Xét hệ thống bán lẻ ngày 15/11/2026. Lúc 06:00, kho dữ liệu bắt đầu tính doanh thu. Một file của nhà cung cấp chưa tới, bảng đơn hàng đã thay đổi trong lúc đọc, còn bản sao dùng cho kiểm thử chứa thông tin khách hàng thật. Ba vấn đề này không thể giải quyết bằng cách tăng số executor hoặc chạy lại toàn bộ pipeline. Chúng liên quan đến phạm vi cần nạp, nội dung được phép di chuyển và điều kiện công bố dữ liệu.\n\n## Chọn phạm vi nạp\nNếu bảng nhỏ, nguồn cho phép đọc nhất quán và người dùng chỉ cần trạng thái hiện tại, Full Loader giảm số trạng thái cần quản lý. Nếu bảng lớn nhưng có dấu thay đổi đáng tin cậy, Incremental Loader giảm lượng dữ liệu phải đọc; cần xác định cách xử lý các bản ghi bị xóa và những thay đổi đến sau khi chốt mốc. Nếu phải nhận cả thay đổi của hàng đã tồn tại lẫn thao tác xóa với độ trễ thấp, Change Data Capture phù hợp hơn khi nguồn có nhật ký thay đổi và chính sách giữ log đủ lâu.\n\n## Sao chép dữ liệu\nKhi hai môi trường cần cùng một bản dữ liệu được phép chia sẻ, Passthrough Replicator giữ nội dung nguồn thay vì gọi lại nguồn bên ngoài. Nếu môi trường nhận không được phép chứa một số trường, Transformation Replicator đặt ranh giới chuyển đổi trước khi dữ liệu vượt sang môi trường đó. Cả hai cần xác định phiên bản nguồn và phạm vi metadata được bảo toàn.\n\n## Tổ chức lưu trữ và thời điểm nạp\nCompactor gom các file nhỏ mà không đổi tập bản ghi logic. Readiness Marker cho phép bên nhận kiểm tra một phiên bản đã hoàn tất thay vì suy đoán từ giờ chạy. External Trigger dùng thông báo từ bên ngoài để khởi động xử lý khi dữ liệu xuất hiện không đều. Một thông báo đến không tự chứng minh toàn bộ lô đã sẵn sàng; hai pattern cuối có thể kết hợp.\n\nCác pattern này không loại trừ nhau. Một pipeline CDC có thể cần compaction, còn một job nạp toàn bộ có thể đợi marker. Khi đã biết phạm vi và thời điểm nạp, Error Management xử lý bản ghi lỗi và gián đoạn; Idempotency bảo vệ kết quả khi cùng một lần nạp được thực hiện lại.",
+    "en": "Imagine a retail platform on November 15, 2026. Its revenue job starts at 06:00, before the supplier has delivered the final file. Meanwhile, the order table changes during extraction, and a testing environment receives a copy containing real customer contact information. Adding workers or retrying the entire workflow will not fix the underlying contracts. The team needs to define what to move, which version to move and when the result is safe to consume.\n\n## Loading scope\nA Full Loader is a reasonable starting point when the entire source fits within the extraction budget, a consistent read is available and consumers need only current state. An Incremental Loader becomes attractive when a large source exposes a reliable way to identify changed records. Its design must account for deletion and changes that become visible after a boundary has been captured. Change Data Capture is useful when committed inserts, updates and deletes must reach consumers quickly and the source provides a recoverable change log.\n\n## Replication\nIf two environments need the same approved dataset, a Passthrough Replicator copies a specific source version rather than requesting fresh results from an upstream provider. A Transformation Replicator is appropriate when the destination must not receive certain fields or values. It applies the required policy before crossing the trust boundary. In either case, the team should specify whether metadata, keys, history and physical representations are part of the replication contract.\n\n## Layout and coordination\nA Compactor reduces the physical fragmentation of a dataset without changing its logical contents. A Readiness Marker tells a consumer which delivery has reached a defined completion boundary. An External Trigger initiates work in response to a notification rather than assuming that an unpredictable arrival follows a fixed schedule. A notification is not proof of completeness, so these two coordination patterns can work together.\n\nThe patterns describe separate responsibilities, not competing products. A CDC pipeline may also require compaction; a full extraction may need a readiness marker. Once loading scope and publication timing are clear, Error Management addresses malformed records and interruptions, while Idempotency addresses repeated execution. Together these concerns establish what consumers can reasonably infer from a successful ingestion run."
+   },
+   "subgroups": [
+    {
+     "label": {
+      "vi": "Phạm vi nạp",
+      "en": "Loading scope"
+     },
+     "items": [
+      "full-loader",
+      "incremental-loader",
+      "change-data-capture"
+     ]
+    },
+    {
+     "label": {
+      "vi": "Sao chép",
+      "en": "Replication"
+     },
+     "items": [
+      "passthrough-replicator",
+      "transformation-replicator"
+     ]
+    },
+    {
+     "label": {
+      "vi": "Bố trí lưu trữ",
+      "en": "Storage layout"
+     },
+     "items": [
+      "compactor"
+     ]
+    },
+    {
+     "label": {
+      "vi": "Điều phối thời điểm",
+      "en": "Readiness and triggers"
+     },
+     "items": [
+      "readiness-marker",
+      "external-trigger"
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "title": "Debezium 3.0 — PostgreSQL connector",
+     "url": "https://debezium.io/documentation/reference/3.0/connectors/postgresql.html",
+     "note": "Snapshot và đọc thay đổi từ WAL."
+    },
+    {
+     "title": "Iceberg 1.9.0 — Spark procedures",
+     "url": "https://iceberg.apache.org/docs/1.9.0/spark-procedures/",
+     "note": "Rewrite data files."
+    },
+    {
+     "title": "Amazon S3 — Event Notifications",
+     "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/EventNotifications.html",
+     "note": "Thông báo sự kiện có thể được giao nhiều lần."
+    }
+   ],
+   "items": [
+    "sys-in-mixed",
+    "sys-in-case"
+   ]
+  },
+  {
+   "id": "pattern:ingestion/full-loader",
+   "kind": "pattern",
+   "group": "pattern:ingestion",
+   "title": {
+    "vi": "Full Loader"
+   },
+   "summary": {
+    "vi": "Đọc toàn bộ trạng thái nguồn và thay thế một phiên bản đích hoàn chỉnh.",
+    "en": "Extract a complete source state and publish it as one replacement version."
+   },
+   "reading": {
+    "vi": "## Bài toán\n\nXét bảng `products` ngày 15/11/2026. PostgreSQL chứa 100.000 sản phẩm, khoảng 200 MB; dữ liệu thay đổi trong ngày nhưng kho phân tích chỉ cần ảnh chụp lúc 06:00. Bản hôm trước có 100.200 sản phẩm. Đội vận hành dành tối đa 15 phút và cho phép đọc 300 MB mỗi lần. Một job đọc đủ 100.000 dòng rồi append vào bảng đích sẽ giữ lại 100.200 dòng cũ. Báo cáo tồn kho không còn biết đâu là trạng thái hiện tại. Nếu job xóa bảng đích trước khi bắt đầu nạp, người đọc lại có thể gặp bảng trống hoặc một phần dữ liệu khi job gặp lỗi.\n\n## Cơ chế\n\nFull Loader lấy toàn bộ tập dữ liệu theo một điểm nhìn đã xác định, ghi vào vùng chuẩn bị và chỉ thay thế phiên bản đang phục vụ sau khi kiểm tra xong. Đích hiện tại và dữ liệu đang nạp là hai trạng thái riêng. Với bảng `products`, job đọc trong cùng một transaction `REPEATABLE READ READ ONLY` của PostgreSQL 16, tạo bản chuẩn bị `products_stage` và kiểm tra số dòng, khóa `product_id` và schema. Việc kiểm tra số dòng phải dựa trên cùng snapshot, không phải truy vấn lại nguồn sau khi transaction kết thúc.\n\n::fig full-load-publish\n\nĐích minh họa là PostgreSQL 16, đã có bảng `products_current` cùng ba cột, và bảng chuẩn bị chỉ chứa kết quả đã xác nhận của một lần nạp. Một writer được phép công bố. Dùng transaction sau để người đọc không phải nhìn thấy trạng thái giữa hai lệnh:\n\n```sql\nBEGIN;\nDELETE FROM products_current;\nINSERT INTO products_current (product_id, name, price)\nSELECT product_id, name, price FROM products_stage;\nCOMMIT;\n```\n\nTransaction nguồn và transaction đích là hai transaction khác nhau. Cần lưu nhận dạng của lần nạp cùng kết quả ở đích để khi client không nhận được phản hồi commit, có thể kiểm tra trạng thái thay vì kết luận rằng ghi đã thất bại. Full Loader mô tả phạm vi đọc; cách công bố an toàn là quyết định bổ sung.\n\n## Điều kiện\n\nBản sao phải đầy đủ theo phạm vi đã thỏa thuận. PostgreSQL 16 mặc định `READ COMMITTED`, nên nhiều câu SELECT trong một transaction thông thường vẫn có thể dùng các snapshot khác nhau. `REPEATABLE READ` giữ điểm nhìn từ câu lệnh đầu tiên không phải lệnh điều khiển transaction. Nhiều kết nối đọc độc lập không tự chia sẻ điểm nhìn đó. Nếu nguồn không cho phép giữ snapshot đủ lâu, phải có cách xuất dữ liệu nhất quán khác hoặc thương lượng lại yêu cầu. Trong ví dụ này, nguồn cho phép một kết nối đọc 200 MB trong ngân sách đã định, và staging không bị writer khác sửa.\n\n## Hỏng ra sao\n\n| Giờ | Trạng thái khi xóa và nạp riêng | Người đọc thấy |\n|---|---|---|\n| 06:00 | Đích hôm trước | 100.200 dòng |\n| 06:03 | DELETE đã commit | 0 dòng |\n| 06:05 | Mới ghi 40.000 dòng | 40.000 dòng |\n| 06:06 | Job dừng | 40.000 dòng cho đến khi sửa |\n\nNếu dùng transaction thay thế, trạng thái 40.000 dòng không được công bố như một kết quả độc lập. Một lần nạp thất bại có thể khiến dữ liệu cũ bị trễ, nhưng đó là loại sai lệch khác với việc trả dữ liệu không đầy đủ. Nên hiển thị thời điểm snapshot và tuổi dữ liệu cho người đọc.\n\n## Theo từng hệ thống\n\n| Hệ thống | Cơ chế công bố | Điều kiện |\n|---|---|---|\n| PostgreSQL 16 | DELETE và INSERT cùng transaction | Một writer, staging cố định |\n| Iceberg 1.9.0 + Spark | `INSERT OVERWRITE` toàn bảng ở chế độ static, không có PARTITION clause | Đúng catalog và phạm vi overwrite |\n\nIceberg công bố overwrite nguyên tử ở phạm vi bảng; không nên suy ra một transaction bao gồm cả bảng control độc lập. Chế độ overwrite mặc định của Spark là static nhưng cấu hình có thể đã bị đổi. Trong cả hai hệ thống, kiểm tra một bảng có đủ dòng không thay thế được kiểm tra tính đầy đủ của nguồn.\n\n## Trade-off\n\nĐọc 200 MB mỗi ngày phù hợp ngân sách 300 MB. Nếu bảng tăng lên 2 GB, cùng một thiết kế vượt ngân sách dù số bản ghi thay đổi rất ít. Khi nguồn có dấu thay đổi đáng tin cậy, Incremental Loader giảm công việc. Nếu phải giữ lịch sử mọi thay đổi, một ảnh chụp mỗi ngày không đủ; cân nhắc Change Data Capture. Đừng dùng append cho một bảng trạng thái hiện tại trừ khi có chủ ý giữ các phiên bản và truy vấn luôn chọn đúng phiên bản.",
+    "en": "## The problem\n\nConsider `products` on November 15, 2026. The PostgreSQL source holds 100,000 products, about 200 MB. Changes occur throughout the day, but analytics requires a point-in-time extract at 06:00. Yesterday's published copy contains 100,200 products. Operations allows a fifteen-minute run and a 300 MB extraction budget. Appending all 100,000 rows to yesterday's table retains obsolete records as well as duplicates. Deleting the old table contents before extraction creates a different problem: consumers can encounter an empty or partially populated result if the loader fails.\n\n## Mechanism\n\nA full load extracts the complete agreed scope from a defined source view, prepares a candidate version and publishes the replacement only after validation. The candidate and the currently published version are distinct states. For `products`, a single PostgreSQL 16 transaction using `REPEATABLE READ READ ONLY` supplies the extraction. The loader writes `products_stage`, checks the schema and uniqueness of `product_id`, and compares counts with the same source snapshot. A fresh count after the extraction transaction is not a valid reference if the source has changed.\n\n::fig full-load-publish\n\nSuppose the destination is also PostgreSQL 16. It already contains `products_current` with the three indicated columns, and the staging table contains only the validated candidate. A single publisher performs the replacement using one transaction:\n\n```sql\nBEGIN;\nDELETE FROM products_current;\nINSERT INTO products_current (product_id, name, price)\nSELECT product_id, name, price FROM products_stage;\nCOMMIT;\n```\n\nA reader does not need to see the intermediate deletion as a committed state. The source and destination transactions, however, are separate. Record a load identifier with the destination result so that a lost commit response can be resolved by inspecting durable state rather than assuming failure. The pattern describes extraction scope; atomic publication is a separate design requirement that makes a current-state replica safe to read.\n\n## Preconditions\n\nThe extraction must cover the complete agreed dataset. PostgreSQL 16 defaults to `READ COMMITTED`, under which successive queries can observe different committed snapshots. `REPEATABLE READ` establishes its snapshot at the first non-transaction-control statement. Multiple independent sessions do not automatically share that view. If extraction cannot hold a suitable snapshot, the team needs a different consistent export mechanism or must revise the consistency requirement. In this example the source permits a single reader to extract 200 MB within the budget, and no other writer modifies the staging table.\n\n## Failure timeline\n\n| Time | Delete and reload separately | Consumer view |\n|---|---|---|\n| 06:00 | Yesterday's version | 100,200 rows |\n| 06:03 | Deletion committed | 0 rows |\n| 06:05 | Partial load committed | 40,000 rows |\n| 06:06 | Loader stops | 40,000 rows until repair |\n\nWith transactional replacement, the partial result is not published as an independent committed version. A failed extraction may leave yesterday's data available for longer than intended. That is a freshness incident, not the same failure as serving an incomplete current snapshot. Exposing source snapshot time lets consumers distinguish the two. Retrying from a stable candidate can avoid unnecessarily reading a source that has already moved forward.\n\n## System-specific behavior\n\n| System | Publication mechanism | Boundary |\n|---|---|---|\n| PostgreSQL 16 | DELETE and INSERT in one transaction | Exclusive publisher, immutable stage |\n| Iceberg 1.9.0 with Spark | Whole-table `INSERT OVERWRITE` in static mode without a PARTITION clause | Correct catalog and overwrite scope |\n\nIceberg overwrite is atomic at table scope; it does not automatically include an independent control table in the same commit. Spark defaults to static overwrite mode, but deployments can change this setting. In either implementation, validating a row count is insufficient evidence that the source extraction was complete.\n\n## Trade-offs\n\nA daily 200 MB read fits the 300 MB budget. If the source grows to 2 GB, the same implementation fails that constraint even when few products change. An Incremental Loader is worth considering when a dependable change indicator exists. If consumers require every transition rather than a daily state, consider Change Data Capture. Appending complete copies is valid only for a deliberately versioned destination whose consumers select the intended version."
+   },
+   "sources": [
+    {
+     "title": "PostgreSQL 16 — Transaction Isolation",
+     "url": "https://www.postgresql.org/docs/16/transaction-iso.html",
+     "note": "READ COMMITTED mặc định; snapshot REPEATABLE READ và khả năng quan sát transaction."
+    },
+    {
+     "title": "PostgreSQL 16 — DELETE",
+     "url": "https://www.postgresql.org/docs/16/sql-delete.html",
+     "note": "DELETE không WHERE xóa mọi dòng trong bảng."
+    },
+    {
+     "title": "PostgreSQL 16 — INSERT",
+     "url": "https://www.postgresql.org/docs/16/sql-insert.html",
+     "note": "Cú pháp INSERT INTO SELECT."
+    },
+    {
+     "title": "Iceberg 1.9.0 — Spark Writes",
+     "url": "https://iceberg.apache.org/docs/1.9.0/spark-writes/",
+     "note": "Atomic overwrite; static mode mặc định và phạm vi khi thiếu PARTITION."
+    }
+   ],
+   "items": [
+    "sys-fl-scope",
+    "sys-fl-snapshot",
+    "sys-fl-publish"
+   ]
+  },
+  {
+   "id": "pattern:ingestion/incremental-loader",
+   "kind": "pattern",
+   "group": "pattern:ingestion",
+   "title": {
+    "vi": "Incremental Loader"
+   },
+   "summary": {
+    "vi": "Chỉ nạp phần thay đổi giữa hai mốc có thể phục hồi.",
+    "en": "Load changes between recoverable progress boundaries rather than rereading the full source."
+   },
+   "reading": {
+    "vi": "## Bài toán\n\nXét bảng `inventory` ngày 15/11/2026: 50 triệu dòng, 100 GB, khoảng 40.000 dòng thay đổi mỗi giờ. Job chạy hàng giờ và chỉ được đọc 2 GB. Nguồn cho phép đọc theo index `updated_at, item_id`; mỗi lần cập nhật đều ghi `updated_at`, nhưng transaction có thể mở đến 5 phút và timestamp được gán trước commit. Không có yêu cầu giữ mọi trạng thái trung gian; kho chỉ cần trạng thái hiện tại. Nếu job lấy các dòng có `updated_at > last_seen` rồi lưu timestamp lớn nhất, nó có thể bỏ qua dòng mang timestamp cũ hơn nhưng commit muộn.\n\n## Cơ chế\n\nIncremental Loader chia việc nạp thành những khoảng thay đổi. Trong ví dụ này, job lưu mốc trên của lần thành công, chọn một mốc trên mới trước khi đọc, rồi đọc lại một đoạn chồng lấn 10 phút. Nguồn dùng cùng một đồng hồ UTC với ứng dụng, không cho phép sửa lùi timestamp, transaction có giới hạn 5 phút và sai số đồng hồ được kiểm soát trong khoảng chồng lấn. Đây là hợp đồng của ví dụ, không phải đảm bảo mặc định của PostgreSQL. Mốc tiến độ đại diện cho phạm vi đã đọc và công bố, không phải thời điểm job kết thúc.\n\n::fig incremental-boundary\n\nGiả sử lần trước chốt mốc 06:00. Lần tiếp theo chốt 07:00 và đọc từ 05:50 tới trước 07:00 bằng một snapshot. `item_id` 81 được cập nhật lúc 05:58, commit lúc 06:03; lần trước không thấy nhưng lần này có thể đọc được. Với phiên bản `source_version` tăng theo từng khóa và không tái sử dụng, đích có thể bỏ qua thay đổi cũ hơn. Bảng stage đã có tối đa một bản ghi mới nhất mỗi khóa; đích PostgreSQL có unique constraint trên `item_id`. Ví dụ chỉ thể hiện phần ghi:\n\n```sql\nINSERT INTO inventory_current (item_id, quantity, source_version)\nSELECT item_id, quantity, source_version FROM inventory_stage\nON CONFLICT (item_id) DO UPDATE\nSET quantity = EXCLUDED.quantity,\n    source_version = EXCLUDED.source_version\nWHERE EXCLUDED.source_version > inventory_current.source_version;\n```\n\nChỉ cập nhật mốc sau khi ghi đích thành công, tốt hơn nếu mốc nằm trong cùng transaction đích. Nếu mất kết nối trước khi xác nhận commit, đọc lại bảng control hoặc lặp phạm vi một cách an toàn. `updated_at` dùng để tìm dòng cần đọc; `source_version` dùng để tránh áp dụng trạng thái cũ. Hai nhiệm vụ khác nhau.\n\n## Điều kiện\n\nĐọc chồng lấn chỉ đúng khi có giới hạn độ trễ và mọi thay đổi đều để lại dấu vết trong bảng. Mười phút không phải giá trị phổ quát. Nếu có transaction dài hơn, timestamp bị sửa lùi hoặc dữ liệu được xóa vật lý, job có thể bỏ sót. Trong hợp đồng hiện tại xóa được biểu diễn bằng `is_deleted`; ví dụ SQL trên dành cho dòng không xóa, còn nhánh xóa phải áp dụng cùng quy tắc version và giữ tombstone hoặc version cuối để replay không hồi sinh bản ghi. Nếu chỉ cần append dữ liệu bất biến, cursor ổn định có thể đơn giản hơn; khi chia trang theo timestamp, cần thêm khóa phụ để không bỏ qua dòng cùng timestamp. PostgreSQL hỗ trợ so sánh tuple theo thứ tự trái sang phải; các thành phần cursor phải không NULL.\n\n## Hỏng ra sao\n\n| Giờ | Cách chỉ đọc sau mốc | Người đọc thấy |\n|---|---|---|\n| 05:58 | Update item 81, chưa commit | Số lượng cũ |\n| 06:00 | Đọc và lưu mốc 06:00 | Số lượng cũ |\n| 06:03 | Update commit | Đích chưa đổi |\n| 07:00 | Đọc `updated_at > 06:00` | Bỏ sót item 81 |\n\n## Theo từng hệ thống\n\n| Công cụ | Cơ chế | Giới hạn |\n|---|---|---|\n| PostgreSQL 16 | So sánh tuple; `ON CONFLICT` | Unique key; kiểm soát thứ tự version |\n| Iceberg 1.9.0 + Spark | `MERGE INTO` | Cần Spark extensions; mỗi dòng đích chỉ được khớp một dòng cập nhật |\n\nKhông nên coi `MERGE` là cơ chế tự khám phá các dòng nguồn bị xóa. Nó chỉ áp dụng dữ liệu đầu vào mà job đã tìm được.\n\n## Trade-off\n\nPhần đọc chồng lấn tăng I/O nhưng làm cho transaction commit muộn trong giới hạn không bị bỏ qua. Cần đo dung lượng theo cả phần chồng lấn và backfill để không vượt 2 GB. Nếu nguồn không thể bảo đảm timestamp và không có tombstone, chuyển sang Change Data Capture hoặc đối soát toàn bảng định kỳ. Với nguồn nhỏ, Full Loader có thể ít rủi ro hơn việc quản lý nhiều mốc tiến độ.",
+    "en": "## The problem\n\nOn November 15, 2026, the `inventory` table contains fifty million rows, around 100 GB. Approximately 40,000 rows change each hour. An hourly ingestion job has a 2 GB read budget. The source offers an index on `updated_at, item_id`, and every update assigns `updated_at`. Transactions can remain open for up to five minutes, and the timestamp is assigned before commit. The warehouse needs current state rather than every intermediate transition. A query that reads only rows whose timestamp is greater than the last observed timestamp can miss a change that becomes visible after that boundary was recorded.\n\n## Mechanism\n\nAn incremental load divides extraction into recoverable ranges. Here the job stores the upper boundary of the last published run, captures the next upper boundary before extraction, and rereads ten minutes of overlap. The source contract uses a shared UTC clock, disallows backdated change timestamps, limits transaction duration to five minutes and bounds clock error within the overlap. These are application constraints, not defaults supplied by PostgreSQL. The cursor means that a defined range was processed and published; it is not simply the wall-clock time when a job finished.\n\n::fig incremental-boundary\n\nSuppose the previous boundary was 06:00. The next run captures 07:00 and reads from 05:50 inclusive to 07:00 exclusive using a consistent snapshot. Item 81 was updated at 05:58 and committed at 06:03. It was invisible to the first read but becomes eligible in the overlap. A separate `source_version` increases for each key and is never reused. This allows the destination to reject a replay of an older state. The stage contains at most one latest row per key; the PostgreSQL destination has a unique constraint on `item_id`. For non-deletion rows the write can be expressed as:\n\n```sql\nINSERT INTO inventory_current (item_id, quantity, source_version)\nSELECT item_id, quantity, source_version FROM inventory_stage\nON CONFLICT (item_id) DO UPDATE\nSET quantity = EXCLUDED.quantity,\n    source_version = EXCLUDED.source_version\nWHERE EXCLUDED.source_version > inventory_current.source_version;\n```\n\nAdvance the cursor only after the destination write succeeds, preferably in the same destination transaction. If the commit response is lost, inspect the durable control state or repeat the range safely. The timestamp identifies candidates; the version protects application order. They serve different purposes.\n\n## Preconditions\n\nOverlap works only under a bounded visibility delay and a reliable change marker. Ten minutes is not a universal safe interval. Long-running transactions, backdated timestamps and physical deletions may defeat the design. Here a deletion is represented by `is_deleted`; deletion processing must obey the same version rule and retain a tombstone or the last applied version to prevent resurrection. The SQL above covers only non-deletion rows. For immutable append-only data a stable cursor can be simpler. When paging by timestamps, include a tie-breaker so rows with equal timestamps are not skipped. PostgreSQL supports lexicographic row comparisons; cursor components should be non-null.\n\n## Failure timeline\n\n| Time | Strict cursor without overlap | Consumer view |\n|---|---|---|\n| 05:58 | Item 81 updated, uncommitted | Old quantity |\n| 06:00 | Read and save boundary | Old quantity |\n| 06:03 | Update commits | No destination change |\n| 07:00 | Read timestamps after 06:00 | Item 81 missed |\n\n## System-specific behavior\n\n| Tool | Mechanism | Boundary |\n|---|---|---|\n| PostgreSQL 16 | Row comparison and `ON CONFLICT` | Unique key and version ordering |\n| Iceberg 1.9.0 with Spark | `MERGE INTO` | Spark extensions; at most one updating source match per target row |\n\nA merge does not discover source rows that disappeared. It can only apply the changes presented to it. This distinction matters more than the choice of write API.\n\n## Trade-offs\n\nOverlap increases reads but makes the bounded late-commit scenario recoverable. Measure the actual read volume including overlap and repairs against the 2 GB budget. If reliable timestamp and deletion contracts cannot be established, consider Change Data Capture or periodic full reconciliation. For small sources, a Full Loader may be safer than maintaining complex progress state. A narrower cursor can reduce cost, but only if its correctness conditions are preserved."
+   },
+   "sources": [
+    {
+     "title": "PostgreSQL 16 — Row and Array Comparisons",
+     "url": "https://www.postgresql.org/docs/16/functions-comparisons.html",
+     "note": "So sánh tuple theo thứ tự; ảnh hưởng NULL."
+    },
+    {
+     "title": "PostgreSQL 16 — INSERT",
+     "url": "https://www.postgresql.org/docs/16/sql-insert.html",
+     "note": "ON CONFLICT DO UPDATE, điều kiện WHERE và unique index."
+    },
+    {
+     "title": "PostgreSQL 16 — Transaction Isolation",
+     "url": "https://www.postgresql.org/docs/16/transaction-iso.html",
+     "note": "Khả năng quan sát thay đổi đã commit trong snapshot."
+    },
+    {
+     "title": "Iceberg 1.9.0 — Spark Writes",
+     "url": "https://iceberg.apache.org/docs/1.9.0/spark-writes/",
+     "note": "MERGE INTO và yêu cầu source match duy nhất."
+    }
+   ],
+   "items": [
+    "sys-il-gap",
+    "sys-il-retry",
+    "sys-il-contract"
+   ]
+  },
+  {
+   "id": "pattern:ingestion/change-data-capture",
+   "kind": "pattern",
+   "group": "pattern:ingestion",
+   "title": {
+    "vi": "Change Data Capture"
+   },
+   "summary": {
+    "vi": "Khởi tạo trạng thái và tiếp nhận thay đổi từ nhật ký nguồn có thể phục hồi.",
+    "en": "Bootstrap a state replica and consume recoverable changes from the source log."
+   },
+   "reading": {
+    "vi": "## Bài toán\n\nXét bảng `orders` ngày 15/11/2026, gồm 8 triệu đơn hàng trong PostgreSQL 16. Mỗi phút có khoảng 500 lần thêm, sửa hoặc xóa. Bộ phận chăm sóc khách hàng cần bản sao trạng thái mới trong vòng 60 giây khi hệ thống hoạt động bình thường. Đội DBA không cho quét 8 triệu dòng mỗi phút và ứng dụng xóa vật lý các đơn thử nghiệm. Nếu chỉ truy vấn `updated_at`, những đơn bị xóa giữa hai lần đọc sẽ không xuất hiện trong kết quả. Nếu cần biết cả hai lần sửa liên tiếp của một đơn, bảng hiện tại cũng không đủ thông tin.\n\n## Cơ chế\n\nChange Data Capture (CDC) đưa thay đổi từ nguồn sang một luồng có thể tiếp tục đọc. Trong ví dụ, Debezium 3.0 đọc thay đổi của PostgreSQL bằng logical decoding qua `pgoutput`, rồi đưa sự kiện tới Kafka. Nguồn đã có khóa chính `order_id`; các cột minh họa không chứa giá trị TOAST lớn. Một lần khởi tạo phải kết hợp trạng thái ban đầu và điểm bắt đầu đọc log sao cho không bỏ khoảng thay đổi ở giữa. Chế độ `snapshot.mode=initial` là mặc định của connector, thực hiện snapshot ban đầu khi chưa có offset phù hợp, sau đó tiếp tục từ vị trí log đã xác định. Không tự ghép một bản export tùy ý với một LSN lấy sau đó.\n\n::fig cdc-bootstrap\n\nĐơn 42 có trạng thái `NEW` trong snapshot. Lúc 06:01 nó chuyển thành `PAID`; 06:02 nó bị xóa. Sau khi áp dụng sự kiện snapshot và các thay đổi theo thứ tự thích hợp của khóa, đích không còn đơn 42. Sự kiện đọc snapshot, insert, update và delete có thể phân biệt qua trường `op` của Debezium (`r`, `c`, `u`, `d`). Delete event mang thông tin cần thiết để nhận ra bản ghi bị xóa; tombstone có value null là một loại bản ghi riêng, không phải một lần xóa nghiệp vụ thứ hai.\n\nĐích `orders_current` giữ khóa `order_id` và vị trí đã áp dụng. Thiết kế chỉ có một thứ tự đọc cho mỗi khóa; nếu đọc lại, consumer không được cho thay đổi cũ ghi đè trạng thái mới. Vị trí áp dụng và trạng thái đích phải được lưu cùng transaction nếu dùng cơ sở dữ liệu hỗ trợ. Lưu dấu xóa để phát lại một update cũ không làm đơn đã xóa xuất hiện trở lại. Không coi LSN đơn lẻ là một ID duy nhất của mọi sự kiện nếu chưa chứng minh được điều đó; chọn nhận dạng theo hợp đồng nguồn, hoặc topic/partition/offset cho lần đọc cùng log Kafka và xử lý cả khả năng connector phát sinh bản sao mới.\n\n## Điều kiện\n\nLogical decoding, replication slot, publication và quyền đọc phải được cấu hình đúng. `REPLICA IDENTITY DEFAULT` thường chỉ cho biết khóa chính ở phần before đối với update và delete, không phải toàn bộ giá trị cũ. Nếu cần ảnh trước đầy đủ, đánh giá `REPLICA IDENTITY FULL` cùng chi phí WAL. Giữ WAL đủ lâu để connector phục hồi; theo dõi `restart_lsn` và `confirmed_flush_lsn` qua `pg_replication_slots`. Slot không thay thế chính sách dung lượng đĩa. Cần xác định điều gì xảy ra nếu log cần đọc không còn.\n\n## Hỏng ra sao\n\n| Giờ | Nếu snapshot và stream không nối đúng | Người đọc thấy |\n|---|---|---|\n| 06:00 | Snapshot có order 42 = NEW | NEW |\n| 06:01 | Update PAID trong lúc export | NEW |\n| 06:02 | DELETE xảy ra trước khi bắt đầu log | NEW |\n| 06:03 | Bắt đầu từ vị trí sau DELETE | Đơn 42 tồn tại sai |\n\nMột snapshot và luồng log khớp ranh giới giải quyết khoảng trống trên. Sự cố connector vẫn có thể tạo sự kiện lặp khi chưa ghi offset; phải thiết kế consumer chịu được việc đó. Giữ lịch sử sự kiện và phục vụ trạng thái hiện tại là hai mô hình khác nhau.\n\n## Theo từng hệ thống\n\n| Thành phần | Trách nhiệm | Không tự bảo đảm |\n|---|---|---|\n| PostgreSQL 16 | Logical replication slot theo dõi vị trí WAL | Ghi thành công tại đích |\n| Debezium 3.0 | Snapshot và sự kiện thay đổi | Không lặp trong mọi sự cố |\n\n## Trade-off\n\nCDC tránh quét lại bảng để tìm thay đổi, nhưng thêm hạ tầng, quản lý schema, log lag và xử lý phát lại. Nếu chỉ cần trạng thái theo giờ, nguồn có tombstone và dấu thay đổi đáng tin cậy, Incremental Loader đơn giản hơn. Nếu bảng rất nhỏ, Full Loader có thể đáp ứng được yêu cầu mà không cần giữ replication slot. Độ trễ 60 giây phải đo từ commit nguồn đến khi đích phục vụ được, không chỉ đến lúc connector gửi sự kiện.",
+    "en": "## The problem\n\nConsider an `orders` table on November 15, 2026. PostgreSQL 16 holds eight million orders and receives roughly 500 inserts, updates and deletes per minute. Customer service needs a current-state replica within sixty seconds during normal operation. The database team will not permit a full scan every minute, and the application physically removes test orders. Polling `updated_at` cannot return rows that disappeared between polls. Nor can the current table reconstruct two successive updates to the same order if the business needs both transitions.\n\n## Mechanism\n\nChange Data Capture transports source changes through a recoverable stream. In this design, Debezium 3.0 uses PostgreSQL logical decoding with `pgoutput` and publishes change records to Kafka. The source has a primary key, `order_id`, and the example uses ordinary scalar columns rather than large TOAST values. Bootstrapping requires a consistent initial view and a corresponding log boundary. The connector's default `snapshot.mode=initial` performs the initial snapshot when no suitable offset has been recorded and continues streaming from the established position. An arbitrary export followed by a later log position is not an equivalent bootstrap protocol.\n\n::fig cdc-bootstrap\n\nOrder 42 is `NEW` in the initial view. At 06:01 it becomes `PAID`; at 06:02 it is deleted. Applying the snapshot record and subsequent changes in the appropriate per-key order leaves no active order 42. Debezium distinguishes snapshot reads, creates, updates and deletes through its `op` field (`r`, `c`, `u`, `d`). A deletion record identifies the removed row. A null-valued tombstone is a separate record, not a second business deletion.\n\nThe `orders_current` destination stores the key and applied position. The design assumes an ordered application stream per key; replay must not allow an earlier change to replace a newer state. When the destination supports transactions, persist the applied progress alongside the resulting state. Retain deletion evidence so that replaying an old update cannot resurrect an order. Do not assume that a bare LSN uniquely identifies every individual event without checking the source contract. A Kafka topic, partition and offset identify a record within that log, but a connector can publish a repeated source event at a different Kafka offset. Recovery design must consider both kinds of replay.\n\n## Preconditions\n\nLogical decoding, the replication slot, the publication and access privileges need appropriate configuration. PostgreSQL's usual `REPLICA IDENTITY DEFAULT` setting does not provide a complete before image for updates and deletes; for a table with a primary key it identifies the old key. If complete previous values are required, evaluate `REPLICA IDENTITY FULL` and the additional logging cost. The source must retain the WAL needed for recovery. Inspect `restart_lsn` and `confirmed_flush_lsn` in `pg_replication_slots`, and monitor available disk space. A replication slot is not an unlimited retention budget. Decide explicitly how to rebootstrap if a required position is no longer recoverable.\n\n## Failure timeline\n\n| Time | Mismatched bootstrap boundary | Consumer view |\n|---|---|---|\n| 06:00 | Snapshot contains order 42 = NEW | NEW |\n| 06:01 | PAID update during export | NEW |\n| 06:02 | Deletion before log capture begins | NEW |\n| 06:03 | Start reading after deletion | Incorrect surviving order |\n\nA coordinated snapshot and log position close this gap. Connector failures can still repeat records when recent offsets have not been persisted. The destination must tolerate such repetition. An event history and a current-state table also have different purposes; reducing all changes to the latest value discards intermediate transitions by design.\n\n## System boundaries\n\n| Component | Responsibility | Not guaranteed by this component |\n|---|---|---|\n| PostgreSQL 16 | Track logical replication progress in WAL | Successful destination write |\n| Debezium 3.0 | Snapshot and change event capture | Absence of duplicates under every failure |\n\n## Trade-offs\n\nCDC avoids repeatedly scanning the full table for changes but introduces connector operations, schema management, log retention and recovery complexity. If the business needs hourly state and the source has reliable change and deletion markers, an Incremental Loader may be simpler. A small source might satisfy its requirements with a Full Loader. Measure the sixty-second freshness objective from source commit to the moment the destination can serve the change, not just the time at which a connector emits an event."
+   },
+   "sources": [
+    {
+     "title": "Debezium 3.0 — PostgreSQL connector",
+     "url": "https://debezium.io/documentation/reference/3.0/connectors/postgresql.html",
+     "note": "Snapshot, pgoutput, op, delete/tombstone, replica identity, WAL và duplicate khi crash."
+    },
+    {
+     "title": "PostgreSQL 16 — pg_replication_slots",
+     "url": "https://www.postgresql.org/docs/16/view-pg-replication-slots.html",
+     "note": "restart_lsn và confirmed_flush_lsn."
+    },
+    {
+     "title": "Kafka 3.9.2 — KafkaConsumer",
+     "url": "https://kafka.apache.org/39/javadoc/org/apache/kafka/clients/consumer/KafkaConsumer.html",
+     "note": "Offset định danh record trong partition; committed position và consumer position."
+    }
+   ],
+   "items": [
+    "sys-cdc-source",
+    "sys-cdc-bootstrap",
+    "sys-cdc-recovery"
+   ]
+  },
+  {
+   "id": "pattern:ingestion/passthrough-replicator",
+   "kind": "pattern",
+   "group": "pattern:ingestion",
+   "title": {
+    "vi": "Passthrough Replicator"
+   },
+   "summary": {
+    "vi": "Sao chép một phiên bản đã xác định mà không thay đổi nội dung dữ liệu.",
+    "en": "Copy a defined source version without altering its data contents."
+   },
+   "reading": {
+    "vi": "## Bài toán\n\nXét dataset `shipping_rates` ngày 15/11/2026, một lô 12 file Parquet tổng cộng 600 MB được tải từ nhà cung cấp lúc 06:00. Production chạy tính phí vận chuyển bằng lô `r17`; staging cần tái hiện chính xác kết quả của lô này trước 07:00. API của nhà cung cấp có thể trả giá khác lúc 06:20. Dữ liệu đã được phép dùng ở cả hai môi trường, không chứa thông tin khách hàng. Nếu staging gọi lại API thay vì dùng bản production, cùng một bộ code có thể cho kết quả khác và đội kiểm thử không biết lỗi nằm ở dữ liệu hay thuật toán.\n\n## Cơ chế\n\nPassthrough Replicator sao chép dataset giữa các môi trường lưu trữ tương thích mà không thay đổi nội dung. Với ví dụ này, 12 file của `r17` được giữ bất biến trong S3; một manifest ghi danh sách object key, phiên bản hoặc đường dẫn bất biến, kích thước và checksum do bên tạo lô tính. Sao chép theo manifest, không theo toàn bộ prefix đang tiếp tục nhận file của `r18`. Tại đích, xác minh đúng 12 đối tượng và checksum rồi công bố manifest đích tương ứng. Nếu checksum của một file sai, không gắn nhãn `r17` đã sẵn sàng.\n\n::fig passthrough-version\n\nPhạm vi bảo toàn cần được nói rõ. Ở đây yêu cầu giống từng byte của 12 file, cùng schema, cùng dữ liệu và mapping từ phiên bản nguồn sang phiên bản đích. Hợp đồng ứng dụng không yêu cầu S3 version ID ở hai bucket giống nhau; dịch vụ replication có thể bảo toàn version ID. Nếu dữ liệu được đọc rồi ghi lại bằng engine khác, thứ tự dòng hoặc cách mã hóa vật lý có thể thay đổi; khi đó chỉ nên cam kết tương đương logic nếu hợp đồng cho phép. Với một bảng có catalog và snapshot, sao chép file riêng lẻ chưa đủ để tạo một bảng có thể truy vấn: phải có cách công bố metadata đích phù hợp. Ví dụ này dùng file Parquet độc lập, không giả định sao chép tự động toàn bộ catalog.\n\n## Điều kiện\n\nBên sao chép phải có quyền đọc đúng lô, ghi đúng bucket và sử dụng đường dẫn không bị lô khác ghi đè. Quyền đọc dữ liệu ở staging được phê duyệt trước. Không lấy tên file giống nhau làm bằng chứng nội dung giống nhau; checksum so sánh với manifest nguồn mới có ý nghĩa trong hợp đồng này. Nếu nhà cung cấp sửa file cùng tên, phải pin phiên bản hoặc giữ một bản bất biến trước khi copy. Nếu dùng dịch vụ replication của S3, cần hiểu phạm vi rule, yêu cầu versioning và tính bất đồng bộ; rule live không tự xử lý tất cả object đã tồn tại trước đó. S3 Batch Replication là một phương án riêng cho những object phù hợp cần sao chép lại.\n\n## Hỏng ra sao\n\n| Giờ | Đọc prefix đang thay đổi | Người đọc thấy |\n|---|---|---|\n| 06:00 | r17 gồm 12 file | Production dùng r17 |\n| 06:10 | Staging đã có 8 file r17 | Chưa đủ dữ liệu |\n| 06:20 | Nhà cung cấp tạo r18 | Prefix có lô mới |\n| 06:25 | Job lấy 4 file từ r18 | Lô trộn, không tái hiện được |\n\nDùng manifest bất biến giúp xác định rõ file nào phải sao chép. Retry chỉ cần hoàn thành những object còn thiếu hoặc sai checksum. Manifest công bố cuối cùng là ranh giới đọc, không phải thời điểm file đầu tiên đến. Nếu dịch vụ tự sao chép manifest trước các file dữ liệu, bên nhận vẫn phải kiểm tra đủ danh sách trước khi mở quyền truy cập logic vào lô.\n\n## Theo từng hệ thống\n\n| Cách triển khai | Phạm vi | Giới hạn |\n|---|---|---|\n| Job copy object | Nội dung và metadata theo hợp đồng ứng dụng | Cần tự kiểm tra và công bố |\n| S3 live replication | Object phù hợp với rule | Bất đồng bộ; dữ liệu có sẵn cần cơ chế riêng |\n\n## Trade-off\n\nSao chép thêm 600 MB đổi lấy khả năng tái lập và giảm tải lên API nguồn. Nếu mục tiêu là kiểm thử logic chứ không cần byte-identical, có thể giữ bản dữ liệu tương đương nhỏ hơn. Nếu một trường nhạy cảm xuất hiện, không được tiếp tục copy nguyên lô chỉ vì job vốn hoạt động tốt: Transformation Replicator phù hợp với ranh giới quyền mới.",
+    "en": "## The problem\n\nConsider `shipping_rates` on November 15, 2026. The production pipeline acquires a delivery of twelve Parquet files totaling 600 MB at 06:00. It calculates shipping charges using release `r17`; staging needs exactly that release by 07:00 to reproduce a reported result. The supplier's API might return different prices at 06:20. Both environments are approved to hold this non-customer dataset. If staging calls the supplier again, identical application code can produce different results and the testing team cannot tell whether the discrepancy comes from the input or the calculation.\n\n## Mechanism\n\nA Passthrough Replicator copies a defined dataset between compatible storage environments without modifying its contents. In this example the twelve files of `r17` remain immutable in S3. A manifest records object keys, immutable paths or version references, sizes and checksums computed by the publisher. The replicator follows this manifest rather than listing a mutable prefix that may already contain `r18`. At the destination it verifies all twelve objects and their checksums before publishing a destination manifest. A missing object or a checksum mismatch prevents publication of a complete `r17`.\n\n::fig passthrough-version\n\nSpecify the fidelity boundary. The contract here requires identical file bytes, compatible schema and a mapping from the source release to the destination release. The application contract does not require identical S3 version IDs in two buckets, although managed replication can preserve them. Reading and re-encoding a dataset with a different engine can change row order or physical representation; if that is acceptable, describe the guarantee as logical equivalence instead. A table with a catalog and snapshot metadata is a different case. Copying data files alone does not establish a queryable replica of the table: the destination needs an appropriate metadata publication mechanism. This example deliberately uses independent Parquet files rather than claiming to replicate a whole catalog.\n\n## Preconditions\n\nThe copy process requires access to the selected source objects and permission to write the approved destination. The destination paths must not be overwritten by an unrelated release. Staging access has already been authorized for the contents. Equal file names are not evidence of equal data; compare the content checksums against the source manifest. If a supplier can replace an object under the same name, pin its version or preserve an immutable copy first. With managed S3 replication, check rule scope, versioning prerequisites and asynchronous delivery. Live replication does not automatically backfill every object that predates the rule. S3 Batch Replication can address eligible existing or previously replicated objects separately.\n\n## Failure timeline\n\n| Time | Copying from a mutable prefix | Consumer view |\n|---|---|---|\n| 06:00 | Twelve files form r17 | Production uses r17 |\n| 06:10 | Staging has eight r17 files | Incomplete replica |\n| 06:20 | Supplier publishes r18 | New release in prefix |\n| 06:25 | Four r18 files copied | Mixed, irreproducible data |\n\nAn immutable manifest identifies what remains to be copied after a failure. A retry can focus on missing objects or checksum mismatches. Publication of the validated manifest is the consumption boundary, not arrival of the first file. If an infrastructure replication service happens to copy the manifest before its data objects, the consumer must still validate membership before exposing the release as usable. This is an application-level protocol rather than an assumption about cross-object arrival order.\n\n## Implementation boundaries\n\n| Implementation | Scope | Limitation |\n|---|---|---|\n| Object copy job | Contents and selected metadata under application contract | Validation and publication are explicit responsibilities |\n| S3 live replication | Objects matching replication configuration | Asynchronous; existing objects require separate handling |\n\n## Trade-offs\n\nCopying 600 MB buys reproducibility and avoids another request to the external provider. If the test requires only logically equivalent input, a smaller representative dataset might be sufficient. When the data begins to include restricted attributes, the existing copy mechanism is no longer justified merely because it worked before. A Transformation Replicator can enforce the new boundary, at the cost of giving up exact source fidelity."
+   },
+   "sources": [
+    {
+     "title": "Amazon S3 — Replicating objects within and across Regions",
+     "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/replication.html",
+     "note": "Live replication, Batch Replication, tính bất đồng bộ và versioning."
+    },
+    {
+     "title": "Amazon S3 — What does Amazon S3 replicate?",
+     "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/replication-what-is-isnot-replicated.html",
+     "note": "Phạm vi object và metadata theo cấu hình."
+    },
+    {
+     "title": "Amazon S3 — Requirements and considerations for replication",
+     "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/replication-requirements.html",
+     "note": "Versioning cả hai bucket, quyền replication."
+    }
+   ],
+   "items": [
+    "sys-pr-reproduce",
+    "sys-pr-partial",
+    "sys-pr-infra"
+   ]
+  },
+  {
+   "id": "pattern:ingestion/transformation-replicator",
+   "kind": "pattern",
+   "group": "pattern:ingestion",
+   "title": {
+    "vi": "Transformation Replicator"
+   },
+   "summary": {
+    "vi": "Sao chép dữ liệu có chuyển đổi theo hợp đồng của môi trường nhận.",
+    "en": "Replicate data through a transformation that enforces the destination contract."
+   },
+   "reading": {
+    "vi": "## Bài toán\n\nXét bảng `customers` ngày 15/11/2026. Production có 1 triệu khách hàng với `customer_id`, `email`, `phone`, `region` và `status`. Staging cần đủ 1 triệu dòng để kiểm tra join với bảng đơn hàng, nhưng không được nhận email, số điện thoại hoặc ID khách hàng gốc. Quy định cho phép giữ region và status; cần giữ quan hệ giữa khách hàng và đơn hàng qua một khóa thay thế ổn định trong đợt kiểm thử. Dùng dữ liệu tự sinh không tái hiện được phân bố region và status hiện tại. Copy toàn bảng rồi xóa cột ở staging lại vi phạm yêu cầu ngay khi bản gốc tới bucket nhận.\n\n## Cơ chế\n\nTransformation Replicator thực hiện chuyển đổi trước khi dữ liệu vượt qua ranh giới giữa môi trường nguồn và môi trường đích. Job chạy trong vùng tin cậy của production, đọc cùng phiên bản của `customers` và `orders` cần kiểm thử. Một bảng mapping `customer_tokens` được tạo và bảo vệ trong vùng này, với quan hệ một-một giữa `customer_id` và `customer_token` trong phạm vi phiên bản chính sách. Token được cấp bởi dịch vụ hoặc quy trình đã được phê duyệt, không được suy trực tiếp từ ID tuần tự. Cả hai bảng sử dụng cùng mapping. Chỉ các cột được cho phép mới đi qua ranh giới.\n\n::fig transformed-replica\n\nVí dụ SQL chạy trong vùng production. Mapping đã được kiểm tra không thiếu khóa, không trùng token và chỉ có một dòng mỗi khách hàng. Đầu ra của truy vấn là dữ liệu chuẩn bị để xuất, không phải lệnh sao chép:\n\n```sql\nSELECT t.customer_token, c.region, c.status\nFROM customers AS c\nJOIN customer_tokens AS t ON c.customer_id = t.customer_id;\n```\n\nÁp dụng cùng mapping cho khóa ngoại của `orders`. Kiểm tra đủ 1 triệu dòng, tính duy nhất của token, số dòng join không khớp và schema đầu ra. Các cột mới không tự được đưa vào bản sao. Job ghi một candidate trong vùng kiểm soát, kiểm tra quyền và nội dung rồi mới chuyển dữ liệu đã biến đổi sang staging. Nếu bảng mapping thiếu dòng, truy vấn inner join có thể làm mất khách hàng; phải phát hiện điều đó trước khi xuất thay vì chỉ đếm dòng ở staging sau khi chuyển.\n\n## Điều kiện\n\nKhóa thay thế phải ổn định trong phạm vi các bảng và lần chạy cần đối chiếu. Khi đổi mapping hoặc policy, gắn phiên bản cho cả lô; không trộn hai phiên bản giữa các bảng. Việc thay ID bằng token không tự làm dữ liệu trở thành anonymous: region, status và các thuộc tính khác có thể kết hợp để nhận dạng. Đây là thiết kế theo giả định đã có phê duyệt cho bộ trường này, không phải kết luận pháp lý. Mapping, log và file lỗi cũng có thể chứa dữ liệu hạn chế, nên chúng không được xuất sang staging. Cần kiểm tra cả các trường lồng nhau nếu schema sau này có struct hoặc JSON; cách chọn cột minh họa chỉ áp dụng schema phẳng hiện tại.\n\n## Hỏng ra sao\n\n| Giờ | Nếu copy rồi mới lọc | Người đọc thấy |\n|---|---|---|\n| 06:00 | Đọc 1 triệu khách hàng | Chưa có lô mới |\n| 06:10 | File nguyên gốc tới staging | Email và phone lộ ra |\n| 06:12 | Job chuyển đổi thất bại | Bản gốc vẫn tồn tại |\n| 06:20 | Xóa cột ở staging | Vi phạm trước đó không được hoàn tác |\n\n## Theo từng hệ thống\n\nPostgreSQL 16 có thể thực hiện phép chiếu và join trong truy vấn. Với Spark SQL 3.5.6, cũng có thể dùng phép chiếu rõ tên cột và join mapping trước khi ghi; lựa chọn engine không thay thế việc kiểm soát quyền. Ví dụ không dùng hash trực tiếp của ID làm token vì chưa chứng minh được khả năng chống suy đoán trong mô hình đe dọa này. Ví dụ không chọn thuật toán bảo mật cụ thể vì chưa có yêu cầu về mô hình đe dọa và quản lý khóa.\n\n## Trade-off\n\nBản sao đã chuyển đổi giúp kiểm thử phân bố và quan hệ dữ liệu nhưng không còn dùng được để kiểm tra lỗi đặc thù của email hoặc phone thật. Cần quản lý mapping, phiên bản chính sách và chi phí kiểm tra. Nếu dataset không có hạn chế và cần bản sao nguyên vẹn, Passthrough Replicator đơn giản hơn. Nếu chỉ cần một số trường tổng hợp, có thể cung cấp dataset tổng hợp thay vì sao chép từng khách hàng.",
+    "en": "## The problem\n\nOn November 15, 2026, the production `customers` table contains one million rows with `customer_id`, `email`, `phone`, `region` and `status`. Staging needs all one million customer rows to exercise joins with orders. It is prohibited from receiving email addresses, telephone numbers or original customer identifiers. The approved policy permits region and status, and the test requires a stable replacement key linking customers and orders within a release. Synthetic data does not reproduce the current distribution of these attributes. Copying raw data and removing restricted columns in staging is already a policy violation as soon as the unmodified copy arrives.\n\n## Mechanism\n\nA Transformation Replicator changes the dataset before it crosses the destination's trust boundary. The job runs in a controlled production environment and reads compatible versions of `customers` and `orders`. A protected `customer_tokens` mapping associates each source customer with exactly one replacement token under a given policy version. Tokens come from an approved provisioning process rather than a predictable transformation of sequential IDs. Both tables use the same mapping, and only approved columns cross into staging.\n\n::fig transformed-replica\n\nThe following query runs inside the trusted environment. The mapping has been checked for complete coverage and unique source and replacement keys. This query produces the customer candidate; it is not an export operation by itself.\n\n```sql\nSELECT t.customer_token, c.region, c.status\nFROM customers AS c\nJOIN customer_tokens AS t ON c.customer_id = t.customer_id;\n```\n\nApply the same mapping to the foreign key in `orders`. Validate that the customer candidate still contains one million rows, that tokens are unique, that the intended order joins are preserved and that the output schema contains only permitted fields. Newly introduced columns do not automatically enter the replica. Build and inspect the candidate within the controlled environment before transferring it. An incomplete mapping can silently reduce the output of an inner join, so coverage validation must happen before publication, not merely as a post-export count check.\n\n## Preconditions\n\nReplacement keys must remain stable across all tables and retries that belong to a compatible test release. When the mapping or policy changes, label the release with its version and avoid mixing tables built under different mappings. Tokenization does not by itself make a dataset anonymous: combinations of retained attributes can still enable identification. This scenario assumes explicit approval of the retained fields; it makes no legal determination about the resulting dataset. Mapping tables, logs and exception files may contain restricted information and must stay within the appropriate boundary. A future nested schema also requires inspection of nested fields; the example's explicit projection addresses the flat schema that is currently specified.\n\n## Failure timeline\n\n| Time | Copy first, transform later | Consumer view |\n|---|---|---|\n| 06:00 | Read one million customers | Previous release |\n| 06:10 | Unmodified files reach staging | Email and phone exposed |\n| 06:12 | Transformation fails | Restricted copy remains |\n| 06:20 | Columns removed in staging | Earlier exposure not undone |\n\nMoving transformation before transfer prevents this particular sequence, provided the job also prevents accidental transfer of intermediate results. Validation must include the data routes used on failures as well as the successful path.\n\n## Implementation choices\n\nPostgreSQL 16 can express the projection and mapping join in SQL. Spark SQL 3.5.6 can likewise select explicit columns and join a mapping dataset before a write. Neither engine establishes the access policy by executing a projection alone. The design avoids relying on a bare hash of the identifier because its resistance to guessing has not been established for this threat model. It does not prescribe a specific security algorithm without key-management requirements.\n\n## Trade-offs\n\nThe transformed replica retains distributions and join relationships at the cost of exact fidelity. It cannot test issues that depend on original email or telephone values. The mapping, policy version and validation work introduce operational costs. Where the data is approved for exact replication, a Passthrough Replicator is simpler. Where testing requires only aggregate distributions, consider providing an aggregate dataset instead of one row per customer."
+   },
+   "sources": [
+    {
+     "title": "PostgreSQL 16 — SELECT",
+     "url": "https://www.postgresql.org/docs/16/sql-select.html",
+     "note": "Phép chiếu và JOIN trong SQL."
+    },
+    {
+     "title": "Spark 3.5.6 — SELECT",
+     "url": "https://spark.apache.org/docs/3.5.6/sql-ref-syntax-qry-select.html",
+     "note": "Projection và FROM/JOIN trong Spark SQL."
+    }
+   ],
+   "items": [
+    "sys-tr-boundary",
+    "sys-tr-mapping",
+    "sys-tr-evolution"
+   ]
+  },
+  {
+   "id": "pattern:ingestion/compactor",
+   "kind": "pattern",
+   "group": "pattern:ingestion",
+   "title": {
+    "vi": "Compactor"
+   },
+   "summary": {
+    "vi": "Tổ chức lại các file nhỏ mà không thay đổi tập bản ghi logic.",
+    "en": "Consolidate small files without changing the logical record set."
+   },
+   "reading": {
+    "vi": "## Bài toán\n\nXét bảng Iceberg `delivery_events` ngày 15/11/2026, partition theo `event_date`. Partition của ngày này đã có 2.048 data file, trung bình 2 MiB, tức khoảng 4 GiB. Pipeline vẫn append dữ liệu mỗi phút vì người vận hành cần thấy sự kiện mới trong 90 giây. Báo cáo đọc toàn partition bắt đầu mất nhiều thời gian lập kế hoạch và mở file, trong khi tổng dung lượng chưa lớn. Đội vận hành không được thay đổi chu kỳ ghi và có khung bảo trì 20 phút. Tăng kích thước mỗi micro-batch bằng cách chờ lâu hơn có thể làm vi phạm yêu cầu độ trễ.\n\n## Cơ chế\n\nCompactor thay đổi bố trí vật lý của dữ liệu sau khi đã nạp. Đọc một nhóm file nhỏ, ghi lại tập bản ghi tương đương vào ít file hơn, rồi công bố metadata thay thế các file đã đọc bằng các file mới. Khi dùng Iceberg, phải sử dụng cơ chế rewrite hiểu được snapshot, không append các bản sao mới rồi xóa object cũ bằng script. Mục tiêu kích thước 256 MiB cho 4 GiB gợi ý khoảng 16 file nếu dung lượng sau ghi lại không đổi; đây là phép ước lượng, không phải số lượng file được Iceberg bảo đảm. Chênh lệch do compression, nhóm rewrite, partition và dữ liệu mới đến là bình thường.\n\n::fig compact-files\n\nVí dụ dùng Spark có Iceberg SQL extensions, catalog `lake`, cấu hình Spark cho phép string literal trong dấu ngoặc kép, bảng `logistics.delivery_events` và cột `event_date` kiểu DATE. Thủ tục chọn các file phù hợp với predicate; predicate chọn file ứng viên chứ không cắt bỏ các bản ghi khác trong file.\n\n```sql\nCALL lake.system.rewrite_data_files(\n  table => 'logistics.delivery_events',\n  strategy => 'binpack',\n  options => map('target-file-size-bytes', '268435456'),\n  where => \"event_date = DATE '2026-11-15'\"\n);\n```\n\nJob kiểm tra số file, byte, thời gian lập kế hoạch và kết quả đọc tại một snapshot xác định. Vì ingestion tiếp tục chạy, không thể lấy tổng số dòng trước compaction rồi yêu cầu tổng sau compaction luôn bằng đúng số đó. Cần tách append hợp lệ khỏi thay đổi do rewrite; một phép so sánh trên tập dữ liệu cố định phù hợp hơn. Chỉ chạy cleanup dựa trên chính sách giữ snapshot và khả năng phục hồi, không dựa vào việc đã nhìn thấy file mới.\n\n## Điều kiện\n\nRewrite phải bảo toàn bản ghi logic và quan hệ với delete file, nếu có. Ví dụ 4 GiB là các file append-only; không suy ra rằng việc ghép các file Parquet thủ công cũng đúng khi bảng có position delete. Iceberg dùng commit và kiểm tra xung đột khi thay đổi bảng. Concurrent append không nhất thiết xung đột, nhưng rewrite hoặc update cùng file có thể khiến commit bị từ chối. Cần xử lý lỗi bằng cách lập kế hoạch lại từ trạng thái hiện tại. `partial-progress.enabled` mặc định false trong thủ tục 1.9.0; khi bật, từng nhóm có thể commit trước khi toàn job kết thúc. Mức thành công của bảo trì khi đó phải được theo dõi theo nhóm, không chỉ trạng thái cuối của job.\n\n## Hỏng ra sao\n\n| Giờ | Script append rồi xóa file | Người đọc thấy |\n|---|---|---|\n| 06:00 | 2.048 file được tham chiếu | Tập dữ liệu gốc |\n| 06:05 | Append bản copy đã gom | Bản ghi xuất hiện hai lần |\n| 06:06 | Script xóa object gốc | Snapshot còn tham chiếu file thiếu |\n| 06:07 | Job dừng | Truy vấn có thể lỗi hoặc sai |\n\nThủ tục rewrite thay thế tập file trong metadata commit. Snapshot cũ vẫn có thể cần file cũ; không xóa trực tiếp theo danh sách input của job.\n\n## Theo từng hệ thống\n\n| Cơ chế Iceberg 1.9.0 | Tác dụng |\n|---|---|\n| `rewrite_data_files` | Thay bố trí vật lý data file |\n| `expire_snapshots` | Hết hạn snapshot theo chính sách; có thể xóa file không còn được giữ |\n\nHai thao tác không đồng nghĩa. Compaction có thể làm tăng dung lượng vật lý tạm thời.\n\n## Trade-off\n\nGiảm file có thể giảm overhead đọc, đổi lại là chi phí đọc và ghi lại khoảng 4 GiB cùng tài nguyên compute. Đừng chạy lại mọi partition sau mỗi micro-batch. Chọn theo số file, độ nhỏ và tải truy vấn; đo hiệu quả thực tế trong khung 20 phút. Nếu tốc độ ghi cho phép gom trước khi công bố mà vẫn giữ SLA 90 giây, điều chỉnh pipeline ghi có thể giảm nhu cầu compaction về sau.",
+    "en": "## The problem\n\nOn November 15, 2026, the Iceberg table `delivery_events` is partitioned by `event_date`. The current day's partition contains 2,048 data files averaging 2 MiB, approximately 4 GiB in total. The pipeline appends every minute because operations needs to see new events within ninety seconds. A report scanning the partition spends increasingly long on planning and opening files even though the volume of data is modest. The team cannot change the ingestion cadence and has a twenty-minute maintenance window. Simply waiting for larger ingestion batches may breach the freshness requirement.\n\n## Mechanism\n\nA Compactor reorganizes physical storage after ingestion. It reads a group of small files, writes an equivalent record set into fewer files and publishes metadata that replaces the input files with the new ones. For an Iceberg table, use a snapshot-aware rewrite operation rather than appending copies and deleting old objects with an independent script. A 256 MiB target for 4 GiB suggests roughly sixteen output files if encoded size is unchanged. That is an estimate, not a guaranteed output count. Compression, file grouping, partition boundaries and new arrivals affect the actual result.\n\n::fig compact-files\n\nAssume Spark is configured with Iceberg SQL extensions and a catalog named `lake`, with double-quoted string literals enabled; `logistics.delivery_events` has a DATE column called `event_date`. The procedure selects candidate files using its predicate. It does not discard other records within an eligible file.\n\n```sql\nCALL lake.system.rewrite_data_files(\n  table => 'logistics.delivery_events',\n  strategy => 'binpack',\n  options => map('target-file-size-bytes', '268435456'),\n  where => \"event_date = DATE '2026-11-15'\"\n);\n```\n\nInspect file counts, bytes, planning duration and query results at defined snapshots. Since ingestion continues, comparing raw table counts before and after maintenance is not enough to prove equivalence: legitimate appends may account for a difference. Isolate a fixed record set or distinguish append commits from maintenance changes. Physical cleanup must follow the snapshot retention and recovery policy, not merely the observation that replacement files exist.\n\n## Preconditions\n\nThe rewrite must preserve the logical record set, including the effect of any applicable delete files. The 4 GiB example is append-only; manual concatenation of Parquet files is not a valid general solution for tables with position deletes. Iceberg validates changes during commits. Concurrent appends need not conflict with a rewrite, but concurrent operations on the same files can cause a commit to be rejected. Handle such failures by replanning against the current state. In Iceberg 1.9.0, `partial-progress.enabled` defaults to false for this procedure. When enabled, groups can commit before the complete rewrite finishes, so maintenance progress must be assessed at group level as well as job level.\n\n## Failure timeline\n\n| Time | Append and delete independently | Consumer view |\n|---|---|---|\n| 06:00 | 2,048 referenced files | Original record set |\n| 06:05 | Append consolidated copies | Duplicate logical rows |\n| 06:06 | Delete original objects | Snapshots reference missing files |\n| 06:07 | Script stops | Queries may fail or return incorrect results |\n\nThe rewrite procedure replaces file references through a metadata commit. Old snapshots may still require the old objects; they must not be removed directly using the rewrite input list.\n\n## System-specific operations\n\n| Iceberg 1.9.0 procedure | Purpose |\n|---|---|\n| `rewrite_data_files` | Reorganize physical data files |\n| `expire_snapshots` | Apply snapshot retention and potentially remove unreferenced data files |\n\nThese operations are not interchangeable. Compaction can temporarily increase physical storage use while old and new files coexist.\n\n## Trade-offs\n\nFewer files can reduce read overhead, but rewriting about 4 GiB consumes I/O and compute. Avoid rewriting every partition after every micro-batch. Select candidates based on actual file sizes, counts and query demand, then measure results within the twenty-minute window. If the write pipeline can produce better-sized files while retaining the ninety-second SLA, improving its output layout may reduce future maintenance demand."
+   },
+   "sources": [
+    {
+     "title": "Iceberg 1.9.0 — Spark Procedures",
+     "url": "https://iceberg.apache.org/docs/1.9.0/spark-procedures/",
+     "note": "rewrite_data_files, binpack, where, target file size, partial progress mặc định false."
+    },
+    {
+     "title": "Iceberg 1.9.0 — Reliability",
+     "url": "https://iceberg.apache.org/docs/1.9.0/reliability/",
+     "note": "Atomic commits, optimistic concurrency và validation khi rewrite."
+    },
+    {
+     "title": "Iceberg 1.9.0 — Maintenance",
+     "url": "https://iceberg.apache.org/docs/1.9.0/maintenance/",
+     "note": "Small files và snapshot expiration, physical cleanup."
+    },
+    {
+     "title": "Spark 3.5.6 — Literals",
+     "url": "https://spark.apache.org/docs/3.5.6/sql-ref-literals.html",
+     "note": "String literal và cách biểu diễn predicate trong ví dụ SQL."
+    }
+   ],
+   "items": [
+    "sys-co-files",
+    "sys-co-snapshots",
+    "sys-co-concurrent"
+   ]
+  },
+  {
+   "id": "pattern:ingestion/readiness-marker",
+   "kind": "pattern",
+   "group": "pattern:ingestion",
+   "title": {
+    "vi": "Readiness Marker"
+   },
+   "summary": {
+    "vi": "Cho bên đọc một dấu hiệu kiểm chứng được rằng phiên bản dữ liệu đã hoàn tất.",
+    "en": "Expose a verifiable completion signal for a specific data version."
+   },
+   "reading": {
+    "vi": "## Bài toán\n\nXét lô `supplier_invoices` cho ngày 15/11/2026. Nhà cung cấp gửi 24 file, mỗi file tương ứng một giờ; báo cáo kế toán chỉ được công bố khi đủ cả lô. Lúc 06:00, 23 file đã tới. File cuối thường tới trước 06:20, nhưng có thể đến muộn hơn. Airflow chạy báo cáo lúc 06:05; SLA hoàn tất là 07:00, và job xử lý cần 20 phút. Chỉ kiểm tra prefix có file hoặc chờ một khoảng cố định không chứng minh đã đủ 24 file. Nếu bắt đầu lúc 06:05, báo cáo có thể thiếu một giờ doanh thu dù task không gặp lỗi kỹ thuật.\n\n## Cơ chế\n\nReadiness Marker là thông tin do bên tạo dữ liệu công bố khi một phiên bản đạt điều kiện hoàn tất. Trong ví dụ, publisher giữ file bất biến dưới đường dẫn của `batch_id`, xác nhận đủ 24 giờ, schema và checksum, rồi tạo manifest `ready.json`. Manifest chứa `batch_id`, `business_date`, `revision`, danh sách file, kích thước và checksum. Bên tiêu thụ chỉ xử lý khi thấy marker của đúng ngày và revision, đồng thời xác minh các đối tượng được liệt kê thực sự có thể đọc. Một file marker không cần mang mọi thông tin nếu có thể tham chiếu tới manifest đã được bảo vệ; một cờ rỗng chỉ đủ khi hợp đồng khác đã xác định được phạm vi.\n\n::fig readiness-gate\n\nLúc 06:18 file cuối tới, 06:20 publisher hoàn thành kiểm tra và tạo marker. Airflow bắt đầu công việc lúc 06:22 và hoàn tất lúc 06:42, trong SLA. Nếu đến 06:40 vẫn chưa sẵn sàng, cần cảnh báo không còn đủ khoảng đệm cho xử lý 20 phút; không tự hạ điều kiện từ 24 file xuống 23 file chỉ để DAG có màu xanh. Marker là bằng chứng hoàn tất theo hợp đồng của publisher, không phải bằng chứng độc lập rằng mọi hóa đơn đều đúng nghiệp vụ. Các kiểm tra dữ liệu vẫn cần thiết.\n\n## Điều kiện\n\nPhải xác định lô và revision rõ ràng. Nếu publisher sửa file sau khi tạo marker, consumer có thể đọc bộ dữ liệu không tương ứng marker đã thấy. Vì vậy correction tạo revision mới, không thay nội dung dưới phiên bản cũ. Nếu retry tạo lại marker cho cùng revision, consumer kiểm tra trạng thái xử lý đã lưu theo `batch_id, revision`. Với nhiều consumer độc lập, trạng thái hoàn thành của một consumer không được dùng như bằng chứng các consumer còn lại đã xử lý.\n\nKhông được coi marker của lần chạy trước là dấu sẵn sàng cho lần hiện tại. Nếu marker đến qua một cơ chế sao chép bất đồng bộ, việc đọc được marker chưa đủ; kiểm tra các file ở chính môi trường nhận. Nếu số lượng file thay đổi theo hợp đồng, danh sách thành viên hoặc phạm vi cần có phải đến từ publisher, không phải quy tắc đếm cứng của consumer. Trong ví dụ này, 24 giờ là hợp đồng rõ ràng.\n\n## Hỏng ra sao\n\n| Giờ | Nếu marker được tạo quá sớm | Người đọc thấy |\n|---|---|---|\n| 06:00 | 23/24 file | Lô chưa đủ |\n| 06:01 | ready.json được công bố | Lô bị hiểu là đủ |\n| 06:05 | Consumer xử lý 23 file | Báo cáo thiếu một giờ |\n| 06:18 | File cuối tới | Báo cáo đã công bố thiếu |\n\n## Theo từng hệ thống\n\n| Airflow 2.10.5 | Cơ chế | Giới hạn |\n|---|---|---|\n| Sensor | Chờ điều kiện, mode `reschedule` nhả worker slot giữa các lần kiểm tra | Điều kiện do sensor định nghĩa |\n| Dataset scheduling | Task producer thành công mới đánh dấu dataset updated | URI không tự mô tả nội dung hoặc đủ 24 file |\n\nAirflow có thể lên lịch sau khi producer phát tín hiệu thành công, nhưng chính producer phải đặt việc kiểm tra và công bố đúng thứ tự. Việc nhiều dataset được update không tự bảo đảm chúng cùng ngày nghiệp vụ.\n\n## Trade-off\n\nMarker giúp tránh polling dữ liệu phức tạp, nhưng đòi hỏi hợp đồng phiên bản, quyền tạo marker và xử lý correction. Một lịch giờ cố định vẫn có thể dùng để kiểm tra marker nếu độ trễ cho phép. Nếu nguồn xuất dữ liệu không theo lịch và cần bắt đầu ngay khi sẵn sàng, kết hợp External Trigger để giảm thời gian chờ mà vẫn giữ điều kiện hoàn tất.",
+    "en": "## The problem\n\nConsider the November 15, 2026 delivery of `supplier_invoices`. The supplier sends twenty-four files, one for each hour. Accounting must not publish a report until the complete delivery is available. At 06:00, twenty-three files have arrived. The final file usually arrives before 06:20, but occasionally takes longer. Airflow starts the report at 06:05, the deadline is 07:00, and processing requires twenty minutes. A nonempty prefix or a fixed waiting period does not establish that all twenty-four files exist. Running at 06:05 can produce an incomplete report even when every task succeeds technically.\n\n## Mechanism\n\nA Readiness Marker is a producer-owned signal that a specific dataset version has met its completion contract. In this example, the publisher keeps files immutable under a batch identifier, validates the twenty-four hourly deliveries, schema and checksums, and then publishes `ready.json`. The manifest contains `batch_id`, `business_date`, `revision`, file membership, sizes and checksums. The consumer waits for the correct business date and revision and verifies that the listed objects can be read at its own destination. A marker may point to a separate protected manifest rather than containing every detail. A zero-byte flag is sufficient only when a separate contract already identifies what it certifies.\n\n::fig readiness-gate\n\nThe last file arrives at 06:18. Validation finishes and the marker appears at 06:20. Airflow starts processing at 06:22 and finishes at 06:42, within the SLA. If readiness has not been established by 06:40, alert that there is no processing buffer left for the twenty-minute job. Do not reduce the requirement from twenty-four files to twenty-three merely to finish before the deadline. The marker is evidence that the publisher fulfilled its declared completion protocol, not independent proof that every invoice is correct. Business-level validation remains necessary.\n\n## Preconditions\n\nThe marker must identify a particular batch and revision. If the publisher changes an object after marking its version ready, readers can receive data that no longer matches the marker they observed. Corrections therefore create a new revision rather than altering an already published version. If retrying a publisher recreates a marker for the same revision, a consumer checks its durable processing state keyed by `batch_id, revision`. When several consumers are independent, successful processing by one is not evidence that every other consumer has finished.\n\nA marker from an earlier run is not valid evidence for today's batch. If markers and data move through asynchronous replication, verify the file membership at the destination; receiving the marker alone is insufficient. If the file count varies by delivery, the producer must supply the expected membership or another explicit completion boundary. In this example twenty-four hours are part of the agreed delivery contract.\n\n## Failure timeline\n\n| Time | Marker published prematurely | Consumer view |\n|---|---|---|\n| 06:00 | 23 of 24 files | Incomplete delivery |\n| 06:01 | ready.json published | Mistakenly treated as complete |\n| 06:05 | Consumer processes 23 files | One hour missing |\n| 06:18 | Last file arrives | Incomplete report already published |\n\n## System-specific behavior\n\n| Airflow 2.10.5 feature | Mechanism | Boundary |\n|---|---|---|\n| Sensor | Waits for a condition; `reschedule` releases the worker slot between checks | Condition is supplied by the sensor |\n| Dataset scheduling | Successful producer task marks its dataset updated | URI does not prove membership of twenty-four files |\n\nAirflow can schedule a consumer after a successful producer signal. The producer still has to validate and publish in the correct order. Updates to several logical datasets do not themselves prove that their business dates match.\n\n## Trade-offs\n\nA marker simplifies consumer coordination but requires agreement on versioning, publication permissions and corrections. A scheduled job can still check the marker when its latency is acceptable. When arrivals are unpredictable and processing must begin promptly, combine the readiness protocol with an External Trigger instead of treating the notification as a replacement for completeness checks."
+   },
+   "sources": [
+    {
+     "title": "Airflow 2.10.5 — Sensors",
+     "url": "https://airflow.apache.org/docs/apache-airflow/2.10.5/core-concepts/sensors.html",
+     "note": "Sensor, poke/reschedule."
+    },
+    {
+     "title": "Airflow 2.10.5 — Data-aware scheduling",
+     "url": "https://airflow.apache.org/docs/apache-airflow/2.10.5/authoring-and-scheduling/datasets.html",
+     "note": "Dataset URI logic; update khi task thành công; lịch nhiều dataset."
+    }
+   ],
+   "items": [
+    "sys-rm-complete",
+    "sys-rm-revision",
+    "sys-rm-multi"
+   ]
+  },
+  {
+   "id": "pattern:ingestion/external-trigger",
+   "kind": "pattern",
+   "group": "pattern:ingestion",
+   "title": {
+    "vi": "External Trigger"
+   },
+   "summary": {
+    "vi": "Khởi động nạp theo thông báo từ nguồn, có cơ chế chống lặp và đối soát.",
+    "en": "Initiate ingestion from source notifications with duplicate handling and reconciliation."
+   },
+   "reading": {
+    "vi": "## Bài toán\n\nXét `catalog_releases` ngày 15/11/2026. Nhà cung cấp phát hành danh mục không theo lịch, khoảng hai lần mỗi tuần. Mỗi release gồm dữ liệu và một manifest bất biến `ready.json` được tạo sau khi kiểm tra. Job xử lý cần 4 phút; mục tiêu là phục vụ phiên bản mới trong 10 phút ở điều kiện bình thường. Đội vận hành đang chạy Airflow mỗi 5 phút để quét và chuẩn bị dữ liệu dù hầu hết lần chạy không có gì mới. Chuyển sang lịch mỗi giờ tiết kiệm compute nhưng có thể bỏ lỡ mục tiêu 10 phút. Nguồn có thể gửi thông báo khi marker xuất hiện.\n\n## Cơ chế\n\nExternal Trigger dùng sự kiện từ nguồn để yêu cầu xử lý thay vì khởi chạy job nặng theo chu kỳ không liên quan đến dữ liệu. Trong ví dụ, S3 gửi thông báo object-created của marker tới SQS. Một handler đọc thông báo, xác thực bucket và key, lấy `release_id, revision` từ manifest đã kiểm tra, rồi ghi yêu cầu vào bảng `ingestion_requests` có khóa duy nhất trên cặp này. Dispatcher chuyển yêu cầu thành lần chạy Airflow với nhận dạng xác định từ cặp khóa. Đây là giao thức ứng dụng; không giả định rằng việc ghi bảng và khởi động DAG là một transaction chung.\n\n::fig event-trigger-ledger\n\nRelease `r31`, revision 1, sẵn sàng lúc 06:00. Thông báo đến lúc 06:01 và được giao lại lúc 06:02. Handler chỉ ghi một yêu cầu logic. Nếu dispatcher dừng sau khi gửi yêu cầu khởi động nhưng chưa cập nhật bảng, lần sau kiểm tra run có cùng nhận dạng và trạng thái rồi mới quyết định gọi lại. Job vẫn phải ghi đích theo cách chịu được retry. Không đánh dấu hoàn tất chỉ vì đã gửi lệnh khởi động: chỉ ghi `SUCCEEDED` sau khi kiểm tra kết quả đã công bố. Giữ các trạng thái như `PENDING`, `SUBMITTED`, `SUCCEEDED` để có thể giải quyết phản hồi không rõ ràng.\n\n## Điều kiện\n\nS3 Event Notifications được thiết kế giao ít nhất một lần, có thể chậm; không coi mỗi notification là một lần phát hành mới. Thứ tự đến không nhất thiết trùng thứ tự phát sinh. Trường `sequencer` trong notification có thể dùng để so thứ tự một số sự kiện của cùng object key, không phải thứ tự toàn bộ release. Trong ví dụ, producer cung cấp `release_id` và revision có ý nghĩa nghiệp vụ; consumer không dùng timestamp nhận thông báo làm khóa. Nếu r31 revision 2 đến trước revision 1, quy tắc công bố phải ngăn phiên bản cũ thay thế phiên bản mới. Các quyền và dữ liệu từ thông báo phải được kiểm tra trước khi khởi động job.\n\nMột lịch đối soát nhẹ định kỳ so sánh danh sách marker đã sẵn sàng với bảng yêu cầu giúp tìm release chưa được xử lý. Nó cũng giúp sửa các trường hợp cấu hình sai hoặc handler đã lỗi lâu. Tần suất đối soát là quyết định theo SLA; đường thông báo vẫn là đường chính, không hứa mọi trường hợp sự cố đều hoàn thành trong 10 phút. Phải theo dõi tuổi yêu cầu, thời gian xử lý và lỗi khởi động.\n\n## Hỏng ra sao\n\n| Giờ | Nếu mỗi message tạo run mới | Người đọc thấy |\n|---|---|---|\n| 06:00 | r31 revision 1 sẵn sàng | Bản cũ |\n| 06:01 | Notification tạo run A | Đang xử lý |\n| 06:02 | Notification lặp tạo run B | Hai job tranh ghi |\n| 06:06 | A và B cùng append | Bản ghi bị nhân đôi nếu đích không chống lặp |\n\n## Theo từng hệ thống\n\n| Thành phần | Bảo đảm hoặc trách nhiệm |\n|---|---|\n| S3 Event Notifications | At-least-once; có thể trễ; không dùng arrival order làm business order |\n| Airflow 2.10.5 | DAG run là một lần thực thi; nhiều run có thể tồn tại đồng thời |\n| Bảng yêu cầu | Unique key và quy tắc retry do ứng dụng thiết kế |\n\n## Trade-off\n\nDùng trigger tiết kiệm các lần khởi động không cần thiết, nhưng tăng số thành phần phải theo dõi và cần xử lý phản hồi không chắc chắn. Nếu dữ liệu xuất hiện rất đều và độ trễ chấp nhận được, lịch định kỳ kèm Readiness Marker có thể đủ. Nếu chỉ một file nhỏ cần xử lý, handler có thể làm việc trực tiếp thay vì khởi động DAG, miễn giữ được hợp đồng retry và công bố.",
+    "en": "## The problem\n\nOn November 15, 2026, the `catalog_releases` dataset is supplied at irregular intervals, roughly twice a week. Each release contains data and an immutable `ready.json` manifest published after validation. Processing takes four minutes and the normal-operation target is to serve the new catalog within ten minutes. Airflow currently runs every five minutes to scan and prepare data, even though almost every run has no new input. Switching to an hourly schedule would reduce waste but could violate freshness. The producer can send a notification when a new marker appears.\n\n## Mechanism\n\nAn External Trigger starts work in response to a source event rather than launching an expensive job on a schedule unrelated to arrivals. In this example S3 sends an object-created notification for the marker to SQS. A handler validates the bucket and key, reads `release_id, revision` from a verified manifest and records a request in `ingestion_requests`, which has a unique key on that pair. A dispatcher translates requests into Airflow runs using deterministic run identities derived from the pair. This is an application protocol, not a distributed transaction covering the request database and Airflow.\n\n::fig event-trigger-ledger\n\nRelease `r31`, revision 1, becomes ready at 06:00. A notification arrives at 06:01 and is delivered again at 06:02. The handler creates one logical request. If a dispatcher crashes after requesting a run but before updating its ledger, the next attempt checks for the same run identity and its state before making another request. The job must still tolerate repeated writes. Submitting a run is not equivalent to finishing ingestion: record `SUCCEEDED` only after checking the published result. States such as `PENDING`, `SUBMITTED` and `SUCCEEDED` allow recovery after uncertain responses rather than prematurely acknowledging business completion.\n\n## Preconditions\n\nS3 Event Notifications are designed for at-least-once delivery and can be delayed. A notification is not a unique business release, and its arrival sequence is not necessarily the order of source changes. The notification's `sequencer` can order applicable events for the same object key; it is not a global release sequence. The producer supplies the business release identifier and revision in this design, so notification receipt time is not the deduplication key. If revision 2 arrives before revision 1, the publication rule must prevent an older revision from replacing the newer state. Check permissions and validate notification-derived inputs before launching a job.\n\nA lightweight periodic reconciliation compares available readiness markers with the request ledger. It can identify work that has not been processed, including incidents caused by misconfiguration or a prolonged handler failure. Choose its frequency according to the SLA. Notifications remain the primary path, and the design does not promise that every outage is resolved within ten minutes. Monitor request age, processing duration and launch failures independently; each points to a different operational problem.\n\n## Failure timeline\n\n| Time | One new run per notification | Consumer view |\n|---|---|---|\n| 06:00 | r31 revision 1 ready | Previous catalog |\n| 06:01 | Notification launches run A | Processing |\n| 06:02 | Duplicate launches run B | Two competing writes |\n| 06:06 | Both runs append | Duplicate rows if destination lacks protection |\n\n## System boundaries\n\n| Component | Guarantee or responsibility |\n|---|---|\n| S3 Event Notifications | At-least-once delivery; possible delay; arrival order is not business order |\n| Airflow 2.10.5 | A DAG run represents an execution; multiple runs may coexist |\n| Request ledger | Application-defined uniqueness and retry rules |\n\n## Trade-offs\n\nEvent-driven execution avoids empty job launches but creates more operational boundaries and requires recovery from uncertain submission responses. For regular arrivals with relaxed latency, a time schedule and Readiness Marker may be enough. For a small single-object operation, the handler may perform ingestion directly instead of launching a DAG, provided the same retry and publication requirements remain satisfied."
+   },
+   "sources": [
+    {
+     "title": "Amazon S3 — Event Notifications",
+     "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/EventNotifications.html",
+     "note": "At-least-once, độ trễ, SQS và cấu hình loại sự kiện."
+    },
+    {
+     "title": "Amazon S3 — Event message structure",
+     "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/notification-content-structure.html",
+     "note": "Thứ tự không bảo đảm, sequencer chỉ so sánh cùng key."
+    },
+    {
+     "title": "Airflow 2.10.5 — DAG Runs",
+     "url": "https://airflow.apache.org/docs/apache-airflow/2.10.5/core-concepts/dag-run.html",
+     "note": "DAG run, external triggers và khả năng nhiều run đồng thời."
+    }
+   ],
+   "items": [
+    "sys-et-frequency",
+    "sys-et-duplicate",
+    "sys-et-order"
+   ]
   }
  ],
  "items": [
@@ -2782,6 +3169,1114 @@
       },
       {
        "vi": "Công bố provisional kèm revision và backlog; chỉ đánh dấu final sau đối soát."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sys-fl-scope",
+   "kind": "single",
+   "node": "pattern:ingestion/full-loader",
+   "level": "Junior",
+   "skill": "cost",
+   "minutes": 4,
+   "title": {
+    "vi": "Bản sao mỗi sáng"
+   },
+   "prompt": {
+    "vi": "Ngày 15/11/2026, bảng products trong PostgreSQL có 100.000 dòng, khoảng 200 MB. Bản hôm qua chứa 100.200 dòng. Báo cáo tồn kho chỉ cần trạng thái tại lần đọc 06:00, không cần lịch sử. Nguồn cho phép một lần đọc nhất quán trong 15 phút, với ngân sách 300 MB. Một số sản phẩm bị xóa vật lý và nguồn chưa có nhật ký thay đổi dành cho kho dữ liệu. Bạn chọn cách nạp nào để báo cáo không giữ lại sản phẩm đã bị xóa?"
+   },
+   "hints": [
+    {
+     "vi": "Ngân sách đọc là bao nhiêu so với kích thước bảng?"
+    },
+    {
+     "vi": "Nguồn có thể chỉ ra những dòng bị xóa không?"
+    }
+   ],
+   "options": [
+    {
+     "vi": "Chỉ đọc các dòng có product_id lớn hơn khóa lớn nhất hôm trước."
+    },
+    {
+     "vi": "Đọc toàn bộ snapshot, kiểm tra rồi thay thế bản hiện tại."
+    },
+    {
+     "vi": "Đọc các dòng mới rồi merge theo product_id, giữ các dòng chưa gặp."
+    },
+    {
+     "vi": "Giữ mọi snapshot trong cùng bảng append rồi chọn bản ghi mới nhất từng khóa."
+    }
+   ]
+  },
+  {
+   "id": "sys-fl-snapshot",
+   "kind": "single",
+   "node": "pattern:ingestion/full-loader",
+   "level": "Middle",
+   "skill": "reliability",
+   "minutes": 6,
+   "title": {
+    "vi": "Hai trang đọc khác nhau"
+   },
+   "prompt": {
+    "vi": "Trong lần nạp products ngày 15/11/2026, job chia 100.000 sản phẩm thành nhiều truy vấn trên cùng một kết nối PostgreSQL. Giữa hai truy vấn, ứng dụng đổi giá và xóa một số sản phẩm. Đích phải thể hiện một điểm nhìn của nguồn, không phải tập hợp những trang thuộc các thời điểm khác nhau. DBA cho phép giữ một transaction chỉ đọc trong 15 phút, nhưng không cho khóa toàn bảng. Bạn sẽ tổ chức các truy vấn và phép kiểm tra số dòng như thế nào?"
+   },
+   "hints": [
+    {
+     "vi": "Mỗi SELECT ở READ COMMITTED có thể thấy snapshot nào?"
+    },
+    {
+     "vi": "Điểm nhìn phải được chia sẻ giữa các trang."
+    },
+    {
+     "vi": "Số dòng đối chiếu phải đến từ cùng phạm vi đọc."
+    }
+   ],
+   "options": [
+    {
+     "vi": "Dùng READ COMMITTED trong một transaction, đọc lại count sau khi export."
+    },
+    {
+     "vi": "Dùng nhiều kết nối REPEATABLE READ độc lập, đối chiếu số dòng cuối cùng."
+    },
+    {
+     "vi": "Dùng một transaction REPEATABLE READ READ ONLY cho các trang và count."
+    },
+    {
+     "vi": "Đọc từng trang trong transaction riêng, kiểm tra tổng số khóa cuối job."
+    }
+   ]
+  },
+  {
+   "id": "sys-fl-publish",
+   "kind": "single",
+   "node": "pattern:ingestion/full-loader",
+   "level": "Senior",
+   "skill": "reliability",
+   "minutes": 9,
+   "title": {
+    "vi": "Mất phản hồi khi công bố"
+   },
+   "prompt": {
+    "vi": "Lúc 06:08 ngày 15/11/2026, job products đã chuẩn bị đủ 100.000 dòng và kiểm tra khóa. Đích PostgreSQL đang phục vụ 100.200 dòng cũ. SLA cho phép giữ phiên bản hôm qua nếu job lỗi nhưng tuyệt đối không công bố phiên bản thiếu. Chỉ một writer được phép ghi đích. Sau khi gửi COMMIT, client mất kết nối và không biết server đã commit hay chưa. Bạn phải chọn cách công bố và phục hồi mà không cần đọc lại nguồn đã thay đổi."
+   },
+   "hints": [
+    {
+     "vi": "Phiên bản chuẩn bị và phiên bản đang phục vụ có cần giống nhau trước commit?"
+    },
+    {
+     "vi": "Client mất kết nối không chứng minh server rollback."
+    },
+    {
+     "vi": "Dấu lần nạp có thể được lưu cùng transaction nào?"
+    }
+   ],
+   "options": [
+    {
+     "vi": "Thay đích từ staging, lưu load_id cùng commit và tra dấu sau lỗi."
+    },
+    {
+     "vi": "Commit DELETE rồi INSERT, chỉ ghi load_id khi insert hoàn thành."
+    },
+    {
+     "vi": "Đọc lại toàn bộ nguồn sau lỗi rồi thay đích và ghi load_id ở transaction riêng."
+    },
+    {
+     "vi": "Ghi load_id trước khi thay đích, bỏ qua retry nếu thấy ID."
+    }
+   ]
+  },
+  {
+   "id": "sys-il-gap",
+   "kind": "single",
+   "node": "pattern:ingestion/incremental-loader",
+   "level": "Junior",
+   "skill": "diagnosis",
+   "minutes": 4,
+   "title": {
+    "vi": "Mốc 06:00 và bản ghi 81"
+   },
+   "prompt": {
+    "vi": "Ngày 15/11/2026, inventory có 50 triệu dòng và job chỉ được đọc 2 GB mỗi giờ. Item 81 được cập nhật lúc 05:58, nhưng transaction commit lúc 06:03. Lần nạp 06:00 không nhìn thấy update và lưu mốc 06:00. Đến 07:00, job chỉ đọc updated_at lớn hơn mốc đó. Nguồn bảo đảm transaction tối đa 5 phút, không sửa lùi timestamp, và đội đã tính ngân sách cho đoạn đọc chồng lấn 10 phút. Bạn nên sửa phạm vi đọc ra sao?"
+   },
+   "hints": [
+    {
+     "vi": "Timestamp được gán lúc nào so với commit?"
+    },
+    {
+     "vi": "Item 81 có nằm trong điều kiện đọc lần 07:00 không?"
+    }
+   ],
+   "options": [
+    {
+     "vi": "Đọc từ 06:00 đến 07:00, dùng điều kiện >= thay cho >."
+    },
+    {
+     "vi": "Đọc từ 05:50 đến trước 07:00, áp dụng theo version từng khóa."
+    },
+    {
+     "vi": "Đọc lại đúng giờ 06:00–07:00 lần nữa sau khi job hoàn thành."
+    },
+    {
+     "vi": "Tăng chu kỳ nạp xuống 5 phút, giữ điều kiện sau mốc cũ."
+    }
+   ]
+  },
+  {
+   "id": "sys-il-retry",
+   "kind": "single",
+   "node": "pattern:ingestion/incremental-loader",
+   "level": "Middle",
+   "skill": "reliability",
+   "minutes": 6,
+   "title": {
+    "vi": "Cursor sau lần ghi chưa rõ kết quả"
+   },
+   "prompt": {
+    "vi": "Job inventory ngày 15/11/2026 đang xử lý khoảng 05:50–07:00, với giới hạn đọc 2 GB. Staging đã chọn bản mới nhất của mỗi item_id; item 81 có source_version 12. Đích PostgreSQL có unique key và đang giữ version 13 do một lần phục hồi trước đó. Lần ghi này có thể mất phản hồi commit, còn bảng control đang lưu mốc 06:00. Bạn cần bảo vệ cả dữ liệu mới hơn lẫn khả năng chạy lại cùng phạm vi. Chọn cơ chế ghi và cập nhật tiến độ."
+   },
+   "hints": [
+    {
+     "vi": "Version nào phải thắng khi cùng một khóa xuất hiện lại?"
+    },
+    {
+     "vi": "Cursor đang chứng nhận phạm vi đọc hay phạm vi đã công bố?"
+    },
+    {
+     "vi": "Đích và bảng control cùng ở PostgreSQL."
+    }
+   ],
+   "options": [
+    {
+     "vi": "Upsert theo khóa không kiểm tra version, rồi ghi cursor trong cùng transaction."
+    },
+    {
+     "vi": "Chỉ update khi version tăng, nhưng ghi cursor mới trước khi bắt đầu ghi dữ liệu."
+    },
+    {
+     "vi": "Append tất cả version và luôn đọc bản ghi mới nhất theo giờ nạp."
+    },
+    {
+     "vi": "Upsert có điều kiện version tăng và ghi cursor trong cùng transaction."
+    }
+   ]
+  },
+  {
+   "id": "sys-il-contract",
+   "kind": "single",
+   "node": "pattern:ingestion/incremental-loader",
+   "level": "Senior",
+   "skill": "tradeoff",
+   "minutes": 9,
+   "title": {
+    "vi": "Khi hợp đồng timestamp bị phá vỡ"
+   },
+   "prompt": {
+    "vi": "Đội vận hành inventory ngày 15/11/2026 đang giữ ngân sách 2 GB mỗi giờ cho bảng 100 GB. Thiết kế hiện dùng đoạn đọc chồng lấn 10 phút, source_version tăng và xóa logic. Đội ứng dụng sắp cho phép transaction kéo dài không giới hạn và xóa vật lý để phục vụ một quy trình mới. Kho vẫn cần trạng thái chính xác theo giờ; DBA không cho quét toàn bảng mỗi giờ nhưng cho phép triển khai đọc log và giữ WAL có giám sát. Bạn bảo vệ thiết kế mới thế nào?"
+   },
+   "hints": [
+    {
+     "vi": "Đoạn chồng lấn dựa vào giới hạn nào?"
+    },
+    {
+     "vi": "Dòng bị xóa vật lý có còn xuất hiện trong truy vấn timestamp không?"
+    },
+    {
+     "vi": "Nguồn có cho phép một đường thu nhận thay đổi khác không?"
+    }
+   ],
+   "options": [
+    {
+     "vi": "Tăng overlap lên một giờ và giữ cơ chế merge theo version hiện tại."
+    },
+    {
+     "vi": "Dùng source_version làm cursor toàn bảng, bỏ timestamp và tiếp tục merge theo khóa."
+    },
+    {
+     "vi": "Khởi tạo nhất quán rồi đọc log gồm update và delete, quản lý lag."
+    },
+    {
+     "vi": "Quét đủ 100 GB mỗi giờ rồi thay đích trong transaction."
+    }
+   ]
+  },
+  {
+   "id": "sys-cdc-source",
+   "kind": "single",
+   "node": "pattern:ingestion/change-data-capture",
+   "level": "Junior",
+   "skill": "diagnosis",
+   "minutes": 4,
+   "title": {
+    "vi": "Đơn hàng biến mất giữa hai lần đọc"
+   },
+   "prompt": {
+    "vi": "Ngày 15/11/2026, orders có 8 triệu dòng trong PostgreSQL, mỗi phút khoảng 500 thay đổi. Bộ phận chăm sóc khách hàng cần bản sao trạng thái trong 60 giây khi hệ thống bình thường. Ứng dụng xóa vật lý đơn thử nghiệm; DBA không cho quét toàn bảng mỗi phút nhưng cho phép thiết lập logical decoding. Đơn 42 chuyển từ NEW sang PAID lúc 06:01 rồi bị xóa lúc 06:02. Bạn chọn nguồn thay đổi nào để đích phản ánh việc xóa mà không phải tìm toàn bộ khóa mỗi phút?"
+   },
+   "hints": [
+    {
+     "vi": "Sau DELETE, truy vấn updated_at còn thấy order 42 không?"
+    },
+    {
+     "vi": "Nguồn có lưu dấu thay đổi ở đâu?"
+    }
+   ],
+   "options": [
+    {
+     "vi": "Poll updated_at mỗi 15 giây rồi merge theo khóa vào bảng trạng thái đích."
+    },
+    {
+     "vi": "Quét số lượng dòng theo phút rồi tải lại toàn bảng khi count giảm."
+    },
+    {
+     "vi": "Khởi tạo nhất quán rồi đọc log có cả thao tác xóa."
+    },
+    {
+     "vi": "Chỉ lấy order_id mới và đối chiếu mẫu những khóa cũ."
+    }
+   ]
+  },
+  {
+   "id": "sys-cdc-bootstrap",
+   "kind": "single",
+   "node": "pattern:ingestion/change-data-capture",
+   "level": "Middle",
+   "skill": "reliability",
+   "minutes": 6,
+   "title": {
+    "vi": "Khoảng trống khi khởi tạo"
+   },
+   "prompt": {
+    "vi": "Đội đang khởi tạo orders ngày 15/11/2026 từ PostgreSQL sang Kafka và kho trạng thái. Snapshot bắt đầu lúc 06:00 khi order 42 còn NEW. Trong lúc đọc 8 triệu dòng, order chuyển PAID lúc 06:01 rồi bị xóa lúc 06:02. Một kỹ sư định lấy LSN lúc 06:03, sau khi export xong, để bắt đầu đọc log. Nguồn vẫn hoạt động và không được dừng ghi. Connector Debezium 3.0 hỗ trợ khởi tạo ban đầu. Chọn cách để không tạo khoảng trống."
+   },
+   "hints": [
+    {
+     "vi": "Snapshot chứa phiên bản nào của order 42?"
+    },
+    {
+     "vi": "Vị trí log 06:03 bỏ qua những thay đổi nào?"
+    },
+    {
+     "vi": "Connector có thể phối hợp hai phần khởi tạo không?"
+    }
+   ],
+   "options": [
+    {
+     "vi": "Dùng snapshot ban đầu của connector rồi stream từ ranh giới tương ứng."
+    },
+    {
+     "vi": "Dùng export lúc 06:00, sau khi hoàn tất lấy LSN 06:03 làm mốc đọc."
+    },
+    {
+     "vi": "Bắt đầu log 06:03 rồi nạp snapshot cũ sau mọi sự kiện mới."
+    },
+    {
+     "vi": "Xuất bảng hai lần rồi lấy kết quả mới hơn theo thời gian tải của từng trang."
+    }
+   ]
+  },
+  {
+   "id": "sys-cdc-recovery",
+   "kind": "single",
+   "node": "pattern:ingestion/change-data-capture",
+   "level": "Senior",
+   "skill": "operations",
+   "minutes": 9,
+   "title": {
+    "vi": "Phục hồi khi connector dừng"
+   },
+   "prompt": {
+    "vi": "Pipeline orders ngày 15/11/2026 dùng Debezium 3.0 và PostgreSQL 16. Sau khi ghi một số sự kiện, connector dừng trước khi flush offset; đơn 42 đã bị xóa tại đích. WAL tiếp tục tăng trong thời gian dừng. Đội cần duy trì độ trễ 60 giây khi bình thường, không bỏ mất thao tác xóa và không làm đầy đĩa nguồn. DBA yêu cầu có quy trình cho cả trường hợp WAL còn giữ được lẫn trường hợp vị trí cần đọc đã mất. Bạn chọn hướng nào?"
+   },
+   "hints": [
+    {
+     "vi": "Offset connector và trạng thái kho có cùng transaction không?"
+    },
+    {
+     "vi": "Slot cần giữ WAL từ vị trí nào?"
+    },
+    {
+     "vi": "Nếu log đã mất, retry tại vị trí cũ có còn thực hiện được không?"
+    }
+   ],
+   "options": [
+    {
+     "vi": "Xóa replication slot khi lag tăng, sau đó đọc tiếp từ offset cũ."
+    },
+    {
+     "vi": "Tăng dung lượng giữ WAL không giới hạn và append mọi sự kiện trong quá trình khởi động lại."
+    },
+    {
+     "vi": "Khởi động lại từ LSN mới nhất rồi giữ bảng đích hiện tại."
+    },
+    {
+     "vi": "Theo dõi slot, resume khi còn WAL, khởi tạo lại có kiểm soát khi mất."
+    }
+   ]
+  },
+  {
+   "id": "sys-pr-reproduce",
+   "kind": "single",
+   "node": "pattern:ingestion/passthrough-replicator",
+   "level": "Junior",
+   "skill": "diagnosis",
+   "minutes": 4,
+   "title": {
+    "vi": "Cùng code nhưng khác giá"
+   },
+   "prompt": {
+    "vi": "Ngày 15/11/2026, production tính phí vận chuyển từ shipping_rates phiên bản r17, gồm 12 file Parquet tổng cộng 600 MB. Đội staging cần tái hiện kết quả trước 07:00. Nhà cung cấp có thể thay giá lúc 06:20 và API không hỗ trợ truy vấn phiên bản cũ. Cả hai môi trường được phép giữ toàn bộ dataset; bài kiểm thử yêu cầu đúng từng byte của file production. Bạn chọn cách cung cấp đầu vào cho staging để loại bỏ khác biệt dữ liệu giữa hai môi trường?"
+   },
+   "hints": [
+    {
+     "vi": "API gọi lại có trả cùng phiên bản không?"
+    },
+    {
+     "vi": "Bài kiểm thử yêu cầu tương đương logic hay từng byte?"
+    }
+   ],
+   "options": [
+    {
+     "vi": "Gọi API cùng tham số ở staging và so số dòng với production."
+    },
+    {
+     "vi": "Đọc r17 từ production rồi ghi lại Parquet với cấu hình staging."
+    },
+    {
+     "vi": "Sao chép đúng 12 object của manifest r17 và xác minh checksum."
+    },
+    {
+     "vi": "Lấy mẫu từ r17 rồi bổ sung dữ liệu từ API để đủ số dòng."
+    }
+   ]
+  },
+  {
+   "id": "sys-pr-partial",
+   "kind": "single",
+   "node": "pattern:ingestion/passthrough-replicator",
+   "level": "Middle",
+   "skill": "reliability",
+   "minutes": 6,
+   "title": {
+    "vi": "Tám file cũ và bốn file mới"
+   },
+   "prompt": {
+    "vi": "Lúc 06:10 ngày 15/11/2026, staging đã nhận 8 trong 12 file của shipping_rates r17 thì job dừng. Đến 06:20, nhà cung cấp tạo r18 với các mức giá khác. Manifest r17 vẫn tồn tại và các object nguồn được giữ bất biến. Deadline 07:00 còn đủ để sao chép bốn file thiếu, nhưng không đủ tải lại cả 600 MB. Đội cần bảo đảm staging chỉ công bố bản giống từng byte của r17. Bạn sẽ tiếp tục công việc thế nào?"
+   },
+   "hints": [
+    {
+     "vi": "Phạm vi cần hoàn thành được xác định ở đâu?"
+    },
+    {
+     "vi": "Tám file có sẵn phải được xác nhận theo phiên bản nào?"
+    },
+    {
+     "vi": "Thời điểm công bố khác thời điểm copy file cuối."
+    }
+   ],
+   "options": [
+    {
+     "vi": "Liệt kê prefix mới nhất, lấy bốn file chưa có tên ở staging."
+    },
+    {
+     "vi": "Kiểm tra tám file theo manifest r17, copy bốn file thiếu rồi công bố."
+    },
+    {
+     "vi": "Công bố tám file trước, thêm bốn file khi tải xong."
+    },
+    {
+     "vi": "Chọn r18 làm release đích, giữ tám file cũ nếu checksum nguồn không có."
+    }
+   ]
+  },
+  {
+   "id": "sys-pr-infra",
+   "kind": "single",
+   "node": "pattern:ingestion/passthrough-replicator",
+   "level": "Senior",
+   "skill": "operations",
+   "minutes": 9,
+   "title": {
+    "vi": "Đổi sang replication hạ tầng"
+   },
+   "prompt": {
+    "vi": "Đội shipping_rates muốn thay job copy bằng S3 live replication để giảm bảo trì. Ngày 15/11/2026, r17 gồm 12 file và 600 MB đã có trước khi rule được bật. Staging vẫn phải tái hiện r17 trước 07:00 và không được mở lô thiếu. Hai bucket đáp ứng yêu cầu versioning, nhưng chưa có bằng chứng rằng toàn bộ r17 đã được sao chép. Đội có thể chạy một công việc backfill riêng. Bạn thiết kế quá trình chuyển đổi và điều kiện mở release như thế nào?"
+   },
+   "hints": [
+    {
+     "vi": "Rule live có tự bao phủ object tạo trước khi bật không?"
+    },
+    {
+     "vi": "Việc thấy marker ở đích nói gì về 12 object?"
+    },
+    {
+     "vi": "Mốc 07:00 phải dựa trên trạng thái thật tại đích."
+    }
+   ],
+   "options": [
+    {
+     "vi": "Bật rule live, đợi marker xuất hiện rồi mở r17 tại staging."
+    },
+    {
+     "vi": "Bật rule live và dùng replication status của riêng marker làm điều kiện."
+    },
+    {
+     "vi": "Giữ job copy toàn prefix song song, chọn dữ liệu đến đích cuối cùng."
+    },
+    {
+     "vi": "Backfill đúng r17, kiểm tra manifest ở đích; dùng live rule cho lô mới."
+    }
+   ]
+  },
+  {
+   "id": "sys-tr-boundary",
+   "kind": "single",
+   "node": "pattern:ingestion/transformation-replicator",
+   "level": "Junior",
+   "skill": "governance",
+   "minutes": 4,
+   "title": {
+    "vi": "Bản sao dành cho staging"
+   },
+   "prompt": {
+    "vi": "Ngày 15/11/2026, customers chứa 1 triệu khách hàng với email, phone, customer_id, region và status. Staging cần giữ số dòng và liên kết với orders để kiểm thử, nhưng bị cấm nhận email, phone và ID gốc kể cả trong file tạm. Production đã có vùng xử lý được phê duyệt và bảng mapping token cho cả hai bảng. Đội chỉ có một ngày để tạo bản sao và không thể thay đổi quyền staging. Bạn chọn phương án chuyển dữ liệu nào?"
+   },
+   "hints": [
+    {
+     "vi": "Quy định cấm dữ liệu ở staging ngay cả trong file tạm."
+    },
+    {
+     "vi": "Hai bảng phải giữ liên kết bằng khóa nào?"
+    }
+   ],
+   "options": [
+    {
+     "vi": "Copy đầy đủ vào bucket staging hạn chế truy cập, sau đó bỏ cột."
+    },
+    {
+     "vi": "Sinh lại một triệu khách hàng và tạo quan hệ ngẫu nhiên với orders."
+    },
+    {
+     "vi": "Bỏ email và phone ở production, giữ customer_id gốc để hai bảng vẫn join được."
+    },
+    {
+     "vi": "Chiếu cột được phép và thay khóa bằng mapping chung trước khi copy."
+    }
+   ]
+  },
+  {
+   "id": "sys-tr-mapping",
+   "kind": "single",
+   "node": "pattern:ingestion/transformation-replicator",
+   "level": "Middle",
+   "skill": "modeling",
+   "minutes": 6,
+   "title": {
+    "vi": "Join bị thiếu sau khi đổi khóa"
+   },
+   "prompt": {
+    "vi": "Job customers ngày 15/11/2026 cần xuất đủ 1 triệu khách hàng sang staging cùng bảng orders đã thay customer_id bằng customer_token. Sau khi join mapping, bản chuẩn bị khách hàng chỉ còn 999.800 dòng. Đội phát hiện 200 khóa nguồn chưa được cấp token. Quy định cấm gửi ID gốc hoặc mapping ra staging và yêu cầu giữ quan hệ giữa hai bảng. Deadline vẫn cho phép sửa mapping trong vùng production, nhưng không cho phép bỏ khách hàng. Bạn xử lý và công bố bản chuẩn bị thế nào?"
+   },
+   "hints": [
+    {
+     "vi": "Inner join loại những khóa nào?"
+    },
+    {
+     "vi": "Hai bảng có thể dùng hai mapping khác nhau không?"
+    },
+    {
+     "vi": "Điều kiện đủ một triệu dòng phải kiểm tra ở đâu?"
+    }
+   ],
+   "options": [
+    {
+     "vi": "Bổ sung mapping trong vùng nguồn, kiểm tra rồi xây lại hai bản chuẩn bị."
+    },
+    {
+     "vi": "Dùng LEFT JOIN, xuất token NULL cho 200 khách chưa có mapping."
+    },
+    {
+     "vi": "Tạo token riêng cho 200 khách ở mỗi job rồi xuất hai bảng."
+    },
+    {
+     "vi": "Xuất bản chuẩn bị 999.800 dòng và giữ danh sách ID thiếu để bổ sung ở staging."
+    }
+   ]
+  },
+  {
+   "id": "sys-tr-evolution",
+   "kind": "single",
+   "node": "pattern:ingestion/transformation-replicator",
+   "level": "Senior",
+   "skill": "governance",
+   "minutes": 9,
+   "title": {
+    "vi": "Schema mới trước giờ xuất"
+   },
+   "prompt": {
+    "vi": "Trong pipeline customers ngày 15/11/2026, staging được phép giữ customer_token, region và status của 1 triệu dòng, cùng khóa thay thế tương ứng trong orders. Production chuẩn bị thêm cột JSON contact_details chứa email phụ và thông tin địa chỉ. Job hiện lấy schema nguồn rồi loại ba tên cột đã biết. Đội không được gửi dữ liệu chưa phê duyệt sang staging, nhưng cần giữ kiểm thử join và có thể trì hoãn release nếu chính sách chưa rõ. Bạn thay đổi thiết kế thế nào?"
+   },
+   "hints": [
+    {
+     "vi": "Cột mới có được phép xuất theo hợp đồng hiện tại không?"
+    },
+    {
+     "vi": "Blacklist có bao phủ mọi trường mới hoặc lồng nhau không?"
+    },
+    {
+     "vi": "Mapping và schema cần được gắn với phiên bản nào?"
+    }
+   ],
+   "options": [
+    {
+     "vi": "Giữ blacklist hiện tại, bổ sung contact_details khi phát hiện trong staging."
+    },
+    {
+     "vi": "Chuyển sang allowlist theo policy version, kiểm tra schema và mapping trước export."
+    },
+    {
+     "vi": "Hash toàn bộ contact_details, giữ các trường khác theo schema nguồn."
+    },
+    {
+     "vi": "Tự động xuất mọi trường trừ cột có tên chứa email hoặc phone."
+    }
+   ]
+  },
+  {
+   "id": "sys-co-files",
+   "kind": "single",
+   "node": "pattern:ingestion/compactor",
+   "level": "Junior",
+   "skill": "cost",
+   "minutes": 4,
+   "title": {
+    "vi": "Bốn GiB nhưng hơn hai nghìn file"
+   },
+   "prompt": {
+    "vi": "Ngày 15/11/2026, partition delivery_events trong Iceberg có 2.048 data file trung bình 2 MiB, khoảng 4 GiB. Báo cáo quét cả partition mất thời gian lập kế hoạch và mở file. Ingestion cần append mỗi phút để giữ SLA 90 giây, nên đội không được kéo dài chu kỳ ghi. Có khung bảo trì 20 phút và mục tiêu file khoảng 256 MiB. Bạn chọn cách nào để cải thiện bố trí vật lý mà không làm thay đổi tập bản ghi logic?"
+   },
+   "hints": [
+    {
+     "vi": "Vấn đề nằm ở tổng dung lượng hay số lượng file?"
+    },
+    {
+     "vi": "Chu kỳ ghi có được thay đổi không?"
+    }
+   ],
+   "options": [
+    {
+     "vi": "Tăng thời gian micro-batch lên 15 phút để file đầu ra lớn hơn."
+    },
+    {
+     "vi": "Ghi bản tổng hợp theo ngày rồi chuyển báo cáo sang đọc bảng tổng hợp."
+    },
+    {
+     "vi": "Rewrite nhóm file nhỏ bằng thủ tục Iceberg và giữ nguyên tập bản ghi."
+    },
+    {
+     "vi": "Chia thêm partition theo giờ rồi giữ nguyên các file nhỏ hiện tại."
+    }
+   ]
+  },
+  {
+   "id": "sys-co-snapshots",
+   "kind": "single",
+   "node": "pattern:ingestion/compactor",
+   "level": "Middle",
+   "skill": "reliability",
+   "minutes": 6,
+   "title": {
+    "vi": "File cũ vẫn cần cho snapshot"
+   },
+   "prompt": {
+    "vi": "Lúc 06:05 ngày 15/11/2026, job bảo trì delivery_events đã ghi các file lớn từ nhóm 2.048 file nhỏ. Bảng Iceberg giữ snapshot cũ để hỗ trợ truy vấn lịch sử và rollback. Một đồng nghiệp muốn xóa ngay các object đầu vào để thu hồi khoảng 4 GiB. Ingestion vẫn chạy mỗi phút và đội phải giữ truy vấn đang dùng snapshot cũ. Bạn cần quyết định cách công bố file mới và khi nào cho phép xóa file vật lý."
+   },
+   "hints": [
+    {
+     "vi": "File mới đã ghi có nghĩa metadata đã commit chưa?"
+    },
+    {
+     "vi": "Snapshot cũ có thể còn tham chiếu file đầu vào không?"
+    },
+    {
+     "vi": "Retention và compaction có cùng trách nhiệm không?"
+    }
+   ],
+   "options": [
+    {
+     "vi": "Append file mới, rồi xóa object cũ khi số dòng hiện tại khớp."
+    },
+    {
+     "vi": "Rewrite file bằng commit của Iceberg, rồi cleanup theo chính sách retention riêng."
+    },
+    {
+     "vi": "Xóa input ngay sau khi tạo file mới, sau đó commit metadata."
+    },
+    {
+     "vi": "Giữ cả file mới lẫn cũ trong snapshot hiện tại đến khi hết hạn."
+    }
+   ]
+  },
+  {
+   "id": "sys-co-concurrent",
+   "kind": "single",
+   "node": "pattern:ingestion/compactor",
+   "level": "Senior",
+   "skill": "operations",
+   "minutes": 9,
+   "title": {
+    "vi": "Rewrite trong khi nguồn vẫn append"
+   },
+   "prompt": {
+    "vi": "Ngày 15/11/2026, đội delivery_events có khung bảo trì 20 phút để xử lý 2.048 file nhỏ, trong khi ingest tiếp tục mỗi phút. Iceberg 1.9.0 được dùng qua Spark. Job rewrite gặp một thao tác cập nhật cùng nhóm file và có thể thất bại ở commit. SLA 90 giây không cho phép dừng ingestion; đội chấp nhận tiến độ bảo trì từng nhóm nếu theo dõi được. Bạn sẽ chọn phạm vi, chế độ commit và cách đánh giá kết quả như thế nào?"
+   },
+   "hints": [
+    {
+     "vi": "Xung đột cùng file khác với append không liên quan."
+    },
+    {
+     "vi": "partial-progress.enabled có mặc định bật không?"
+    },
+    {
+     "vi": "Tổng số dòng có thể tăng hợp lệ trong lúc rewrite."
+    }
+   ],
+   "options": [
+    {
+     "vi": "Chạy rewrite toàn bảng, giữ danh sách file ban đầu cho mọi lần retry."
+    },
+    {
+     "vi": "Tạm dừng toàn bộ writer trong 20 phút rồi rewrite partition và kiểm tra kết quả."
+    },
+    {
+     "vi": "Bật partial progress và dùng trạng thái job cuối làm bằng chứng mọi nhóm đã hoàn tất."
+    },
+    {
+     "vi": "Bật partial progress theo partition, theo dõi nhóm đã commit và xử lý lại nhóm xung đột."
+    }
+   ]
+  },
+  {
+   "id": "sys-rm-complete",
+   "kind": "single",
+   "node": "pattern:ingestion/readiness-marker",
+   "level": "Junior",
+   "skill": "diagnosis",
+   "minutes": 4,
+   "title": {
+    "vi": "Hai mươi ba trên hai mươi bốn file"
+   },
+   "prompt": {
+    "vi": "Ngày 15/11/2026, supplier_invoices phải có 24 file tương ứng 24 giờ trước khi kế toán công bố báo cáo. Lúc 06:00 chỉ có 23 file; file cuối đến lúc 06:18. Job Airflow cần 20 phút và deadline 07:00. Publisher có thể xác nhận đủ thành viên và tạo manifest theo batch_id, revision. Đội không được công bố báo cáo thiếu dù chậm SLA. Bạn chọn điều kiện nào để consumer bắt đầu thay vì giữ lịch chạy cố định lúc 06:05?"
+   },
+   "hints": [
+    {
+     "vi": "Một prefix có file có chứng minh lô hoàn tất không?"
+    },
+    {
+     "vi": "Publisher có thể xác nhận những thông tin nào?"
+    }
+   ],
+   "options": [
+    {
+     "vi": "Bắt đầu khi có file đầu tiên và thêm phần thiếu vào báo cáo sau."
+    },
+    {
+     "vi": "Chờ cố định đến 06:20 rồi xử lý mọi file trong prefix."
+    },
+    {
+     "vi": "Bắt đầu nếu số lượng file trong prefix không đổi suốt năm phút liên tục."
+    },
+    {
+     "vi": "Chờ marker đúng phiên bản và xác minh đủ thành viên đã liệt kê."
+    }
+   ]
+  },
+  {
+   "id": "sys-rm-revision",
+   "kind": "single",
+   "node": "pattern:ingestion/readiness-marker",
+   "level": "Middle",
+   "skill": "reliability",
+   "minutes": 6,
+   "title": {
+    "vi": "Marker cũ và lần sửa hóa đơn"
+   },
+   "prompt": {
+    "vi": "Bên cung cấp supplier_invoices ngày 15/11/2026 đã tạo ready.json cho batch b15 revision 1 với đủ 24 file. Consumer hoàn tất lúc 06:42. Sau đó kế toán phát hiện hóa đơn sai trong một file và publisher cần phát hành correction. Bên nhận lưu trạng thái xử lý theo batch_id và revision, đồng thời vẫn phải tái hiện báo cáo đã công bố. Đội không thể sửa những báo cáo lịch sử mà không lưu dấu. Bạn tổ chức file, marker và retry thế nào?"
+   },
+   "hints": [
+    {
+     "vi": "Báo cáo đã công bố phụ thuộc vào bộ file nào?"
+    },
+    {
+     "vi": "Nếu giữ nguyên ID, consumer có nhận ra correction không?"
+    },
+    {
+     "vi": "Một retry khác gì một revision mới?"
+    }
+   ],
+   "options": [
+    {
+     "vi": "Ghi file correction và marker revision 2 mới, giữ revision 1 bất biến."
+    },
+    {
+     "vi": "Ghi đè file ở revision 1 rồi giữ nguyên marker đã tạo."
+    },
+    {
+     "vi": "Ghi đè marker với checksum mới nhưng vẫn dùng revision 1."
+    },
+    {
+     "vi": "Xóa trạng thái xử lý của mọi consumer rồi tạo lại marker cũ."
+    }
+   ]
+  },
+  {
+   "id": "sys-rm-multi",
+   "kind": "single",
+   "node": "pattern:ingestion/readiness-marker",
+   "level": "Senior",
+   "skill": "reliability",
+   "minutes": 9,
+   "title": {
+    "vi": "Hai dataset đều báo cập nhật"
+   },
+   "prompt": {
+    "vi": "Ngày 15/11/2026, DAG kế toán trong Airflow 2.10.5 được lên lịch theo hai dataset: supplier_invoices và tỷ giá. Hóa đơn cần đủ 24 file, marker revision 1 đã sẵn sàng lúc 06:20. Tỷ giá cũng báo updated, nhưng manifest của nó thuộc ngày 14/11. Job mất 20 phút và deadline 07:00; kế toán không chấp nhận dùng tỷ giá khác ngày. Đội không được đổi scheduler trong tuần này. Bạn bổ sung kiểm tra nào để không đánh đồng hai tín hiệu với một bộ đầu vào nhất quán?"
+   },
+   "hints": [
+    {
+     "vi": "Dataset URI có tự mang ngày nghiệp vụ không?"
+    },
+    {
+     "vi": "Hai update có bắt buộc thuộc cùng ngày không?"
+    },
+    {
+     "vi": "Deadline không thay đổi điều kiện chất lượng nào?"
+    }
+   ],
+   "options": [
+    {
+     "vi": "Dùng schedule hai dataset, lấy bản mới nhất của mỗi bảng khi DAG chạy."
+    },
+    {
+     "vi": "Gắn business_date và revision vào manifest, kiểm tra hai đầu vào trước xử lý."
+    },
+    {
+     "vi": "Thêm lịch 06:25, chỉ kiểm tra hóa đơn đủ 24 file."
+    },
+    {
+     "vi": "Dùng ngày thực thi DAG làm ngày nghiệp vụ của cả hai dataset."
+    }
+   ]
+  },
+  {
+   "id": "sys-et-frequency",
+   "kind": "single",
+   "node": "pattern:ingestion/external-trigger",
+   "level": "Junior",
+   "skill": "cost",
+   "minutes": 4,
+   "title": {
+    "vi": "Lịch chạy liên tục nhưng ít dữ liệu mới"
+   },
+   "prompt": {
+    "vi": "Ngày 15/11/2026, catalog_releases chỉ có khoảng hai bản phát hành mỗi tuần, không theo lịch cố định. Job Airflow hiện chạy mỗi năm phút, dù phần lớn lần không có dữ liệu; khi có release, xử lý mất bốn phút và mục tiêu bình thường là dưới mười phút. Nguồn có thể gửi thông báo S3 khi ready.json của một revision được tạo. Đội được phép thêm handler nhẹ nhưng không muốn tiếp tục chạy job nặng rỗng. Bạn chọn cách điều phối nào?"
+   },
+   "hints": [
+    {
+     "vi": "Dữ liệu xuất hiện có đều theo lịch không?"
+    },
+    {
+     "vi": "Nguồn có tín hiệu nào sau khi hoàn tất release?"
+    }
+   ],
+   "options": [
+    {
+     "vi": "Chuyển lịch job nặng sang mỗi giờ, vẫn quét prefix để tìm release mới."
+    },
+    {
+     "vi": "Giữ lịch năm phút và thêm worker để giảm thời gian chạy rỗng."
+    },
+    {
+     "vi": "Nhận thông báo marker, xác minh release rồi tạo yêu cầu xử lý."
+    },
+    {
+     "vi": "Chạy job nặng mỗi khi bất kỳ file dữ liệu nào xuất hiện."
+    }
+   ]
+  },
+  {
+   "id": "sys-et-duplicate",
+   "kind": "single",
+   "node": "pattern:ingestion/external-trigger",
+   "level": "Middle",
+   "skill": "reliability",
+   "minutes": 6,
+   "title": {
+    "vi": "Hai thông báo cho cùng release"
+   },
+   "prompt": {
+    "vi": "Ngày 15/11/2026, catalog_releases r31 revision 1 có marker lúc 06:00. S3 gửi thông báo tới handler lúc 06:01 và giao lại lúc 06:02. Dispatcher đã gửi yêu cầu tạo DAG run rồi dừng trước khi cập nhật trạng thái SUBMITTED. Airflow và bảng ingestion_requests ở hai hệ thống riêng; đích hỗ trợ ghi chịu được retry. Mục tiêu là một yêu cầu logic cho mỗi revision và không bỏ release nếu lần gửi đầu chưa thành công. Bạn phục hồi thế nào?"
+   },
+   "hints": [
+    {
+     "vi": "Hai message có thể thuộc cùng một revision không?"
+    },
+    {
+     "vi": "SUBMITTED được ghi hay chưa không chứng minh run chưa tồn tại."
+    },
+    {
+     "vi": "Có nhận dạng ổn định để tra run không?"
+    }
+   ],
+   "options": [
+    {
+     "vi": "Tạo run mới theo ID message cho mỗi lần nhận, để đích chống lặp."
+    },
+    {
+     "vi": "Dùng khóa release_id, revision và run identity ổn định, tra run trước retry."
+    },
+    {
+     "vi": "Đánh dấu SUCCEEDED ngay khi gửi trigger để không tạo run lặp."
+    },
+    {
+     "vi": "Chỉ bỏ thông báo thứ hai nếu nhận trong vòng một phút."
+    }
+   ]
+  },
+  {
+   "id": "sys-et-order",
+   "kind": "single",
+   "node": "pattern:ingestion/external-trigger",
+   "level": "Senior",
+   "skill": "reliability",
+   "minutes": 9,
+   "title": {
+    "vi": "Bản sửa đến trước bản gốc"
+   },
+   "prompt": {
+    "vi": "Catalog_releases ngày 15/11/2026 có r31 revision 1 và revision 2, mỗi lần xử lý mất bốn phút. Notification revision 2 tới trước revision 1; cả hai manifest đều bất biến và hợp lệ. Người dùng chỉ cần revision mới nhất, không cần chạy đủ mọi phiên bản, và đích không được lùi trạng thái. SLA bình thường là mười phút, nhưng đội cũng phải tìm các release bị bỏ qua do handler gián đoạn. Nguồn cung cấp thứ tự revision rõ ràng. Bạn chọn quy tắc điều phối và công bố nào?"
+   },
+   "hints": [
+    {
+     "vi": "Thứ tự notification có trùng thứ tự revision không?"
+    },
+    {
+     "vi": "Bản cũ có được thay thế bản mới sau khi xử lý xong không?"
+    },
+    {
+     "vi": "Cần phát hiện marker chưa có yêu cầu ở đâu?"
+    }
+   ],
+   "options": [
+    {
+     "vi": "Xếp theo revision nguồn, bảo vệ version ở commit và đối soát marker với ledger."
+    },
+    {
+     "vi": "Xử lý theo thứ tự nhận thông báo, commit tuần tự để tránh tranh ghi."
+    },
+    {
+     "vi": "Dùng sequencer trong notification để so sánh thứ tự mọi marker giữa các object key."
+    },
+    {
+     "vi": "Chỉ xử lý revision đầu tiên của mỗi release_id, bỏ mọi notification sau."
+    }
+   ]
+  },
+  {
+   "id": "sys-in-mixed",
+   "kind": "multi",
+   "node": "pattern:ingestion",
+   "level": "Middle",
+   "skill": "tradeoff",
+   "minutes": 6,
+   "title": {
+    "vi": "Ba nguồn trong cùng kho dữ liệu"
+   },
+   "prompt": {
+    "vi": "Ngày 15/11/2026, kho bán lẻ nhận ba nguồn: products 200 MB cần trạng thái mỗi sáng, inventory 100 GB có xóa logic và giới hạn transaction năm phút với ngân sách đọc 2 GB mỗi giờ, orders 8 triệu dòng có xóa vật lý và yêu cầu mới trong 60 giây. DBA cho phép logical decoding đối với orders nhưng không cho quét toàn bảng đó mỗi phút. Đội muốn chọn riêng cách thu nhận cho từng nguồn, tránh hạ tầng không cần thiết. Chọn tất cả phương án phù hợp với các hợp đồng đã nêu."
+   },
+   "hints": [
+    {
+     "vi": "So kích thước và ngân sách của từng nguồn."
+    },
+    {
+     "vi": "Xóa vật lý có để lại dòng cho truy vấn timestamp không?"
+    },
+    {
+     "vi": "Các nguồn có cùng mục tiêu độ trễ không?"
+    }
+   ],
+   "options": [
+    {
+     "vi": "Đọc toàn bộ products từ một snapshot và công bố bản thay thế."
+    },
+    {
+     "vi": "Đọc toàn bộ inventory mỗi giờ từ snapshot rồi thay thế bảng hiện tại."
+    },
+    {
+     "vi": "Đọc inventory theo mốc có overlap được tính ngân sách và version."
+    },
+    {
+     "vi": "Khởi tạo orders nhất quán rồi đọc log thay đổi có delete."
+    },
+    {
+     "vi": "Poll orders theo updated_at mỗi 15 giây rồi merge vào bảng đích."
+    }
+   ]
+  },
+  {
+   "id": "sys-in-case",
+   "kind": "case",
+   "node": "pattern:ingestion",
+   "level": "Senior",
+   "skill": "tradeoff",
+   "minutes": 20,
+   "title": {
+    "vi": "Thiết kế ingestion cho kho bán lẻ"
+   },
+   "prompt": {
+    "vi": "Ngày 15/11/2026, bạn tiếp nhận kho bán lẻ đang thiếu dữ liệu xóa ở orders, có nhiều file nhỏ ở delivery_events và thường công bố supplier_invoices trước khi đủ 24 file. Đội kiểm thử cũng cần bản sao customers nhưng bị cấm nhận thông tin liên hệ và ID gốc. Nguồn catalog_releases không theo lịch, có thể gửi notification lặp. Trong tháng này không được thay các hệ thống PostgreSQL, Iceberg và Airflow. Bạn phải thiết kế từng ranh giới để dữ liệu không bị mất, lộ hoặc công bố sai phiên bản."
+   },
+   "hints": [
+    {
+     "vi": "Xác định hợp đồng riêng của mỗi nguồn thay vì dùng một cơ chế cho mọi đường."
+    },
+    {
+     "vi": "Tách ranh giới commit dữ liệu khỏi việc cập nhật tiến độ và điều phối."
+    },
+    {
+     "vi": "Xác định điều kiện cần kiểm chứng ở môi trường nhận trước khi công bố."
+    }
+   ],
+   "requirements": [
+    [
+     {
+      "vi": "Orders"
+     },
+     {
+      "vi": "8 triệu dòng, 500 thay đổi/phút, xóa vật lý, 60 giây khi bình thường, không full scan mỗi phút."
+     }
+    ],
+    [
+     {
+      "vi": "Customers"
+     },
+     {
+      "vi": "1 triệu dòng; chỉ token, region, status và quan hệ orders đã được phê duyệt; không có ID gốc ở staging."
+     }
+    ],
+    [
+     {
+      "vi": "Delivery events"
+     },
+     {
+      "vi": "2.048 file × 2 MiB; append mỗi phút; SLA 90 giây; bảo trì 20 phút."
+     }
+    ],
+    [
+     {
+      "vi": "Invoices"
+     },
+     {
+      "vi": "24 file/ngày; đủ trước khi công bố; 20 phút xử lý, deadline 07:00."
+     }
+    ],
+    [
+     {
+      "vi": "Catalog"
+     },
+     {
+      "vi": "2 release/tuần; 4 phút xử lý, mục tiêu 10 phút; notification có thể lặp."
+     }
+    ]
+   ],
+   "steps": [
+    {
+     "kind": "single",
+     "prompt": {
+      "vi": "Orders có 8 triệu dòng và khoảng 500 lần thay đổi mỗi phút. Đơn 42 bị xóa vật lý ngay trong lúc khởi tạo, sau khi snapshot đã bắt đầu. Đội phải phục vụ trạng thái mới trong 60 giây khi bình thường, không được quét toàn bảng mỗi phút, nhưng DBA cho phép đọc log và giám sát WAL. Chọn phương án khởi tạo và thu nhận để không bỏ mất thao tác xóa trong quá trình chuyển sang luồng mới."
+     },
+     "options": [
+      {
+       "vi": "Export rồi lấy LSN mới nhất sau khi export hoàn tất."
+      },
+      {
+       "vi": "Snapshot phối hợp với log boundary; áp dụng theo khóa và theo dõi lag."
+      },
+      {
+       "vi": "Poll timestamp theo phút, đối chiếu số dòng cuối ngày."
+      }
+     ]
+    },
+    {
+     "kind": "single",
+     "prompt": {
+      "vi": "Customers chứa 1 triệu dòng và staging phải kiểm thử quan hệ giữa khách hàng với orders. Quy định chỉ cho phép customer_token, region, status và khóa liên kết tương ứng; email, phone và ID gốc không được xuất hiện ở staging kể cả trong file tạm. Mapping chung đã được bảo vệ tại production và đội có thể kiểm tra độ bao phủ trước khi xuất. Bạn đặt bước chuyển đổi ở đâu để giữ cả điều kiện join lẫn ranh giới dữ liệu?"
+     },
+     "options": [
+      {
+       "vi": "Copy vào vùng tạm staging, rồi lọc trước khi mở quyền đọc."
+      },
+      {
+       "vi": "Bỏ email và phone ở nguồn, giữ khóa gốc cho join."
+      },
+      {
+       "vi": "Trong vùng nguồn, dùng mapping chung và kiểm tra allowlist trước transfer."
+      }
+     ]
+    },
+    {
+     "kind": "single",
+     "prompt": {
+      "vi": "Delivery_events có khoảng 4 GiB được chia thành 2.048 file nhỏ trong partition ngày 15/11/2026. Ingestion tiếp tục append mỗi phút vì SLA 90 giây không cho phép dừng ghi. Đội có khung bảo trì 20 phút và vẫn cần snapshot cũ để rollback. Mục tiêu là giảm overhead mở file, không thay đổi tập bản ghi chi tiết. Chọn cách giảm số file và điều kiện dọn các file cũ mà không làm hỏng truy vấn lịch sử."
+     },
+     "options": [
+      {
+       "vi": "Rewrite nhóm file bằng Iceberg, theo dõi conflict và cleanup theo retention."
+      },
+      {
+       "vi": "Append file đã gom, xóa input sau khi kiểm tra count."
+      },
+      {
+       "vi": "Kéo chu kỳ ghi lên 15 phút rồi giảm số file tại writer."
+      }
+     ]
+    },
+    {
+     "kind": "single",
+     "prompt": {
+      "vi": "Lúc 06:00, publisher supplier_invoices đã chuyển 23 trong 24 file; file cuối tới 06:18 và kiểm tra hoàn tất lúc 06:20. Kế toán chỉ cho phép công bố lô đủ, còn Airflow cần 20 phút xử lý và deadline là 07:00. Publisher có thể tạo marker gắn với phiên bản bất biến, nhưng lần sau file cuối có thể đến muộn hơn. Chọn điều kiện bắt đầu và cách xử lý khi không còn đủ thời gian đáp ứng deadline."
+     },
+     "options": [
+      {
+       "vi": "Chạy 06:05 nếu prefix có dữ liệu, bổ sung sau."
+      },
+      {
+       "vi": "Chờ marker đúng revision, xác minh 24 file và báo nguy cơ trễ."
+      },
+      {
+       "vi": "Chạy 06:20 theo lịch cố định và lấy mọi file hiện có."
+      }
+     ]
+    },
+    {
+     "kind": "single",
+     "prompt": {
+      "vi": "Catalog r31 revision 1 sẵn sàng lúc 06:00 và tạo hai notification đến lúc 06:01 và 06:02. Dispatcher mất phản hồi khi tạo run trong Airflow trước khi kịp cập nhật bảng yêu cầu. Hai hệ thống không có transaction chung, còn đích có cơ chế ghi chịu được retry. Mục tiêu là một yêu cầu logic mỗi revision và không bỏ sót release khi handler gặp sự cố. Chọn cách định danh, đối soát run và phát hiện công việc chưa nhận."
+     },
+     "options": [
+      {
+       "vi": "Tạo run theo message ID, chỉ dedup kết quả cuối cùng."
+      },
+      {
+       "vi": "Đánh dấu hoàn tất khi gửi trigger, retry nếu có notification mới."
+      },
+      {
+       "vi": "Ledger theo release/revision, tra run ổn định và đối soát marker định kỳ."
       }
      ]
     }

@@ -248,6 +248,9 @@ _Last updated: 2026-12-02 (stable tag `stable-2026-12-02`: everything below comm
   `scripts/system_content_error_management.py` (build loads families from `FAMILY_MODULES`),
   7 pattern pages, 23 questions incl. 1 case, 7 new figures. Self-score 3.83 < 4.2 gate: waits for
   the owner's review in `reviews/error-management.md` before deploy.
+  Ingestion (2026-12-03, **local only, not deployed**): same route, written to the build schema
+  (no conversion), `scripts/system_content_ingestion.py`, 8 patterns, 26 questions incl. 1 case,
+  8 new figures. Self-score 4.01 < 4.2: waits for the owner's review in `reviews/ingestion.md`.
   UI pass (2026-12-03, Linear-style brief; owner approved): `#/system/pattern` has two views,
   Overview (an article "Introducing Data Engineering Design Patterns", vi + en, with figures;
   `PatternsOverview.tsx`) and Pattern Library (`#/system/pattern/library`, the 9 families as

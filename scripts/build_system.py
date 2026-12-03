@@ -40,6 +40,14 @@ FIGURES = {
     "dirty-partitions",
     "filter-reasons",
     "checkpoint-replay",
+    "full-load-publish",
+    "incremental-boundary",
+    "cdc-bootstrap",
+    "passthrough-version",
+    "transformed-replica",
+    "compact-files",
+    "readiness-gate",
+    "event-trigger-ledger",
 }
 NODE_KINDS = ("group", "pattern")
 REQUIRED = (
@@ -60,7 +68,7 @@ OPTIONAL_TEXT = ("changes_when", "follow_up", "spoken")
 
 
 # One module per pattern family after Idempotency (which lives in system_content.py).
-FAMILY_MODULES = ("system_content_error_management",)
+FAMILY_MODULES = ("system_content_error_management", "system_content_ingestion")
 
 
 def load():

@@ -675,6 +675,427 @@ const FIGURES: Record<string, (props: { n: number }) => ReactNode> = {
       </table>
     </Fig>
   ),
+  "full-load-publish": ({ n }) => (
+    <Fig
+      n={n}
+      caption={{
+        vi: "Bản chuẩn bị được kiểm tra xong mới thay bản đang phục vụ, trong một transaction. Nếu job lỗi trước COMMIT, người đọc vẫn thấy 100.200 dòng của hôm qua.",
+        en: "The candidate replaces the published table only after validation, in one transaction. If the load fails before COMMIT, readers still see yesterday's 100,200 rows.",
+      }}
+    >
+      <Stages
+        items={[
+          {
+            label: "Source snapshot",
+            box: (
+              <>
+                <strong>100,000 rows</strong>
+                <small>200 MB · REPEATABLE READ</small>
+              </>
+            ),
+          },
+          {
+            label: "Staging",
+            box: (
+              <>
+                <code>products_stage</code>
+                <small>count, key, schema checked</small>
+              </>
+            ),
+          },
+          {
+            label: "Published table",
+            box: (
+              <>
+                <code>products_current</code>
+                <small>100,200 → 100,000 at COMMIT</small>
+              </>
+            ),
+            tone: "is-ok",
+          },
+        ]}
+      />
+      <p className="rf-branch">
+        <span aria-hidden="true">↳</span> failed load → previous version stays: 100,200 rows
+      </p>
+    </Fig>
+  ),
+  "incremental-boundary": ({ n }) => (
+    <Fig
+      n={n}
+      caption={{
+        vi: "Item 81 mang timestamp 05:58 nhưng commit lúc 06:03. Đọc nghiêm ngặt sau 06:00 bỏ sót nó; đoạn chồng lấn từ 05:50 lấy lại được.",
+        en: "Item 81 carries timestamp 05:58 but commits at 06:03. A strict read after 06:00 misses it; the overlap from 05:50 picks it up.",
+      }}
+    >
+      <table className="rf-grid">
+        <thead>
+          <tr>
+            <th>Time</th>
+            <th>Item 81</th>
+            <th>Read range</th>
+            <th>Result</th>
+            <th>Cursor</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>06:00</td>
+            <td>updated 05:58, uncommitted</td>
+            <td>up to 06:00</td>
+            <td>not visible</td>
+            <td>06:00</td>
+          </tr>
+          <tr>
+            <td>06:03</td>
+            <td>commits</td>
+            <td>—</td>
+            <td>—</td>
+            <td>06:00</td>
+          </tr>
+          <tr>
+            <td>07:00</td>
+            <td>—</td>
+            <td>
+              <code>updated_at &gt; 06:00</code>
+            </td>
+            <td className="is-bad">missed</td>
+            <td>07:00</td>
+          </tr>
+          <tr>
+            <td>07:00</td>
+            <td>—</td>
+            <td>
+              <code>[05:50, 07:00)</code> overlap
+            </td>
+            <td className="is-good">read, version-checked</td>
+            <td>07:00 after write</td>
+          </tr>
+        </tbody>
+      </table>
+    </Fig>
+  ),
+  "cdc-bootstrap": ({ n }) => (
+    <Fig
+      n={n}
+      caption={{
+        vi: "Hàng trên: snapshot và log nối đúng ranh giới, nên đơn 42 bị xóa ở đích. Hàng dưới: log bắt đầu sau lần xóa, đơn 42 còn lại sai.",
+        en: "Top: snapshot and log meet at one boundary, so order 42 is removed downstream. Bottom: the log starts after the delete, and order 42 wrongly survives.",
+      }}
+    >
+      <Stages
+        items={[
+          {
+            label: "Initial snapshot",
+            box: (
+              <>
+                <code>order 42 = NEW</code>
+                <small>ends at log boundary</small>
+              </>
+            ),
+          },
+          {
+            label: "Change log",
+            box: (
+              <>
+                <small>06:01 UPDATE PAID</small>
+                <small>06:02 DELETE</small>
+              </>
+            ),
+          },
+          {
+            label: "Apply in order",
+            box: (
+              <>
+                <small>NEW → PAID</small>
+                <strong>removed</strong>
+              </>
+            ),
+            tone: "is-ok",
+          },
+        ]}
+      />
+      <div className="rf-gap" />
+      <Stages
+        items={[
+          {
+            label: "Export at 06:00",
+            box: <code>order 42 = NEW</code>,
+          },
+          {
+            label: "Late log start",
+            box: (
+              <>
+                <small>from 06:03</small>
+                <small>missing changes</small>
+              </>
+            ),
+            tone: "is-risk",
+          },
+          {
+            label: "Destination",
+            box: (
+              <>
+                <code>order 42 = NEW</code>
+                <small>should be gone</small>
+              </>
+            ),
+            tone: "is-risk",
+          },
+        ]}
+      />
+    </Fig>
+  ),
+  "passthrough-version": ({ n }) => (
+    <Fig
+      n={n}
+      caption={{
+        vi: "Sao chép theo manifest r17, không theo prefix. Khi job dừng ở 8/12, lần chạy lại chỉ lấy 4 file còn thiếu; r18 xuất hiện lúc 06:20 không bao giờ lọt vào.",
+        en: "Copy by the r17 manifest, not the prefix. When the job stops at 8 of 12, the retry fetches only the 4 missing files; r18, which appears at 06:20, never gets in.",
+      }}
+    >
+      <Stages
+        items={[
+          {
+            label: "Manifest r17",
+            box: (
+              <>
+                <Files n={4} />
+                <small>12 files · 600 MB</small>
+              </>
+            ),
+          },
+          {
+            label: "Copy by manifest",
+            box: (
+              <>
+                <small>8 confirmed, 4 pending</small>
+                <strong>12 / 12</strong>
+              </>
+            ),
+          },
+          {
+            label: "Verify checksums",
+            box: <small>every member vs manifest</small>,
+          },
+          {
+            label: "Publish r17",
+            box: <code>staging r17</code>,
+            tone: "is-ok",
+          },
+        ]}
+      />
+      <p className="rf-branch">
+        <span aria-hidden="true">↳</span> 06:20 <code>r18</code> lands in the same prefix, not in
+        the r17 manifest → not copied
+      </p>
+    </Fig>
+  ),
+  "transformed-replica": ({ n }) => (
+    <Fig
+      n={n}
+      caption={{
+        vi: "Phép chiếu và thay khóa chạy trong production. Chỉ token, region và status vượt ranh giới; orders dùng cùng mapping nên vẫn join được.",
+        en: "Projection and key replacement run inside production. Only token, region and status cross the boundary; orders use the same mapping, so joins still work.",
+      }}
+    >
+      <span className="rf-stage-label">Production: customers</span>
+      <table className="rf-grid">
+        <thead>
+          <tr>
+            <th>customer_id</th>
+            <th>email</th>
+            <th>phone</th>
+            <th>region</th>
+            <th>status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td className="is-bad">10042</td>
+            <td className="is-bad">a@example.com</td>
+            <td className="is-bad">0901…</td>
+            <td>North</td>
+            <td>active</td>
+          </tr>
+        </tbody>
+      </table>
+      <p className="rf-branch">
+        <span aria-hidden="true">↓</span> project + join <code>customer_tokens</code> inside
+        production, validate, then cross the trust boundary
+      </p>
+      <span className="rf-stage-label">Staging: customers replica</span>
+      <table className="rf-grid">
+        <thead>
+          <tr>
+            <th>customer_token</th>
+            <th>region</th>
+            <th>status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td className="is-good">tk_7f3a</td>
+            <td>North</td>
+            <td>active</td>
+          </tr>
+        </tbody>
+      </table>
+      <p className="rf-branch">
+        <span aria-hidden="true">↳</span> checks: 1,000,000 rows · unique tokens · allowed columns
+        only; the mapping never leaves production
+      </p>
+    </Fig>
+  ),
+  "compact-files": ({ n }) => (
+    <Fig
+      n={n}
+      caption={{
+        vi: "Rewrite thay tham chiếu file trong một commit metadata. Snapshot cũ vẫn trỏ tới file cũ; chỉ chính sách retention mới xóa chúng.",
+        en: "A rewrite swaps file references in one metadata commit. The old snapshot still points at the old files; only the retention policy removes them.",
+      }}
+    >
+      <Stages
+        items={[
+          {
+            label: "Snapshot A",
+            box: (
+              <>
+                <Files n={8} />
+                <small>2,048 files · 2 MiB avg · ≈4 GiB</small>
+              </>
+            ),
+          },
+          {
+            label: "Rewrite files",
+            box: (
+              <>
+                <code>rewrite_data_files</code>
+                <small>target 256 MiB</small>
+              </>
+            ),
+          },
+          {
+            label: "Snapshot B",
+            box: (
+              <>
+                <Files n={2} />
+                <small>≈16 files (estimate)</small>
+              </>
+            ),
+            tone: "is-ok",
+          },
+        ]}
+      />
+      <p className="rf-branch">
+        <span aria-hidden="true">↳</span> retained snapshot A keeps the old files → removed later by{" "}
+        <code>expire_snapshots</code>, not at the rewrite commit
+      </p>
+    </Fig>
+  ),
+  "readiness-gate": ({ n }) => (
+    <Fig
+      n={n}
+      caption={{
+        vi: "Consumer bắt đầu khi có marker của đúng lô và revision, không theo giờ chạy hay việc thấy file. 06:40 là mốc cảnh báo cuối để còn đủ 20 phút xử lý.",
+        en: "The consumer starts on the marker for the right batch and revision, not on a clock time or the sight of files. 06:40 is the last alert point that still leaves 20 minutes to process.",
+      }}
+    >
+      <table className="rf-grid">
+        <thead>
+          <tr>
+            <th>Time</th>
+            <th>Delivery</th>
+            <th>Consumer</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>06:00</td>
+            <td>23 of 24 files</td>
+            <td className="is-bad">waits (not ready)</td>
+          </tr>
+          <tr>
+            <td>06:18</td>
+            <td>24 of 24 files</td>
+            <td>waits for marker</td>
+          </tr>
+          <tr>
+            <td>06:20</td>
+            <td>
+              <code>ready.json</code>: batch_id, revision, file list, checksums
+            </td>
+            <td className="is-good">may start</td>
+          </tr>
+          <tr>
+            <td>06:22</td>
+            <td>—</td>
+            <td>starts, verifies members</td>
+          </tr>
+          <tr>
+            <td>06:42</td>
+            <td>—</td>
+            <td className="is-good">report published</td>
+          </tr>
+          <tr>
+            <td className="rf-grid-note" colSpan={3}>
+              06:40 no time buffer left · 07:00 deadline
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </Fig>
+  ),
+  "event-trigger-ledger": ({ n }) => (
+    <Fig
+      n={n}
+      caption={{
+        vi: "Hai thông báo cho cùng r31 revision 1 gộp thành một dòng trong ledger. Gửi run chưa phải hoàn tất: SUCCEEDED chỉ được ghi sau khi kiểm tra kết quả đã công bố.",
+        en: "Two notifications for r31 revision 1 collapse into one ledger row. Submitting a run is not completion: SUCCEEDED is written only after the published result is checked.",
+      }}
+    >
+      <Stages
+        items={[
+          {
+            label: "Notifications",
+            box: (
+              <>
+                <small>06:01 ready r31 v1</small>
+                <small>06:02 same, again</small>
+              </>
+            ),
+          },
+          {
+            label: "Request ledger",
+            box: (
+              <>
+                <code>r31 / 1</code>
+                <small>one row · PENDING</small>
+              </>
+            ),
+          },
+          {
+            label: "Airflow run",
+            box: (
+              <>
+                <small>stable run id</small>
+                <small>SUBMITTED</small>
+              </>
+            ),
+          },
+          {
+            label: "Verify publication",
+            box: <strong>SUCCEEDED</strong>,
+            tone: "is-ok",
+          },
+        ]}
+      />
+      <p className="rf-branch">
+        <span aria-hidden="true">↳</span> response lost after submit → look up the run by its id
+        before submitting again; periodic reconciliation compares markers with the ledger
+      </p>
+    </Fig>
+  ),
 };
 
 /** The figure a reading names, or nothing for a name that does not exist. */
