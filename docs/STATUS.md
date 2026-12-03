@@ -10,7 +10,7 @@ _Last updated: 2026-12-02 (stable tag `stable-2026-12-02`: everything below comm
   Oracle VM `chalkline`, ap-tokyo-1, 2 OCPU / 12 GB, 1 uvicorn worker).
 - Deploy: `deploy/push.sh chalkline` from `app/` (builds, rsyncs, runs `interviews-init`,
   `backup.sh`, `df-sandbox.sh`, restarts, copies the accounts DB to `~/chalkline-backups`,
-  updates Vercel). Last deploy: 2026-12-03 (System Design: Idempotency node with 4 sample questions, spec 067), Premium OFF (owner: everything free for now).
+  updates Vercel). Last deploy: 2026-12-03 (234aea5: System Design Patterns overview/library, question catalog and reading figures, spec 067; compact app shell), Premium OFF (owner: everything free for now).
 - Server `.env` (never in git): Google sign-in, `CHALKLINE_PREMIUM=off` (2026-11-28: all free;
   set `on` and restart to bring the gate back),
   `CHALKLINE_OWNER_EMAILS` (the owner's two Google emails; always Premium).
@@ -231,8 +231,7 @@ _Last updated: 2026-12-02 (stable tag `stable-2026-12-02`: everything below comm
   (2026-12-03): Idempotency is a group with 4 subgroups and 7 pattern pages
   (`#/system/pattern/idempotency/<pattern>`), questions by Junior / Middle / Senior; 18
   questions incl. 2 Senior design cases (`kind: "case"`, rubric of 100 points hidden until
-  submit, pass at 80). Committed, **not deployed**: another session had local Interview
-  changes in the tree, and push.sh ships the working tree. 066 not removed yet.
+  submit, pass at 80). Deployed 2026-12-03 with the UI pass below. 066 not removed yet.
   Editorial standard (owner, 2026-12-03): every question has an `objective`; optional graduated
   `hints`; tags and objective return only with the verdict; nodes carry `sources`. Fast Metadata
   Cleaner rewritten as the benchmark, self-review in `specs/067-system-interview/reviews/`
