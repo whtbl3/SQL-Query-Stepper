@@ -4939,5 +4939,1412 @@
     ]
    }
   ]
+ },
+ "sys-ls-retry-scope": {
+  "explain": {
+   "vi": "Phần nạp và kiểm tra đã tạo kết quả hợp lệ trước khi lỗi kết nối xảy ra. Nếu mỗi bước có ranh giới phục hồi độc lập, task công bố có thể dùng đúng `r15` đã kiểm tra và kết thúc khoảng 06:28. Điều này không thay đổi công thức hay điều kiện chất lượng. Tính đúng vẫn phụ thuộc vào việc giữ artifact và kết quả kiểm tra gắn với cùng revision, không chỉ vào trạng thái task."
+  },
+  "tradeoff": {
+   "vi": "Tách bước làm tăng lưu trữ trung gian và chi phí lập lịch, đổi lại giảm công việc cần lặp."
+  },
+  "changes_when": {
+   "vi": "Nếu không giữ được staging sau lỗi, phải nạp lại hoặc thiết kế cơ chế lưu bền vững."
+  },
+  "follow_up": {
+   "vi": "Bạn sẽ lưu kết quả kiểm tra cùng revision bằng cách nào?"
+  },
+  "spoken": {
+   "vi": "Tôi giữ lại kết quả nạp và kiểm tra. Tôi tách công bố thành bước có thể retry riêng. Khi lỗi kết nối được xử lý, tôi chỉ dùng lại revision đã xác nhận. Tôi vẫn kiểm tra đích để tránh ghi lặp."
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Nhận diện ranh giới retry giúp tái sử dụng kết quả đã hoàn thành."
+  },
+  "tags": [
+   "pattern:local-sequencer",
+   "tool:airflow"
+  ],
+  "pitfalls": [
+   {
+    "vi": "Nhầm retry task với retry toàn DAG"
+   },
+   {
+    "vi": "Đọc staging mới nhất"
+   }
+  ],
+  "correct": [
+   0
+  ],
+  "why": [
+   {
+    "vi": "Đúng: công bố còn 3 phút, artifact và kết quả kiểm tra đã bền vững."
+   },
+   {
+    "vi": "Giữ được staging nhưng phải lặp kiểm tra, vượt ngân sách chỉ cho một lần công bố."
+   },
+   {
+    "vi": "Nguồn đã cố định; lặp 22 phút khiến vượt hạn."
+   },
+   {
+    "vi": "Lịch sử attempt không giúp bỏ qua 22 phút chuẩn bị."
+   }
+  ]
+ },
+ "sys-ls-revision": {
+  "explain": {
+   "vi": "Trạng thái kiểm tra theo ngày không đủ khi ngày đó có nhiều revision. Task nạp và kiểm tra có thể đều thành công nhưng bước công bố vẫn lấy nhầm dữ liệu nếu chỉ dựa vào con trỏ hiện hành. Gắn cả artifact lẫn kết quả kiểm tra với `r15` bảo toàn quan hệ phụ thuộc giữa ba bước. Khóa và transaction ở đích giải quyết vấn đề ghi đồng thời, không thay thế được kiểm tra danh tính đầu vào."
+  },
+  "tradeoff": {
+   "vi": "Giữ nhiều revision tốn dung lượng nhưng hỗ trợ tái tạo và truy vết chính xác."
+  },
+  "changes_when": {
+   "vi": "Nếu chính sách yêu cầu tự động áp dụng bản sửa mới, phải tạo lần chạy với validation của r16."
+  },
+  "follow_up": {
+   "vi": "Bạn sẽ xử lý khi artifact r15 bị dọn trước thời hạn retry ra sao?"
+  },
+  "spoken": {
+   "vi": "Tôi không dùng ngày làm định danh duy nhất. Tôi chuyển revision cụ thể qua từng bước. Tôi xác minh kết quả kiểm tra thuộc đúng revision đó. Bản sửa có vòng đời công bố riêng."
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Ràng buộc validation và publication với cùng artifact."
+  },
+  "tags": [
+   "pattern:local-sequencer",
+   "tool:airflow"
+  ],
+  "pitfalls": [
+   {
+    "vi": "Dùng con trỏ latest"
+   },
+   {
+    "vi": "Khóa ghi không cố định nguồn"
+   }
+  ],
+  "correct": [
+   1
+  ],
+  "why": [
+   {
+    "vi": "Truy vết được nhưng có thể công bố r16 chưa kiểm tra và trái yêu cầu tái tạo."
+   },
+   {
+    "vi": "Đúng: danh tính dữ liệu được bảo toàn qua task."
+   },
+   {
+    "vi": "Khóa giải quyết tranh chấp nhưng không cố định r15."
+   },
+   {
+    "vi": "Cố định input nhưng validation có thể thuộc r16."
+   }
+  ]
+ },
+ "sys-ls-commit-gap": {
+  "explain": {
+   "vi": "Worker báo lỗi không chứng minh PostgreSQL đã rollback. Nếu dữ liệu và log thuộc hai transaction, crash giữa chúng có thể tạo bản công bố không có bằng chứng hoặc log không có dữ liệu. Khi hai bảng cùng database, có thể bảo vệ revision bằng khóa và cập nhật cả hai trong một transaction, kèm ràng buộc duy nhất cho log. Retry kiểm tra revision đã commit thay vì coi trạng thái điều phối là kết quả giao dịch."
+  },
+  "tradeoff": {
+   "vi": "Giao thức thêm khóa và index duy nhất, nhưng giảm rủi ro công bố lặp khi kết quả commit không rõ."
+  },
+  "changes_when": {
+   "vi": "Nếu log nằm ở dịch vụ khác, cần giao thức bàn giao hoặc outbox thay vì giả định transaction chung."
+  },
+  "follow_up": {
+   "vi": "Bạn sẽ kiểm thử crash sau COMMIT nhưng trước xác nhận task thế nào?"
+  },
+  "spoken": {
+   "vi": "Tôi coi mất xác nhận là trạng thái chưa biết. Tôi đưa dữ liệu và log vào cùng giao dịch. Tôi dùng ngày và revision làm danh tính công bố. Khi retry, tôi đối soát bản đã commit trước khi ghi tiếp."
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Phân biệt transaction đích với trạng thái task và thiết kế retry an toàn."
+  },
+  "tags": [
+   "pattern:local-sequencer",
+   "tool:airflow",
+   "tool:postgresql"
+  ],
+  "pitfalls": [
+   {
+    "vi": "Dùng attempt làm khóa nghiệp vụ"
+   },
+   {
+    "vi": "Ghi log trước commit"
+   }
+  ],
+  "correct": [
+   2
+  ],
+  "why": [
+   {
+    "vi": "Có khoảng trống commit giữa dữ liệu và log."
+   },
+   {
+    "vi": "Log có thể tồn tại khi công bố chưa xảy ra; khóa ngày không phân biệt revision."
+   },
+   {
+    "vi": "Đúng: hai tác động cùng commit và log nhận diện revision."
+   },
+   {
+    "vi": "Attempt khác nhau tạo nhiều log cho cùng revision."
+   }
+  ]
+ },
+ "sys-is-handoff": {
+  "explain": {
+   "vi": "Consumer cần dữ liệu của một ngày cụ thể chứ không chỉ một bảng có thể đọc. Nếu đợi `r15` đã commit, công việc bắt đầu khoảng 07:12 và hoàn tất khoảng 07:24 theo thời lượng đã cho. Hai DAG vẫn triển khai độc lập. Dời lịch cố định hoặc chờ lần chạy gần nhất chỉ phù hợp nếu có giả định mạnh hơn về thời gian và phiên bản nguồn, điều mà đề không đảm bảo."
+  },
+  "tradeoff": {
+   "vi": "Phụ thuộc theo dữ liệu giảm rủi ro đọc cũ nhưng cần cơ chế chờ và cảnh báo khi nguồn chậm."
+  },
+  "changes_when": {
+   "vi": "Nếu cả hai đội chuyển sang một DAG cùng vòng đời, có thể dùng chuỗi task nội bộ."
+  },
+  "follow_up": {
+   "vi": "Khi r15 chưa đến lúc 07:18, bạn sẽ báo nguy cơ trễ SLA như thế nào?"
+  },
+  "spoken": {
+   "vi": "Tôi không thay đổi lịch để đoán thời điểm nguồn sẵn sàng. Tôi chờ đúng phiên bản ngày 15. Consumer vẫn thuộc đội phân tích. Nếu nguồn chậm hơn khả năng đáp ứng SLA, tôi cảnh báo rõ thay vì dùng dữ liệu ngày trước."
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Chọn phụ thuộc theo artifact thay cho lịch cố định."
+  },
+  "tags": [
+   "pattern:isolated-sequencer",
+   "tool:airflow"
+  ],
+  "pitfalls": [
+   {
+    "vi": "Chờ theo giờ cố định"
+   },
+   {
+    "vi": "Đọc latest"
+   }
+  ],
+  "correct": [
+   3
+  ],
+  "why": [
+   {
+    "vi": "Đạt trong ngày này nhưng lịch cố định không đảm bảo ở ngày khác."
+   },
+   {
+    "vi": "Vi phạm hợp đồng đúng ngày, cảnh báo log không thay thế dữ liệu."
+   },
+   {
+    "vi": "Có thể chờ nhầm ngày hoặc revision."
+   },
+   {
+    "vi": "Đúng: phụ thuộc gắn với phiên bản cần dùng."
+   }
+  ]
+ },
+ "sys-is-logical-date": {
+  "explain": {
+   "vi": "Với quan hệ lịch cố định trong đề, producer tương ứng có logical date sớm hơn consumer đúng một giờ. `execution_delta` ánh xạ tới lần chạy cần chờ; giờ 07:12 chỉ là lúc producer hoàn thành. Sensor thành công chứng minh task được theo dõi đạt trạng thái cho phép, không chứng minh đủ dữ liệu. Consumer vẫn kiểm tra ngày nghiệp vụ và revision trong manifest trước khi đọc artifact đã commit."
+  },
+  "tradeoff": {
+   "vi": "Ánh xạ lịch đơn giản nhưng dễ sai nếu lịch hoặc múi giờ thay đổi; cần kiểm thử các trường hợp biên."
+  },
+  "changes_when": {
+   "vi": "Nếu độ lệch không cố định, cần hàm ánh xạ hoặc bàn giao dựa trên artifact."
+  },
+  "follow_up": {
+   "vi": "Bạn sẽ làm gì khi producer backfill cùng ngày với logical date khác?"
+  },
+  "spoken": {
+   "vi": "Tôi tách logical date khỏi giờ chạy thực tế. Tôi cấu hình độ lệch đúng một giờ. Tôi theo dõi task thực sự hoàn tất bàn giao. Sau sensor, tôi kiểm tra manifest trước khi tính phân khúc."
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Phân biệt logical date, thời gian thực thi và business_date."
+  },
+  "tags": [
+   "pattern:isolated-sequencer",
+   "tool:airflow"
+  ],
+  "pitfalls": [
+   {
+    "vi": "Dùng giờ hoàn thành làm logical date"
+   },
+   {
+    "vi": "Coi sensor là kiểm tra dữ liệu"
+   }
+  ],
+  "correct": [
+   0
+  ],
+  "why": [
+   {
+    "vi": "Đúng: ánh xạ chính xác khoảng lệch đã biết và kiểm chứng dữ liệu."
+   },
+   {
+    "vi": "12 phút là thời gian thực tế sau 07:00, không phải độ lệch logical date."
+   },
+   {
+    "vi": "Nếu lần mới nhất là backfill khác ngày, consumer chưa được giải phóng đúng phụ thuộc cần chờ."
+   },
+   {
+    "vi": "Tăng timeout không sửa định danh lần chạy đang chờ."
+   }
+  ]
+ },
+ "sys-is-revisions": {
+  "explain": {
+   "vi": "Airflow có thể tạo một lần chạy tiêu thụ cho nhiều cập nhật đã tích lũy. Vì yêu cầu là xử lý từng revision, không thể dùng số lần chạy làm số bản đã tiêu thụ. Ledger giữ danh tính của mọi artifact đã bàn giao, còn consumer đối soát tiến độ từng bản sau khi công bố. Nếu crash giữa commit và xác nhận, lần retry phải nhận diện bản đã công bố và không tạo thêm tác động."
+  },
+  "tradeoff": {
+   "vi": "Ledger và lưu nhiều kết quả tăng chi phí nhưng cung cấp bằng chứng kiểm toán đầy đủ."
+  },
+  "changes_when": {
+   "vi": "Nếu chỉ cần trạng thái mới nhất, có thể hợp nhất các revision chưa tiêu thụ theo ngày."
+  },
+  "follow_up": {
+   "vi": "Bạn sẽ phân biệt revision bị lỗi với revision chưa được xử lý ra sao?"
+  },
+  "spoken": {
+   "vi": "Tôi dùng sự kiện để kích hoạt công việc. Danh sách revision cần xử lý nằm ở một ledger bền vững. Tôi công bố từng bản theo định danh riêng. Tôi chỉ xác nhận tiến độ sau khi đối soát commit."
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Thiết kế bàn giao bền vững khi thông báo có thể gộp."
+  },
+  "tags": [
+   "pattern:isolated-sequencer",
+   "tool:airflow"
+  ],
+  "pitfalls": [
+   {
+    "vi": "Một event tương ứng một run"
+   },
+   {
+    "vi": "Xác nhận trước công bố"
+   }
+  ],
+  "correct": [
+   1
+  ],
+  "why": [
+   {
+    "vi": "Lưu lịch sử nhưng bỏ r15 nếu hai thông báo được gộp."
+   },
+   {
+    "vi": "Đúng: thông báo chỉ đánh thức, ledger bảo toàn danh sách việc."
+   },
+   {
+    "vi": "Xác nhận trước công bố tạo nguy cơ mất một revision khi crash."
+   },
+   {
+    "vi": "Hợp lý nếu chỉ cần bản mới nhất, nhưng không giữ từng revision."
+   }
+  ]
+ },
+ "sys-af-wait": {
+  "explain": {
+   "vi": "Kết quả chính thức phải bao phủ đủ bốn vùng, vì vậy 250 triệu không phải một báo cáo hợp lệ. Khi West hoàn thành 06:24, bước hợp nhất có thể bắt đầu và kết thúc khoảng 06:26 theo giả định. Điều kiện cần là thành công của mọi nhánh bắt buộc kèm kiểm tra artifact đúng revision. Một lịch cố định chỉ đoán thời điểm dữ liệu đủ, trong khi phụ thuộc mở bước gộp ngay khi điều kiện thỏa."
+  },
+  "tradeoff": {
+   "vi": "Chờ nhánh chậm nhất làm tăng độ trễ, nhưng giữ ý nghĩa của số liệu tài chính."
+  },
+  "changes_when": {
+   "vi": "Nếu nghiệp vụ chấp nhận bản tạm có độ phủ, có thể áp dụng điều kiện hội tụ khác."
+  },
+  "follow_up": {
+   "vi": "Nếu West chỉ thành công sau 06:30, bạn sẽ công bố trạng thái nào?"
+  },
+  "spoken": {
+   "vi": "Tôi không gán số không cho vùng chưa có dữ liệu. Tôi chờ đủ bốn nhánh. Tôi xác nhận đúng revision trước khi cộng. Nếu nguồn trễ, tôi báo trễ thay vì xuất tổng thiếu."
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Nhận diện khi phải chờ đủ cha bắt buộc."
+  },
+  "tags": [
+   "pattern:aligned-fan-in",
+   "tool:airflow"
+  ],
+  "pitfalls": [
+   {
+    "vi": "Nhầm thiếu với 0"
+   },
+   {
+    "vi": "Dùng lịch thay phụ thuộc"
+   }
+  ],
+  "correct": [
+   2
+  ],
+  "why": [
+   {
+    "vi": "Trái yêu cầu cấm công bố thiếu."
+   },
+   {
+    "vi": "Kết thúc khác thành công; thiếu dữ liệu bị hiểu thành số 0."
+   },
+   {
+    "vi": "Đúng: đủ bốn vùng và có thể đạt 06:26."
+   },
+   {
+    "vi": "Không bắt đầu ngay khi West hợp lệ, trái ràng buộc không đợi lịch cố định."
+   }
+  ]
+ },
+ "sys-af-manifest": {
+  "explain": {
+   "vi": "Bốn dòng trong staging chỉ chứng minh số lượng bản ghi, không chứng minh rằng bốn đóng góp thuộc cùng ngày nghiệp vụ. Dòng West ngày 14 không thể thay thế West ngày 15, dù giá trị trong ví dụ trùng nhau. Task hội tụ phải so tập khóa thực tế với tập mong đợi và từ chối artifact sai revision. Nếu không có dữ liệu đúng trước hạn, báo cáo cần giữ phiên bản chính thức trước đó và cảnh báo sự cố."
+  },
+  "tradeoff": {
+   "vi": "Kiểm tra manifest tạo thêm bước xác thực nhưng ngăn lỗi dữ liệu âm thầm sau khi task báo thành công."
+  },
+  "changes_when": {
+   "vi": "Nếu nguồn cung cấp một snapshot bất biến đã xác nhận đủ bốn vùng, kiểm tra tại bước công bố có thể dùng manifest đó."
+  },
+  "follow_up": {
+   "vi": "Bạn sẽ biểu diễn một vùng thực sự có doanh thu bằng 0 như thế nào?"
+  },
+  "spoken": {
+   "vi": "Tôi kiểm tra khóa của từng vùng. Tôi không chỉ đếm bốn dòng hay cộng ra 300 triệu. West phải đúng ngày và revision. Nếu không, tôi chặn công bố và báo thiếu nguồn."
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Kiểm tra tập artifact theo khóa thay vì đếm số dòng."
+  },
+  "tags": [
+   "pattern:aligned-fan-in",
+   "tool:airflow"
+  ],
+  "pitfalls": [
+   {
+    "vi": "Đếm dòng thay tập khóa"
+   },
+   {
+    "vi": "Coi success là đầy đủ"
+   }
+  ],
+  "correct": [
+   3
+  ],
+  "why": [
+   {
+    "vi": "Tổng tình cờ đúng nhưng artifact West sai ngày."
+   },
+   {
+    "vi": "Không thể xác nhận số tiền hiện tại chỉ từ ngày trước."
+   },
+   {
+    "vi": "Hợp lý cho bản tạm nhưng không đúng bảng chính thức."
+   },
+   {
+    "vi": "Đúng: xác minh cả danh tính và độ phủ."
+   }
+  ]
+ },
+ "sys-af-capacity": {
+  "explain": {
+   "vi": "Điểm nghẽn đã được xác định ở thời gian chờ của nhánh West. Dành một slot trong ngân sách hiện có cho retry của nhánh đó làm giảm nguy cơ chờ backfill, trong khi bước hội tụ vẫn cần đủ bốn artifact đúng revision. Tăng số lần retry hoặc ưu tiên bước gộp không trực tiếp giải quyết cạnh tranh ở West. Không nên giảm điều kiện toàn vẹn chỉ để làm đẹp chỉ số thời gian."
+  },
+  "tradeoff": {
+   "vi": "Dành slot làm giảm năng lực backfill trong khung giờ báo cáo; cần điều phối ưu tiên."
+  },
+  "changes_when": {
+   "vi": "Nếu West chậm vì nguồn bên ngoài, thêm slot không giúp và cần xử lý SLA bàn giao."
+  },
+  "follow_up": {
+   "vi": "Bạn sẽ đo queue time và runtime riêng của West như thế nào?"
+  },
+  "spoken": {
+   "vi": "Tôi xác định thời gian chờ của nhánh chậm. Tôi dành tài nguyên cho công việc bắt buộc trong báo cáo. Tôi vẫn giữ điều kiện đủ bốn vùng. Tôi theo dõi ảnh hưởng tới backlog backfill."
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Thiết kế tài nguyên cho hội tụ đầy đủ dưới SLA."
+  },
+  "tags": [
+   "pattern:aligned-fan-in",
+   "tool:airflow"
+  ],
+  "pitfalls": [
+   {
+    "vi": "Nới gate vì thiếu tài nguyên"
+   },
+   {
+    "vi": "Chỉ đo runtime"
+   }
+  ],
+  "correct": [
+   0
+  ],
+  "why": [
+   {
+    "vi": "Đúng: giải quyết chờ tài nguyên mà giữ điều kiện công bố."
+   },
+   {
+    "vi": "Giải quyết một phần chờ nhưng thay đổi hợp đồng công bố."
+   },
+   {
+    "vi": "Không loại bỏ nguyên nhân cạnh tranh slot với backfill."
+   },
+   {
+    "vi": "Tăng ưu tiên bước sau không xử lý thời gian chờ West."
+   }
+  ]
+ },
+ "sys-uf-quorum": {
+  "explain": {
+   "vi": "Quy tắc `all_done` giúp bước đánh giá được chạy sau khi hai hub lỗi đã kết thúc, nhưng không tự xác nhận ngưỡng sáu hub. Task phải kiểm tra artifact hợp lệ, sau đó công bố 6.000 đơn dưới nhãn tạm thời và chỉ rõ H7, H8. `one_success` có thể chạy trước mốc kết thúc của tất cả cha. Đặt nhãn FINAL lúc này sẽ làm sai hợp đồng với người đọc."
+  },
+  "tradeoff": {
+   "vi": "Độ phủ được công bố rõ giúp cập nhật nhanh nhưng consumer phải hỗ trợ revision và trạng thái tạm."
+  },
+  "changes_when": {
+   "vi": "Nếu bảng chỉ phục vụ đối soát chính thức, phải chờ đủ tám hub."
+  },
+  "follow_up": {
+   "vi": "Bạn sẽ xử lý nếu H8 vẫn chưa kết thúc lúc 09:08?"
+  },
+  "spoken": {
+   "vi": "Tôi dùng điều kiện tất cả cha đã kết thúc. Tôi kiểm tra ngưỡng nghiệp vụ trong task hội tụ. Sáu hub đủ cho bản tạm chứ chưa đủ cho bản chính thức. Tôi công bố danh sách thiếu cùng số liệu."
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Chọn điều kiện đánh giá kết quả thiếu theo hợp đồng độ phủ."
+  },
+  "tags": [
+   "pattern:unaligned-fan-in",
+   "tool:airflow"
+  ],
+  "pitfalls": [
+   {
+    "vi": "Nhầm all_done với quorum"
+   },
+   {
+    "vi": "Gắn FINAL cho dữ liệu thiếu"
+   }
+  ],
+  "correct": [
+   1
+  ],
+  "why": [
+   {
+    "vi": "Đúng cho báo cáo chính thức, bỏ lỡ cập nhật tạm đã được yêu cầu."
+   },
+   {
+    "vi": "Đúng: đợi kết thúc và áp dụng ngưỡng nghiệp vụ."
+   },
+   {
+    "vi": "Task chỉ được kích hoạt một lần khi cha đầu tiên thành công, có thể đánh giá quá sớm."
+   },
+   {
+    "vi": "Đủ điều kiện chạy nhưng sai nhãn nghiệp vụ."
+   }
+  ]
+ },
+ "sys-uf-repair": {
+  "explain": {
+   "vi": "Khi đã đủ artifact, việc tính lại cho cùng ngày tạo một kết quả hoàn chỉnh gồm cả sáu hub cũ lẫn hai hub vừa phục hồi. Không cộng toàn bộ kết quả mới vào `p1`, vì các đóng góp cũ sẽ được tính hai lần. Tỷ lệ cần tính từ tổng tử số và mẫu số. Công bố `p2` với trạng thái FINAL và định danh revision cho phép retry đối soát lần commit trước."
+  },
+  "tradeoff": {
+   "vi": "Tính lại cả tám hub tốn thêm công việc nhưng đơn giản hóa tính đúng và phục hồi khi retry."
+  },
+  "changes_when": {
+   "vi": "Nếu chỉ lưu các thành phần cộng được theo hub với khóa duy nhất, có thể cập nhật riêng phần thiếu rồi tính lại tỷ lệ."
+  },
+  "follow_up": {
+   "vi": "Bạn sẽ giữ lịch sử p1 và p2 trong cùng hay khác bảng?"
+  },
+  "spoken": {
+   "vi": "Tôi xem p2 là kết quả thay thế p1. Tôi dùng đủ tám artifact để tính lại tử số và mẫu số. Tôi giữ định danh revision trong lịch sử. Retry không được cộng lại số đơn đã ghi."
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Sửa partial result theo phạm vi revision, không cộng lặp."
+  },
+  "tags": [
+   "pattern:unaligned-fan-in",
+   "tool:airflow"
+  ],
+  "pitfalls": [
+   {
+    "vi": "Append tổng mới vào tổng cũ"
+   },
+   {
+    "vi": "Cộng phần trăm"
+   }
+  ],
+  "correct": [
+   2
+  ],
+  "why": [
+   {
+    "vi": "Cộng 8.000 vào 6.000 tạo tổng 14.000."
+   },
+   {
+    "vi": "Trung bình không trọng số sai nếu số mẫu khác nhau."
+   },
+   {
+    "vi": "Đúng: tổng 8.000, tỷ lệ theo mẫu số thực tế và có định danh bản sửa."
+   },
+   {
+    "vi": "Tính đúng nhưng trái yêu cầu chính thức khi đủ tám."
+   }
+  ]
+ },
+ "sys-uf-status": {
+  "explain": {
+   "vi": "Airflow có thể đánh dấu DAG run thành công khi các task lá thành công hoặc bị bỏ qua, kể cả khi một lỗi đã xảy ra ở giữa. Vì bước công bố tạm thực sự thành công, không nên dùng việc đổi trigger rule để làm mất p1. Hãy ghi nhận trạng thái và độ phủ tại hợp đồng dữ liệu, phát cảnh báo dựa trên danh sách thiếu, rồi đối soát và đóng cảnh báo khi p2 đầy đủ."
+  },
+  "tradeoff": {
+   "vi": "Thêm giám sát nghiệp vụ và khóa cảnh báo tăng chi phí vận hành nhưng tránh bỏ sót lỗi bị che bởi trạng thái DAG."
+  },
+  "changes_when": {
+   "vi": "Nếu quy định yêu cầu DAG failed khi có bất kỳ hub lỗi, có thể bổ sung đường đánh giá lỗi riêng mà vẫn giữ artifact tạm."
+  },
+  "follow_up": {
+   "vi": "Bạn sẽ liên kết cảnh báo p1 với lần phục hồi p2 thế nào?"
+  },
+  "spoken": {
+   "vi": "Tôi giữ trạng thái công bố tạm đúng như nghiệp vụ yêu cầu. Tôi không coi DAG xanh là đủ dữ liệu. Tôi tạo cảnh báo dựa trên danh sách hub thiếu. Khi bản chính thức được công bố, tôi đối soát và đóng cảnh báo."
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Tách trạng thái điều phối khỏi tình trạng nghiệp vụ và bảo vệ cảnh báo."
+  },
+  "tags": [
+   "pattern:unaligned-fan-in",
+   "tool:airflow"
+  ],
+  "pitfalls": [
+   {
+    "vi": "Chỉ giám sát DAG failed"
+   },
+   {
+    "vi": "Đánh đồng PROVISIONAL với lỗi công bố"
+   }
+  ],
+  "correct": [
+   3
+  ],
+  "why": [
+   {
+    "vi": "Bước công bố hiện tại sẽ không chạy; vượt phạm vi thay đổi và hợp đồng p1."
+   },
+   {
+    "vi": "Không tách trạng thái nghiệp vụ và có thể bỏ lỡ cảnh báo cần gửi."
+   },
+   {
+    "vi": "Đạt ngưỡng nhưng vẫn thiếu hub, trái yêu cầu cảnh báo."
+   },
+   {
+    "vi": "Đúng: trạng thái công bố và cảnh báo độc lập với DAG success."
+   }
+  ]
+ },
+ "sys-ps-critical-path": {
+  "explain": {
+   "vi": "Bước chuẩn bị là phụ thuộc thực sự của cả hai sản phẩm, trong khi hai nhánh không cần kết quả của nhau. Khi đủ hai worker, phần sau bước chuẩn bị có thể chạy đồng thời, nên đường găng dài 20 cộng 18, tức 38 phút. Lịch tuần tự mất 50 phút. Tách thành hai pipeline đọc nguồn riêng có thể đạt thời gian nhưng vi phạm giới hạn chỉ chuẩn bị một lần."
+  },
+  "tradeoff": {
+   "vi": "Giữ artifact chung tăng lưu trữ trung gian và I/O đọc, nhưng giảm tính toán lặp và thời gian hoàn tất."
+  },
+  "changes_when": {
+   "vi": "Nếu chỉ có một worker đủ sức chạy một nhánh, đường găng lý tưởng không còn là 38 phút."
+  },
+  "follow_up": {
+   "vi": "Bạn sẽ đo thời gian chờ pool để kiểm tra giả định này thế nào?"
+  },
+  "spoken": {
+   "vi": "Tôi chuẩn bị snapshot một lần. Tôi cho hai sản phẩm đọc cùng artifact. Vì chúng không phụ thuộc nhau, tôi bỏ cạnh tuần tự. Tôi chỉ kỳ vọng 38 phút nếu tài nguyên đủ."
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Tính đường găng và chọn cấu trúc chia nhánh độc lập."
+  },
+  "tags": [
+   "pattern:parallel-split",
+   "tool:airflow"
+  ],
+  "pitfalls": [
+   {
+    "vi": "Cộng thời gian mọi nhánh"
+   },
+   {
+    "vi": "Đọc nguồn riêng mỗi nhánh"
+   }
+  ],
+  "correct": [
+   0
+  ],
+  "why": [
+   {
+    "vi": "Đúng: 20 + max(12,18)."
+   },
+   {
+    "vi": "Đúng dữ liệu nhưng vượt hạn vì phụ thuộc giả."
+   },
+   {
+    "vi": "Có thể đạt thời gian nhưng chuẩn bị nguồn hai lần."
+   },
+   {
+    "vi": "Không có bảo đảm cả hai sản phẩm đúng hạn."
+   }
+  ]
+ },
+ "sys-ps-retry-branch": {
+  "explain": {
+   "vi": "Artifact s15 đã được chuẩn bị và không bị mất khi nhánh gian lận thất bại. Do hai sản phẩm có đích riêng, có thể phục hồi đúng nhánh lỗi mà không sửa báo cáo bán hàng đã công bố. Đọc s16 sẽ khiến hai đầu ra của lần chạy không còn dùng cùng phiên bản. Cần giữ artifact đủ lâu và kiểm tra revision tại đích khi retry, nhất là nếu lần commit trước không rõ kết quả."
+  },
+  "tradeoff": {
+   "vi": "Lưu s15 qua thời hạn retry tốn dung lượng nhưng tránh đọc lại nguồn và thay đổi đầu vào."
+  },
+  "changes_when": {
+   "vi": "Nếu hai sản phẩm phải công bố cùng lúc, cần thêm điểm hội tụ và giao thức công bố chung."
+  },
+  "follow_up": {
+   "vi": "Bạn sẽ dọn s15 dựa trên tiến độ của cả hai consumer thế nào?"
+  },
+  "spoken": {
+   "vi": "Tôi giữ bản bán hàng đã thành công. Tôi chỉ chạy lại nhánh gian lận. Tôi cố định nguồn ở s15 và kiểm tra đích trước khi ghi. Nếu cần công bố chung, tôi thiết kế một điểm hội tụ riêng."
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Giữ cô lập lỗi của từng consumer và phiên bản chung."
+  },
+  "tags": [
+   "pattern:parallel-split",
+   "tool:airflow"
+  ],
+  "pitfalls": [
+   {
+    "vi": "Retry toàn DAG"
+   },
+   {
+    "vi": "Đọc snapshot mới khi retry"
+   }
+  ],
+  "correct": [
+   1
+  ],
+  "why": [
+   {
+    "vi": "Giữ độc lập nhưng hai sản phẩm dùng nguồn khác revision."
+   },
+   {
+    "vi": "Đúng: giữ input chung và cô lập lỗi."
+   },
+   {
+    "vi": "Giữ đúng revision nhưng vi phạm ngân sách và yêu cầu không sửa sales."
+   },
+   {
+    "vi": "Lặp bước chuẩn bị 200 GB trái ngân sách."
+   }
+  ]
+ },
+ "sys-ps-pool": {
+  "explain": {
+   "vi": "Các cạnh trong DAG chỉ xác định khi nào task đủ điều kiện thực thi. Hai nhánh có thể sẵn sàng cùng lúc mà vẫn phải xếp hàng vì pool chỉ chứa một slot. Trong tình huống tài nguyên đã được kiểm thử, cấp thêm đúng một slot cho pool cho phép hai task chạy đồng thời mà không lặp chuẩn bị nguồn. Cần đo thời gian chờ để xác nhận cải thiện, không chỉ so thời lượng chạy của task."
+  },
+  "tradeoff": {
+   "vi": "Đồng thời làm tăng nhu cầu tài nguyên tại đích, nên chỉ tăng slot trong giới hạn đã xác nhận."
+  },
+  "changes_when": {
+   "vi": "Nếu đích không chịu hai writer cùng lúc, cần giữ giới hạn và xem lại SLA hoặc cách tách phạm vi."
+  },
+  "follow_up": {
+   "vi": "Bạn sẽ kiểm tra task có giữ slot tới khi công việc bên ngoài hoàn tất không?"
+  },
+  "spoken": {
+   "vi": "Tôi phân biệt task sẵn sàng với task có tài nguyên. Pool đang là giới hạn thực tế. Tôi tăng một slot trong ngân sách đã xác nhận. Tôi đo lại thời gian chờ và thời gian hoàn thành cả hai sản phẩm."
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Phân biệt dependency graph và năng lực thực thi thực tế."
+  },
+  "tags": [
+   "pattern:parallel-split",
+   "tool:airflow"
+  ],
+  "pitfalls": [
+   {
+    "vi": "Nhầm max_active_runs với pool"
+   },
+   {
+    "vi": "Chỉ tăng worker"
+   }
+  ],
+  "correct": [
+   2
+  ],
+  "why": [
+   {
+    "vi": "Giới hạn số run không giải quyết pool thiếu slot."
+   },
+   {
+    "vi": "Worker thêm không làm task vượt qua giới hạn pool."
+   },
+   {
+    "vi": "Đúng: giải quyết điểm nghẽn pool dưới ngân sách."
+   },
+   {
+    "vi": "Song song được nhưng lặp chuẩn bị nguồn."
+   }
+  ]
+ },
+ "sys-ec-cutover": {
+  "explain": {
+   "vi": "Thời điểm chạy backfill không phải thời điểm có hiệu lực của quy tắc tính phí. Cả hai lần chạy diễn ra ngày 15 nhưng thuộc hai ngày nghiệp vụ khác nhau. Định tuyến theo ngày nghiệp vụ chọn đúng v1 và v2, đồng thời chỉ tạo một kết quả chính thức cho mỗi khóa. Dùng loại run hoặc giờ triển khai thay ngày nghiệp vụ sẽ sai khi chạy lại những ngày khác sau này."
+  },
+  "tradeoff": {
+   "vi": "Cần giữ phiên bản chính sách và mã tính cũ trong suốt thời hạn backfill."
+  },
+  "changes_when": {
+   "vi": "Nếu nghiệp vụ cho phép tính lại toàn lịch sử theo v2, phải thay hợp đồng và tạo revision rõ ràng."
+  },
+  "follow_up": {
+   "vi": "Bạn sẽ xử lý ngày nghiệp vụ không hợp lệ ở điểm định tuyến ra sao?"
+  },
+  "spoken": {
+   "vi": "Tôi chọn theo ngày nghiệp vụ. Backfill ngày 14 vẫn dùng v1. Ngày 15 dùng v2 dù chạy lại sau này. Tôi lưu phiên bản chính sách để có thể tái tạo hóa đơn."
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Chọn nhánh theo business date chứ không theo đồng hồ máy."
+  },
+  "tags": [
+   "pattern:exclusive-choice",
+   "tool:airflow"
+  ],
+  "pitfalls": [
+   {
+    "vi": "Chọn theo giờ hệ thống"
+   },
+   {
+    "vi": "Chọn theo loại manual run"
+   }
+  ],
+  "correct": [
+   3
+  ],
+  "why": [
+   {
+    "vi": "Truy vết được nhưng áp dụng sai quy tắc cho ngày 14."
+   },
+   {
+    "vi": "Backfill ngày 15 hoặc muộn hơn sẽ chọn sai; yêu cầu định tuyến ổn định theo ngày."
+   },
+   {
+    "vi": "Kết quả phụ thuộc runtime, không phụ thuộc chính sách."
+   },
+   {
+    "vi": "Đúng: phản ánh quy tắc có hiệu lực và có thể tái tạo."
+   }
+  ]
+ },
+ "sys-ec-join-rule": {
+  "explain": {
+   "vi": "Trong nhánh độc quyền, một task bị skipped là kết quả dự kiến chứ không phải lỗi nguồn. Quy tắc all_success vẫn yêu cầu mọi cha thành công nên task công bố bị bỏ qua. Với hai cha trực tiếp, none_failed_min_one_success cho phép một cha thành công và cha còn lại skipped, đồng thời không chấp nhận failed. Task vẫn phải xác minh đúng một artifact thuộc chính nhánh được chọn, vì trigger rule không kiểm tra dữ liệu."
+  },
+  "tradeoff": {
+   "vi": "Quy tắc hội tụ phù hợp làm graph rõ hơn nhưng vẫn cần kiểm tra tính độc quyền của đầu ra."
+  },
+  "changes_when": {
+   "vi": "Nếu cần chạy cả hai nhánh để so sánh, phải thay hợp đồng và điều kiện hội tụ."
+  },
+  "follow_up": {
+   "vi": "Bạn sẽ kiểm thử trường hợp cả hai nhánh skipped do lỗi định tuyến thế nào?"
+  },
+  "spoken": {
+   "vi": "Tôi phân biệt skipped có chủ đích và failed. Tôi chọn quy tắc yêu cầu ít nhất một thành công và không có lỗi. Tôi xác minh đúng một artifact. Tôi không công bố nếu nhánh được chọn không thành công."
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Chọn trigger rule đúng sau phân nhánh độc quyền."
+  },
+  "tags": [
+   "pattern:exclusive-choice",
+   "tool:airflow"
+  ],
+  "pitfalls": [
+   {
+    "vi": "Giữ all_success sau branch"
+   },
+   {
+    "vi": "Dùng all_done như bảo đảm success"
+   }
+  ],
+  "correct": [
+   0
+  ],
+  "why": [
+   {
+    "vi": "Đúng: chấp nhận skipped nhưng không chấp nhận failed hoặc cả hai skipped."
+   },
+   {
+    "vi": "Không đảm bảo nhánh được chọn thành công; artifact có thể từ attempt lỗi."
+   },
+   {
+    "vi": "Cho phép không có nhánh thành công, trái hợp đồng."
+   },
+   {
+    "vi": "Không bảo đảm không có cha thất bại hoặc công bố sau khi cả hai kết thúc."
+   }
+  ]
+ },
+ "sys-ec-policy-replay": {
+  "explain": {
+   "vi": "Ngày nghiệp vụ chỉ đủ để định tuyến khi chính sách không thay đổi. Nếu một chính sách hồi tố được cập nhật trong lúc phục hồi, cùng ngày có thể trỏ sang bộ quy tắc khác. Pin phiên bản chính sách theo revision giúp retry tái tạo v1. Khi nghiệp vụ muốn tính lại lịch sử, tạo revision sửa riêng và lưu quyết định mới. Nhờ đó, lịch sử không bị thay đổi ngầm qua một lần retry."
+  },
+  "tradeoff": {
+   "vi": "Lưu mã và chính sách cũ làm tăng chi phí bảo trì nhưng cho phép giải thích và tái tạo hóa đơn."
+  },
+  "changes_when": {
+   "vi": "Nếu không cần tái tạo lịch sử mà chỉ cần bản mới nhất, có thể định tuyến theo chính sách hiện hành có ghi revision."
+  },
+  "follow_up": {
+   "vi": "Bạn sẽ kiểm tra artifact công bố có đúng policy_version đã pin thế nào?"
+  },
+  "spoken": {
+   "vi": "Tôi lưu chính sách đã chọn cùng revision. Retry không được tự tra quy tắc mới. Tôi giữ v1 để tái tạo kết quả. Khi có phê duyệt hồi tố, tôi tạo revision mới thay vì thay đổi attempt cũ."
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Giữ định danh chính sách để phân biệt replay và correction."
+  },
+  "tags": [
+   "pattern:exclusive-choice",
+   "tool:airflow"
+  ],
+  "pitfalls": [
+   {
+    "vi": "Pin ngày nhưng không pin policy"
+   },
+   {
+    "vi": "Nhầm replay với correction"
+   }
+  ],
+  "correct": [
+   1
+  ],
+  "why": [
+   {
+    "vi": "Ghi nhận được thay đổi nhưng không tái tạo quyết định v1."
+   },
+   {
+    "vi": "Đúng: tái tạo và thay đổi được tách rõ."
+   },
+   {
+    "vi": "Replay đúng nhưng không cho phép correction đã phê duyệt."
+   },
+   {
+    "vi": "Có thể đối soát nhưng vi phạm giới hạn một nhánh mỗi run."
+   }
+  ]
+ },
+ "sys-sr-overlap": {
+  "explain": {
+   "vi": "Hai lần chạy đọc cùng 100 triệu trước khi một lô cập nhật trạng thái, nên phép ghi cuối làm mất đóng góp của lô 09. Giới hạn một DAG run hoạt động giúp tránh chồng lấn trong DAG, nhưng thứ tự vẫn cần kiểm tra checkpoint 08 rồi 09. Với các lô tuần tự, trạng thái đi từ 100 đến 120 rồi 115 triệu. Tính nguyên tử của mỗi lần ghi riêng lẻ không thay thế thứ tự này."
+  },
+  "tradeoff": {
+   "vi": "Giới hạn một run có thể khiến lô thứ hai phải chờ và trễ SLA tính từ lúc dữ liệu đủ điều kiện."
+  },
+  "changes_when": {
+   "vi": "Nếu chuyển sang cập nhật độc lập theo khóa không phụ thuộc trạng thái trước, có thể cân nhắc nhiều run."
+  },
+  "follow_up": {
+   "vi": "Bạn sẽ báo backlog nếu hai lô đều sẵn sàng tại 10:00 ra sao?"
+  },
+  "spoken": {
+   "vi": "Tôi xác định checkpoint là trạng thái dùng chung. Tôi giới hạn một run và kiểm tra thứ tự lô. Tôi chỉ cho lô 10 chạy khi lô 09 đã được áp dụng. Tôi báo thời gian chờ thay vì bỏ qua lô."
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Nhận diện mất cập nhật khi các lần chạy chia sẻ trạng thái trước."
+  },
+  "tags": [
+   "pattern:single-runner",
+   "tool:airflow",
+   "tool:postgresql"
+  ],
+  "pitfalls": [
+   {
+    "vi": "Nhầm transaction với tuần tự toàn pipeline"
+   },
+   {
+    "vi": "Coi cap là thứ tự ngày"
+   }
+  ],
+  "correct": [
+   2
+  ],
+  "why": [
+   {
+    "vi": "Transaction từng lần ghi không bảo đảm phép tính đọc đúng trạng thái."
+   },
+   {
+    "vi": "Không bảo đảm thứ tự nghiệp vụ nếu lô 10 được chọn trước."
+   },
+   {
+    "vi": "Đúng: hạn chế chồng lấn và kiểm tra thứ tự nghiệp vụ."
+   },
+   {
+    "vi": "Task công bố có thể tuần tự nhưng giá trị tuyệt đối vẫn được tính từ trạng thái cũ."
+   }
+  ]
+ },
+ "sys-sr-checkpoint": {
+  "explain": {
+   "vi": "Checkpoint và số dư phải phản ánh cùng một lần chuyển trạng thái. Nếu transaction đã commit, retry với điều kiện checkpoint 08 sẽ không cộng thêm 20 triệu. PostgreSQL đánh giá lại điều kiện cập nhật khi có tranh chấp trên cùng dòng theo Read Committed. Không cập nhật dòng nào chưa chắc là thành công: cần phân biệt checkpoint 09 hợp lệ với thiếu account hoặc sai thứ tự, rồi mới cho phép lô tiếp theo."
+  },
+  "tradeoff": {
+   "vi": "Cập nhật có điều kiện đơn giản khi mỗi lô bất biến và trạng thái nằm cùng database; correction phức tạp cần thêm lịch sử."
+  },
+  "changes_when": {
+   "vi": "Nếu lô 09 có nhiều revision khác nhau, phải mở rộng danh tính và giao thức sửa dữ liệu."
+  },
+  "follow_up": {
+   "vi": "Bạn sẽ chứng minh lô 09 đã áp dụng nếu checkpoint đã tiến tới 10 bằng dữ liệu nào?"
+  },
+  "spoken": {
+   "vi": "Tôi gộp delta và checkpoint vào cùng giao dịch. Tôi kiểm tra checkpoint tiền nhiệm ở điều kiện UPDATE. Nếu không có dòng nào đổi, tôi không tự báo thành công. Tôi đối soát trạng thái rồi quyết định retry hoặc bỏ qua lô đã áp dụng."
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Thiết kế chuyển trạng thái có điều kiện và xử lý zero rows."
+  },
+  "tags": [
+   "pattern:single-runner",
+   "tool:airflow",
+   "tool:postgresql"
+  ],
+  "pitfalls": [
+   {
+    "vi": "Xác nhận checkpoint trước ghi"
+   },
+   {
+    "vi": "Coi zero rows luôn thành công"
+   }
+  ],
+  "correct": [
+   3
+  ],
+  "why": [
+   {
+    "vi": "Có thể ghi checkpoint mà chưa cộng delta."
+   },
+   {
+    "vi": "Trạng thái task có thể chưa success dù delta đã commit."
+   },
+   {
+    "vi": "Điều kiện ghi đúng, nhưng zero rows có thể do checkpoint bất hợp lệ hoặc thiếu account."
+   },
+   {
+    "vi": "Đúng: kiểm tra điều kiện trước ghi và xác nhận lại trạng thái sau retry."
+   }
+  ]
+ },
+ "sys-sr-external-writer": {
+  "explain": {
+   "vi": "Giới hạn active run áp dụng ở phạm vi DAG, không bao phủ script độc lập. Các writer phải cùng bảo vệ trạng thái tại PostgreSQL bằng một chuyển đổi có điều kiện: checkpoint tiền nhiệm hợp lệ, số dư và checkpoint cập nhật cùng transaction. Khóa đơn thuần chỉ sắp xếp truy cập, không chứng minh đúng thứ tự nghiệp vụ. Khi retry, đối soát danh tính lô và trạng thái đã commit trước khi thực hiện thêm thay đổi."
+  },
+  "tradeoff": {
+   "vi": "Thống nhất giao thức giữa các đội tăng chi phí phối hợp nhưng bảo vệ dữ liệu khỏi writer ngoài scheduler."
+  },
+  "changes_when": {
+   "vi": "Nếu một writer không thể sửa và vẫn ghi trực tiếp, cần cô lập quyền ghi hoặc thiết kế một dịch vụ ghi chung."
+  },
+  "follow_up": {
+   "vi": "Bạn sẽ phát hiện writer không tuân thủ điều kiện checkpoint bằng cách nào?"
+  },
+  "spoken": {
+   "vi": "Tôi không coi max_active_runs là khóa database. Tôi đưa điều kiện chuyển trạng thái vào giao thức chung. Tôi yêu cầu mọi writer tuân thủ nó. Nếu một writer không tuân thủ, tôi không thể cam kết số dư đúng."
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Phân biệt giới hạn scheduler với bảo vệ trạng thái tại sink."
+  },
+  "tags": [
+   "pattern:single-runner",
+   "tool:airflow",
+   "tool:postgresql"
+  ],
+  "pitfalls": [
+   {
+    "vi": "Khóa chỉ một phía"
+   },
+   {
+    "vi": "Thứ tự khóa thay thứ tự nghiệp vụ"
+   }
+  ],
+  "correct": [
+   0
+  ],
+  "why": [
+   {
+    "vi": "Đúng: bảo vệ trạng thái chung ngay tại đích, không chỉ scheduler."
+   },
+   {
+    "vi": "Advisory lock không bảo vệ writer không tham gia giao thức."
+   },
+   {
+    "vi": "Có tuần tự hóa nhưng vẫn có thể áp dụng lô 10 trước lô 09."
+   },
+   {
+    "vi": "Attempt ID không nhận diện lô nghiệp vụ và giá trị đã tính có thể cũ."
+   }
+  ]
+ },
+ "sys-cr-budget": {
+  "explain": {
+   "vi": "Vì mỗi ngày có phạm vi ghi độc lập, không cần xử lý theo thứ tự. Ba slot cho phép chạy ba job cùng lúc, nên mười hai ngày được chia thành bốn lượt và tổng thời gian lý tưởng là 80 phút. Hai slot mất 120 phút, còn bốn slot vi phạm giới hạn tài nguyên. Đây là phép tính theo giả định runtime bằng nhau và không có overhead, không phải cam kết hoàn tất thực tế."
+  },
+  "tradeoff": {
+   "vi": "Tăng đồng thời giảm makespan nhưng phải dành đủ tài nguyên tại cả compute lẫn đích."
+  },
+  "changes_when": {
+   "vi": "Nếu các ngày có thời lượng khác nhau, cần ước tính lịch theo thời gian từng job thay vì bốn lượt bằng nhau."
+  },
+  "follow_up": {
+   "vi": "Nếu một ngày mất 60 phút, bạn sẽ tính lại thời điểm hoàn tất như thế nào?"
+  },
+  "spoken": {
+   "vi": "Tôi xác nhận các ngày độc lập. Tôi dùng tối đa ba slot đã được cấp. Theo giả định mỗi job 20 phút, tôi cần bốn lượt. Tôi theo dõi thời gian thực tế vì retry hoặc skew có thể kéo dài đợt backfill."
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Tính makespan dưới giới hạn năng lực và chọn số run."
+  },
+  "tags": [
+   "pattern:concurrent-runner",
+   "tool:airflow"
+  ],
+  "pitfalls": [
+   {
+    "vi": "Tăng đồng thời vượt ngân sách"
+   },
+   {
+    "vi": "Coi ước tính là SLA chắc chắn"
+   }
+  ],
+  "correct": [
+   1
+  ],
+  "why": [
+   {
+    "vi": "Đúng phạm vi nhưng mất 240 phút, vượt hạn."
+   },
+   {
+    "vi": "Đúng: 12/3=4 lượt, tổng 80 phút."
+   },
+   {
+    "vi": "Đạt hạn lý tưởng nhưng không tận dụng ba slot để hoàn tất sớm nhất."
+   },
+   {
+    "vi": "Vượt ngân sách tối đa ba job đồng thời."
+   }
+  ]
+ },
+ "sys-cr-revision-race": {
+  "explain": {
+   "vi": "Điều kiện revision đã kiểm tra trước lúc tính có thể không còn đúng sau 20 phút. Khi hai bảng cùng PostgreSQL, một transaction công bố có thể khóa dòng control của ngày, xác nhận revision được phép rồi thay thế dữ liệu và cập nhật control trước commit. Nếu revision 7 đã lỗi thời, attempt phải dừng công bố. Khóa theo ngày tránh chặn những ngày khác, miễn mọi writer cùng tuân thủ giao thức."
+  },
+  "tradeoff": {
+   "vi": "Khóa ngắn theo ngày hạn chế tranh chấp, nhưng cần dòng control đáng tin cậy và kiểm tra revision chính xác."
+  },
+  "changes_when": {
+   "vi": "Nếu bảng đích và control ở hai hệ thống, cần cơ chế công bố khác có điều kiện phiên bản tương đương."
+  },
+  "follow_up": {
+   "vi": "Bạn sẽ kiểm thử attempt 7 đã qua kiểm tra nhưng bị giữ lại tới sau commit 8 thế nào?"
+  },
+  "spoken": {
+   "vi": "Tôi tính vào staging riêng. Tôi khóa đúng ngày ở bước công bố. Tôi kiểm tra revision bên trong transaction thay thế. Nếu bản mới hơn đã được chấp thuận, tôi từ chối attempt cũ."
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Bảo vệ phạm vi công bố cùng transaction với kiểm tra revision."
+  },
+  "tags": [
+   "pattern:concurrent-runner",
+   "tool:airflow",
+   "tool:postgresql"
+  ],
+  "pitfalls": [
+   {
+    "vi": "Check rồi ghi ngoài khóa"
+   },
+   {
+    "vi": "Khóa không kiểm tra version"
+   }
+  ],
+  "correct": [
+   2
+  ],
+  "why": [
+   {
+    "vi": "Kiểm tra và ghi cách nhau nên vẫn có khoảng trống race."
+   },
+   {
+    "vi": "Bảo vệ ghi nhưng khóa cả 12 ngày, trái yêu cầu độc lập."
+   },
+   {
+    "vi": "Đúng: kiểm tra và công bố trong một vùng khóa theo ngày."
+   },
+   {
+    "vi": "Khóa sắp thứ tự commit nhưng không ngăn revision cũ ghi đè mới."
+   }
+  ]
+ },
+ "sys-cr-progress": {
+  "explain": {
+   "vi": "Ngày 12 hoàn tất không chứng minh những ngày trước đã có kết quả. Con trỏ tối đa làm mất thông tin về các khoảng trống khi thứ tự hoàn thành thay đổi. Ledger theo ngày và revision cho phép chọn đúng phạm vi cần phục hồi, giữ nguyên bản đã commit và đối soát tập đủ mười hai ngày. Pool vẫn giới hạn ba job trong cả đợt, kể cả các attempt retry."
+  },
+  "tradeoff": {
+   "vi": "Ledger chi tiết tăng metadata và logic đối soát nhưng tránh backfill lặp hoặc bỏ sót ngày."
+  },
+  "changes_when": {
+   "vi": "Nếu có phụ thuộc trạng thái giữa các ngày, cần quản lý một tiền tố liên tục đã hoàn tất hoặc dùng Single Runner."
+  },
+  "follow_up": {
+   "vi": "Bạn sẽ đo thời gian còn lại tới hạn dựa trên ngày pending và thời lượng retry ra sao?"
+  },
+  "spoken": {
+   "vi": "Tôi không dùng ngày lớn nhất làm bằng chứng hoàn thành. Tôi lưu trạng thái theo từng ngày và revision. Tôi retry đúng phần còn thiếu trong pool đã cấp. Tôi chỉ đánh dấu toàn đợt hoàn tất khi đủ tập ngày mong đợi."
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Quản lý tiến độ theo phạm vi độc lập và bảo vệ ngân sách tài nguyên."
+  },
+  "tags": [
+   "pattern:concurrent-runner",
+   "tool:airflow"
+  ],
+  "pitfalls": [
+   {
+    "vi": "High-water mark không biểu diễn khoảng trống"
+   },
+   {
+    "vi": "Bỏ pool khi retry"
+   }
+  ],
+  "correct": [
+   3
+  ],
+  "why": [
+   {
+    "vi": "Con trỏ tiếp tục loại ngày thiếu dù retry được lập lịch."
+   },
+   {
+    "vi": "Không bỏ sót nhưng vi phạm giới hạn chỉ tính lại phần chưa hoàn tất."
+   },
+   {
+    "vi": "Tiến độ đúng nhưng vượt giới hạn đồng thời và ảnh hưởng ngân sách."
+   },
+   {
+    "vi": "Đúng: theo dõi khoảng trống độc lập và giữ tài nguyên."
+   }
+  ]
+ },
+ "sys-df-mixed": {
+  "explain": {
+   "vi": "Điều kiện hội tụ phải phản ánh hợp đồng riêng của từng sản phẩm. Báo cáo tài chính cần đủ bốn vùng, trong khi dashboard có thể dùng sáu hub nếu có nhãn tạm và danh sách thiếu. Cả hai đều cần kiểm tra artifact thay vì chỉ đọc trạng thái task. Tiến độ backfill độc lập theo ngày phải giữ các khoảng trống, không suy ra đầy đủ từ ngày lớn nhất hay trạng thái DAG."
+  },
+  "tradeoff": {
+   "vi": "Tách hợp đồng theo sản phẩm tăng metadata nhưng tránh áp đặt một trigger rule chung lên các yêu cầu khác nhau."
+  },
+  "changes_when": {
+   "vi": "Nếu dashboard cũng chuyển sang báo cáo tài chính, điều kiện hội tụ cần đổi theo hợp đồng đầy đủ."
+  },
+  "follow_up": {
+   "vi": "Bạn sẽ mô tả ba trạng thái orchestration, publication và completeness trên bảng giám sát ra sao?"
+  },
+  "spoken": {
+   "vi": "Tôi xác định hợp đồng của từng đầu ra. Tôi chỉ công bố báo cáo tài chính khi đủ vùng. Tôi cho dashboard cập nhật tạm có thông tin thiếu. Tôi theo dõi backfill theo từng ngày, không theo ngày lớn nhất."
+  },
+  "kind": "multi",
+  "objective": {
+   "vi": "Phân biệt hội tụ nhánh, trạng thái công bố và giới hạn run."
+  },
+  "tags": [
+   "pattern:data-flow",
+   "tool:airflow"
+  ],
+  "pitfalls": [
+   {
+    "vi": "Dùng cùng trigger rule cho mọi sản phẩm"
+   },
+   {
+    "vi": "Đồng nhất DAG success và completeness"
+   }
+  ],
+  "correct": [
+   0,
+   1
+  ],
+  "why": [
+   {
+    "vi": "Đúng: dữ liệu chính thức yêu cầu đủ vùng."
+   },
+   {
+    "vi": "Đúng: trạng thái task và quorum nghiệp vụ được tách."
+   },
+   {
+    "vi": "Sai: tiến độ theo ngày có thể có khoảng trống."
+   },
+   {
+    "vi": "Sai: run có thể success dù nguồn thiếu."
+   }
+  ]
+ },
+ "sys-df-case": {
+  "explain": {
+   "vi": "Các quyết định phải được phối hợp ở đúng phạm vi: bàn giao liên pipeline theo revision, chia nhánh cho các sản phẩm độc lập, chờ đủ nguồn cho báo cáo chính thức và kiểm tra quorum cho dashboard. Runner của số dư cần giữ thứ tự checkpoint, còn backfill tồn kho có thể chạy song song dưới giới hạn tài nguyên. Không có trigger rule hay transaction đơn lẻ nào tự đảm bảo toàn bộ các hợp đồng này."
+  },
+  "tradeoff": {
+   "vi": "Thiết kế thêm metadata, ranh giới retry và cơ chế phối hợp, đổi lại có thể phục hồi từng phần mà vẫn giữ hợp đồng dữ liệu."
+  },
+  "changes_when": {
+   "vi": "Nếu hai sản phẩm phải xuất hiện cùng lúc hoặc toàn bộ ngày backfill có phụ thuộc, phải đổi cả đồ thị và giao thức công bố."
+  },
+  "follow_up": {
+   "vi": "Bạn sẽ lập fault matrix cho crash sau commit, thiếu nguồn và attempt lỗi thời như thế nào?"
+  },
+  "spoken": {
+   "vi": "Tôi xác định phiên bản nguồn và người sở hữu từng đầu ra. Tôi tách các nhánh độc lập, nhưng báo cáo chính thức phải đủ nguồn. Dashboard tạm có độ phủ và revision riêng. Tôi giữ thứ tự cho số dư và giới hạn ba slot cho backfill. Tôi kiểm tra commit tại đích khi phục hồi."
+  },
+  "kind": "case",
+  "objective": {
+   "vi": "Phối hợp thứ tự, điều kiện hội tụ, phân nhánh và quyền ghi trong cùng thiết kế."
+  },
+  "tags": [
+   "pattern:data-flow",
+   "tool:airflow",
+   "tool:postgresql"
+  ],
+  "pitfalls": [
+   {
+    "vi": "Dùng một quy tắc cho tất cả"
+   },
+   {
+    "vi": "Coi scheduler thay thế transaction"
+   }
+  ],
+  "steps": [
+   {
+    "criterion": {
+     "vi": "Bàn giao liên DAG"
+    },
+    "points": 20,
+    "correct": [
+     0
+    ],
+    "why": [
+     {
+      "vi": "Đúng: bảo toàn từng revision và tiến độ."
+     },
+     {
+      "vi": "Không giữ mọi revision."
+     },
+     {
+      "vi": "Xác nhận quá sớm."
+     },
+     {
+      "vi": "Dataset scheduling không bảo đảm ánh xạ một event một run."
+     }
+    ]
+   },
+   {
+    "criterion": {
+     "vi": "Hội tụ báo cáo chính thức"
+    },
+    "points": 20,
+    "correct": [
+     1
+    ],
+    "why": [
+     {
+      "vi": "Thiếu điều kiện mọi nhánh phải thành công; artifact attempt lỗi không được chấp nhận."
+     },
+     {
+      "vi": "Đúng: trạng thái và artifact cùng được kiểm tra."
+     },
+     {
+      "vi": "Bốn dòng có thể chứa West cũ."
+     },
+     {
+      "vi": "Vi phạm không công bố thiếu."
+     }
+    ]
+   },
+   {
+    "criterion": {
+     "vi": "Hội tụ dashboard tạm"
+    },
+    "points": 20,
+    "correct": [
+     2
+    ],
+    "why": [
+     {
+      "vi": "Có thể đánh giá trước khi đủ sáu hub."
+     },
+     {
+      "vi": "Tạo 14.000 đơn do cộng lặp."
+     },
+     {
+      "vi": "Đúng: đúng mốc đánh giá, độ phủ và sửa revision."
+     },
+     {
+      "vi": "Có thể bỏ cảnh báo khi leaf thành công."
+     }
+    ]
+   },
+   {
+    "criterion": {
+     "vi": "Chia nhánh dùng chung dữ liệu"
+    },
+    "points": 20,
+    "correct": [
+     3
+    ],
+    "why": [
+     {
+      "vi": "Đường găng 50 phút, trễ hạn."
+     },
+     {
+      "vi": "Chuẩn bị nguồn hai lần."
+     },
+     {
+      "vi": "Vi phạm không sửa sales đã công bố."
+     },
+     {
+      "vi": "Đúng: đường găng 38 phút và cô lập retry."
+     }
+    ]
+   },
+   {
+    "criterion": {
+     "vi": "Điều phối lần chạy"
+    },
+    "points": 20,
+    "correct": [
+     0
+    ],
+    "why": [
+     {
+      "vi": "Đúng: hai phạm vi trạng thái khác nhau được điều phối khác nhau."
+     },
+     {
+      "vi": "Backfill 240 phút, trái yêu cầu."
+     },
+     {
+      "vi": "Không bảo vệ việc đọc cùng checkpoint."
+     },
+     {
+      "vi": "Có thể bỏ sót ngày chưa xử lý."
+     }
+    ]
+   }
+  ]
  }
 }

@@ -1531,6 +1531,432 @@ const FIGURES: Record<string, (props: { n: number }) => ReactNode> = {
       </p>
     </Fig>
   ),
+  "local-sequence-retry": ({ n }) => (
+    <Fig
+      n={n}
+      caption={{
+        vi: "Mốc giờ minh họa. Khi ba bước nằm trong một task, retry lúc 06:25 phải nạp và kiểm tra lại, xong 06:50. Khi tách thành chuỗi task, r15 và kết quả kiểm tra của r15 được giữ, chỉ retry phần công bố và xong 06:28.",
+        en: "Times are illustrative. With all three steps in one task, the 06:25 retry reloads and revalidates, ending at 06:50. As a task sequence, r15 and its validation result are kept, only publication retries, and it ends at 06:28.",
+      }}
+    >
+      <table className="rf-grid">
+        <thead>
+          <tr>
+            <th>Design</th>
+            <th>Load stage (18 min)</th>
+            <th>Validate stage (4 min)</th>
+            <th>Publish orders (3 min)</th>
+            <th>Retry from 06:25</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Whole task</td>
+            <td>06:00–06:18</td>
+            <td>06:18–06:22</td>
+            <td>fails 06:23, before commit</td>
+            <td className="is-bad">reruns all three → ends 06:50</td>
+          </tr>
+          <tr>
+            <td>Task sequence</td>
+            <td>
+              <code>r15</code> kept
+            </td>
+            <td>
+              validated <code>r15</code> kept
+            </td>
+            <td>fails 06:23, before commit</td>
+            <td className="is-good">publish only → ends 06:28</td>
+          </tr>
+          <tr>
+            <td className="rf-grid-note" colSpan={5}>
+              deadline 06:35 · the publish step itself is no faster
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </Fig>
+  ),
+  "isolated-version-handoff": ({ n }) => (
+    <Fig
+      n={n}
+      caption={{
+        vi: "Consumer chạy theo lịch đọc r14 lúc 07:00 rồi gắn nhãn ngày 15/11. Consumer chờ bản ghi bàn giao chỉ đọc r15 khi producer đã commit lúc 07:12, và công bố lúc 07:24.",
+        en: "A schedule-only consumer reads r14 at 07:00 and labels it November 15. A consumer that waits for the handoff record reads r15 only after the producer commits at 07:12, and publishes at 07:24.",
+      }}
+    >
+      <table className="rf-grid">
+        <thead>
+          <tr>
+            <th>Time</th>
+            <th>Public pointer</th>
+            <th>Producer DAG</th>
+            <th>Consumer DAG (handoff)</th>
+            <th>Schedule only</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>07:00</td>
+            <td>
+              <code>r14</code>
+            </td>
+            <td>still running</td>
+            <td>waiting</td>
+            <td className="is-bad">
+              reads <code>r14</code>
+            </td>
+          </tr>
+          <tr>
+            <td>07:12</td>
+            <td>
+              <code>r15</code>
+            </td>
+            <td>
+              commit <code>r15</code> → handoff record
+            </td>
+            <td>
+              reads <code>r15</code>, builds segments (12 min)
+            </td>
+            <td className="is-bad">publishes r14 as 2026-11-15</td>
+          </tr>
+          <tr>
+            <td>07:24</td>
+            <td>
+              <code>r15</code>
+            </td>
+            <td>—</td>
+            <td className="is-good">published from r15</td>
+            <td>—</td>
+          </tr>
+          <tr>
+            <td className="rf-grid-note" colSpan={5}>
+              handoff record: business_date = 2026-11-15 · revision = r15 · row_count = 4,000,000
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </Fig>
+  ),
+  "aligned-region-barrier": ({ n }) => (
+    <Fig
+      n={n}
+      caption={{
+        vi: "Cổng hợp nhất chỉ mở khi cả bốn vùng thành công và manifest khớp ngày, revision, vùng. Dòng West còn sót của ngày 14/11 bị loại dù số tiền cũng là 50 M VND.",
+        en: "The merge gate opens only when all four regions succeed and the manifest matches date, revision and region. The leftover West row from November 14 is rejected even though its amount is also 50 M VND.",
+      }}
+    >
+      <table className="rf-grid">
+        <thead>
+          <tr>
+            <th>Region</th>
+            <th>Amount</th>
+            <th>Task status</th>
+            <th>Manifest date</th>
+            <th>At the gate</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>North</td>
+            <td>120 M VND</td>
+            <td>success 06:08</td>
+            <td>2026-11-15</td>
+            <td className="is-good">accepted</td>
+          </tr>
+          <tr>
+            <td>South</td>
+            <td>80 M VND</td>
+            <td>success 06:08</td>
+            <td>2026-11-15</td>
+            <td className="is-good">accepted</td>
+          </tr>
+          <tr>
+            <td>East</td>
+            <td>50 M VND</td>
+            <td>success 06:08</td>
+            <td>2026-11-15</td>
+            <td className="is-good">accepted</td>
+          </tr>
+          <tr>
+            <td>West (leftover)</td>
+            <td>50 M VND</td>
+            <td>—</td>
+            <td>2026-11-14</td>
+            <td className="is-bad">rejected</td>
+          </tr>
+          <tr>
+            <td>West</td>
+            <td>50 M VND</td>
+            <td>retry → success 06:24</td>
+            <td>2026-11-15</td>
+            <td className="is-good">accepted</td>
+          </tr>
+          <tr>
+            <td className="rf-grid-note" colSpan={5}>
+              all successful → validate manifest → merge revenue → official total 300 M VND at 06:26
+            </td>
+          </tr>
+        </tbody>
+      </table>
+      <p className="rf-branch">
+        <span aria-hidden="true">↳</span> 06:10: gate blocked · incomplete total 250 M VND is not
+        published
+      </p>
+    </Fig>
+  ),
+  "unaligned-coverage": ({ n }) => (
+    <Fig
+      n={n}
+      caption={{
+        vi: "all_done chỉ cho bước kiểm tra được chạy; ngưỡng sáu hub do task tự kiểm. Bản p1 ghi rõ là tạm, độ phủ 75% và hub thiếu. Khi hai hub phục hồi, p2 thay thế p1 chứ không cộng thêm vào.",
+        en: "all_done only lets the check run; the task itself enforces the six-hub minimum. p1 is marked provisional with 75% hub coverage and the missing hubs named. When both hubs recover, p2 replaces p1 instead of adding to it.",
+      }}
+    >
+      <table className="rf-grid">
+        <thead>
+          <tr>
+            <th>Time</th>
+            <th>Hubs</th>
+            <th>Decision</th>
+            <th>Publication</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>09:08</td>
+            <td>H1–H6 success · H7 failed · H8 timed out</td>
+            <td>all_done → check coverage: 6 / 8, minimum 6</td>
+            <td>—</td>
+          </tr>
+          <tr>
+            <td>09:10</td>
+            <td>—</td>
+            <td>publish provisional</td>
+            <td>
+              <code>p1</code> PROVISIONAL · orders 6,000 · hub coverage 75% · missing H7, H8
+            </td>
+          </tr>
+          <tr>
+            <td>09:18</td>
+            <td>H7, H8 recovered</td>
+            <td>replace revision</td>
+            <td className="is-good">
+              <code>p2</code> FINAL · orders 8,000 · hub coverage 100% · missing none
+            </td>
+          </tr>
+        </tbody>
+      </table>
+      <p className="rf-branch">
+        <span aria-hidden="true">↳</span> append instead of replace → 6,000 + 8,000 = 14,000 orders
+      </p>
+    </Fig>
+  ),
+  "parallel-shared-input": ({ n }) => (
+    <Fig
+      n={n}
+      caption={{
+        vi: "Cả hai cách đều chuẩn bị s15 một lần. Bỏ cạnh giả giữa sales và fraud thì đường găng còn 20 + 18 = 38 phút, với giả định có đủ hai slot. Mỗi nhánh ghi đích riêng, không có commit chung.",
+        en: "Both designs prepare s15 once. Removing the false edge between sales and fraud cuts the critical path to 20 + 18 = 38 minutes, assuming two slots are available. Each branch writes its own output; there is no common commit.",
+      }}
+    >
+      <table className="rf-grid">
+        <thead>
+          <tr>
+            <th>Flow</th>
+            <th>Prepare s15 (20 min)</th>
+            <th>Build sales (12 min)</th>
+            <th>Build fraud (18 min)</th>
+            <th>Ideal runtime</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Serial flow</td>
+            <td>06:00–06:20</td>
+            <td>06:20–06:32</td>
+            <td>06:32–06:50</td>
+            <td className="is-bad">50 min, ends 06:50</td>
+          </tr>
+          <tr>
+            <td>Parallel flow (two slots)</td>
+            <td>06:00–06:20 · shared artifact 5,000,000 rows</td>
+            <td>06:20–06:32 → sales output</td>
+            <td>06:20–06:38 → fraud output</td>
+            <td className="is-good">38 min, ends 06:38</td>
+          </tr>
+          <tr>
+            <td className="rf-grid-note" colSpan={5}>
+              deadline 06:45 · 200 GB raw read once · both branches still read the artifact
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </Fig>
+  ),
+  "exclusive-date-route": ({ n }) => (
+    <Fig
+      n={n}
+      caption={{
+        vi: "Hai lần chạy riêng, cùng chạy ngày 15/11. Ngày nghiệp vụ quyết định nhánh, ngày chạy thì không. Nhánh không được chọn bị bỏ qua có chủ đích, không phải đầu vào bắt buộc bị lỗi.",
+        en: "Two separate runs, both executed on November 15. The business date selects the branch; the run date does not. The unselected branch is skipped on purpose; it is not a failed required input.",
+      }}
+    >
+      <table className="rf-grid">
+        <thead>
+          <tr>
+            <th>Run</th>
+            <th>Business date</th>
+            <th>calc_v1</th>
+            <th>calc_v2</th>
+            <th>Publish billing</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Backfill · run Nov 15</td>
+            <td>Nov 14</td>
+            <td className="is-good">selected: before Nov 15</td>
+            <td>skipped</td>
+            <td>one valid output · policy v1 · 100,000 invoices</td>
+          </tr>
+          <tr>
+            <td>Scheduled · run Nov 15</td>
+            <td>Nov 15</td>
+            <td>skipped</td>
+            <td className="is-good">selected: from Nov 15</td>
+            <td>one valid output · policy v2 · 100,000 invoices</td>
+          </tr>
+          <tr>
+            <td className="rf-grid-note" colSpan={5}>
+              each run publishes its own date; the two dates are never merged into one output
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </Fig>
+  ),
+  "single-run-state": ({ n }) => (
+    <Fig
+      n={n}
+      caption={{
+        vi: "Số dư tính bằng triệu đồng. Hai lần chạy chồng nhau cùng đọc checkpoint 08 nên lô 10 xóa mất +20 của lô 09. Chạy tuần tự và kiểm tra checkpoint tiền nhiệm trước mỗi lần chuyển trạng thái cho 115.",
+        en: "Balance in M VND. Two overlapping runs both read checkpoint 08, so batch 10 erases batch 09's +20. Running in order and checking the predecessor checkpoint before each transition gives 115.",
+      }}
+    >
+      <table className="rf-grid">
+        <thead>
+          <tr>
+            <th>Design</th>
+            <th>Batch 09</th>
+            <th>Batch 10</th>
+            <th>Final</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Overlapping runs</td>
+            <td>reads 08 / 100 → writes 09 / 120 at 10:18</td>
+            <td>reads 08 / 100 → writes 10 / 95 at 10:19</td>
+            <td className="is-bad">95 · lost update</td>
+          </tr>
+          <tr>
+            <td>Ordered runs</td>
+            <td>check predecessor 08 → apply +20 → 09 / 120</td>
+            <td>check predecessor 09 → apply −5 → 10 / 115</td>
+            <td className="is-good">115</td>
+          </tr>
+          <tr>
+            <td className="rf-grid-note" colSpan={4}>
+              each transition is one conditional commit · both runs requested at 10:00
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </Fig>
+  ),
+  "concurrent-day-lanes": ({ n }) => (
+    <Fig
+      n={n}
+      caption={{
+        vi: "Ba slot, mỗi ngày 20 phút: 12 ngày cần bốn lượt, xong lý tưởng 07:20. Thời gian thực có thể khác và retry kéo dài lịch. Riêng ngày 03/11, hai attempt phải qua khóa ngày và kiểm tra revision; revision 7 cũ hơn bị từ chối.",
+        en: "Three slots, 20 minutes per date: twelve dates take four waves, ideally finishing at 07:20. Real durations vary and retries extend the schedule. Within November 3, both attempts pass a day lock and a revision check; the older revision 7 is rejected.",
+      }}
+    >
+      <table className="rf-grid">
+        <thead>
+          <tr>
+            <th>Slot</th>
+            <th>06:00–06:20</th>
+            <th>06:20–06:40</th>
+            <th>06:40–07:00</th>
+            <th>07:00–07:20</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Slot 1</td>
+            <td>Nov 01</td>
+            <td>Nov 04</td>
+            <td>Nov 07</td>
+            <td>Nov 10</td>
+          </tr>
+          <tr>
+            <td>Slot 2</td>
+            <td>Nov 02</td>
+            <td>Nov 05</td>
+            <td>Nov 08</td>
+            <td>Nov 11</td>
+          </tr>
+          <tr>
+            <td>Slot 3</td>
+            <td>Nov 03</td>
+            <td>Nov 06</td>
+            <td>Nov 09</td>
+            <td>Nov 12</td>
+          </tr>
+          <tr>
+            <td className="rf-grid-note" colSpan={5}>
+              ideal finish 07:20 · deadline 08:00 · per-day progress, no ordering between dates
+            </td>
+          </tr>
+        </tbody>
+      </table>
+      <div className="rf-gap" />
+      <Stages
+        items={[
+          {
+            label: "Nov 03 · two attempts",
+            box: (
+              <>
+                <code>attempt 7 · revision 7</code>
+                <code>attempt 8 · revision 8</code>
+              </>
+            ),
+          },
+          {
+            label: "Publish",
+            box: (
+              <>
+                <small>day lock</small>
+                <small>check revision</small>
+              </>
+            ),
+          },
+          {
+            label: "Nov 03 output",
+            box: (
+              <>
+                <strong>revision 8 published</strong>
+                <small>revision 7 rejected</small>
+              </>
+            ),
+            tone: "is-ok",
+          },
+        ]}
+      />
+    </Fig>
+  ),
 };
 
 /** The figure a reading names, or nothing for a name that does not exist. */

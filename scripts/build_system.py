@@ -58,6 +58,14 @@ FIGURES = {
     "stream-session-merge",
     "ordered-bins",
     "fifo-ack-gate",
+    "local-sequence-retry",
+    "isolated-version-handoff",
+    "aligned-region-barrier",
+    "unaligned-coverage",
+    "parallel-shared-input",
+    "exclusive-date-route",
+    "single-run-state",
+    "concurrent-day-lanes",
 }
 NODE_KINDS = ("group", "pattern")
 REQUIRED = (
@@ -82,6 +90,7 @@ FAMILY_MODULES = (
     "system_content_error_management",
     "system_content_ingestion",
     "system_content_data_value",
+    "system_content_data_flow",
 )
 
 
