@@ -48,6 +48,16 @@ FIGURES = {
     "compact-files",
     "readiness-gate",
     "event-trigger-ledger",
+    "static-join-versions",
+    "dynamic-join-state",
+    "wrapper-envelope",
+    "metadata-path",
+    "distributed-partials",
+    "local-key-layout",
+    "batch-session-carry",
+    "stream-session-merge",
+    "ordered-bins",
+    "fifo-ack-gate",
 }
 NODE_KINDS = ("group", "pattern")
 REQUIRED = (
@@ -68,7 +78,11 @@ OPTIONAL_TEXT = ("changes_when", "follow_up", "spoken")
 
 
 # One module per pattern family after Idempotency (which lives in system_content.py).
-FAMILY_MODULES = ("system_content_error_management", "system_content_ingestion")
+FAMILY_MODULES = (
+    "system_content_error_management",
+    "system_content_ingestion",
+    "system_content_data_value",
+)
 
 
 def load():

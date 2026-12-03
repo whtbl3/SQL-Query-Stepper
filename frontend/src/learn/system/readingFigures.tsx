@@ -1096,6 +1096,441 @@ const FIGURES: Record<string, (props: { n: number }) => ReactNode> = {
       </p>
     </Fig>
   ),
+  "static-join-versions": ({ n }) => (
+    <Fig
+      n={n}
+      caption={{
+        vi: "Join chỉ theo khóa khớp cả hai phiên bản nên o17 thành hai dòng. Thêm khoảng hiệu lực nửa mở thì o17 đặt lúc 09:00 chỉ khớp v1 (Basic).",
+        en: "A key-only join matches both versions, so o17 becomes two rows. With a half-open validity interval, o17 placed at 09:00 matches only v1 (Basic).",
+      }}
+    >
+      <table className="rf-grid">
+        <thead>
+          <tr>
+            <th>Version</th>
+            <th>category</th>
+            <th>valid</th>
+            <th>Key only</th>
+            <th>Time bound</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>
+              <code>p7 v1</code>
+            </td>
+            <td>Basic</td>
+            <td>[00:00, 10:00)</td>
+            <td>o17 matched</td>
+            <td className="is-good">o17 matched</td>
+          </tr>
+          <tr>
+            <td>
+              <code>p7 v2</code>
+            </td>
+            <td>Plus</td>
+            <td>[10:00, ∞)</td>
+            <td className="is-bad">o17 matched again</td>
+            <td>no match</td>
+          </tr>
+          <tr>
+            <td className="rf-grid-note" colSpan={5}>
+              full batch: 1,240 rows (key only) vs 1,200 rows (time bound)
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </Fig>
+  ),
+  "dynamic-join-state": ({ n }) => (
+    <Fig
+      n={n}
+      caption={{
+        vi: "p17 xảy ra lúc 09:06 nhưng tới lúc 09:14. State giữ o17 nên cặp vẫn được ghép. Khoảng 10 phút là quy tắc nghiệp vụ; watermark 20 phút là chính sách tiến độ, không phải đồng hồ đếm ngược.",
+        en: "p17 happens at 09:06 but arrives at 09:14. State still holds o17, so the pair is matched. The 10-minute window is the business rule; the 20-minute watermark is a progress policy, not a countdown.",
+      }}
+    >
+      <table className="rf-grid">
+        <thead>
+          <tr>
+            <th>Arrival</th>
+            <th>Order stream</th>
+            <th>Payment stream</th>
+            <th>Join state</th>
+            <th>Output</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>09:01</td>
+            <td>o17, event 09:00</td>
+            <td>—</td>
+            <td>o17 kept</td>
+            <td>—</td>
+          </tr>
+          <tr>
+            <td>09:02</td>
+            <td>—</td>
+            <td>—</td>
+            <td>o17 kept</td>
+            <td>pending, not "unpaid"</td>
+          </tr>
+          <tr>
+            <td>09:14</td>
+            <td>—</td>
+            <td>p17, event 09:06</td>
+            <td>09:06 in [09:00, 09:10]</td>
+            <td className="is-good">o17 + p17 matched</td>
+          </tr>
+          <tr>
+            <td className="rf-grid-note" colSpan={5}>
+              match horizon 10 min (business) · watermark delay 20 min (progress policy)
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </Fig>
+  ),
+  "wrapper-envelope": ({ n }) => (
+    <Fig
+      n={n}
+      caption={{
+        vi: "Pipeline sở hữu phần context, nguồn sở hữu payload. status=paid giữ nguyên giá trị logic; đây không phải cam kết giữ từng byte của JSON gốc.",
+        en: "The pipeline owns the context, the source owns the payload. status=paid keeps its logical value; this does not promise the original JSON bytes.",
+      }}
+    >
+      <Stages
+        items={[
+          {
+            label: "Source payload",
+            box: (
+              <>
+                <code>event_id: e17</code>
+                <code>status: paid</code>
+              </>
+            ),
+          },
+          {
+            label: "Envelope: context",
+            box: (
+              <>
+                <small>source = checkout</small>
+                <small>received_at = 09:01</small>
+                <small>schema_version = 2</small>
+              </>
+            ),
+            tone: "is-side",
+          },
+          {
+            label: "Envelope: payload",
+            box: (
+              <>
+                <code>event_id: e17</code>
+                <code>status: paid</code>
+              </>
+            ),
+            tone: "is-ok",
+          },
+        ]}
+      />
+    </Fig>
+  ),
+  "metadata-path": ({ n }) => (
+    <Fig
+      n={n}
+      caption={{
+        vi: "Headers đi cùng Kafka record, nhưng một job xuất chỉ value sẽ bỏ chúng dù value không đổi. Adapter đầy đủ ghi context thành cột riêng ở archive.",
+        en: "Headers travel with the Kafka record, but a value-only export drops them even though the value is unchanged. A full adapter writes the context to explicit archive columns.",
+      }}
+    >
+      <Stages
+        items={[
+          {
+            label: "Kafka record",
+            box: (
+              <>
+                <small>key e17 · value bytes</small>
+                <small>headers: source, schema_version</small>
+              </>
+            ),
+          },
+          {
+            label: "Full adapter",
+            box: <small>reads key, value, headers</small>,
+          },
+          {
+            label: "Archive record",
+            box: <small>value + context columns</small>,
+            tone: "is-ok",
+          },
+        ]}
+      />
+      <div className="rf-gap" />
+      <Stages
+        items={[
+          {
+            label: "Same record",
+            box: <small>key e17 · value bytes · headers</small>,
+          },
+          {
+            label: "Value-only export",
+            box: <small>reads value only</small>,
+          },
+          {
+            label: "JSON file",
+            box: (
+              <>
+                <small>value unchanged</small>
+                <small>headers missing</small>
+              </>
+            ),
+            tone: "is-risk",
+          },
+        ]}
+      />
+    </Fig>
+  ),
+  "distributed-partials": ({ n }) => (
+    <Fig
+      n={n}
+      caption={{
+        vi: "Mỗi partition gửi cặp (count, sum), không gửi trung bình. Hợp nhất 110 đơn và 1.500 cho trung bình 13,64; trung bình của hai trung bình cục bộ cho 30.",
+        en: "Each partition sends a (count, sum) pair, not a mean. Merging 110 orders and 1,500 gives a mean of 13.64; averaging the two local means gives 30.",
+      }}
+    >
+      <Stages
+        items={[
+          {
+            label: "Partition A",
+            box: (
+              <>
+                <code>s7 (100, 1,000)</code>
+                <small>local mean 10</small>
+              </>
+            ),
+          },
+          {
+            label: "Partition B",
+            box: (
+              <>
+                <code>s7 (10, 500)</code>
+                <small>local mean 50</small>
+              </>
+            ),
+          },
+          {
+            label: "Shuffle by store",
+            box: <small>partial states meet</small>,
+          },
+          {
+            label: "Merge state",
+            box: (
+              <>
+                <code>(110, 1,500)</code>
+                <strong>mean 13.64</strong>
+              </>
+            ),
+            tone: "is-ok",
+          },
+        ]}
+      />
+      <p className="rf-branch">
+        <span aria-hidden="true">↳</span> wrong mean: (10 + 50) / 2 = 30
+      </p>
+    </Fig>
+  ),
+  "local-key-layout": ({ n }) => (
+    <Fig
+      n={n}
+      caption={{
+        vi: "Khi định tuyến ổn định, mỗi cửa hàng nằm trọn ở một partition và kết quả cục bộ đã là kết quả cuối. Đổi định tuyến giữa giờ tách s7 thành hai phần, phải hợp nhất thành 120.",
+        en: "With stable routing each store lives in one partition, so the local result is final. Changing routing mid-hour splits s7 into two contributions that must be merged into 120.",
+      }}
+    >
+      <table className="rf-grid">
+        <thead>
+          <tr>
+            <th>Hour 09:00–10:00</th>
+            <th>Partition</th>
+            <th>Contribution</th>
+            <th>Result</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Stable routing</td>
+            <td>P0</td>
+            <td>s7 = 100</td>
+            <td className="is-good">final s7 = 100</td>
+          </tr>
+          <tr>
+            <td>Stable routing</td>
+            <td>P1</td>
+            <td>s9 = 60</td>
+            <td className="is-good">final s9 = 60</td>
+          </tr>
+          <tr>
+            <td>Changed routing</td>
+            <td>P0 + P2</td>
+            <td>s7 = 100, s7 = 20</td>
+            <td className="is-bad">partial, merge by store → 120</td>
+          </tr>
+        </tbody>
+      </table>
+    </Fig>
+  ),
+  "batch-session-carry": ({ n }) => (
+    <Fig
+      n={n}
+      caption={{
+        vi: "Ranh giới 10:00 của lô không phải ranh giới phiên. Phiên mở lúc 09:50 được mang sang lô sau; 10:05 nối vào (cách 15 phút), 10:40 mở phiên mới (cách 35 phút).",
+        en: "The 10:00 batch boundary is not a session boundary. The session opened at 09:50 carries into the next batch; 10:05 joins it (15 min gap), 10:40 starts a new one (35 min gap).",
+      }}
+    >
+      <table className="rf-grid">
+        <thead>
+          <tr>
+            <th>Run</th>
+            <th>New events (u7)</th>
+            <th>Pending state</th>
+            <th>Final output</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Batch 09</td>
+            <td>09:50</td>
+            <td>session [09:50], 1 event</td>
+            <td>—</td>
+          </tr>
+          <tr>
+            <td>Batch 10</td>
+            <td>10:05 (+15 min), 10:40 (+35 min)</td>
+            <td>[09:50–10:05] · [10:40]</td>
+            <td>—</td>
+          </tr>
+          <tr>
+            <td>Complete before 11:00</td>
+            <td>—</td>
+            <td>—</td>
+            <td className="is-good">2 sessions</td>
+          </tr>
+        </tbody>
+      </table>
+      <p className="rf-branch">
+        <span aria-hidden="true">↳</span> closing each hour on its own gives 3 sessions
+      </p>
+    </Fig>
+  ),
+  "stream-session-merge": ({ n }) => (
+    <Fig
+      n={n}
+      caption={{
+        vi: "e2 (09:16) đến sau e3, khi watermark mới ở 09:10. Khoảng của nó giao với cả hai khoảng đang giữ trong state, nên ba sự kiện thành một phiên [09:00, 09:52).",
+        en: "e2 (09:16) arrives after e3, while the watermark is still 09:10. Its interval overlaps both intervals held in state, so the three events become one session [09:00, 09:52).",
+      }}
+    >
+      <table className="rf-grid">
+        <thead>
+          <tr>
+            <th>Arrival</th>
+            <th>Event time</th>
+            <th>Interval</th>
+            <th>Sessions in state</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>e1</td>
+            <td>09:00</td>
+            <td>[09:00, 09:20)</td>
+            <td>1</td>
+          </tr>
+          <tr>
+            <td>e3</td>
+            <td>09:32</td>
+            <td>[09:32, 09:52)</td>
+            <td>2</td>
+          </tr>
+          <tr>
+            <td>e2 · watermark 09:10</td>
+            <td>09:16</td>
+            <td>[09:16, 09:36) overlaps both</td>
+            <td className="is-good">1 merged: [09:00, 09:52), count 3</td>
+          </tr>
+          <tr>
+            <td className="rf-grid-note" colSpan={4}>
+              last event 09:32 ≠ session end 09:52 · closes when event-time progress passes the end,
+              not on a wall clock
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </Fig>
+  ),
+  "ordered-bins": ({ n }) => (
+    <Fig
+      n={n}
+      caption={{
+        vi: "Mỗi lượt có tối đa một record mỗi khóa, nên chấp nhận một phần không thể đảo thứ tự trong cùng khóa. Lượt sau chỉ mở khi B1 được xác nhận; timeout thì giữ khóa lại.",
+        en: "Each round holds at most one record per key, so partial acceptance cannot reorder a key. The next round opens only after B1 is confirmed; a timeout holds the key.",
+      }}
+    >
+      <Stages
+        items={[
+          {
+            label: "Round one",
+            box: (
+              <>
+                <small>A1 accepted · C1 accepted</small>
+                <small>B1 rejected → retry B1 → accepted</small>
+              </>
+            ),
+          },
+          {
+            label: "Round gate",
+            box: <small>all of round one confirmed</small>,
+            tone: "is-ok",
+          },
+          {
+            label: "Round two",
+            box: <code>A2, B2</code>,
+          },
+          {
+            label: "Round three",
+            box: <code>A3</code>,
+          },
+        ]}
+      />
+      <p className="rf-branch">
+        <span aria-hidden="true">↳</span> B1 times out (unknown outcome) → hold key B, do not send
+        B2
+      </p>
+    </Fig>
+  ),
+  "fifo-ack-gate": ({ n }) => (
+    <Fig
+      n={n}
+      caption={{
+        vi: "Với một khóa trên cùng partition, chờ ack trước khi gửi record kế tiếp giữ được thứ tự. Nhưng crash giữa ack A2 và lúc lưu tiến độ vẫn khiến A2 bị gửi lại.",
+        en: "For one key on one partition, waiting for the ack before the next send keeps the order. A crash between ack A2 and saving progress still replays A2.",
+      }}
+    >
+      <Stages
+        items={[
+          { label: "Send A1", box: <small>wait</small> },
+          { label: "Ack A1", box: <small>advance</small>, tone: "is-ok" },
+          { label: "Send A2", box: <small>retry once</small> },
+          { label: "Ack A2", box: <small>advance</small>, tone: "is-ok" },
+          { label: "Send A3", box: <small>wait</small> },
+        ]}
+      />
+      <p className="rf-branch">
+        <span aria-hidden="true">↳</span> crash after ack A2, before save progress → restart replays
+        A2; the consumer skips it by sequence
+      </p>
+    </Fig>
+  ),
 };
 
 /** The figure a reading names, or nothing for a name that does not exist. */

@@ -3361,5 +3361,1583 @@
     ]
    }
   ]
+ },
+ "sys-dv-sj-version": {
+  "explain": {
+   "vi": "Tại 09:00, p7 thuộc Basic nên o17 phải được gắn Basic dù kho nhận sau 10:00. Điều kiện theo khoảng hiệu lực đưa đơn tới đúng một dòng tham chiếu khi các khoảng không chồng nhau. Left join giữ đơn không có phiên bản hợp lệ để nhóm kiểm tra. Nếu dùng thời gian tiếp nhận, kết quả phụ thuộc độ trễ ingestion chứ không còn phản ánh thời điểm đặt đơn."
+  },
+  "tradeoff": {
+   "vi": "Lưu lịch sử làm tăng dung lượng và cần kiểm tra các khoảng hiệu lực."
+  },
+  "changes_when": {
+   "vi": "Nếu KPI phân loại mọi đơn theo nhóm hiện tại, quy tắc lấy phiên bản mới nhất phù hợp hơn."
+  },
+  "follow_up": {
+   "vi": "Bạn xử lý khoảng hiệu lực bị thiếu thế nào?"
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Chọn phiên bản theo thời điểm nghiệp vụ."
+  },
+  "tags": [
+   "pattern:static-joiner",
+   "tool:postgresql"
+  ],
+  "pitfalls": [
+   {
+    "vi": "Dùng received_at để chọn lịch sử nghiệp vụ."
+   },
+   {
+    "vi": "Nhầm inner join với giữ đầy đủ đơn."
+   }
+  ],
+  "correct": [
+   0
+  ],
+  "why": [
+   {
+    "vi": "Đúng thời điểm nghiệp vụ và giữ cả đơn chưa có tham chiếu."
+   },
+   {
+    "vi": "Cùng thiết kế nhưng lấy sai thời điểm đối với o17."
+   },
+   {
+    "vi": "Có thể replay nhưng phân loại sai đơn lịch sử."
+   },
+   {
+    "vi": "Đúng thời điểm nhưng làm mất các đơn chưa có tham chiếu."
+   }
+  ]
+ },
+ "sys-dv-sj-overlap": {
+  "explain": {
+   "vi": "Có 40 đơn bị nhân thêm một dòng, nên tổng 1.240 phản ánh số match chứ không phải số đơn. Khi điều kiện thời gian đã được áp dụng mà vẫn có hai match, cần điều tra các khoảng hiệu lực của p7. Việc chọn bản mới hơn có thể đúng theo một chính sách khác nhưng trái quy định đề bài. Sửa dữ liệu tham chiếu và tính lại phạm vi lỗi mới bảo vệ được ý nghĩa báo cáo."
+  },
+  "tradeoff": {
+   "vi": "Tạm giữ công bố phần lỗi có thể làm chậm SLA nhưng tránh số liệu sai."
+  },
+  "changes_when": {
+   "vi": "Nếu nghiệp vụ có quy tắc ưu tiên phiên bản rõ ràng, có thể thực hiện lựa chọn xác định."
+  },
+  "follow_up": {
+   "vi": "Bạn kiểm tra cả match thiếu và match thừa trong cùng một báo cáo thế nào?"
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Phát hiện lỗi cardinality do khoảng hiệu lực chồng nhau."
+  },
+  "tags": [
+   "pattern:static-joiner",
+   "tool:postgresql",
+   "tool:spark"
+  ],
+  "pitfalls": [
+   {
+    "vi": "Dùng DISTINCT để che lỗi cardinality."
+   },
+   {
+    "vi": "Tự chọn valid_from mới nhất khi chưa có quy tắc."
+   }
+  ],
+  "correct": [
+   3
+  ],
+  "why": [
+   {
+    "vi": "Không được tự giải quyết xung đột theo phiên bản mới hơn."
+   },
+   {
+    "vi": "Không khắc phục cardinality khi category khác nhau."
+   },
+   {
+    "vi": "Vẫn công bố hai dòng cho 40 đơn."
+   },
+   {
+    "vi": "Đúng: phát hiện lỗi tham chiếu và không tự đặt quy tắc chọn."
+   }
+  ]
+ },
+ "sys-dv-sj-replay": {
+  "explain": {
+   "vi": "Điều kiện theo thời điểm đặt đơn chỉ chọn đúng dòng trong một tập tham chiếu nhất định. Nếu chính tập đó thay đổi, chạy lại câu SQL cũ vẫn có thể đổi kết quả. Lưu phiên bản đầu vào cho phép tái tạo báo cáo đã phát hành. Correction là một quyết định nghiệp vụ khác, nên dùng phiên bản tham chiếu được phê duyệt và tạo revision riêng để người đọc phân biệt hai kết quả."
+  },
+  "tradeoff": {
+   "vi": "Cần giữ phiên bản nguồn đủ lâu và quản lý revision đầu ra."
+  },
+  "changes_when": {
+   "vi": "Nếu chỉ cần KPI hiện tại, có thể bỏ yêu cầu tái tạo lịch sử chính xác."
+  },
+  "follow_up": {
+   "vi": "Bạn ghi metadata nào để một người khác tái tạo kết quả?"
+  },
+  "spoken": {
+   "vi": "Tôi sẽ lưu phiên bản tham chiếu mà lần công bố đã đọc. Phép join vẫn dùng thời điểm đặt đơn. Khi kiểm toán yêu cầu tái tạo, tôi đọc đúng phiên bản cũ. Nếu lịch sử được sửa có phê duyệt, tôi xuất revision mới thay vì ghi đè ý nghĩa của bản đã công bố."
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Thiết kế replay với phiên bản tham chiếu cố định."
+  },
+  "tags": [
+   "pattern:static-joiner",
+   "tool:spark",
+   "tool:postgresql"
+  ],
+  "pitfalls": [
+   {
+    "vi": "Chỉ lưu câu SQL mà không lưu phiên bản tham chiếu."
+   }
+  ],
+  "correct": [
+   2
+  ],
+  "why": [
+   {
+    "vi": "Không tái tạo được dữ liệu cũ khi tham chiếu thay đổi."
+   },
+   {
+    "vi": "Phiên bản cuối ngày có thể khác phiên bản lần công bố."
+   },
+   {
+    "vi": "Đáp ứng cả hai yêu cầu với cùng raw orders."
+   },
+   {
+    "vi": "Tái tạo được nhưng không tiếp nhận hiệu chỉnh được phê duyệt."
+   }
+  ]
+ },
+ "sys-dv-dj-delay": {
+  "explain": {
+   "vi": "p17 có event time 09:06 nên nằm trong khoảng nghiệp vụ từ 09:00 đến 09:10. Nhưng lúc chạy đầu tiên nó chưa đến, vì thế phép join chỉ nhìn dữ liệu hiện có sẽ bỏ lỡ. State giữ o17 qua các lần xử lý cho đến khi p17 xuất hiện. Giới hạn thời gian nghiệp vụ không phải đồng hồ đếm ngược để loại state sau đúng mười phút kể từ lúc nhận."
+  },
+  "tradeoff": {
+   "vi": "Giữ state tăng mức sử dụng bộ nhớ và lưu trữ."
+  },
+  "changes_when": {
+   "vi": "Nếu hai phía chỉ đến dưới dạng lô hoàn chỉnh, batch join có thể đủ."
+  },
+  "follow_up": {
+   "vi": "Nếu payment đến trước order, bạn giữ thông tin ở đâu?"
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Nhận ra hai phía đến độc lập và trạng thái chờ."
+  },
+  "tags": [
+   "pattern:dynamic-joiner",
+   "tool:spark"
+  ],
+  "pitfalls": [
+   {
+    "vi": "Tính thời hạn giữ state theo đồng hồ máy."
+   }
+  ],
+  "correct": [
+   3
+  ],
+  "why": [
+   {
+    "vi": "Không ghép được hai bản ghi ở các lần xử lý khác nhau."
+   },
+   {
+    "vi": "Dữ liệu p17 đến lúc 09:14 dù thuộc khoảng hợp lệ."
+   },
+   {
+    "vi": "Không đáp ứng yêu cầu xử lý liên tục."
+   },
+   {
+    "vi": "Đúng điều kiện và không cần đợi cuối ngày."
+   }
+  ]
+ },
+ "sys-dv-dj-bound": {
+  "explain": {
+   "vi": "Chỉ ghép theo mã đơn khiến sự kiện rất cũ vẫn có thể tìm được một đối tác mới. Điều kiện khoảng mười phút loại các cặp không hợp lệ theo nghiệp vụ. Watermark cung cấp thông tin tiến độ để engine có cơ sở thu hồi state với ràng buộc thời gian. Hai điều kiện phối hợp, không thay thế nhau; raw data vẫn cần thiết cho trường hợp phải sửa kết quả ngoài giới hạn trực tuyến."
+  },
+  "tradeoff": {
+   "vi": "Giới hạn state làm phát sinh đường xử lý và đối soát dữ liệu muộn."
+  },
+  "changes_when": {
+   "vi": "Nếu phải ghép theo mã đơn không giới hạn thời gian, cần thiết kế kho tra cứu hoặc tính lại lịch sử."
+  },
+  "follow_up": {
+   "vi": "Bạn theo dõi metric nào để xác định state đang tăng bất thường?"
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Phân biệt join horizon với watermark."
+  },
+  "tags": [
+   "pattern:dynamic-joiner",
+   "tool:spark"
+  ],
+  "pitfalls": [
+   {
+    "vi": "Chỉ thêm watermark mà không giới hạn match."
+   }
+  ],
+  "correct": [
+   0
+  ],
+  "why": [
+   {
+    "vi": "Đúng: kết hợp phạm vi match và tiến độ thời gian."
+   },
+   {
+    "vi": "Thiếu giới hạn thời gian cho các match theo hợp đồng."
+   },
+   {
+    "vi": "Không có chính sách tiến độ cho việc dọn state."
+   },
+   {
+    "vi": "Đổi cả nghĩa nghiệp vụ lẫn chính sách lateness."
+   }
+  ]
+ },
+ "sys-dv-dj-cardinality": {
+  "explain": {
+   "vi": "Phép ghép xác định các payment attempt thuộc một đơn nhưng không tự tổng hợp chúng thành trạng thái đơn. Cần theo dõi identity của attempt để retry không tạo thêm đóng góp, rồi áp dụng quy tắc thành công ở mức order_id. Khi dữ liệu phía thanh toán chưa đầy đủ, pending là trạng thái tạm thời. Bản cập nhật có revision giúp người đọc tiếp nhận thay đổi mà không nhân thêm dòng đơn."
+  },
+  "tradeoff": {
+   "vi": "Thiết kế cần state theo attempt và quy tắc thay thế trạng thái theo đơn."
+  },
+  "changes_when": {
+   "vi": "Nếu chỉ cần audit từng cặp, có thể lưu bảng match riêng không tổng hợp."
+  },
+  "follow_up": {
+   "vi": "Bạn công bố trạng thái thế nào khi hai attempt đều thành công?"
+  },
+  "spoken": {
+   "vi": "Tôi tách kết quả ghép từng attempt khỏi trạng thái của đơn. Mỗi attempt có ID để replay không làm tăng số lần thanh toán. Trạng thái theo order_id chỉ công bố pending khi chưa đủ dữ liệu. Sau đó tôi cập nhật bằng revision khi có kết quả phù hợp."
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Tách grain của cặp match và trạng thái đơn."
+  },
+  "tags": [
+   "pattern:dynamic-joiner",
+   "tool:spark"
+  ],
+  "pitfalls": [
+   {
+    "vi": "Nhầm một dòng mỗi cặp với một dòng mỗi đơn."
+   },
+   {
+    "vi": "Chốt unpaid khi payment chưa đến."
+   }
+  ],
+  "correct": [
+   0
+  ],
+  "why": [
+   {
+    "vi": "Giữ đúng đơn vị đầu ra và xử lý nhiều attempt."
+   },
+   {
+    "vi": "Chốt quá sớm trong lúc payment còn có thể đến."
+   },
+   {
+    "vi": "Không đáp ứng một dòng mỗi đơn."
+   },
+   {
+    "vi": "Có thể bỏ attempt thành công đến sau một attempt thất bại."
+   }
+  ]
+ },
+ "sys-dv-wr-contract": {
+  "explain": {
+   "vi": "`status=paid` mô tả nghiệp vụ của checkout, còn accepted mô tả công việc tiếp nhận. Khi cả hai dùng chung cấu trúc không có namespace, trường bổ sung có thể xung đột với schema từ ứng dụng khác. Envelope cho phép giữ payload gốc làm một giá trị riêng và để pipeline sở hữu phần context. Reader mới có thể truy cập từng phần bằng đường dẫn rõ ràng mà không phải suy đoán nguồn của thuộc tính."
+  },
+  "tradeoff": {
+   "vi": "Envelope làm thay đổi cấu trúc đọc và tăng dung lượng mỗi record."
+  },
+  "changes_when": {
+   "vi": "Nếu không thể đổi payload của reader cũ, cần xét kênh metadata riêng."
+  },
+  "follow_up": {
+   "vi": "Bạn quy định quyền ghi các trường trong envelope thế nào?"
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Phân biệt trường nghiệp vụ và ngữ cảnh tiếp nhận."
+  },
+  "tags": [
+   "pattern:wrapper",
+   "tool:postgresql"
+  ],
+  "pitfalls": [
+   {
+    "vi": "Trộn field nguồn và field pipeline trong cùng namespace."
+   }
+  ],
+  "correct": [
+   3
+  ],
+  "why": [
+   {
+    "vi": "Có thể va chạm với trường nguồn ở các schema khác; chưa tách namespace."
+   },
+   {
+    "vi": "Không giữ đầy đủ nội dung gốc."
+   },
+   {
+    "vi": "Đảo quyền sở hữu trường và thay đổi payload nghiệp vụ."
+   },
+   {
+    "vi": "Tách trách nhiệm và giữ nguyên ý nghĩa nguồn."
+   }
+  ]
+ },
+ "sys-dv-wr-bytes": {
+  "explain": {
+   "vi": "Chữ ký trên byte không chỉ phụ thuộc ý nghĩa của các trường. JSONB có thể không bảo toàn biểu diễn văn bản ban đầu, chẳng hạn khoảng trắng và thứ tự trường. Bọc giá trị đã phân tích chỉ giữ cấu trúc logic. Vì vậy phải lưu byte gốc trước bước parse hoặc lưu tham chiếu bất biến tới dữ liệu ấy. Với bản ghi cũ không còn byte, cần nói rõ giới hạn kiểm chứng."
+  },
+  "tradeoff": {
+   "vi": "Lưu đồng thời byte gốc và dữ liệu đã phân tích làm tăng dung lượng."
+  },
+  "changes_when": {
+   "vi": "Nếu chữ ký được quy định trên dạng chuẩn hóa cụ thể, có thể dùng đúng quy trình chuẩn hóa đó."
+  },
+  "follow_up": {
+   "vi": "Bạn lưu checksum và tham chiếu raw ở đâu để có thể đối soát?"
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Phân biệt giữ JSON logic với bảo toàn byte."
+  },
+  "tags": [
+   "pattern:wrapper",
+   "tool:postgresql"
+  ],
+  "pitfalls": [
+   {
+    "vi": "Tính lại chữ ký từ JSONB đã parse."
+   }
+  ],
+  "correct": [
+   0
+  ],
+  "why": [
+   {
+    "vi": "Đúng: có cả bằng chứng và dữ liệu truy vấn."
+   },
+   {
+    "vi": "Checksum mới không đại diện chắc chắn cho byte được ký."
+   },
+   {
+    "vi": "Không khôi phục được định dạng byte bị mất trước đó."
+   },
+   {
+    "vi": "Text tạo sau bước parse không nhất thiết là text nguồn."
+   }
+  ]
+ },
+ "sys-dv-wr-replay": {
+  "explain": {
+   "vi": "Một sự kiện có thể được tiếp nhận lần đầu ở 09:01 nhưng được xử lý lại nhiều lần. Nếu ghi đè received_at, báo cáo độ trễ ban đầu sẽ đổi dù nội dung nghiệp vụ không đổi. Version của envelope và payload mô tả hai hợp đồng khác nhau; không nên ép chúng cùng tăng. Lưu attempt riêng và hỗ trợ nhiều phiên bản envelope trong thời gian chuyển đổi giữ được cả lịch sử lẫn khả năng vận hành."
+  },
+  "tradeoff": {
+   "vi": "Cần duy trì bộ đọc tương thích và metadata cho mỗi lần xử lý."
+  },
+  "changes_when": {
+   "vi": "Nếu dữ liệu chỉ có một reader nâng cấp đồng thời, có thể rút ngắn giai đoạn tương thích."
+  },
+  "follow_up": {
+   "vi": "Bạn kiểm thử replay qua hai phiên bản envelope như thế nào?"
+  },
+  "spoken": {
+   "vi": "Tôi giữ thời điểm nhận lần đầu của e17. Mỗi lần xử lý lại có attempt_id riêng. Version của envelope không phụ thuộc version của payload. Tôi duy trì bộ đọc hai phiên bản cho đến khi client cũ được nâng cấp."
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Thiết kế version và receipt time khi replay."
+  },
+  "tags": [
+   "pattern:wrapper",
+   "tool:postgresql"
+  ],
+  "pitfalls": [
+   {
+    "vi": "Ghi đè thời gian tiếp nhận lần đầu bằng thời gian retry."
+   }
+  ],
+  "correct": [
+   2
+  ],
+  "why": [
+   {
+    "vi": "Không phân biệt hai vòng đời schema độc lập."
+   },
+   {
+    "vi": "Làm mất giá trị tiếp nhận lần đầu đã cam kết."
+   },
+   {
+    "vi": "Đáp ứng lịch sử, phiên bản và theo dõi retry."
+   },
+   {
+    "vi": "Không có giai đoạn tương thích cho client cũ."
+   }
+  ]
+ },
+ "sys-dv-md-legacy": {
+  "explain": {
+   "vi": "Hợp đồng cũ kiểm tra byte của value và sử dụng key để phân phối dữ liệu. Đặt thông tin bổ sung vào một trong hai phần đó sẽ thay đổi điều client đang dựa vào. Headers là phần riêng của Kafka record mà reader audit có thể đọc. Vì phạm vi đề chỉ là topic hiện tại, không cần thay đổi payload hoặc tạo thêm phép ghép giữa hai topic để lấy thông tin."
+  },
+  "tradeoff": {
+   "vi": "Headers phải được bảo toàn nếu sau này thêm adapter hoặc sink."
+  },
+  "changes_when": {
+   "vi": "Nếu consumer mới không đọc được metadata, có thể cần envelope hoặc một bảng audit có liên kết."
+  },
+  "follow_up": {
+   "vi": "Bạn sẽ kiểm tra key và value không đổi sau triển khai bằng cách nào?"
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Chọn nơi chứa metadata theo hợp đồng tương thích."
+  },
+  "tags": [
+   "pattern:metadata-decorator",
+   "tool:kafka"
+  ],
+  "pitfalls": [
+   {
+    "vi": "Đổi key để chứa thông tin vận hành."
+   }
+  ],
+  "correct": [
+   2
+  ],
+  "why": [
+   {
+    "vi": "Value đã thay đổi byte nên client cũ lỗi."
+   },
+   {
+    "vi": "Đổi key vi phạm hợp đồng phân phối."
+   },
+   {
+    "vi": "Đúng: cả key và value được bảo toàn."
+   },
+   {
+    "vi": "Có thể thiết kế được nhưng không cho reader lấy context trực tiếp cùng record như yêu cầu."
+   }
+  ]
+ },
+ "sys-dv-md-archive": {
+  "explain": {
+   "vi": "Header tồn tại ở Kafka record nhưng adapter chỉ ghi value ra file nên đã bỏ thông tin đó. Sửa payload ở topic nguồn không cần thiết và còn phá client cũ. Vì bản ghi raw vẫn còn, adapter có thể đọc metadata thực tế và ghi ra các cột archive riêng để truy vấn. Việc nạp lại cần đúng phạm vi bị thiếu, giữ identity của sự kiện để không tạo thêm bản sao."
+  },
+  "tradeoff": {
+   "vi": "Archive phải thay schema và có kế hoạch nạp lại dữ liệu thiếu."
+  },
+  "changes_when": {
+   "vi": "Nếu raw đã hết hạn, chỉ có thể khôi phục từ nguồn bằng chứng còn giữ metadata."
+  },
+  "follow_up": {
+   "vi": "Bạn đối chiếu đủ header theo từng event_id ở archive ra sao?"
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Tìm điểm mất metadata và sửa đúng tầng."
+  },
+  "tags": [
+   "pattern:metadata-decorator",
+   "tool:kafka"
+  ],
+  "pitfalls": [
+   {
+    "vi": "Giả định header tự có trong JSON export."
+   }
+  ],
+  "correct": [
+   1
+  ],
+  "why": [
+   {
+    "vi": "Đổi byte value ở topic cũ, vi phạm ràng buộc."
+   },
+   {
+    "vi": "Đúng: sửa nơi làm mất thông tin và giữ nguồn cũ."
+   },
+   {
+    "vi": "Không xác định được context thật của từng record."
+   },
+   {
+    "vi": "Không cung cấp context riêng chính xác cho từng record."
+   }
+  ]
+ },
+ "sys-dv-md-trust": {
+  "explain": {
+   "vi": "Header chỉ là thuộc tính do bên gửi cung cấp nếu hệ thống không áp đặt quyền ghi. Kiểm tra giá trị thuộc danh sách không chứng minh ai đã gửi. Gateway có thể dùng danh tính đã xác thực để quyết định source có thẩm quyền, sau đó ghi metadata và giữ key/value nguyên vẹn. Audit cần lưu thông tin ấy xuyên qua archive, nhưng không được coi header tự khai là cơ chế xác thực độc lập."
+  },
+  "tradeoff": {
+   "vi": "Gateway trở thành nơi quản lý quyền gán nguồn và cần theo dõi cấu hình."
+  },
+  "changes_when": {
+   "vi": "Nếu mọi producer được phép khai nguồn thay mặt nhau, hợp đồng tin cậy sẽ khác."
+  },
+  "follow_up": {
+   "vi": "Bạn kiểm tra một producer giả mạo source bằng test nào?"
+  },
+  "spoken": {
+   "vi": "Tôi không dùng source tự khai làm chứng cứ xác thực. Gateway xác định producer nào có quyền khai nguồn nào. Gateway giữ key và value nguyên vẹn rồi gán header có thẩm quyền. Tôi kiểm tra adapter archive vẫn giữ được context này."
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Tách metadata tự khai và chứng cứ xác thực."
+  },
+  "tags": [
+   "pattern:metadata-decorator",
+   "tool:kafka"
+  ],
+  "pitfalls": [
+   {
+    "vi": "Coi metadata tự khai là danh tính đã xác thực."
+   }
+  ],
+  "correct": [
+   3
+  ],
+  "why": [
+   {
+    "vi": "Danh sách hợp lệ không chứng minh producer là checkout."
+   },
+   {
+    "vi": "Xác thực không đồng nghĩa kiểm tra quyền khai source cụ thể."
+   },
+   {
+    "vi": "Đổi key vi phạm hợp đồng cũ."
+   },
+   {
+    "vi": "Đáp ứng ranh giới tin cậy và tương thích."
+   }
+  ]
+ },
+ "sys-dv-da-mean": {
+  "explain": {
+   "vi": "Trung bình ở A bằng 10, ở B bằng 50. Hai số này đại diện cho số lượng đơn rất khác nhau nên lấy trung bình trực tiếp sẽ cho 30. Cộng riêng tổng giá trị và số đơn giữ đầy đủ đóng góp của cả hai partition. Sau khi ghép theo khóa s7, kết quả có 110 đơn và tổng 1.500; trung bình xấp xỉ 13,64, đúng yêu cầu."
+  },
+  "tradeoff": {
+   "vi": "Thống kê trung gian giảm dữ liệu nhưng vẫn phải có bước hợp nhất theo khóa."
+  },
+  "changes_when": {
+   "vi": "Nếu mọi partition có cùng số lượng, trung bình của các trung bình tình cờ cho đúng."
+  },
+  "follow_up": {
+   "vi": "Bạn thay đổi công thức thế nào nếu amount có NULL?"
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Chọn thống kê trung gian có thể hợp nhất đúng."
+  },
+  "tags": [
+   "pattern:distributed-aggregator",
+   "tool:spark"
+  ],
+  "pitfalls": [
+   {
+    "vi": "Lấy trung bình không trọng số của các trung bình."
+   }
+  ],
+  "correct": [
+   1
+  ],
+  "why": [
+   {
+    "vi": "Giá trị 30 sai vì kích thước nhóm khác nhau."
+   },
+   {
+    "vi": "Đúng: giữ trọng số của từng đơn."
+   },
+   {
+    "vi": "Có đủ dữ liệu nhưng áp dụng sai trọng số."
+   },
+   {
+    "vi": "Bỏ mất 10 đơn và 500 giá trị từ B."
+   }
+  ]
+ },
+ "sys-dv-da-distinct": {
+  "explain": {
+   "vi": "Đếm distinct cục bộ không lưu thông tin về giao nhau của các tập khách hàng. Vì vậy cộng hai con số có thể đếm một khách hai lần. Với yêu cầu chính xác, cần hợp nhất identity ở phạm vi đúng là cặp cửa hàng và khách hàng rồi đếm. Có thể giảm bản ghi lặp trong mỗi partition trước khi trao đổi dữ liệu, nhưng không được bỏ bước loại trùng xuyên partition."
+  },
+  "tradeoff": {
+   "vi": "Việc lưu và trao đổi identity tốn hơn việc cộng các số đếm nhỏ."
+  },
+  "changes_when": {
+   "vi": "Nếu chấp nhận sai số, một sketch hợp nhất được có thể giảm chi phí."
+  },
+  "follow_up": {
+   "vi": "Bạn kiểm tra khách hàng mua ở hai cửa hàng như thế nào?"
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Nhận ra distinct count không cộng được trên tập chồng lấp."
+  },
+  "tags": [
+   "pattern:distributed-aggregator",
+   "tool:spark"
+  ],
+  "pitfalls": [
+   {
+    "vi": "Cộng distinct count của các tập có thể giao nhau."
+   }
+  ],
+  "correct": [
+   2
+  ],
+  "why": [
+   {
+    "vi": "Khách xuất hiện ở hai partition vẫn bị đếm hai lần."
+   },
+   {
+    "vi": "Ước lượng vi phạm yêu cầu chính xác."
+   },
+   {
+    "vi": "Đúng: loại cả trùng xuyên partition."
+   },
+   {
+    "vi": "Khách mua ở nhiều cửa hàng sẽ bị mất đóng góp."
+   }
+  ]
+ },
+ "sys-dv-da-skew": {
+  "explain": {
+   "vi": "Nút thắt ở đây là một khóa lớn chứ không phải thiếu tài nguyên đồng đều trên mọi task. Chia khóa theo salt có thể phân bố các đóng góp qua nhiều nhóm trung gian. Vì sum và count kết hợp được, bước cuối cộng lại theo store_id để bảo toàn KPI. Đây là giả thuyết tối ưu cần đo: thêm một lần tổng hợp và trao đổi có thể tốn hơn nếu skew thực tế không đủ lớn."
+  },
+  "tradeoff": {
+   "vi": "Salting thêm công việc và có thể không có lợi với dữ liệu đã cân bằng."
+  },
+  "changes_when": {
+   "vi": "Nếu metric là distinct chính xác, cần phương pháp merge khác."
+  },
+  "follow_up": {
+   "vi": "Bạn so sánh shuffle bytes và thời gian task trước sau ra sao?"
+  },
+  "spoken": {
+   "vi": "Tôi kiểm tra metric để chắc rằng một khóa thực sự là nút thắt. Với sum và count, tôi chia khóa nóng thành các nhóm nhỏ theo salt. Sau khi tổng hợp, tôi cộng các nhóm về store_id ban đầu. Tôi sẽ so chi phí thêm một lần trao đổi với mức giảm thời gian task."
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Thiết kế phân tán khóa nóng với phép cộng được."
+  },
+  "tags": [
+   "pattern:distributed-aggregator",
+   "tool:spark"
+  ],
+  "pitfalls": [
+   {
+    "vi": "Tăng partition count nhưng không chia khóa nóng."
+   }
+  ],
+  "correct": [
+   0
+  ],
+  "why": [
+   {
+    "vi": "Chia khóa nóng rồi trả về đúng đơn vị đầu ra."
+   },
+   {
+    "vi": "Đổi đơn vị đầu ra, thiếu hợp nhất cuối."
+   },
+   {
+    "vi": "Một khóa vẫn có thể dồn vào một task."
+   },
+   {
+    "vi": "Salt chỉ phụ thuộc store_id nên mọi dòng cùng store nhận cùng salt, không phân chia khóa nóng."
+   }
+  ]
+ },
+ "sys-dv-la-placement": {
+  "explain": {
+   "vi": "Worker đọc P0 có đủ 100 sự kiện của s7 vì hợp đồng phân phối đã đặt cả khóa ở đó. P1 cũng có đủ 60 sự kiện của s9. Nếu nhóm theo store_id ngay tại nơi đọc và chờ phạm vi giờ đầy đủ, không cần bước hợp nhất giữa các partition. Điều này khác với tối ưu partial aggregation, nơi kết quả cục bộ còn phải được cộng ở một nơi khác."
+  },
+  "tradeoff": {
+   "vi": "Đổi lại, thiết kế phụ thuộc vào tính ổn định của cách định tuyến."
+  },
+  "changes_when": {
+   "vi": "Nếu một khóa xuất hiện ở nhiều partition, cần bước hợp nhất toàn cục."
+  },
+  "follow_up": {
+   "vi": "Bạn chứng minh hợp đồng colocated bằng kiểm tra nào?"
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Nhận biết khi kết quả cục bộ hoàn chỉnh."
+  },
+  "tags": [
+   "pattern:local-aggregator",
+   "tool:kafka"
+  ],
+  "pitfalls": [
+   {
+    "vi": "Đồng nhất partial aggregate với local final aggregate."
+   }
+  ],
+  "correct": [
+   0
+  ],
+  "why": [
+   {
+    "vi": "Đúng vì mọi đóng góp cùng khóa được xử lý cùng nơi."
+   },
+   {
+    "vi": "Đúng về số liệu nhưng không đạt mục tiêu bỏ trao đổi dư thừa."
+   },
+   {
+    "vi": "Một partition có thể chứa nhiều cửa hàng."
+   },
+   {
+    "vi": "Chưa có điều kiện đầy đủ cho phạm vi giờ."
+   }
+  ]
+ },
+ "sys-dv-la-migrate": {
+  "explain": {
+   "vi": "Thay đổi routing ở giữa phạm vi giờ làm mất điều kiện một khóa ở một nơi. Hai kết quả 100 và 20 không thay thế được nhau mà là hai đóng góp khác nhau. Vì raw còn đủ, hợp nhất các đóng góp của toàn giờ theo store_id và công bố một kết quả 120. Có thể tiếp tục routing mới sau khi thiết lập ranh giới rõ, nhưng không thể bỏ dữ liệu đã nằm ở P0."
+  },
+  "tradeoff": {
+   "vi": "Phạm vi bị tách phải chịu chi phí trao đổi mà thiết kế bình thường tránh được."
+  },
+  "changes_when": {
+   "vi": "Nếu migration diễn ra sau khi đóng toàn bộ phạm vi cũ, có thể giữ local cho từng phiên bản."
+  },
+  "follow_up": {
+   "vi": "Bạn làm gì với sự kiện muộn thuộc giờ cũ sau migration?"
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Phục hồi nhóm bị tách sau thay đổi routing."
+  },
+  "tags": [
+   "pattern:local-aggregator",
+   "tool:kafka",
+   "tool:spark"
+  ],
+  "pitfalls": [
+   {
+    "vi": "Dùng sort nội bộ thay cho việc đưa khóa về cùng partition."
+   }
+  ],
+  "correct": [
+   2
+  ],
+  "why": [
+   {
+    "vi": "Bỏ 100 sự kiện cũ tại P0."
+   },
+   {
+    "vi": "Consumer cần một tổng hoàn chỉnh chứ không phải các phần."
+   },
+   {
+    "vi": "Đúng: khôi phục đầy đủ phạm vi."
+   },
+   {
+    "vi": "Sort không chuyển s7 từ hai nơi về cùng một nơi."
+   }
+  ]
+ },
+ "sys-dv-la-key": {
+  "explain": {
+   "vi": "Hợp đồng đồng vị trí chỉ áp dụng cho store_id. Event_type có thể xuất hiện ở nhiều partition do các cửa hàng khác nhau, nên kết quả cục bộ theo loại mới là đóng góp một phần. Giữ báo cáo cũ tận dụng placement hiện tại và dùng một bước hợp nhất riêng cho báo cáo mới. Một topic được định tuyến theo loại có thể tránh trao đổi ở lần đọc nhưng vi phạm ràng buộc triển khai của tháng này."
+  },
+  "tradeoff": {
+   "vi": "Báo cáo mới có chi phí shuffle nhưng không cần duy trì thêm bản sao nguồn."
+  },
+  "changes_when": {
+   "vi": "Nếu nhu cầu theo event_type chiếm phần lớn tải và được phép nhân đôi, có thể cân nhắc layout riêng."
+  },
+  "follow_up": {
+   "vi": "Bạn tính chi phí lưu thêm topic so với chi phí shuffle mỗi giờ thế nào?"
+  },
+  "spoken": {
+   "vi": "Tôi giữ cách định tuyến theo store_id vì không được đổi topic. Báo cáo cửa hàng vẫn tận dụng dữ liệu cùng vị trí. Thống kê event_type phải gom các phần từ nhiều partition. Nếu tải báo cáo mới đủ lớn, tôi sẽ tính lại chi phí của việc lưu layout thứ hai."
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Đánh giá lợi ích cục bộ khi thêm chiều nhóm."
+  },
+  "tags": [
+   "pattern:local-aggregator",
+   "tool:kafka",
+   "tool:spark"
+  ],
+  "pitfalls": [
+   {
+    "vi": "Áp dụng điều kiện đồng vị trí của store_id cho event_type."
+   }
+  ],
+  "correct": [
+   1
+  ],
+  "why": [
+   {
+    "vi": "Không được đổi routing; store_id có thể bị tách."
+   },
+   {
+    "vi": "Đáp ứng cả hai với một nguồn."
+   },
+   {
+    "vi": "Mất các đóng góp cùng loại ở nơi khác."
+   },
+   {
+    "vi": "Thiết kế hợp lý nhưng đề không cho nhân đôi topic."
+   }
+  ]
+ },
+ "sys-dv-is-boundary": {
+  "explain": {
+   "vi": "Hai sự kiện đầu cách nhau 15 phút nên thuộc cùng phiên dù khác lô. Sự kiện 10:40 cách sự kiện trước 35 phút nên mở phiên thứ hai. Lô giờ chỉ giới hạn đầu vào của một lần chạy, không phải quy tắc nghiệp vụ. Giữ phiên đang mở cho phép xử lý lô tiếp theo mà không phải quét lại toàn bộ ngày; chốt theo ranh giới đầy đủ của nguồn."
+  },
+  "tradeoff": {
+   "vi": "Phải duy trì state giữa các lần chạy và biết khi nào nguồn đã đầy đủ."
+  },
+  "changes_when": {
+   "vi": "Nếu toàn bộ ngày luôn có sẵn và chỉ chạy một lần, SQL batch đủ dùng."
+  },
+  "follow_up": {
+   "vi": "Bạn lưu những trường nào cho phiên đang mở?"
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Nhận ra batch boundary không phải session boundary."
+  },
+  "tags": [
+   "pattern:incremental-sessionizer",
+   "tool:postgresql"
+  ],
+  "pitfalls": [
+   {
+    "vi": "Đóng phiên ở ranh giới batch."
+   }
+  ],
+  "correct": [
+   1
+  ],
+  "why": [
+   {
+    "vi": "Không ghép được phiên qua 10:00."
+   },
+   {
+    "vi": "Đúng: khoảng 15 và 35 phút cho hai phiên."
+   },
+   {
+    "vi": "Có thể đúng nhưng không được đọc lại toàn ngày."
+   },
+   {
+    "vi": "Bỏ qua khoảng 35 phút vượt gap."
+   }
+  ]
+ },
+ "sys-dv-is-close": {
+  "explain": {
+   "vi": "Phiên đầu có sự kiện cuối 10:05, nên một sự kiện nối phiên phải xảy ra trước 10:25. Frontier 10:30 đã bao phủ khoảng đó theo hợp đồng, vì vậy phiên đầu có thể chốt. Phiên 10:40 cần đầy đủ tới ít nhất 11:00. Scheduler đang ở 11:00 nhưng nguồn chưa cam kết đầy đủ đến đó; state pending vẫn cần giữ cho lần chạy sau."
+  },
+  "tradeoff": {
+   "vi": "Chờ frontier có thể làm báo cáo final chậm hơn lịch chạy."
+  },
+  "changes_when": {
+   "vi": "Nếu nguồn có thể công bố đầy đủ tới 11:00, phiên thứ hai đủ điều kiện chốt."
+  },
+  "follow_up": {
+   "vi": "Bạn biểu diễn frontier trong bảng control như thế nào?"
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Tách completeness frontier và thời gian chạy."
+  },
+  "tags": [
+   "pattern:incremental-sessionizer",
+   "tool:postgresql"
+  ],
+  "pitfalls": [
+   {
+    "vi": "Dùng giờ scheduler thay cho completeness frontier."
+   }
+  ],
+  "correct": [
+   1
+  ],
+  "why": [
+   {
+    "vi": "Ranh giới dữ liệu mới chỉ tới 10:30."
+   },
+   {
+    "vi": "Đúng: phiên đầu đã có đủ khoảng im lặng, phiên cuối chưa đủ."
+   },
+   {
+    "vi": "An toàn nhưng chậm hơn mức có thể đạt, không tận dụng frontier."
+   },
+   {
+    "vi": "Đảo điều kiện: record cuối chưa chứng minh không còn sự kiện."
+   }
+  ]
+ },
+ "sys-dv-is-backfill": {
+  "explain": {
+   "vi": "Sự kiện 10:23 cách 10:05 18 phút và cách 10:40 17 phút. Nó nối hai nhóm trước đây thành một chuỗi liên tục. Chỉ thêm vào phiên gần nhất không sửa được ranh giới còn lại. Cần tính lại phạm vi đủ rộng, thay hai kết quả cũ trong view final bằng một kết quả mới, và kiểm tra state của các lô sau nếu phiên hiệu chỉnh ảnh hưởng đến chúng."
+  },
+  "tradeoff": {
+   "vi": "Correction có thể kéo theo nhiều lô phụ thuộc và yêu cầu quản lý revision."
+  },
+  "changes_when": {
+   "vi": "Nếu chủ dữ liệu không cho sửa kết quả final, sự kiện phải đi theo chính sách ngoại lệ đã công bố."
+  },
+  "follow_up": {
+   "vi": "Bạn tìm điểm dừng của phạm vi backfill ra sao?"
+  },
+  "spoken": {
+   "vi": "Tôi xác định các phiên bị nối bởi sự kiện đến muộn. Hai kết quả cũ không còn đúng vì giờ chỉ có một phiên. Tôi tính lại phạm vi phụ thuộc của người dùng rồi công bố revision thay thế. Tôi cũng kiểm tra state của các lô sau trước khi kết thúc correction."
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Thiết kế correction khi sự kiện muộn nối hai phiên."
+  },
+  "tags": [
+   "pattern:incremental-sessionizer",
+   "tool:postgresql"
+  ],
+  "pitfalls": [
+   {
+    "vi": "Chỉ thêm sự kiện muộn vào phiên gần nhất."
+   }
+  ],
+  "correct": [
+   3
+  ],
+  "why": [
+   {
+    "vi": "Không hợp nhất hai phiên đã bị nối."
+   },
+   {
+    "vi": "Tạo ba phiên sai quy tắc."
+   },
+   {
+    "vi": "Consumer sẽ đếm cả cũ lẫn mới."
+   },
+   {
+    "vi": "Đúng: nối cả hai và bảo vệ các kết quả sau."
+   }
+  ]
+ },
+ "sys-dv-ss-bridge": {
+  "explain": {
+   "vi": "e2 tạo khoảng từ 09:16 đến 09:36, giao với khoảng của e1 và khoảng của e3. Vì state còn giữ cả hai và dữ liệu được chấp nhận, ba khoảng hợp thành một phiên. Thời điểm tương tác cuối là 09:32, còn cuối khoảng là 09:52. Nếu dashboard đã hiển thị hai phiên tạm thời, phải thay kết quả cũ thay vì chỉ thêm một dòng mới."
+  },
+  "tradeoff": {
+   "vi": "State cần giữ nhiều khoảng có thể hợp nhất và reader phải xử lý revision."
+  },
+  "changes_when": {
+   "vi": "Nếu state liên quan đã bị loại theo chính sách muộn, cần đường correction."
+  },
+  "follow_up": {
+   "vi": "Bạn phân biệt session end và last_event_time thế nào?"
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Nhận biết session merge theo event time."
+  },
+  "tags": [
+   "pattern:stateful-sessionizer",
+   "tool:flink",
+   "tool:spark"
+  ],
+  "pitfalls": [
+   {
+    "vi": "Chỉ giữ phiên gần nhất khi có dữ liệu lệch thứ tự."
+   }
+  ],
+  "correct": [
+   2
+  ],
+  "why": [
+   {
+    "vi": "Bỏ sự giao nhau với phiên thứ hai."
+   },
+   {
+    "vi": "Dùng thứ tự đến thay cho event time."
+   },
+   {
+    "vi": "Đúng: e2 nối hai khoảng."
+   },
+   {
+    "vi": "Không áp dụng đúng quy tắc gap cho cả hai phía."
+   }
+  ]
+ },
+ "sys-dv-ss-output": {
+  "explain": {
+   "vi": "Khi e2 có thể nối hai phiên, kết quả trước đó chưa ổn định. Spark 3.5.6 không hỗ trợ Update mode cho streaming session window, nên không thể chỉ đổi mode để đạt yêu cầu. Giữ append cho phiên đủ điều kiện đóng và dùng đường provisional riêng với revision sẽ phân biệt freshness với tính hoàn chỉnh. Điều đó cũng tránh thay đổi watermark chỉ để làm dashboard nhanh hơn."
+  },
+  "tradeoff": {
+   "vi": "Hai đường kết quả cần hợp đồng và đối soát riêng để tránh người đọc nhầm."
+  },
+  "changes_when": {
+   "vi": "Nếu sản phẩm chỉ cần phiên đã đóng, có thể bỏ đường provisional."
+  },
+  "follow_up": {
+   "vi": "Bạn loại hai phiên provisional cũ khỏi view khi chúng được hợp nhất bằng cách nào?"
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Tách provisional và final theo giới hạn output mode."
+  },
+  "tags": [
+   "pattern:stateful-sessionizer",
+   "tool:spark"
+  ],
+  "pitfalls": [
+   {
+    "vi": "Dùng Update mode cho streaming session window của Spark 3.5.6."
+   }
+  ],
+  "correct": [
+   1
+  ],
+  "why": [
+   {
+    "vi": "Spark 3.5.6 không hỗ trợ mode này cho session window streaming."
+   },
+   {
+    "vi": "Đúng: không hứa final sớm, hỗ trợ cập nhật tạm thời."
+   },
+   {
+    "vi": "Không bỏ được gap và còn đổi chính sách lateness."
+   },
+   {
+    "vi": "Không đáp ứng yêu cầu hiển thị hoạt động vài giây."
+   }
+  ]
+ },
+ "sys-dv-ss-recovery": {
+  "explain": {
+   "vi": "Kết quả có thể đã tồn tại ở sink dù checkpoint chưa ghi nhận tiến độ tương ứng. Khi khôi phục, nguồn phát lại và operator có thể tính lại phiên u7. Checkpoint giải quyết state của pipeline, không biến commit bên ngoài thành cùng giao dịch. Identity và revision ổn định cho phép sink thay kết quả logic thay vì append thêm dòng. Vẫn cần đối soát và kiểm thử crash tại ranh giới này."
+  },
+  "tradeoff": {
+   "vi": "Upsert và quản lý identity làm tăng chi phí lưu trữ, nhưng giảm tác động ghi lặp."
+  },
+  "changes_when": {
+   "vi": "Nếu sink và nguồn có cơ chế transaction phối hợp, có thể thiết kế bảo đảm mạnh hơn."
+  },
+  "follow_up": {
+   "vi": "Bạn thử lỗi ngay sau sink commit và trước checkpoint như thế nào?"
+  },
+  "spoken": {
+   "vi": "Tôi khôi phục state và vị trí đầu vào từ checkpoint tương thích. Kết quả bên ngoài có thể đã được ghi trước crash. Tôi phát lại và dùng identity cùng revision xác định để upsert. Tôi kiểm tra rằng một kết quả final không biến thành hai dù thao tác ghi được thực hiện nhiều lần."
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Phân biệt checkpoint state với giao dịch sink."
+  },
+  "tags": [
+   "pattern:stateful-sessionizer",
+   "tool:flink"
+  ],
+  "pitfalls": [
+   {
+    "vi": "Coi checkpoint là giao dịch nguyên tử với sink ngoài."
+   }
+  ],
+  "correct": [
+   3
+  ],
+  "why": [
+   {
+    "vi": "Có thể tạo nhiều dòng cho cùng phiên."
+   },
+   {
+    "vi": "Upsert không hiệu quả nếu identity đổi mỗi lần."
+   },
+   {
+    "vi": "Timestamp không chứng minh từng identity đã ghi đúng."
+   },
+   {
+    "vi": "Đúng với mục tiêu một kết quả logic dù có replay."
+   }
+  ]
+ },
+ "sys-dv-bp-round": {
+  "explain": {
+   "vi": "Vì thứ tự chỉ được yêu cầu theo shipment, A1, B1 và C1 có thể gửi cùng một lượt. Mỗi khóa chỉ xuất hiện một lần nên lỗi từng phần không khiến record tiếp theo của chính khóa đó vượt nó trong lượt. Rào chắn xác nhận trước lượt kế tiếp loại tình huống B2 được gửi khi B1 chưa thành công. Đây là bảo đảm do bộ gửi thiết lập trong phạm vi lỗi xác định, không phải cam kết FIFO của API bulk."
+  },
+  "tradeoff": {
+   "vi": "Rào chắn toàn lượt có thể bị chậm bởi một khóa."
+  },
+  "changes_when": {
+   "vi": "Nếu khối lượng nhỏ, gửi tuần tự từng record có thể đơn giản hơn."
+  },
+  "follow_up": {
+   "vi": "Bạn phân chia các lượt thế nào khi số khóa vượt giới hạn request?"
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Lập bulk có tối đa một record mỗi khóa chưa xác nhận."
+  },
+  "tags": [
+   "pattern:bin-pack-orderer",
+   "tool:kinesis"
+  ],
+  "pitfalls": [
+   {
+    "vi": "Đặt hai record cùng khóa trong một bulk có partial success."
+   }
+  ],
+  "correct": [
+   1
+  ],
+  "why": [
+   {
+    "vi": "Partial success trong lượt có thể đảo thứ tự cùng khóa."
+   },
+   {
+    "vi": "Đúng với các lỗi được báo rõ và rào chắn theo lượt."
+   },
+   {
+    "vi": "Lượt sau có thể vượt record lỗi lượt trước."
+   },
+   {
+    "vi": "Có thể bảo toàn thứ tự nhưng vi phạm giới hạn throughput của đề."
+   }
+  ]
+ },
+ "sys-dv-bp-retry": {
+  "explain": {
+   "vi": "A1 và C1 đã có kết quả ghi thành công nên không cần gửi lại. B1 là lỗi được xác định, khác với timeout chưa biết đã ghi hay chưa. Retry đúng record B1 rồi đợi xác nhận hoàn tất lượt hiện tại. Nếu cho A2 tiến độc lập, thiết kế vẫn có thể đúng theo barrier từng khóa, nhưng đó là thay đổi ngoài phạm vi bộ điều phối đang sử dụng."
+  },
+  "tradeoff": {
+   "vi": "Rào chắn toàn lượt dễ triển khai hơn nhưng giảm song song khi một khóa bị lỗi."
+  },
+  "changes_when": {
+   "vi": "Nếu cho phép barrier theo khóa, A2 có thể đi sau khi A1 được xác nhận."
+  },
+  "follow_up": {
+   "vi": "Bạn ánh xạ kết quả từng phần về identity của request ra sao?"
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Phân biệt confirmed failure và successful records trong bulk."
+  },
+  "tags": [
+   "pattern:bin-pack-orderer",
+   "tool:kinesis"
+  ],
+  "pitfalls": [
+   {
+    "vi": "Retry cả record đã được xác nhận."
+   }
+  ],
+  "correct": [
+   2
+  ],
+  "why": [
+   {
+    "vi": "Tạo nguy cơ lặp A1 và C1 đã xác nhận."
+   },
+   {
+    "vi": "Hợp lý với barrier theo khóa nhưng đề giữ rào chắn toàn lượt."
+   },
+   {
+    "vi": "Đúng với confirmed failure và rào chắn toàn lượt."
+   },
+   {
+    "vi": "B2 vượt B1 đang chưa thành công."
+   }
+  ]
+ },
+ "sys-dv-bp-uncertain": {
+  "explain": {
+   "vi": "Timeout không xác nhận được B1 đã ghi hay chưa. Retry có thể tạo bản sao, còn bỏ qua có thể làm mất dữ liệu. Điều phối theo khóa không cung cấp một giao dịch nguyên tử giữa tiến độ và log đích; PutRecords cũng không có bảo đảm thứ tự dịch vụ. Vì SLA cho phép tạm dừng, giữ trạng thái chưa rõ và không tiến B2 là phù hợp, đồng thời cần thương lượng hoặc thay đổi khả năng của sink."
+  },
+  "tradeoff": {
+   "vi": "Tạm dừng khóa bảo vệ hợp đồng nhưng làm tăng backlog và có thể giảm freshness."
+  },
+  "changes_when": {
+   "vi": "Nếu chỉ cần trạng thái nghiệp vụ và chấp nhận log có bản sao, consumer sequence-aware có thể phù hợp."
+  },
+  "follow_up": {
+   "vi": "Bạn mô tả trạng thái unknown trong bảng tiến độ thế nào?"
+  },
+  "spoken": {
+   "vi": "Tôi không coi timeout là lỗi chắc chắn chưa ghi. Tôi giữ trạng thái B1 chưa rõ và dừng B2. Cơ chế lập lượt không làm API bulk có giao dịch hay bảo đảm thứ tự vật lý. Nếu yêu cầu này không thay đổi, tôi cần sink có hợp đồng phù hợp hơn."
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Không nhầm điều phối gửi với guarantee của dịch vụ."
+  },
+  "tags": [
+   "pattern:bin-pack-orderer",
+   "tool:kinesis"
+  ],
+  "pitfalls": [
+   {
+    "vi": "Coi timeout là confirmed failure."
+   },
+   {
+    "vi": "Coi consumer dedup là xóa bản sao vật lý."
+   }
+  ],
+  "correct": [
+   0
+  ],
+  "why": [
+   {
+    "vi": "Đúng: không hứa guarantee vượt khả năng đích."
+   },
+   {
+    "vi": "Bảo vệ logic nhưng không loại bản sao vật lý."
+   },
+   {
+    "vi": "Có thể mất B1 nếu request thực sự thất bại."
+   },
+   {
+    "vi": "Vẫn không giải quyết kết quả không chắc chắn."
+   }
+  ]
+ },
+ "sys-dv-fo-ack": {
+  "explain": {
+   "vi": "Thứ tự cần bảo vệ được xác định ở lúc tiếp nhận nên A1 vẫn đi trước A2 dù timestamp của A2 nhỏ hơn. Producer không idempotent và cho phép retry, vì vậy các request đồng thời có thể gây vượt thứ tự. Chờ xác nhận thành công trước khi gửi record kế tiếp của khóa loại tình huống này trong lần chạy. Lỗi cuối cùng phải được xử lý thay vì tự động tiến hàng đợi."
+  },
+  "tradeoff": {
+   "vi": "Chờ từng ack làm tăng thời gian xử lý một chuỗi record."
+  },
+  "changes_when": {
+   "vi": "Nếu được bật idempotence với cấu hình hợp lệ, Kafka có thể giữ thứ tự qua retry nội bộ với concurrency cao hơn."
+  },
+  "follow_up": {
+   "vi": "Bạn xử lý lỗi cuối cùng khi A1 không thể ghi ra sao?"
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Dùng xác nhận trước khi tiến record kế tiếp."
+  },
+  "tags": [
+   "pattern:fifo-orderer",
+   "tool:kafka"
+  ],
+  "pitfalls": [
+   {
+    "vi": "Sắp xếp theo timestamp trong khi hợp đồng dùng thứ tự đến."
+   }
+  ],
+  "correct": [
+   3
+  ],
+  "why": [
+   {
+    "vi": "Sai nguồn thứ tự đã quy định."
+   },
+   {
+    "vi": "Callback không ngăn A2 được ghi trước nếu A1 retry."
+   },
+   {
+    "vi": "Có thể đảo thứ tự hai record đầu."
+   },
+   {
+    "vi": "Đúng với yêu cầu thứ tự tiếp nhận và cấu hình bị đóng băng."
+   }
+  ]
+ },
+ "sys-dv-fo-config": {
+  "explain": {
+   "vi": "Kafka 3.9 hỗ trợ producer idempotent với acks=all, retries dương và tối đa năm request chưa xác nhận trên một connection. Trong phạm vi đó, thứ tự trong partition được giữ qua retry nội bộ. Cấu hình một request cũng có thể đúng về thứ tự nhưng không đáp ứng concurrency tối thiểu. Cần phân biệt bảo đảm của producer với việc ứng dụng gửi lại record qua lần khởi động khác."
+  },
+  "tradeoff": {
+   "vi": "Concurrency cải thiện throughput nhưng cần theo dõi lỗi cuối và khả năng ghi của broker."
+  },
+  "changes_when": {
+   "vi": "Nếu yêu cầu chỉ là một request mỗi lần, có thể chọn thiết kế tuần tự đơn giản hơn."
+  },
+  "follow_up": {
+   "vi": "Cấu hình xung đột với idempotence được Kafka 3.9 xử lý ra sao?"
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Chọn cấu hình idempotent producer hợp lệ."
+  },
+  "tags": [
+   "pattern:fifo-orderer",
+   "tool:kafka"
+  ],
+  "pitfalls": [
+   {
+    "vi": "Bật idempotence với in-flight lớn hơn 5."
+   }
+  ],
+  "correct": [
+   0
+  ],
+  "why": [
+   {
+    "vi": "Đúng với giới hạn cấu hình và concurrency."
+   },
+   {
+    "vi": "Vượt giới hạn được hỗ trợ cho idempotence."
+   },
+   {
+    "vi": "Retry có thể đảo thứ tự khi nhiều request đồng thời."
+   },
+   {
+    "vi": "Bảo toàn thứ tự nhưng không đạt tối thiểu ba request."
+   }
+  ]
+ },
+ "sys-dv-fo-crash": {
+  "explain": {
+   "vi": "A2 có thể đã nằm trong log nhưng tiến độ của bộ gửi vẫn chưa ghi nhận. Producer session mới không tự biết lần gửi trước là cùng một thao tác nghiệp vụ. Consumer phải kiểm tra sequence theo kho, chỉ áp dụng bước kế tiếp và nhận ra bản sao. Nếu cập nhật tiến độ tách khỏi tác động nghiệp vụ, crash ở consumer lại tạo lỗi tương tự; cần lưu chúng nhất quán và không bỏ qua gap."
+  },
+  "tradeoff": {
+   "vi": "Thiết kế cần state bền vững và quy tắc xử lý khoảng trống theo từng khóa."
+  },
+  "changes_when": {
+   "vi": "Nếu không chấp nhận log có bản sao, phải thay hợp đồng ghi và phối hợp source progress."
+  },
+  "follow_up": {
+   "vi": "Bạn phục hồi một khóa bị thiếu A2 nhưng đã thấy A3 bằng cách nào?"
+  },
+  "spoken": {
+   "vi": "Tôi coi ack và tiến độ là hai ranh giới khác nhau. A2 có thể được phát lại từ producer mới. Consumer chỉ áp dụng sequence kế tiếp và lưu tiến độ cùng thay đổi nghiệp vụ. Nếu phát hiện khoảng trống, tôi giữ record hoặc báo sự cố thay vì nhảy qua."
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Thiết kế replay cho trạng thái nghiệp vụ theo sequence."
+  },
+  "tags": [
+   "pattern:fifo-orderer",
+   "tool:kafka"
+  ],
+  "pitfalls": [
+   {
+    "vi": "Dùng max sequence đã thấy để bỏ qua gap."
+   }
+  ],
+  "correct": [
+   1
+  ],
+  "why": [
+   {
+    "vi": "Có thể bỏ qua khoảng trống nếu A3 tới trước A2."
+   },
+   {
+    "vi": "Đúng: xử lý replay và không nhảy qua khoảng trống."
+   },
+   {
+    "vi": "Không loại mọi lần gửi lại qua producer session."
+   },
+   {
+    "vi": "Hash có thể trùng giữa sự kiện hợp lệ và tiến độ không nguyên tử."
+   }
+  ]
+ },
+ "sys-dv-mixed-invariants": {
+  "explain": {
+   "vi": "Mỗi pipeline có một điều kiện khác nhau làm cho kết quả đáng tin. Join cần đúng phiên bản và số match theo từng đơn; tổng hợp local cần đủ đóng góp cùng khóa; archive cần giữ metadata đến nơi đọc. Tổng số dòng có thể che giấu lỗi cardinality, còn giờ scheduler không chứng minh nguồn đã hoàn tất. Kiểm tra theo ranh giới nghiệp vụ và vận chuyển dữ liệu sẽ phát hiện lỗi mà kiểm tra job thành công không phát hiện được."
+  },
+  "tradeoff": {
+   "vi": "Kiểm tra theo từng identity và từng ranh giới làm tăng chi phí đối soát."
+  },
+  "changes_when": {
+   "vi": "Nếu hợp đồng cho phép kết quả provisional, cần phân biệt lỗi với dữ liệu đang chờ."
+  },
+  "follow_up": {
+   "vi": "Bạn chọn metric nào cho mỗi điều kiện?"
+  },
+  "kind": "multi",
+  "objective": {
+   "vi": "Nhận diện các điều kiện đúng độc lập của enrichment, aggregation, sessionization và metadata."
+  },
+  "tags": [
+   "pattern:static-joiner",
+   "pattern:local-aggregator",
+   "pattern:incremental-sessionizer",
+   "pattern:metadata-decorator",
+   "tool:spark",
+   "tool:kafka",
+   "tool:postgresql"
+  ],
+  "pitfalls": [
+   {
+    "vi": "Chỉ kiểm tra tổng số dòng hoặc trạng thái job."
+   }
+  ],
+  "correct": [
+   0,
+   2,
+   4
+  ],
+  "why": [
+   {
+    "vi": "Đúng: bảo vệ cardinality và lịch sử."
+   },
+   {
+    "vi": "Sai: thiếu và thừa có thể bù nhau."
+   },
+   {
+    "vi": "Đúng: bảo vệ tính đầy đủ của nhóm."
+   },
+   {
+    "vi": "Sai: chưa biết có sự kiện nối phiên."
+   },
+   {
+    "vi": "Đúng: metadata có thể bị mất qua adapter."
+   }
+  ]
+ },
+ "sys-dv-case": {
+  "explain": {
+   "vi": "Từng bước kiểm tra một bất biến: phiên bản tham chiếu, khoảng ghép, thống kê hợp nhất, khả năng sửa phiên và thứ tự theo khóa. Khi phối hợp chúng, không thể dùng thành công của một tầng để chứng minh tầng khác đúng. Dữ liệu provisional phải có quy tắc thay thế, còn final cần điều kiện đầy đủ đã thống nhất. Tiến độ của bộ gửi phải phối hợp với cơ chế chống lặp của consumer để bảo vệ tác động nghiệp vụ."
+  },
+  "tradeoff": {
+   "vi": "Giữ lịch sử, state và cơ chế đối soát làm tăng chi phí nhưng bảo vệ tính đúng qua retry và dữ liệu muộn."
+  },
+  "changes_when": {
+   "vi": "Nếu bắt buộc thứ tự vật lý không bản sao hoặc final tức thời, phải thay đổi hợp đồng hoặc khả năng của hệ thống."
+  },
+  "follow_up": {
+   "vi": "Bạn lập fault matrix cho lỗi tại từng ranh giới commit và publication như thế nào?"
+  },
+  "spoken": {
+   "vi": "Tôi bắt đầu từ ý nghĩa và khóa của từng đầu ra. Tôi giữ phiên bản tham chiếu, đặt giới hạn join theo nghiệp vụ và hợp nhất đúng các thống kê trung gian. Phiên provisional phải có khả năng thay thế, còn final phụ thuộc tiến độ event time. Cuối cùng tôi bảo vệ thứ tự theo từng shipment và kiểm tra sequence khi replay."
+  },
+  "kind": "case",
+  "objective": {
+   "vi": "Phối hợp các ranh giới version, matching, aggregation, session và publication trong một kiến trúc."
+  },
+  "tags": [
+   "pattern:static-joiner",
+   "pattern:dynamic-joiner",
+   "pattern:distributed-aggregator",
+   "pattern:stateful-sessionizer",
+   "pattern:bin-pack-orderer",
+   "tool:spark",
+   "tool:postgresql",
+   "tool:kinesis",
+   "tool:kafka"
+  ],
+  "pitfalls": [
+   {
+    "vi": "Đánh đồng kết quả provisional với final."
+   },
+   {
+    "vi": "Đánh đồng acknowledgement với exactly-once end-to-end."
+   }
+  ],
+  "steps": [
+   {
+    "criterion": {
+     "vi": "Thời điểm tham chiếu"
+    },
+    "points": 20,
+    "correct": [
+     0
+    ],
+    "why": [
+     {
+      "vi": "Đáp ứng lịch sử, cardinality và replay."
+     },
+     {
+      "vi": "Sai thời điểm nghiệp vụ."
+     },
+     {
+      "vi": "Không tái tạo revision cũ."
+     },
+     {
+      "vi": "Có thể làm thiếu đơn."
+     }
+    ]
+   },
+   {
+    "criterion": {
+     "vi": "Ghép hai luồng"
+    },
+    "points": 20,
+    "correct": [
+     1
+    ],
+    "why": [
+     {
+      "vi": "Thiếu tiến độ event time phục vụ dọn state."
+     },
+     {
+      "vi": "Đúng cả horizon và tiến độ."
+     },
+     {
+      "vi": "Đổi quy tắc nghiệp vụ và lateness."
+     },
+     {
+      "vi": "Không giới hạn được các match sai về thời gian."
+     }
+    ]
+   },
+   {
+    "criterion": {
+     "vi": "Kết quả tổng hợp"
+    },
+    "points": 20,
+    "correct": [
+     2
+    ],
+    "why": [
+     {
+      "vi": "Mean không có trọng số."
+     },
+     {
+      "vi": "Bỏ một phần đóng góp."
+     },
+     {
+      "vi": "Đúng phép merge."
+     },
+     {
+      "vi": "Kết quả đúng nhưng vượt ngân sách trao đổi raw."
+     }
+    ]
+   },
+   {
+    "criterion": {
+     "vi": "Phiên và revision"
+    },
+    "points": 20,
+    "correct": [
+     3
+    ],
+    "why": [
+     {
+      "vi": "Không thay được hai kết quả cũ."
+     },
+     {
+      "vi": "Update mode không được hỗ trợ."
+     },
+     {
+      "vi": "Phá hợp đồng final và lateness."
+     },
+     {
+      "vi": "Đúng ranh giới tạm thời và chính thức."
+     }
+    ]
+   },
+   {
+    "criterion": {
+     "vi": "Thứ tự và replay"
+    },
+    "points": 20,
+    "correct": [
+     0
+    ],
+    "why": [
+     {
+      "vi": "Đúng với phạm vi lỗi và trạng thái logic."
+     },
+     {
+      "vi": "Có thể bỏ qua gap."
+     },
+     {
+      "vi": "Có thể gửi successor trước khi predecessor thành công, trái hợp đồng phía gửi của case."
+     },
+     {
+      "vi": "Crash giữa hai bước có thể áp dụng lại."
+     }
+    ]
+   }
+  ]
  }
 }
