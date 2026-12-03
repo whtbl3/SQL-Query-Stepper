@@ -137,10 +137,21 @@ export function Code({ lang, children }: { lang: string; children: string }) {
 }
 
 /** A side note: a limit, an exception, a trap. */
-export function Note({ title, children }: { title: string; children: ReactNode }) {
+export function Note({
+  title,
+  icon,
+  children,
+}: { title: string; icon?: string; children: ReactNode }) {
   return (
     <aside className="fx-note">
-      <strong>{title}</strong>
+      <strong>
+        {icon && (
+          <span className="fx-note-icon" aria-hidden="true">
+            {icon}
+          </span>
+        )}
+        {title}
+      </strong>
       <div>{children}</div>
     </aside>
   );

@@ -98,7 +98,7 @@ export function PatternsHome({ view }: { view: "overview" | "library" }) {
       {view === "library" ? (
         <Library catalog={catalog} lang={lang} />
       ) : (
-        <Overview lang={lang} catalog={catalog} libraryHref={library} />
+        <Overview lang={lang} libraryHref={library} />
       )}
     </main>
   );

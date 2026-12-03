@@ -28,22 +28,18 @@ const words = (lang: ContentLang) =>
         pattern: "Pattern",
         progress: "Tiến độ của bạn",
         solved: "đã đúng",
-        patterns: "Patterns",
+        patterns: "Các pattern",
         concepts: "Khái niệm",
-        practice: "Luyện tổng hợp",
-        cases: "Case thiết kế",
+        cases: "Bài thiết kế",
         reference: "Bài đọc",
         questions: "Câu hỏi phỏng vấn",
         allQuestions: "Câu hỏi",
         mixed: "Tổng hợp",
-        why: (name: string) => `Vì sao ${name} quan trọng`,
-        readOverview: "Đọc tổng quan",
+        why: (name: string) => `Vì sao cần ${name}?`,
+        readOverview: "Cách chọn pattern",
         catalog: "Danh mục pattern",
         nPatterns: (n: number) => `${n} pattern`,
         nQuestions: (n: number) => `${n} câu`,
-        apply: "Áp dụng kiến thức",
-        mixedHint: "Nhiều pattern cùng lúc, không nói trước cần dùng pattern nào",
-        caseHint: "Một hệ thống thật, nhiều quyết định nối nhau",
         minutes: (n: number) => `${n} phút`,
         readTime: (n: number) => `${n} phút đọc`,
         practiceButton: (n: number) => `Luyện tập (${n})`,
@@ -67,20 +63,16 @@ const words = (lang: ContentLang) =>
         solved: "solved",
         patterns: "Patterns",
         concepts: "Concepts",
-        practice: "Mixed practice",
         cases: "Design cases",
         reference: "Reference",
         questions: "Interview questions",
         allQuestions: "Questions",
         mixed: "Mixed",
-        why: (name: string) => `Why ${name.toLowerCase()} matters`,
-        readOverview: "Read overview",
+        why: (name: string) => `Why does ${name.toLowerCase()} matter?`,
+        readOverview: "How to choose a pattern",
         catalog: "Pattern catalog",
         nPatterns: (n: number) => `${n} ${n === 1 ? "pattern" : "patterns"}`,
         nQuestions: (n: number) => `${n} ${n === 1 ? "question" : "questions"}`,
-        apply: "Apply your knowledge",
-        mixedHint: "Several patterns at once; the pattern is not named in advance",
-        caseHint: "A real system, one decision after another",
         minutes: (n: number) => `${n} min`,
         readTime: (n: number) => `${n} min read`,
         practiceButton: (n: number) => `Practice (${n})`,
@@ -95,12 +87,6 @@ const words = (lang: ContentLang) =>
         empty: "No questions here yet.",
         viOnly: "Vietnamese only for now.",
       };
-
-/** "Ghi đè (Overwriting)" → ["Ghi đè", "Overwriting"]. */
-function splitLabel(label: string): [string, string | undefined] {
-  const m = label.match(/^(.*?)\s*\((.*)\)$/);
-  return m ? [m[1], m[2]] : [label, undefined];
-}
 
 /** A System Design page (spec 067). A pattern group shows its overview, its patterns by
  *  subgroup and its mixed questions; a pattern shows its questions by level; anything
@@ -204,18 +190,19 @@ function useRight(catalog: Catalog) {
 }
 
 /** "0 / 18 solved" with its bar: a card at the top right of a group. */
+/** Progress beside the title: a slim bar and "4 / 21 solved", as on the Interviews page. */
 function ProgressCard({ done, total, lang }: { done: number; total: number; lang: ContentLang }) {
   const w = words(lang);
   return (
-    <div className="sx-progress">
-      <span className="sx-eyebrow">{w.progress}</span>
-      <p>
-        <strong>{done}</strong> / {total} <small>{w.solved}</small>
-      </p>
+    <p className="sx-progress">
       <span className="sx-progress-bar" aria-hidden="true">
         <span style={{ width: `${total ? (100 * done) / total : 0}%` }} />
       </span>
-    </div>
+      <span>
+        <strong>{done}</strong> / {total}
+        <small>{w.solved}</small>
+      </span>
+    </p>
   );
 }
 
@@ -339,7 +326,6 @@ function GroupView({
   const [right, addRight] = useRight(catalog);
   const all = questionsUnder(catalog, node);
   const asked = all.filter((x) => x.kind !== "case");
-  const mixed = asked.filter((x) => x.node === node.id);
   const cases = all.filter((x) => x.kind === "case");
   const slug = node.id.split(":")[1];
   const title = pick(node.title, lang);
@@ -387,14 +373,16 @@ function GroupView({
       <header className="sx-hero">
         <div>
           <p className="sx-eyebrow is-accent">{w.group}</p>
-          <h1>{title}</h1>
+          <div className="sx-title-line">
+            <h1>{title}</h1>
+            <ProgressCard
+              done={all.filter((x) => right.includes(x.id)).length}
+              total={all.length}
+              lang={lang}
+            />
+          </div>
           <p className="sx-lead">{pick(node.summary, lang)}</p>
         </div>
-        <ProgressCard
-          done={all.filter((x) => right.includes(x.id)).length}
-          total={all.length}
-          lang={lang}
-        />
       </header>
       <Tabs
         items={[
@@ -426,7 +414,12 @@ function GroupView({
         <>
           <aside className="sx-callout">
             <div>
-              <h2>{w.why(title)}</h2>
+              <h2>
+                <span className="fx-note-icon" aria-hidden="true">
+                  💡
+                </span>
+                {w.why(title)}
+              </h2>
               <Rich text={first} />
             </div>
             <a href={at("concepts")}>
@@ -440,19 +433,18 @@ function GroupView({
           <div className="sx-section-head">
             <h2>{w.catalog}</h2>
             <span>
-              {w.nPatterns(patterns.length)} · {w.nQuestions(all.length)}
+              {w.nPatterns(patterns.length)} ·{" "}
+              {w.nQuestions(
+                catalog.items.filter((x) => patterns.some((n) => n.id === x.node)).length,
+              )}
             </span>
           </div>
           <div className="sx-catalog">
-            {node.subgroups?.map((group, g) => {
-              const [name, english] = splitLabel(pick(group.label, lang));
+            {node.subgroups?.map((group) => {
+              const name = pick(group.label, lang);
               return (
                 <section key={name} className="sx-family">
-                  <h3>
-                    <span className="sx-family-no">{String(g + 1).padStart(2, "0")}</span>
-                    {name}
-                    {english && <small>{english}</small>}
-                  </h3>
+                  <h3>{name}</h3>
                   <ul>
                     {group.items.map((id) => {
                       const pattern = catalog.nodes.find((n) => n.id === `${node.id}/${id}`);
@@ -482,36 +474,6 @@ function GroupView({
                 </section>
               );
             })}
-          </div>
-
-          <div className="sx-section-head">
-            <h2>{w.apply}</h2>
-          </div>
-          <div className="sx-apply">
-            <a href={at("practice")}>
-              <span>
-                <strong>{w.practice}</strong>
-                <small>{w.mixedHint}</small>
-              </span>
-              <em>
-                {w.nQuestions(mixed.length)}{" "}
-                <span className="sx-glyph" aria-hidden="true">
-                  ›
-                </span>
-              </em>
-            </a>
-            <a href={at("cases")} className="is-primary">
-              <span>
-                <strong>{w.cases}</strong>
-                <small>{w.caseHint}</small>
-              </span>
-              <em>
-                {cases.length === 1 ? w.minutes(cases[0].minutes) : w.nQuestions(cases.length)}
-                <span className="sx-glyph" aria-hidden="true">
-                  ›
-                </span>
-              </em>
-            </a>
           </div>
         </>
       )}
@@ -550,10 +512,9 @@ function PatternView({
     );
   const nextUp = qs.find((x) => !right.includes(x.id)) ?? qs[0];
 
-  // The family this pattern belongs to names it ("Overwriting pattern"); its siblings come
-  // first among the related ones, then the rest of the group.
+  // Show patterns in the same subgroup first, then the rest of the group.
   const family = group.subgroups?.find((g) => g.items.includes(id));
-  const [familyName, familyEnglish] = family ? splitLabel(pick(family.label, lang)) : ["", ""];
+  const familyName = pick(family?.label, lang);
   const order = [
     ...(family?.items ?? []),
     ...(group.subgroups?.flatMap((g) => g.items) ?? []),
@@ -584,10 +545,7 @@ function PatternView({
       </Crumbs>
       <header className="sx-hero">
         <div>
-          <p className="sx-eyebrow is-accent">
-            {familyEnglish || familyName ? `${familyEnglish || familyName} · ` : ""}
-            {w.pattern}
-          </p>
+          <p className="sx-eyebrow is-accent">{w.pattern}</p>
           <h1>{title}</h1>
           <p className="sx-lead">{pick(node.summary, lang)}</p>
           <p className="sx-meta">

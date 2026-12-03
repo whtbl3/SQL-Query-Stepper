@@ -1,19 +1,32 @@
 import type { ContentLang } from "../../content/lang";
 import { hrefOf } from "../router";
-import { statsOf, words } from "./PatternsHome";
-import type { Catalog } from "./content";
+import { words } from "./PatternsHome";
 import { Code, Compare, Figure, Flow, Note, References, StateChange, Timeline } from "./figures";
 import { PATTERN_GROUPS, type SystemItem } from "./sections";
 
-/** "Introducing Data Engineering Design Patterns" (2026-12-03): one continuous article, written
- *  Vietnamese first with English beside it. Figure labels and code are English in both
- *  languages, and figures stay terse: the specifics live in the prose. Original text;
- *  Konieczny's Chapter 1 is the conceptual reference (see References). */
+/** Pattern names and code identifiers are shared across the two editions. */
 
 const fam = (id: string) => hrefOf({ name: "system", section: "pattern", item: id });
 const pat = (group: string, id: string) =>
   hrefOf({ name: "system", section: "pattern", item: group, sub: id });
 const group = (id: string) => PATTERN_GROUPS.find((g) => g.id === id) as SystemItem;
+const overwriteExercise = hrefOf({
+  name: "system",
+  section: "pattern",
+  item: "idempotency",
+  sub: "data-overwrite",
+  tab: "questions",
+  q: "sys-ow-late-rows-wipe",
+});
+
+const ANALYSIS_PARTS = {
+  problem: { vi: "Bối cảnh và vấn đề", en: "Context and problem" },
+  constraints: { vi: "Ràng buộc", en: "Constraints" },
+  mechanism: { vi: "Cách hoạt động", en: "Mechanism" },
+  applicability: { vi: "Điều kiện áp dụng", en: "When it fits" },
+  tradeOffs: { vi: "Đánh đổi", en: "Trade-offs" },
+  implementation: { vi: "Cách triển khai", en: "Implementation" },
+};
 
 const SECTIONS = [
   { id: "sec-why", vi: "Vì sao cần design pattern", en: "Why design patterns matter" },
@@ -30,8 +43,8 @@ const SECTIONS = [
   },
   {
     id: "sec-analysis",
-    vi: "Chalkline phân tích một pattern thế nào",
-    en: "How Chalkline analyzes a pattern",
+    vi: "Phân tích một pattern",
+    en: "Analyzing a pattern",
   },
   { id: "sec-landscape", vi: "Bản đồ pattern", en: "The pattern landscape" },
   { id: "sec-interview", vi: "Dùng pattern khi phỏng vấn", en: "Patterns in interviews" },
@@ -44,21 +57,33 @@ const jumpTo = (id: string) => (event: { preventDefault: () => void }) => {
 };
 
 /** Figure 1: three stages, and under each the failure that shows up there. */
-function PipelineRisks() {
+function PipelineRisks({ lang }: { lang: ContentLang }) {
   const cols = [
-    { stage: "Source", risk: "Invalid records", family: "error-management" },
-    { stage: "Processing", risk: "Duplicate writes", family: "idempotency" },
-    { stage: "Destination", risk: "Stale data", family: "observability" },
+    {
+      stage: { vi: "Nguồn", en: "Source" },
+      risk: { vi: "Bản ghi lỗi", en: "Invalid records" },
+      family: "error-management",
+    },
+    {
+      stage: { vi: "Xử lý", en: "Processing" },
+      risk: { vi: "Ghi trùng", en: "Duplicate writes" },
+      family: "idempotency",
+    },
+    {
+      stage: { vi: "Đích", en: "Destination" },
+      risk: { vi: "Dữ liệu cũ", en: "Stale data" },
+      family: "observability",
+    },
   ];
   return (
     <div className="px-risks">
       {cols.map((c) => (
-        <div key={c.stage} className="px-risks-col">
-          <span className="px-box">{c.stage}</span>
+        <div key={c.family} className="px-risks-col">
+          <span className="px-box">{c.stage[lang]}</span>
           <span className="px-risks-link" aria-hidden="true" />
           <a className="px-box is-risk" href={fam(c.family)}>
-            <strong>{c.risk}</strong>
-            <small>{group(c.family).label.en}</small>
+            <strong>{c.risk[lang]}</strong>
+            <small>{group(c.family).label[lang]}</small>
           </a>
         </div>
       ))}
@@ -67,14 +92,15 @@ function PipelineRisks() {
 }
 
 /** Figure 4: the main flow on top, the dead-letter loop below it. */
-function DeadLetter() {
+function DeadLetter({ lang }: { lang: ContentLang }) {
+  const vi = lang === "vi";
   return (
     <div className="px-dl">
       <span className="px-box">Kafka</span>
       <span className="px-dl-h" aria-hidden="true">
         →
       </span>
-      <span className="px-box">Parse &amp; validate</span>
+      <span className="px-box">{vi ? "Đọc và kiểm tra" : "Parse and validate"}</span>
       <span className="px-dl-h" aria-hidden="true">
         →
       </span>
@@ -83,39 +109,36 @@ function DeadLetter() {
       </span>
 
       <span className="px-dl-v">
-        <span className="px-dl-arrow">↑</span> replay
+        <span className="px-dl-arrow">↑</span> {vi ? "xử lý lại" : "replay"}
       </span>
       <span />
       <span className="px-dl-v is-risk">
-        <span className="px-dl-arrow">↓</span> invalid
+        <span className="px-dl-arrow">↓</span> {vi ? "lỗi" : "invalid"}
       </span>
       <span />
       <span />
 
-      <span className="px-box is-side">Fix &amp; replay</span>
+      <span className="px-box is-side">{vi ? "Sửa rồi xử lý lại" : "Fix and replay"}</span>
       <span className="px-dl-h" aria-hidden="true">
         ←
       </span>
       <span className="px-box is-side">
-        Dead-letter queue
+        {vi ? "Hàng đợi lỗi" : "Dead-letter queue"}
         <code>orders_dlq</code>
       </span>
       <span className="px-dl-h" aria-hidden="true">
         →
       </span>
-      <span className="px-box is-side">Alerting</span>
+      <span className="px-box is-side">{vi ? "Cảnh báo" : "Alerting"}</span>
     </div>
   );
 }
 
-/** Figure 3: Chalkline's six-part analysis framework (not the book's), laid out as the owner's
- *  mockup: each part joined to the pattern in the middle. The
- *  rows have fixed heights so the SVG lines meet the boxes at any width. */
+/** Figure 3: fixed row heights keep the lines connected to the boxes at any width. */
 function Anatomy({ lang }: { lang: ContentLang }) {
-  const part = (en: string, vi: string, enGloss: string) => (
-    <span key={en} className="px-box">
-      <strong>{en}</strong>
-      <small>{lang === "vi" ? vi : enGloss}</small>
+  const part = (name: keyof typeof ANALYSIS_PARTS) => (
+    <span className="px-box">
+      <strong>{ANALYSIS_PARTS[name][lang]}</strong>
     </span>
   );
   return (
@@ -140,35 +163,36 @@ function Anatomy({ lang }: { lang: ContentLang }) {
         ))}
       </svg>
       <div className="px-anatomy-row">
-        {part("Context & Problem", "Bối cảnh và vấn đề", "What goes wrong, where")}
-        {part("Constraints", "Ràng buộc", "What can't give")}
-        {part("Solution & Mechanism", "Lời giải và cơ chế", "How it works")}
+        {part("problem")}
+        {part("constraints")}
+        {part("mechanism")}
       </div>
       <div className="px-anatomy-core px-box">
-        <strong>Design Pattern</strong>
-        <small>Chalkline's analysis</small>
+        <strong>{lang === "vi" ? "Phân tích pattern" : "Pattern analysis"}</strong>
       </div>
       <div className="px-anatomy-row">
-        {part("Applicability", "Điều kiện áp dụng", "When it fits")}
-        {part("Consequences & Trade\u2011offs", "Hệ quả và đánh đổi", "What it costs")}
-        {part("Implementation", "Hiện thực", "How it is built")}
+        {part("applicability")}
+        {part("tradeOffs")}
+        {part("implementation")}
       </div>
     </div>
   );
 }
 
 /** Figure 5: three families along the flow of data, six across it. */
-function Landscape() {
+function Landscape({ lang }: { lang: ContentLang }) {
   const link = (id: string) => (
     <li key={id}>
-      <a href={fam(id)}>{group(id).label.en}</a>
+      <a href={fam(id)}>{group(id).label[lang]}</a>
     </li>
   );
   return (
     <div className="px-map">
-      <p className="px-map-label">Along the data flow</p>
+      <p className="px-map-label">{lang === "vi" ? "Theo luồng dữ liệu" : "Along the data flow"}</p>
       <ol className="px-map-stages">{["ingestion", "data-value", "storage"].map(link)}</ol>
-      <p className="px-map-label">Across every stage</p>
+      <p className="px-map-label">
+        {lang === "vi" ? "Xuyên suốt các chặng" : "Across every stage"}
+      </p>
       <ul className="px-map-bands">
         {[
           "error-management",
@@ -183,19 +207,10 @@ function Landscape() {
   );
 }
 
-export function Overview({
-  lang,
-  catalog,
-  libraryHref,
-}: {
-  lang: ContentLang;
-  catalog: Catalog | null;
-  libraryHref: string;
-}) {
+export function Overview({ lang, libraryHref }: { lang: ContentLang; libraryHref: string }) {
   const w = words(lang);
   const vi = lang === "vi";
   const L = <T,>(v: T, e: T): T => (vi ? v : e);
-  const idem = statsOf(catalog, PATTERN_GROUPS[0]);
   const h2 = (i: number) => <h2 id={SECTIONS[i].id}>{vi ? SECTIONS[i].vi : SECTIONS[i].en}</h2>;
   return (
     <div className="sx-article-layout px-layout">
@@ -241,7 +256,7 @@ export function Overview({
               "Each stage of a pipeline has a familiar failure, and each failure is what one pattern family addresses.",
             )}
           >
-            <PipelineRisks />
+            <PipelineRisks lang={lang} />
           </Figure>
           {L(
             <p>
@@ -318,7 +333,10 @@ export function Overview({
           </Figure>
           <StateChange
             columns={["order_date", "revenue"]}
-            labels={["After run 1", "After the retry (append)"]}
+            labels={L(
+              ["Sau lần chạy đầu", "Sau khi chạy lại (append)"],
+              ["After run 1", "After the retry (append)"],
+            )}
             before={[{ cells: ["2026-11-15", "820,400,000"] }]}
             after={[
               { cells: ["2026-11-15", "820,400,000"] },
@@ -427,37 +445,18 @@ export function Overview({
           />
           {h2(2)}
           {L(
-            <p>
-              Định nghĩa ở trên còn rộng. Trong chương mở đầu của cuốn{" "}
-              <em>Data Engineering Design Patterns</em>, Bartosz Konieczny nêu những đặc điểm khiến
-              một lời giải trở thành pattern. Dưới đây là các đặc điểm đó, minh họa bằng ví dụ của
-              Chalkline.
-            </p>,
-            <p>
-              The definition above is broad. In the opening chapter of{" "}
-              <em>Data Engineering Design Patterns</em>, Bartosz Konieczny lists the traits that
-              turn a solution into a pattern. Here they are, illustrated with Chalkline's own
-              examples.
-            </p>,
-          )}
-          {L(
             <dl className="px-traits">
               <div>
-                <dt>
-                  Khuôn mẫu định sẵn, tùy biến được{" "}
-                  <span>Predefined and customizable template</span>
-                </dt>
+                <dt>Có nguyên tắc chung, linh hoạt khi triển khai</dt>
                 <dd>
-                  Pattern cố định hình dạng của lời giải và để phần chi tiết cho bạn. Data Overwrite
-                  luôn là "mỗi lần chạy thay trọn phạm vi của nó"; phạm vi là một ngày hay một giờ,
-                  ghi bằng <code>overwritePartitions()</code> trên Iceberg hay{" "}
-                  <code>replaceWhere</code> trên Delta là phần bạn quyết định.
+                  Với Data Overwrite, mỗi lần chạy thay toàn bộ dữ liệu trong phạm vi cần ghi. Bạn
+                  chọn phạm vi theo bài toán, chẳng hạn một ngày hoặc một giờ, rồi chọn cách ghi phù
+                  hợp với bảng đích, như <code>overwritePartitions()</code> trên Iceberg hoặc{" "}
+                  <code>replaceWhere</code> trên Delta.
                 </dd>
               </div>
               <div>
-                <dt>
-                  Gắn với bối cảnh <span>Contextualization</span>
-                </dt>
+                <dt>Gắn với bối cảnh</dt>
                 <dd>
                   Pattern chỉ đúng trong bối cảnh của nó. Thay trọn partition hợp với job tính lại
                   cả ngày. Với bảng 50 triệu khách mà mỗi ngày chỉ 20 nghìn dòng đổi, cùng ý tưởng
@@ -465,9 +464,7 @@ export function Overview({
                 </dd>
               </div>
               <div>
-                <dt>
-                  Tái sử dụng được <span>Reusability</span>
-                </dt>
+                <dt>Tái sử dụng được</dt>
                 <dd>
                   Cùng một pattern xuất hiện ở nhiều công cụ và nhiều đội. Dead-Letter có thể là một
                   topic Kafka riêng cho một consumer, một bảng cách ly cho job Spark batch, hay một
@@ -475,9 +472,7 @@ export function Overview({
                 </dd>
               </div>
               <div>
-                <dt>
-                  Hệ quả <span>Consequences</span>
-                </dt>
+                <dt>Có đánh đổi</dt>
                 <dd>
                   Pattern nào cũng có giá. Data Overwrite tính lại cả phạm vi dù chỉ vài dòng đổi;
                   Dead-Letter để lại một hàng đợi cần theo dõi và replay. Biết hệ quả trước là biết
@@ -485,9 +480,7 @@ export function Overview({
                 </dd>
               </div>
               <div>
-                <dt>
-                  Tiết kiệm thời gian, ngôn ngữ chung <span>Time saving and common vocabulary</span>
-                </dt>
+                <dt>Giúp trao đổi nhanh hơn</dt>
                 <dd>
                   Bạn không phải nghĩ lại lời giải cho một vấn đề đã được giải nhiều lần. Và khi một
                   kỹ sư nói "record lỗi đi vào dead-letter", cả đội hiểu ngay một thiết kế nhiều
@@ -498,16 +491,16 @@ export function Overview({
             </dl>,
             <dl className="px-traits">
               <div>
-                <dt>Predefined and customizable template</dt>
+                <dt>A common approach with flexible implementation</dt>
                 <dd>
-                  A pattern fixes the shape of the solution and leaves the details to you. Data
-                  Overwrite is always "each run replaces its whole scope"; whether the scope is a
-                  day or an hour, and whether you write with <code>overwritePartitions()</code> on
-                  Iceberg or <code>replaceWhere</code> on Delta, is yours to decide.
+                  With Data Overwrite, each run replaces all data in its write scope. You choose the
+                  scope, such as a day or an hour, and a write method that suits the target table,
+                  such as <code>overwritePartitions()</code> on Iceberg or <code>replaceWhere</code>{" "}
+                  on Delta.
                 </dd>
               </div>
               <div>
-                <dt>Contextualization</dt>
+                <dt>Depends on context</dt>
                 <dd>
                   A pattern is right only in its context. Replacing a whole partition suits a job
                   that recomputes a full day. For a table of 50 million customers where 20 thousand
@@ -516,7 +509,7 @@ export function Overview({
                 </dd>
               </div>
               <div>
-                <dt>Reusability</dt>
+                <dt>Reusable across tools</dt>
                 <dd>
                   The same pattern turns up across tools and teams. Dead-Letter can be a separate
                   Kafka topic for a consumer, a quarantine table for a Spark batch job, or a side
@@ -524,7 +517,7 @@ export function Overview({
                 </dd>
               </div>
               <div>
-                <dt>Consequences</dt>
+                <dt>Comes with trade-offs</dt>
                 <dd>
                   Every pattern has a cost. Data Overwrite recomputes the whole scope even when only
                   a few rows change; Dead-Letter leaves a queue that someone must watch and replay.
@@ -532,7 +525,7 @@ export function Overview({
                 </dd>
               </div>
               <div>
-                <dt>Time saving and common vocabulary</dt>
+                <dt>Gives teams a shared vocabulary</dt>
                 <dd>
                   You do not have to rethink a solution to a problem that has been solved many
                   times. And when an engineer says "bad records go to a dead-letter queue", the team
@@ -646,7 +639,10 @@ daily.writeTo("daily_revenue").overwritePartitions()
               safe.
             </p>,
           )}
-          <Note title={L("Ghi chú kỹ thuật", "Technical note")}>
+          <Note
+            title={L("Ghi đè phân vùng trong Spark", "Overwriting partitions in Spark")}
+            icon="⚙️"
+          >
             {L(
               <>
                 <code>overwritePartitions()</code> là API DataFrameWriterV2, dùng được với bảng
@@ -665,31 +661,16 @@ daily.writeTo("daily_revenue").overwritePartitions()
           </Note>
 
           {h2(4)}
-          {L(
-            <p>
-              Các đặc điểm ở phần trước cho biết pattern là gì. Khi luyện System Design, bạn cần
-              thêm một cách đặt câu hỏi để biết một pattern có hợp với bài toán trước mặt hay không.
-              Chalkline dùng khung sáu phần dưới đây cho mọi bài đọc và câu hỏi. Đây là khung do
-              Chalkline đề ra cho bối cảnh phỏng vấn, không phải cấu trúc của cuốn sách. Hai phần
-              đầu mô tả tình huống, hai phần giữa mô tả lời giải và giới hạn của nó, hai phần cuối
-              mô tả cái giá và cách hiện thực.
-            </p>,
-            <p>
-              The traits above say what a pattern is. In system design practice you also need a way
-              of asking whether a pattern fits the problem in front of you. Chalkline uses the
-              six-part framework below for every reading and question. It is Chalkline's framework,
-              built for the interview setting, not the book's structure. The first two parts
-              describe the situation, the middle two the solution and its limits, the last two its
-              cost and how it is built.
-            </p>,
-          )}
+          <p>
+            {L(
+              "Để chọn một pattern, hãy bắt đầu từ vấn đề và ràng buộc của hệ thống. Sau đó xem cơ chế giải quyết vấn đề ra sao, áp dụng được khi nào, phải đánh đổi gì và triển khai thế nào.",
+              "To choose a pattern, start with the problem and the system's constraints. Then work through how the mechanism solves the problem, when it fits, what it costs, and how to implement it.",
+            )}
+          </p>
           <Figure
             n={3}
             lang={lang}
-            caption={L(
-              "Khung Chalkline dùng để phân tích một pattern.",
-              "The framework Chalkline uses to analyze a pattern.",
-            )}
+            caption={L("Sáu phần để phân tích một pattern.", "Six parts of a pattern analysis.")}
           >
             <Anatomy lang={lang} />
           </Figure>
@@ -719,14 +700,14 @@ daily.writeTo("daily_revenue").overwritePartitions()
               "Dead-Letter: valid records flow on; bad ones go to their own queue, get fixed and are replayed.",
             )}
           >
-            <DeadLetter />
+            <DeadLetter lang={lang} />
           </Figure>
           <p>{L("Phân tích Dead-Letter theo khung đó:", "Dead-Letter through that framework:")}</p>
           <Compare
             head={vi ? ["Phần", "Dead-Letter"] : ["Part", "Dead-Letter"]}
             rows={[
               [
-                "Context & Problem",
+                ANALYSIS_PARTS.problem[lang],
                 L(
                   <span key="c">
                     Pipeline streaming đọc topic <code>orders</code>, ghi vào{" "}
@@ -741,14 +722,14 @@ daily.writeTo("daily_revenue").overwritePartitions()
                 ),
               ],
               [
-                "Constraints",
+                ANALYSIS_PARTS.constraints[lang],
                 L(
                   "Dashboard cần dữ liệu trong 5 phút. Tạm bỏ qua một record là chấp nhận được, nhưng không được mất dấu nó.",
                   "The dashboard needs data within 5 minutes. Skipping a record for a while is acceptable; losing track of it is not.",
                 ),
               ],
               [
-                "Solution & Mechanism",
+                ANALYSIS_PARTS.mechanism[lang],
                 L(
                   <span key="m">
                     Bắt lỗi theo từng record; ghi record gốc kèm lý do vào <code>orders_dlq</code>,
@@ -761,21 +742,21 @@ daily.writeTo("daily_revenue").overwritePartitions()
                 ),
               ],
               [
-                "Applicability",
+                ANALYSIS_PARTS.applicability[lang],
                 L(
                   "Khi các record độc lập với nhau và có thể xử lý muộn.",
                   "When records are independent and can be processed late.",
                 ),
               ],
               [
-                "Consequences & Trade-offs",
+                ANALYSIS_PARTS.tradeOffs[lang],
                 L(
                   "Đổi lại việc pipeline không dừng: cần cảnh báo theo tỷ lệ lỗi và quy trình sửa, replay; bảng đích thiếu những record đang nằm trong hàng đợi.",
                   "In exchange for a pipeline that keeps going: you need alerting on the error rate and a fix-and-replay process, and the target lacks whatever sits in the queue.",
                 ),
               ],
               [
-                "Implementation",
+                ANALYSIS_PARTS.implementation[lang],
                 L(
                   <span key="i">
                     Spark Structured Streaming: validate trong <code>foreachBatch</code>, ghi dòng
@@ -795,16 +776,14 @@ daily.writeTo("daily_revenue").overwritePartitions()
           />
           {L(
             <p>
-              Dòng Applicability là dòng quan trọng nhất. Dead-Letter giả định rằng tạm bỏ qua một
-              record không làm sai kết quả. Với sổ cái giao dịch, giả định này không đúng: thiếu một
-              bút toán thì số dư sai ngay, và dừng pipeline có khi lại là lựa chọn đúng. Cùng một
-              vấn đề kỹ thuật, khác ràng buộc thì lời giải khác.
+              Điều kiện áp dụng quyết định có nên dùng Dead-Letter. Với sổ cái giao dịch, thiếu một
+              bút toán có thể làm sai số dư. Nếu cần giữ số dư chính xác, có thể phải dừng pipeline
+              để xử lý bút toán lỗi trước khi ghi tiếp.
             </p>,
             <p>
-              The Applicability row matters most. Dead-Letter assumes that setting a record aside
-              does not make the result wrong. For a transaction ledger that assumption fails: one
-              missing entry and the balance is wrong at once, so stopping the pipeline may be the
-              right call. Same technical problem, different constraints, different solution.
+              Whether to use Dead-Letter depends on the system's requirements. In a transaction
+              ledger, a missing entry can leave the balance wrong. If the balance must stay correct,
+              you may need to stop the pipeline and fix the bad entry before writing any more data.
             </p>,
           )}
           <Note title={L("Pattern hiếm khi đứng một mình", "Patterns rarely stand alone")}>
@@ -826,20 +805,18 @@ daily.writeTo("daily_revenue").overwritePartitions()
           {h2(5)}
           {L(
             <p>
-              Chalkline chia pattern thành chín nhóm theo loại vấn đề chúng giải quyết; cách chia
-              này tham khảo cuốn sách của Bartosz Konieczny. Các nhóm không phải các bước nối tiếp
-              nhau của pipeline. Ba nhóm đi theo dòng chảy của dữ liệu, từ lúc đưa vào tới lúc lưu
-              trữ; sáu nhóm còn lại là những mối quan tâm cắt ngang, áp lên mọi bước.
+              Thư viện chia pattern thành chín nhóm theo vấn đề chúng giải quyết. Ba nhóm đi theo
+              luồng dữ liệu từ lúc đưa vào đến lúc lưu trữ. Sáu nhóm còn lại xử lý những vấn đề có
+              thể xuất hiện ở bất kỳ chặng nào.
             </p>,
             <p>
-              Chalkline groups patterns into nine families by the kind of problem they solve; the
-              grouping follows Bartosz Konieczny's book. The families are not consecutive steps of a
-              pipeline. Three follow the flow of data, from intake to storage; the other six are
-              concerns that cut across every step.
+              The library groups patterns into nine families by the problems they solve. Three
+              follow the flow of data from intake to storage. The other six address problems that
+              can arise at any stage.
             </p>,
           )}
           <Figure n={5} lang={lang} caption={L("Chín nhóm pattern.", "The nine pattern families.")}>
-            <Landscape />
+            <Landscape lang={lang} />
           </Figure>
           {L(
             <p>
@@ -870,103 +847,76 @@ daily.writeTo("daily_revenue").overwritePartitions()
           )}
 
           {h2(6)}
-          {L(
-            <p>
-              Trong vòng System Design cho Data Engineer, người phỏng vấn thường không hỏi thẳng tên
-              pattern. Họ mô tả một hệ thống rồi hỏi tiếp: "job chạy lại thì sao?", "dữ liệu đến trễ
-              hai ngày thì sao?", "backfill có đè lên dữ liệu mới không?". Thứ họ chấm là cách bạn
-              suy luận từ ràng buộc tới lời giải. Một câu trả lời tốt thường đi qua bốn bước: làm rõ
-              ràng buộc như khối lượng, độ trễ và việc chạy lại; chỉ ra failure mode; chọn cơ chế và
-              gọi tên pattern; rồi nói cái giá và khi nào bạn sẽ đổi lời giải.
-            </p>,
-            <p>
-              In a Data Engineering system design round, interviewers rarely ask for a pattern by
-              name. They describe a system and follow up: "what if the job re-runs?", "what if data
-              arrives two days late?", "will the backfill overwrite newer data?". What they assess
-              is how you reason from constraints to a solution. A good answer usually takes four
-              steps: clarify the constraints such as volume, latency and re-runs; name the failure
-              mode; choose a mechanism and name the pattern; then state the cost and when you would
-              change the solution.
-            </p>,
-          )}
+          <p>
+            {L(
+              "Một hệ thống có thể dùng nhiều pattern. Khi phỏng vấn, hãy bắt đầu từ vấn đề đang được hỏi và giải thích vì sao bạn chọn cách xử lý đó.",
+              "A system can use several patterns. In an interview, start with the problem you've been asked about and explain why your approach fits.",
+            )}
+          </p>
           <Figure
             n={6}
             lang={lang}
-            caption={L(
-              "Tên pattern xuất hiện ở bước ba, sau khi vấn đề đã rõ.",
-              "The pattern's name comes at step three, once the problem is clear.",
-            )}
+            caption={L("Bốn bước lập luận khi chọn pattern.", "Four steps for choosing a pattern.")}
           >
             <Flow
-              label="Answer steps"
+              label={L("Bốn bước chọn pattern", "Four steps for choosing a pattern")}
               steps={[
-                { title: "Constraints" },
-                { title: "Failure mode" },
-                { title: "Mechanism" },
-                { title: "Trade-off" },
+                {
+                  title: ANALYSIS_PARTS.constraints[lang],
+                  detail: L(
+                    "Hệ thống phải đáp ứng những yêu cầu nào?",
+                    "What requirements must the system meet?",
+                  ),
+                },
+                {
+                  title: L("Nguy cơ", "Failure mode"),
+                  detail: L(
+                    "Điều gì có thể sai và trong tình huống nào?",
+                    "What can go wrong, and under what conditions?",
+                  ),
+                },
+                {
+                  title: ANALYSIS_PARTS.mechanism[lang],
+                  detail: L(
+                    "Giải pháp xử lý sự cố đó bằng cách nào?",
+                    "How does the solution address that failure?",
+                  ),
+                },
+                {
+                  title: ANALYSIS_PARTS.tradeOffs[lang],
+                  detail: L(
+                    "Giải pháp tốn gì và khi nào cần đổi cách làm?",
+                    "What does it cost, and when would you change your approach?",
+                  ),
+                },
               ]}
             />
           </Figure>
           <p>
             {L(
-              "Cùng một câu hỏi, hai câu trả lời cho thấy khác biệt đó:",
-              "Two answers to the same question show the difference:",
+              "Áp dụng vào tác vụ tính doanh thu ở đầu bài. Người phỏng vấn hỏi: “Nếu Airflow chạy lại tác vụ sau khi kết quả đã được ghi thì sao?”",
+              "Apply the same steps to the daily revenue job from the start of the article. The interviewer asks, “What if Airflow retries the job after it has written the result?”",
             )}
           </p>
-          <Compare
-            head={vi ? ["", "Câu trả lời"] : ["", "Answer"]}
-            rows={[
-              [
-                L("Câu hỏi", "Question"),
-                L(
-                  '"Nếu job doanh thu bị Airflow retry thì sao?"',
-                  '"What if Airflow retries the revenue job?"',
-                ),
-              ],
-              [
-                L("Yếu", "Weak"),
-                L(
-                  '"Em làm job idempotent nên retry không sao ạ." Đúng từ khóa nhưng không có cơ chế, nên người phỏng vấn không biết bạn có hiểu không.',
-                  '"The job is idempotent, so retries are fine." The right keyword with no mechanism, so the interviewer cannot tell whether you understand it.',
-                ),
-              ],
-              [
-                L("Tốt", "Strong"),
-                L(
-                  '"Job ghi theo partition ngày. Mỗi lần chạy tính lại cả ngày từ nguồn rồi thay đúng partition đó, nên retry ra cùng kết quả. Cái giá là luôn phải tính lại cả ngày. Nếu nguồn chỉ cho thay đổi chứ không cho cả ngày, em sẽ chuyển sang MERGE theo khóa."',
-                  '"The job writes by date partition. Each run recomputes the whole day from the source and replaces that partition, so a retry gives the same result. The cost is always recomputing the day. If the source only gave changes rather than the full day, I\'d switch to a MERGE on the key."',
-                ),
-              ],
-            ]}
-          />
+          <p>
+            {L(
+              "“Em giả sử nguồn còn đủ đơn hàng của ngày cần xử lý. Nếu lần chạy lại ghi thêm một dòng, dashboard sẽ cộng doanh thu ngày đó hai lần. Em sẽ tính lại doanh thu rồi thay đúng phân vùng của ngày đó để bảng chỉ còn một kết quả. Đổi lại, mỗi lần chạy phải đọc và tính lại cả ngày.”",
+              "“I’m assuming the source still has all the orders for that day. If a retry appends another row, the dashboard will count the day's revenue twice. I'd recompute revenue and replace that day's partition so the table has a single result for the day. That means reading and recomputing the whole day on every run.”",
+            )}
+          </p>
           {L(
             <p>
-              Câu trả lời thứ hai đi đủ bốn bước mà không cần nói "Data Overwrite". Tên pattern là
-              lối tắt để hai người hiểu nhau nhanh, không phải bản thân câu trả lời. Mỗi nhóm trong
-              thư viện được tổ chức theo tinh thần đó: bài đọc giải thích cơ chế và trade-off, câu
-              hỏi phỏng vấn tập nhận ra failure mode, còn case thiết kế buộc bạn ghép nhiều quyết
-              định trong cùng một hệ thống.
-              {idem && (
-                <>
-                  {" "}
-                  Nhóm <a href={fam("idempotency")}>Idempotency</a> hiện có {idem.patterns} pattern
-                  và {idem.questions} câu hỏi, là điểm bắt đầu tốt nhất.
-                </>
-              )}
+              Cách ghi này gọi là <a href={pat("idempotency", "data-overwrite")}>Data Overwrite</a>,
+              thuộc nhóm <a href={fam("idempotency")}>Idempotency</a>. Nếu đầu vào chỉ có các bản
+              ghi mới đến trong giờ vừa qua, ghi đè cả ngày sẽ ra sao?{" "}
+              <a href={overwriteExercise}>Luyện với tình huống này</a>.
             </p>,
             <p>
-              The second answer covers all four steps without saying "Data Overwrite". A pattern's
-              name is a shortcut for two people to understand each other quickly, not the answer
-              itself. Each family in the library is built the same way: the reading explains the
-              mechanism and trade-offs, the interview questions train you to spot failure modes, and
-              the design cases make you combine several decisions in one system.
-              {idem && (
-                <>
-                  {" "}
-                  <a href={fam("idempotency")}>Idempotency</a> currently has {idem.patterns}{" "}
-                  patterns and {idem.questions} questions, and is the best place to start.
-                </>
-              )}
+              This approach is called{" "}
+              <a href={pat("idempotency", "data-overwrite")}>Data Overwrite</a>, a pattern in the{" "}
+              <a href={fam("idempotency")}>Idempotency</a> family. What happens if the input
+              contains only the records that arrived in the last hour and you overwrite the whole
+              day? <a href={overwriteExercise}>Try this practice question</a>.
             </p>,
           )}
         </div>
@@ -982,8 +932,8 @@ daily.writeTo("daily_revenue").overwritePartitions()
               ),
               url: "https://www.oreilly.com/library/view/data-engineering-design/9781098165826/",
               note: L(
-                'Chương 1, "Introducing Data Engineering Design Patterns", là tài liệu tham khảo về khái niệm. Ví dụ và diễn giải là của Chalkline.',
-                'Chapter 1, "Introducing Data Engineering Design Patterns", is the conceptual reference. Examples and explanations are Chalkline\'s own.',
+                'Chương 1, "Introducing Data Engineering Design Patterns", trình bày đặc điểm và các nhóm pattern. Ví dụ trong bài do Chalkline xây dựng.',
+                'Chapter 1, "Introducing Data Engineering Design Patterns", covers pattern traits and families. The examples in this article are Chalkline\'s own.',
               ),
             },
             {

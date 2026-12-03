@@ -870,7 +870,7 @@ a.sys-card:hover {
    families. A pattern: an engineering-blog article, ~68ch, contents fixed on the right.
    Practice: one question at a time, the brief left and the answer right, full screen. */
 :root .ui.page.sx-page {
-  max-width: 1180px;
+  max-width: none;
   padding-top: 20px;
 }
 .sx-top {
@@ -947,31 +947,35 @@ a.sys-card:hover {
   color: var(--color-text-2);
   font-size: 12px;
 }
-.sx-progress {
-  flex: none;
-  width: 190px;
-  padding: 14px 16px;
-  border: 1px solid #26344d;
-  border-top-color: #33445f;
-  border-radius: 12px;
-  background: var(--panel-light, none), var(--color-surface);
+.sx-title-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 24px;
 }
-.ui .sx-progress p {
-  margin: 0 0 10px;
+/* Same as the Interviews title bar (interviews.css .iv-progress-summary). */
+.ui .sx-progress {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  margin: 0;
   color: var(--color-muted);
   font-size: 14px;
+  font-variant-numeric: tabular-nums;
 }
 .sx-progress strong {
   color: var(--color-text);
-  font-size: 24px;
+  font-size: 17px;
   font-weight: 700;
 }
 .sx-progress small {
+  margin-inline-start: 4px;
   font-size: 12px;
 }
 .sx-progress-bar {
   display: block;
-  height: 6px;
+  width: 240px;
+  height: 7px;
   overflow: hidden;
   border-radius: 999px;
   background: oklch(28% 0.04 258);
@@ -979,7 +983,7 @@ a.sys-card:hover {
 .sx-progress-bar > span {
   display: block;
   height: 100%;
-  background: oklch(76% 0.13 228);
+  background: var(--color-success);
 }
 .ui .sx-cta {
   display: inline-flex;
@@ -1053,10 +1057,6 @@ a.sys-card:hover {
   color: var(--color-text-2);
   font-size: 14px;
   line-height: 1.6;
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 3;
-  overflow: hidden;
 }
 .ui .sx-callout a {
   display: inline-flex;
@@ -1100,25 +1100,11 @@ a.sys-card:hover {
   background: var(--panel-light, none), var(--color-surface);
 }
 .ui .sx-family h3 {
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
   margin: 0;
   padding: 12px 18px;
   border-bottom: 1px solid #26344d;
   color: var(--color-text);
   font: 650 13.5px / 1.3 var(--font-body);
-}
-.sx-family-no {
-  color: var(--color-muted);
-  font: 500 12px / 1 var(--font-mono, monospace);
-}
-.sx-family h3 small {
-  margin-inline-start: auto;
-  color: var(--color-muted);
-  font: 500 11px / 1 var(--font-mono, monospace);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
 }
 .sx-family ul {
   margin: 0;
@@ -1153,11 +1139,9 @@ a.sys-card:hover {
   font-weight: 600;
 }
 .sx-row-text small {
-  overflow: hidden;
   color: var(--color-muted);
   font-size: 12.5px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 .sx-row-count {
   color: var(--color-muted);
@@ -1167,52 +1151,6 @@ a.sys-card:hover {
 }
 .sx-row-count.is-done {
   color: var(--color-success);
-}
-.sx-apply {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px;
-}
-.ui .sx-apply a {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 16px 18px;
-  border: 1px solid #26344d;
-  border-radius: 12px;
-  background: var(--color-surface);
-  text-decoration: none;
-  transition: border-color 0.12s, background-color 0.12s;
-}
-.ui .sx-apply a:hover {
-  border-color: #3a4d6b;
-}
-.ui .sx-apply a.is-primary {
-  border-color: oklch(84% 0.075 225 / 0.35);
-  background: linear-gradient(90deg, oklch(84% 0.075 225 / 0.12), oklch(84% 0.075 225 / 0.04));
-}
-.sx-apply span {
-  display: grid;
-  gap: 4px;
-}
-.sx-apply strong {
-  color: var(--color-text);
-  font-size: 15px;
-}
-.sx-apply small {
-  color: var(--color-muted);
-  font-size: 12.5px;
-}
-.sx-apply em {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  color: var(--color-accent);
-  font-size: 13px;
-  font-style: normal;
-  font-weight: 600;
-  white-space: nowrap;
 }
 
 /* Reading: an article with a fixed aside */
@@ -1565,9 +1503,6 @@ a.sys-card:hover {
     width: 100%;
   }
   .sx-catalog,
-  .sx-apply {
-    grid-template-columns: minmax(0, 1fr);
-  }
   .sx-callout {
     flex-direction: column;
     gap: 10px;
@@ -1597,7 +1532,7 @@ a.sys-card:hover {
 .sx-workspace > .sx-ws-nav,
 .sx-workspace > .sx-ws-top {
   width: 100%;
-  max-width: 1480px;
+  max-width: none;
   margin-inline: auto;
 }
 .sx-workspace > .sys-q.sys-ws {

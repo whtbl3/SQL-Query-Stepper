@@ -273,6 +273,9 @@
   color: var(--color-text);
   font-size: 13px;
 }
+.fx-note-icon {
+  margin-inline-end: 0.5em;
+}
 
 /* Comparison table */
 .fx-compare {
@@ -958,7 +961,7 @@
   }
 }
 
-/* "What makes a design pattern": the book's traits as a definition list, not cards */
+/* Design pattern traits */
 .px-traits {
   display: grid;
   gap: 0;
@@ -978,13 +981,6 @@
   font-weight: 650;
   line-height: 1.45;
 }
-.px-traits dt span {
-  display: block;
-  margin-top: 2px;
-  color: var(--color-muted);
-  font-size: 12.5px;
-  font-weight: 500;
-}
 .px-traits dd {
   margin: 0;
   font-size: 15.5px;
@@ -994,9 +990,6 @@
   .px-traits > div {
     grid-template-columns: minmax(0, 1fr);
     gap: 6px;
-  }
-  .px-anatomy small {
-    display: none;
   }
 }
 

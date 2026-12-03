@@ -33,13 +33,6 @@ const AREAS = {
   modeling: {
     eyebrow: "PRACTICE / DATA MODELING",
     title: "Data modeling.",
-    accent: "Right from the grain.",
-    lead: "Practice finding the grain, relationships, keys and change history. Model it before you build it.",
-    process: [
-      "Find the grain and the entities",
-      "Design tables and relationships",
-      "Check the data's constraints",
-    ],
     label: "SCHEMA EXERCISES",
     heading: "Exercise library",
     unit: "exercises",
@@ -52,9 +45,6 @@ const AREAS = {
   interviews: {
     eyebrow: "PRACTICE / INTERVIEWS",
     title: "Think it through.",
-    accent: "Explain your decisions.",
-    lead: "Practice Coding, System Design, Debugging and Data Modeling scenarios. Read the brief, solve it, and check yourself against the criteria.",
-    process: ["Clarify the requirements", "Lay out your approach", "Check against the criteria"],
     label: "INTERVIEW PRACTICE",
     heading: "Scenario library",
     unit: "scenarios",
@@ -110,20 +100,16 @@ export function PracticePage({ area }: { area: PracticeArea }) {
 
   return (
     <main className="ui page practice" ref={page}>
-      <PracticeHero
-        title={about.title}
-        accent={about.accent}
-        lead={about.lead}
-        process={about.process}
-      />
+      <PracticeHero title={about.title.replace(/\.$/, "")}>
+        <p className="practice-count" aria-live="polite">
+          {shown.length} {about.unit}
+        </p>
+      </PracticeHero>
 
       <section className="practice-catalog" aria-labelledby="practice-list-title" data-reveal>
-        <div className="practice-head">
-          <h2 id="practice-list-title">{about.heading}</h2>
-          <p className="practice-count" aria-live="polite">
-            {shown.length} {about.unit}
-          </p>
-        </div>
+        <h2 id="practice-list-title" className="visually-hidden">
+          {about.heading}
+        </h2>
         <div className="practice-filters">
           <FilterSelect
             multiple

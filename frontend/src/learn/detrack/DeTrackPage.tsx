@@ -182,20 +182,7 @@ function Track({ catalog, lang }: { catalog: Catalog; lang: ContentLang }) {
   const vi = lang === "vi";
   return (
     <main className="ui page practice-page de-page">
-      <PracticeHero
-        title="Data Engineer."
-        accent={vi ? "Từ Junior tới Senior." : "From Junior to Senior."}
-        lead={
-          vi
-            ? "Những câu hỏi về batch, streaming, Spark, data modeling và vận hành pipeline hay gặp khi phỏng vấn. Server chấm, trả lời đúng thì được phấn."
-            : "The batch, streaming, Spark, data modeling and pipeline-operations questions that interviews keep asking. Checked on the server; right answers earn chalk."
-        }
-        process={
-          vi
-            ? ["Chọn cấp độ của bạn", "Trả lời, server chấm", "Nhận phấn, mở đáp án"]
-            : ["Pick your level", "Answer; the server checks it", "Earn chalk, open answers"]
-        }
-      >
+      <PracticeHero title="Data Engineer">
         <p className="de-counts">
           <b>{catalog.items.length}</b> {vi ? "bài" : "exercises"} · <b>{solved.size}</b>{" "}
           {vi ? "đã làm đúng" : "solved"}

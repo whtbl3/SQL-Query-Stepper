@@ -26,6 +26,7 @@ export function AppShell({
     route.name === "sandbox" ||
     (route.name === "practice" && route.area === "interviews" && Boolean(route.item)) ||
     (route.name === "system" &&
+      Boolean(route.q) &&
       (route.tab === "practice" || route.tab === "cases" || route.tab === "questions"));
   const narrow = small || workspace;
   const drawer = useRef<HTMLDialogElement>(null);
@@ -38,7 +39,7 @@ export function AppShell({
   );
   const actions = (
     <>
-      {narrow && (
+      {small && (
         <button
           type="button"
           className="shell-menu-button"

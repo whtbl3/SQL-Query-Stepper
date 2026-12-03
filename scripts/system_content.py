@@ -1,6 +1,6 @@
 """System Design content (spec 067): pattern groups, patterns and scenario questions.
 
-Vietnamese first (owner, 2026-12-02); `en` is filled in later. Every scenario is written in
+Vietnamese first (owner, 2026-12-02), with English where available. Every scenario is written in
 Chalkline's own words with its own names and data: pattern names are general ideas, no
 text is taken from a book or a site.
 
@@ -32,6 +32,10 @@ def vi(text: str) -> dict:
     return {"vi": text.strip()}
 
 
+def bilingual(vietnamese: str, english: str) -> dict:
+    return {"vi": vietnamese.strip(), "en": english.strip()}
+
+
 def opt(text: str, why: str) -> dict:
     return {"text": vi(text), "why": vi(why)}
 
@@ -48,35 +52,85 @@ NODES = [
         "id": G,
         "kind": "group",
         "title": vi("Idempotency"),
-        "summary": vi("Chạy lại với cùng đầu vào và cùng phạm vi, bảng đích vẫn y như cũ."),
-        "reading": vi(
+        "summary": bilingual(
+            "Giữ kết quả đúng khi cùng một tác vụ được chạy nhiều lần.",
+            "Keep results correct when the same job runs more than once.",
+        ),
+        "reading": bilingual(
             """
-## Định nghĩa
+## Chạy lại an toàn
 
-Job dữ liệu nào cũng sẽ bị chạy lại: scheduler retry, người vận hành chạy lại một ngày lỗi,
-hay một đợt backfill. Một lần ghi là **idempotent** khi chạy lại với **cùng đầu vào logic** và
-**cùng phạm vi xử lý** cho ra đúng trạng thái đích như lần chạy đầu. Hai điều kiện này quan
-trọng: chạy lại với dữ liệu nguồn đã thay đổi, hay với phạm vi khác, thì kết quả khác là đúng.
+Tác vụ đã ghi doanh thu ngày 15/11 nhưng Airflow chưa nhận được báo cáo thành công. Airflow
+chạy lại tác vụ. Nếu lần chạy này ghi thêm một dòng vào bảng, báo cáo sẽ tính doanh thu ngày
+đó hai lần.
 
-## Bốn câu hỏi trước khi chọn cách ghi
+Một phép ghi có tính **idempotency** khi thực hiện lại với cùng đầu vào và cùng phạm vi cho ra
+cùng trạng thái đích như lần đầu. Nếu nguồn được bổ sung đơn hàng, lần chạy lại có thể cập nhật
+doanh thu để phản ánh dữ liệu mới.
 
-Trước khi chọn cách ghi, hãy trả lời:
+## Chọn cách ghi theo dữ liệu đầu vào
 
-- **Phạm vi của một lần chạy là gì?** Một partition, một tập khóa, hay cả bảng. Lần chạy lại
-  phải tái tạo **trọn vẹn** phạm vi đó.
-- **Dữ liệu có thay đổi theo khóa không?** Có update hay delete vẫn có thể ghi đè, miễn là
-  tái tạo đầy đủ mọi phạm vi bị ảnh hưởng. Khi không làm được điều đó thì mới cần merge.
-- **Có tác động ra ngoài không?** Gửi email, gọi API thanh toán, cộng dồn số dư: không ghi
-  đè được, nên phải có khóa để nhận ra việc đã làm.
-- **Người đọc có thấy trạng thái dở dang không?** Đây là chuyện nguyên tử (atomic), khác với
-  idempotent: một lần ghi atomic vẫn có thể nhân đôi dữ liệu khi bị chạy lại.
-"""
+Nếu nguồn còn đủ đơn hàng ngày 15/11, **Data Overwrite** tính lại doanh thu rồi thay cả phân
+vùng của ngày đó. Mỗi lần chạy phải tính lại cả ngày, kể cả khi chỉ một đơn hàng thay đổi.
+
+Nếu nguồn chỉ gửi các bản ghi đã thay đổi và có khóa ổn định, **Merger** cập nhật theo khóa.
+Chẳng hạn, có thể áp dụng thay đổi vào bảng đơn hàng theo `order_id` trước khi tính doanh thu.
+Nếu các thay đổi có thể đến sai thứ tự, **Stateful Merger** có thể giữ phiên bản đã áp dụng
+để một bản cập nhật cũ đến muộn không ghi đè bản mới.
+
+## Khi cần tránh lặp hiệu ứng phụ
+
+Nếu tác vụ gửi thông báo sau khi ghi, thay phân vùng chỉ xử lý việc ghi bảng. **Keyed
+Idempotency** dùng một khóa ổn định để nhận ra yêu cầu gửi đã được xử lý. Việc gửi qua dịch vụ
+bên ngoài còn cần cơ chế chống gửi trùng ở dịch vụ nhận.
+
+Người đọc cũng cần thấy dữ liệu đầy đủ trong lúc tác vụ cập nhật. Tính nguyên tử giúp công bố
+một bản hoàn chỉnh trong một lần, chẳng hạn bằng giao dịch hoặc bằng cách chuyển con trỏ sang
+bản mới đã ghi xong. Hai lần ghi nối tiếp, dù mỗi lần đều nguyên tử, vẫn có thể tạo hai dòng
+doanh thu cho cùng ngày.
+""",
+            """
+## Safe retries
+
+The job has written revenue for 15 November, but Airflow hasn't received a success report.
+Airflow retries the job. If the retry appends another row, the report will count that day's
+revenue twice.
+
+A write is **idempotent** when repeating it with the same input and scope leaves the target
+in the same state as the first run. If more orders appear at the source, a rerun can update
+the revenue to reflect the new data.
+
+## Choose the write based on the input
+
+If the source still has all orders for 15 November, **Data Overwrite** recomputes revenue
+and replaces the whole partition for that day. Every run recomputes the whole day, even if
+only one order changes.
+
+If the source sends only changed records and provides stable keys, **Merger** applies
+changes by key. For example, merge changes into the orders table by `order_id` before
+calculating revenue. If changes can arrive out of order, **Stateful Merger** can track the
+version already applied so an older update arriving late can't replace a newer one.
+
+## Avoid repeating side effects
+
+If the job sends a notification after writing, replacing the partition addresses the table
+write. **Keyed Idempotency** uses a stable key to recognize a send request it has already
+handled. Sending through an external service also calls for deduplication at the receiver.
+
+Readers also need to see a complete version while the job updates the table. Atomicity can
+publish a complete version in one step, for example with a transaction or by moving a
+pointer to a fully written version. Two appends can still create two revenue rows for the
+same day even if each write is atomic.
+""",
         ),
         "subgroups": [
-            {"label": vi("Ghi đè (Overwriting)"), "items": ["fast-metadata-cleaner", "data-overwrite"]},
-            {"label": vi("Cập nhật (Updates)"), "items": ["merger", "stateful-merger"]},
-            {"label": vi("Dựa vào database (Database)"), "items": ["keyed-idempotency", "transactional-writer"]},
-            {"label": vi("Dữ liệu bất biến (Immutable dataset)"), "items": ["proxy"]},
+            {"label": bilingual("Ghi đè", "Overwriting"), "items": ["fast-metadata-cleaner", "data-overwrite"]},
+            {"label": bilingual("Cập nhật theo khóa", "Updates by key"), "items": ["merger", "stateful-merger"]},
+            {
+                "label": bilingual("Khóa chống trùng và giao dịch", "Deduplication keys and transactions"),
+                "items": ["keyed-idempotency", "transactional-writer"],
+            },
+            {"label": bilingual("Dữ liệu bất biến", "Immutable datasets"), "items": ["proxy"]},
         ],
     },
     {
@@ -84,7 +138,10 @@ Trước khi chọn cách ghi, hãy trả lời:
         "kind": "pattern",
         "group": G,
         "title": vi("Fast Metadata Cleaner"),
-        "summary": vi("Bỏ dữ liệu cũ của cả một phạm vi bằng thao tác trên metadata, không xử lý từng dòng."),
+        "summary": bilingual(
+            "Bỏ dữ liệu cũ của cả một phạm vi bằng thao tác trên siêu dữ liệu.",
+            "Remove old data for an entire scope with a metadata operation.",
+        ),
         "reading": vi(
             """
 ## Bài toán
@@ -184,7 +241,10 @@ ngay: file cũ còn đó cho tới khi snapshot hết hạn hoặc Trash đượ
         "kind": "pattern",
         "group": G,
         "title": vi("Data Overwrite"),
-        "summary": vi("Mỗi lần chạy thay trọn phạm vi nó tính lại, nên chạy lại bao nhiêu lần cũng ra một kết quả."),
+        "summary": bilingual(
+            "Tính lại toàn bộ phạm vi cần ghi rồi thay dữ liệu cũ trong phạm vi đó.",
+            "Recompute the entire write scope and replace the existing data in it.",
+        ),
         "reading": vi(
             """
 ## Bài toán
@@ -272,7 +332,10 @@ cách partition của bảng.
         "kind": "pattern",
         "group": G,
         "title": vi("Merger"),
-        "summary": vi("Gộp thay đổi vào bảng đích theo khóa: có thì cập nhật, chưa có thì thêm."),
+        "summary": bilingual(
+            "Cập nhật các bản ghi theo khóa và chèn bản ghi có khóa mới.",
+            "Update records by key and insert records with new keys.",
+        ),
         "reading": vi(
             """
 ## Bài toán
@@ -344,7 +407,10 @@ file nhỏ và cần compaction định kỳ. MERGE còn dễ xung đột với 
         "kind": "pattern",
         "group": G,
         "title": vi("Stateful Merger"),
-        "summary": vi("Merger có nhớ trạng thái, để thứ tự đến và việc chạy lại không làm lùi bảng đích."),
+        "summary": bilingual(
+            "Theo dõi phiên bản đã áp dụng để bản cập nhật cũ đến muộn không ghi đè bản mới.",
+            "Track which version was applied so a late update cannot overwrite a newer one.",
+        ),
         "reading": vi(
             """
 ## Bài toán
@@ -421,7 +487,10 @@ lịch sử phiên bản phải giữ lâu hơn khoảng thời gian có thể c
         "kind": "pattern",
         "group": G,
         "title": vi("Keyed Idempotency"),
-        "summary": vi("Mỗi sự kiện mang một khóa ổn định, để lần xử lý lặp được nhận ra và bỏ qua."),
+        "summary": bilingual(
+            "Dùng khóa ổn định để nhận ra và bỏ qua sự kiện đã xử lý.",
+            "Use a stable key to recognize and skip an event that was already processed.",
+        ),
         "reading": vi(
             """
 ## Bài toán
@@ -482,7 +551,10 @@ khoảng thời gian một sự kiện có thể bị giao lại, kể cả khi 
         "kind": "pattern",
         "group": G,
         "title": vi("Transactional Writer"),
-        "summary": vi("Mọi thứ của một lần ghi hiện ra cùng lúc, hoặc không gì cả."),
+        "summary": bilingual(
+            "Gộp các bước ghi vào một giao dịch để kết quả xuất hiện cùng lúc.",
+            "Group writes in one transaction so their results become visible together.",
+        ),
         "reading": vi(
             """
 ## Bài toán
@@ -543,7 +615,10 @@ quan: commit được kiểm tra với trạng thái mới nhất của bảng; 
         "kind": "pattern",
         "group": G,
         "title": vi("Proxy"),
-        "summary": vi("Mỗi lần chạy tạo một bản bất biến mới; người đọc đi qua một lớp trỏ tới bản hoàn chỉnh."),
+        "summary": bilingual(
+            "Ghi một bản dữ liệu mới rồi chuyển con trỏ sang bản đó khi đã hoàn tất.",
+            "Write a new version of the data, then point readers to it once it is complete.",
+        ),
         "reading": vi(
             """
 ## Bài toán
