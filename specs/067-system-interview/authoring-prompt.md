@@ -116,7 +116,8 @@ Chất lượng câu hỏi:
 - **Không lộ đáp án:** prompt không nêu tên pattern đúng; tags không xuất hiện trong đề.
 - **Hints** theo bậc (2 câu cho Junior, 3 câu cho Middle/Senior). Mỗi hint chỉ vào một ràng buộc
   hoặc một trạng thái của hệ thống, không chỉ vào đáp án.
-- `why` giải thích vì sao option đúng hoặc sai *trong đúng tình huống này*.
+- `why` giải thích vì sao option đúng hoặc sai *trong đúng tình huống này*. Không mở đầu bằng
+  "Đúng:" hay "Sai:"; giao diện đã hiện đúng/sai, `why` đi thẳng vào lý do.
 - **Độ dài:** `prompt` 70–120 từ, nêu đủ hệ thống, số liệu và ràng buộc; `explain` 60–100 từ theo
   chuỗi nguyên nhân → cơ chế → hệ quả. `tradeoff`, `changes_when`, `follow_up` là câu hoàn chỉnh,
   không viết kiểu ghi chú.
@@ -134,7 +135,8 @@ Chất lượng câu hỏi:
 - Mỗi bước của case có 4 lựa chọn, dài tương đương các câu `single`.
 - Các câu cùng pattern dùng chung kịch bản nhưng **không chép lại nguyên văn đoạn mở đầu**: mỗi
   prompt chỉ nhắc lại phần số liệu nó cần rồi đi vào tình huống riêng. Câu hỏi đặt ở cuối prompt,
-  không thêm ràng buộc sau câu hỏi.
+  không thêm ràng buộc sau câu hỏi. Câu cuối là một câu hỏi thật ("Bạn chọn … nào?"), không viết
+  câu mệnh lệnh rồi gắn dấu hỏi ("Hãy chọn … ?").
 
 ## 6. Hình minh họa
 
