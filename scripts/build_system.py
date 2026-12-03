@@ -33,6 +33,13 @@ FIGURES = {
     "keyed-boundary",
     "tx-commit",
     "proxy-swap",
+    "dlq-flow",
+    "dedup-state",
+    "late-window-route",
+    "fixed-lookback",
+    "dirty-partitions",
+    "filter-reasons",
+    "checkpoint-replay",
 }
 NODE_KINDS = ("group", "pattern")
 REQUIRED = (
@@ -52,13 +59,22 @@ REQUIRED = (
 OPTIONAL_TEXT = ("changes_when", "follow_up", "spoken")
 
 
+# One module per pattern family after Idempotency (which lives in system_content.py).
+FAMILY_MODULES = ("system_content_error_management",)
+
+
 def load():
-    spec = importlib.util.spec_from_file_location(
-        "system_content", ROOT / "scripts/system_content.py"
-    )
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module.NODES, module.QUESTIONS
+    """Idempotency from system_content.py, then each family module in FAMILY_MODULES."""
+    sys.path.insert(0, str(ROOT / "scripts"))
+    nodes, questions = [], []
+    for name in ("system_content", *FAMILY_MODULES):
+        spec = importlib.util.spec_from_file_location(name, ROOT / f"scripts/{name}.py")
+        module = importlib.util.module_from_spec(spec)
+        sys.modules[name] = module
+        spec.loader.exec_module(module)
+        nodes += module.NODES
+        questions += module.QUESTIONS
+    return nodes, questions
 
 
 def _text(value) -> bool:

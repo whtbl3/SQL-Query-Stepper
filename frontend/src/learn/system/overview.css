@@ -933,6 +933,20 @@
   min-width: 60%;
   border-color: var(--color-accent);
 }
+.rf-gap {
+  height: 22px;
+}
+.sx-page .sx-prose .rf-grid td.rf-grid-note {
+  color: var(--color-muted);
+  font-style: italic;
+  text-align: center;
+}
+.rf-filter {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  gap: 40px;
+  align-items: center;
+}
 .rf-proxy-link {
   color: var(--color-accent);
   text-align: center;

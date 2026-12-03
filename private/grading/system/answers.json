@@ -1114,5 +1114,1099 @@
     "vi": "Báo cáo 15 phút tuổi phải chạy lại từ đầu, và không giải quyết việc xóa bản đang được view trỏ tới."
    }
   ]
+ },
+ "sys-dlq-continuity": {
+  "explain": {
+   "vi": "Lỗi chỉ ảnh hưởng từng message, không ảnh hưởng khả năng ghi của sink. Vì vậy có thể tiếp tục chuyển 9.980 message hợp lệ, đồng thời lưu định danh nguồn và bằng chứng lỗi để sửa 20 message còn lại. Chỉ đánh dấu những message đó đã xử lý sau khi có kết quả ghi bền vững hoặc quyết định loại bỏ theo nghiệp vụ. Đếm số lỗi mà không giữ định danh sẽ không đủ cho việc phát lại có chọn lọc."
+  },
+  "tradeoff": {
+   "vi": "Tốn thêm storage và ownership cho replay."
+  },
+  "changes_when": {
+   "vi": "Nếu yêu cầu atomic cả lô, chặn publish có thể hợp lý."
+  },
+  "follow_up": {
+   "vi": "Bạn sẽ đo backlog sửa lỗi như thế nào?"
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Phân biệt lỗi bản ghi và lỗi toàn job."
+  },
+  "tags": [
+   "pattern:dead-letter",
+   "tool:kafka-connect"
+  ],
+  "correct": [
+   1
+  ],
+  "why": [
+   {
+    "vi": "Giữ khả năng phục hồi nhưng các message hợp lệ phía sau phải chờ đến ngày hôm sau."
+   },
+   {
+    "vi": "Giữ SLA cho phần hợp lệ và cho phép xác định từng message cần sửa."
+   },
+   {
+    "vi": "Không xác định được đúng message cần sửa từ số đếm; phát lại cả ngày tạo phạm vi không cần thiết."
+   },
+   {
+    "vi": "Retry cùng payload sai schema không sửa lỗi và làm chậm phần dữ liệu hợp lệ."
+   }
+  ]
+ },
+ "sys-dlq-outage": {
+  "explain": {
+   "vi": "Lỗi kết nối xảy ra với mọi lần ghi nên không còn là lỗi độc lập của từng message. `errors.tolerance=all` không bảo đảm mọi lỗi do connector hoặc dịch vụ đích gây ra đều được ghi DLQ. Trong thời gian đích chưa phục hồi, cần bảo vệ vị trí đọc có thể phát lại, giới hạn retry theo chính sách và báo sự cố khi vượt ngưỡng. Nếu chưa biết kết quả ghi cuối cùng, đích cũng cần cơ chế chống ghi lặp khi khôi phục."
+  },
+  "tradeoff": {
+   "vi": "Tạm dừng làm tăng lag nhưng bảo vệ khả năng khôi phục."
+  },
+  "changes_when": {
+   "vi": "Nếu sink hỗ trợ giao dịch và reconnect tự động, có thể tinh chỉnh recovery."
+  },
+  "follow_up": {
+   "vi": "Kịch bản test khi topic ngoại lệ không ghi được?"
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Phân biệt cấu hình tolerance với khả năng phục hồi lỗi hệ thống."
+  },
+  "tags": [
+   "pattern:dead-letter",
+   "tool:kafka-connect"
+  ],
+  "correct": [
+   3
+  ],
+  "why": [
+   {
+    "vi": "Khả năng báo lỗi của connector tại sink chưa được xác nhận; không thể dựa vào đó để bảo vệ dữ liệu."
+   },
+   {
+    "vi": "Topic dự phòng có thể là một thiết kế hợp lệ nếu có hợp đồng bàn giao, nhưng trạng thái đã giao ở đây không đúng."
+   },
+   {
+    "vi": "Retry có thể phù hợp, nhưng không báo SLA bị vi phạm và không có chính sách kết thúc retry."
+   },
+   {
+    "vi": "Không coi lỗi hạ tầng là lỗi riêng từng bản ghi; bảo vệ dữ liệu và báo sự cố đúng lúc."
+   }
+  ]
+ },
+ "sys-dlq-replay": {
+  "explain": {
+   "vi": "Nếu worker chết sau khi đích commit, lần phát lại sẽ gặp cùng định danh nguồn. Ghi theo định danh ổn định với cơ chế chống lặp tại đích cho phép retry mà không tạo thêm tác động; cần xác minh nội dung nếu cùng khóa lại mang dữ liệu khác. Chỉ sau khi xác nhận ghi thành công mới chuyển trạng thái sửa lỗi. Việc lưu bằng chứng theo chính sách phân quyền giúp truy vết mà không mở quyền đọc payload cho mọi người."
+  },
+  "tradeoff": {
+   "vi": "Kiểm soát quyền và đối soát tăng chi phí nhưng giảm nguy cơ mất dấu."
+  },
+  "changes_when": {
+   "vi": "Nếu một event có correction hợp lệ, thêm version và quy tắc cập nhật."
+  },
+  "follow_up": {
+   "vi": "Đối soát theo offset hay order_id khi một order có nhiều event?"
+  },
+  "spoken": {
+   "vi": "Tôi sẽ lưu identity nguồn và trạng thái sửa. Payload chỉ truy cập theo quyền. Replay sử dụng khóa ổn định và ghi idempotent. Sau khi ghi bền vững mới xác nhận kết quả. Tôi sẽ đo backlog và đối soát số identity chưa giải quyết."
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Thiết kế replay và đối soát theo identity nguồn."
+  },
+  "tags": [
+   "pattern:dead-letter",
+   "tool:kafka-connect"
+  ],
+  "pitfalls": [
+   {
+    "vi": "Coi DLQ count là số order mất"
+   },
+   {
+    "vi": "Đánh dấu repaired trước commit"
+   }
+  ],
+  "correct": [
+   0
+  ],
+  "why": [
+   {
+    "vi": "Giữ được định danh ổn định, thời điểm xác nhận đúng và quyền truy cập cần thiết."
+   },
+   {
+    "vi": "Ánh xạ phục vụ audit nhưng khóa ghi thay đổi giữa các lần thử, nên không chống ghi lặp."
+   },
+   {
+    "vi": "Crash không trả lỗi sau bước đánh dấu có thể làm mất dấu bản ghi chưa ghi."
+   },
+   {
+    "vi": "Có thể phát hiện trùng sau đó nhưng không đáp ứng yêu cầu không nhân đôi tác động khi retry."
+   }
+  ]
+ },
+ "sys-wd-key": {
+  "explain": {
+   "vi": "Khóa loại trùng phải biểu diễn một lần thanh toán thực sự. `p17` có hai bản sao khác timestamp nhưng cùng `event_id`, còn `p18` có định danh khác dù cùng amount. Dùng `event_id` giữ lại đúng hai giao dịch. Đưa timestamp biến đổi hoặc amount vào quyết định nhận dạng sẽ làm lọt bản sao hoặc loại nhầm giao dịch hợp lệ."
+  },
+  "tradeoff": {
+   "vi": "Khóa event không tự xử lý correction nếu reuse identity."
+  },
+  "changes_when": {
+   "vi": "Nếu status update là event riêng, cần identity theo event/version."
+  },
+  "follow_up": {
+   "vi": "Nếu event_id bị null thì sao?"
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Chọn định danh đúng cấp độ sự kiện thay vì giá trị nghiệp vụ."
+  },
+  "tags": [
+   "pattern:windowed-deduplicator",
+   "tool:spark"
+  ],
+  "correct": [
+   2
+  ],
+  "why": [
+   {
+    "vi": "Loại nhầm p18."
+   },
+   {
+    "vi": "Hai bản p17 có khóa khác."
+   },
+   {
+    "vi": "Giữ hai identity thực và loại bản gửi lại."
+   },
+   {
+    "vi": "Hai giao dịch cùng merchant và amount có thể bị gộp."
+   }
+  ]
+ },
+ "sys-wd-replay": {
+  "explain": {
+   "vi": "Watermark không phải TTL tính từ 09:01 theo giờ hệ thống. Đề đã xác định riêng hai điều kiện: state chứa `p17` không còn và timestamp của bản phát lại đủ mới để operator nhận. Khi đó `p17` có thể được phát như một sự kiện chưa từng thấy; nếu sink append thành công, tổng 100 tăng thành 150. Nếu timestamp cũ hơn watermark hoặc đích có cơ chế chống lặp, kết quả có thể khác."
+  },
+  "tradeoff": {
+   "vi": "State dài hơn giảm rủi ro trong phạm vi, không thay thế uniqueness lâu dài."
+  },
+  "changes_when": {
+   "vi": "Nếu replay giữ event_time cũ, có thể bị loại do quá muộn."
+  },
+  "follow_up": {
+   "vi": "Bạn kiểm thử timestamp mới và cũ ra sao?"
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Giải thích giới hạn event-time và state."
+  },
+  "tags": [
+   "pattern:windowed-deduplicator",
+   "tool:spark"
+  ],
+  "correct": [
+   1
+  ],
+  "why": [
+   {
+    "vi": "Operator không giữ lịch sử vô hạn; đích không có ràng buộc định danh."
+   },
+   {
+    "vi": "Đúng với hai giả thiết state đã dọn và timestamp mới được chấp nhận."
+   },
+   {
+    "vi": "Bản replay mang timestamp mới; không có state cũ để dùng lại timestamp ban đầu."
+   },
+   {
+    "vi": "Checkpoint lưu state nhất quán tại một thời điểm, không buộc operator giữ khóa đã dọn."
+   }
+  ]
+ },
+ "sys-wd-finance": {
+  "explain": {
+   "vi": "Hai ràng buộc yêu cầu hai lớp bảo vệ. State hữu hạn giảm số bản sao phải xử lý trong luồng thời gian thực, nhưng không lưu toàn bộ lịch sử định danh. PostgreSQL có thể giữ khóa duy nhất lâu dài và áp dụng chính sách ghi lại không nhân đôi tác động, với kiểm tra nội dung khi gặp xung đột. Đường xử lý dữ liệu muộn bảo vệ những sự kiện chưa được ghi, thay vì đánh đồng mọi bản phát lại với bản sao đã xử lý."
+  },
+  "tradeoff": {
+   "vi": "Index và kiểm tra conflict có chi phí ghi."
+  },
+  "changes_when": {
+   "vi": "Nếu sự kiện có update, dùng version-aware merge thay DO NOTHING."
+  },
+  "follow_up": {
+   "vi": "Tại sao không dùng watermark 7 ngày?"
+  },
+  "spoken": {
+   "vi": "Tôi chọn event_id bất biến. Fast path giảm bản sao thông thường bằng state hữu hạn. Sink giữ uniqueness lâu dài. Các event muộn chưa từng ghi vẫn có quy trình tích hợp. Tôi sẽ thử replay sau bảy ngày và kiểm tra tổng không tăng hai lần."
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Tách chống lặp gần thời gian thực khỏi ràng buộc tài chính dài hạn."
+  },
+  "tags": [
+   "pattern:windowed-deduplicator",
+   "tool:spark",
+   "tool:postgresql"
+  ],
+  "pitfalls": [
+   {
+    "vi": "Dùng amount làm identity"
+   },
+   {
+    "vi": "Coi watermark là TTL wall-clock"
+   }
+  ],
+  "correct": [
+   3
+  ],
+  "why": [
+   {
+    "vi": "Vượt giới hạn tài nguyên đã nêu và không bảo vệ replay ngoài khoảng đó."
+   },
+   {
+    "vi": "Có thể sửa sau nhưng không ngăn thanh toán bị cộng hai lần trong thời gian chờ."
+   },
+   {
+    "vi": "Sự kiện hợp lệ chưa từng được ghi cũng có thể nằm ngoài ngưỡng; không đáp ứng yêu cầu sửa."
+   },
+   {
+    "vi": "Giới hạn state và bảo vệ định danh lâu dài, không bỏ sự kiện muộn hợp lệ."
+   }
+  ]
+ },
+ "sys-ld-window": {
+  "explain": {
+   "vi": "`d3` thuộc cửa sổ 09:00–09:05 theo event time, không thuộc cửa sổ lúc hệ thống nhận bản ghi. Khi cửa sổ đã hết hạn, việc lưu lại sự kiện cùng cửa sổ gốc cung cấp đầu vào cho quy trình sửa kết quả. Nếu đối soát xác nhận `d3` là giao dịch chưa được tính, count sẽ được sửa từ 2 thành 3. Định tuyến dữ liệu muộn không tự thay đổi kết quả đã công bố."
+  },
+  "tradeoff": {
+   "vi": "Cần thêm luồng và job sửa."
+  },
+  "changes_when": {
+   "vi": "Nếu báo cáo theo arrival time, cách phân nhóm thay đổi."
+  },
+  "follow_up": {
+   "vi": "Count đúng sau sửa là bao nhiêu?"
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Xác định event time và ranh giới cửa sổ."
+  },
+  "tags": [
+   "pattern:late-data-detector",
+   "tool:flink"
+  ],
+  "correct": [
+   3
+  ],
+  "why": [
+   {
+    "vi": "Nhãn không sửa được count của cửa sổ event time gốc."
+   },
+   {
+    "vi": "Thay đổi cấu hình tương lai không sửa kết quả của cửa sổ đã hết hạn."
+   },
+   {
+    "vi": "Có dấu vết nhưng không đáp ứng yêu cầu sửa KPI theo event time."
+   },
+   {
+    "vi": "Giữ thời điểm nghiệp vụ, kiểm tra chưa tính trùng và sửa đúng cửa sổ."
+   }
+  ]
+ },
+ "sys-ld-boundary": {
+  "explain": {
+   "vi": "Lần phát kết quả đầu tiên không đồng nghĩa với việc state cửa sổ đã bị dọn. Với allowed lateness 10 phút, watermark 09:12 vẫn chưa đến ranh giới dọn state xấp xỉ 09:15 trong ví dụ. `d3` có thể được nhận vào cửa sổ gốc và trigger mặc định có thể phát lại kết quả count 3. Đích cần cập nhật kết quả của cùng cửa sổ thay vì cộng cả count 2 và count 3 như hai cửa sổ độc lập."
+  },
+  "tradeoff": {
+   "vi": "State sống lâu hơn và có thể nhiều lần phát."
+  },
+  "changes_when": {
+   "vi": "Nếu watermark vượt 09:15, d3 thuộc đường quá muộn theo giả định."
+  },
+  "follow_up": {
+   "vi": "Side output khác main update thế nào?"
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Phân biệt watermark và allowed lateness."
+  },
+  "tags": [
+   "pattern:late-data-detector",
+   "tool:flink"
+  ],
+  "correct": [
+   0
+  ],
+  "why": [
+   {
+    "vi": "Watermark chưa đến ranh giới cleanup, trigger mặc định có thể phát thêm kết quả."
+   },
+   {
+    "vi": "Allowed lateness cho phép nhận thêm trước khi hết hạn."
+   },
+   {
+    "vi": "Trigger event time mặc định có thể phát ngay khi nhận bản ghi muộn còn hợp lệ."
+   },
+   {
+    "vi": "Checkpoint và phát kết quả là hai cơ chế khác nhau; không có quy tắc như vậy ở đây."
+   }
+  ]
+ },
+ "sys-ld-audit": {
+  "explain": {
+   "vi": "Một quy tắc phân loại do ứng dụng quản lý cần ghi rõ định danh, cửa sổ gốc và ranh giới tại lúc ra quyết định. Quy tắc đó không mặc nhiên là log quyết định của toán tử Spark; với aggregation, tài liệu chỉ nêu bảo đảm một chiều đối với ngưỡng watermark. Đối soát raw với bằng chứng đóng góp hoặc kết quả tái tính theo định danh mới cho biết những sự kiện cần sửa. Phân biệt hai loại bằng chứng giúp tránh báo cáo một danh sách dropped không có căn cứ."
+  },
+  "tradeoff": {
+   "vi": "Thêm storage, cấp độ đối soát và chi phí đối soát."
+  },
+  "changes_when": {
+   "vi": "Nếu chuyển Flink và dùng late side output, có thể lấy evidence trực tiếp ở operator đó."
+  },
+  "follow_up": {
+   "vi": "Bạn sẽ lưu revision và rule version thế nào?"
+  },
+  "spoken": {
+   "vi": "Tôi giữ nguồn raw có identity. Tôi định nghĩa ranh giới phân loại riêng và ghi lại tại lúc quyết định. Tôi không suy ra danh sách Spark dropped chỉ từ watermark cuối. Tôi đối soát các identity đã đóng góp hoặc cần sửa. Sau đó quy trình sửa lịch sử cập nhật revision."
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Thiết kế audit không gán nhầm guarantee của engine."
+  },
+  "tags": [
+   "pattern:late-data-detector",
+   "tool:spark"
+  ],
+  "pitfalls": [
+   {
+    "vi": "Đánh đồng lateness wall-clock với watermark"
+   },
+   {
+    "vi": "Coi detector là integrator"
+   }
+  ],
+  "correct": [
+   2
+  ],
+  "why": [
+   {
+    "vi": "Đo độ trễ theo đồng hồ khác với quyết định của operator dựa vào watermark."
+   },
+   {
+    "vi": "Ranh giới này không đủ chứng minh quyết định đối với từng record trong aggregation."
+   },
+   {
+    "vi": "Cho phép truy vết mà không gán nhầm quy tắc ứng dụng cho Spark."
+   },
+   {
+    "vi": "Phát hiện sai số nhưng không đủ để truy vết từng định danh như yêu cầu."
+   }
+  ]
+ },
+ "sys-sl-scope": {
+  "explain": {
+   "vi": "Ngày mục tiêu D là 11/11, không phải ngày job chạy. Khoảng D−2 đến D, tính cả hai đầu, gồm 09/11, 10/11 và 11/11, tương ứng 30 GB trong ví dụ. Cả hai ngày có dữ liệu muộn đều được tính lại và ngày mục tiêu vẫn được công bố. Những ngày trước 09/11 nằm ngoài chính sách tự động và phải đi theo quy trình ngoại lệ nếu cần sửa."
+  },
+  "tradeoff": {
+   "vi": "Dữ liệu trước 09/11 cần policy ngoại lệ."
+  },
+  "changes_when": {
+   "vi": "Nếu chính sách nói 2 ngày tổng cộng thì chỉ chọn 10–11/11."
+  },
+  "follow_up": {
+   "vi": "Bạn đặt time zone của order_date ở đâu?"
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Tính chính xác phạm vi lookback inclusive."
+  },
+  "tags": [
+   "pattern:static-late-data-integrator",
+   "tool:iceberg"
+  ],
+  "correct": [
+   1
+  ],
+  "why": [
+   {
+    "vi": "Lấy ngày chạy làm mốc, thiếu 09/11."
+   },
+   {
+    "vi": "Đúng ba ngày được phép sửa."
+   },
+   {
+    "vi": "Thiếu target 11/11."
+   },
+   {
+    "vi": "Thêm ngày ngoài phạm vi và vượt scan 30 GB."
+   }
+  ]
+ },
+ "sys-sl-empty": {
+  "explain": {
+   "vi": "Dynamic overwrite chỉ thay những partition có dữ liệu đầu ra. Khi query không sinh dòng cho 09/11, partition cũ có thể vẫn còn dù snapshot nguồn không còn đơn. Tạo danh sách đủ ba ngày, left join với kết quả tổng hợp và dùng `COALESCE` để sinh doanh thu 0 sẽ đưa cả ba partition vào phạm vi ghi. Cần kiểm tra danh sách ngày không trùng và phạm vi ghi đúng với chính sách."
+  },
+  "tradeoff": {
+   "vi": "Cần nguồn lịch không trùng và kiểm tra phạm vi output."
+  },
+  "changes_when": {
+   "vi": "Nếu cấp độ dữ liệu của bảng đích không yêu cầu zero row, cần delete có scope thay vì giữ stale partition."
+  },
+  "follow_up": {
+   "vi": "Cách xử lý ngày có nhiều partition con?"
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Chẩn đoán dynamic overwrite với output rỗng."
+  },
+  "tags": [
+   "pattern:static-late-data-integrator",
+   "tool:iceberg"
+  ],
+  "correct": [
+   2
+  ],
+  "why": [
+   {
+    "vi": "Bảng đích vẫn giữ doanh thu cũ cho 09/11."
+   },
+   {
+    "vi": "Phạm vi thay theo tháng có thể xóa các ngày ngoài chính sách."
+   },
+   {
+    "vi": "Đưa đủ ba partition vào đầu ra và duy trì đúng một dòng mỗi ngày."
+   },
+   {
+    "vi": "Loại doanh thu cũ nhưng không duy trì dòng doanh thu 0 mà bảng đích yêu cầu."
+   }
+  ]
+ },
+ "sys-sl-retry": {
+  "explain": {
+   "vi": "Tổng hợp lại đủ dữ liệu của 09–11/11 từ cùng snapshot tạo ra kết quả xác định cho lần chạy, trong đó ngày 10/11 là 1.080. Ghi thay thế đúng ba partition cho phép retry tạo lại cùng giá trị thay vì cộng thêm 80 lần nữa. Cần ngăn writer khác ghi đè kết quả mới bằng một snapshot cũ, đồng thời thông báo phiên bản kết quả cho downstream. Atomic overwrite của một bảng không tự cập nhật mọi bảng phụ thuộc."
+  },
+  "tradeoff": {
+   "vi": "Scan lặp 30 GB, thêm coordination và thông báo revision."
+  },
+  "changes_when": {
+   "vi": "Nếu nguồn chỉ giữ CDC, cần reconstruct state hoặc version-aware ledger."
+  },
+  "follow_up": {
+   "vi": "Vì sao commit một bảng chưa đủ cho downstream?"
+  },
+  "spoken": {
+   "vi": "Tôi chọn target và hai ngày trước. Mỗi attempt dùng cùng snapshot và tổng hợp đủ ba ngày. Tôi thay đúng partition và không append delta. Tôi tránh writer chồng phạm vi. Downstream nhận revision để sửa các kết quả phụ thuộc."
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Thiết kế sửa lịch sử deterministic trong ngân sách."
+  },
+  "tags": [
+   "pattern:static-late-data-integrator",
+   "tool:iceberg"
+  ],
+  "pitfalls": [
+   {
+    "vi": "Nhầm static lookback với static overwrite"
+   },
+   {
+    "vi": "Bỏ partition zero"
+   }
+  ],
+  "correct": [
+   0
+  ],
+  "why": [
+   {
+    "vi": "Thay thế cùng kết quả cho retry; phạm vi đáp ứng ngân sách."
+   },
+   {
+    "vi": "Crash giữa commit và log có thể khiến cùng delta được cộng lại."
+   },
+   {
+    "vi": "Có thể công bố hai nội dung khác nhau dưới cùng phiên bản; không còn hợp đồng retry xác định."
+   },
+   {
+    "vi": "Không có hợp đồng chống cộng lặp và không tính đủ phạm vi chính sách trong một lần."
+   }
+  ]
+ },
+ "sys-dy-scope": {
+  "explain": {
+   "vi": "Hai version bằng nhau cho biết kết quả đã đại diện phiên bản nguồn theo hợp đồng của bảng theo dõi. Chỉ 03/10 và 10/11 có source version lớn hơn applied version, nên cả hai cần sửa. Đọc hai ngày tốn khoảng 20 GB, đáp ứng ngân sách. Chọn ngày gần nhất thay vì dựa vào thay đổi sẽ bỏ sót ngày 03/10 dù dữ liệu vẫn còn trong thời hạn sửa."
+  },
+  "tradeoff": {
+   "vi": "Cần bảng theo dõi tin cậy để không bỏ sót thay đổi."
+  },
+  "changes_when": {
+   "vi": "Nếu mọi ngày dirty, phải chia lịch theo budget."
+  },
+  "follow_up": {
+   "vi": "Vì sao max event_time không đủ?"
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Chọn phạm vi theo version nguồn và version đã áp dụng."
+  },
+  "tags": [
+   "pattern:dynamic-late-data-integrator",
+   "tool:iceberg"
+  ],
+  "correct": [
+   0
+  ],
+  "why": [
+   {
+    "vi": "Đúng hai ngày chưa cập nhật."
+   },
+   {
+    "vi": "Bỏ ngày dirty 03/10, đọc ngày sạch."
+   },
+   {
+    "vi": "Vượt budget."
+   },
+   {
+    "vi": "Bỏ ngày dirty 10/11 dù budget đủ."
+   }
+  ]
+ },
+ "sys-dy-race": {
+  "explain": {
+   "vi": "Kết quả vừa ghi chỉ phản ánh nguồn version 7, nên applied version phải là 7. Source version vẫn là 8; chênh lệch đó cho scheduler biết cần tính lại ngày 03/10 trong một lượt sau. Đánh dấu applied=8 chỉ vì version 8 tồn tại khi job kết thúc sẽ làm mất dấu thay đổi chưa được đọc. Giữ nguyên version 6 có thể an toàn hơn ghi nhầm 8, nhưng gây xử lý lại version 7 không cần thiết."
+  },
+  "tradeoff": {
+   "vi": "Thêm một lần scan để áp dụng v8."
+  },
+  "changes_when": {
+   "vi": "Nếu chưa commit đích, applied phải giữ 6."
+  },
+  "follow_up": {
+   "vi": "Nếu crash sau commit trước update thì sao?"
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Xử lý race giữa pinned source và acknowledgement."
+  },
+  "tags": [
+   "pattern:dynamic-late-data-integrator",
+   "tool:iceberg"
+  ],
+  "correct": [
+   2
+  ],
+  "why": [
+   {
+    "vi": "Đích chỉ phản ánh version 7, nên đánh dấu 8 làm bỏ sót dữ liệu."
+   },
+   {
+    "vi": "Không bỏ sót nhưng không ghi nhận được tiến trình version 7 đã commit; gây công việc lặp không cần thiết."
+   },
+   {
+    "vi": "Phản ánh đúng phiên bản đã đọc và giữ dấu vết version 8 chưa áp dụng."
+   },
+   {
+    "vi": "Version 8 xuất hiện trước thời điểm kết thúc; có thể bị bỏ qua bởi so sánh thời gian."
+   }
+  ]
+ },
+ "sys-dy-crash": {
+  "explain": {
+   "vi": "Nếu cập nhật applied trước khi ghi đích, một crash có thể làm scheduler tưởng ngày đã sửa dù kết quả cũ vẫn còn. Ghi thay thế từ snapshot đã chọn trước, rồi cập nhật đúng applied version khiến crash giữa hai bước chỉ để lại công việc cần thử lại. Cần độc quyền ghi thật sự hoặc fencing được kiểm tra ở ranh giới ghi để writer cũ không ghi đè kết quả mới. Đây là thiết kế phối hợp hai commit độc lập, không phải transaction tự có của Iceberg."
+  },
+  "tradeoff": {
+   "vi": "Có thể đọc lại sau crash; cần fencing thực sự ở ranh giới ghi."
+  },
+  "changes_when": {
+   "vi": "Nếu control và target cùng transaction thì có thể commit cả hai atomically."
+  },
+  "follow_up": {
+   "vi": "Fencing phải được kiểm tra ở đâu?"
+  },
+  "spoken": {
+   "vi": "Tôi pin version nguồn. Tôi giới hạn writer cho từng ngày và ngăn writer cũ publish sau khi mất quyền. Tôi ghi replacement trước khi cập nhật applied. Nếu crash sau commit, ngày vẫn cần sửa và có thể tính lại. Tôi đối soát control với revision đích định kỳ."
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Thiết kế thứ tự commit và coordination chống bỏ sót."
+  },
+  "tags": [
+   "pattern:dynamic-late-data-integrator",
+   "tool:iceberg"
+  ],
+  "pitfalls": [
+   {
+    "vi": "Cập nhật applied theo version hiện tại"
+   },
+   {
+    "vi": "Lock hết hạn mà writer cũ vẫn publish"
+   }
+  ],
+  "correct": [
+   1
+  ],
+  "why": [
+   {
+    "vi": "Crash sau cập nhật applied nhưng trước ghi có thể khiến ngày bị bỏ qua."
+   },
+   {
+    "vi": "Thứ tự tránh bỏ sót và ngăn ghi đè cũ; retry có thể lặp cùng kết quả."
+   },
+   {
+    "vi": "Compare-and-set ở control không ngăn writer cũ ghi đè đích sau writer mới."
+   },
+   {
+    "vi": "Writer hết quyền vẫn có thể ghi đè kết quả mới khi lock được cấp cho writer khác."
+   }
+  ]
+ },
+ "sys-fi-null": {
+  "explain": {
+   "vi": "Với 920 bản ghi hợp lệ, predicate trả TRUE. Với 70 bản ghi không đạt điều kiện có giá trị xác định, predicate trả FALSE và phủ định trả TRUE. Mười bản ghi status NULL có predicate UNKNOWN do amount dương; phủ định UNKNOWN vẫn UNKNOWN, nên cả hai `WHERE` đều không giữ chúng. Kết quả là 920 và 70, thiếu 10 bản ghi audit; cần phân loại NULL rõ ràng."
+  },
+  "tradeoff": {
+   "vi": "Phân loại NULL rõ ràng để có đủ evidence."
+  },
+  "changes_when": {
+   "vi": "Nếu predicate được coalesce thành boolean không-null, phép phủ định mới là phần bù."
+  },
+  "follow_up": {
+   "vi": "Vì sao amount dương là giả thiết quan trọng?"
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Hiểu logic ba giá trị khi đối soát filter."
+  },
+  "tags": [
+   "pattern:filter-interceptor",
+   "tool:spark"
+  ],
+  "correct": [
+   2
+  ],
+  "why": [
+   {
+    "vi": "NOT UNKNOWN vẫn UNKNOWN, không giữ 10 dòng."
+   },
+   {
+    "vi": "NULL status không được accepted."
+   },
+   {
+    "vi": "10 dòng UNKNOWN không vào hai nhánh."
+   },
+   {
+    "vi": "Không có lý do loại thêm 10 PAID hợp lệ."
+   }
+  ]
+ },
+ "sys-fi-priority": {
+  "explain": {
+   "vi": "Hai điều kiện đều vi phạm, nhưng hợp đồng v1 yêu cầu đúng một mã lý do theo thứ tự ưu tiên. `NOT_PAID` xuất hiện trước `INVALID_AMOUNT`, nên bản ghi nhận lý do `NOT_PAID`. Lưu định danh và rule version giúp tái hiện quyết định sau này. Nếu cần theo dõi cả hai lỗi, có thể bổ sung các cờ độc lập, nhưng phải phân biệt số lần vi phạm với số bản ghi bị loại."
+  },
+  "tradeoff": {
+   "vi": "Một reason mất thông tin thứ cấp nếu không lưu flags."
+  },
+  "changes_when": {
+   "vi": "Nếu yêu cầu mọi lỗi, thay contract đếm theo violation và record riêng."
+  },
+  "follow_up": {
+   "vi": "Làm sao tính tỷ lệ theo rule khi version thay đổi?"
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Chọn thứ tự ưu tiên và cấp độ đối soát."
+  },
+  "tags": [
+   "pattern:filter-interceptor",
+   "tool:spark"
+  ],
+  "correct": [
+   1
+  ],
+  "why": [
+   {
+    "vi": "Đếm một bản ghi hai lần, trái hợp đồng."
+   },
+   {
+    "vi": "Đúng thứ tự ưu tiên và có thể tái hiện quyết định."
+   },
+   {
+    "vi": "Thay đổi thứ tự đã chốt mà không đổi phiên bản."
+   },
+   {
+    "vi": "Mã kết hợp không thuộc tập reason của v1; thay đổi phân nhóm đã thống nhất."
+   }
+  ]
+ },
+ "sys-fi-audit": {
+  "explain": {
+   "vi": "Hai nhánh phải xuất phát từ cùng tập bản ghi và cùng phiên bản quy tắc để tránh một bản ghi bị thiếu hoặc có mặt ở cả hai nhánh. Việc ghi chống lặp theo định danh giúp xử lý crash sau một commit; trạng thái riêng của từng đích cho biết nhánh nào cần retry. Đối soát tập định danh và chỉ công bố hoàn tất khi cả hai nhánh đáp ứng hợp đồng sẽ phát hiện lỗi mà đối chiếu count đơn thuần không thấy. Cùng một Spark job không bảo đảm transaction giữa hai hệ thống."
+  },
+  "tradeoff": {
+   "vi": "Tăng storage, latency và metadata trạng thái."
+  },
+  "changes_when": {
+   "vi": "Nếu chỉ cần drift monitoring, aggregate reason có thể đủ."
+  },
+  "follow_up": {
+   "vi": "Nếu branch excluded ghi thành công còn accepted thất bại, trạng thái publish là gì?"
+  },
+  "spoken": {
+   "vi": "Tôi pin snapshot nguồn và rule version. Mỗi record nhận một trạng thái xử lý xác định. Hai đích ghi theo identity và có trạng thái riêng. Tôi đối soát tập identity chứ không chỉ đếm dòng. Chỉ sau đó tôi xác nhận audit hoàn tất."
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Thiết kế audit bảo đảm tính đầy đủ và rule consistency."
+  },
+  "tags": [
+   "pattern:filter-interceptor",
+   "tool:spark"
+  ],
+  "pitfalls": [
+   {
+    "vi": "Coi NOT predicate là phần bù đầy đủ"
+   },
+   {
+    "vi": "Coi hai sink chung transaction"
+   }
+  ],
+  "correct": [
+   3
+  ],
+  "why": [
+   {
+    "vi": "Mỗi nhánh có thể đúng riêng nhưng không phản ánh cùng tập bản ghi."
+   },
+   {
+    "vi": "Retry sau một commit có thể tạo thêm dòng dưới ID lần chạy khác."
+   },
+   {
+    "vi": "Không đáp ứng yêu cầu truy vết từng quyết định; count khớp vẫn có thể thiếu hoặc trùng định danh."
+   },
+   {
+    "vi": "Bảo vệ tính nhất quán của phân loại, retry và hoàn tất hai đích."
+   }
+  ]
+ },
+ "sys-cp-state": {
+  "explain": {
+   "vi": "C1 lưu một cặp nhất quán: state 5.000 và vị trí tiếp theo cần đọc là offset 100. Khi khôi phục, job không giữ tổng tạm 5.500 của lần chạy thất bại. Nó xử lý lại 10 sự kiện, cộng 500 một lần vào state được khôi phục, nên tổng trở lại 5.500. Số dòng ghi ở PostgreSQL không thể suy ra chỉ từ kết quả này."
+  },
+  "tradeoff": {
+   "vi": "Không nói gì về số dòng đã ghi ở sink."
+  },
+  "changes_when": {
+   "vi": "Nếu checkpoint C2 đã hoàn thành với next offset 110, không replay 100–109 từ C2."
+  },
+  "follow_up": {
+   "vi": "Sink có thể có bao nhiêu dòng nếu append?"
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Tính state sau restore và replay."
+  },
+  "tags": [
+   "pattern:checkpointer",
+   "tool:flink"
+  ],
+  "correct": [
+   3
+  ],
+  "why": [
+   {
+    "vi": "Chưa replay 500."
+   },
+   {
+    "vi": "Cộng 500 lên state sau crash thay vì state C1."
+   },
+   {
+    "vi": "Thiếu một event trong dãy inclusive 100–109."
+   },
+   {
+    "vi": "5.000 + 10 × 50."
+   }
+  ]
+ },
+ "sys-cp-sink": {
+  "explain": {
+   "vi": "State 5.500 là kết quả mong đợi của việc quay về C1 rồi xử lý lại 10 sự kiện. Các giao dịch PostgreSQL đã commit trước crash không nằm trong ranh giới rollback của checkpoint Flink trong thiết kế này. Sink append tiếp nhận cùng 10 sự kiện lần nữa, tạo tổng cộng 20 dòng mới. Cần cơ chế chống lặp ở đích hoặc một giao thức commit phối hợp với checkpoint; thay đổi interval không tự giải quyết vấn đề."
+  },
+  "tradeoff": {
+   "vi": "Idempotent sink hoặc protocol phối hợp cần thêm công việc."
+  },
+  "changes_when": {
+   "vi": "Nếu sink có giao dịch phối hợp checkpoint, hành vi external có thể khác."
+  },
+  "follow_up": {
+   "vi": "Khóa event_id giúp gì và không giúp gì?"
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Phân biệt exactly-once state với external effect."
+  },
+  "tags": [
+   "pattern:checkpointer",
+   "tool:flink",
+   "tool:postgresql"
+  ],
+  "correct": [
+   1
+  ],
+  "why": [
+   {
+    "vi": "Giảm interval chỉ giảm phạm vi replay; vẫn có thể crash giữa commit và checkpoint."
+   },
+   {
+    "vi": "Checkpoint không tự hoàn tác giao dịch PostgreSQL đã commit."
+   },
+   {
+    "vi": "Khởi động sau 109 khi state vẫn là C1 có thể làm mất 500 khỏi state."
+   },
+   {
+    "vi": "State 5.500 khớp một lần xử lý từ C1, không phải 6.000."
+   }
+  ]
+ },
+ "sys-cp-contract": {
+  "explain": {
+   "vi": "Phục hồi đúng cần checkpoint bền vững chứa state và vị trí nguồn nhất quán, cùng nguồn còn dữ liệu để phát lại. Đích cần ràng buộc định danh, xác minh nội dung khi xung đột và chỉ xác nhận tiến trình khi các lần ghi liên quan đã bền vững. Khi crash xảy ra sau commit PostgreSQL nhưng trước C2, replay khôi phục state mà không tạo thêm tác động ở đích. RTO phải được đo bằng thử nghiệm khôi phục, không thể suy ra từ checkpoint interval."
+  },
+  "tradeoff": {
+   "vi": "Tăng chi phí index, checkpoint và độ trễ ack."
+  },
+  "changes_when": {
+   "vi": "Nếu event có correction, cần quy tắc version-aware."
+  },
+  "follow_up": {
+   "vi": "Nếu retention hết trước restore, kế hoạch phục hồi từ raw ra sao?"
+  },
+  "spoken": {
+   "vi": "Tôi bật checkpoint trên storage bền vững. Tôi giữ source đủ lâu để replay. Đích enforce event_id bất biến và kiểm tra conflict. Sink chỉ xác nhận checkpoint khi các ghi cần thiết hoàn tất. Tôi đo RTO qua fault injection thay vì suy từ interval."
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Thiết kế hợp đồng source, state, sink và retention."
+  },
+  "tags": [
+   "pattern:checkpointer",
+   "tool:flink",
+   "tool:postgresql"
+  ],
+  "pitfalls": [
+   {
+    "vi": "Coi checkpoint là transaction đa hệ thống"
+   },
+   {
+    "vi": "Coi interval là RTO"
+   }
+  ],
+  "correct": [
+   2
+  ],
+  "why": [
+   {
+    "vi": "Đích có thể ghi trùng trước đối soát; không đáp ứng bảo đảm."
+   },
+   {
+    "vi": "Checkpoint có thể hoàn tất trước khi ghi thành công; crash khi đó làm mất tác động."
+   },
+   {
+    "vi": "Đáp ứng state, nguồn và external effect; cần thử nghiệm restore để đo RTO."
+   },
+   {
+    "vi": "Offset và state không còn nhất quán; có thể bỏ qua 10 sự kiện cần khôi phục state."
+   }
+  ]
+ },
+ "sys-em-mixed": {
+  "explain": {
+   "vi": "Ba sự cố có nguyên nhân khác nhau. Lỗi converter cần giữ bằng chứng để sửa và phát lại mà không chặn bản ghi hợp lệ. Bản sao `p17` cần được nhận dạng theo định danh ổn định, có lớp bảo vệ tại đích nếu phát lại dài ngày. Sự kiện `d3` phải được gắn với cửa sổ event time gốc và chuyển đến quy trình sửa lịch sử. Một chính sách thời gian hoặc retry chung không đáp ứng đủ ba trách nhiệm."
+  },
+  "tradeoff": {
+   "vi": "Thêm các luồng kiểm soát nhưng tránh biến mọi ngoại lệ thành một loại."
+  },
+  "changes_when": {
+   "vi": "Nếu KPI chỉ theo arrival time, cách xử lý d3 thay đổi."
+  },
+  "follow_up": {
+   "vi": "Khi nào cần dừng cả pipeline thay vì cách ly?"
+  },
+  "kind": "multi",
+  "objective": {
+   "vi": "Chọn biện pháp theo loại lỗi và không đánh đồng trách nhiệm."
+  },
+  "tags": [
+   "pattern:dead-letter",
+   "pattern:windowed-deduplicator",
+   "pattern:late-data-detector",
+   "tool:kafka-connect",
+   "tool:spark",
+   "tool:flink"
+  ],
+  "correct": [
+   0,
+   2,
+   4
+  ],
+  "why": [
+   {
+    "vi": "Giữ SLA cho bản ghi hợp lệ và khả năng điều tra."
+   },
+   {
+    "vi": "Lỗi schema không tự hết và chặn cả traffic hợp lệ."
+   },
+   {
+    "vi": "Giảm bản sao thông thường và bảo vệ tác động dài hạn."
+   },
+   {
+    "vi": "Không sửa được cửa sổ cũ đã hết hạn, trái yêu cầu hiện tại."
+   },
+   {
+    "vi": "Giữ đúng event time và cho phép sửa KPI."
+   }
+  ]
+ },
+ "sys-em-case": {
+  "explain": {
+   "vi": "Không có một cấu hình duy nhất giải quyết cả năm yêu cầu. Việc cô lập lỗi giữ dữ liệu hợp lệ tiếp tục đi qua nhưng phải duy trì khả năng sửa các bản ghi còn tồn đọng. Định danh ổn định bảo vệ thanh toán khi phát lại vượt khoảng state, còn version nguồn xác định chính xác ngày cần tính lại. Khôi phục phải ghép đúng state với vị trí đọc và phối hợp với commit tại đích. Cuối cùng, trạng thái công bố KPI phải phản ánh phần đã hoàn tất và phần còn chờ đối soát."
+  },
+  "tradeoff": {
+   "vi": "Tăng storage, coordination, index và chi phí audit để có thể tiếp tục luồng bản ghi hợp lệ, sửa lịch sử có ngân sách và phục hồi."
+  },
+  "changes_when": {
+   "vi": "Nếu SLA yêu cầu all-or-nothing, cần thay provisional publication bằng gate toàn lô; nếu correction thay đổi payment identity contract, cần version-aware merge."
+  },
+  "follow_up": {
+   "vi": "Hãy vẽ fault matrix cho crash sau data commit, trước applied update, và sau payment commit trước checkpoint."
+  },
+  "spoken": {
+   "vi": "Tôi tách lỗi record khỏi lỗi hệ thống và theo dõi pending repair. Tôi dùng event identity ở luồng xử lý chính và sink. Job sửa lịch sử chọn dirty version, pin snapshot và publish trước acknowledgement. Checkpoint khôi phục state nhưng sink phải chống lặp và không xác nhận sớm. KPI có revision provisional và chỉ final khi đối soát đạt."
+  },
+  "kind": "case",
+  "objective": {
+   "vi": "Thiết kế một pipeline có ranh giới lỗi, progress, correction và publication rõ ràng trong ngân sách."
+  },
+  "tags": [
+   "pattern:dead-letter",
+   "pattern:windowed-deduplicator",
+   "pattern:late-data-detector",
+   "pattern:static-late-data-integrator",
+   "pattern:dynamic-late-data-integrator",
+   "pattern:checkpointer",
+   "tool:kafka-connect",
+   "tool:spark",
+   "tool:flink",
+   "tool:iceberg",
+   "tool:postgresql"
+  ],
+  "pitfalls": [
+   {
+    "vi": "Coi DLQ là thành công cuối"
+   },
+   {
+    "vi": "Coi watermark là lịch sử vô hạn"
+   },
+   {
+    "vi": "Coi checkpoint là giao dịch đa hệ thống"
+   }
+  ],
+  "steps": [
+   {
+    "criterion": {
+     "vi": "Xử lý lỗi converter"
+    },
+    "points": 20,
+    "correct": [
+     1
+    ],
+    "why": [
+     {
+      "vi": "Giữ dữ liệu nhưng không đáp ứng SLA đối với message phía sau."
+     },
+     {
+      "vi": "Đáp ứng cả hai yêu cầu nếu connector được kiểm thử đúng phạm vi lỗi."
+     },
+     {
+      "vi": "Không giữ được danh sách từng message lỗi để sửa có chọn lọc."
+     }
+    ]
+   },
+   {
+    "criterion": {
+     "vi": "Bảo vệ tác động thanh toán"
+    },
+    "points": 20,
+    "correct": [
+     2
+    ],
+    "why": [
+     {
+      "vi": "Không phù hợp tài nguyên state, không bảo vệ replay ngoài ngưỡng."
+     },
+     {
+      "vi": "Tác động có thể bị nhân đôi trước khi job đối soát chạy."
+     },
+     {
+      "vi": "Bảo vệ cả luồng chính và tác động dài hạn."
+     }
+    ]
+   },
+   {
+    "criterion": {
+     "vi": "Chọn ngày sửa và acknowledge"
+    },
+    "points": 25,
+    "correct": [
+     0
+    ],
+    "why": [
+     {
+      "vi": "Đọc 20 GB; version 8 vẫn còn cần sửa, và writer cũ không ghi đè."
+     },
+     {
+      "vi": "Applied có thể báo đã sửa trước khi ghi và bỏ sót version 8."
+     },
+     {
+      "vi": "Writer cũ có thể ghi đè kết quả mới dù control giữ version lớn."
+     }
+    ]
+   },
+   {
+    "criterion": {
+     "vi": "Khôi phục sau crash"
+    },
+    "points": 25,
+    "correct": [
+     1
+    ],
+    "why": [
+     {
+      "vi": "State có thể đúng, nhưng tác động bên ngoài đã lặp trong thời gian chờ."
+     },
+     {
+      "vi": "State trở về 5.500 và tác động không nhân đôi trong hợp đồng đã nêu."
+     },
+     {
+      "vi": "State C1 sẽ thiếu 500 vì không replay từ offset 100."
+     }
+    ]
+   },
+   {
+    "criterion": {
+     "vi": "Công bố kết quả"
+    },
+    "points": 10,
+    "correct": [
+     2
+    ],
+    "why": [
+     {
+      "vi": "Commit luồng chính không xác nhận đủ dữ liệu hay audit."
+     },
+     {
+      "vi": "Không đáp ứng SLA tạm tính, dù có thể phù hợp với hợp đồng all-or-nothing khác."
+     },
+     {
+      "vi": "Giữ freshness đồng thời phân biệt rõ dữ liệu chưa hoàn tất."
+     }
+    ]
+   }
+  ]
  }
 }

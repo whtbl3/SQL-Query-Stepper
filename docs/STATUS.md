@@ -243,6 +243,11 @@ _Last updated: 2026-12-02 (stable tag `stable-2026-12-02`: everything below comm
   sources, hints, accuracy fixes); identifiers in examples are English (owner). Self-review in
   `reviews/idempotency-rest.md`: Stateful Merger, Transactional Writer, Proxy and the overview are
   REVISE (too few questions; book naming to check). The owner does the independent review.
+  Error Management (2026-12-03, **local only, not deployed**): written outside the repo from
+  `specs/067-system-interview/authoring-prompt.md`, revision 2 integrated as
+  `scripts/system_content_error_management.py` (build loads families from `FAMILY_MODULES`),
+  7 pattern pages, 23 questions incl. 1 case, 7 new figures. Self-score 3.83 < 4.2 gate: waits for
+  the owner's review in `reviews/error-management.md` before deploy.
   UI pass (2026-12-03, Linear-style brief; owner approved): `#/system/pattern` has two views,
   Overview (an article "Introducing Data Engineering Design Patterns", vi + en, with figures;
   `PatternsOverview.tsx`) and Pattern Library (`#/system/pattern/library`, the 9 families as
