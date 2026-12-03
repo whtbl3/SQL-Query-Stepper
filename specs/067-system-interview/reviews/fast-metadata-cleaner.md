@@ -11,6 +11,12 @@ taken place yet (§11). The decision below is therefore not a PASS.
 | Levels | Junior (`sys-fmc-why-fast`), Middle (`sys-fmc-gap`). No Senior question yet |
 | Decision | **Ready for independent review** (self-assessed scores meet the gate; not PASS until §11 is done) |
 
+## Update 2026-12-03 (after owner approval of the benchmark)
+
+Identifiers are English, as the owner asked: `su_kien_click` → `click_events`, `ngay` → `event_date`,
+`ma_nguoi_dung` → `user_id`, and the run directory → `.../event_date=2026-11-15/run=.../`.
+The owner approved the benchmark's direction and does the independent review personally.
+
 ## Competency objectives
 
 - `sys-fmc-why-fast`: explain why dropping a whole partition costs far less than a row-level

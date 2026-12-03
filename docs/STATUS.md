@@ -236,6 +236,10 @@ _Last updated: 2026-12-02 (stable tag `stable-2026-12-02`: everything below comm
   Cleaner rewritten as the benchmark, self-review in `specs/067-system-interview/reviews/`
   (not independently reviewed yet). The other 6 patterns, the mixed questions and the CDC
   case still need the same pass; do not add pattern families before they meet the gate.
+  Same day: all 6 patterns, mixed questions and the CDC case rewritten (narrative readings,
+  sources, hints, accuracy fixes); identifiers in examples are English (owner). Self-review in
+  `reviews/idempotency-rest.md`: Stateful Merger, Transactional Writer, Proxy and the overview are
+  REVISE (too few questions; book naming to check). The owner does the independent review.
 - **Dashboard and chalk (spec 065, live 2026-11-28)**: Home shows streak/XP-level/chalk/solved
   tiles, a year-of-days heatmap and the chalk panel. Chalk is earned on the server (first
   correct interview submit 2/3/5, lesson exercise 1, 5 to start) and opens an interview's

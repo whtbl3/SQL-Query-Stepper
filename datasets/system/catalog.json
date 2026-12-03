@@ -67,7 +67,7 @@
     "vi": "Bỏ dữ liệu cũ của cả một phạm vi bằng thao tác trên metadata, không xử lý từng dòng."
    },
    "reading": {
-    "vi": "Mỗi đêm, một job Spark tính lại toàn bộ ngày hôm trước của bảng `su_kien_click`, partition theo\n`ngay`, khoảng 1,2 tỷ dòng nằm trong 9.000 file Parquet mỗi ngày. Để lần chạy lại cho ra đúng một\nbản dữ liệu của ngày `2026-11-15`, dữ liệu cũ của ngày đó phải biến mất trước khi dữ liệu mới thay\nvào. Câu hỏi là xóa nó bằng cách nào.\n\nVới bảng lưu dưới dạng file như Parquet, file không được sửa tại chỗ. Một lệnh `DELETE` theo điều\nkiện dòng buộc engine đọc từng file có thể chứa dòng bị xóa, rồi viết lại file đó (copy-on-write)\nhoặc ghi thêm delete file đánh dấu các dòng đã xóa (merge-on-read). Khi điều kiện xóa trùng khít\nvới cả một partition, toàn bộ việc đọc và viết lại này là thừa: mọi dòng trong các file đó đều bị\nbỏ.\n\nFast Metadata Cleaner tận dụng điều đó. Thay vì xử lý dòng, nó thay đổi metadata để bảng không còn\ntham chiếu tới các file của phạm vi cần bỏ. Chi phí khi đó phụ thuộc vào số partition và số file,\nkhông phụ thuộc vào số dòng. Cách thực hiện khác nhau theo hệ thống, và mỗi cách đi kèm một đảm bảo\nkhác nhau:\n\n| Hệ thống | Thao tác | Điều thực sự xảy ra |\n|---|---|---|\n| Iceberg | `DELETE FROM su_kien_click WHERE ngay = DATE '2026-11-15'` | Khi điều kiện phủ trọn partition, Iceberg tạo snapshot mới không còn tham chiếu các data file đó, không viết lại file nào. File vật lý chỉ bị xóa khi snapshot cũ hết hạn. |\n| Hive, bảng managed | `ALTER TABLE ... DROP PARTITION (ngay='2026-11-15')` | Xóa partition khỏi metastore và xóa thư mục của nó (vào Trash nếu không có `PURGE`). Trên S3, xóa thư mục là xóa từng object, nên chi phí tăng theo số file. |\n| Hive, bảng external | Cùng lệnh | Chỉ xóa metadata. File vẫn nằm trong thư mục: nếu lần chạy sau ghi vào cùng thư mục rồi thêm lại partition, file cũ được đọc lẫn với file mới. |\n| PostgreSQL | `TRUNCATE` partition con | Bỏ toàn bộ dữ liệu của partition mà không quét dòng, và có thể nằm trong cùng transaction với lệnh ghi. |\n\nDù thực hiện bằng cách nào, pattern này chỉ lo phần xóa. Lần chạy lại vẫn còn bước thứ hai là ghi\ndữ liệu mới, và rủi ro chính nằm ở khoảng giữa hai bước. Nếu lệnh xóa đã commit còn lệnh ghi chưa,\nngười đọc thấy một partition trống. Ví dụ với bảng Hive:\n\n| Thời điểm | Thao tác | Người đọc thấy ngày 15/11 |\n|---|---|---|\n| 02:00 | `DROP PARTITION` commit | Không còn partition |\n| 02:01 | Spark bắt đầu ghi lại | 0 dòng |\n| 02:17 | Executor bị thu hồi nhiều lần, task hết số lần thử lại, job fail | 0 dòng |\n| 09:00 | Dashboard được mở | Số click ngày 15/11 bằng 0 |\n\nNguyên nhân không nằm ở tốc độ xóa mà ở **ranh giới commit**: xóa và ghi là hai lần commit tách\nrời. Cách khắc phục là đưa cả hai vào cùng một ranh giới. Trên Iceberg hoặc Delta, `INSERT\nOVERWRITE` hay `overwritePartitions()` thay partition trong một snapshot commit. Trong PostgreSQL,\n`TRUNCATE` và `INSERT` đặt trong cùng một transaction. Với bảng Hive, có thể ghi ra một thư mục mới,\nkiểm tra, rồi đổi location của partition sang thư mục đó bằng một lần cập nhật metastore. Ba cách\nnày không cho cùng một đảm bảo: snapshot của table format cho phép truy vấn đang chạy tiếp tục đọc\nbản cũ, còn đổi location trên Hive buộc bạn tự quyết định khi nào xóa thư mục cũ mà không làm hỏng\ntruy vấn đang đọc dở.\n\nPattern này chỉ đúng khi phạm vi chạy lại trùng với một đơn vị metadata. Nếu lần chạy chỉ tính lại\nmột phần của ngày, chẳng hạn vài event đến trễ, xóa cả partition sẽ bỏ luôn phần không được tính\nlại. Partition chia quá mịn (theo giờ, theo khách hàng) làm số partition và số file tăng lên, và\nchi phí metadata bắt đầu đáng kể. Cuối cùng, xóa bằng metadata thường chưa giải phóng dung lượng\nngay: file cũ còn đó cho tới khi snapshot hết hạn hoặc Trash được dọn."
+    "vi": "Mỗi đêm, một job Spark tính lại toàn bộ ngày hôm trước của bảng `click_events`, partition theo\n`event_date`, khoảng 1,2 tỷ dòng nằm trong 9.000 file Parquet mỗi ngày. Để lần chạy lại cho ra đúng một\nbản dữ liệu của ngày `2026-11-15`, dữ liệu cũ của ngày đó phải biến mất trước khi dữ liệu mới thay\nvào. Câu hỏi là xóa nó bằng cách nào.\n\nVới bảng lưu dưới dạng file như Parquet, file không được sửa tại chỗ. Một lệnh `DELETE` theo điều\nkiện dòng buộc engine đọc từng file có thể chứa dòng bị xóa, rồi viết lại file đó (copy-on-write)\nhoặc ghi thêm delete file đánh dấu các dòng đã xóa (merge-on-read). Khi điều kiện xóa trùng khít\nvới cả một partition, toàn bộ việc đọc và viết lại này là thừa: mọi dòng trong các file đó đều bị\nbỏ.\n\nFast Metadata Cleaner tận dụng điều đó. Thay vì xử lý dòng, nó thay đổi metadata để bảng không còn\ntham chiếu tới các file của phạm vi cần bỏ. Chi phí khi đó phụ thuộc vào số partition và số file,\nkhông phụ thuộc vào số dòng. Cách thực hiện khác nhau theo hệ thống, và mỗi cách đi kèm một đảm bảo\nkhác nhau:\n\n| Hệ thống | Thao tác | Điều thực sự xảy ra |\n|---|---|---|\n| Iceberg | `DELETE FROM click_events WHERE event_date = DATE '2026-11-15'` | Khi điều kiện phủ trọn partition, Iceberg tạo snapshot mới không còn tham chiếu các data file đó, không viết lại file nào. File vật lý chỉ bị xóa khi snapshot cũ hết hạn. |\n| Hive, bảng managed | `ALTER TABLE ... DROP PARTITION (event_date='2026-11-15')` | Xóa partition khỏi metastore và xóa thư mục của nó (vào Trash nếu không có `PURGE`). Trên S3, xóa thư mục là xóa từng object, nên chi phí tăng theo số file. |\n| Hive, bảng external | Cùng lệnh | Chỉ xóa metadata. File vẫn nằm trong thư mục: nếu lần chạy sau ghi vào cùng thư mục rồi thêm lại partition, file cũ được đọc lẫn với file mới. |\n| PostgreSQL | `TRUNCATE` partition con | Bỏ toàn bộ dữ liệu của partition mà không quét dòng, và có thể nằm trong cùng transaction với lệnh ghi. |\n\nDù thực hiện bằng cách nào, pattern này chỉ lo phần xóa. Lần chạy lại vẫn còn bước thứ hai là ghi\ndữ liệu mới, và rủi ro chính nằm ở khoảng giữa hai bước. Nếu lệnh xóa đã commit còn lệnh ghi chưa,\nngười đọc thấy một partition trống. Ví dụ với bảng Hive:\n\n| Thời điểm | Thao tác | Người đọc thấy ngày 15/11 |\n|---|---|---|\n| 02:00 | `DROP PARTITION` commit | Không còn partition |\n| 02:01 | Spark bắt đầu ghi lại | 0 dòng |\n| 02:17 | Executor bị thu hồi nhiều lần, task hết số lần thử lại, job fail | 0 dòng |\n| 09:00 | Dashboard được mở | Số click ngày 15/11 bằng 0 |\n\nNguyên nhân không nằm ở tốc độ xóa mà ở **ranh giới commit**: xóa và ghi là hai lần commit tách\nrời. Cách khắc phục là đưa cả hai vào cùng một ranh giới. Trên Iceberg hoặc Delta, `INSERT\nOVERWRITE` hay `overwritePartitions()` thay partition trong một snapshot commit. Trong PostgreSQL,\n`TRUNCATE` và `INSERT` đặt trong cùng một transaction. Với bảng Hive, có thể ghi ra một thư mục mới,\nkiểm tra, rồi đổi location của partition sang thư mục đó bằng một lần cập nhật metastore. Ba cách\nnày không cho cùng một đảm bảo: snapshot của table format cho phép truy vấn đang chạy tiếp tục đọc\nbản cũ, còn đổi location trên Hive buộc bạn tự quyết định khi nào xóa thư mục cũ mà không làm hỏng\ntruy vấn đang đọc dở.\n\nPattern này chỉ đúng khi phạm vi chạy lại trùng với một đơn vị metadata. Nếu lần chạy chỉ tính lại\nmột phần của ngày, chẳng hạn vài event đến trễ, xóa cả partition sẽ bỏ luôn phần không được tính\nlại. Partition chia quá mịn (theo giờ, theo khách hàng) làm số partition và số file tăng lên, và\nchi phí metadata bắt đầu đáng kể. Cuối cùng, xóa bằng metadata thường chưa giải phóng dung lượng\nngay: file cũ còn đó cho tới khi snapshot hết hạn hoặc Trash được dọn."
    },
    "sources": [
     {
@@ -109,11 +109,38 @@
     "vi": "Data Overwrite"
    },
    "summary": {
-    "vi": "Ghi đè đúng phạm vi mà lần chạy tái tạo trọn vẹn."
+    "vi": "Mỗi lần chạy thay trọn phạm vi nó tính lại, nên chạy lại bao nhiêu lần cũng ra một kết quả."
    },
    "reading": {
-    "vi": "- **Ý chính:** lần chạy thay toàn bộ dữ liệu của phạm vi nó sở hữu (thường là partition ngày),\n  nên chạy lại bao nhiêu lần cũng ra cùng kết quả.\n- **Điều kiện:** lần chạy phải tính lại **toàn bộ** phạm vi đó từ nguồn. Ghi đè một partition\n  bằng một phần dữ liệu là xóa mất phần còn lại.\n- **Phụ thuộc cách ghi:** Iceberg và Delta thay partition trong một commit nguyên tử. Bảng\n  Parquet/Hive thông thường không có commit như vậy: người đọc có thể thấy partition trống hoặc\n  lẫn trong lúc thay.\n- **Bẫy cấu hình:** với Spark, `overwrite` ở chế độ partition tĩnh (mặc định) thay cả bảng;\n  cần `partitionOverwriteMode=dynamic` hoặc `overwritePartitions()`."
+    "vi": "Job Spark mỗi đêm tính đơn hàng của ngày hôm trước và ghi vào bảng Iceberg `orders`, partition\ntheo `order_date`. Bản đầu tiên dùng `INSERT INTO`. Một đêm, job đã commit xong thì task bị kill vì\nquá thời gian, Airflow retry, và doanh thu ngày 15/11 gấp đôi. Scheduler không biết lần đầu đã\ncommit; append thì mỗi lần chạy lại cộng thêm một bản.\n\nData Overwrite đổi câu hỏi \"đã ghi chưa?\" thành \"phạm vi này nên chứa gì?\". Lần chạy cho ngày 15/11\nsở hữu partition `order_date = 2026-11-15`: nó tính lại toàn bộ ngày đó từ nguồn rồi thay cả\npartition. Chạy một lần hay năm lần, partition đều chứa đúng một bản kết quả, vì kết quả chỉ phụ\nthuộc dữ liệu nguồn của ngày đó chứ không phụ thuộc số lần chạy.\n\nĐiều kiện của pattern nằm ở chữ **trọn vẹn**. Ghi đè thay *mọi thứ* trong phạm vi, nên nếu lần chạy\nchỉ có một phần dữ liệu của phạm vi, phần còn lại bị xóa. Lỗi hay gặp nhất là phạm vi đọc lệch với\nphạm vi ghi: job đọc event *nhận được* trong giờ qua nhưng ghi đè theo *ngày xảy ra*. Vài event đến\ntrễ của ngày 14/11 đủ để thay cả ngày 14/11 bằng đúng mấy dòng đó.\n\nPhạm vi bị thay còn phụ thuộc cách gọi lệnh ghi. Với Spark, `spark.sql.sources.partitionOverwriteMode`\nmặc định là `static`: `INSERT OVERWRITE` không có mệnh đề `PARTITION` thay **mọi** partition của\nbảng. Ở chế độ `dynamic`, hoặc với `writeTo(...).overwritePartitions()`, chỉ những partition có\ndòng trong kết quả mới bị thay.\n\n| Cách ghi | Phạm vi bị thay | Người đọc thấy gì trong lúc ghi |\n|---|---|---|\n| `INSERT INTO` | Không thay gì, chỉ thêm | Dữ liệu cũ, rồi cũ cộng mới |\n| `INSERT OVERWRITE` không `PARTITION`, chế độ `static` | Cả bảng | Iceberg: bản cũ hoặc bản mới |\n| `overwritePartitions()` trên Iceberg/Delta | Các partition có trong kết quả | Bản cũ hoặc bản mới, một commit |\n| Ghi đè thư mục Parquet/Hive | Các partition có trong kết quả | Có thể thấy partition trống hoặc lẫn |\n\nGhi đè làm cho lần chạy lại an toàn, còn việc người đọc có thấy trạng thái dở dang hay không là\nchuyện của commit. Trên Iceberg hay Delta, một lần ghi đè là một snapshot commit. Trên bảng Hive\nthông thường thì không, và cần thêm cách ghi ra chỗ khác rồi đổi chỗ (xem Fast Metadata Cleaner và\nProxy).\n\nCái giá là tính lại cả phạm vi dù chỉ vài dòng thay đổi. Khi phần thay đổi nhỏ so với phạm vi, hoặc\nkhông gói được trong một partition, Merger thường rẻ hơn. Iceberg cũng khuyên dùng `MERGE INTO`\nthay `INSERT OVERWRITE` khi chỉ một phần file bị ảnh hưởng, vì phạm vi bị thay của ghi đè đổi theo\ncách partition của bảng."
    },
+   "sources": [
+    {
+     "title": "Apache Iceberg: Spark writes, INSERT OVERWRITE và overwritePartitions",
+     "url": "https://iceberg.apache.org/docs/nightly/spark-writes/",
+     "note": "Chế độ static thay mọi partition khi không có PARTITION; dynamic chỉ thay partition có dòng."
+    },
+    {
+     "title": "Apache Iceberg 1.8.0: Spark writes (khuyến nghị MERGE INTO)",
+     "url": "https://iceberg.apache.org/docs/1.8.0/spark-writes",
+     "note": "MERGE INTO được ưu tiên hơn INSERT OVERWRITE."
+    },
+    {
+     "title": "SPARK-24194: overwrite xóa dữ liệu partition trước khi job commit",
+     "url": "https://issues.apache.org/jira/browse/SPARK-24194",
+     "note": "Ghi đè trên bảng dạng Hadoop-FS không nguyên tử với người đọc."
+    },
+    {
+     "title": "Apache Iceberg: Spark procedures (cherrypick_snapshot, fast_forward)",
+     "url": "https://github.com/apache/iceberg/blob/main/docs/docs/spark-procedures.md",
+     "note": "Chỉ snapshot append và ghi đè động mới cherry-pick được."
+    },
+    {
+     "title": "Apache Iceberg: Branching and tagging (Write-Audit-Publish)",
+     "url": "https://iceberg.apache.org/docs/1.6.1/branching/",
+     "note": "Ghi vào branch rồi fast_forward main."
+    }
+   ],
    "items": [
     "sys-idem-partition-retry",
     "sys-ow-iceberg-write",
@@ -130,11 +157,33 @@
     "vi": "Merger"
    },
    "summary": {
-    "vi": "Gộp theo khóa: có thì cập nhật, chưa có thì thêm."
+    "vi": "Gộp thay đổi vào bảng đích theo khóa: có thì cập nhật, chưa có thì thêm."
    },
    "reading": {
-    "vi": "- **Ý chính:** `MERGE` theo business key, khi thay đổi rải rác theo khóa chứ không gói trong một\n  partition để ghi đè.\n- **Không tự động idempotent.** Còn phụ thuộc vào:\n  - biểu thức cập nhật: `SET so_du = nguon.so_du` an toàn, `SET so_du = dich.so_du + nguon.tien` thì không;\n  - khóa trong nguồn phải duy nhất: hai dòng cùng khóa trong một lô làm `MERGE` báo lỗi hoặc ra\n    kết quả không xác định;\n  - thứ tự sự kiện: bản cập nhật cũ đến sau có thể đè bản mới (xem Stateful Merger).\n- **Delete:** cần cờ xóa trong nguồn (`WHEN MATCHED AND nguon.da_xoa THEN DELETE`), vì `MERGE`\n  không biết một khóa đã biến mất khỏi nguồn."
+    "vi": "Bảng `customers` có 50 triệu dòng và không partition theo thời gian. Mỗi ngày khoảng 20 nghìn\nkhách đổi email, số điện thoại hay địa chỉ, và các thay đổi rơi vào khách bất kỳ. Ghi đè cả bảng\nvẫn đúng nếu dựng lại đủ 50 triệu dòng từ nguồn, nhưng đó là đọc và ghi 2.500 lần lượng dữ liệu\nthực sự thay đổi. Merger chỉ chạm vào các dòng đổi: `MERGE INTO customers USING changes ON customer_id`,\nkhớp thì cập nhật, chưa có thì thêm.\n\nMột lần MERGE có thể chạy lại an toàn, nhưng đó không phải tính chất của câu lệnh. Nó phụ thuộc\nvào ba điều.\n\nThứ nhất là **biểu thức cập nhật**. `SET email = src.email` gán một giá trị tuyệt đối: chạy lại\ngán lại đúng giá trị đó. `SET balance = wallets.balance + src.amount` phụ thuộc giá trị cũ: chạy lại là\ncộng hai lần. Câu lệnh vẫn là MERGE, nhưng lần ghi không còn idempotent.\n\nThứ hai là **khóa trong nguồn phải duy nhất**. Nếu lô thay đổi có hai dòng cho `customer_id = 88`, engine\nkhông biết dòng nào thắng. Iceberg trên Spark và Delta báo lỗi khi một dòng đích khớp nhiều dòng\nnguồn. Snowflake coi đó là kết quả không xác định và khuyên `GROUP BY` nguồn trước. Cách sửa\nchung là giữ một dòng mỗi khóa trong lô, theo phiên bản ở nguồn.\n\nThứ ba là **thứ tự**. Nếu một thay đổi cũ đến sau thay đổi mới, MERGE đơn giản sẽ ghi đè bản mới\nbằng bản cũ. Khi thứ tự đến không được đảm bảo, cần so phiên bản (xem Stateful Merger).\n\nDelete cần được nghĩ riêng. Khi nguồn chỉ chứa phần thay đổi, MERGE không biết một khóa đã bị xóa,\nnên nguồn phải mang cờ xóa (`WHEN MATCHED AND src.is_deleted THEN DELETE`). Khi nguồn là bản đầy đủ,\nmột số engine có `WHEN NOT MATCHED BY SOURCE THEN DELETE` (Delta từ bản 2.3 với API, 2.4 với SQL),\nnhưng mệnh đề này chạm vào mọi dòng đích không có trong nguồn, nên một lô nguồn bị thiếu sẽ xóa\nnhầm hàng loạt.\n\nCái giá của Merger nằm ở vận hành: mỗi lần MERGE viết lại file hoặc ghi delete file, bảng sinh nhiều\nfile nhỏ và cần compaction định kỳ. MERGE còn dễ xung đột với writer khác vì nó vừa đọc vừa ghi."
    },
+   "sources": [
+    {
+     "title": "Delta Lake: Table deletes, updates, and merges",
+     "url": "https://docs.delta.io/3.1.0/delta-update.html",
+     "note": "WHEN NOT MATCHED BY SOURCE: API từ Delta 2.3, SQL từ 2.4."
+    },
+    {
+     "title": "Databricks: MERGE INTO (nhiều dòng nguồn khớp một dòng đích)",
+     "url": "https://learn.microsoft.com/en-gb/azure/databricks/sql/language-manual/delta-merge-into",
+     "note": "Lỗi khi nhiều dòng nguồn cùng cập nhật một dòng đích; cảnh báo về NOT MATCHED BY SOURCE."
+    },
+    {
+     "title": "Snowflake: MERGE",
+     "url": "https://docs.snowflake.com/en/sql-reference/sql/merge",
+     "note": "Một dòng đích khớp nhiều dòng nguồn cho kết quả không xác định; dùng GROUP BY ở nguồn."
+    },
+    {
+     "title": "Apache Iceberg PR #7646: kiểm tra một dòng đích khớp nhiều dòng nguồn",
+     "url": "https://mail-archive.com/issues@iceberg.apache.org/msg96372.html",
+     "note": "Thông báo lỗi của Iceberg trên Spark (nguồn thứ cấp: lưu trữ thảo luận PR)."
+    }
+   ],
    "items": [
     "sys-merge-or-overwrite",
     "sys-merge-balance-trap",
@@ -149,11 +198,33 @@
     "vi": "Stateful Merger"
    },
    "summary": {
-    "vi": "Merger có nhớ phiên bản, để thứ tự đến không làm sai kết quả."
+    "vi": "Merger có nhớ trạng thái, để thứ tự đến và việc chạy lại không làm lùi bảng đích."
    },
    "reading": {
-    "vi": "- **Ý chính:** mỗi dòng đích giữ một phiên bản (LSN của CDC, số thứ tự, `updated_at` tin cậy).\n  Chỉ áp thay đổi khi phiên bản nguồn **mới hơn** phiên bản đang có.\n- **Delete:** giữ một dòng đánh dấu đã xóa (tombstone) kèm phiên bản, để một update cũ đến trễ\n  không \"hồi sinh\" bản ghi.\n- **Cái giá:** thêm cột trạng thái, và tombstone phải được dọn sau một khoảng an toàn dài hơn\n  độ trễ tối đa của dữ liệu."
+    "vi": "Bảng `orders_current` giữ trạng thái mới nhất của mỗi đơn, nhận thay đổi CDC từ PostgreSQL qua\nKafka. Đơn 1042 chuyển `shipping` rồi `delivered`. Nếu thay đổi `shipping` đến muộn hơn, một MERGE\ngán thẳng `SET status = src.status` sẽ đưa đơn quay về `shipping`. Kết quả của Merger\nphụ thuộc trạng thái đang có của bảng đích và thứ tự lô đến. Stateful Merger thêm vào đúng phần trạng\nthái còn thiếu để kết quả không còn phụ thuộc thứ tự.\n\nThay đổi đến sai thứ tự không hiếm. Producer Kafka không bật idempotence mà cho phép nhiều request\nđang bay (`max.in.flight.requests.per.connection` lớn hơn 1) có thể ghi một lô retry sau lô kế tiếp.\nMột job backfill phát lại thay đổi cũ cũng tạo ra cùng hiện tượng.\n\nCách thứ nhất là **so phiên bản theo từng dòng**. Mỗi dòng đích lưu phiên bản của thay đổi cuối cùng\nđã áp, và MERGE chỉ cập nhật khi phiên bản nguồn lớn hơn:\n`WHEN MATCHED AND src.lsn > tgt.lsn THEN UPDATE`. Phiên bản phải do nguồn sinh ra một lần cho mỗi\nthay đổi, ví dụ vị trí trong WAL mà connector CDC ghi kèm event. Với cùng một dòng của PostgreSQL,\nthay đổi sau luôn có vị trí WAL lớn hơn, vì transaction sau phải chờ khóa dòng của transaction\ntrước được giải phóng. `updated_at` do ứng dụng ghi thì không có đảm bảo này khi nhiều máy chủ có\nđồng hồ lệch nhau.\n\nDelete là chỗ dễ sai nhất. Nếu xóa hẳn dòng của đơn 1042, một update cũ đến sau không còn gì để so\nvà được chèn lại như đơn mới. Vì vậy delete được giữ thành **tombstone** (`is_deleted = true` kèm phiên\nbản) cho tới khi không còn thay đổi cũ nào của khóa đó có thể đến nữa. Khoảng giữ phải dài hơn cả\nđộ trễ tối đa lẫn khoảng thời gian một đợt backfill có thể phát lại.\n\nCách thứ hai là **nhớ trạng thái theo từng lần chạy**: một bảng ghi lại phiên bản (snapshot) của\nbảng đích sau mỗi lần chạy. Khi cần chạy lại lần chạy của ngày 15/11, job khôi phục bảng đích về\nphiên bản trước lần chạy đó rồi merge lại, thay vì merge chồng lên trạng thái mới hơn. Cách này phù\nhợp với batch có thứ tự lần chạy rõ ràng, nhưng mọi lần chạy sau đó cũng phải chạy lại theo thứ tự.\n\nCả hai cách đều thêm trạng thái phải quản lý: một cột phiên bản và tombstone cần dọn, hoặc một bảng\nlịch sử phiên bản phải giữ lâu hơn khoảng thời gian có thể cần chạy lại."
    },
+   "sources": [
+    {
+     "title": "Apache Kafka: Producer configs (max.in.flight.requests.per.connection, enable.idempotence)",
+     "url": "https://kafka.apache.org/36/configuration/producer-configs",
+     "note": "Retry khi tắt idempotence và nhiều request đang bay có thể đảo thứ tự."
+    },
+    {
+     "title": "KAFKA-10595: tài liệu về đảo thứ tự khi bật idempotence",
+     "url": "https://issues-test.apache.org/jira/browse/KAFKA-10595",
+     "note": "Idempotence giữ thứ tự với tối đa 5 request đang bay."
+    },
+    {
+     "title": "Red Hat build of Debezium 2.3: PostgreSQL connector",
+     "url": "https://docs.redhat.com/en/documentation/red_hat_build_of_debezium/2.3.4/html/debezium_user_guide/debezium-connector-for-postgresql",
+     "note": "Connector ghi vị trí WAL (LSN) cho mỗi event."
+    },
+    {
+     "title": "PostgreSQL: Explicit locking (row-level locks)",
+     "url": "https://www.postgresql.org/docs/current/explicit-locking.html",
+     "note": "UPDATE trên cùng dòng phải chờ transaction đang giữ khóa dòng kết thúc."
+    }
+   ],
    "items": [
     "sys-smerge-out-of-order"
    ]
@@ -166,11 +237,23 @@
     "vi": "Keyed Idempotency"
    },
    "summary": {
-    "vi": "Mỗi sự kiện mang một khóa ổn định; khóa đã xử lý thì bỏ qua."
+    "vi": "Mỗi sự kiện mang một khóa ổn định, để lần xử lý lặp được nhận ra và bỏ qua."
    },
    "reading": {
-    "vi": "- **Ý chính:** dùng cho việc không ghi đè được (gọi API, gửi email, cộng dồn). Khóa phải do nơi\n  tạo sự kiện sinh ra **một lần** và giữ nguyên qua mọi lần gửi lại.\n- **Nguyên tử:** ghi nhận khóa và thực hiện tác động phải thành công hoặc thất bại **cùng nhau**.\n  Ghi khóa trước thì crash làm mất việc; làm việc trước thì crash làm việc bị lặp.\n- **Cách đạt được:** cùng một giao dịch database, hoặc chuyển khóa sang hệ thống đích (idempotency\n  key của API thanh toán) để phía đó tự bỏ trùng.\n- **Thời gian giữ khóa:** lâu hơn khoảng thời gian một sự kiện có thể bị giao lại (replay)."
+    "vi": "Dịch vụ thanh toán phát event `charge_requested` lên Kafka. Một consumer đọc event, gọi API thanh toán để\ntrừ tiền, rồi commit offset. Kafka giao event ít nhất một lần: consumer chết trước khi commit offset\nthì sau khi khởi động lại nó đọc lại chính event đó. Với một bảng, ta ghi đè được; với một lần trừ\ntiền đã thực hiện hay một email đã gửi thì không. Cách duy nhất là nhận ra việc đã làm.\n\nKeyed Idempotency gắn cho mỗi sự kiện một khóa, và nơi thực hiện tác động nhớ những khóa đã xử lý.\nKhóa phải định danh **sự kiện**, không phải lần giao: nó được sinh một lần tại nơi tạo sự kiện\n(`event_id` của dịch vụ thanh toán) và giữ nguyên qua mọi lần gửi lại. Offset Kafka không dùng được:\nkhi dịch vụ phía trước gửi lại event sau một timeout ở tầng ứng dụng, cùng sự kiện nằm ở hai offset\nkhác nhau. Hash của payload cũng không dùng được: payload có thể mang thời điểm gửi, và hai sự kiện\nhợp lệ có thể giống hệt nhau.\n\nCó khóa rồi vẫn còn câu hỏi khó hơn: ghi nhận khóa và thực hiện tác động có cùng thành công hay cùng\nthất bại không? Nếu consumer gọi API trước rồi mới ghi `event_id` vào bảng `processed_events`, chết ở giữa\nnghĩa là tiền đã trừ mà khóa chưa được ghi: lần sau trừ thêm lần nữa. Đảo thứ tự lại thì chết ở\ngiữa nghĩa là khóa đã ghi mà tiền chưa trừ: giao dịch bị mất. Không thứ tự nào đúng khi hai việc\nnằm ở hai hệ thống.\n\nLời giải là đặt khóa và tác động vào **cùng một ranh giới nguyên tử**. Nếu tác động là ghi vào\ndatabase của chính bạn, ghi khóa và ghi dữ liệu trong cùng một transaction. Nếu tác động nằm ở hệ\nthống khác, chuyển khóa sang hệ thống đó. Ví dụ Stripe nhận header `Idempotency-Key`, lưu kết quả\ncủa lần gọi đầu, và trả lại đúng kết quả đó cho lần gọi lặp.\n\nKhóa chỉ có tác dụng trong thời gian nó còn được giữ. Stripe giữ khóa ít nhất 24 giờ rồi có thể\nxóa; một lần gửi lại sau đó được coi là yêu cầu mới. Kho khóa của bạn cũng vậy: phải giữ lâu hơn\nkhoảng thời gian một sự kiện có thể bị giao lại, kể cả khi có replay hay backfill."
    },
+   "sources": [
+    {
+     "title": "Stripe API: Idempotent requests",
+     "url": "https://docs.stripe.com/api/idempotent_requests",
+     "note": "Header Idempotency-Key; khóa giữ ít nhất 24 giờ; lần lặp trả lại kết quả đã lưu."
+    },
+    {
+     "title": "Stripe: Advanced error handling",
+     "url": "https://docs.stripe.com/error-low-level",
+     "note": "Retry trong vòng 24 giờ với cùng khóa và tham số."
+    }
+   ],
    "items": [
     "sys-keyed-choose-key",
     "sys-keyed-atomic"
@@ -187,8 +270,20 @@
     "vi": "Mọi thứ của một lần ghi hiện ra cùng lúc, hoặc không gì cả."
    },
    "reading": {
-    "vi": "- **Ý chính:** gom mọi file hay mọi dòng của một lần ghi vào một commit (giao dịch database,\n  commit của Iceberg/Delta). Người đọc không bao giờ thấy kết quả dở dang.\n- **Nguyên tử không phải là idempotent:** một append nguyên tử chạy lại hai lần vẫn thêm dữ liệu\n  hai lần. Phải ghép với ghi đè, merge, hoặc định danh giao dịch (ví dụ `txnAppId`/`txnVersion`\n  của Delta) để commit trùng bị bỏ qua."
+    "vi": "Một job Spark ghi kết quả của một lần chạy vào bảng `transactions` bằng 200 task, mỗi task một file.\nTrên một thư mục Parquet thông thường, file hiện ra lần lượt khi từng task xong: một truy vấn chạy\nlúc đó có thể thấy 120 file, và nếu job chết thì 120 file ấy nằm lại. Người đọc thấy một kết quả\nkhông bao giờ tồn tại.\n\nTransactional Writer gom toàn bộ một lần ghi vào **một commit**. Với database đó là transaction.\nVới Iceberg hay Delta, các task ghi file ra nhưng chưa ai thấy chúng; chỉ khi driver commit một\nsnapshot mới (Iceberg) hay một mục mới trong transaction log (Delta) thì cả 200 file mới cùng hiện\nra. Job chết trước commit thì không có gì hiện ra cả, chỉ còn các file mồ côi chờ được dọn.\n\nPattern này giải bài toán **đọc dở dang**, không giải bài toán **ghi lặp**. Giả sử commit đã thành\ncông nhưng task Airflow bị timeout trước khi nhận phản hồi và được retry. Lần retry là một commit\nnguyên tử thứ hai, hợp lệ không kém lần đầu, và với append thì dữ liệu được thêm hai lần. Nguyên\ntử nói rằng mỗi lần ghi hiện ra trọn vẹn; nó không nói gì về việc lần ghi đó đã xảy ra chưa.\n\nVì vậy Transactional Writer thường đi cùng một trong các cách làm lần ghi trở nên idempotent: ghi đè\nđúng phạm vi, merge có điều kiện, hoặc gắn định danh cho chính lần ghi. Delta hỗ trợ cách cuối bằng\nhai tùy chọn `txnAppId` và `txnVersion`: một lần ghi có cùng `txnAppId` và `txnVersion` đã thấy sẽ\nbị bỏ qua. `txnVersion` phải tăng dần và ổn định giữa các lần retry, ví dụ suy ra từ ngày chạy hay\nbatch id của stream, chứ không phải một số ngẫu nhiên sinh lại mỗi lần. Tài liệu Delta cũng lưu ý:\nnếu xóa checkpoint của stream rồi chạy lại từ đầu với cùng `txnAppId`, các lần ghi mới sẽ bị bỏ\nqua, nên phải đổi `txnAppId`.\n\nCái giá của commit là xung đột khi có nhiều writer. Iceberg và Delta dùng kiểm soát đồng thời lạc\nquan: commit được kiểm tra với trạng thái mới nhất của bảng; nếu các giả định của lần ghi vẫn\nđúng thì commit được áp lại, nếu không thì lần ghi thất bại và phải chạy lại."
    },
+   "sources": [
+    {
+     "title": "Delta Lake 2.0.2: Idempotent table writes in foreachBatch (txnAppId, txnVersion)",
+     "url": "https://docs.delta.io/2.0.2/delta-streaming.html",
+     "note": "Bỏ qua lần ghi trùng appId và version; lưu ý khi đổi checkpoint."
+    },
+    {
+     "title": "Apache Iceberg: Reliability",
+     "url": "https://iceberg.apache.org/docs/1.7.2/reliability",
+     "note": "Commit lạc quan: kiểm tra giả định với trạng thái hiện tại rồi áp lại."
+    }
+   ],
    "items": [
     "sys-tx-not-idempotent"
    ]
@@ -201,11 +296,33 @@
     "vi": "Proxy"
    },
    "summary": {
-    "vi": "Người đọc đi qua một lớp trỏ tới bản dữ liệu hoàn chỉnh gần nhất."
+    "vi": "Mỗi lần chạy tạo một bản bất biến mới; người đọc đi qua một lớp trỏ tới bản hoàn chỉnh."
    },
    "reading": {
-    "vi": "- **Ý chính:** mỗi lần chạy tạo một bản dữ liệu mới, không sửa bản cũ (bất biến). Người đọc đi\n  qua view, alias hay tag; đổi chỗ nó trỏ tới là chuyển xong trong một bước.\n- **Lợi ích:** chạy lại chỉ tạo thêm một bản mới; lỗi thì trỏ về bản cũ.\n- **Cái giá:** lưu nhiều bản cùng lúc, cần chính sách dọn bản cũ."
+    "vi": "Bảng `leaderboard` được dựng lại từ đầu mỗi đêm, mất 40 phút: xóa sạch rồi ghi lại. Trong 40\nphút đó dashboard đọc phải một bảng trống hoặc đầy một nửa. Nếu job chết giữa chừng, bảng ở nguyên\ntrạng thái dở dang cho tới lần chạy sau.\n\nProxy tách hai việc đang bị trộn lẫn: dựng dữ liệu và công bố dữ liệu. Mỗi lần chạy ghi vào một\nbản mới, ví dụ bảng `leaderboard_20261115`, và không bao giờ sửa bản cũ. Người đọc không đọc\nbảng đó trực tiếp mà đi qua một lớp trỏ: một view, một alias, hay một tag. Khi bản mới đã dựng xong\nvà qua kiểm tra, đổi lớp trỏ sang nó. Việc công bố khi đó là một thao tác metadata thay vì 40 phút\nghi.\n\nPattern này cho ba thứ cùng lúc. Người đọc luôn thấy một bản hoàn chỉnh. Chạy lại chỉ tạo thêm một\nbản mới bên cạnh, không đụng bản đang được đọc. Khi bản mới sai, quay lại chỉ là trỏ về bản hôm\ntrước.\n\nMức đảm bảo của bước đổi trỏ phụ thuộc hệ thống. Trong PostgreSQL, `CREATE OR REPLACE VIEW` là một\nlệnh DDL có transaction: truy vấn mới thấy định nghĩa cũ hoặc mới. Snowflake có\n`ALTER TABLE ... SWAP WITH` đổi tên hai bảng trong một thao tác. Với Iceberg, tag hay branch đóng\nvai trò lớp trỏ tới một snapshot. Truy vấn đang chạy dở lúc đổi trỏ có tiếp tục đọc bản cũ hay\nkhông cũng tùy engine, nên bản cũ chỉ được xóa sau khoảng thời gian dài hơn truy vấn lâu nhất.\n\nCái giá là dung lượng và kỷ luật dọn dẹp. Phải giữ ít nhất hai bản cùng lúc, cần một job xóa các\nbản cũ theo chính sách, và mọi người đọc phải đi qua lớp trỏ: một dashboard đọc thẳng\n`leaderboard_20261114` sẽ dừng lại ở ngày đó mà không ai biết."
    },
+   "sources": [
+    {
+     "title": "PostgreSQL: CREATE VIEW",
+     "url": "https://www.postgresql.org/docs/current/sql-createview.html",
+     "note": "CREATE OR REPLACE VIEW thay định nghĩa view."
+    },
+    {
+     "title": "PostgreSQL: Transactional DDL (trong tài liệu MVCC và BEGIN)",
+     "url": "https://www.postgresql.org/docs/current/sql-begin.html",
+     "note": "DDL chạy được trong transaction."
+    },
+    {
+     "title": "Snowflake: ALTER TABLE ... SWAP WITH",
+     "url": "https://docs.snowflake.com/en/sql-reference/sql/alter-table",
+     "note": "Đổi tên hai bảng trong một thao tác."
+    },
+    {
+     "title": "Apache Iceberg: Branching and tagging",
+     "url": "https://iceberg.apache.org/docs/1.6.1/branching/",
+     "note": "Tag và branch là tham chiếu có tên tới snapshot."
+    }
+   ],
    "items": [
     "sys-proxy-swap"
    ]
@@ -222,21 +339,29 @@
    "prompt": {
     "vi": "Một task có thể bị scheduler chạy lại bất kỳ lúc nào, với cùng dữ liệu đầu vào. Những thao tác\nnào sau đây **cho kết quả sai** nếu task chạy hai lần? Chọn tất cả đáp án đúng."
    },
+   "hints": [
+    {
+     "vi": "Với mỗi thao tác, trạng thái sau lần chạy thứ hai có phụ thuộc trạng thái sau lần thứ nhất không?"
+    },
+    {
+     "vi": "Có thao tác nào tác động ra ngoài bảng, nơi không thể ghi đè?"
+    }
+   ],
    "options": [
     {
-     "vi": "`INSERT INTO giao_dich SELECT ... FROM nguon_hom_nay` (không có khóa)."
+     "vi": "`INSERT INTO transactions SELECT ... FROM staging_today` (không có khóa)."
     },
     {
-     "vi": "`MERGE INTO khach_hang USING moi ON ma_kh` với `SET dia_chi = moi.dia_chi`."
+     "vi": "`MERGE INTO customers USING updates ON customer_id` với `SET address = updates.address`."
     },
     {
-     "vi": "`UPDATE vi_tien SET so_du = so_du + 50000 WHERE ma_kh = 7`."
+     "vi": "`UPDATE wallets SET balance = balance + 50000 WHERE customer_id = 7`."
     },
     {
-     "vi": "Ghi đè partition `ngay = '2026-11-15'` bằng kết quả tính lại toàn bộ ngày đó."
+     "vi": "Ghi đè partition `event_date = '2026-11-15'` bằng kết quả tính lại toàn bộ ngày đó."
     },
     {
-     "vi": "Gửi email \"Đơn hàng đã giao\" cho mỗi đơn có trạng thái `da_giao` hôm nay."
+     "vi": "Gửi email \"Your order has been delivered\" cho mỗi đơn có `status = 'delivered'` hôm nay."
     }
    ]
   },
@@ -250,6 +375,14 @@
    "prompt": {
     "vi": "Nối mỗi tình huống với pattern phù hợp nhất."
    },
+   "hints": [
+    {
+     "vi": "Với mỗi tình huống, hỏi: phạm vi thay đổi là một partition, một tập khóa, hay một tác động ra ngoài?"
+    },
+    {
+     "vi": "Hai tình huống nói về chuyện người đọc thấy gì, không phải chuyện chạy lại. Chúng khác nhau ở đâu?"
+    }
+   ],
    "left": [
     {
      "vi": "Bảng partition theo ngày rất lớn; lần chạy lại cần bỏ dữ liệu cũ của ngày đó thật nhanh."
@@ -293,8 +426,16 @@
    "skill": "tradeoff",
    "minutes": 15,
    "prompt": {
-    "vi": "**Thiết kế pipeline đơn hàng idempotent.** Một sàn thương mại điện tử đưa thay đổi của bảng\n`don_hang` (CDC từ PostgreSQL) qua Kafka, Spark Structured Streaming xử lý và ghi vào bảng\nIceberg `don_hang_hien_tai` (mỗi đơn một dòng, trạng thái mới nhất). Dashboard vận hành đọc bảng\nnày. Trả lời từng quyết định như khi đứng trước người phỏng vấn."
+    "vi": "**Thiết kế pipeline đơn hàng idempotent.** Một sàn thương mại điện tử đưa thay đổi của bảng\n`orders` (CDC từ PostgreSQL) qua Kafka, Spark Structured Streaming xử lý và ghi vào bảng\nIceberg `orders_current` (mỗi đơn một dòng, trạng thái mới nhất) bằng `foreachBatch`. Dashboard\nvận hành đọc bảng này. Trả lời từng quyết định như khi đứng trước người phỏng vấn."
    },
+   "hints": [
+    {
+     "vi": "Mỗi yêu cầu trong bảng là một cách để cùng một thay đổi đến hai lần hoặc đến sai thứ tự. Hãy liệt kê chúng trước."
+    },
+    {
+     "vi": "Backfill 30 ngày phát lại thay đổi cũ tới mức nào? So với thời gian bạn giữ dấu vết của một delete."
+    }
+   ],
    "requirements": [
     [
      {
@@ -349,7 +490,7 @@
     {
      "kind": "single",
      "prompt": {
-      "vi": "Bạn ghi vào `don_hang_hien_tai` bằng cách nào?"
+      "vi": "Bạn ghi vào `orders_current` bằng cách nào?"
      },
      "options": [
       {
@@ -359,7 +500,7 @@
        "vi": "Ghi đè cả bảng mỗi micro-batch."
       },
       {
-       "vi": "`MERGE` theo `ma_don`, có điều kiện phiên bản và xử lý delete."
+       "vi": "`MERGE` theo `order_id`, có điều kiện phiên bản và xử lý delete."
       },
       {
        "vi": "Ghi đè partition theo ngày đặt hàng."
@@ -379,7 +520,7 @@
        "vi": "Thời điểm consumer nhận được message."
       },
       {
-       "vi": "`ma_don` kèm LSN (vị trí trong WAL) của thay đổi."
+       "vi": "`order_id` kèm LSN (vị trí trong WAL) của thay đổi."
       },
       {
        "vi": "Hash của toàn bộ payload."
@@ -393,13 +534,13 @@
      },
      "options": [
       {
-       "vi": "`WHEN MATCHED AND nguon.lsn > dich.lsn THEN UPDATE`."
+       "vi": "`WHEN MATCHED AND src.lsn > tgt.lsn THEN UPDATE`."
       },
       {
-       "vi": "Trong mỗi micro-batch, chỉ giữ thay đổi có LSN lớn nhất của mỗi `ma_don` trước khi merge."
+       "vi": "Trong mỗi micro-batch, chỉ giữ thay đổi có LSN lớn nhất của mỗi `order_id` trước khi merge."
       },
       {
-       "vi": "DELETE được giữ thành tombstone (`da_xoa = true`, kèm LSN) ít nhất 48 giờ."
+       "vi": "DELETE được giữ thành tombstone (`is_deleted = true`, kèm LSN) lâu hơn mọi thay đổi cũ có thể quay lại."
       },
       {
        "vi": "Sắp xếp theo thời điểm Spark nhận message."
@@ -436,7 +577,7 @@
        "vi": "Tạm dừng stream trong lúc backfill."
       },
       {
-       "vi": "Backfill dùng chung MERGE có điều kiện LSN; Iceberg thử lại commit khi xung đột."
+       "vi": "Backfill dùng chung MERGE có điều kiện LSN; MERGE bị từ chối vì xung đột thì chạy lại batch đó."
       },
       {
        "vi": "Backfill ghi đè bảng bằng snapshot dựng lại từ đầu."
@@ -476,7 +617,7 @@
    "skill": "cost",
    "minutes": 3,
    "prompt": {
-    "vi": "Bảng Iceberg `su_kien_click` (Spark, format v2) partition theo `ngay`. Mỗi ngày có khoảng 1,2 tỷ\ndòng trong 9.000 file Parquet. Trên cùng bảng và cùng ngày, hai lệnh sau có thời gian chạy rất khác\nnhau:\n\n- `DELETE FROM su_kien_click WHERE ngay = DATE '2026-11-15'` xong sau vài giây.\n- `DELETE FROM su_kien_click WHERE ngay = DATE '2026-11-15' AND ma_nguoi_dung = 42` mất nhiều phút.\n\nĐiều gì giải thích khác biệt này?"
+    "vi": "Bảng Iceberg `click_events` (Spark, format v2) partition theo `event_date`. Mỗi ngày có khoảng 1,2 tỷ\ndòng trong 9.000 file Parquet. Trên cùng bảng và cùng ngày, hai lệnh sau có thời gian chạy rất khác\nnhau:\n\n- `DELETE FROM click_events WHERE event_date = DATE '2026-11-15'` xong sau vài giây.\n- `DELETE FROM click_events WHERE event_date = DATE '2026-11-15' AND user_id = 42` mất nhiều phút.\n\nĐiều gì giải thích khác biệt này?"
    },
    "hints": [
     {
@@ -509,7 +650,7 @@
    "skill": "reliability",
    "minutes": 4,
    "prompt": {
-    "vi": "Bảng `su_kien_click` vẫn là bảng Hive managed, lưu Parquet trên S3, không bật ACID. Job hằng đêm\nchạy lại ngày hôm trước bằng hai lệnh:\n\n1. `ALTER TABLE su_kien_click DROP PARTITION (ngay='2026-11-15')`\n2. Spark `INSERT INTO su_kien_click PARTITION (ngay='2026-11-15') SELECT ...`\n\nĐêm qua lệnh 1 chạy xong lúc 02:00. Lúc 02:17 job fail vì executor bị thu hồi nhiều lần và task hết số\nlần thử lại. Đến 09:00,\ndashboard vẫn báo số click ngày 15/11 bằng 0. Cụm Spark và metastore vẫn giữ nguyên, chưa thể\nchuyển sang table format khác trong quý này. Bạn đổi cách chạy lại thế nào?"
+    "vi": "Bảng `click_events` vẫn là bảng Hive managed, lưu Parquet trên S3, không bật ACID. Job hằng đêm\nchạy lại ngày hôm trước bằng hai lệnh:\n\n1. `ALTER TABLE click_events DROP PARTITION (event_date='2026-11-15')`\n2. Spark `INSERT INTO click_events PARTITION (event_date='2026-11-15') SELECT ...`\n\nĐêm qua lệnh 1 chạy xong lúc 02:00. Lúc 02:17 job fail vì executor bị thu hồi nhiều lần và task hết số\nlần thử lại. Đến 09:00,\ndashboard vẫn báo số click ngày 15/11 bằng 0. Cụm Spark và metastore vẫn giữ nguyên, chưa thể\nchuyển sang table format khác trong quý này. Bạn đổi cách chạy lại thế nào?"
    },
    "hints": [
     {
@@ -530,7 +671,7 @@
      "vi": "Ghi mỗi lần chạy vào một thư mục mới, kiểm tra số dòng, rồi `SET LOCATION` của partition sang thư mục đó."
     },
     {
-     "vi": "Thay hai lệnh bằng một lệnh Spark `INSERT OVERWRITE ... PARTITION (ngay='2026-11-15')`."
+     "vi": "Thay hai lệnh bằng một lệnh Spark `INSERT OVERWRITE ... PARTITION (event_date='2026-11-15')`."
     },
     {
      "vi": "Giữ hai lệnh, thêm retry có backoff cho bước `INSERT`, và cảnh báo khi vẫn lỗi."
@@ -545,20 +686,28 @@
    "skill": "reliability",
    "minutes": 2,
    "prompt": {
-    "vi": "Job Spark mỗi đêm `INSERT INTO` đơn hàng của ngày hôm trước vào bảng Iceberg `don_hang`,\npartition theo `ngay_dat`. Đêm 15/11 job ghi và commit xong, nhưng task bị kill vì quá thời gian\ntrước khi kịp báo thành công. Airflow tự retry. Sáng ra, doanh thu ngày 15/11 gấp đôi. Vì sao, và\nnên sửa thế nào?"
+    "vi": "Job Spark mỗi đêm `INSERT INTO` đơn hàng của ngày hôm trước vào bảng Iceberg `orders`, partition\ntheo `order_date`. Đêm 15/11 job ghi và commit xong, nhưng task bị kill vì quá thời gian trước khi\nkịp báo thành công. Airflow tự retry. Sáng ra, doanh thu ngày 15/11 gấp đôi. Nên sửa thế nào?"
    },
+   "hints": [
+    {
+     "vi": "Lần chạy đầu đã commit. Lần retry ghi vào một bảng đang có gì?"
+    },
+    {
+     "vi": "Cách ghi nào cho cùng kết quả dù chạy một hay hai lần?"
+    }
+   ],
    "options": [
     {
-     "vi": "Thêm `DISTINCT` vào các view và dashboard đọc bảng `don_hang`."
+     "vi": "Thêm `DISTINCT` vào các view và dashboard đang đọc bảng `orders`."
     },
     {
-     "vi": "Lần chạy đầu đã commit, `INSERT INTO` lần hai thêm lại cùng dữ liệu; đổi sang ghi đè đúng partition của ngày đó."
+     "vi": "Đổi sang ghi đè đúng partition `order_date` của ngày đang chạy thay vì append."
     },
     {
-     "vi": "Đặt `retries=0` cho task."
+     "vi": "Đặt `retries=0` cho task để Airflow không bao giờ chạy lại nó."
     },
     {
-     "vi": "Iceberg bị lỗi commit; chuyển sang Parquet thường."
+     "vi": "Chuyển bảng sang Parquet thường vì commit của Iceberg bị lặp."
     }
    ]
   },
@@ -570,20 +719,31 @@
    "skill": "reliability",
    "minutes": 3,
    "prompt": {
-    "vi": "Spark xử lý khoảng 100 GB mỗi ngày và ghi vào bảng Iceberg `luot_xem`, partition theo `ngay`.\nMỗi lần chạy tính lại trọn vẹn **một** ngày từ dữ liệu thô. Yêu cầu: retry không tạo dữ liệu trùng,\nkhông đụng partition khác, và người đọc không bao giờ thấy ngày đó trống. Bạn ghi thế nào?"
+    "vi": "Spark xử lý khoảng 100 GB mỗi ngày và ghi vào bảng Iceberg `orders`, partition theo `order_date`.\nMỗi lần chạy tính lại trọn vẹn **một** ngày từ dữ liệu thô. Yêu cầu: retry không tạo dữ liệu trùng,\nkhông đụng partition khác, và người đọc không bao giờ thấy ngày đó trống. Cấu hình Spark để mặc\nđịnh. Bạn ghi thế nào?"
    },
+   "hints": [
+    {
+     "vi": "Mỗi lựa chọn tạo ra bao nhiêu commit?"
+    },
+    {
+     "vi": "Với cấu hình mặc định, lệnh ghi đè nào thay cả bảng thay vì một ngày?"
+    },
+    {
+     "vi": "`df` chứa những partition nào?"
+    }
+   ],
    "options": [
     {
-     "vi": "`df.writeTo(\"luot_xem\").overwritePartitions()`."
+     "vi": "`df.writeTo(\"orders\").overwritePartitions()`, với `df` chỉ chứa ngày đang chạy."
     },
     {
-     "vi": "`DELETE FROM luot_xem WHERE ngay = X` rồi `df.writeTo(\"luot_xem\").append()`."
+     "vi": "`DELETE FROM orders WHERE order_date = X` rồi `df.writeTo(\"orders\").append()`."
     },
     {
-     "vi": "`df.write.mode(\"overwrite\").saveAsTable(\"luot_xem\")` với cấu hình mặc định."
+     "vi": "`INSERT OVERWRITE orders SELECT * FROM tmp_day` không có mệnh đề `PARTITION`."
     },
     {
-     "vi": "Append, rồi một job dedupe chạy mỗi giờ."
+     "vi": "Append vào bảng, rồi một job dedupe theo `order_id` chạy mỗi giờ sau đó."
     }
    ]
   },
@@ -595,20 +755,31 @@
    "skill": "diagnosis",
    "minutes": 3,
    "prompt": {
-    "vi": "Job hằng giờ đọc các event **nhận được** trong giờ qua và ghi vào bảng Iceberg partition theo\n**ngày xảy ra** (`ngay_su_kien`), bằng `overwritePartitions()`. Sáng nay, ngày 14/11 tụt từ 2,1\ntriệu dòng xuống còn 312 dòng. Không có lỗi nào trong log. Nguyên nhân là gì?"
+    "vi": "Job hằng giờ đọc các event **nhận được** trong giờ qua và ghi vào bảng Iceberg `click_events`,\npartition theo **ngày xảy ra** (`event_date`), bằng `overwritePartitions()`. Sáng nay, ngày 14/11 tụt\ntừ 2,1 triệu dòng xuống còn 312 dòng. Không có lỗi nào trong log. Nguyên nhân là gì?"
    },
+   "hints": [
+    {
+     "vi": "Lô của giờ vừa qua có thể chứa event của những ngày nào?"
+    },
+    {
+     "vi": "`overwritePartitions()` thay những partition nào?"
+    },
+    {
+     "vi": "312 có liên quan gì tới lô vừa ghi không?"
+    }
+   ],
    "options": [
     {
-     "vi": "Lô giờ qua có 312 event của ngày 14/11 đến trễ; ghi đè động đã thay cả partition 14/11 bằng đúng 312 dòng đó."
+     "vi": "Lô giờ qua có 312 event trễ của ngày 14/11, và ghi đè động đã thay cả ngày đó bằng chúng."
     },
     {
-     "vi": "Compaction của Iceberg làm mất file."
+     "vi": "Compaction của Iceberg chạy đêm qua đã viết lại và làm mất các file của ngày 14/11."
     },
     {
-     "vi": "Airflow retry chạy job hai lần."
+     "vi": "Airflow retry đã chạy job hai lần, và lần thứ hai ghi đè lên kết quả của lần đầu."
     },
     {
-     "vi": "Snapshot cũ bị expire."
+     "vi": "Job `expire_snapshots` đã xóa các snapshot chứa dữ liệu cũ của ngày 14/11."
     }
    ]
   },
@@ -620,8 +791,19 @@
    "skill": "operations",
    "minutes": 3,
    "prompt": {
-    "vi": "Bảng `doanh_thu_ngay` bị tính sai từ 01/09 đến 30/09 do một lỗi logic, và DAG vẫn đang chạy\nhằng đêm. Job ghi đè theo partition ngày. Sắp xếp các bước để sửa dữ liệu an toàn."
+    "vi": "Bảng `daily_revenue` bị tính sai từ 01/09 đến 30/09 do một lỗi logic, và DAG vẫn đang chạy hằng\nđêm. Job ghi đè theo partition ngày. Sắp xếp các bước để sửa dữ liệu an toàn."
    },
+   "hints": [
+    {
+     "vi": "Bước nào có thể ghi đè lên chính phần bạn đang sửa?"
+    },
+    {
+     "vi": "Trước khi chạy lại 30 ngày, bạn cần chắc chắn điều gì về logic mới?"
+    },
+    {
+     "vi": "Khi nào thì người dùng được đọc lại bảng?"
+    }
+   ],
    "steps": [
     {
      "vi": "Đối soát số dòng và tổng tiền của các ngày đã chạy lại với hệ thống nguồn."
@@ -651,8 +833,16 @@
    "skill": "tradeoff",
    "minutes": 12,
    "prompt": {
-    "vi": "**Backfill 90 ngày khi pipeline vẫn chạy.** Bảng Iceberg `phien_truy_cap` nhận khoảng 2 TB mỗi\nngày, partition theo ngày. Một lỗi logic buộc phải tính lại 90 ngày gần nhất. Pipeline hằng ngày\nvẫn phải ghi ngày mới, và dashboard không được đọc dữ liệu chưa kiểm tra."
+    "vi": "**Backfill 90 ngày khi pipeline vẫn chạy.** Bảng Iceberg `click_events` nhận khoảng 2 TB mỗi ngày,\npartition theo `event_date`. Một lỗi logic buộc phải tính lại 90 ngày gần nhất. Pipeline hằng ngày\nvẫn phải commit ngày mới vào nhánh chính (`main`) của bảng, và dashboard không được đọc dữ liệu\nchưa kiểm tra."
    },
+   "hints": [
+    {
+     "vi": "Trong lúc backfill, `main` vẫn nhận commit mới mỗi ngày. Cách công bố nào vẫn chạy được khi `main` đã đi tiếp?"
+    },
+    {
+     "vi": "Đơn vị nào vừa đủ nhỏ để chạy lại khi lỗi, vừa là một lần ghi đè trọn vẹn?"
+    }
+   ],
    "requirements": [
     [
      {
@@ -667,7 +857,7 @@
       "vi": "Pipeline hằng ngày"
      },
      {
-      "vi": "Vẫn chạy, ghi partition của hôm nay"
+      "vi": "Vẫn chạy, commit partition của hôm nay vào `main`"
      }
     ],
     [
@@ -691,20 +881,20 @@
     {
      "kind": "single",
      "prompt": {
-      "vi": "Backfill ghi vào đâu?"
+      "vi": "Backfill ghi vào đâu, và công bố thế nào?"
      },
      "options": [
       {
-       "vi": "Ghi đè thẳng từng partition của bảng production."
+       "vi": "Ghi đè thẳng từng partition của bảng production, theo thứ tự từ ngày cũ nhất."
       },
       {
-       "vi": "Ghi vào một branch (hoặc snapshot chưa publish) của Iceberg, kiểm tra, rồi publish."
+       "vi": "Mỗi lô ngày ghi thành một snapshot staged (WAP), kiểm tra, rồi cherry-pick vào `main`."
       },
       {
-       "vi": "Dựng một bảng mới và yêu cầu các dashboard đổi sang bảng đó."
+       "vi": "Ghi cả 90 ngày vào một branch `backfill`, kiểm tra xong thì `fast_forward` `main` sang nó."
       },
       {
-       "vi": "Tạm dừng pipeline hằng ngày cho tới khi backfill xong."
+       "vi": "Tạm dừng pipeline hằng ngày cho tới khi backfill xong rồi mới ghi đè trực tiếp."
       }
      ]
     },
@@ -715,16 +905,16 @@
      },
      "options": [
       {
-       "vi": "Iceberg khóa cả bảng, backfill chặn pipeline hằng ngày."
+       "vi": "Iceberg khóa cả bảng trong lúc ghi, nên backfill chặn pipeline hằng ngày."
       },
       {
-       "vi": "Người commit sau âm thầm đè người commit trước."
+       "vi": "Người commit sau âm thầm đè lên thay đổi của người commit trước."
       },
       {
-       "vi": "Commit được kiểm tra với snapshot mới nhất; không xung đột (khác partition) thì thử lại và thành công, xung đột thì bị từ chối."
+       "vi": "Commit được kiểm tra với snapshot mới nhất: khác partition thì áp lại được, cùng dữ liệu thì bị từ chối."
       },
       {
-       "vi": "Phải tắt pipeline vì Iceberg không hỗ trợ hai writer."
+       "vi": "Iceberg chỉ cho một writer mỗi bảng, nên phải tắt pipeline trong lúc backfill."
       }
      ]
     },
@@ -738,13 +928,13 @@
        "vi": "Mỗi lần ghi là một commit nguyên tử của Iceberg."
       },
       {
-       "vi": "Chỉ publish sau khi bước kiểm tra (số dòng, tổng, null) đạt."
+       "vi": "Chỉ công bố sau khi bước kiểm tra (số dòng, tổng, null) đạt."
       },
       {
-       "vi": "Dashboard đọc qua view trỏ tới snapshot/tag đã kiểm tra."
+       "vi": "Dashboard đọc qua view trỏ tới snapshot hoặc tag đã kiểm tra."
       },
       {
-       "vi": "Chờ 10 phút sau mỗi lần ghi rồi mới cho đọc."
+       "vi": "Chờ 10 phút sau mỗi lần ghi rồi mới cho dashboard đọc."
       },
       {
        "vi": "Ghi Parquet thẳng vào thư mục của bảng rồi refresh metadata."
@@ -758,16 +948,16 @@
      },
      "options": [
       {
-       "vi": "Chạy lại cả 90 ngày từ đầu."
+       "vi": "Chạy lại cả 90 ngày từ đầu cho chắc chắn."
       },
       {
-       "vi": "Ghi nhận trạng thái từng ngày; chạy lại các ngày chưa hoàn tất, mỗi ngày là một lần ghi đè idempotent."
+       "vi": "Ghi nhận trạng thái từng ngày; chạy lại các ngày chưa hoàn tất bằng ghi đè."
       },
       {
        "vi": "Rollback cả bảng về snapshot trước backfill rồi làm lại."
       },
       {
-       "vi": "Publish 46 ngày đã xong và bỏ phần còn lại."
+       "vi": "Công bố 46 ngày đã xong và bỏ phần còn lại."
       }
      ]
     },
@@ -784,7 +974,7 @@
        "vi": "Từng ngày một, tuần tự."
       },
       {
-       "vi": "Theo lô vài ngày, giới hạn số lô song song và ưu tiên tài nguyên cho pipeline hằng ngày."
+       "vi": "Theo lô vài ngày, giới hạn số lô song song, ưu tiên pipeline hằng ngày."
       },
       {
        "vi": "Song song tối đa để xong nhanh nhất."
@@ -801,20 +991,28 @@
    "skill": "tradeoff",
    "minutes": 2,
    "prompt": {
-    "vi": "Bảng `khach_hang` có 50 triệu dòng, không partition theo thời gian. Mỗi ngày khoảng 20 nghìn khách đổi thông tin. Bạn cập nhật bảng hằng ngày thế nào?"
+    "vi": "Bảng `customers` có 50 triệu dòng, không partition theo thời gian. Mỗi ngày khoảng 20 nghìn khách\nđổi thông tin; nguồn xuất ra một file các dòng đã thay đổi trong ngày. Đọc lại toàn bộ 50 triệu dòng\ntừ database nguồn mất khoảng 2 giờ và làm chậm hệ thống bán hàng. Bạn cập nhật bảng hằng ngày thế\nnào?"
    },
+   "hints": [
+    {
+     "vi": "Phần thay đổi chiếm bao nhiêu phần trăm bảng?"
+    },
+    {
+     "vi": "Ràng buộc nào loại bỏ việc dựng lại toàn bộ bảng mỗi ngày?"
+    }
+   ],
    "options": [
     {
-     "vi": "`MERGE` 20 nghìn thay đổi theo `ma_kh`."
+     "vi": "`MERGE` file thay đổi vào `customers` theo `customer_id`."
     },
     {
-     "vi": "Ghi đè cả bảng mỗi ngày từ nguồn."
+     "vi": "Đọc lại cả 50 triệu dòng từ nguồn rồi ghi đè cả bảng."
     },
     {
-     "vi": "Append 20 nghìn dòng mới."
+     "vi": "Append 20 nghìn dòng thay đổi vào cuối bảng."
     },
     {
-     "vi": "Ghi đè partition của ngày hôm nay."
+     "vi": "Ghi đè partition của ngày hôm nay bằng file thay đổi."
     }
    ]
   },
@@ -826,20 +1024,31 @@
    "skill": "reliability",
    "minutes": 3,
    "prompt": {
-    "vi": "Job cộng tiền nạp vào ví bằng:\n\n`MERGE INTO vi USING nap_tien n ON vi.ma_kh = n.ma_kh WHEN MATCHED THEN UPDATE SET so_du = vi.so_du + n.so_tien`\n\nJob bị retry sau khi đã commit, và mọi ví được cộng hai lần. Đồng nghiệp nói \"MERGE thì luôn\nidempotent mà\". Điều gì đúng?"
+    "vi": "Job cộng tiền nạp vào ví bằng:\n\n`MERGE INTO wallets w USING top_ups t ON w.customer_id = t.customer_id WHEN MATCHED THEN UPDATE SET balance = w.balance + t.amount`\n\nJob bị retry sau khi đã commit, và mọi ví được cộng hai lần. Đồng nghiệp nói \"MERGE thì luôn\nidempotent mà\". Điều gì đúng?"
    },
+   "hints": [
+    {
+     "vi": "Kết quả của `SET balance = ...` có phụ thuộc giá trị đang có trong bảng không?"
+    },
+    {
+     "vi": "Lần chạy thứ hai có cách nào biết khoản nạp nào đã được cộng?"
+    },
+    {
+     "vi": "`top_ups` có dòng trùng không, hay cả lô được áp hai lần?"
+    }
+   ],
    "options": [
     {
-     "vi": "MERGE luôn idempotent; lỗi phải nằm ở chỗ khác."
+     "vi": "MERGE luôn idempotent, nên lỗi phải nằm ở bước đọc `top_ups`."
     },
     {
-     "vi": "Biểu thức `vi.so_du + n.so_tien` phụ thuộc giá trị cũ; cần ghi nhận mã giao dịch nạp đã áp dụng, hoặc tính số dư tuyệt đối từ sổ giao dịch."
+     "vi": "Biểu thức phụ thuộc số dư cũ; cần lưu mã khoản nạp đã áp, hoặc tính số dư từ sổ giao dịch."
     },
     {
-     "vi": "Thêm `DISTINCT` vào `nap_tien`."
+     "vi": "Thêm `DISTINCT` vào `top_ups` để loại các khoản nạp trùng."
     },
     {
-     "vi": "Tăng mức isolation của giao dịch."
+     "vi": "Tăng mức isolation của transaction lên `SERIALIZABLE`."
     }
    ]
   },
@@ -851,20 +1060,31 @@
    "skill": "diagnosis",
    "minutes": 2,
    "prompt": {
-    "vi": "Một lô CDC có hai dòng cho cùng `ma_kh = 88`: đổi email lúc 10:01 và đổi số điện thoại lúc 10:03. `MERGE ... ON ma_kh` báo lỗi \"nhiều dòng nguồn khớp với một dòng đích\". Cách sửa nào đúng?"
+    "vi": "Một lô CDC có hai dòng cho cùng `customer_id = 88`: đổi email lúc 10:01 và đổi số điện thoại lúc\n10:03. Mỗi dòng CDC chứa toàn bộ bản ghi sau thay đổi. `MERGE ... ON customer_id` trên Iceberg báo\nlỗi: một dòng đích khớp nhiều dòng nguồn. Cách sửa nào đúng?"
    },
+   "hints": [
+    {
+     "vi": "Engine không biết dòng nguồn nào nên thắng. Ai biết?"
+    },
+    {
+     "vi": "Mỗi dòng CDC chứa cả bản ghi hay chỉ cột thay đổi?"
+    },
+    {
+     "vi": "Thông tin nào trong dòng CDC cho biết thứ tự ở nguồn?"
+    }
+   ],
    "options": [
     {
-     "vi": "Trước khi merge, chỉ giữ dòng mới nhất của mỗi `ma_kh` theo phiên bản (LSN hoặc thời điểm thay đổi ở nguồn)."
+     "vi": "Trước khi merge, giữ dòng mới nhất của mỗi `customer_id` theo phiên bản ở nguồn."
     },
     {
-     "vi": "Tắt kiểm tra trùng của engine."
+     "vi": "Tắt kiểm tra một-khớp-nhiều của engine để MERGE chạy qua."
     },
     {
-     "vi": "Chạy merge hai lần, mỗi lần một dòng."
+     "vi": "Chạy MERGE hai lần, mỗi lần chỉ một trong hai dòng."
     },
     {
-     "vi": "Đổi sang append."
+     "vi": "Đổi sang append, rồi để người đọc tự lấy bản mới nhất."
     }
    ]
   },
@@ -876,20 +1096,31 @@
    "skill": "reliability",
    "minutes": 3,
    "prompt": {
-    "vi": "Đơn 1042 đổi trạng thái `dang_giao` (LSN 500) rồi `da_giao` (LSN 520). Do retry của producer,\nevent LSN 500 đến **sau**. Pipeline `MERGE ... WHEN MATCHED THEN UPDATE SET trang_thai = nguon.trang_thai`\nnên đơn quay về `dang_giao`. Sửa thế nào?"
+    "vi": "Đơn 1042 đổi `status` thành `'shipping'` (LSN 500) rồi `'delivered'` (LSN 520). Producer cũ không bật\nidempotence và cho phép 5 request đang bay; một lô retry đã được ghi sau lô kế tiếp, nên event LSN 500\nđến **sau**. Pipeline chạy `MERGE ... WHEN MATCHED THEN UPDATE SET status = src.status`, và đơn quay\nvề `'shipping'`. Sửa thế nào?"
    },
+   "hints": [
+    {
+     "vi": "Thông tin nào cho biết thay đổi nào xảy ra trước, bất kể nó đến lúc nào?"
+    },
+    {
+     "vi": "Bảng đích cần nhớ gì để từ chối một thay đổi cũ?"
+    },
+    {
+     "vi": "Nếu chỉ sửa producer, các nguồn sai thứ tự khác (backfill, replay) thì sao?"
+    }
+   ],
    "options": [
     {
-     "vi": "Lưu `lsn` trong bảng đích và chỉ cập nhật `WHEN MATCHED AND nguon.lsn > dich.lsn`."
+     "vi": "Lưu `lsn` trong bảng đích và chỉ cập nhật `WHEN MATCHED AND src.lsn > tgt.lsn`."
     },
     {
-     "vi": "Sắp xếp các event theo thời điểm consumer nhận."
+     "vi": "Sắp xếp các event theo thời điểm consumer nhận trước khi merge."
     },
     {
-     "vi": "Dùng một partition Kafka cho toàn bộ topic."
+     "vi": "Bật idempotence cho producer và coi như đã giải quyết xong."
     },
     {
-     "vi": "Bỏ qua event nếu `trang_thai` mới \"lùi\" so với cũ."
+     "vi": "Bỏ qua event nếu `status` mới \"lùi\" so với giá trị hiện tại."
     }
    ]
   },
@@ -901,20 +1132,28 @@
    "skill": "reliability",
    "minutes": 2,
    "prompt": {
-    "vi": "Consumer gửi email xác nhận cho mỗi event `don_da_thanh_toan`. Chọn khóa idempotency nào?"
+    "vi": "Consumer gửi email xác nhận cho mỗi event `order_paid`. Dịch vụ thanh toán đôi khi gửi lại event khi nó không nhận được phản hồi kịp. Chọn khóa idempotency nào?"
    },
+   "hints": [
+    {
+     "vi": "Khi dịch vụ thanh toán gửi lại, giá trị nào giữ nguyên và giá trị nào đổi?"
+    },
+    {
+     "vi": "Khóa cần định danh sự kiện hay định danh lần giao?"
+    }
+   ],
    "options": [
     {
-     "vi": "Thời điểm consumer nhận event."
+     "vi": "Thời điểm consumer nhận được event."
     },
     {
-     "vi": "Offset của message trong Kafka."
+     "vi": "Offset của message trong partition Kafka."
     },
     {
-     "vi": "`event_id` do dịch vụ thanh toán sinh một lần khi tạo sự kiện."
+     "vi": "`event_id` do dịch vụ thanh toán sinh khi tạo sự kiện."
     },
     {
-     "vi": "Hash của toàn bộ payload."
+     "vi": "Hash của toàn bộ payload của event."
     }
    ]
   },
@@ -926,20 +1165,31 @@
    "skill": "reliability",
    "minutes": 3,
    "prompt": {
-    "vi": "Consumer xử lý event `tru_tien`: (1) gọi API thanh toán để trừ tiền, (2) ghi `event_id` vào bảng\n`da_xu_ly`, (3) commit offset. Pod bị kill giữa bước 1 và 2, và sau khi khởi động lại khách bị trừ\ntiền hai lần. Cách sửa nào đúng?"
+    "vi": "Consumer xử lý event `charge_requested`: (1) gọi API thanh toán để trừ tiền, (2) ghi `event_id` vào\nbảng `processed_events`, (3) commit offset. Pod bị kill giữa bước 1 và 2, và sau khi khởi động lại\nkhách bị trừ tiền hai lần. API thanh toán nhận header `Idempotency-Key`. Cách sửa nào đúng?"
    },
+   "hints": [
+    {
+     "vi": "Thử đảo thứ tự bước 1 và 2. Pod bị kill ở giữa thì sao?"
+    },
+    {
+     "vi": "Hai việc phải cùng thành công hoặc cùng thất bại. Chúng đang nằm ở mấy hệ thống?"
+    },
+    {
+     "vi": "Hệ thống nào có thể ghi nhận khóa và thực hiện trừ tiền trong cùng một bước?"
+    }
+   ],
    "options": [
     {
-     "vi": "Đảo lại: ghi `event_id` trước, rồi mới gọi API."
+     "vi": "Đảo lại: ghi `event_id` vào `processed_events` trước, rồi mới gọi API."
     },
     {
-     "vi": "Gửi `event_id` làm idempotency key cho API thanh toán, để phía thanh toán từ chối lần trừ thứ hai."
+     "vi": "Gửi `event_id` làm `Idempotency-Key` khi gọi API, để phía thanh toán bỏ lần trừ lặp."
     },
     {
-     "vi": "Commit offset trước khi xử lý."
+     "vi": "Commit offset trước, rồi mới gọi API và ghi `processed_events`."
     },
     {
-     "vi": "Tăng thời gian timeout của pod."
+     "vi": "Tăng thời gian chờ trước khi Kubernetes kill pod lên 5 phút."
     }
    ]
   },
@@ -951,20 +1201,31 @@
    "skill": "diagnosis",
    "minutes": 3,
    "prompt": {
-    "vi": "Job append vào bảng Delta trong một commit nguyên tử. Commit thành công, nhưng task Airflow bị timeout trước khi nhận phản hồi và được retry: dữ liệu bị nhân đôi. Đồng nghiệp hỏi: \"Delta có giao dịch mà, sao vẫn trùng?\" Câu trả lời đúng?"
+    "vi": "Job append kết quả mỗi ngày vào bảng Delta `transactions` trong một commit. Commit thành công, nhưng task Airflow bị timeout trước khi nhận phản hồi và được retry: dữ liệu bị nhân đôi. Đồng nghiệp hỏi: \"Delta có transaction mà, sao vẫn trùng?\" Câu trả lời đúng?"
    },
+   "hints": [
+    {
+     "vi": "Lần retry có phải là một commit hợp lệ không?"
+    },
+    {
+     "vi": "Transaction đảm bảo điều gì cho người đọc? Nó có biết lần ghi này đã xảy ra chưa?"
+    },
+    {
+     "vi": "Delta cần thông tin gì để nhận ra hai lần ghi là một?"
+    }
+   ],
    "options": [
     {
-     "vi": "Giao dịch đảm bảo không ai thấy kết quả dở dang, không đảm bảo một lần ghi không bị lặp; cần ghép với ghi đè, merge, hoặc định danh giao dịch (`txnAppId`/`txnVersion`)."
+     "vi": "Transaction chống đọc dở dang, không chống ghi lặp; cần thêm `txnAppId`/`txnVersion` hoặc đổi cách ghi."
     },
     {
-     "vi": "Delta bị lỗi; nên dùng Parquet thường."
+     "vi": "Delta bị lỗi commit trùng; nên chuyển bảng sang Parquet thường."
     },
     {
-     "vi": "Tắt retry trong Airflow."
+     "vi": "Tắt retry của task trong Airflow để không có lần ghi thứ hai."
     },
     {
-     "vi": "Tăng timeout của task."
+     "vi": "Tăng timeout của task để nó luôn kịp nhận phản hồi commit."
     }
    ]
   },
@@ -976,20 +1237,28 @@
    "skill": "reliability",
    "minutes": 2,
    "prompt": {
-    "vi": "Bảng `bang_xep_hang` được dựng lại từ đầu mỗi đêm, mất 40 phút. Trong lúc dựng, dashboard đọc phải bảng trống một nửa. Cách nào đơn giản nhất để người đọc luôn thấy bản hoàn chỉnh?"
+    "vi": "Bảng `leaderboard` được xóa và dựng lại từ đầu mỗi đêm, mất 40 phút. Trong lúc dựng, dashboard đọc phải bảng trống một nửa. Cách nào để người đọc luôn thấy bản hoàn chỉnh?"
    },
+   "hints": [
+    {
+     "vi": "Vấn đề nằm ở 40 phút ghi, hay ở chỗ người đọc đọc đúng bảng đang được ghi?"
+    },
+    {
+     "vi": "Có cách nào để việc công bố chỉ mất một bước?"
+    }
+   ],
    "options": [
     {
-     "vi": "Dựng vào `bang_xep_hang_2026_11_15`, kiểm tra xong thì đổi view `bang_xep_hang` trỏ sang bảng đó."
+     "vi": "Dựng vào `leaderboard_20261115`, kiểm tra xong thì đổi view `leaderboard` trỏ sang."
     },
     {
-     "vi": "Dựng lại nhanh hơn để rút xuống 10 phút."
+     "vi": "Tối ưu job dựng lại để rút thời gian xuống còn 10 phút."
     },
     {
-     "vi": "Thông báo người dùng không xem dashboard lúc nửa đêm."
+     "vi": "Đặt lịch chạy lúc 3 giờ sáng, khi gần như không ai xem dashboard."
     },
     {
-     "vi": "Thêm `DISTINCT` vào truy vấn của dashboard."
+     "vi": "Thêm `DISTINCT` vào truy vấn của dashboard đọc `leaderboard`."
     }
    ]
   }
