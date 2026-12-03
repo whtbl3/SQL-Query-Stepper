@@ -1,5 +1,6 @@
-import { useState } from "react";
+import { type CSSProperties, useState } from "react";
 import { type ContentLang, useContentLang } from "../../content/lang";
+import { PageTitleRow } from "../PageActions";
 import { hrefOf } from "../router";
 import { Sources } from "./Notes";
 import { Question } from "./Question";
@@ -24,8 +25,74 @@ const LEVEL_TEXT = {
 
 const words = (lang: ContentLang) =>
   lang === "vi"
-    ? { soon: "Sắp ra mắt", right: "câu đúng", overview: "Câu hỏi tổng hợp", scenarios: "câu" }
-    : { soon: "Coming soon", right: "right", overview: "Mixed questions", scenarios: "questions" };
+    ? {
+        soon: "Sắp ra mắt",
+        right: "câu đúng",
+        overview: "Câu hỏi tổng hợp",
+        overviewHint: "Kết hợp nhiều pattern, không nói trước cần dùng pattern nào",
+        scenarios: "câu",
+        none: "Chưa có câu",
+        more: "Đọc tổng quan",
+        less: "Thu gọn",
+      }
+    : {
+        soon: "Coming soon",
+        right: "right",
+        overview: "Mixed questions",
+        overviewHint: "Several patterns at once; the pattern is not named in advance",
+        scenarios: "questions",
+        none: "No questions yet",
+        more: "Read the overview",
+        less: "Show less",
+      };
+
+/** "Ghi đè (Overwriting)" → ["Ghi đè", "Overwriting"]. */
+function splitLabel(label: string): [string, string | undefined] {
+  const m = label.match(/^(.*?)\s*\((.*)\)$/);
+  return m ? [m[1], m[2]] : [label, undefined];
+}
+
+/** One dot per level: filled when the pattern has questions at that level. */
+function LevelDots({ questions, lang }: { questions: SysItem[]; lang: ContentLang }) {
+  return (
+    <span className="sys-dots">
+      {LEVELS.map((level) => {
+        const n = questions.filter((q) => q.level === level).length;
+        const label = `${level}: ${n} ${words(lang).scenarios}`;
+        return (
+          <i
+            key={level}
+            className={`sys-dot ${n ? `is-${level.toLowerCase()}` : "is-none"}`}
+            title={label}
+            aria-label={label}
+          />
+        );
+      })}
+    </span>
+  );
+}
+
+/** The group's reading: its first paragraph, the rest on request. */
+function Overview({
+  text,
+  lang,
+  missingEn,
+}: { text: string; lang: ContentLang; missingEn: boolean }) {
+  const [open, setOpen] = useState(false);
+  const w = words(lang);
+  const [first, ...rest] = text.trim().split(/\n\s*\n/);
+  return (
+    <section className={`sys-overview${open ? " is-open" : ""}`}>
+      {lang === "en" && missingEn && <p className="sys-note">Vietnamese only for now.</p>}
+      <Rich text={open ? text : first} className="sys-reading" />
+      {rest.length > 0 && (
+        <button type="button" className="sys-overview-toggle" onClick={() => setOpen(!open)}>
+          {open ? w.less : w.more} <span aria-hidden="true">{open ? "▴" : "▾"}</span>
+        </button>
+      )}
+    </section>
+  );
+}
 
 /** A System Design page (spec 067). A pattern group shows its overview, its patterns by
  *  subgroup and its mixed questions; a pattern shows its questions by level; anything
@@ -65,10 +132,14 @@ export function SystemPage({
           <span>{about.label[lang]}</span>
         )}
       </p>
-      <h1>
-        {current ? current.label[lang] : about.label[lang]}
-        {(!catalog || current || items.length === 0) && <span className="sys-soon">{w.soon}</span>}
-      </h1>
+      <PageTitleRow>
+        <h1>
+          {current ? current.label[lang] : about.label[lang]}
+          {(!catalog || current || items.length === 0) && (
+            <span className="sys-soon">{w.soon}</span>
+          )}
+        </h1>
+      </PageTitleRow>
       <p className="sys-lead">{current ? current.detail[lang] : about.lead[lang]}</p>
 
       {current?.patterns && (
@@ -151,59 +222,81 @@ function GroupView({
         <span aria-hidden="true">/</span>
         <a href={hrefOf({ name: "system", section })}>{SECTION_TEXT[section].label[lang]}</a>
       </p>
-      <h1>{pick(node.title, lang)}</h1>
+      <PageTitleRow>
+        <h1>{pick(node.title, lang)}</h1>
+      </PageTitleRow>
       <p className="sys-lead">{pick(node.summary, lang)}</p>
       <Progress
         done={all.filter((q) => right.includes(q.id)).length}
         total={all.length}
         lang={lang}
       />
-      {lang === "en" && !node.reading.en && <p className="sys-note">Vietnamese only for now.</p>}
-      <section className="sys-reading">
-        <Rich text={pick(node.reading, lang)} />
-      </section>
+      <Overview text={pick(node.reading, lang)} lang={lang} missingEn={!node.reading.en} />
 
-      {node.subgroups?.map((group) => (
-        <section key={pick(group.label, lang)} className="sys-subgroup">
-          <h2>{pick(group.label, lang)}</h2>
-          <ul className="sys-grid">
-            {group.items.map((id) => {
-              const pattern = catalog.nodes.find((n) => n.id === `${node.id}/${id}`);
-              if (!pattern) return null;
-              const qs = catalog.items.filter((q) => q.node === pattern.id);
-              const done = qs.filter((q) => right.includes(q.id)).length;
-              return (
-                <li key={id}>
-                  <a
-                    className="sys-card"
-                    href={hrefOf({ name: "system", section, item: slug, sub: id })}
-                  >
-                    <strong>{pick(pattern.title, lang)}</strong>
-                    <small>{pick(pattern.summary, lang)}</small>
-                    <span className="sys-card-levels">
-                      {LEVELS.map((level) => {
-                        const n = qs.filter((q) => q.level === level).length;
-                        return (
-                          <span key={level} className={n ? `is-${level.toLowerCase()}` : "is-none"}>
-                            {level[0]} {n}
+      {node.subgroups && (
+        <section className="sys-map" style={{ "--cols": node.subgroups.length } as CSSProperties}>
+          {node.subgroups.map((group) => {
+            const [name, english] = splitLabel(pick(group.label, lang));
+            return (
+              <div key={name} className="sys-map-col">
+                <h2>
+                  {name}
+                  {english && <small>{english}</small>}
+                </h2>
+                <ul>
+                  {group.items.map((id) => {
+                    const pattern = catalog.nodes.find((n) => n.id === `${node.id}/${id}`);
+                    if (!pattern) return null;
+                    const qs = catalog.items.filter((q) => q.node === pattern.id);
+                    const done = qs.filter((q) => right.includes(q.id)).length;
+                    return (
+                      <li key={id}>
+                        <a
+                          className="sys-map-card"
+                          href={hrefOf({ name: "system", section, item: slug, sub: id })}
+                        >
+                          <strong>{pick(pattern.title, lang)}</strong>
+                          <small>{pick(pattern.summary, lang)}</small>
+                          <span className="sys-map-foot">
+                            <LevelDots questions={qs} lang={lang} />
+                            <span className="sys-map-done">
+                              <span
+                                style={{ width: `${qs.length ? (100 * done) / qs.length : 0}%` }}
+                              />
+                            </span>
+                            <span className="sys-map-count">
+                              {done}/{qs.length}
+                            </span>
                           </span>
-                        );
-                      })}
-                    </span>
-                    <span className="sys-card-foot is-live">
-                      {done}/{qs.length} {w.right}
-                    </span>
-                  </a>
-                </li>
-              );
-            })}
-          </ul>
+                        </a>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            );
+          })}
         </section>
-      ))}
+      )}
+      <p className="sys-legend">
+        {LEVELS.map((level) => (
+          <span key={level}>
+            <i className={`sys-dot is-${level.toLowerCase()}`} />
+            {level}
+          </span>
+        ))}
+        <span>
+          <i className="sys-dot is-none" />
+          {w.none}
+        </span>
+      </p>
 
       {own.length > 0 && (
         <>
-          <h2 className="sys-qs-title">{w.overview}</h2>
+          <h2 className="sys-qs-title">
+            {w.overview}
+            <small>{w.overviewHint}</small>
+          </h2>
           <ByLevel questions={own} lang={lang} onRight={addRight} />
         </>
       )}
@@ -234,7 +327,9 @@ function PatternView({
           {pick(group.title, lang)}
         </a>
       </p>
-      <h1>{pick(node.title, lang)}</h1>
+      <PageTitleRow>
+        <h1>{pick(node.title, lang)}</h1>
+      </PageTitleRow>
       <p className="sys-lead">{pick(node.summary, lang)}</p>
       <Progress
         done={qs.filter((q) => right.includes(q.id)).length}
