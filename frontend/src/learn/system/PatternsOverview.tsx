@@ -1034,7 +1034,12 @@ daily.writeTo("daily_revenue").overwritePartitions()
         <div className="px-aside-lib">
           <h2 className="sx-eyebrow">{w.library}</h2>
           <p>{w.libraryHint}</p>
-          <a href={libraryHref}>{w.explore}</a>
+          <a href={libraryHref}>
+            {w.explore}{" "}
+            <span className="sx-glyph" aria-hidden="true">
+              ›
+            </span>
+          </a>
         </div>
       </aside>
     </div>

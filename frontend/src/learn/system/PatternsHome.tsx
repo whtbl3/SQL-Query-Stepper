@@ -156,6 +156,9 @@ function Library({ catalog, lang }: { catalog: Catalog | null; lang: ContentLang
                   <span className="px-planned">{w.planned}</span>
                 )}
               </span>
+              <span className="px-lib-go" aria-hidden="true">
+                ›
+              </span>
             </a>
           </li>
         ))}

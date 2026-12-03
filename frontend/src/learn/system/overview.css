@@ -341,7 +341,7 @@
 .px-lib-head,
 .ui .px-lib a {
   display: grid;
-  grid-template-columns: 28px minmax(0, 1fr) 96px 96px 140px;
+  grid-template-columns: 28px minmax(0, 1fr) 96px 96px 140px 16px;
   align-items: center;
   gap: 16px;
   padding: 0 12px;
@@ -467,7 +467,7 @@
     display: none;
   }
   .ui .px-lib a {
-    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr) auto 12px;
     gap: 12px;
     padding-block: 12px;
   }
@@ -998,4 +998,9 @@
   .px-anatomy small {
     display: none;
   }
+}
+
+.px-lib-go {
+  color: var(--color-muted);
+  font-size: 16px;
 }

@@ -1973,3 +1973,16 @@ a.sys-card:hover {
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+
+/* Arrow glyphs after links (owner, 2026-12-03): kept, quieter than the text. */
+.sx-glyph {
+  color: var(--color-muted);
+  font-size: 0.85em;
+}
+a:hover .sx-glyph {
+  color: inherit;
+}
+.sx-row-go {
+  color: var(--color-muted);
+  font-size: 16px;
+}

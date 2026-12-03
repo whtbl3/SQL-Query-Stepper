@@ -150,7 +150,10 @@ export function QuestionList({
         <span className="sx-list-count">{w.shown(shown.length, questions.length)}</span>
         {next && (
           <a className="sx-list-start" href={hrefOf(next.id)}>
-            {solved.some((id) => inScope.some((q) => q.id === id)) ? w.resume : w.start}
+            {solved.some((id) => inScope.some((q) => q.id === id)) ? w.resume : w.start}{" "}
+            <span className="sx-glyph" aria-hidden="true">
+              →
+            </span>
           </a>
         )}
       </div>

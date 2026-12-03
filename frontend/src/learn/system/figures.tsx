@@ -211,7 +211,10 @@ export function References({
           <li key={i}>
             {r.url ? (
               <a href={r.url} target="_blank" rel="noreferrer">
-                {r.text}
+                {r.text}{" "}
+                <span className="sx-glyph" aria-hidden="true">
+                  ↗
+                </span>
               </a>
             ) : (
               r.text

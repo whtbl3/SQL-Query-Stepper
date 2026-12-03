@@ -96,7 +96,10 @@ export function Sources({
         {sources.map((s) => (
           <li key={s.url}>
             <a href={s.url} target="_blank" rel="noreferrer">
-              {s.title}
+              {s.title}{" "}
+              <span className="sx-glyph" aria-hidden="true">
+                ↗
+              </span>
             </a>
             {s.note && <small>{s.note}</small>}
           </li>

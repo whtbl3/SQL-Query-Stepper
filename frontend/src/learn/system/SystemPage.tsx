@@ -299,7 +299,12 @@ function Article({
             <ul className="sx-related">
               {related.map((r) => (
                 <li key={r.href}>
-                  <a href={r.href}>{r.label}</a>
+                  <a href={r.href}>
+                    {r.label}{" "}
+                    <span className="sx-glyph" aria-hidden="true">
+                      ↗
+                    </span>
+                  </a>
                 </li>
               ))}
             </ul>
@@ -424,7 +429,12 @@ function GroupView({
               <h2>{w.why(title)}</h2>
               <Rich text={first} />
             </div>
-            <a href={at("concepts")}>{w.readOverview}</a>
+            <a href={at("concepts")}>
+              {w.readOverview}{" "}
+              <span className="sx-glyph" aria-hidden="true">
+                ›
+              </span>
+            </a>
           </aside>
 
           <div className="sx-section-head">
@@ -461,6 +471,9 @@ function GroupView({
                             >
                               {done} / {qs.length}
                             </span>
+                            <span className="sx-row-go" aria-hidden="true">
+                              ›
+                            </span>
                           </a>
                         </li>
                       );
@@ -480,7 +493,12 @@ function GroupView({
                 <strong>{w.practice}</strong>
                 <small>{w.mixedHint}</small>
               </span>
-              <em>{w.nQuestions(mixed.length)}</em>
+              <em>
+                {w.nQuestions(mixed.length)}{" "}
+                <span className="sx-glyph" aria-hidden="true">
+                  ›
+                </span>
+              </em>
             </a>
             <a href={at("cases")} className="is-primary">
               <span>
@@ -489,6 +507,9 @@ function GroupView({
               </span>
               <em>
                 {cases.length === 1 ? w.minutes(cases[0].minutes) : w.nQuestions(cases.length)}
+                <span className="sx-glyph" aria-hidden="true">
+                  ›
+                </span>
               </em>
             </a>
           </div>
@@ -577,7 +598,10 @@ function PatternView({
         </div>
         {qs.length > 0 && (
           <a className="sx-cta" href={nextUp ? at("questions", nextUp.id) : at("questions")}>
-            {w.practiceButton(qs.length)}
+            {w.practiceButton(qs.length)}{" "}
+            <span className="sx-glyph" aria-hidden="true">
+              ›
+            </span>
           </a>
         )}
       </header>
@@ -636,6 +660,9 @@ function Workspace({
     <main className="ui page sys-page sx-workspace">
       <div className="sx-ws-top">
         <a className="sx-ws-back" href={back.href}>
+          <span className="sx-glyph" aria-hidden="true">
+            ‹
+          </span>{" "}
           {back.label}
         </a>
         {item && <span className="sx-ws-count">{w.questionOf(at + 1, questions.length)}</span>}
@@ -647,6 +674,9 @@ function Workspace({
           <nav className="sx-ws-nav" aria-label={back.label}>
             {prev ? (
               <a href={href(prev.id)} title={pick(prev.title, lang)}>
+                <span className="sx-glyph" aria-hidden="true">
+                  ‹
+                </span>{" "}
                 {w.previous}
               </a>
             ) : (
@@ -659,10 +689,18 @@ function Workspace({
             </span>
             {next ? (
               <a href={href(next.id)} title={pick(next.title, lang)}>
-                {w.next}
+                {w.next}{" "}
+                <span className="sx-glyph" aria-hidden="true">
+                  ›
+                </span>
               </a>
             ) : (
-              <a href={back.href}>{w.backToList}</a>
+              <a href={back.href}>
+                {w.backToList}{" "}
+                <span className="sx-glyph" aria-hidden="true">
+                  ›
+                </span>
+              </a>
             )}
           </nav>
         </>
