@@ -7506,5 +7506,1118 @@
     ]
    }
   ]
+ },
+ "sys-st-hp-layout": {
+  "explain": {
+   "vi": "Báo cáo ngày cần một nhóm trong 30 nhóm dữ liệu thay vì cả tháng. Chia theo giờ vẫn phải đọc đủ 24 giờ cho báo cáo và làm tăng số nhóm khi writer nhỏ. Chia theo khách hàng hỗ trợ workload phụ nhưng tạo nhiều nhóm và không loại được khách hàng nào cho báo cáo toàn ngày. Kích thước 40 GB chỉ là dung lượng ứng viên trung bình, không phải lượng I/O đo được."
+  },
+  "tradeoff": {
+   "vi": "Chọn ngày làm giảm chi phí báo cáo chính nhưng không tối ưu tìm khách hàng xuyên ngày."
+  },
+  "changes_when": {
+   "vi": "Nếu phần lớn lượt đọc chuyển sang khoảng một giờ và lượng ghi đủ lớn, có thể đánh giá lại layout giờ."
+  },
+  "follow_up": {
+   "vi": "Bạn sẽ đo những chỉ số nào trước khi chuyển layout?"
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Chọn partition key từ predicate và cardinality."
+  },
+  "tags": [
+   "pattern:horizontal-partitioner",
+   "tool:iceberg"
+  ],
+  "correct": [
+   3
+  ],
+  "why": [
+   {
+    "vi": "Cardinality lớn và không khớp predicate chính."
+   },
+   {
+    "vi": "Không giảm phạm vi ngày so với nhóm ngày, tăng số nhóm nhỏ."
+   },
+   {
+    "vi": "Thỏa ít nhóm nhưng kém khả năng loại ngày ở cấp partition."
+   },
+   {
+    "vi": "Giảm phạm vi ứng viên cho đa số lượt đọc mà không chia theo từng khách hàng."
+   }
+  ]
+ },
+ "sys-st-hp-boundary": {
+  "explain": {
+   "vi": "Giao dịch thuộc ngày 15 theo event time dù tới sau nửa đêm. Khoảng nửa mở bao gồm mọi thời điểm từ 00:00 ngày 15 đến ngay trước 00:00 ngày 16, kể cả phần giây lẻ. Định tuyến theo ngày nhận chuyển dòng sang phạm vi khác và sửa nhầm revision. Job cần công bố lại ngày 15 theo quy tắc cập nhật đã thống nhất, không thay đổi định nghĩa báo cáo."
+  },
+  "tradeoff": {
+   "vi": "Định tuyến theo ngày sự kiện đòi hỏi cơ chế sửa partition lịch sử khi có dữ liệu muộn."
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Áp dụng khoảng nửa mở và đúng ngày nghiệp vụ."
+  },
+  "tags": [
+   "pattern:horizontal-partitioner",
+   "tool:postgresql"
+  ],
+  "correct": [
+   2
+  ],
+  "why": [
+   {
+    "vi": "Điều kiện kết thúc loại mất 0,750 giây."
+   },
+   {
+    "vi": "Bao gồm cả biên đầu ngày kế tiếp."
+   },
+   {
+    "vi": "Khoảng nửa mở giữ trọn ngày nghiệp vụ."
+   },
+   {
+    "vi": "Ngày nhận không phải ngày tài chính."
+   }
+  ]
+ },
+ "sys-st-hp-evolution": {
+  "explain": {
+   "vi": "Partition evolution thay đổi metadata định tuyến ghi mới, không viết lại 1.200 GB file lịch sử. Iceberg lập kế hoạch trên từng spec khi truy vấn cột gốc, vì vậy không cần buộc tất cả file chuyển ngay. Đọc lịch sử vẫn có thể phải mở phạm vi rộng hơn. Đo riêng file cũ và mới giúp xác định giá trị của rewrite mà không đánh đồng một thay đổi metadata với cải thiện vật lý."
+  },
+  "tradeoff": {
+   "vi": "Chấp nhận nhiều layout cùng tồn tại để tránh chi phí migration tức thời."
+  },
+  "spoken": {
+   "vi": "Tôi sẽ đổi spec cho dữ liệu ghi mới trước. Reader vẫn lọc theo cột thời gian gốc. File tháng cũ chưa tự đổi sang file ngày nên tôi sẽ đo riêng phần lịch sử. Chỉ khi chi phí đọc giảm đủ bù chi phí ghi lại thì tôi mới lên lịch rewrite."
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Phân biệt evolution metadata và rewrite file."
+  },
+  "tags": [
+   "pattern:horizontal-partitioner",
+   "tool:iceberg"
+  ],
+  "correct": [
+   1
+  ],
+  "why": [
+   {
+    "vi": "Consumer mất lịch sử nếu không kết hợp hai bảng."
+   },
+   {
+    "vi": "Cho phép các spec cùng tồn tại và giữ kết quả."
+   },
+   {
+    "vi": "Vi phạm ngân sách và yêu cầu không dừng đọc."
+   },
+   {
+    "vi": "Bỏ phạm vi file cũ khi đọc."
+   }
+  ]
+ },
+ "sys-st-vp-split": {
+  "explain": {
+   "vi": "Tách nhóm thường đọc khỏi payload lớn giúp job giám sát chỉ mở phần lõi, khoảng 1 GB theo mô hình byte thô. Phần chẩn đoán vẫn tồn tại với cùng khóa mẫu nên điều tra có thể ghép lại. Khóa thiết bị không xác định duy nhất một mẫu và bản mới nhất không thay thế lịch sử. Vì chưa đổi được JSON, lợi ích column projection của định dạng cột chưa giải quyết được ràng buộc này."
+  },
+  "tradeoff": {
+   "vi": "Phần lõi nhẹ hơn nhưng truy vấn đầy đủ cần join và lưu thêm khóa."
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Nhận ra tách vật lý phù hợp workload đọc lệch."
+  },
+  "tags": [
+   "pattern:vertical-partitioner",
+   "tool:parquet"
+  ],
+  "correct": [
+   1
+  ],
+  "why": [
+   {
+    "vi": "Không giảm payload cần đọc cho dashboard."
+   },
+   {
+    "vi": "Khóa đúng grain, bỏ payload không cần cho đa số lượt đọc."
+   },
+   {
+    "vi": "Nhiều mẫu một thiết bị làm phép join nhân dòng."
+   },
+   {
+    "vi": "Làm mất khả năng dựng mẫu lịch sử."
+   }
+  ]
+ },
+ "sys-st-vp-publish": {
+  "explain": {
+   "vi": "`sample_id` duy nhất chỉ bảo đảm cardinality, không bảo đảm hai bản ghi thuộc cùng revision. Khi kho độc lập không có transaction chung, hai commit có thể xảy ra ở hai thời điểm. Con trỏ công bố một cặp phiên bản đã xác minh giúp reader tiếp tục dùng 4/4 trong thời gian sửa và chuyển sang 5/5 khi cả hai sẵn sàng. Cần duy trì retention và reader tuân thủ con trỏ đó."
+  },
+  "tradeoff": {
+   "vi": "Giữ phiên bản cũ và thêm con trỏ làm tăng storage và công việc điều phối."
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Thiết kế công bố cặp revision đồng bộ."
+  },
+  "tags": [
+   "pattern:vertical-partitioner",
+   "tool:postgresql"
+  ],
+  "correct": [
+   1
+  ],
+  "why": [
+   {
+    "vi": "Left join không sửa được trường hợp chi tiết sai revision nhưng vẫn khớp ID."
+   },
+   {
+    "vi": "Reader chỉ lấy cặp đã xác minh."
+   },
+   {
+    "vi": "Công bố cặp không tương ứng cùng nguồn."
+   },
+   {
+    "vi": "Lần cập nhật kế tiếp có thể tạo lệch revision lại."
+   }
+  ]
+ },
+ "sys-st-vp-columnar": {
+  "explain": {
+   "vi": "Parquet lưu các cột thành những phần riêng trong row group, nên reader phù hợp có thể bỏ qua payload không được yêu cầu. Phép thử đã xác nhận SLA trên một bảng, và hai nhóm không có vòng đời khác nhau. Tách thêm bảng có thể tối ưu trường hợp khác nhưng trong đề này làm tăng coordination và rủi ro lệch revision mà không có nhu cầu đã đo. Giữ một layout đáp ứng cả hai loại đọc."
+  },
+  "tradeoff": {
+   "vi": "Giữ một bảng không tạo được refresh độc lập cho diagnostics nếu yêu cầu thay đổi sau này."
+  },
+  "spoken": {
+   "vi": "Tôi sẽ giữ một bảng vì phép thử projection đã đạt SLA. Hai nhóm thuộc tính cũng không có chu kỳ cập nhật riêng. Tách bảng lúc này sẽ thêm phép join và rủi ro lệch phiên bản. Nếu workload thay đổi, tôi sẽ đo lại chi phí trước khi tách."
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "So sánh tách bảng với column projection theo workload."
+  },
+  "tags": [
+   "pattern:vertical-partitioner",
+   "tool:parquet"
+  ],
+  "correct": [
+   0
+  ],
+  "why": [
+   {
+    "vi": "Đáp ứng SLA đã đo với một ranh giới công bố."
+   },
+   {
+    "vi": "Thêm nhiều layout và không tận dụng phép đo projection đã đạt."
+   },
+   {
+    "vi": "Cũng cần quản lý hai sản phẩm công bố."
+   },
+   {
+    "vi": "Thiết kế hợp lý khi có vòng đời riêng nhưng vượt ngân sách công bố."
+   }
+  ]
+ },
+ "sys-st-bk-equality": {
+  "explain": {
+   "vi": "Bucket ánh xạ hai triệu ID vào số nhóm hữu hạn, không cần một partition riêng cho mỗi ID. Equality có thể xác định bucket ứng viên theo transform của Iceberg. Vì nhiều ID chia sẻ bucket, predicate gốc vẫn phải được áp dụng cho dữ liệu. Con số 600 chia 64 chỉ cho mức trung bình trong mô hình byte đều; thực tế cần đo dung lượng từng bucket và số file mở."
+  },
+  "tradeoff": {
+   "vi": "Bucketing làm lookup theo khóa có cơ hội đọc ít hơn nhưng không tối ưu khoảng ID liên tiếp."
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Phân biệt hash grouping với partition theo từng key."
+  },
+  "tags": [
+   "pattern:bucket",
+   "tool:iceberg"
+  ],
+  "correct": [
+   1
+  ],
+  "why": [
+   {
+    "vi": "Compaction không giảm số nhóm identity khác nhau."
+   },
+   {
+    "vi": "Số nhóm bị giới hạn và reader còn lọc các khóa cùng bucket."
+   },
+   {
+    "vi": "Không tạo nhóm theo khách hàng và lookup không có ngày phải xét mọi ngày."
+   },
+   {
+    "vi": "Không bảo đảm ID chỉ nằm trong một file."
+   }
+  ]
+ },
+ "sys-st-bk-old-spec": {
+  "explain": {
+   "vi": "Spec của file cũ không thay đổi khi metadata bảng chọn 64 bucket cho file mới. Việc tính một đường dẫn từ spec mới bỏ qua nhóm file được tổ chức trước đó. Reader Iceberg tương thích sẽ lập kế hoạch theo metadata của từng spec và áp dụng predicate gốc cho các dòng. Cách này tránh yêu cầu rewrite tức thì nhưng cần xác nhận dịch vụ sử dụng đúng snapshot và engine tương thích."
+  },
+  "tradeoff": {
+   "vi": "Multiple spec làm việc lập kế hoạch và đo hiệu quả phức tạp hơn trong thời gian chuyển tiếp."
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Đọc đúng dữ liệu tồn tại dưới nhiều partition spec."
+  },
+  "tags": [
+   "pattern:bucket",
+   "tool:iceberg"
+  ],
+  "correct": [
+   3
+  ],
+  "why": [
+   {
+    "vi": "Không bảo đảm ánh xạ nhóm đúng khi N thay đổi."
+   },
+   {
+    "vi": "Bỏ các file được ghi dưới spec 64."
+   },
+   {
+    "vi": "Đúng về layout nhưng trái thời hạn và ngân sách."
+   },
+   {
+    "vi": "Đọc đủ file cũ và mới mà không rewrite ngay."
+   }
+  ]
+ },
+ "sys-st-bk-skew": {
+  "explain": {
+   "vi": "Hash phân phối các khóa khác nhau nhưng không chia một giá trị thành nhiều nhóm. Khách hàng chiếm 180 GB sẽ vẫn tạo tải lớn nếu chỉ tăng N. Predicate ngày của lookup nóng cung cấp một chiều phân vùng độc lập. Kết hợp ngày với bucket có thể thu hẹp tập ứng viên, nhưng tăng số nhóm và file đối với workload xuyên ngày. Cần đo cả hai loại trước khi triển khai."
+  },
+  "tradeoff": {
+   "vi": "Chiều ngày làm tăng số tổ hợp partition và có thể tạo file nhỏ khi lưu lượng thấp."
+  },
+  "spoken": {
+   "vi": "Tôi không kỳ vọng thêm bucket sẽ chia nhỏ một khách hàng. Khóa này vẫn vào một nhóm trong mỗi spec. Vì lookup nóng luôn có điều kiện ngày, tôi sẽ thử kết hợp ngày với bucket. Tôi cũng đo số file nhỏ và tác động đến lookup xuyên ngày."
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Nhận ra hash không chia nhỏ hot key."
+  },
+  "tags": [
+   "pattern:bucket",
+   "tool:iceberg"
+  ],
+  "correct": [
+   0
+  ],
+  "why": [
+   {
+    "vi": "Tạo thêm biên lọc ngày mà giữ nhóm hash theo khách hàng."
+   },
+   {
+    "vi": "Một khóa vẫn nằm trong một bucket nên tăng N không tạo biên lọc ngày cho khách nóng."
+   },
+   {
+    "vi": "Có thể cải thiện lookup nóng nhưng bỏ layout phục vụ lookup xuyên ngày."
+   },
+   {
+    "vi": "Khách nóng đã nằm cùng bucket, sort theo ID không sử dụng predicate ngày."
+   }
+  ]
+ },
+ "sys-st-so-range": {
+  "explain": {
+   "vi": "Điều kiện lọc giờ giao với bounds của cả 24 file nên chỉ sắp xếp các dòng trong từng file không đủ. Cần thay đổi tập dòng nằm trong mỗi file để giảm độ chồng lấn giữa các miền thời gian. Kết quả lý tưởng là một file mỗi giờ, nhưng số file thực tế tùy phân phối và kích thước đầu ra. Sau rewrite phải kiểm tra metadata và kế hoạch đọc."
+  },
+  "tradeoff": {
+   "vi": "Rewrite có thể tăng CPU, shuffle và chi phí ghi trước khi tiết kiệm lượt đọc."
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Chọn cách tổ chức file có khoảng thời gian hẹp."
+  },
+  "tags": [
+   "pattern:sorter",
+   "tool:iceberg"
+  ],
+  "correct": [
+   1
+  ],
+  "why": [
+   {
+    "vi": "Không thu hẹp khoảng của file lịch sử."
+   },
+   {
+    "vi": "Tạo điều kiện cho file pruning theo khoảng giờ."
+   },
+   {
+    "vi": "Khóa dẫn đầu không khớp predicate chỉ theo giờ."
+   },
+   {
+    "vi": "Bounds của mỗi file không đổi."
+   }
+  ]
+ },
+ "sys-st-so-metadata": {
+  "explain": {
+   "vi": "Sort order là thông tin định hướng layout ghi, không phải bằng chứng rằng file đã được tổ chức lại. Những file có bounds rộng vẫn là ứng viên cho truy vấn giờ. Rewrite theo khóa thời gian cho phạm vi cần cải thiện mới có thể thay đổi miền giá trị của file. Cần kiểm tra số file thực sự rewrite và bounds đầu ra thay vì coi procedure thành công là mọi file đã đạt mục tiêu."
+  },
+  "tradeoff": {
+   "vi": "Rewrite lịch sử tạo thêm chi phí bảo trì và không nên thực hiện toàn bảng nếu chỉ một phần cần cải thiện."
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Phân biệt sort order metadata với layout thực tế."
+  },
+  "tags": [
+   "pattern:sorter",
+   "tool:iceberg"
+  ],
+  "correct": [
+   0
+  ],
+  "why": [
+   {
+    "vi": "Tác động đến layout của file đã chọn."
+   },
+   {
+    "vi": "Compaction theo kích thước không chứng minh clustering theo giờ."
+   },
+   {
+    "vi": "Sort kết quả không tổ chức lại file lưu trữ."
+   },
+   {
+    "vi": "Không thay đổi tập dòng trong file."
+   }
+  ]
+ },
+ "sys-st-so-leading": {
+  "explain": {
+   "vi": "Khi mỗi thiết bị xuất hiện cả ngày, thứ tự ưu tiên thiết bị có thể tạo nhiều file với khoảng thời gian rộng. Thứ tự ưu tiên thời gian phù hợp hơn với phần lớn query chỉ lọc giờ, nhưng cần phân phối và đóng file hợp lý mới tạo được bounds hẹp. Không thể giữ hai bản nên chọn phép thử theo workload chính và đo cả mức suy giảm ở lookup phụ trước khi quyết định."
+  },
+  "tradeoff": {
+   "vi": "Layout ưu tiên thời gian có thể kém hữu ích cho lookup một thiết bị trên nhiều ngày."
+  },
+  "spoken": {
+   "vi": "Tôi ưu tiên khóa thời gian vì phần lớn truy vấn chỉ lọc giờ. Chỉ khai báo thứ tự ghi chưa đủ để chứng minh file đã hẹp khoảng. Tôi sẽ kiểm tra bounds và số file ứng viên sau rewrite. Sau đó tôi so chi phí bảo trì với lợi ích đọc của cả hai workload."
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Chọn sort key dựa trên predicate, không dựa số cột."
+  },
+  "tags": [
+   "pattern:sorter",
+   "tool:iceberg"
+  ],
+  "correct": [
+   3
+  ],
+  "why": [
+   {
+    "vi": "Không bảo đảm miền file hẹp nếu tập dòng không đổi."
+   },
+   {
+    "vi": "Tối ưu workload phụ, mỗi miền thiết bị có thể giao mọi giờ."
+   },
+   {
+    "vi": "Thiết kế hợp lý nhưng vượt ngân sách hai bản vật lý."
+   },
+   {
+    "vi": "Khớp predicate chính và vẫn kiểm tra tác động phụ."
+   }
+  ]
+ },
+ "sys-st-me-candidates": {
+  "explain": {
+   "vi": "F1 có giới hạn trên nhỏ hơn 6.000 nên không thể chứa giá trị cần tìm. F2 chỉ có khả năng khớp vì khoảng của nó bao phủ giá trị đó. F3 thiếu thống kê nên không có căn cứ loại. Reader giữ F2 và F3, sau đó áp dụng predicate trên các dòng thực tế. Đây là pruning bảo thủ: loại được ứng viên không thể khớp nhưng không suy diễn kết quả từ metadata."
+  },
+  "tradeoff": {
+   "vi": "Metadata thiếu làm tăng I/O, nhưng đọc thêm file an toàn hơn bỏ nhầm giao dịch."
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Loại tối đa file không thể khớp bằng bounds bảo thủ."
+  },
+  "tags": [
+   "pattern:metadata-enhancer",
+   "tool:iceberg"
+  ],
+  "correct": [
+   0
+  ],
+  "why": [
+   {
+    "vi": "Loại đúng file chắc chắn không khớp."
+   },
+   {
+    "vi": "F3 có thể chứa kết quả."
+   },
+   {
+    "vi": "An toàn nhưng không tận dụng việc F1 chắc chắn không khớp."
+   },
+   {
+    "vi": "Đọc file không thể khớp và bỏ file chưa biết."
+   }
+  ]
+ },
+ "sys-st-me-stale": {
+  "explain": {
+   "vi": "Upper bound 2.000 chỉ có nghĩa đối với nội dung F1 cũ. Sau khi file bị thay, cache metadata dù chưa hết TTL vẫn có thể khiến query bỏ giao dịch 6.000. Dùng file bất biến và công bố một revision chứa đúng file cùng metrics giúp reader không ghép nhầm. Nếu bounds chưa có hoặc không xác minh được, reader phải giữ file ứng viên thay vì cố prune dựa vào metadata cũ."
+  },
+  "tradeoff": {
+   "vi": "Giữ file bất biến và revision metadata làm tăng storage và yêu cầu bảo trì vòng đời."
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Ngăn false exclusion bằng version-bound metrics."
+  },
+  "tags": [
+   "pattern:metadata-enhancer",
+   "tool:iceberg"
+  ],
+  "correct": [
+   2
+  ],
+  "why": [
+   {
+    "vi": "Thứ tự ngược cũng tạo khoảng lệch giữa file và metadata."
+   },
+   {
+    "vi": "Vẫn có cửa sổ loại nhầm."
+   },
+   {
+    "vi": "Loại bỏ cửa sổ ghép nội dung mới với bounds cũ."
+   },
+   {
+    "vi": "Ghép file và metadata khác revision."
+   }
+  ]
+ },
+ "sys-st-me-budget": {
+  "explain": {
+   "vi": "Metrics không thay đổi vị trí của các dòng. Nếu miền tiền trong mỗi file quá rộng, giới hạn chính xác hơn cũng có thể không loại thêm ứng viên. Thử clustering cho partition đại diện và thu thập metrics phù hợp với predicate giúp đo lợi ích thực sự của cả layout lẫn metadata. Chọn mode cho từng cột theo nhu cầu tránh tốn ngân sách cho chuỗi dài không được lọc, đồng thời vẫn giữ quy tắc pruning bảo thủ."
+  },
+  "tradeoff": {
+   "vi": "Clustering và metrics đều có chi phí ghi; chỉ triển khai nếu lượt đọc lặp đủ bù chi phí."
+  },
+  "spoken": {
+   "vi": "Tôi sẽ đo miền giá trị của file trước khi tăng độ chi tiết thống kê. Nếu các miền quá rộng, thống kê chính xác hơn cũng không giúp loại nhiều file. Tôi thử clustering theo tiền trên một partition đại diện. Tôi chỉ thu thập thêm metrics ở những cột có lợi ích đã đo."
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Cân bằng metrics mode, layout và hiệu quả pruning."
+  },
+  "tags": [
+   "pattern:metadata-enhancer",
+   "tool:iceberg"
+  ],
+  "correct": [
+   2
+  ],
+  "why": [
+   {
+    "vi": "File membership không chứng minh nội dung không khớp."
+   },
+   {
+    "vi": "Không đánh giá chi phí predicate chính."
+   },
+   {
+    "vi": "Thu hẹp miền file và giữ metadata tập trung vào workload."
+   },
+   {
+    "vi": "Vượt ngân sách và miền chính xác vẫn có thể rất rộng."
+   }
+  ]
+ },
+ "sys-st-dm-work": {
+  "explain": {
+   "vi": "Mỗi giờ có 60 phép tổng hợp giống nhau, tương ứng 2.400 giây tính lớn theo mô hình đơn giản. Sáu refresh mất khoảng 240 giây, trước khi tính các chi phí phụ. Materialized view giữ kết quả nên các phiên đọc không cần lặp toàn bộ phép tính. Lịch 10 phút có biên cho SLA 15 phút, nhưng phải giám sát mốc nguồn thực tế và lỗi refresh thay vì chỉ dựa vào lịch."
+  },
+  "tradeoff": {
+   "vi": "Materialization thêm chi phí refresh và storage, đổi lại query đọc ít computation hơn."
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Chọn lưu kết quả có refresh thay cho phép tính lặp."
+  },
+  "tags": [
+   "pattern:dataset-materializer",
+   "tool:postgresql"
+  ],
+  "correct": [
+   0
+  ],
+  "why": [
+   {
+    "vi": "Tái sử dụng kết quả và kiểm tra freshness."
+   },
+   {
+    "vi": "Không loại phép tổng hợp lặp."
+   },
+   {
+    "vi": "Vượt ngưỡng độ mới 15 phút."
+   },
+   {
+    "vi": "View thường không tự lưu kết quả đã tính."
+   }
+  ]
+ },
+ "sys-st-dm-concurrent": {
+  "explain": {
+   "vi": "PostgreSQL 16 yêu cầu view đã có dữ liệu và một unique index phù hợp bao phủ mọi dòng để dùng CONCURRENTLY. Index theo cửa hàng đơn lẻ không đúng grain; partial index không đáp ứng điều kiện. Index trên cả ngày và cửa hàng giúp dùng concurrent refresh, giữ khả năng SELECT đồng thời. Phép refresh vẫn thay toàn bộ nội dung và một view chỉ có một refresh tại một thời điểm."
+  },
+  "tradeoff": {
+   "vi": "Concurrent refresh có điều kiện index và có thể tốn thêm tài nguyên so với refresh thông thường."
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Xác định điều kiện dùng concurrent refresh."
+  },
+  "tags": [
+   "pattern:dataset-materializer",
+   "tool:postgresql"
+  ],
+  "correct": [
+   2
+  ],
+  "why": [
+   {
+    "vi": "Cửa hàng có nhiều ngày nên khóa không duy nhất."
+   },
+   {
+    "vi": "Index chỉ bao phủ một phần dòng không đáp ứng điều kiện."
+   },
+   {
+    "vi": "Đáp ứng điều kiện và không khóa các SELECT khỏi view."
+   },
+   {
+    "vi": "Refresh mặc định có thể khóa SELECT."
+   }
+  ]
+ },
+ "sys-st-dm-stale": {
+  "explain": {
+   "vi": "Độ mới thuộc về revision dữ liệu mà dashboard đọc, không phải lịch của orchestrator. Lần 08:10 thất bại nên cutoff vẫn là 08:00; lúc 08:16 đã vượt 15 phút. Giữ bản cũ với cảnh báo là lựa chọn được nghiệp vụ cho phép. Retry cần công bố kết quả và mốc nguồn tương ứng, không sửa timestamp độc lập để làm trạng thái trông mới trong khi giá trị chưa thay đổi."
+  },
+  "tradeoff": {
+   "vi": "Phục vụ bản stale giữ tính sẵn sàng nhưng người dùng phải nhận biết và không dùng nó như dữ liệu mới."
+  },
+  "spoken": {
+   "vi": "Tôi đo độ mới theo dữ liệu đã công bố, không theo lịch chạy. Lần 08:10 thất bại nên cutoff vẫn là 08:00. Tôi cho dashboard đọc bản cũ kèm cảnh báo stale như nghiệp vụ cho phép. Khi refresh thành công, tôi mới chuyển mốc cùng revision mới."
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Thiết kế freshness contract theo mốc nguồn đã công bố."
+  },
+  "tags": [
+   "pattern:dataset-materializer",
+   "tool:postgresql"
+  ],
+  "correct": [
+   2
+  ],
+  "why": [
+   {
+    "vi": "Mốc kích hoạt không chứng minh dữ liệu nguồn đã được đọc."
+   },
+   {
+    "vi": "SELECT thành công không làm dữ liệu mới hơn."
+   },
+   {
+    "vi": "Đo đúng tuổi nguồn và đáp ứng chế độ hiển thị cho phép."
+   },
+   {
+    "vi": "Tuổi dữ liệu đã vượt 15 phút lúc 08:16."
+   }
+  ]
+ },
+ "sys-st-mf-replay": {
+  "explain": {
+   "vi": "Yêu cầu là phát lại đúng phiên bản đã duyệt chứ không phải nạp mọi file hợp lệ đang có. Listing mới trả 122 file vì có hai correction thuộc revision khác. Manifest r7 chỉ định 120 đường dẫn bất biến, vì vậy có thể dựng lại đúng input trong thời gian retention. Việc chống lặp ở đích là contract riêng đã được đề xử lý; danh sách cố định không tự cung cấp bảo đảm đó."
+  },
+  "tradeoff": {
+   "vi": "Giữ manifest và file bất biến làm tăng công việc quản lý phiên bản và retention."
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Cố định input membership cho retry."
+  },
+  "tags": [
+   "pattern:manifest",
+   "tool:redshift"
+  ],
+  "correct": [
+   1
+  ],
+  "why": [
+   {
+    "vi": "Thay đổi tập file đã duyệt."
+   },
+   {
+    "vi": "Cố định input đúng revision."
+   },
+   {
+    "vi": "Hai correction cũng thuộc ngày này."
+   },
+   {
+    "vi": "Input và identity batch không còn khớp."
+   }
+  ]
+ },
+ "sys-st-mf-required": {
+  "explain": {
+   "vi": "Mandatory mặc định false nên không thể dùng một lần COPY thành công để chứng minh đủ mọi file r7. Đặt true cho từng file bắt buộc và xác minh danh sách không lặp giúp thực thi hợp đồng đầu vào. File correction thuộc revision khác không phải bản thay thế tương đương. Khi thiếu file, phải phục hồi đúng nội dung hoặc dừng công bố; kích thước tổng gần 12 GB không chứng minh membership đúng."
+  },
+  "tradeoff": {
+   "vi": "Chính sách bắt buộc làm giảm khả năng công bố khi nguồn thiếu nhưng tránh phát hành batch không đầy đủ."
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Phân biệt mandatory flag, completeness và duplicate paths."
+  },
+  "tags": [
+   "pattern:manifest",
+   "tool:redshift"
+  ],
+  "correct": [
+   0
+  ],
+  "why": [
+   {
+    "vi": "Buộc thiếu file là lỗi và giữ đúng input."
+   },
+   {
+    "vi": "Nạp dữ liệu sai revision."
+   },
+   {
+    "vi": "Chính file cần bắt buộc lại được bỏ qua."
+   },
+   {
+    "vi": "Không kiểm soát đủ file bắt buộc."
+   }
+  ]
+ },
+ "sys-st-mf-commit": {
+  "explain": {
+   "vi": "Manifest chỉ giữ nguyên danh sách input. Nếu COPY đã commit nhưng phản hồi mất, append lại vẫn tạo tác động lần hai. Với ledger và ghi đích cùng transaction, trạng thái hoàn thành có thể phản ánh chính commit đó; cơ chế loại chạy trùng cần ngăn hai attempt cùng qua bước kiểm tra. Phạm vi batch identity bảo vệ dữ liệu nhà cung cấp khác, khác với việc xóa toàn bộ ngày trước khi nạp lại."
+  },
+  "tradeoff": {
+   "vi": "Transaction và cơ chế phối hợp theo batch làm tăng độ phức tạp nhưng bảo vệ retry trong phạm vi đúng."
+  },
+  "spoken": {
+   "vi": "Tôi sẽ giữ manifest r7 làm identity của tập đầu vào. Khi mất phản hồi, tôi kiểm tra ledger thay vì append lại ngay. Ledger và dữ liệu phải commit cùng nhau, đồng thời cần loại các lần chạy chồng nhau. Tôi không xóa toàn ngày vì vẫn có batch của nhà cung cấp khác."
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Tách identity đầu vào và idempotent write."
+  },
+  "tags": [
+   "pattern:manifest",
+   "tool:redshift"
+  ],
+  "correct": [
+   2
+  ],
+  "why": [
+   {
+    "vi": "Input đủ không chứng minh đích chưa có dữ liệu."
+   },
+   {
+    "vi": "Xóa dữ liệu của nhà cung cấp khác."
+   },
+   {
+    "vi": "Bảo vệ tác động ghi theo batch mà không xóa batch khác."
+   },
+   {
+    "vi": "Mất phản hồi sau commit để lại khoảng trống trước ledger."
+   }
+  ]
+ },
+ "sys-st-no-entity": {
+  "explain": {
+   "vi": "Tên hiện tại và vùng được xác định bởi store_id trong hợp đồng này, nên một dòng stores có thể phục vụ mọi dòng hàng của cửa hàng. Giá bán lại phụ thuộc vào từng giao dịch, không chỉ product_id. Đặt giá thực tế ở order_lines giữ nguyên doanh thu lịch sử khi giá danh mục đổi. Mô hình giảm phạm vi cập nhật tên từ 12.000 xuống một dòng nhưng cần phép join khi đọc."
+  },
+  "tradeoff": {
+   "vi": "Tách thực thể giảm dữ liệu lặp nhưng báo cáo cần tham chiếu tên hiện tại phải join."
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Đặt thuộc tính ở thực thể xác định nó."
+  },
+  "tags": [
+   "pattern:normalizer",
+   "tool:postgresql"
+  ],
+  "correct": [
+   3
+  ],
+  "why": [
+   {
+    "vi": "Không giảm lặp tên, thay đổi nghĩa giá bán."
+   },
+   {
+    "vi": "Giá danh mục thay đổi sẽ làm sai doanh thu lịch sử."
+   },
+   {
+    "vi": "Vẫn phải sửa 12.000 tên lặp."
+   },
+   {
+    "vi": "Đúng phụ thuộc và grain."
+   }
+  ]
+ },
+ "sys-st-no-keys": {
+  "explain": {
+   "vi": "Join một dòng hàng với hai dòng stores làm dòng giao dịch xuất hiện hai lần, do đó tổng tiền tăng. Đề yêu cầu một tên hiện tại nên cần xác định bản ghi đúng từ nguồn có trách nhiệm, không chọn tùy ý. Primary key trên store_id ngăn hai bản ghi cùng khóa; foreign key bảo vệ tham chiếu. Sau sửa phải đối soát lại số dòng và tổng tiền theo grain dòng hàng."
+  },
+  "tradeoff": {
+   "vi": "Constraint có chi phí xác minh và duy trì nhưng giảm rủi ro dữ liệu trùng hoặc mất tham chiếu."
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Bảo vệ cardinality và tham chiếu khi chuẩn hóa."
+  },
+  "tags": [
+   "pattern:normalizer",
+   "tool:postgresql"
+  ],
+  "correct": [
+   3
+  ],
+  "why": [
+   {
+    "vi": "Vẫn cho phép nhiều dòng tham chiếu trên một store_id."
+   },
+   {
+    "vi": "Không giải quyết ambiguity và có thể loại dòng hàng hợp lệ."
+   },
+   {
+    "vi": "Tổng có thể cân nhưng tên nghiệp vụ và grain vẫn sai."
+   },
+   {
+    "vi": "Bảo vệ cardinality của join và tính tham chiếu."
+   }
+  ]
+ },
+ "sys-st-no-history": {
+  "explain": {
+   "vi": "Chuẩn hóa không có nghĩa chỉ lưu trạng thái mới nhất của mọi thực thể. Khi tên tại thời điểm bán là một dữ kiện bắt buộc, lịch sử hiệu lực hoặc version tham chiếu phải còn tồn tại. Mỗi giao dịch cần khớp tối đa một version theo thời điểm, đồng thời báo cáo hiện tại dùng trạng thái hiện hành. Giá thực tế vẫn ở grain dòng hàng và không bị cập nhật bởi thay đổi tên."
+  },
+  "tradeoff": {
+   "vi": "Lịch sử version làm tăng dữ liệu và độ phức tạp temporal join so với mô hình current-only."
+  },
+  "spoken": {
+   "vi": "Tôi giữ riêng trạng thái hiện tại và lịch sử tên cửa hàng. Mỗi dòng hàng phải có mốc thời gian hoặc version tham chiếu để tìm đúng tên lúc bán. Tôi sẽ kiểm tra các khoảng hiệu lực không chồng lấn. Giá giao dịch vẫn thuộc dòng hàng, không bị thay bởi giá danh mục mới."
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Phân biệt current entity với lịch sử thuộc tính."
+  },
+  "tags": [
+   "pattern:normalizer",
+   "tool:postgresql"
+  ],
+  "correct": [
+   3
+  ],
+  "why": [
+   {
+    "vi": "Ghi đè tên tại thời điểm bán."
+   },
+   {
+    "vi": "Không còn dữ kiện lịch sử để tra đúng."
+   },
+   {
+    "vi": "Không ràng buộc version phù hợp thời điểm giao dịch."
+   },
+   {
+    "vi": "Đáp ứng cả hai nghĩa thời gian."
+   }
+  ]
+ },
+ "sys-st-de-grain": {
+  "explain": {
+   "vi": "Bảng phục vụ có thể giảm số join khi đọc bằng cách sao chép thuộc tính từ nguồn chuẩn hóa. Tuy nhiên, thuộc tính danh mục phải đại diện thời điểm bán, trong khi vùng cửa hàng cần revision hiện tại. Hai hợp đồng này không thể thay bằng một quy tắc lấy latest chung. Grain một line_id đòi hỏi mỗi lookup nguồn có tối đa một kết quả phù hợp; nếu không, phép tổng doanh thu sẽ bị nhân."
+  },
+  "tradeoff": {
+   "vi": "Sao chép giúp đọc thuận tiện hơn nhưng cần cập nhật vùng và kiểm tra consistency theo revision."
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Sao chép thuộc tính có chủ đích mà giữ grain."
+  },
+  "tags": [
+   "pattern:denormalizer",
+   "tool:postgresql"
+  ],
+  "correct": [
+   2
+  ],
+  "why": [
+   {
+    "vi": "Nhiều version có thể nhân dòng và doanh thu."
+   },
+   {
+    "vi": "Sai yêu cầu category tại lúc bán."
+   },
+   {
+    "vi": "Giữ grain và hai semantics thời gian."
+   },
+   {
+    "vi": "Sai yêu cầu vùng hiện tại."
+   }
+  ]
+ },
+ "sys-st-de-partial": {
+  "explain": {
+   "vi": "Vùng hiện tại phải nhất quán trong toàn bộ phạm vi 50.000 dòng của cửa hàng. Công bố từng phần làm báo cáo chia cùng thực thể vào hai nhóm. Vì hợp đồng cho phép đọc bản cũ trong 30 phút, có thể giữ revision North hoàn chỉnh trong lúc sửa, xác minh phạm vi rồi chuyển sang revision Central. Không cập nhật cutoff nếu correction chưa được công bố, và cần cảnh báo khi vượt SLA."
+  },
+  "tradeoff": {
+   "vi": "Giữ revision cũ và staging tăng dung lượng tạm thời nhưng tránh hiển thị trạng thái lai."
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Công bố đủ phạm vi correction trước khi thay revision."
+  },
+  "tags": [
+   "pattern:denormalizer",
+   "tool:postgresql"
+  ],
+  "correct": [
+   0
+  ],
+  "why": [
+   {
+    "vi": "Đáp ứng yêu cầu nhất quán trong thời gian cho phép."
+   },
+   {
+    "vi": "Áp dụng nghĩa vùng tại lúc bán thay vì vùng hiện tại."
+   },
+   {
+    "vi": "Bản final không nhất quán dù chưa hết SLA."
+   },
+   {
+    "vi": "Không tận dụng chế độ giữ bản cũ; nếu cần sẵn sàng thì gây gián đoạn."
+   }
+  ]
+ },
+ "sys-st-de-alternative": {
+  "explain": {
+   "vi": "Dashboard không cần từng dòng hàng nên một bảng sao chép 20 triệu dòng là phạm vi lớn hơn nhu cầu. Aggregate đã tính trước có thể giữ các chiều đúng nghiệp vụ trong số nhóm nhỏ hơn, trong khi nguồn chuẩn hóa tiếp tục phục vụ điều tra chi tiết. Thiết kế phải làm mới vùng hiện tại trong SLA, không thay category lịch sử bằng category hiện tại. Cần đo chi phí refresh để xác nhận phương án thực sự khả thi."
+  },
+  "tradeoff": {
+   "vi": "Aggregate giảm khả năng truy vấn tùy ý so với bảng chi tiết nên phải giữ đường đọc nguồn cho điều tra."
+  },
+  "spoken": {
+   "vi": "Tôi chọn grain nhỏ nhất đáp ứng dashboard, không sao chép 20 triệu dòng nếu không cần. Nguồn chuẩn hóa vẫn phục vụ điều tra chi tiết. Tôi giữ category tại lúc bán và cập nhật vùng hiện tại theo revision. Sau đó tôi kiểm tra thời gian refresh và độ mới trước khi cam kết SLA."
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Chọn materialization ở grain nhỏ hơn khi không cần chi tiết."
+  },
+  "tags": [
+   "pattern:denormalizer",
+   "tool:postgresql"
+  ],
+  "correct": [
+   1
+  ],
+  "why": [
+   {
+    "vi": "Vượt ngân sách dù phù hợp truy vấn chi tiết."
+   },
+   {
+    "vi": "Giảm storage và computation phù hợp query."
+   },
+   {
+    "vi": "Sai nghĩa category tại lúc bán."
+   },
+   {
+    "vi": "Không giải quyết chi phí tính lặp và SLA."
+   }
+  ]
+ },
+ "sys-st-mixed": {
+  "explain": {
+   "vi": "Ba vấn đề nằm ở các ranh giới khác nhau. Metadata của file giúp loại ứng viên khi có bằng chứng không khớp, nhưng F3 chưa có bằng chứng như vậy. Manifest giữ tập file của một revision, còn tác động ghi khi retry phải được bảo vệ riêng. Với materialized view, một lần refresh thất bại không tiến cutoff của bản đã công bố; tại 08:16 dữ liệu từ 08:00 đã vượt SLA 15 phút."
+  },
+  "tradeoff": {
+   "vi": "Đọc thêm file, giữ revision và báo stale có chi phí vận hành nhưng bảo toàn contract."
+  },
+  "kind": "multi",
+  "objective": {
+   "vi": "Phân biệt cơ chế chọn file, identity đầu vào và freshness."
+  },
+  "tags": [
+   "pattern:metadata-enhancer",
+   "pattern:manifest",
+   "pattern:dataset-materializer",
+   "tool:iceberg",
+   "tool:redshift",
+   "tool:postgresql"
+  ],
+  "correct": [
+   0,
+   1,
+   3
+  ],
+  "why": [
+   {
+    "vi": "Không có bounds hợp lệ để chứng minh F3 không khớp."
+   },
+   {
+    "vi": "Cố định membership nhưng không gán bảo đảm idempotent cho manifest."
+   },
+   {
+    "vi": "Cảnh báo không khắc phục việc bỏ sót giao dịch."
+   },
+   {
+    "vi": "Tuổi dữ liệu vượt 15 phút."
+   },
+   {
+    "vi": "Thay đổi tập input đã duyệt."
+   }
+  ]
+ },
+ "sys-st-case": {
+  "explain": {
+   "vi": "Thiết kế cần tách năm quyết định thay vì tìm một công cụ giải quyết tất cả. Layout ngày giảm ứng viên vật lý mà không đòi rewrite ngay; bounds loại file chắc chắn không khớp. Manifest ổn định tập input, còn ledger và transaction bảo vệ tác động ghi. Nguồn chuẩn hóa giữ nghĩa dữ kiện, aggregate đã tính giảm công việc đọc. Refresh đồng thời bảo vệ khả dụng của SELECT nhưng cutoff phải phản ánh đúng revision đã công bố."
+  },
+  "tradeoff": {
+   "vi": "Thiết kế tiết kiệm công đọc bằng cách tăng công việc quản lý metadata, refresh và publication."
+  },
+  "changes_when": {
+   "vi": "Nếu dashboard cần chi tiết từng dòng hoặc dữ liệu tức thời, cần đánh giá lại bảng phục vụ và refresh."
+  },
+  "follow_up": {
+   "vi": "Bạn sẽ đo byte đọc, độ mới và kiểm tra retry sau mất phản hồi bằng fault injection như thế nào?"
+  },
+  "kind": "case",
+  "objective": {
+   "vi": "Thiết kế layout, reproducibility và mô hình đọc dưới ràng buộc chi phí và tính nhất quán."
+  },
+  "tags": [
+   "pattern:horizontal-partitioner",
+   "pattern:bucket",
+   "pattern:metadata-enhancer",
+   "pattern:manifest",
+   "pattern:dataset-materializer",
+   "pattern:normalizer",
+   "pattern:denormalizer",
+   "tool:iceberg",
+   "tool:redshift",
+   "tool:postgresql"
+  ],
+  "steps": [
+   {
+    "criterion": {
+     "vi": "Chọn layout"
+    },
+    "points": 20,
+    "correct": [
+     0
+    ],
+    "why": [
+     {
+      "vi": "Đáp ứng layout mới mà vẫn đọc lịch sử."
+     },
+     {
+      "vi": "Vượt ngân sách tuần này."
+     },
+     {
+      "vi": "Cardinality tạo quá nhiều nhóm."
+     },
+     {
+      "vi": "Không tối ưu biên lọc chính theo ngày."
+     }
+    ]
+   },
+   {
+    "criterion": {
+     "vi": "Chọn ứng viên"
+    },
+    "points": 20,
+    "correct": [
+     1
+    ],
+    "why": [
+     {
+      "vi": "F3 có thể khớp."
+     },
+     {
+      "vi": "Đúng tập ứng viên tối thiểu an toàn."
+     },
+     {
+      "vi": "Không đạt yêu cầu loại tối đa file chắc chắn không khớp."
+     },
+     {
+      "vi": "Bounds không xác định membership từng dòng."
+     }
+    ]
+   },
+   {
+    "criterion": {
+     "vi": "Giữ input và commit"
+    },
+    "points": 20,
+    "correct": [
+     2
+    ],
+    "why": [
+     {
+      "vi": "Khoảng trống sau commit vẫn có thể gây lặp."
+     },
+     {
+      "vi": "Xóa batch khác trong ngày."
+     },
+     {
+      "vi": "Giữ cả input identity và tác động theo batch."
+     },
+     {
+      "vi": "Input không còn đúng revision đã duyệt."
+     }
+    ]
+   },
+   {
+    "criterion": {
+     "vi": "Chọn mô hình đọc"
+    },
+    "points": 20,
+    "correct": [
+     3
+    ],
+    "why": [
+     {
+      "vi": "Không loại phép tính lặp."
+     },
+     {
+      "vi": "Vượt storage và vẫn tính aggregate lặp."
+     },
+     {
+      "vi": "Sai nghĩa giá giao dịch."
+     },
+     {
+      "vi": "Đúng grain, semantics và storage."
+     }
+    ]
+   },
+   {
+    "criterion": {
+     "vi": "Đảm bảo khả dụng và độ mới"
+    },
+    "points": 20,
+    "correct": [
+     0
+    ],
+    "why": [
+     {
+      "vi": "Đáp ứng đọc đồng thời và freshness."
+     },
+     {
+      "vi": "Refresh mặc định có thể khóa SELECT."
+     },
+     {
+      "vi": "Cutoff không còn phản ánh nguồn kết quả."
+     },
+     {
+      "vi": "Vi phạm giới hạn 15 phút ở 08:16."
+     }
+    ]
+   }
+  ]
  }
 }

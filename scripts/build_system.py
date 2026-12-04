@@ -74,6 +74,15 @@ FIGURES = {
     "security-token-scope",
     "security-secret-rotation",
     "security-workload-identity",
+    "storage-horizontal-pruning",
+    "storage-vertical-columns",
+    "storage-bucket-routing",
+    "storage-sort-ranges",
+    "storage-metadata-bounds",
+    "storage-materialized-refresh",
+    "storage-manifest-replay",
+    "storage-normalized-entities",
+    "storage-denormalized-revisions",
 }
 NODE_KINDS = ("group", "pattern")
 REQUIRED = (
@@ -100,6 +109,7 @@ FAMILY_MODULES = (
     "system_content_data_value",
     "system_content_data_flow",
     "system_content_security",
+    "system_content_storage",
 )
 
 

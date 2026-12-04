@@ -2345,6 +2345,451 @@ const FIGURES: Record<string, (props: { n: number }) => ReactNode> = {
       </p>
     </Fig>
   ),
+  "storage-horizontal-pruning": ({ n }) => (
+    <Fig
+      n={n}
+      caption={{
+        vi: "Predicate theo ngày trên cột gốc loại 29 nhóm ngày trước khi mở file. 40 GB là dung lượng file ứng viên của ngày được chọn, không phải số byte I/O đo được.",
+        en: "A date predicate on the source column rules out 29 day groups before any file is opened. 40 GB is the candidate-file volume of the selected day, not measured I/O.",
+      }}
+    >
+      <Stages
+        items={[
+          { label: "All days", box: <small>30 × 40 GB = 1,200 GB</small> },
+          {
+            label: "Date predicate",
+            box: <code>event_time in [Nov 15, Nov 16)</code>,
+          },
+          { label: "Selected day", box: <strong>40 GB candidates</strong>, tone: "is-ok" },
+        ]}
+      />
+      <div className="rf-gap" />
+      <table className="rf-grid">
+        <thead>
+          <tr>
+            <th>Day group</th>
+            <th>Candidate size</th>
+            <th>Planner decision</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Nov 15</td>
+            <td>40 GB</td>
+            <td className="is-good">kept, rows filtered</td>
+          </tr>
+          <tr>
+            <td>29 other days</td>
+            <td>1,160 GB</td>
+            <td>excluded by partition metadata</td>
+          </tr>
+          <tr>
+            <td className="rf-grid-note" colSpan={3}>
+              projection, file statistics, compression and delete files change the bytes actually
+              read
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </Fig>
+  ),
+  "storage-vertical-columns": ({ n }) => (
+    <Fig
+      n={n}
+      caption={{
+        vi: "Tách bản ghi rộng thành bảng lõi và bảng chi tiết nối bằng sample_id. Giám sát chỉ đọc khoảng 1 GB lõi; người đọc phải lấy một cặp revision đã xác minh, không lấy bản mới nhất của từng bảng.",
+        en: "The wide record splits into a core table and a detail table joined by sample_id. Monitoring reads about 1 GB of core data; readers take a verified revision pair, not the latest version of each table.",
+      }}
+    >
+      <table className="rf-grid">
+        <thead>
+          <tr>
+            <th>Table</th>
+            <th>Per row</th>
+            <th>10M rows (raw)</th>
+            <th>Read by</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Wide record</td>
+            <td>100 B core + 900 B diagnostics</td>
+            <td>10 GB</td>
+            <td>every query</td>
+          </tr>
+          <tr>
+            <td>Core table</td>
+            <td>100 B</td>
+            <td>1 GB</td>
+            <td className="is-good">monitoring (95%)</td>
+          </tr>
+          <tr>
+            <td>Detail table</td>
+            <td>900 B + 8 B key</td>
+            <td>9.08 GB</td>
+            <td>incidents (5%)</td>
+          </tr>
+          <tr>
+            <td className="rf-grid-note" colSpan={4}>
+              join key: <code>sample_id</code> · at most one detail row per sample per revision
+            </td>
+          </tr>
+        </tbody>
+      </table>
+      <div className="rf-gap" />
+      <table className="rf-grid">
+        <thead>
+          <tr>
+            <th>Revision pair (core / detail)</th>
+            <th>Reader result</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>4 / 4 · published pointer</td>
+            <td className="is-good">matching record</td>
+          </tr>
+          <tr>
+            <td>5 / 4 · latest of each table</td>
+            <td className="is-bad">mixed revision record</td>
+          </tr>
+        </tbody>
+      </table>
+    </Fig>
+  ),
+  "storage-bucket-routing": ({ n }) => (
+    <Fig
+      n={n}
+      caption={{
+        vi: "Transform hash ánh xạ khóa khách hàng vào số bucket hữu hạn. Sau khi đổi từ 32 sang 64 bucket, file cũ giữ spec cũ; reader đúng lập kế hoạch trên cả hai spec rồi vẫn lọc customer_id.",
+        en: "The hash transform maps a customer key into a bounded number of buckets. After moving from 32 to 64 buckets, old files keep their old spec; a correct reader plans both specs and still filters customer_id.",
+      }}
+    >
+      <Stages
+        items={[
+          { label: "Customer key", box: <code>customer_id = …</code> },
+          { label: "Hash transform", box: <code>bucket(N, customer_id)</code> },
+          {
+            label: "Candidate buckets",
+            box: <small>one per spec · row filter still applied</small>,
+            tone: "is-ok",
+          },
+        ]}
+      />
+      <div className="rf-gap" />
+      <table className="rf-grid">
+        <thead>
+          <tr>
+            <th>Spec</th>
+            <th>Files</th>
+            <th>Custom reader</th>
+            <th>Iceberg reader</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Old · 32 buckets</td>
+            <td>history</td>
+            <td className="is-bad">skipped (opens new path only)</td>
+            <td className="is-good">planned</td>
+          </tr>
+          <tr>
+            <td>New · 64 buckets</td>
+            <td>new writes</td>
+            <td>read</td>
+            <td className="is-good">planned</td>
+          </tr>
+          <tr>
+            <td className="rf-grid-note" colSpan={4}>
+              balanced estimate: 600 GB / 64 = 9.375 GB per bucket · a hot key stays in one bucket
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </Fig>
+  ),
+  "storage-sort-ranges": ({ n }) => (
+    <Fig
+      n={n}
+      caption={{
+        vi: "Bộ lọc 10:00–11:00 giao với cả 24 file có khoảng thời gian rộng. Chỉ đổi sort order trong metadata hoặc sort bên trong từng file không đổi bounds; rewrite nhóm file mới thu hẹp khoảng (mô hình lý tưởng).",
+        en: "A 10:00–11:00 filter overlaps all 24 files with broad time ranges. A metadata-only sort order change or sorting inside each file leaves the bounds unchanged; rewriting the file group narrows them (ideal layout).",
+      }}
+    >
+      <table className="rf-grid">
+        <thead>
+          <tr>
+            <th>Layout</th>
+            <th>Range per file</th>
+            <th>Candidates 10:00–11:00</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Mixed files</td>
+            <td>00:00–24:00</td>
+            <td className="is-bad">24</td>
+          </tr>
+          <tr>
+            <td>Sort order metadata only</td>
+            <td>00:00–24:00 (old files untouched)</td>
+            <td className="is-bad">24</td>
+          </tr>
+          <tr>
+            <td>Each file sorted in place</td>
+            <td>00:00–24:00 (same rows)</td>
+            <td className="is-bad">24</td>
+          </tr>
+          <tr>
+            <td>Rewritten · ideal layout</td>
+            <td>one hour each</td>
+            <td className="is-good">1</td>
+          </tr>
+        </tbody>
+      </table>
+    </Fig>
+  ),
+  "storage-metadata-bounds": ({ n }) => (
+    <Fig
+      n={n}
+      caption={{
+        vi: "Bounds chỉ chứng minh một file không thể khớp. Tìm 6.000: F1 bị loại, F2 có thể khớp, F3 thiếu thống kê nên phải giữ; predicate vẫn được áp dụng trên các dòng của file còn lại.",
+        en: "Bounds only prove that a file cannot match. Searching for 6,000: F1 is excluded, F2 may match, F3 lacks statistics and is kept; the predicate is still applied to the rows of retained files.",
+      }}
+    >
+      <table className="rf-grid">
+        <thead>
+          <tr>
+            <th>File</th>
+            <th>Lower bound</th>
+            <th>Upper bound</th>
+            <th>Candidate for amount_cents = 6000</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>F1</td>
+            <td>100</td>
+            <td>2000</td>
+            <td>excluded · upper bound below filter</td>
+          </tr>
+          <tr>
+            <td>F2</td>
+            <td>5000</td>
+            <td>9000</td>
+            <td className="is-good">retained · range covers filter</td>
+          </tr>
+          <tr>
+            <td>F3</td>
+            <td>unknown</td>
+            <td>unknown</td>
+            <td className="is-good">retained · no evidence to exclude</td>
+          </tr>
+        </tbody>
+      </table>
+      <p className="rf-branch">
+        <span aria-hidden="true">↳</span> row filter on F2 and F3 · F2 may still return no rows
+      </p>
+    </Fig>
+  ),
+  "storage-materialized-refresh": ({ n }) => (
+    <Fig
+      n={n}
+      caption={{
+        vi: "Sáu lần refresh mỗi giờ thay 60 lần tính lại. Độ mới tính theo mốc nguồn của bản đã công bố: refresh 08:10 lỗi nên lúc 08:16 kết quả vẫn là mốc 08:00 và đã quá 15 phút.",
+        en: "Six refreshes an hour replace 60 recomputations. Freshness follows the source cutoff of the published result: the 08:10 refresh fails, so at 08:16 the result still has the 08:00 cutoff and is past 15 minutes.",
+      }}
+    >
+      <Stages
+        items={[
+          { label: "Source sales", box: <code>sales</code> },
+          { label: "Refresh", box: <small>every 10 min · 40 s full rebuild</small> },
+          {
+            label: "Materialized result",
+            box: <small>60 reads/hour · source cutoff stored</small>,
+            tone: "is-ok",
+          },
+        ]}
+      />
+      <div className="rf-gap" />
+      <table className="rf-grid">
+        <thead>
+          <tr>
+            <th>Time</th>
+            <th>Refresh</th>
+            <th>Source cutoff served</th>
+            <th>Reader status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>08:00</td>
+            <td>succeeds after 40 s</td>
+            <td>08:00</td>
+            <td className="is-good">fresh</td>
+          </tr>
+          <tr>
+            <td>08:10</td>
+            <td className="is-bad">fails</td>
+            <td>08:00</td>
+            <td>fresh (10 min old)</td>
+          </tr>
+          <tr>
+            <td>08:16</td>
+            <td>—</td>
+            <td>08:00</td>
+            <td className="is-bad">stale · warning shown</td>
+          </tr>
+          <tr>
+            <td>08:20</td>
+            <td>succeeds</td>
+            <td>08:20 after publish</td>
+            <td className="is-good">fresh</td>
+          </tr>
+        </tbody>
+      </table>
+    </Fig>
+  ),
+  "storage-manifest-replay": ({ n }) => (
+    <Fig
+      n={n}
+      caption={{
+        vi: "Listing lại prefix lúc retry trả 122 file của hai revision; manifest đóng băng giữ đúng 120 file revision 7. Manifest chỉ xác định tập file đầu vào, không chống ghi lặp ở bảng đích.",
+        en: "Listing the prefix again at retry returns 122 files from two revisions; the frozen manifest keeps exactly the 120 revision 7 files. The manifest defines input membership only; it does not prevent duplicate writes at the destination.",
+      }}
+    >
+      <table className="rf-grid">
+        <thead>
+          <tr>
+            <th>Retry input</th>
+            <th>r7 · 120 files</th>
+            <th>r8 · 2 corrections</th>
+            <th>Total</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Prefix listing</td>
+            <td>included</td>
+            <td className="is-bad">included</td>
+            <td className="is-bad">122 · mixed</td>
+          </tr>
+          <tr>
+            <td>Manifest r7</td>
+            <td>included · mandatory: true</td>
+            <td>not listed</td>
+            <td className="is-good">120 · approved set</td>
+          </tr>
+          <tr>
+            <td className="rf-grid-note" colSpan={4}>
+              duplicate-load protection: batch ledger committed with the data, outside the manifest
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </Fig>
+  ),
+  "storage-normalized-entities": ({ n }) => (
+    <Fig
+      n={n}
+      caption={{
+        vi: "Tên cửa hàng lặp trên 12.000 dòng hàng chuyển về một dòng trong stores. Đổi tên chỉ sửa dòng đó; giá giao dịch vẫn nằm ở dòng hàng nên giá danh mục đổi không làm sai doanh thu cũ.",
+        en: "The store name repeated on 12,000 order lines moves to one row in stores. A rename touches only that row; the transaction price stays on the line, so a catalog price change does not alter past revenue.",
+      }}
+    >
+      <table className="rf-grid">
+        <thead>
+          <tr>
+            <th>Model</th>
+            <th>Where store_name lives</th>
+            <th>Rename touches</th>
+            <th>Transaction price</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Repeated store</td>
+            <td>every order line</td>
+            <td className="is-bad">12,000</td>
+            <td>on the line</td>
+          </tr>
+          <tr>
+            <td>Store entity</td>
+            <td>
+              <code>stores</code> · store_id 17
+            </td>
+            <td className="is-good">1</td>
+            <td className="is-good">
+              on <code>order_lines</code>, unchanged
+            </td>
+          </tr>
+          <tr>
+            <td className="rf-grid-note" colSpan={4}>
+              foreign key: <code>order_lines.store_id</code> → <code>stores.store_id</code> (primary
+              key)
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </Fig>
+  ),
+  "storage-denormalized-revisions": ({ n }) => (
+    <Fig
+      n={n}
+      caption={{
+        vi: "Cửa hàng 17 đổi vùng North → Central. Bản sửa dở 30.000/50.000 dòng không được công bố; người đọc giữ revision cũ nhất quán tới khi đủ 50.000 dòng. Category At Sale không đổi.",
+        en: "Store 17 moves from North to Central. A partial update of 30,000 of 50,000 lines is never published; readers keep the old consistent revision until all 50,000 are done. Category At Sale stays unchanged.",
+      }}
+    >
+      <Stages
+        items={[
+          { label: "Source tables", box: <small>stores · products · categories</small> },
+          { label: "Staging", box: <small>rebuild all 50,000 lines of store 17</small> },
+          {
+            label: "Serving lines",
+            box: <code>sales_enriched</code>,
+            tone: "is-ok",
+          },
+        ]}
+      />
+      <div className="rf-gap" />
+      <table className="rf-grid">
+        <thead>
+          <tr>
+            <th>Time</th>
+            <th>Store 17 lines</th>
+            <th>store_region_current</th>
+            <th>Readers see</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>08:00</td>
+            <td>region change in stores</td>
+            <td>North (published)</td>
+            <td className="is-good">consistent, old</td>
+          </tr>
+          <tr>
+            <td>08:10</td>
+            <td>partial update 30,000 / 50,000</td>
+            <td>North + Central in staging</td>
+            <td>not published</td>
+          </tr>
+          <tr>
+            <td>08:20</td>
+            <td>published revision 50,000</td>
+            <td>Central</td>
+            <td className="is-good">consistent, new</td>
+          </tr>
+          <tr>
+            <td className="rf-grid-note" colSpan={4}>
+              category_at_sale keeps its value in every revision
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </Fig>
+  ),
 };
 
 /** The figure a reading names, or nothing for a name that does not exist. */
