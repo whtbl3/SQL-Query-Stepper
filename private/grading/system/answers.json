@@ -8619,5 +8619,930 @@
     ]
    }
   ]
+ },
+ "sys-dq-awap-input": {
+  "explain": {
+   "vi": "Ba vùng có 75.000 đơn đúng với phạm vi của chúng, nhưng hợp đồng yêu cầu 100.000 đơn từ bốn vùng. Vì thế việc xác định đầy đủ phải xuất phát từ tập nguồn dự kiến, không phải tập file vừa đọc. Khi West chưa hoàn tất, ứng viên chưa đủ điều kiện xử lý theo hợp đồng. Giữ bản công bố cũ tránh thay đổi kết quả bằng một ngày chưa hoàn chỉnh."
+  },
+  "tradeoff": {
+   "vi": "Chờ nguồn đầy đủ làm tăng độ trễ nhưng tránh công bố báo cáo thiếu."
+  },
+  "changes_when": {
+   "vi": "Nếu dashboard cho phép kết quả tạm thời có nhãn, có thể thiết kế một đường công bố riêng."
+  },
+  "follow_up": {
+   "vi": "Bạn phân biệt một vùng thực sự không có đơn với vùng chưa gửi file thế nào?"
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Nhận diện completeness độc lập với dữ liệu thực tế."
+  },
+  "tags": [
+   "pattern:audit-write-audit-publish",
+   "tool:iceberg"
+  ],
+  "correct": [
+   2
+  ],
+  "why": [
+   {
+    "vi": "Công bố tạm thời trái hợp đồng chỉ phục vụ bản đã đủ nguồn."
+   },
+   {
+    "vi": "Thư mục có mặt không chứng minh manifest hoàn tất và revision đúng."
+   },
+   {
+    "vi": "Tập dự kiến độc lập giúp phát hiện West chưa đến."
+   },
+   {
+    "vi": "Các manifest có thể đúng riêng lẻ nhưng thiếu một vùng bắt buộc."
+   }
+  ]
+ },
+ "sys-dq-awap-output": {
+  "explain": {
+   "vi": "S1 không đáp ứng grain của báo cáo dù tất cả nguồn đều có mặt. Phép join đã làm thay đổi số bản ghi, vì vậy cần sửa quan hệ với bảng phân loại theo quy tắc nghiệp vụ rồi tạo snapshot mới. Kiểm tra số dòng, khóa phân biệt và tổng tiền trên S2 trước khi công bố. Không thể tái sử dụng kết quả audit của S1 cho một ứng viên khác."
+  },
+  "tradeoff": {
+   "vi": "Kiểm tra lại tốn thời gian nhưng tránh hợp thức hóa kết quả sai bằng phép gộp tùy tiện."
+  },
+  "changes_when": {
+   "vi": "Nếu grain đích là từng phân loại thay vì từng đơn, các quy tắc đối soát phải đổi."
+  },
+  "follow_up": {
+   "vi": "Bạn sẽ đối chiếu tập order_id của ứng viên với nguồn bằng hai phép anti join như thế nào?"
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Đối chiếu grain và ledger trước publication."
+  },
+  "tags": [
+   "pattern:audit-write-audit-publish",
+   "tool:iceberg"
+  ],
+  "correct": [
+   0
+  ],
+  "why": [
+   {
+    "vi": "Sửa nguyên nhân nhân bản và kiểm tra đúng ứng viên mới."
+   },
+   {
+    "vi": "Tổng có thể khớp nhưng grain và phân loại vẫn sai."
+   },
+   {
+    "vi": "Số dòng đủ có thể che một khóa thiếu và một khóa lặp."
+   },
+   {
+    "vi": "Giá trị đầu tiên chưa có căn cứ nghiệp vụ."
+   }
+  ]
+ },
+ "sys-dq-awap-race": {
+  "explain": {
+   "vi": "Kết quả audit mô tả S2, còn fast_forward tham chiếu head của nhánh nguồn. Nếu một writer thay đổi head giữa lúc kiểm tra và công bố, bản nhìn thấy có thể khác bản được duyệt. Coordinator phải ngăn cả thay đổi ở nhánh ứng viên lẫn thay đổi base trong khoảng ngắn này. Khi điều kiện không còn đúng, đánh giá lại thay vì cưỡng ép công bố một revision cũ."
+  },
+  "tradeoff": {
+   "vi": "Khóa ngắn tăng phối hợp nhưng không buộc khóa suốt thời gian audit."
+  },
+  "changes_when": {
+   "vi": "Nếu nhánh ứng viên bất biến và chỉ có một publisher, giao thức có thể đơn giản hơn."
+  },
+  "follow_up": {
+   "vi": "Bạn lưu bằng chứng gì để biết thao tác công bố đã thành công khi client mất phản hồi?"
+  },
+  "spoken": {
+   "vi": "Tôi gắn audit với snapshot ID. Trước khi công bố, tôi bảo vệ hai head bằng coordinator. Tôi chỉ tiến main khi cả base lẫn ứng viên còn đúng như lúc kiểm tra. Nếu một head thay đổi, tôi sẽ kiểm tra lại thay vì công bố theo tên nhánh."
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Bảo vệ ranh giới kiểm tra và công bố."
+  },
+  "tags": [
+   "pattern:audit-write-audit-publish",
+   "tool:iceberg"
+  ],
+  "correct": [
+   3
+  ],
+  "why": [
+   {
+    "vi": "Không bảo vệ điều kiện main vẫn là base đã kiểm tra."
+   },
+   {
+    "vi": "Khoảng trống giữa kiểm tra và thao tác vẫn cho phép race."
+   },
+   {
+    "vi": "Nhánh ứng viên có thể đổi thành S3 khi không được bảo vệ."
+   },
+   {
+    "vi": "Đồng bộ hóa cả head và base trong phạm vi công bố."
+   }
+  ]
+ },
+ "sys-dq-ce-null": {
+  "explain": {
+   "vi": "CHECK trong PostgreSQL không chỉ chấp nhận biểu thức true mà còn chấp nhận kết quả NULL. Điều kiện `amount >= 0` vì thế không đủ để bảo vệ tính bắt buộc. Thêm kiểm tra `IS NOT NULL` khiến giá trị thiếu không hợp lệ. Tùy chọn NOT VALID cho phép hoãn quét lịch sử nhưng vẫn kiểm tra các lần ghi tiếp theo; 80 dòng cũ phải được xử lý riêng."
+  },
+  "tradeoff": {
+   "vi": "Giữ constraint tại đích tăng chi phí ghi nhưng bảo vệ nhiều đường ghi cùng lúc."
+  },
+  "changes_when": {
+   "vi": "Nếu số âm là refund hợp lệ, cần điều kiện phân loại khác thay vì cấm mọi số âm."
+  },
+  "follow_up": {
+   "vi": "Bạn sẽ xử lý lỗi constraint ở job backfill như thế nào?"
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Phân biệt CHECK và nullability."
+  },
+  "tags": [
+   "pattern:constraints-enforcer",
+   "tool:postgresql"
+  ],
+  "correct": [
+   1
+  ],
+  "why": [
+   {
+    "vi": "Biểu thức không từ chối NULL."
+   },
+   {
+    "vi": "Biểu thức chặn cả hai loại lỗi và không yêu cầu quét ngay."
+   },
+   {
+    "vi": "Quét lịch sử ngay trái giới hạn cửa sổ và có dữ liệu vi phạm."
+   },
+   {
+    "vi": "Job backfill vẫn có thể ghi số âm."
+   }
+  ]
+ },
+ "sys-dq-ce-history": {
+  "explain": {
+   "vi": "NOT VALID có nghĩa là bước kiểm tra các dòng đã tồn tại được hoãn, không phải quy tắc ghi mới bị vô hiệu hóa. Vì vậy kết quả INSERT thử chỉ hỗ trợ trạng thái enforcement. Sửa lịch sử dựa trên sổ nguồn rồi chạy VALIDATE CONSTRAINT để kiểm tra các dòng còn lại. Khi lệnh thành công, mới có bằng chứng toàn bảng đáp ứng quy tắc đã khai báo."
+  },
+  "tradeoff": {
+   "vi": "Quét xác thực dùng tài nguyên và khóa, cần đặt lịch phù hợp."
+  },
+  "changes_when": {
+   "vi": "Nếu lịch sử được chuyển sang bảng ngoại lệ riêng thì phạm vi xác thực bảng chính sẽ khác."
+  },
+  "follow_up": {
+   "vi": "Nếu validation thất bại sau khi đã sửa 80 dòng, bạn điều tra những khả năng nào?"
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Phân biệt enforcement và validation."
+  },
+  "tags": [
+   "pattern:constraints-enforcer",
+   "tool:postgresql"
+  ],
+  "correct": [
+   3
+  ],
+  "why": [
+   {
+    "vi": "Lệnh thất bại không phải chứng cứ lịch sử đạt."
+   },
+   {
+    "vi": "Không có bằng chứng xác thực toàn bộ constraint theo yêu cầu."
+   },
+   {
+    "vi": "INSERT thử không chứng minh lịch sử đạt."
+   },
+   {
+    "vi": "Hai trạng thái có bằng chứng khác nhau."
+   }
+  ]
+ },
+ "sys-dq-ce-grain": {
+  "explain": {
+   "vi": "Grain của bảng là một lần thanh toán, không phải một đơn. Khóa chính payment_id vì vậy bảo vệ đúng identity dù một đơn có nhiều lần thanh toán. Khóa ngoại với order_id bắt buộc bảo vệ quan hệ với orders, còn CHECK bảo vệ miền số tiền tại thời điểm ghi. Tổng tiền theo đơn là quy tắc khác, cần đối soát ở phạm vi tập dòng."
+  },
+  "tradeoff": {
+   "vi": "Khóa ngoại và index phục vụ uniqueness tăng công việc ghi và cần quản lý vòng đời dữ liệu tham chiếu."
+  },
+  "changes_when": {
+   "vi": "Nếu orders nằm ở hệ thống độc lập, phải thiết kế kiểm soát quan hệ và cửa sổ nhất quán khác."
+  },
+  "follow_up": {
+   "vi": "Bạn sẽ tránh tình trạng retry lặp payment_id gây mất dấu sự kiện thế nào?"
+  },
+  "spoken": {
+   "vi": "Tôi bắt đầu từ grain của bảng. Tôi dùng payment_id để nhận diện từng lần thanh toán. Order_id là khóa ngoại chứ không phải identity của bản ghi. Tôi giữ đối soát tổng ở một bước riêng vì đó là quy tắc trên nhiều dòng."
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Chọn grain và phạm vi constraint."
+  },
+  "tags": [
+   "pattern:constraints-enforcer",
+   "tool:postgresql"
+  ],
+  "correct": [
+   0
+  ],
+  "why": [
+   {
+    "vi": "Bảo vệ đúng grain, quan hệ và miền giá trị."
+   },
+   {
+    "vi": "Khóa chính order_id loại bỏ các lần thanh toán hợp lệ khác."
+   },
+   {
+    "vi": "Không ngăn ghi payment tham chiếu đơn chưa tồn tại theo hợp đồng."
+   },
+   {
+    "vi": "Khóa ghép vẫn cho phép một payment_id xuất hiện với order_id khác."
+   }
+  ]
+ },
+ "sys-dq-sce-direction": {
+  "explain": {
+   "vi": "Yêu cầu chính là reader mới giải mã các record do writer cũ tạo. Đây là chiều backward. Vì dữ liệu còn nhiều phiên bản trong log, kiểm tra với phiên bản liền trước không đủ; cần phạm vi transitive. FULL_TRANSITIVE cũng bảo vệ đọc lại nhưng áp thêm yêu cầu reader cũ đọc writer mới, điều mà kế hoạch triển khai đã loại bỏ."
+  },
+  "tradeoff": {
+   "vi": "Chế độ transitive thu hẹp những thay đổi được phép nhưng bảo vệ phạm vi replay."
+  },
+  "changes_when": {
+   "vi": "Nếu không thể nâng cấp consumer trước producer, cần xem xét cả chiều forward."
+  },
+  "follow_up": {
+   "vi": "Bạn kiểm tra schema subject của topic có trùng hợp đồng triển khai không bằng cách nào?"
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Nhận diện hướng schema compatibility."
+  },
+  "tags": [
+   "pattern:schema-compatibility-enforcer",
+   "tool:schema-registry"
+  ],
+  "correct": [
+   1
+  ],
+  "why": [
+   {
+    "vi": "Hướng kiểm tra ngược với yêu cầu đọc lại."
+   },
+   {
+    "vi": "Đáp ứng đúng hướng và phạm vi yêu cầu."
+   },
+   {
+    "vi": "Đáp ứng replay nhưng thêm hướng không cần thiết theo đề."
+   },
+   {
+    "vi": "Hướng đúng nhưng phạm vi chưa bao phủ mọi schema."
+   }
+  ]
+ },
+ "sys-dq-sce-default": {
+  "explain": {
+   "vi": "V3 có thể đọc V2 vì writer V2 chứa zone. Nhưng V1 không có trường này, và reader V3 không còn default nên không thể giải mã theo quy tắc đã nêu. Kiểm tra transitive sẽ phát hiện cặp V3 với V1. Giữ default để đọc lịch sử và kiểm tra giá trị zone khi tạo sự kiện mới giải quyết hai mục tiêu mà không sửa log cũ."
+  },
+  "tradeoff": {
+   "vi": "Giữ default làm consumer phải xử lý trạng thái chưa biết, nhưng không bịa thông tin lịch sử."
+  },
+  "changes_when": {
+   "vi": "Nếu toàn bộ V1 hết retention và không còn replay từ kho khác, có thể đánh giá lại phạm vi hợp đồng."
+  },
+  "follow_up": {
+   "vi": "Bạn sẽ test writer V1 với reader mới bằng dữ liệu fixture như thế nào?"
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Phân tích tương thích không có tính bắc cầu."
+  },
+  "tags": [
+   "pattern:schema-compatibility-enforcer",
+   "tool:schema-registry"
+  ],
+  "correct": [
+   2
+  ],
+  "why": [
+   {
+    "vi": "Chiều forward không đảm bảo reader mới đọc V1."
+   },
+   {
+    "vi": "Producer hiện tại không thay đổi record V1 đã lưu."
+   },
+   {
+    "vi": "Giữ khả năng đọc V1 và kiểm soát nghiệp vụ độc lập."
+   },
+   {
+    "vi": "Giải mã V1 có thể lỗi trước khi ứng dụng xử lý."
+   }
+  ]
+ },
+ "sys-dq-sce-semantics": {
+  "explain": {
+   "vi": "Schema Registry kiểm tra quan hệ giữa các schema, nhưng string có thể chứa cả mã vùng và tên kho. Điều đó không bảo vệ nghĩa mà consumer đang dựa vào. Cần hợp đồng giá trị gắn phiên bản danh mục, kiểm tra trước khi phát và kiểm thử ngữ nghĩa trên dữ liệu đại diện. Vẫn giữ kiểm tra transitive cho khả năng replay vì đây là một ràng buộc độc lập."
+  },
+  "tradeoff": {
+   "vi": "Validation danh mục tạo thêm phụ thuộc và cần xác định cách xử lý khi danh mục không sẵn sàng."
+  },
+  "changes_when": {
+   "vi": "Nếu tên kho là một trường mới được thỏa thuận, có thể thêm trường riêng thay vì thay đổi nghĩa zone."
+  },
+  "follow_up": {
+   "vi": "Bạn quản lý lịch sử version danh mục để replay không đổi kết quả thế nào?"
+  },
+  "spoken": {
+   "vi": "Tôi không xem schema hợp lệ là dữ liệu đúng nghiệp vụ. Tôi giữ kiểm tra tương thích để bảo vệ replay. Tôi định nghĩa zone là mã thuộc danh mục có phiên bản và kiểm tra trước khi phát. Tôi cũng kiểm thử dữ liệu lịch sử để tránh thay đổi kết quả khi đọc lại."
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Thiết kế kiểm soát ngữ nghĩa bên cạnh structural compatibility."
+  },
+  "tags": [
+   "pattern:schema-compatibility-enforcer",
+   "tool:schema-registry"
+  ],
+  "correct": [
+   0
+  ],
+  "why": [
+   {
+    "vi": "Bảo vệ nghĩa trường và khả năng replay."
+   },
+   {
+    "vi": "Độ dài không chứng minh giá trị thuộc danh mục đã version hóa."
+   },
+   {
+    "vi": "Không đáp ứng điều kiện ngăn giá trị sai vào topic chính."
+   },
+   {
+    "vi": "Không phát hiện đổi nghĩa trong cùng kiểu string."
+   }
+  ]
+ },
+ "sys-dq-sm-expand": {
+  "explain": {
+   "vi": "Giữ cột cent cho phép consumer cũ tiếp tục hoạt động. Cột mới phải được duy trì từ cùng giá trị nguồn trong một transaction trước khi lịch sử được chuyển, vì các hóa đơn có thể sửa trong lúc backfill. Sau khi đối soát và consumer sẵn sàng, mới chuyển cách đọc. Đổi tên ngay không tạo khoảng chuyển tiếp và có thể phá cả tên lẫn ý nghĩa trường."
+  },
+  "tradeoff": {
+   "vi": "Hai biểu diễn tạm thời tăng dung lượng và chi phí duy trì bất biến."
+  },
+  "changes_when": {
+   "vi": "Nếu tất cả ứng dụng đồng ý dừng để chuyển đổi đồng bộ, migration trực tiếp có thể hợp lý hơn."
+  },
+  "follow_up": {
+   "vi": "Bạn kiểm tra giới hạn numeric(14,2) trước khi chuyển bằng cách nào?"
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Chọn chiến lược chuyển tiếp không phá consumer cũ."
+  },
+  "tags": [
+   "pattern:schema-migrator",
+   "tool:postgresql"
+  ],
+  "correct": [
+   3
+  ],
+  "why": [
+   {
+    "vi": "Trong lúc backfill, các cập nhật cột cũ có thể khiến hai biểu diễn lệch."
+   },
+   {
+    "vi": "Phá truy vấn cũ ngay khi đổi tên và chưa nói rõ chuyển đơn vị."
+   },
+   {
+    "vi": "Không giữ hai biểu diễn nhất quán khi có hiệu chỉnh trong ngày."
+   },
+   {
+    "vi": "Giữ hợp đồng cũ và xây dựng hợp đồng mới song song."
+   }
+  ]
+ },
+ "sys-dq-sm-race": {
+  "explain": {
+   "vi": "Worker có thể đọc 12.345 cent nhưng writer đã sửa hóa đơn thành 12.500 cent và điền cả hai cột. Ghi kết quả đã tính từ staging sẽ làm hai biểu diễn lệch. UPDATE dẫn xuất trực tiếp từ giá trị trong dòng hiện hành và chỉ xử lý dòng chưa điền giảm nguy cơ này với các writer tuân thủ cùng hợp đồng. Sau đó vẫn cần đối soát."
+  },
+  "tradeoff": {
+   "vi": "Cập nhật theo khoảng giảm thời gian giữ khóa nhưng tạo thêm công việc quản lý tiến độ."
+  },
+  "changes_when": {
+   "vi": "Nếu cột cũ bất biến trong toàn bộ migration, backfill từ snapshot cố định có thể đơn giản hơn."
+  },
+  "follow_up": {
+   "vi": "Bạn xử lý retry một khoảng khi transaction đã commit nhưng worker mất phản hồi ra sao?"
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Tránh ghi đè giá trị mới bằng dữ liệu đã đọc trước."
+  },
+  "tags": [
+   "pattern:schema-migrator",
+   "tool:postgresql"
+  ],
+  "correct": [
+   2
+  ],
+  "why": [
+   {
+    "vi": "Snapshot đọc không bảo vệ lần ghi sau ở transaction khác."
+   },
+   {
+    "vi": "Có thể ghi đè biểu diễn USD mới bằng giá trị cũ."
+   },
+   {
+    "vi": "Không dùng giá trị cents đọc trước và tránh ghi đè dòng đã chuyển."
+   },
+   {
+    "vi": "Khớp identity không chứng minh giá trị cent chưa bị sửa."
+   }
+  ]
+ },
+ "sys-dq-sm-contract": {
+  "explain": {
+   "vi": "Backfill và đối soát thành công chỉ chứng minh biểu diễn mới có dữ liệu đúng theo quy tắc đã kiểm tra. Chúng không chứng minh mọi đường đọc đã chuyển. Consumer chưa xác nhận và tác vụ replay có thể thất bại nếu cột cũ biến mất. Vì vậy cần duy trì hợp đồng cũ đến khi kiểm tra các đường đọc, điều kiện rollback và lên lịch DDL phù hợp."
+  },
+  "tradeoff": {
+   "vi": "Kéo dài thời gian chuyển tiếp tăng chi phí nhưng hạn chế phá hợp đồng đang sử dụng."
+  },
+  "changes_when": {
+   "vi": "Nếu chủ sở hữu chấp thuận kết thúc hỗ trợ phiên bản cũ theo một hợp đồng mới, điều kiện retirement sẽ khác."
+  },
+  "follow_up": {
+   "vi": "Bạn dùng lineage, log truy vấn và xác nhận của owner như ba nguồn bằng chứng ra sao?"
+  },
+  "spoken": {
+   "vi": "Tôi tách hoàn thành backfill khỏi hoàn thành migration. Ngày 30/11 là mốc kế hoạch. Tôi xác nhận từng consumer và tác vụ replay đã chuyển trước khi bỏ cột. Nếu chưa đủ bằng chứng, tôi giữ hai biểu diễn và điều chỉnh lịch thu hẹp."
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Thiết kế điều kiện rút bỏ hợp đồng cũ."
+  },
+  "tags": [
+   "pattern:schema-migrator",
+   "tool:postgresql"
+  ],
+  "correct": [
+   1
+  ],
+  "why": [
+   {
+    "vi": "Khôi phục sau lỗi không đáp ứng yêu cầu không gián đoạn."
+   },
+   {
+    "vi": "Đặt điều kiện retirement theo bằng chứng và phạm vi."
+   },
+   {
+    "vi": "Bỏ sót một đường đọc thuộc hợp đồng."
+   },
+   {
+    "vi": "Cửa sổ quan sát ngắn có thể bỏ sót tác vụ hiếm."
+   }
+  ]
+ },
+ "sys-dq-off-segment": {
+  "explain": {
+   "vi": "Tỷ lệ web là 1% còn partner là 20%, nhưng tỷ lệ tổng thấp do web chiếm phần lớn số dòng. So sánh theo kênh với baseline phù hợp làm lộ hồi quy partner mà ngưỡng tổng bỏ qua. Lưu tử số và mẫu số giúp kiểm tra lại kết quả. Vì NULL vẫn được phép, cảnh báo không cần biến thành điều kiện chặn công bố."
+  },
+  "tradeoff": {
+   "vi": "Tách metric theo kênh tăng số chuỗi cần quản lý nhưng giúp phát hiện hồi quy cục bộ."
+  },
+  "changes_when": {
+   "vi": "Nếu quy tắc partner trở thành điều kiện bắt buộc, cần bổ sung gate thay vì chỉ cảnh báo."
+  },
+  "follow_up": {
+   "vi": "Bạn cảnh báo thế nào nếu kênh chỉ có hai dòng và một dòng NULL?"
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Tính và diễn giải metric theo phân đoạn."
+  },
+  "tags": [
+   "pattern:offline-observer",
+   "tool:postgresql"
+  ],
+  "correct": [
+   1
+  ],
+  "why": [
+   {
+    "vi": "Trái hợp đồng không chặn dữ liệu có NULL."
+   },
+   {
+    "vi": "Phát hiện đúng phân đoạn mà không chặn công bố."
+   },
+   {
+    "vi": "Trung bình không trọng số không phải tỷ lệ tổng và không chỉ rõ kênh."
+   },
+   {
+    "vi": "Bỏ sót hồi quy partner theo yêu cầu phát hiện tự động."
+   }
+  ]
+ },
+ "sys-dq-off-snapshot": {
+  "explain": {
+   "vi": "Một tỷ lệ chỉ có nghĩa khi tử số và mẫu số mô tả cùng tập dòng. Chốt revision 7 cho lần đo loại bỏ sự phụ thuộc vào thời điểm revision 8 được công bố. Lưu identity của bản đo giữ được giá trị lịch sử và cho phép đo revision 8 riêng. Chỉ lưu ngày hoặc thời gian hoàn tất không đủ để chứng minh dữ liệu nào đã được kiểm tra."
+  },
+  "tradeoff": {
+   "vi": "Giữ revision và metric lịch sử cần thêm retention và metadata."
+  },
+  "changes_when": {
+   "vi": "Nếu bảng chỉ cập nhật tại chỗ, cần cơ chế đọc nhất quán và ghi lại bằng chứng phù hợp."
+  },
+  "follow_up": {
+   "vi": "Bạn thiết kế khóa duy nhất cho metric gồm những thuộc tính nào?"
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Định danh tập dữ liệu và bảo vệ tính nhất quán."
+  },
+  "tags": [
+   "pattern:offline-observer",
+   "tool:postgresql"
+  ],
+  "correct": [
+   3
+  ],
+  "why": [
+   {
+    "vi": "Snapshot nhất quán nhưng mất định danh revision theo yêu cầu so sánh."
+   },
+   {
+    "vi": "Có thể trộn revision 7 với 8 giữa hai statement."
+   },
+   {
+    "vi": "Tử số và mẫu số không cùng tập dữ liệu."
+   },
+   {
+    "vi": "Tử và mẫu cùng phạm vi; hai revision được phân biệt."
+   }
+  ]
+ },
+ "sys-dq-off-missing": {
+  "explain": {
+   "vi": "Kênh không xuất hiện trong kết quả có thể do không có dòng hoặc chưa có phép đo. Hai trạng thái cần bằng chứng khác nhau và đều không cho phép suy ra tỷ lệ NULL bằng 0. Đối chiếu danh sách kênh dự kiến, kết quả đọc và trạng thái chạy để ghi đúng trạng thái. Giữ revision giúp tránh dùng metric cũ để kết luận về bản correction."
+  },
+  "tradeoff": {
+   "vi": "Trạng thái rõ ràng làm dashboard phức tạp hơn nhưng giảm cảnh báo sai và sự yên tâm giả."
+  },
+  "changes_when": {
+   "vi": "Nếu không có danh sách kênh dự kiến, cần một hợp đồng coverage trước khi phân biệt kênh vắng."
+  },
+  "follow_up": {
+   "vi": "Bạn đặt SLO về độ mới của chính metric như thế nào?"
+  },
+  "spoken": {
+   "vi": "Tôi không mặc định một metric vắng là bằng không. Tôi đối chiếu danh sách kênh phải có và trạng thái chạy. Nếu mẫu số bằng không, tôi ghi không có dữ liệu; nếu chưa đo, tôi ghi thiếu quan sát. Tôi theo dõi cả revision lẫn hạn hoàn tất của job."
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Phân biệt thiếu quan sát với tỷ lệ bằng không."
+  },
+  "tags": [
+   "pattern:offline-observer",
+   "tool:postgresql"
+  ],
+  "correct": [
+   0
+  ],
+  "why": [
+   {
+    "vi": "Tách không có dữ liệu khỏi không có kết quả đo."
+   },
+   {
+    "vi": "Dùng dữ liệu cũ để kết luận hiện tại dù chưa đo partner."
+   },
+   {
+    "vi": "Trái yêu cầu đường công bố độc lập."
+   },
+   {
+    "vi": "Gán tỷ lệ 0% cho mẫu số chưa biết hoặc bằng 0."
+   }
+  ]
+ },
+ "sys-dq-on-place": {
+  "explain": {
+   "vi": "B42 cần được đo trên 60.000 dòng đi vào sink chứ không phải dữ liệu thô trước khi loại lỗi. Đặt observation sau transform tạo đúng mẫu số, còn số NULL là tử số. Spark báo metric ở điểm hoàn tất epoch khi DataFrame quan sát thực sự được sử dụng. Tỷ lệ 5% cần cảnh báo, nhưng không tự biến thành điều kiện chặn ghi."
+  },
+  "tradeoff": {
+   "vi": "Đo trực tiếp thêm công việc vào query nhưng đáp ứng thời gian phát hiện tốt hơn job cuối ngày."
+  },
+  "changes_when": {
+   "vi": "Nếu chỉ cần phân tích xu hướng theo ngày, có thể tách phép đo sang job độc lập."
+  },
+  "follow_up": {
+   "vi": "Bạn đo chất lượng input bị loại bằng metric bổ sung nào?"
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Xác định mẫu số tại điểm quan sát streaming."
+  },
+  "tags": [
+   "pattern:online-observer",
+   "tool:spark"
+  ],
+  "correct": [
+   2
+  ],
+  "why": [
+   {
+    "vi": "Mẫu số không đúng tập đi vào sink."
+   },
+   {
+    "vi": "Biến cảnh báo thành gate trái hợp đồng cho phép NULL."
+   },
+   {
+    "vi": "Đo đúng phạm vi mà không bắt buộc đọc lại toàn bộ kho."
+   },
+   {
+    "vi": "Không đáp ứng hạn phát hiện hai phút."
+   }
+  ]
+ },
+ "sys-dq-on-identity": {
+  "explain": {
+   "vi": "B42 được gửi lại là cùng phép đo, nên cộng thêm sẽ làm số dòng và số NULL bị nhân đôi. Batch number đơn lẻ không bảo vệ trường hợp pipeline đổi checkpoint hoặc phạm vi quan sát. Cần identity ổn định theo thế hệ và điểm đo, cùng thao tác ghi idempotent. Nếu số đếm khác cho cùng identity, đó là xung đột cần điều tra chứ không nên cộng."
+  },
+  "tradeoff": {
+   "vi": "Khóa và xử lý xung đột làm collector phức tạp hơn nhưng bảo vệ lịch sử."
+  },
+  "changes_when": {
+   "vi": "Nếu metric chỉ dùng để cảnh báo tức thời không giữ lịch sử, vẫn cần kiểm soát cảnh báo lặp phù hợp."
+  },
+  "follow_up": {
+   "vi": "Bạn xác định khi nào cần cấp generation mới cho pipeline như thế nào?"
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Thiết kế khóa metric idempotent."
+  },
+  "tags": [
+   "pattern:online-observer",
+   "tool:spark"
+  ],
+  "correct": [
+   3
+  ],
+  "why": [
+   {
+    "vi": "Thời điểm nhận khác nhau khiến retry thành một bản mới."
+   },
+   {
+    "vi": "Có thể gộp hai lần chạy khác thế hệ cùng ngày."
+   },
+   {
+    "vi": "Khóa đúng nhưng thao tác cộng vẫn làm tăng số đếm khi retry."
+   },
+   {
+    "vi": "Phân biệt phạm vi và tránh cộng lặp phép đo."
+   }
+  ]
+ },
+ "sys-dq-on-deadline": {
+  "explain": {
+   "vi": "Thành công của sink không chứng minh callback hay collector đã lưu phép đo. Khi B42 không đến trong hạn, phải báo thiếu quan sát thay vì kết luận chất lượng tốt. Đối soát theo phạm vi đúng với điểm đo và ghi theo identity có thể phục hồi bằng chứng nếu dữ liệu còn đủ. Đường chính vẫn hoạt động, còn sự cố metric được theo dõi độc lập."
+  },
+  "tradeoff": {
+   "vi": "Đường phục hồi có chi phí nhưng tránh đánh đổi độ mới dữ liệu lấy sự sẵn sàng của collector."
+  },
+  "changes_when": {
+   "vi": "Nếu metric là điều kiện bắt buộc trước công bố, cần thiết kế gate và chính sách khi metric thiếu."
+  },
+  "follow_up": {
+   "vi": "Bạn lưu thông tin nào để đối soát B42 mà không đọc toàn bộ lịch sử?"
+  },
+  "spoken": {
+   "vi": "Tôi tách trạng thái sink khỏi trạng thái quan sát. Nếu hết hai phút chưa có B42, tôi báo thiếu bằng chứng. Tôi giữ identity để đối soát lại đúng phạm vi batch và tránh cộng lặp. Vì hợp đồng cho phép hub NULL, tôi không chặn ghi chỉ vì collector đang lỗi."
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Thiết kế đường cảnh báo có hạn phát hiện."
+  },
+  "tags": [
+   "pattern:online-observer",
+   "tool:spark"
+  ],
+  "correct": [
+   0
+  ],
+  "why": [
+   {
+    "vi": "Đáp ứng độc lập publication và nhận diện thiếu bằng chứng."
+   },
+   {
+    "vi": "Thêm coupling và chặn ghi chính trái hợp đồng."
+   },
+   {
+    "vi": "Sink không chứng minh chất lượng hoặc metric delivery."
+   },
+   {
+    "vi": "Không đáp ứng thời hạn phát hiện sự cố quan sát."
+   }
+  ]
+ },
+ "sys-dq-mixed-contracts": {
+  "explain": {
+   "vi": "Ba pipeline có yêu cầu khác nhau. Payment cần constraint tại ranh giới ghi; shipment cần kiểm tra reader mới trên mọi writer cũ thuộc hợp đồng; customer_shipments cần metric phân đoạn để phát hiện hồi quy mà không chặn dữ liệu hợp lệ. Không thể dùng cùng một trạng thái chất lượng cho cả ba. Chọn cơ chế theo đối tượng kiểm tra, phạm vi dữ liệu và hậu quả khi vi phạm."
+  },
+  "tradeoff": {
+   "vi": "Kết hợp nhiều lớp kiểm soát tăng vận hành nhưng tránh kỳ vọng sai về một cơ chế duy nhất."
+  },
+  "changes_when": {
+   "vi": "Nếu một metric chuyển thành điều kiện bắt buộc, phải bổ sung enforcement phù hợp."
+  },
+  "follow_up": {
+   "vi": "Bạn xây dựng dashboard phân biệt trạng thái enforcement và observation ra sao?"
+  },
+  "kind": "multi",
+  "objective": {
+   "vi": "Phân biệt cấu trúc, enforcement và quan sát."
+  },
+  "tags": [
+   "pattern:data-quality",
+   "tool:postgresql"
+  ],
+  "correct": [
+   0,
+   2,
+   3
+  ],
+  "why": [
+   {
+    "vi": "Bảo vệ bất biến đúng phạm vi."
+   },
+   {
+    "vi": "Không kiểm tra toàn bộ lịch sử."
+   },
+   {
+    "vi": "Bảo vệ đúng phạm vi replay đã nêu."
+   },
+   {
+    "vi": "Đáp ứng hợp đồng quan sát của bảng."
+   },
+   {
+    "vi": "Không phù hợp yêu cầu không chặn publication."
+   }
+  ]
+ },
+ "sys-dq-case": {
+  "explain": {
+   "vi": "Mỗi bước giải quyết một rủi ro khác nhau: công bố ứng viên chưa duyệt, ghi giá trị sai, mất khả năng replay, phá hợp đồng cũ và thiếu quan sát. Bằng chứng phải gắn với đúng snapshot, phạm vi constraint, schema hoặc identity batch. Không giả định các ranh giới này chia sẻ một transaction. Một thiết kế tốt giữ dữ liệu cũ hoặc báo trạng thái thiếu bằng chứng khi điều kiện chưa được xác lập."
+  },
+  "tradeoff": {
+   "vi": "Nhiều lớp kiểm tra tăng chi phí và yêu cầu phối hợp, nhưng mỗi lớp có phạm vi và chính sách lỗi rõ ràng."
+  },
+  "changes_when": {
+   "vi": "Nếu hợp đồng yêu cầu publication đồng bộ nhiều bảng, cần bổ sung điều phối release xuyên dataset."
+  },
+  "follow_up": {
+   "vi": "Bạn sẽ kiểm thử các điểm crash và đường retry tại từng ranh giới như thế nào?"
+  },
+  "spoken": {
+   "vi": "Tôi bắt đầu bằng cách xác định hợp đồng của từng pipeline. Tôi bảo vệ snapshot công bố và bất biến lúc ghi bằng hai cơ chế riêng. Tôi kiểm tra khả năng replay và chỉ rút bỏ schema cũ khi consumer đã sẵn sàng. Tôi giữ đường quan sát độc lập về mặt trạng thái để việc thiếu metric không bị hiểu là dữ liệu sạch."
+  },
+  "kind": "case",
+  "objective": {
+   "vi": "Thiết kế nhiều lớp chất lượng có phạm vi và ranh giới công bố độc lập."
+  },
+  "tags": [
+   "pattern:data-quality",
+   "pattern:audit-write-audit-publish",
+   "pattern:constraints-enforcer",
+   "pattern:schema-compatibility-enforcer",
+   "pattern:schema-migrator",
+   "pattern:online-observer",
+   "tool:iceberg",
+   "tool:postgresql",
+   "tool:spark",
+   "tool:schema-registry"
+  ],
+  "pitfalls": [
+   {
+    "vi": "Đồng nhất audit với constraint."
+   },
+   {
+    "vi": "Coi tương thích schema là đúng ngữ nghĩa."
+   },
+   {
+    "vi": "Coi sink thành công là metric đã lưu."
+   }
+  ],
+  "steps": [
+   {
+    "criterion": {
+     "vi": "Ranh giới công bố"
+    },
+    "points": 20,
+    "correct": [
+     1
+    ],
+    "why": [
+     {
+      "vi": "Chưa kiểm tra grain và tổng theo yêu cầu."
+     },
+     {
+      "vi": "Kiểm tra ứng viên và ranh giới publication đúng phạm vi."
+     },
+     {
+      "vi": "Nhánh audit có thể đổi sau khi kiểm tra."
+     },
+     {
+      "vi": "Có khoảng trống cho writer thay đổi head."
+     }
+    ]
+   },
+   {
+    "criterion": {
+     "vi": "Kiểm soát ghi"
+    },
+    "points": 20,
+    "correct": [
+     3
+    ],
+    "why": [
+     {
+      "vi": "Vượt cửa sổ và không kiểm soát ghi ngay nếu DDL thất bại."
+     },
+     {
+      "vi": "Các đường ghi khác vẫn có thể đưa NULL vào."
+     },
+     {
+      "vi": "Chưa có bằng chứng toàn bảng đáp ứng constraint."
+     },
+     {
+      "vi": "Bảo vệ ghi mới và xác thực lịch sử theo giai đoạn."
+     }
+    ]
+   },
+   {
+    "criterion": {
+     "vi": "Khả năng replay"
+    },
+    "points": 20,
+    "correct": [
+     0
+    ],
+    "why": [
+     {
+      "vi": "Bảo vệ lịch sử và ngữ nghĩa theo hai lớp."
+     },
+     {
+      "vi": "Không kiểm tra giá trị thuộc danh mục."
+     },
+     {
+      "vi": "Áp thêm chiều tương thích không cần thiết."
+     },
+     {
+      "vi": "V3 có thể không đọc V1."
+     }
+    ]
+   },
+   {
+    "criterion": {
+     "vi": "Chuyển đổi biểu diễn"
+    },
+    "points": 20,
+    "correct": [
+     2
+    ],
+    "why": [
+     {
+      "vi": "Không chờ bằng chứng consumer và replay."
+     },
+     {
+      "vi": "Cho đọc biểu diễn chưa chứng minh đầy đủ."
+     },
+     {
+      "vi": "Đủ điều kiện dữ liệu và retirement."
+     },
+     {
+      "vi": "Hiệu chỉnh trong backfill có thể làm lệch biểu diễn."
+     }
+    ]
+   },
+   {
+    "criterion": {
+     "vi": "Hạn cảnh báo"
+    },
+    "points": 20,
+    "correct": [
+     1
+    ],
+    "why": [
+     {
+      "vi": "Bỏ qua hạn hai phút."
+     },
+     {
+      "vi": "Tách delivery metric và dữ liệu, giữ hạn phát hiện."
+     },
+     {
+      "vi": "Vượt ngân sách đọc."
+     },
+     {
+      "vi": "Chặn đường chính trái hợp đồng."
+     }
+    ]
+   }
+  ]
  }
 }

@@ -83,6 +83,12 @@ FIGURES = {
     "storage-manifest-replay",
     "storage-normalized-entities",
     "storage-denormalized-revisions",
+    "dq-awap-gate",
+    "dq-constraints-boundary",
+    "dq-schema-matrix",
+    "dq-schema-transition",
+    "dq-offline-segments",
+    "dq-online-epoch",
 }
 NODE_KINDS = ("group", "pattern")
 REQUIRED = (
@@ -110,6 +116,7 @@ FAMILY_MODULES = (
     "system_content_data_flow",
     "system_content_security",
     "system_content_storage",
+    "system_content_data_quality",
 )
 
 

@@ -2790,6 +2790,319 @@ const FIGURES: Record<string, (props: { n: number }) => ReactNode> = {
       </table>
     </Fig>
   ),
+  "dq-awap-gate": ({ n }) => (
+    <Fig
+      n={n}
+      caption={{
+        vi: "Ứng viên và bản công bố có ranh giới riêng. Kiểm tra đầu vào chờ đủ bốn vùng; kiểm tra đầu ra từ chối S1 vì join nhân 500 đơn. Chỉ S2 đã kiểm tra mới được đưa lên main, trong lúc đó người đọc vẫn thấy S0.",
+        en: "The candidate and the published revision have separate boundaries. The input audit waits for all four regions; the output audit rejects S1 because a join duplicated 500 orders. Only the audited S2 reaches main; until then readers keep S0.",
+      }}
+    >
+      <Stages
+        items={[
+          {
+            label: "Expected inputs",
+            box: <small>4 regions · 100k orders</small>,
+          },
+          { label: "Input audit", box: <small>4 manifests complete</small> },
+          { label: "Candidate", box: <code>audit_1511</code> },
+          { label: "Output audit", box: <small>keys · ledger total</small> },
+          { label: "Main", box: <strong>fast_forward to S2</strong>, tone: "is-ok" },
+        ]}
+      />
+      <div className="rf-gap" />
+      <table className="rf-grid">
+        <thead>
+          <tr>
+            <th>Snapshot</th>
+            <th>Rows</th>
+            <th>Distinct order_id</th>
+            <th>Verdict</th>
+            <th>Readers see</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Main S0</td>
+            <td>—</td>
+            <td>—</td>
+            <td>previous release</td>
+            <td>S0 (dated)</td>
+          </tr>
+          <tr>
+            <td>Candidate S1</td>
+            <td>100,500</td>
+            <td>100,000</td>
+            <td className="is-bad">rejected · join fan-out</td>
+            <td>S0</td>
+          </tr>
+          <tr>
+            <td>Candidate S2</td>
+            <td>100,000</td>
+            <td>100,000</td>
+            <td className="is-good">approved · total matches</td>
+            <td className="is-good">S2 after publish</td>
+          </tr>
+        </tbody>
+      </table>
+    </Fig>
+  ),
+  "dq-constraints-boundary": ({ n }) => (
+    <Fig
+      n={n}
+      caption={{
+        vi: "CHECK NOT VALID kiểm soát mọi lần ghi tiếp theo từ cả ba đường ghi, dù 80 dòng lịch sử chưa được xác thực. Lịch sử chỉ được báo đạt sau khi đối soát và VALIDATE CONSTRAINT thành công.",
+        en: "A NOT VALID check guards every subsequent write from all three writers, even though 80 historical rows are not yet validated. History is reported clean only after reconciliation and a successful VALIDATE CONSTRAINT.",
+      }}
+    >
+      <Stages
+        items={[
+          { label: "Writers", box: <small>App A · App B · Backfill</small> },
+          {
+            label: "Write gate",
+            box: <code>amount IS NOT NULL AND amount &gt;= 0</code>,
+          },
+          { label: "Valid rows", box: <small>accepted</small>, tone: "is-ok" },
+        ]}
+      />
+      <p className="rf-branch">
+        <span aria-hidden="true">↳</span> NULL or negative amount → rejected at write
+      </p>
+      <div className="rf-gap" />
+      <table className="rf-grid">
+        <thead>
+          <tr>
+            <th>Time</th>
+            <th>History (80 invalid rows)</th>
+            <th>New writes</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>08:05</td>
+            <td>check added NOT VALID · not scanned</td>
+            <td className="is-good">enforced</td>
+          </tr>
+          <tr>
+            <td>before 11:00</td>
+            <td>reconciled against the payment ledger</td>
+            <td className="is-good">enforced</td>
+          </tr>
+          <tr>
+            <td>11:00</td>
+            <td className="is-good">VALIDATE CONSTRAINT succeeds · validated</td>
+            <td className="is-good">enforced</td>
+          </tr>
+        </tbody>
+      </table>
+    </Fig>
+  ),
+  "dq-schema-matrix": ({ n }) => (
+    <Fig
+      n={n}
+      caption={{
+        vi: "V3 bỏ default của zone vẫn qua kiểm tra liền kề với V2, nhưng không đọc được V1 còn trong log. Kiểm tra toàn lịch sử (BACKWARD_TRANSITIVE) phát hiện cặp V3 với V1.",
+        en: "V3 drops the zone default and still passes the adjacent check against V2, but cannot read the V1 records still in the log. A historical check (BACKWARD_TRANSITIVE) catches the V3–V1 pair.",
+      }}
+    >
+      <table className="rf-grid">
+        <thead>
+          <tr>
+            <th>Reader \ Writer</th>
+            <th>V1 · shipment_id</th>
+            <th>V2 · + zone</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Reader V2 · zone default UNKNOWN</td>
+            <td className="is-good">yes · default fills zone</td>
+            <td className="is-good">yes</td>
+          </tr>
+          <tr>
+            <td>Reader V3 · zone, no default</td>
+            <td className="is-bad">no · zone missing</td>
+            <td className="is-good">yes</td>
+          </tr>
+          <tr>
+            <td className="rf-grid-note" colSpan={3}>
+              BACKWARD (adjacent): V3 checked against V2 only → passes
+            </td>
+          </tr>
+          <tr>
+            <td className="rf-grid-note" colSpan={3}>
+              BACKWARD_TRANSITIVE (historical): V3 checked against V2 and V1 → rejected
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </Fig>
+  ),
+  "dq-schema-transition": ({ n }) => (
+    <Fig
+      n={n}
+      caption={{
+        vi: "Mở rộng trước, thu hẹp sau: hai biểu diễn cùng tồn tại tới khi dữ liệu đã đối soát và mọi consumer, replay đã xác nhận. Ngày 30/11 là mốc sớm nhất, không phải bằng chứng.",
+        en: "Expand first, contract last: both representations coexist until the data is reconciled and every consumer and replay job has confirmed. November 30 is the earliest date, not evidence.",
+      }}
+    >
+      <table className="rf-grid">
+        <thead>
+          <tr>
+            <th>Phase</th>
+            <th>amount_cents</th>
+            <th>amount_usd</th>
+            <th>Readers</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Legacy</td>
+            <td>authoritative</td>
+            <td>—</td>
+            <td>cents</td>
+          </tr>
+          <tr>
+            <td>Expand</td>
+            <td>authoritative</td>
+            <td>added, nullable</td>
+            <td>cents</td>
+          </tr>
+          <tr>
+            <td>Dual write</td>
+            <td>written</td>
+            <td>written, same transaction</td>
+            <td>cents</td>
+          </tr>
+          <tr>
+            <td>Backfill · reconcile</td>
+            <td>source of UPDATE</td>
+            <td>filled where NULL · 4M rows checked</td>
+            <td>cents</td>
+          </tr>
+          <tr>
+            <td>Consumer cutover</td>
+            <td>kept</td>
+            <td>kept</td>
+            <td>one consumer at a time</td>
+          </tr>
+          <tr>
+            <td>Retire legacy</td>
+            <td className="is-good">dropped only when consumers, replay and rollback confirm</td>
+            <td>kept</td>
+            <td>USD</td>
+          </tr>
+        </tbody>
+      </table>
+      <p className="rf-branch">
+        <span aria-hidden="true">↳</span> a writer that updates only amount_cents → the two columns
+        disagree
+      </p>
+    </Fig>
+  ),
+  "dq-offline-segments": ({ n }) => (
+    <Fig
+      n={n}
+      caption={{
+        vi: "Tỷ lệ tổng 1,95% dưới ngưỡng 3% che khuất partner ở 20% so với baseline 2%. Observer chạy độc lập sau khi công bố, lưu tử số và mẫu số theo kênh và revision, rồi cảnh báo theo kênh.",
+        en: "An overall rate of 1.95%, under the 3% threshold, hides partner at 20% against a 2% baseline. The observer runs independently after publication, stores numerator and denominator per channel and revision, and alerts per channel.",
+      }}
+    >
+      <Stages
+        items={[
+          { label: "Publish", box: <small>revision 7 · Nov 15</small> },
+          { label: "Independent profile", box: <small>02:00 · not a release gate</small> },
+          { label: "Channel alert", box: <strong>partner 20%</strong>, tone: "is-risk" },
+        ]}
+      />
+      <div className="rf-gap" />
+      <table className="rf-grid">
+        <thead>
+          <tr>
+            <th>Channel</th>
+            <th>Rows</th>
+            <th>Null zone</th>
+            <th>Rate</th>
+            <th>Baseline</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Web</td>
+            <td>190,000</td>
+            <td>1,900</td>
+            <td>1%</td>
+            <td>—</td>
+          </tr>
+          <tr>
+            <td>Partner</td>
+            <td>10,000</td>
+            <td>2,000</td>
+            <td className="is-bad">20%</td>
+            <td>2%</td>
+          </tr>
+          <tr>
+            <td>Overall</td>
+            <td>200,000</td>
+            <td>3,900</td>
+            <td>1.95%</td>
+            <td>alert at 3% · no alert</td>
+          </tr>
+        </tbody>
+      </table>
+    </Fig>
+  ),
+  "dq-online-epoch": ({ n }) => (
+    <Fig
+      n={n}
+      caption={{
+        vi: "Phép đo gắn sau transform, trước sink, báo theo từng epoch hoàn tất. Metric đi đường riêng tới collector, không chung transaction với sink: bản gửi lại cùng identity không được cộng, metric chưa đến là thiếu quan sát chứ không phải 0%.",
+        en: "The measurement sits after the transform and before the sink, reported per completed epoch. Metrics travel separately to the collector, outside the sink's transaction: a resend with the same identity is not added, and a missing metric is an unavailable observation, not 0%.",
+      }}
+    >
+      <Stages
+        items={[
+          { label: "Transform", box: <code>scans</code> },
+          { label: "Observe", box: <code>observe("hub_quality", …)</code> },
+          { label: "Existing sink", box: <small>writes continue</small>, tone: "is-ok" },
+        ]}
+      />
+      <p className="rf-branch">
+        <span aria-hidden="true">↳</span> query progress → metric collector → alert above 2%
+      </p>
+      <div className="rf-gap" />
+      <table className="rf-grid">
+        <thead>
+          <tr>
+            <th>Batch B42</th>
+            <th>Rows</th>
+            <th>Null hub_code</th>
+            <th>Collector state</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>First delivery</td>
+            <td>60,000</td>
+            <td>3,000 (5%)</td>
+            <td className="is-good">stored · alert sent</td>
+          </tr>
+          <tr>
+            <td>Duplicate delivery</td>
+            <td>60,000</td>
+            <td>3,000</td>
+            <td className="is-good">same identity · not added</td>
+          </tr>
+          <tr>
+            <td>Not received by 10:03</td>
+            <td>—</td>
+            <td>—</td>
+            <td className="is-bad">unknown · missing observation</td>
+          </tr>
+        </tbody>
+      </table>
+    </Fig>
+  ),
 };
 
 /** The figure a reading names, or nothing for a name that does not exist. */
