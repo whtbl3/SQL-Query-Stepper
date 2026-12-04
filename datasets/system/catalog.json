@@ -3165,6 +3165,282 @@
     "sys-dq-on-identity",
     "sys-dq-on-deadline"
    ]
+  },
+  {
+   "id": "pattern:observability",
+   "kind": "group",
+   "title": {
+    "vi": "Observability"
+   },
+   "summary": {
+    "vi": "Phát hiện bất thường và truy vết nguồn gốc dữ liệu.",
+    "en": "Detect abnormal progress and trace data dependencies."
+   },
+   "reading": {
+    "vi": "Ngày 15/11/2026, một hệ thống giao hàng giả định vẫn báo các job đang hoạt động nhưng bảng vị trí xe không đổi trong tám phút. Sau khi khôi phục, nhóm vận hành phát hiện thêm một partition bị tồn đọng và báo cáo doanh thu giao trễ. Không có một phép kiểm tra duy nhất giải thích cả ba sự cố. Một pipeline có thể chạy đúng mã, xử lý đúng schema và vẫn không mang lại dữ liệu đúng lúc cho người dùng.\n\n## Chọn tín hiệu theo vấn đề\n\nNhóm phát hiện bất thường dữ liệu gồm Flow Interruption Detector và Skew Detector. Nếu nguồn hoặc đích đáng lẽ tiến triển đều mà ngừng cập nhật, hãy quan sát mốc tiến độ thực tế và lịch kỳ vọng. Nếu dữ liệu vẫn đến nhưng lượng dữ liệu khác thường giữa các kỳ hoặc các partition, hãy so sánh với đường cơ sở phù hợp. Không có bản ghi mới chưa chắc là lỗi nếu nguồn được phép im lặng; một partition lớn chưa chắc bất thường nếu cách phân phối đã được chủ hệ thống chấp nhận.\n\nNhóm phát hiện độ trễ gồm Lag Detector và SLA Misses Detector. Lag đo khoảng cách giữa tiến độ nguồn và consumer, còn SLA đo việc hoàn thành cam kết đã định nghĩa. Consumer có thể xử lý mỗi lô rất nhanh nhưng vẫn tụt lại nếu tốc độ đến cao hơn tốc độ xử lý. Ngược lại, một batch có đủ đầu vào ngay từ đầu vẫn có thể công bố trễ do chờ tài nguyên. Cần định nghĩa mốc bắt đầu, mốc kết thúc và phạm vi trách nhiệm trước khi đặt ngưỡng.\n\nNhóm truy vết gồm Dataset Tracker và Fine-Grained Tracker. Chọn cấp dataset khi cần tìm các hệ thống phụ thuộc hoặc chủ sở hữu để phối hợp xử lý. Khi thay đổi một cột hoặc cần giải thích một dòng kết quả, cần thêm quan hệ ở cấp trường hoặc bằng chứng theo từng bản ghi. Một đồ thị thiếu cạnh không chứng minh rằng phụ thuộc không tồn tại.\n\nCác tín hiệu này bổ sung cho Data Quality: kiểm tra chất lượng có thể chặn bản công bố sai, nhưng không tự phát hiện việc bản công bố không bao giờ xuất hiện. Data Flow cung cấp các mốc điều phối; Observability phải nối chúng với bằng chứng dữ liệu thực sự được ghi và người dùng thực sự đọc được.",
+    "en": "On 15 November 2026, a hypothetical delivery platform reports healthy jobs while its vehicle-position table has not advanced for eight minutes. Once ingestion recovers, operators discover a backlog concentrated in one partition and a revenue report that missed its deadline. These are not interchangeable symptoms. A pipeline can execute its code correctly and accept every schema yet fail to deliver useful data when consumers need it.\n\n## Choose the signal before choosing the tool\n\nData Detectors cover the Flow Interruption Detector and Skew Detector. When a normally active source or destination stops advancing, monitor actual progress against an explicit arrival expectation. When data continues to arrive but its volume is unusual across comparable periods or partitions, investigate the distribution rather than relying on an overall total. Silence can be legitimate for an intermittent source, and an uneven partition layout can be intentional. Both detectors need a defensible baseline and a clear definition of the population being observed.\n\nTime Detectors answer different questions. A Lag Detector compares producer progress with consumer progress. An SLA Misses Detector measures whether an agreed completion or latency commitment has been met. A consumer may process each batch within its execution budget while accumulating a backlog because arrivals exceed capacity. A scheduled batch may start with all its input available but publish late after waiting for resources. Define the start and end of the measurement, its scope, and the party accountable before selecting thresholds.\n\nData Lineage covers the Dataset Tracker and Fine-Grained Tracker. Dataset-level relationships support impact analysis and coordination between owners. Column dependencies reveal which upstream fields influence a result; row-level evidence is required for a more precise account of a particular output record. An incomplete lineage graph should communicate its coverage rather than imply that undocumented dependencies cannot exist.\n\nThese patterns complement Data Quality, where an audit may reject an invalid publication but cannot detect a publication that never happens. Data Flow provides orchestration milestones; observability connects those milestones to evidence of durable writes and consumer-visible results. Keeping these distinctions explicit makes alerts actionable and helps teams select a response instead of merely adding another dashboard."
+   },
+   "subgroups": [
+    {
+     "label": {
+      "vi": "Phát hiện bất thường dữ liệu",
+      "en": "Data Detectors"
+     },
+     "items": [
+      "flow-interruption-detector",
+      "skew-detector"
+     ]
+    },
+    {
+     "label": {
+      "vi": "Phát hiện độ trễ",
+      "en": "Time Detectors"
+     },
+     "items": [
+      "lag-detector",
+      "sla-misses-detector"
+     ]
+    },
+    {
+     "label": {
+      "vi": "Truy vết dữ liệu",
+      "en": "Data Lineage"
+     },
+     "items": [
+      "dataset-tracker",
+      "fine-grained-tracker"
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "title": "Prometheus — Query functions",
+     "url": "https://prometheus.io/docs/prometheus/latest/querying/functions/",
+     "note": "time(), absent_over_time() and counter rate semantics."
+    },
+    {
+     "title": "Spark 3.5.6 — Web UI",
+     "url": "https://spark.apache.org/docs/3.5.6/web-ui.html",
+     "note": "Stage task metrics including duration, shuffle read, spill and GC."
+    },
+    {
+     "title": "Kafka 3.9.2 — KafkaConsumer API",
+     "url": "https://kafka.apache.org/39/javadoc/org/apache/kafka/clients/consumer/KafkaConsumer.html",
+     "note": "Position, committed offsets and endOffsets isolation semantics."
+    },
+    {
+     "title": "Airflow 2.10.5 — Tasks",
+     "url": "https://airflow.apache.org/docs/apache-airflow/2.10.5/core-concepts/tasks.html",
+     "note": "Task SLA semantics, execution timeout and exceptions to SLA checking."
+    },
+    {
+     "title": "OpenLineage 1.55.0 — Object Model",
+     "url": "https://openlineage.io/docs/spec/object-model/",
+     "note": "Job, Run, Dataset, namespaces and runtime/design events."
+    },
+    {
+     "title": "OpenLineage 1.55.0 — Column Level Lineage Dataset Facet",
+     "url": "https://openlineage.io/docs/spec/facets/dataset-facets/column_lineage_facet/",
+     "note": "Input fields and DIRECT/INDIRECT transformation types; column lineage representation."
+    }
+   ],
+   "items": [
+    "sys-obs-mixed",
+    "sys-obs-case"
+   ]
+  },
+  {
+   "id": "pattern:observability/flow-interruption-detector",
+   "kind": "pattern",
+   "group": "pattern:observability",
+   "title": {
+    "vi": "Flow Interruption Detector"
+   },
+   "summary": {
+    "vi": "Phát hiện mất tiến độ tại ranh giới dữ liệu.",
+    "en": "Detect stalled data progress at a defined boundary."
+   },
+   "reading": {
+    "vi": "## Bài toán: tiến trình còn sống nhưng đích đứng yên\n\nTrong ví dụ ngày 15/11/2026, luồng `gps_pings` nhận khoảng 2.400 bản ghi mỗi phút và ghi vào `vehicle_positions`. Hợp đồng vận hành yêu cầu có lô dữ liệu mới được công bố ít nhất mỗi hai phút trong giờ hoạt động. Lần công bố cuối diễn ra lúc 09:00. Đến 09:08, nguồn vẫn nhận dữ liệu, tiến trình còn sống và dashboard giám sát CPU không có bất thường. Bảng đích không tiến triển vì nhánh ghi đang gặp lỗi. Một phép kiểm tra chỉ dựa trên trạng thái tiến trình sẽ bỏ sót sự cố này.\n\n## Cơ chế: theo dõi bằng chứng tiến độ\n\nĐặt hai mốc độc lập: thời điểm nguồn nhận dữ liệu mới và thời điểm đích công bố dữ liệu mới thành công. Mốc thứ hai lấy từ bằng chứng ghi bền vững của lô có dữ liệu, không cập nhật khi bắt đầu ghi hoặc khi xử lý một lô rỗng. Nếu lần ghi cuối là 09:00 thì lúc 09:08 tuổi của mốc đã là tám phút. Khi nguồn vẫn tiến và tuổi của mốc đích vượt hai phút, người trực có lý do điều tra đoạn giữa nguồn và đích. Nếu cả hai mốc đều đứng yên, cần kiểm tra lịch hoạt động và phía cung cấp trước khi quy trách nhiệm cho writer.\n\n::fig obs-flow-progress\n\nCó thể xuất `last_publish_timestamp_seconds` dưới dạng gauge chứa thời gian Unix tính bằng giây. Một biểu thức PromQL như `time() - last_publish_timestamp_seconds{dataset=\"vehicle_positions\"} > 120` kiểm tra tuổi dữ liệu; chỉ áp dụng trong khoảng thời gian có kỳ vọng dữ liệu. Nếu series biến mất, phép so sánh không còn phần tử để cảnh báo. Hàm `time()` trả về thời điểm đánh giá biểu thức; ví dụ dùng một series có thẩm quyền cho dataset. Một quy tắc riêng dùng `absent_over_time(last_publish_timestamp_seconds{dataset=\"vehicle_positions\"}[2m])` nhận biết thiếu mẫu trong khoảng đó. Nó không tự chứng minh mất dữ liệu, vì hệ thống thu thập metric cũng có thể hỏng.\n\n## Điều kiện để tín hiệu có ý nghĩa\n\nĐồng hồ phải được đồng bộ đủ tốt so với ngưỡng hai phút. Metric phải mang danh tính dataset nhất quán; nếu nhiều writer cùng xuất metric cần quy tắc tổng hợp theo phạm vi đã cam kết, chẳng hạn từng vùng bắt buộc. Một vùng khỏe không được che vùng ngừng gửi. Người trực cần phân biệt ba trạng thái: tiến độ bình thường, tiến độ đứng yên đã quan sát được và không đủ bằng chứng quan sát. Quy tắc Prometheus có thể dùng `for` để đợi điều kiện duy trì qua các lần đánh giá, nhưng thời gian này cộng thêm vào độ trễ phát hiện. Không đặt `for` hai phút nếu mục tiêu là gửi cảnh báo ngay sau khi tuổi vượt hai phút.\n\n## Khi cơ chế sai\n\n| Thời điểm | Trạng thái | Người đọc thấy gì |\n|---|---|---|\n| 09:00 | Lô cuối được công bố | Vị trí xe cập nhật |\n| 09:03 | Nguồn tiếp tục, đích không tiến | Bảng cũ, tiến trình vẫn khỏe |\n| 09:08 | Metric bị cập nhật nhầm mỗi lần thử ghi | Dashboard báo mới dù bảng vẫn cũ |\n\n## Đánh đổi\n\nVới nguồn không có lịch đều, dùng lịch dự kiến hoặc tín hiệu hoàn tất nghiệp vụ thay vì ép ngưỡng im lặng cố định. Detector không sửa dữ liệu và không xác nhận đầy đủ từng bản ghi; một lô chỉ có một dòng vẫn có thể làm mốc tiến lên. Nếu cần phát hiện thiếu một phần dữ liệu, bổ sung Skew Detector hoặc kiểm tra manifest theo Data Quality. Việc đối chiếu mốc đích từ kho lưu trữ độc lập tốn thêm truy vấn nhưng giúp phát hiện cả lỗi metric. Khi thông báo đến, runbook phải chỉ rõ mốc nguồn, mốc đích và lần quan sát cuối để người trực không phải suy luận từ một đèn đỏ chung.",
+    "en": "## A live process with a frozen destination\n\nConsider a fictional delivery feed on 15 November 2026. `gps_pings` normally delivers approximately 2,400 records per minute to `vehicle_positions`. During operating hours, the data contract requires a new nonempty publication at least every two minutes. The most recent publication occurred at 09:00. At 09:08 the source is still receiving events, the process is alive, and CPU monitoring looks unremarkable. The write path has stopped making progress. A process health check alone therefore misses the incident that matters to consumers.\n\n## Measure the boundary consumers depend on\n\nRecord two independent milestones: the latest arrival at the source and the latest successful publication at the destination. The publication milestone must be backed by durable evidence of a nonempty output batch. Starting a write, retrying it, or completing an empty iteration does not count under this contract. At 09:08, the last publication is eight minutes old. Continued source progress alongside an aging destination identifies the segment that warrants investigation. If neither milestone advances, first examine the expected operating schedule and the source rather than assuming a broken writer.\n\n::fig obs-flow-progress\n\nA gauge named `last_publish_timestamp_seconds` can expose the Unix timestamp of that milestone. The PromQL expression `time() - last_publish_timestamp_seconds{dataset=\"vehicle_positions\"} > 120` measures its age while the arrival contract is active. The `time()` function uses the expression evaluation timestamp. This example assumes one authoritative series for the dataset. A separate expression, `absent_over_time(last_publish_timestamp_seconds{dataset=\"vehicle_positions\"}[2m])`, identifies an absence of samples during the specified interval. An absent series does not itself prove an ingestion outage: the monitoring path may have failed. Treat these as distinct diagnostic outcomes rather than turning missing telemetry into a zero-age value.\n\n## Preconditions and alert timing\n\nClock disagreement must be small relative to the two-minute threshold. Label the metric consistently and define the required reporting scope. If every region must advance, one healthy region must not conceal a frozen one. The monitoring design should distinguish normal progress, observed stagnation, and an unknown state caused by unavailable telemetry. A Prometheus rule can require a sustained condition using its optional `for` clause. This adds detection delay, so choose it against the notification budget, not simply against the data freshness threshold. An independent query of published metadata provides a useful cross-check when application instrumentation is suspect.\n\n## A misleading timeline\n\n| Time | State | Consumer view |\n|---|---|---|\n| 09:00 | Last successful publication | Current positions |\n| 09:03 | Source advances; sink stalls | Old positions despite healthy process |\n| 09:08 | Incorrect metric refreshed on write attempts | Green dashboard, unchanged table |\n\n## Trade-offs and operational boundaries\n\nFor an irregular feed, use a business calendar, a completion manifest, or a defined maximum expected silence rather than a blanket interval. This detector identifies lack of progress; it cannot establish completeness. A publication containing just one record can advance the timestamp even if the rest of the batch is missing. Combine it with a Skew Detector or an explicit completeness audit when consumers require a full population. Polling durable destination metadata adds cost, but it helps distinguish an instrumentation failure from a real delivery failure. The runbook should name the source, destination, last confirmed publication, and last observation time so that operators can begin with evidence instead of a generic red status. A recovered metric should also be reconciled with the publication identity before the incident is closed."
+   },
+   "sources": [
+    {
+     "title": "Prometheus — Query functions",
+     "url": "https://prometheus.io/docs/prometheus/latest/querying/functions/",
+     "note": "time(), absent_over_time() and counter rate semantics."
+    },
+    {
+     "title": "Prometheus — Alerting rules",
+     "url": "https://prometheus.io/docs/prometheus/latest/configuration/alerting_rules/",
+     "note": "Evaluation and optional for duration; pending versus firing."
+    },
+    {
+     "title": "Prometheus — Querying basics",
+     "url": "https://prometheus.io/docs/prometheus/latest/querying/basics/",
+     "note": "Instant selectors, evaluation timestamps and staleness."
+    }
+   ],
+   "items": [
+    "sys-obs-flow-boundary",
+    "sys-obs-flow-missing",
+    "sys-obs-flow-alert-budget"
+   ]
+  },
+  {
+   "id": "pattern:observability/skew-detector",
+   "kind": "pattern",
+   "group": "pattern:observability",
+   "title": {
+    "vi": "Skew Detector"
+   },
+   "summary": {
+    "vi": "So sánh phân bố dữ liệu với kỳ vọng và phân bố công việc.",
+    "en": "Detect abnormal volume or partition imbalance."
+   },
+   "reading": {
+    "vi": "## Bài toán: tổng dữ liệu không kể hết câu chuyện\n\nNgày 15/11/2026, `orders_hourly` trong ví dụ nhận dữ liệu từ bốn vùng. Cùng khung giờ của các Chủ nhật trước, mỗi vùng thường có 25.000 dòng, tổng 100.000. Giờ 09:00–10:00 hôm nay có A=40.000, B=25.000, C=25.000 và D=10.000. Tổng vẫn đúng 100.000 nên phép kiểm tra chỉ so tổng không phát hiện vùng D giảm 60%. Một bài kiểm tra khác trên Spark cũng cho thấy phân bố công việc không đều: một task đọc shuffle 900 MB, còn trung vị các task là 100 MB. Hai dấu hiệu đều là lệch phân bố nhưng không nhất thiết có cùng nguyên nhân.\n\n## Cơ chế: chọn đối tượng và đường cơ sở\n\nĐối với volume, chia số liệu theo vùng và khung giờ nghiệp vụ, sau đó so với đường cơ sở của cùng vùng và cùng loại ngày. Trong kịch bản này dùng 25.000 dòng cho mỗi vùng và ngưỡng sai lệch tuyệt đối lớn hơn 30%. Vùng A tăng 60%, vùng D giảm 60%; B và C không đổi. Cả A và D đáng được điều tra mặc dù tổng không đổi. Ngưỡng là quy tắc vận hành giả định, không phải chứng minh thiếu dữ liệu. Vùng A có thể thực sự tăng đơn, vùng D có thể có sự kiện chưa đến hoặc lỗi nguồn.\n\n::fig obs-skew-distribution\n\nPhép tính minh họa khi tất cả bốn vùng đều đã báo số đếm:\n\n```python\nbaseline = 25000\nobserved = {\"A\": 40000, \"B\": 25000, \"C\": 25000, \"D\": 10000}\nflagged = [r for r, n in observed.items() if abs(n - baseline) / baseline > 0.30]\nassert flagged == [\"A\", \"D\"]\n```\n\nTrong Spark 3.5.6, trang chi tiết stage cho phép xem thời gian task, shuffle read, thời gian GC và spill. Tỷ số 900/100 bằng 9 là dấu hiệu cần kiểm tra phân bố công việc. Phải xem nó cùng thời gian chạy và các chỉ số khác: một task chậm vì GC hoặc chờ mạng không nhất thiết có dữ liệu lệch. Ngược lại, một partition có nhiều bản ghi nhỏ có thể không gây cùng chi phí như số ít bản ghi lớn. Không suy luận tự động rằng thêm executor hay salting sẽ sửa mọi loại skew.\n\n## Điều kiện: so sánh những tập thực sự tương đương\n\nĐường cơ sở cần ghi phiên bản, khung giờ, múi giờ nghiệp vụ và danh sách vùng bắt buộc. Nếu một vùng không gửi metric, không thay giá trị thiếu bằng 0 một cách vô điều kiện. Nếu baseline bằng 0, tỷ lệ phần trăm không xác định; dùng quy tắc tuyệt đối hoặc trạng thái chưa đủ lịch sử. Chỉ so các cửa sổ đã kết thúc theo hợp đồng dữ liệu, hoặc đánh dấu cửa sổ đang mở. Nếu nguồn có chiến dịch tăng trưởng đã biết, điều chỉnh kỳ vọng trước khi dùng cảnh báo. Giữ bằng chứng số đếm và manifest để phân biệt biến động hợp lệ với mất dữ liệu.\n\n## Khi cơ chế sai\n\n| Thời điểm | Trạng thái | Người đọc thấy gì |\n|---|---|---|\n| 09:00 | Mở cửa sổ bốn vùng | Số liệu đang hình thành |\n| 10:00 | A tăng, D giảm, tổng 100.000 | Cảnh báo tổng không kích hoạt |\n| 10:05 | Báo cáo theo vùng được công bố | D thấp bất thường nhưng chưa được giải thích |\n\n## Đánh đổi\n\nĐo theo từng vùng giúp tìm vấn đề nhanh hơn nhưng tăng số series và yêu cầu quản lý đường cơ sở. Với nhiều triệu khóa, không tạo một metric cho mọi khóa; thu thập nhóm quan trọng, phân vị hoặc bảng chẩn đoán riêng. Nếu mục tiêu là biết một vùng hoàn toàn ngừng gửi, Flow Interruption Detector thường đơn giản hơn. Nếu mục tiêu là backlog của consumer, Lag Detector đo trực tiếp hơn. Skew Detector là tín hiệu để đặt câu hỏi, không phải quy tắc tự động loại dữ liệu hay bằng chứng đầy đủ rằng job đã sai. Hành động sửa partition phải dựa trên số liệu xử lý và kiểm tra tính đúng của kết quả.",
+    "en": "## A normal total can hide an abnormal distribution\n\nIn a fictional run on 15 November 2026, `orders_hourly` receives orders from four regions. During the equivalent hour on previous Sundays, each region normally contributes 25,000 rows, producing a total of 100,000. Today's 09:00–10:00 window contains A=40,000, B=25,000, C=25,000 and D=10,000. The total remains 100,000. A total-only volume alert therefore misses a 60% decline in region D. Separately, the Spark stage processing these orders has one task reading 900 MB of shuffle data against a median of 100 MB. These are both distribution anomalies, but they need different diagnostic evidence.\n\n## Choose a comparison population\n\nFor volume monitoring, group counts by region and business hour, then compare each group against its matching historical expectation. In this example the baseline is 25,000 rows per region and the operating rule flags absolute relative deviations greater than 30%. Region A is 60% above baseline and D is 60% below; the other two are unchanged. The threshold is an illustrative policy rather than proof of incomplete data. An actual increase in orders can explain A, while delayed arrival or a source failure might explain D. An operator needs the source's expected population or a reconciliation to distinguish those possibilities.\n\n::fig obs-skew-distribution\n\nThe arithmetic can be checked independently once all four counts are available:\n\n```python\nbaseline = 25000\nobserved = {\"A\": 40000, \"B\": 25000, \"C\": 25000, \"D\": 10000}\nflagged = [r for r, n in observed.items() if abs(n - baseline) / baseline > 0.30]\nassert flagged == [\"A\", \"D\"]\n```\n\nFor execution imbalance, Spark 3.5.6 exposes stage task measurements in its Web UI, including durations, shuffle reads, GC time and spill. Here the largest observed shuffle read is nine times the median. This ratio justifies inspecting the stage, not automatically changing partitioning. A slow task with ordinary input volume may be suffering from GC or network waits; a large input need not have a proportionally long duration. Record counts, bytes and elapsed time capture different dimensions of work. Adding executors or salting keys is a remediation hypothesis, not the definition of the detector.\n\n## Conditions for meaningful comparisons\n\nStore the baseline version, business timezone, hour and required regional membership. Missing telemetry should be represented as unknown unless independent evidence establishes that the count is zero. A zero baseline makes a relative percentage undefined, so use an absolute rule or an insufficient-history state. Compare windows only after their agreed completion boundary, or explicitly mark a window as still open. Known promotions or seasonal changes may require a revised baseline. Retain the observed counts and completeness evidence so the response can distinguish a genuine business change from an upstream incident.\n\n## A missed anomaly\n\n| Time | State | Consumer view |\n|---|---|---|\n| 09:00 | Four-region window opens | Counts are incomplete |\n| 10:00 | A rises, D falls; total is 100,000 | Total-only alert remains quiet |\n| 10:05 | Regional report is published | Region D appears unusually low |\n\n## Trade-offs\n\nRegional monitoring increases diagnostic precision but creates more series and baseline maintenance. For a dataset with millions of distinct keys, consider a limited set of important groups, distribution summaries, or a separate diagnostic table instead of creating one metric series per key. A Flow Interruption Detector is simpler when the question is whether a region has stopped delivering anything. A Lag Detector is better for measuring a consumer's backlog. Skew detection should trigger an investigation, not automatically discard records or declare a failed audit. Any change to the partitioning or execution plan should be justified by measured workload behavior and checked for correctness afterward."
+   },
+   "sources": [
+    {
+     "title": "Spark 3.5.6 — Web UI",
+     "url": "https://spark.apache.org/docs/3.5.6/web-ui.html",
+     "note": "Stage task metrics including duration, shuffle read, spill and GC."
+    }
+   ],
+   "items": [
+    "sys-obs-skew-regions",
+    "sys-obs-skew-missing",
+    "sys-obs-skew-stage"
+   ]
+  },
+  {
+   "id": "pattern:observability/lag-detector",
+   "kind": "pattern",
+   "group": "pattern:observability",
+   "title": {
+    "vi": "Lag Detector"
+   },
+   "summary": {
+    "vi": "Đo khoảng cách giữa tiến độ nguồn và tiến độ consumer.",
+    "en": "Measure the distance between source and consumer progress."
+   },
+   "reading": {
+    "vi": "## Bài toán: xử lý đều nhưng hàng đợi vẫn dài\n\nTrong ví dụ ngày 15/11/2026, nhóm consumer `delivery-indexer` đọc topic `delivery_events` và ghi vào kho phục vụ truy vấn. Lúc 09:00, hai partition P0 và P1 đều có end offset 10.000. Offset đã commit của P0 là 9.900, của P1 là 7.000. Lúc 09:05, end offset đều là 11.000; offset commit lần lượt là 10.900 và 7.500. P0 giữ khoảng cách 100, P1 tăng từ 3.000 lên 3.500. Worker P1 vẫn đang làm việc, nhưng mỗi năm phút chỉ tiến thêm 500 đơn vị offset trong khi nguồn tiến thêm 1.000.\n\n## Cơ chế: đặt các mốc trên cùng một trục\n\nVới từng partition, lấy end offset trừ offset commit của đúng group. Cả hai biểu diễn vị trí tiếp theo theo quy ước của Kafka, vì vậy không cộng thêm một đơn vị. Theo giả định hai lần đo có cùng isolation level và không có reset, kết quả tổng lúc 09:05 là 3.600; lớn nhất là 3.500. Tổng giúp tính mức tồn đọng chung theo đơn vị offset, còn số lớn nhất và danh tính partition giúp định vị nơi bị kẹt.\n\n::fig obs-lag-offsets\n\nKafka 3.9.2 phân biệt vị trí đọc của consumer với vị trí đã commit dùng để phục hồi. Một consumer có thể đã đọc xa hơn vị trí commit. `endOffsets()` mặc định với `read_uncommitted` trả về high watermark; khi dùng `read_committed`, nó trả về last stable offset. Do đó cần đo mốc cuối tương ứng với isolation level thực tế. Không so hai mốc khác loại rồi kết luận consumer chậm. Khoảng cách offset cũng không nhất thiết là số record nghiệp vụ đang chờ: có thể có khoảng trống offset, bản ghi giao dịch bị bỏ qua hoặc bản ghi đã đọc nhưng chưa commit.\n\nTrong một biến thể của lần đo P1 lúc 09:05, giả sử high watermark là 11.000 nhưng giao dịch còn mở làm last stable offset là 10.000. Nếu group dùng `read_committed`, lag tới mốc ổn định là 10.000 − 7.500 = 2.500; phần chênh giữa hai mốc cuối là 1.000 đơn vị offset. Không gộp phần chênh này vào lag chính. Ví dụ Python sau chỉ tính các giá trị minh họa, không gọi broker.\n\n```python\nend_offsets = {\"P0\": 11000, \"P1\": 11000}\ncommitted = {\"P0\": 10900, \"P1\": 7500}\nlag = {p: end_offsets[p] - committed[p] for p in committed}\nassert sum(lag.values()) == 3600\n```\n\n## Điều kiện: tiến độ phải có nghĩa với đích\n\nHợp đồng trong ví dụ yêu cầu commit sau khi dữ liệu tương ứng đã được ghi bền vững; đây là giả định thiết kế chứ không phải tính chất tự động của Kafka. Nếu consumer commit trước khi ghi, lag nhỏ không chứng minh đích mới. Ngược lại, commit thưa có thể làm lag theo commit cao ngay cả khi đích đã tiến. Đo thêm mốc ghi đích và tuổi của lần công bố. Khi group chưa có offset commit, không tùy tiện coi bằng 0; cần biết chính sách khởi tạo và biểu diễn trạng thái chưa xác định. Offset reset hoặc thay đổi partition phải được ghi như một sự kiện điều phối, không trộn với tốc độ xử lý bình thường.\n\n## Khi cơ chế sai\n\n| Thời điểm | Trạng thái | Người đọc thấy gì |\n|---|---|---|\n| 09:00 | P0 cách 100, P1 cách 3.000 | P1 chậm hơn |\n| 09:05 | P1 cách 3.500 | Dữ liệu vùng P1 ngày càng cũ |\n| 09:06 | Dashboard chỉ lấy lag P0 | Hệ thống trông ổn định |\n\n## Đánh đổi\n\nNếu P1 bị giới hạn bởi một khóa nóng, thêm consumer không nhất thiết giải quyết được điểm nghẽn. Hãy đo tốc độ đến và tốc độ ghi đích, kiểm tra phân bố tải, sau đó thử thay đổi phù hợp. Tỷ số lag chia cho tốc độ tiêu thụ chỉ là ước lượng thời gian bắt kịp khi giả định về tốc độ và lượng đến đã được nêu rõ. Nếu dữ liệu đến không ngừng, phải tính tốc độ giảm backlog ròng, không chỉ tốc độ xử lý. Khi cần đo thời gian từ sự kiện đến đích hoặc deadline nghiệp vụ, chuyển sang SLA Misses Detector. Hai detector có thể cùng phát cảnh báo, nhưng không thể thay thế nhau.",
+    "en": "## A busy consumer can still fall behind\n\nOn 15 November 2026, the fictional consumer group `delivery-indexer` reads `delivery_events` and writes to a serving store. At 09:00, partitions P0 and P1 both have an end offset of 10,000. Their committed offsets are 9,900 and 7,000, respectively. Five minutes later the end offsets are both 11,000, while the committed offsets are 10,900 and 7,500. P0 holds a gap of 100. P1 grows from a gap of 3,000 to 3,500. The second worker remains active, but its committed progress advances by only 500 offset units while the source advances by 1,000 over the same interval.\n\n## Compare like-for-like positions\n\nFor each partition, subtract the group's committed offset from the relevant end offset. Both represent next positions in this example, so there is no extra plus one. Assuming consistent isolation semantics and no offset reset, the total gap at 09:05 is 3,600 and the largest partition gap is 3,500. A total is useful for understanding overall pressure; the partition breakdown identifies where progress is falling behind.\n\n::fig obs-lag-offsets\n\nKafka 3.9.2 distinguishes the consumer's current read position from its committed recovery position. A process may have fetched records beyond its last commit. The `endOffsets()` API reports the high watermark for the default `read_uncommitted` isolation level and the last stable offset for `read_committed`. Monitoring should match the isolation semantics of the actual consumer. A gap in offset units is not necessarily an exact count of pending business records: there may be gaps in the sequence, transactional records that are not delivered, or records already fetched but not committed. Be explicit about which kind of progress the dashboard reports.\n\nAs a variation on the 09:05 observation, suppose an open transaction makes P1's last stable offset 10,000 while its high watermark remains 11,000. For a `read_committed` group, the gap to the stable boundary is 2,500 and the difference between the two end positions is 1,000 offset units. Keep these measurements separate. The following Python example evaluates the original arithmetic without contacting a broker.\n\n```python\nend_offsets = {\"P0\": 11000, \"P1\": 11000}\ncommitted = {\"P0\": 10900, \"P1\": 7500}\nlag = {p: end_offsets[p] - committed[p] for p in committed}\nassert sum(lag.values()) == 3600\n```\n\n## Commit semantics and missing observations\n\nThe example assumes that the application commits only after the corresponding output has been durably written. Kafka does not impose that external-sink contract automatically. An early commit can make lag appear low despite stale output; infrequent commits can make the committed gap large even when the sink has advanced. Collect an independent output milestone alongside the broker-side metric. When a group has no committed position, represent the observation as unknown until its starting policy is established. Treat offset resets, changed assignments and partition changes as operational events rather than interpreting every discontinuity as ordinary consumption.\n\n## A misleading dashboard\n\n| Time | State | Consumer view |\n|---|---|---|\n| 09:00 | P0 gap 100; P1 gap 3,000 | P1 is behind |\n| 09:05 | P1 gap reaches 3,500 | P1 output ages further |\n| 09:06 | Dashboard monitors P0 only | System appears stable |\n\n## Trade-offs and recovery\n\nIf a hot key dominates P1, increasing the number of consumers may not address the bottleneck. Inspect arrival rates, durable output rates and workload distribution before choosing a remedy. Dividing backlog by a consumption rate yields a catch-up estimate only under stated assumptions. For a continuing stream, the relevant rate is the net decrease in backlog, not consumption alone. If the gap is growing, current capacity cannot catch up under unchanged conditions. Monitor event-to-publication time or a business deadline with an SLA Misses Detector rather than treating an offset count as a number of seconds. The two signals often fire together but answer different questions. A recovery check should confirm that the affected partition's progress and the serving store have both returned to their expected operating range."
+   },
+   "sources": [
+    {
+     "title": "Kafka 3.9.2 — KafkaConsumer API",
+     "url": "https://kafka.apache.org/39/javadoc/org/apache/kafka/clients/consumer/KafkaConsumer.html",
+     "note": "Position, committed offsets and endOffsets isolation semantics."
+    }
+   ],
+   "items": [
+    "sys-obs-lag-partitions",
+    "sys-obs-lag-commit",
+    "sys-obs-lag-isolation"
+   ]
+  },
+  {
+   "id": "pattern:observability/sla-misses-detector",
+   "kind": "pattern",
+   "group": "pattern:observability",
+   "title": {
+    "vi": "SLA Misses Detector"
+   },
+   "summary": {
+    "vi": "Đo việc hoàn thành cam kết thời gian tại đúng ranh giới.",
+    "en": "Detect breaches of a defined latency or publication commitment."
+   },
+   "reading": {
+    "vi": "## Bài toán: chạy nhanh nhưng giao trễ\n\nNgày 15/11/2026, báo cáo `daily_revenue` trong ví dụ phải được công bố trước hoặc đúng 07:00. Lịch yêu cầu bắt đầu lúc 06:00; đầu vào đã sẵn sàng. Job chờ tài nguyên đến 06:35, xử lý 20 phút rồi mất 10 phút để xác thực và công bố. Mốc cuối là 07:05. Dashboard hiện chỉ đo thời gian xử lý 20 phút, thấp hơn mục tiêu kỹ thuật 30 phút, nên không cảnh báo. Người dùng vẫn nhận báo cáo trễ năm phút. Cam kết công bố và mục tiêu thời gian xử lý là hai điều kiện khác nhau.\n\n## Cơ chế: định nghĩa đồng hồ nghiệp vụ\n\nLưu thời điểm dự kiến, thời điểm bắt đầu thực tế, thời điểm hoàn tất xử lý và thời điểm bản công bố có thể đọc được. Với ví dụ này, thời gian chờ là 35 phút, thời gian xử lý là 20 phút, thời gian xác thực và công bố là 10 phút; tổng từ mốc 06:00 đến 07:05 là 65 phút. SLA được đánh giá tại 07:00 bằng việc tìm bằng chứng công bố đúng ngày và revision yêu cầu. Nếu chưa có bằng chứng thì ghi nhận vi phạm ngay sau deadline, không đợi job kết thúc. Sau khi hoàn tất, giữ cả thời gian thực tế và độ trễ năm phút để phục vụ phân tích.\n\n::fig obs-sla-clock\n\nMột job streaming cũng cần định nghĩa hai mốc. Độ trễ từ lúc nguồn nhận tới lúc đích ghi khác độ trễ từ event time tới lúc đích ghi. Ví dụ một thiết bị lưu sự kiện ở bộ đệm do mất mạng, sau đó mới gửi, có thể làm tăng độ trễ đầu cuối dù công đoạn xử lý nhanh. Cần đo cả hai nếu hai cam kết tồn tại. Nếu báo cáo p95 theo nhiều worker, dùng histogram có bucket tương thích và tổng hợp số quan sát thích hợp trước khi ước lượng phân vị; không lấy trung bình các p95 riêng như thể đó là p95 chung. Histogram vẫn có sai số phụ thuộc độ rộng bucket.\n\n## Điều kiện: deadline và bằng chứng phải độc lập với job\n\nSử dụng múi giờ nghiệp vụ thống nhất, định nghĩa trường hợp ngày nghỉ và dữ liệu được phép công bố muộn. Với Airflow 2.10.5, cơ chế SLA task và `execution_timeout` là hai cấu hình khác nhau: SLA dùng để thông báo, timeout giới hạn thời gian mỗi lần thực thi task. SLA của phiên bản này không kiểm tra task trong run kích hoạt thủ công hoặc theo event; vì vậy không dựa riêng vào nó nếu hợp đồng bao gồm các run đó. Một kiểm tra độc lập theo lịch nghiệp vụ có thể phát hiện cả tình huống scheduler không tạo run.\n\n## Khi cơ chế sai\n\n| Thời điểm | Trạng thái | Người đọc thấy gì |\n|---|---|---|\n| 06:00 | Dữ liệu sẵn sàng, job đang chờ | Chưa có báo cáo mới |\n| 06:55 | Xử lý xong trong 20 phút | Báo cáo chưa công bố |\n| 07:00 | Quá hạn nếu chưa có bản mới | Dashboard chỉ đo xử lý vẫn xanh |\n| 07:05 | Bản công bố xuất hiện | Người dùng nhận trễ năm phút |\n\n## Đánh đổi\n\nCảnh báo quá sớm có thể gây nhiều thông báo, nhưng chỉ cảnh báo sau khi hoàn thành bỏ sót job treo. Tách cảnh báo dự báo nguy cơ trước hạn khỏi sự kiện vi phạm thực tế. Lưu ngày nghiệp vụ, deadline và revision để gộp thông báo trùng, nhưng không xóa lịch sử khi job phục hồi. Nếu cần xác định consumer có bị tụt lại so với nguồn không, dùng Lag Detector. Nếu đầu vào chưa tới, Flow Interruption Detector giúp tìm phạm vi sự cố. Cam kết với người dùng không được thay đổi chỉ để một dashboard có màu xanh.",
+    "en": "## Fast execution is not the same as on-time delivery\n\nThe fictional `daily_revenue` report for 15 November 2026 must be published by 07:00. Its scheduled start is 06:00, and the input is already available. Resource contention delays execution until 06:35. Processing lasts twenty minutes, followed by ten minutes of validation and publication. The final report becomes available at 07:05. The existing dashboard reports a twenty-minute execution, comfortably within a thirty-minute engineering target. Consumers nevertheless receive the report five minutes late. A processing-duration target and a publication deadline protect different outcomes.\n\n## Define the clock around the commitment\n\nCapture the scheduled milestone, actual start, processing completion and consumer-visible publication. This run waits thirty-five minutes, computes for twenty minutes, and validates and publishes for ten minutes. Its scheduled-start-to-publication duration is sixty-five minutes. At the contractual boundary, an independent check looks for the required business date and revision. If there is no confirmed publication when the deadline has passed, register a miss without waiting for a terminal job state. Once the report arrives, record the actual publication time and the five-minute overrun. Keeping both the breach and recovery times supports later incident analysis.\n\n::fig obs-sla-clock\n\nStreaming commitments require equally explicit endpoints. Source-receipt-to-destination latency is distinct from event-time-to-destination latency. A disconnected device might buffer an event for several minutes, increasing end-to-end latency even though downstream processing remains fast. Measure both when both commitments exist. To estimate a combined p95 across workers, aggregate compatible histogram observations before calculating the quantile. Averaging individual worker p95 values is not a valid global percentile calculation. A histogram estimate still depends on bucket resolution and on the observed population. Neither method makes events that were never delivered appear in the latency distribution.\n\n## Preconditions: independent deadlines and durable evidence\n\nAgree on a business timezone, holiday rules and any explicitly permitted exceptions. In Airflow 2.10.5, task SLA notification and `execution_timeout` are different controls. The latter limits each execution attempt; it is not the end-to-end business deadline. That version also excludes manually triggered and event-driven runs from task SLA checking. An independent calendar-based publication check can cover obligations that those task mechanisms do not, including a scheduler that never creates the expected run. Evidence must refer to the correct business date and revision; a stale but successful report is not a timely new delivery.\n\n## Failure timeline\n\n| Time | State | Consumer view |\n|---|---|---|\n| 06:00 | Input ready; job waiting | No new report |\n| 06:55 | Processing completed in 20 minutes | Publication still pending |\n| 07:00 | Deadline reached without publication | Processing-only dashboard looks healthy |\n| 07:05 | Report published | Five minutes late |\n\n## Trade-offs\n\nA prediction that a job may miss its deadline can be useful but is not itself a confirmed breach. Keep forecast warnings separate from actual misses. Waiting for completion before alerting conceals hanging jobs; firing every minute creates noise. Deduplicate notifications by business obligation and deadline while retaining the incident's history after recovery. A Lag Detector answers whether consumers are keeping pace with their source. A Flow Interruption Detector can reveal missing input or output progress. Those signals assist diagnosis, but they do not replace an explicit deadline check. The consumer contract should remain the reference point even when internal metrics are easier to collect."
+   },
+   "sources": [
+    {
+     "title": "Airflow 2.10.5 — Tasks",
+     "url": "https://airflow.apache.org/docs/apache-airflow/2.10.5/core-concepts/tasks.html",
+     "note": "Task SLA semantics, execution timeout and exceptions to SLA checking."
+    },
+    {
+     "title": "Prometheus — Histograms and summaries",
+     "url": "https://prometheus.io/docs/practices/histograms/",
+     "note": "Histogram aggregation and quantile estimation limitations."
+    }
+   ],
+   "items": [
+    "sys-obs-sla-deadline",
+    "sys-obs-sla-no-run",
+    "sys-obs-sla-histogram"
+   ]
+  },
+  {
+   "id": "pattern:observability/dataset-tracker",
+   "kind": "pattern",
+   "group": "pattern:observability",
+   "title": {
+    "vi": "Dataset Tracker"
+   },
+   "summary": {
+    "vi": "Theo dõi quan hệ giữa dataset qua job và run.",
+    "en": "Track dataset dependencies through jobs and runs."
+   },
+   "reading": {
+    "vi": "## Bài toán: lỗi upstream nhưng không biết hỏi ai\n\nTrong ví dụ ngày 15/11/2026, `gold.delivery_summary` phục vụ ba dashboard vận hành. Nó đọc `silver.orders` và `silver.shipments`; `silver.orders` được tạo từ `raw.orders_cdc`, còn `silver.shipments` nhận từ một API qua job riêng. Bản công bố revision 42 lúc 08:00 chứa thời điểm giao sai. Nhóm BI biết bảng gold nhưng không biết nhóm nào tạo dữ liệu gốc. Họ tìm trong sơ đồ điều phối của mình, nơi chỉ có tên task nội bộ, và mất thêm thời gian vì hai môi trường test và production đều có bảng tên `silver.shipments`.\n\n## Cơ chế: nối các lần biến đổi qua danh tính nhất quán\n\nMỗi job khai báo dataset đọc và dataset ghi, kèm danh tính của lần chạy. Tạo cạnh từ input qua job đến output, không chỉ nối các tên bảng giống nhau. OpenLineage 1.55.0 mô tả Job, Run và Dataset trong object model. Dataset được xác định theo cặp namespace và name; job cũng có namespace và name, còn run có run ID. Một backend có thể kết hợp sự kiện qua nhiều hệ thống để hình thành đồ thị phụ thuộc. Dùng namespace đủ phân biệt môi trường và hệ thống lưu trữ, cùng một quy ước giữa các connector.\n\n::fig obs-dataset-graph\n\nĐồ thị mẫu nối `raw.orders_cdc` qua `normalize_orders` tới `silver.orders`; nhánh khác nối `carrier_api` qua `sync_shipments` tới `silver.shipments`. Hai bảng đi vào `build_summary`, tạo `gold.delivery_summary`. Dashboard là consumer được đăng ký riêng trong catalog của ví dụ; không giả định mọi dashboard tự phát OpenLineage event. Lưu thêm owner và revision dữ liệu hoặc tham chiếu bằng chứng commit theo thiết kế của hệ thống. Khi điều tra revision 42, ưu tiên những lần chạy thực sự góp phần tạo revision đó thay vì chỉ xem DAG hiện tại. Cạnh ở cấp dataset chỉ cho biết quan hệ, chưa chứng minh nguồn nào gây lỗi.\n\n## Điều kiện: phân biệt thiết kế, thực thi và công bố\n\nOpenLineage có sự kiện về thiết kế và runtime. Một quan hệ được khai báo lúc thiết kế không chứng minh rằng lần chạy cụ thể đã đọc dữ liệu. Một run đã bắt đầu có thể thất bại; trạng thái hoàn tất do producer báo cũng không tự tạo giao dịch trong kho đích. Với đầu ra quan trọng, đối chiếu run ID, input revision và output commit đã xác nhận. Event đến muộn hoặc lặp cần được xử lý theo danh tính sự kiện và trạng thái run; không dùng thứ tự nhận mạng làm thứ tự nghiệp vụ. Nếu một script API tùy chỉnh không được instrument, đánh dấu nhánh đó thiếu bằng chứng, không coi nó là nguồn độc lập đã được xác minh.\n\n## Khi cơ chế sai\n\n| Thời điểm | Trạng thái | Người đọc thấy gì |\n|---|---|---|\n| 08:00 | Revision 42 được công bố | Dashboard đọc số liệu sai |\n| 08:10 | Hai bảng test và production bị gộp tên | Danh sách phụ thuộc lẫn môi trường |\n| 08:25 | Script API không phát sự kiện | Đồ thị thiếu nhánh nguồn giao hàng |\n\n## Đánh đổi\n\nTích hợp có sẵn giúp giảm chi phí triển khai nhưng phạm vi thu thập phụ thuộc connector và loại phép biến đổi. Dùng kiểm kê job quan trọng để đo độ bao phủ, không đo bằng số cạnh đơn thuần. Một catalog có thể giữ đồ thị thiết kế song song với lịch sử run, giới hạn thời gian lưu theo yêu cầu điều tra. Nếu người dùng hỏi cột nào ảnh hưởng `delivered_at` hoặc bản ghi nào tạo ra một kết quả cụ thể, Dataset Tracker chưa đủ; dùng Fine-Grained Tracker. Truy vết hỗ trợ khoanh vùng và tìm chủ sở hữu, không thay thế kiểm tra chất lượng hay xác minh nguyên nhân.",
+    "en": "## An upstream incident without an obvious owner\n\nIn a fictional delivery platform on 15 November 2026, `gold.delivery_summary` supplies three operational dashboards. It reads `silver.orders` and `silver.shipments`. The first silver table is derived from `raw.orders_cdc`; the second is populated from a carrier API by a separate job. Revision 42, published at 08:00, contains incorrect delivery timestamps. The BI team recognizes the gold table but cannot identify the original provider. Its local orchestration diagram contains internal task names, not the external dataset relationships. A further complication is that test and production both contain a table named `silver.shipments`.\n\n## Link transformations through stable identities\n\nEach processing job reports its input and output datasets and the identity of its execution. Build relationships from inputs through a job to outputs instead of connecting matching table names. OpenLineage 1.55.0 defines Job, Run and Dataset objects. Datasets use a namespace and name; jobs likewise have a namespace and name, while a run has a run ID. A lineage backend can assemble observations across jobs and platforms. Choose a namespace convention that distinguishes storage systems and environments, and make producers follow it consistently.\n\n::fig obs-dataset-graph\n\nIn this example, `normalize_orders` connects `raw.orders_cdc` to `silver.orders`. A separate path connects `carrier_api` through `sync_shipments` to `silver.shipments`. Both silver datasets feed `build_summary`, which creates `gold.delivery_summary`. The dashboards are registered consumers in the example catalog, not assumed to emit OpenLineage events automatically. Associate owners and relevant dataset revisions or commit evidence with the relationships. When investigating revision 42, prioritize the executions that contributed to that publication rather than relying only on the current job definition. Dataset lineage narrows the investigation; it does not prove which source caused the incorrect timestamp.\n\n## Separate design, execution and publication\n\nOpenLineage represents both design and runtime information. A declared dependency is not evidence that a particular run actually read that dataset. A started run can fail, and a completion event reported by an integration does not itself perform a storage transaction. Correlate important publications with their run IDs, input revisions and confirmed output commits. An ingestion pipeline for lineage events should tolerate retries and late delivery without letting arrival order overwrite the actual lifecycle. If a custom carrier API script emits no lineage, represent the missing evidence explicitly. An incomplete graph cannot establish that a dataset has no upstream dependencies.\n\n## A failure in the lineage system itself\n\n| Time | State | Consumer view |\n|---|---|---|\n| 08:00 | Revision 42 published | Incorrect dashboard values |\n| 08:10 | Test and production identities merged | Misleading impact graph |\n| 08:25 | Custom API script emits no events | Carrier source is absent from lineage |\n\n## Trade-offs and scope\n\nExisting integrations reduce implementation effort, but their coverage depends on the connector, operation and deployed version. Maintain an inventory of critical jobs and check observed coverage against that inventory rather than celebrating a large edge count. A catalog may retain design relationships separately from historical runs, with retention chosen for investigation needs. If consumers need to know which input fields influence `delivered_at`, or exactly which records contributed to one output, dataset-level evidence is insufficient. Extend it with a Fine-Grained Tracker. The graph makes it easier to identify responsible teams and potential impact; root cause still requires inspecting the relevant data and transformations."
+   },
+   "sources": [
+    {
+     "title": "OpenLineage 1.55.0 — Object Model",
+     "url": "https://openlineage.io/docs/spec/object-model/",
+     "note": "Job, Run, Dataset, namespaces and runtime/design events."
+    },
+    {
+     "title": "OpenLineage 1.55.0 — The Run Cycle",
+     "url": "https://openlineage.io/docs/spec/run-cycle/",
+     "note": "Run lifecycle events and correlation by run identity."
+    }
+   ],
+   "items": [
+    "sys-obs-dataset-identity",
+    "sys-obs-dataset-run",
+    "sys-obs-dataset-coverage"
+   ]
+  },
+  {
+   "id": "pattern:observability/fine-grained-tracker",
+   "kind": "pattern",
+   "group": "pattern:observability",
+   "title": {
+    "vi": "Fine-Grained Tracker"
+   },
+   "summary": {
+    "vi": "Truy vết nguồn cột và bằng chứng đóng góp theo dòng.",
+    "en": "Trace column dependencies and record-level evidence."
+   },
+   "reading": {
+    "vi": "## Bài toán: biết bảng nguồn nhưng chưa biết cột nào tác động\n\nNgày 15/11/2026, `daily_revenue` trong ví dụ công bố revision 42. Bảng được tính từ `order_lines` và `fx_rates`; dòng của cửa hàng S1 ngày 15/11 có `net_revenue=180`. Hai dòng đầu vào L1 và L2 có `amount=100` và `80`, đều dùng `rate=1` và `status=PAID`. Job chỉ lấy dòng PAID rồi cộng `amount * rate`. Nhóm phân tích dự định đổi nghĩa `status`. Đồ thị cấp bảng cho thấy hai nguồn nhưng chưa nói `status` tác động ra sao. Nhóm kiểm toán cũng muốn biết chính xác hai dòng nào góp vào số 180.\n\n## Cơ chế: tách phụ thuộc giá trị và phụ thuộc lựa chọn\n\nCột `net_revenue` phụ thuộc trực tiếp vào `order_lines.amount` và `fx_rates.rate`. Cột `order_lines.status` ảnh hưởng gián tiếp vì điều kiện lọc quyết định dòng nào đi vào tổng. Các khóa join và khóa nhóm cũng có thể ảnh hưởng đến tập dòng hoặc phạm vi tổng hợp. Trong đặc tả column lineage của OpenLineage 1.55.0, quan hệ DIRECT biểu diễn nguồn tạo giá trị, INDIRECT biểu diễn ảnh hưởng không phải nguồn tạo giá trị trực tiếp. Facet có thể khai báo trường input và kiểu transformation. Dùng mô hình này để biểu diễn phụ thuộc, không coi tên kiểu transformation là bằng chứng rằng một connector luôn trích xuất đủ mọi biểu thức.\n\n::fig obs-field-row-lineage\n\nMuốn giải thích dòng 180, cần thêm bằng chứng theo từng bản ghi. Trong thiết kế minh họa, job ghi bảng `revenue_contributions` với khóa output gồm ngày, `store_id`, revision và khóa dòng nguồn; lưu version nguồn và phiên bản quy tắc tính. Bảng có hai quan hệ cho output S1 revision 42: L1 và L2 cùng version tỷ giá đã đọc. Dùng giá trị nguồn tương ứng để tính lại 100 + 80 = 180. Đây là thiết kế ứng dụng, không phải tính năng tự động của column lineage facet. Nếu phép join nhân dòng hoặc phép tổng hợp dùng nhiều nguồn, phải lưu grain của đóng góp đủ để phân biệt các lần xuất hiện; một danh sách ID không có multiplicity có thể không đủ.\n\n## Điều kiện: lineage phải theo đúng revision\n\nGiữ input identity ổn định, lưu phiên bản code hoặc rule và tham chiếu dữ liệu lịch sử có thể phục hồi. Bằng chứng đóng góp phải thuộc cùng lần công bố, hoặc có trạng thái riêng cho biết chưa đối soát xong. Nếu revision 43 sửa tỷ giá, không ghi đè quan hệ revision 42 rồi dùng chúng để giải thích số cũ. Với UDF hoặc script ngoài engine, khai báo những phần đã xác minh và đánh dấu thiếu độ bao phủ nếu chưa biết nguồn cột. Hạn chế quyền xem bằng chứng vì khóa nguồn có thể là dữ liệu nhạy cảm hoặc có thể nối với hệ thống khác.\n\n## Khi cơ chế sai\n\n| Thời điểm | Trạng thái | Người đọc thấy gì |\n|---|---|---|\n| 08:00 | Revision 42 bằng 180 | Hai dòng L1, L2 đóng góp |\n| 09:00 | Đồ thị chỉ ghi `amount` và `rate` | Bỏ sót ảnh hưởng của `status` |\n| 10:00 | Quan hệ bị thay bằng revision 43 | Không giải thích được số 180 cũ |\n\n## Đánh đổi\n\nLineage theo cột gọn hơn bằng chứng theo dòng và phù hợp cho đánh giá tác động schema. Lineage theo dòng có thể rất lớn khi một kết quả tổng hợp nhận hàng triệu đóng góp. Chỉ thu thập chi tiết cho phạm vi có yêu cầu kiểm toán, hoặc giữ manifest và dữ liệu phiên bản đủ để tái dựng theo hợp đồng. Nếu chỉ cần tìm owner và phụ thuộc giữa bảng, Dataset Tracker tiết kiệm hơn. Lineage là bằng chứng hỗ trợ giải thích; nó không chứng minh công thức nghiệp vụ đúng, nên vẫn cần kiểm tra Data Quality.",
+    "en": "## A table relationship is not enough to explain a value\n\nOn 15 November 2026, a fictional `daily_revenue` publication has revision 42. It is derived from `order_lines` and `fx_rates`. For store S1 on that business date, the reported `net_revenue` is 180. The two contributing lines L1 and L2 have amounts of 100 and 80, a rate of 1, and status PAID. The job filters paid lines and sums `amount * rate`. Analysts are planning to change the meaning of `status`. The existing dataset graph names both tables but cannot explain how that field affects the result. Auditors also want the identities of the exact records that contributed to 180.\n\n## Model value derivation and selection separately\n\n`net_revenue` is directly derived from `order_lines.amount` and `fx_rates.rate`. `order_lines.status` influences the result indirectly because the filter controls which lines contribute to the total. Join and grouping keys can also affect membership or aggregation scope. The OpenLineage 1.55.0 column lineage specification distinguishes DIRECT derivation from INDIRECT influence and allows input fields and transformation information to be represented. This is a useful vocabulary for expressing dependencies, not a guarantee that every deployed integration can recover every expression. In particular, custom code may require explicit instrumentation or an independently verified declaration.\n\n::fig obs-field-row-lineage\n\nTo explain the particular value 180, the illustrative application also writes `revenue_contributions`. Its identity includes the business date, store, output revision and source contribution identity; it records source versions and the calculation rule version. For S1 in revision 42 there are two contributions, L1 and L2, with the relevant exchange-rate version. Using those versions reproduces 100 + 80 = 180. This is an application design, not a row-provenance feature automatically provided by the column lineage facet. A join that produces multiple occurrences of the same source line may require an additional contribution key or multiplicity. A bare set of source identifiers is not necessarily enough to reconstruct a sum.\n\n## Conditions for reproducible evidence\n\nMaintain stable input identities, a rule or code version and recoverable historical data references. The contribution evidence should correspond to the same publication, or carry an explicit status indicating that reconciliation is incomplete. If revision 43 changes an exchange rate, it must not overwrite the evidence used to explain revision 42. Where a UDF or an external script cannot be analyzed, expose the limits of the observed dependencies rather than presenting an empty graph as proof of independence. Access to row evidence also needs its own policy: stable source identifiers may reveal sensitive information when joined with other systems.\n\n## Failure timeline\n\n| Time | State | Consumer view |\n|---|---|---|\n| 08:00 | Revision 42 reports 180 | L1 and L2 contribute |\n| 09:00 | Graph records only amount and rate | Status influence is missing |\n| 10:00 | Evidence replaced by revision 43 | Historical value cannot be explained |\n\n## Trade-offs\n\nColumn lineage is relatively compact and useful for schema impact analysis. Row-level provenance may be very large when aggregates have millions of contributing records. Collect detailed evidence for the outputs that require it, or retain versioned manifests and source data sufficient for reconstruction under the stated audit contract. If the only requirement is to identify dataset owners and dependencies, a Dataset Tracker is more economical. Fine-grained evidence supports explanation but cannot establish that the business formula is correct. Combine it with data quality checks and restrict access to the evidence itself."
+   },
+   "sources": [
+    {
+     "title": "OpenLineage 1.55.0 — Column Level Lineage Dataset Facet",
+     "url": "https://openlineage.io/docs/spec/facets/dataset-facets/column_lineage_facet/",
+     "note": "Input fields and DIRECT/INDIRECT transformation types; column lineage representation."
+    },
+    {
+     "title": "OpenLineage 1.55.0 — Object Model",
+     "url": "https://openlineage.io/docs/spec/object-model/",
+     "note": "Job, Run, Dataset, namespaces and runtime/design events."
+    }
+   ],
+   "items": [
+    "sys-obs-field-filter",
+    "sys-obs-field-row-evidence",
+    "sys-obs-field-multiplicity"
+   ]
   }
  ],
  "items": [
@@ -12097,6 +12373,901 @@
       },
       {
        "vi": "Cảnh báo thiếu quan sát khi hết hạn, đối soát đúng B42 nhưng yêu cầu collector xác nhận trước ghi sink."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sys-obs-flow-boundary",
+   "kind": "single",
+   "node": "pattern:observability/flow-interruption-detector",
+   "level": "Junior",
+   "skill": "diagnosis",
+   "minutes": 3,
+   "title": {
+    "vi": "Tiến trình khỏe, bảng đứng yên"
+   },
+   "prompt": {
+    "vi": "Ngày 15/11/2026, `gps_pings` nhận khoảng 2.400 bản ghi mỗi phút. Lần công bố dữ liệu mới vào `vehicle_positions` cuối cùng là 09:00. Đến 09:08, tiến trình còn hoạt động và số bản ghi nguồn tiếp tục tăng. Trong giờ hoạt động, người dùng cần ít nhất một lô có dữ liệu mới mỗi hai phút. Hệ thống đã có metric sức khỏe tiến trình và chỉ được bổ sung một metric tại đích. Bạn sẽ chọn mốc nào?"
+   },
+   "hints": [
+    {
+     "vi": "Mục tiêu của người dùng là đọc được dữ liệu mới."
+    },
+    {
+     "vi": "Thời điểm thử ghi có thể khác thời điểm ghi thành công."
+    }
+   ],
+   "options": [
+    {
+     "vi": "Thời điểm gần nhất tiến trình đọc một lô có dữ liệu, kết hợp trạng thái khỏe của tiến trình."
+    },
+    {
+     "vi": "Thời điểm gần nhất công bố thành công lô có dữ liệu mới, dựa trên bằng chứng ghi bền vững."
+    },
+    {
+     "vi": "Thời điểm gần nhất bắt đầu một lần ghi lô có dữ liệu, kể cả khi lần ghi đó đang retry."
+    },
+    {
+     "vi": "Thời điểm gần nhất hoàn tất một vòng xử lý, kể cả vòng không có dữ liệu mới ở đích."
+    }
+   ]
+  },
+  {
+   "id": "sys-obs-flow-missing",
+   "kind": "single",
+   "node": "pattern:observability/flow-interruption-detector",
+   "level": "Middle",
+   "skill": "operations",
+   "minutes": 5,
+   "title": {
+    "vi": "Metric không còn mẫu"
+   },
+   "prompt": {
+    "vi": "Trong sự cố `vehicle_positions` ngày 15/11/2026, mốc công bố cuối là 09:00. Lúc 09:08, exporter cũng ngừng gửi mẫu của dataset này, trong khi các exporter khác vẫn hoạt động. Prometheus đang so tuổi mốc với 120 giây. Người trực cần nhận được cảnh báo khi không có mẫu trong hai phút, nhưng không được kết luận đích chắc chắn ngừng chỉ vì exporter mất kết nối. Bạn sẽ bổ sung quy tắc nào?"
+   },
+   "hints": [
+    {
+     "vi": "Phép so sánh cần có phần tử metric để đánh giá."
+    },
+    {
+     "vi": "Một exporter có thể lỗi độc lập với writer."
+    },
+    {
+     "vi": "Cảnh báo cần mô tả đúng bằng chứng đang có."
+    }
+   ],
+   "options": [
+    {
+     "vi": "Điền timestamp hiện tại khi thiếu mẫu, giữ quy tắc tuổi mốc và cảnh báo nếu exporter của hệ thống đồng loạt mất."
+    },
+    {
+     "vi": "Thêm quy tắc `absent_over_time` theo dataset, phân loại mất công bố và xác nhận bằng chính metric khi exporter trở lại."
+    },
+    {
+     "vi": "Thêm quy tắc `absent_over_time` theo dataset, phân loại thiếu quan sát và xác minh tiến độ trực tiếp ở kho đích."
+    },
+    {
+     "vi": "Điền timestamp bằng 0 khi thiếu mẫu, giữ quy tắc tuổi mốc và phân loại mọi trường hợp thành công bố trễ."
+    }
+   ]
+  },
+  {
+   "id": "sys-obs-flow-alert-budget",
+   "kind": "single",
+   "node": "pattern:observability/flow-interruption-detector",
+   "level": "Senior",
+   "skill": "tradeoff",
+   "minutes": 8,
+   "title": {
+    "vi": "Ngân sách thời gian cảnh báo"
+   },
+   "prompt": {
+    "vi": "Đội vận hành `vehicle_positions` ngày 15/11/2026 chốt rằng tuổi công bố vượt 120 giây phải được phát hiện trong vòng 30 giây tiếp theo. Prometheus đánh giá quy tắc mỗi 15 giây, mẫu metric sẵn có đúng lúc đánh giá và chưa tính thời gian chuyển thông báo. Nguồn GPS hoạt động đều. Đội muốn giảm báo động do thiếu mẫu bằng quy tắc riêng, không được kéo dài ngân sách phát hiện. Bạn chọn cấu hình nào?"
+   },
+   "hints": [
+    {
+     "vi": "Ngân sách bắt đầu khi tuổi vượt 120 giây."
+    },
+    {
+     "vi": "Lần đánh giá đầu có thể đến muộn 15 giây."
+    },
+    {
+     "vi": "Thiếu mẫu là một trạng thái khác."
+    }
+   ],
+   "options": [
+    {
+     "vi": "So tuổi mốc với 120 giây và đặt `for: 30s`; dùng quy tắc thiếu mẫu riêng theo phạm vi dataset."
+    },
+    {
+     "vi": "So tuổi mốc với 150 giây, bỏ `for`; dùng quy tắc thiếu mẫu riêng theo phạm vi dataset."
+    },
+    {
+     "vi": "So tuổi mốc với 120 giây, bỏ `for`; dùng quy tắc thiếu mẫu riêng theo phạm vi dataset."
+    },
+    {
+     "vi": "So tuổi mốc với 120 giây và đặt `for: 2m`; dùng quy tắc thiếu mẫu riêng theo phạm vi dataset."
+    }
+   ]
+  },
+  {
+   "id": "sys-obs-skew-regions",
+   "kind": "single",
+   "node": "pattern:observability/skew-detector",
+   "level": "Junior",
+   "skill": "diagnosis",
+   "minutes": 3,
+   "title": {
+    "vi": "Tổng đúng, vùng bất thường"
+   },
+   "prompt": {
+    "vi": "Bảng `orders_hourly` ngày 15/11/2026 nhận dữ liệu từ bốn vùng. Khung 09:00–10:00 của các Chủ nhật trước có baseline 25.000 dòng mỗi vùng. Hôm nay A có 40.000, B và C mỗi vùng 25.000, D có 10.000; tổng vẫn 100.000. Chủ dữ liệu yêu cầu phát hiện sai lệch tương đối tuyệt đối lớn hơn 30% ở từng vùng sau khi cửa sổ hoàn tất. Chưa có bằng chứng thiếu dữ liệu. Bạn chọn phép đánh giá nào?"
+   },
+   "hints": [
+    {
+     "vi": "Tổng 100.000 không đổi dù hai vùng biến động."
+    },
+    {
+     "vi": "Ngưỡng áp dụng theo từng vùng."
+    }
+   ],
+   "options": [
+    {
+     "vi": "So từng vùng với baseline lịch sử và chỉ mở sự cố khi cả bốn vùng cùng vượt ngưỡng."
+    },
+    {
+     "vi": "So số dòng của mỗi vùng với mức trung bình các vùng hôm nay; coi vùng lớn nhất là baseline mới."
+    },
+    {
+     "vi": "So từng vùng với baseline cùng giờ; điều tra A và D, giữ B và C bình thường."
+    },
+    {
+     "vi": "So tổng hôm nay với tổng lịch sử; chỉ mở sự cố khi cả tổng vượt ngưỡng 30%."
+    }
+   ]
+  },
+  {
+   "id": "sys-obs-skew-missing",
+   "kind": "single",
+   "node": "pattern:observability/skew-detector",
+   "level": "Middle",
+   "skill": "reliability",
+   "minutes": 5,
+   "title": {
+    "vi": "Thiếu số liệu vùng"
+   },
+   "prompt": {
+    "vi": "Sau khi `orders_hourly` ngày 15/11/2026 đóng cửa sổ 10:00, A, B và C đã báo lần lượt 40.000, 25.000 và 25.000 dòng. Metric vùng D chưa xuất hiện; bình thường vùng này có 25.000 dòng. Quy tắc chất lượng không cho phép tuyên bố mất dữ liệu nếu chưa kiểm tra manifest. Nhóm vận hành vẫn cần phát hiện lệch của A ngay và ghi nhận rõ độ bao phủ vùng D. Bạn chọn cách đánh giá nào?"
+   },
+   "hints": [
+    {
+     "vi": "Metric D chưa xuất hiện không phải số đếm 0."
+    },
+    {
+     "vi": "A có đủ quan sát để so baseline."
+    },
+    {
+     "vi": "Manifest và metric là hai loại bằng chứng."
+    }
+   ],
+   "options": [
+    {
+     "vi": "Ước lượng D từ tổng các vùng lịch sử; tính lệch cả bốn vùng rồi gắn cờ khi tổng vượt 30%."
+    },
+    {
+     "vi": "Tính lệch A, B, C theo baseline; đánh dấu D chưa đủ quan sát và kiểm tra manifest vùng D."
+    },
+    {
+     "vi": "Đợi đủ bốn metric rồi tính mọi sai lệch, không ghi trạng thái riêng cho vùng chưa báo số liệu."
+    },
+    {
+     "vi": "Tính lệch A, B, C theo baseline; gán D bằng 0 và công bố mức thiếu 100% trước khi kiểm tra manifest."
+    }
+   ]
+  },
+  {
+   "id": "sys-obs-skew-stage",
+   "kind": "single",
+   "node": "pattern:observability/skew-detector",
+   "level": "Senior",
+   "skill": "diagnosis",
+   "minutes": 8,
+   "title": {
+    "vi": "Đọc dấu hiệu lệch tải Spark"
+   },
+   "prompt": {
+    "vi": "Job Spark 3.5.6 xử lý `orders_hourly` ngày 15/11/2026 có một task đọc shuffle 900 MB, trung vị các task là 100 MB. Chủ hệ thống cho hai giờ điều tra trước khi thay đổi code, không được đổi kết quả nghiệp vụ hoặc bỏ dòng. Chưa có thống kê thời gian, GC hay spill từng task. Một đồng nghiệp muốn tăng executor ngay vì tổng input vẫn 100.000 dòng. Bạn chọn bước chẩn đoán nào?"
+   },
+   "hints": [
+    {
+     "vi": "900 MB lớn gấp chín lần trung vị."
+    },
+    {
+     "vi": "Task chậm có thể do nhiều loại chi phí."
+    },
+    {
+     "vi": "Cần xác minh trước khi đổi layout."
+    }
+   ],
+   "options": [
+    {
+     "vi": "So shuffle read và thời gian task, GC, spill trong stage; đối chiếu khóa phân phối trước khi thử phương án thay đổi."
+    },
+    {
+     "vi": "So số dòng toàn bảng với lịch sử; nếu tổng không đổi thì ưu tiên thay đổi memory trước khi xem phân bố khóa."
+    },
+    {
+     "vi": "So thời gian toàn job giữa các ngày; tăng executor nếu vượt mục tiêu và chỉ phân tích từng task khi vẫn chậm."
+    },
+    {
+     "vi": "So shuffle read và thời gian task, GC, spill trong stage; nếu tỷ số byte cao thì mặc định tăng executor trước khi phân tích khóa."
+    }
+   ]
+  },
+  {
+   "id": "sys-obs-lag-partitions",
+   "kind": "single",
+   "node": "pattern:observability/lag-detector",
+   "level": "Junior",
+   "skill": "diagnosis",
+   "minutes": 3,
+   "title": {
+    "vi": "Khoảng cách offset theo partition"
+   },
+   "prompt": {
+    "vi": "Lúc 09:05 ngày 15/11/2026, `delivery-indexer` đọc `delivery_events` có hai partition P0 và P1. End offset của cả hai là 11.000; offset commit lần lượt là 10.900 và 7.500. Cả hai mốc dùng cùng isolation level và không có reset. Người trực cần báo tổng khoảng cách theo đơn vị offset và partition có khoảng cách lớn nhất, không được diễn giải đó là số giây. Bạn báo cáo kết quả nào?"
+   },
+   "hints": [
+    {
+     "vi": "Mỗi offset commit là vị trí tiếp theo."
+    },
+    {
+     "vi": "Tính riêng từng partition rồi mới tổng hợp."
+    }
+   ],
+   "options": [
+    {
+     "vi": "Báo tổng 3.600 đơn vị offset và P1 có khoảng cách lớn nhất; giữ cả hai giá trị riêng."
+    },
+    {
+     "vi": "Báo tổng 3.500 đơn vị offset và P1 có khoảng cách lớn nhất; bỏ P0 vì nó vẫn tiến đều."
+    },
+    {
+     "vi": "Báo tổng 3.602 đơn vị offset và P1 có khoảng cách lớn nhất; cộng một cho mỗi partition."
+    },
+    {
+     "vi": "Báo tổng 1.800 đơn vị offset và P1 có khoảng cách lớn nhất; dùng trung bình hai partition."
+    }
+   ]
+  },
+  {
+   "id": "sys-obs-lag-commit",
+   "kind": "single",
+   "node": "pattern:observability/lag-detector",
+   "level": "Middle",
+   "skill": "reliability",
+   "minutes": 5,
+   "title": {
+    "vi": "Commit không phản ánh đích"
+   },
+   "prompt": {
+    "vi": "Trong `delivery-indexer` ngày 15/11/2026, P1 có end offset 11.000 và commit 7.500 lúc 09:05. Khi điều tra, nhóm phát hiện một bản cập nhật consumer đã chuyển commit sang trước khi ghi đích. Chủ hệ thống vẫn cần giữ metric lag theo group để theo dõi broker, nhưng không được dùng nó làm bằng chứng rằng các vị trí tương ứng đã xuất hiện trong kho phục vụ. Bạn chọn thay đổi giám sát nào?"
+   },
+   "hints": [
+    {
+     "vi": "Kafka không áp đặt thứ tự commit với sink ngoài."
+    },
+    {
+     "vi": "Commit có thể đi trước dữ liệu đọc được."
+    },
+    {
+     "vi": "Hai phạm vi tiến độ phục vụ mục đích khác nhau."
+    }
+   ],
+   "options": [
+    {
+     "vi": "Giữ lag theo commit và thêm mốc bắt đầu ghi; dùng mốc bắt đầu ghi để xác định dữ liệu mới nhất ở đích."
+    },
+    {
+     "vi": "Giữ lag theo commit và thêm mốc ghi đích đã xác nhận; cảnh báo sai lệch giữa hai tiến độ theo phạm vi partition."
+    },
+    {
+     "vi": "Thay lag theo commit bằng lag theo vị trí đọc; dùng vị trí đọc làm bằng chứng rằng kết quả đã xuất hiện ở đích."
+    },
+    {
+     "vi": "Giữ lag theo commit và coi offset commit là mốc ghi đích; cảnh báo khi lag tăng trong hai lần đo liên tiếp."
+    }
+   ]
+  },
+  {
+   "id": "sys-obs-lag-isolation",
+   "kind": "single",
+   "node": "pattern:observability/lag-detector",
+   "level": "Senior",
+   "skill": "operations",
+   "minutes": 8,
+   "title": {
+    "vi": "So sánh đúng isolation level"
+   },
+   "prompt": {
+    "vi": "Trong đợt kiểm tra `delivery-indexer` ngày 15/11/2026, P1 có high watermark 11.000 và last stable offset 10.000 vì một giao dịch còn mở. Group sử dụng `read_committed` và commit 7.500. Dashboard phải báo khoảng cách tới mốc đọc được theo isolation level của consumer, đồng thời người trực vẫn muốn nhìn riêng phần chênh lệch do giao dịch chưa ổn định. Chưa được đổi cấu hình consumer. Bạn chọn cách báo cáo nào?"
+   },
+   "hints": [
+    {
+     "vi": "Hai loại end offset có nghĩa khác nhau."
+    },
+    {
+     "vi": "Consumer dùng `read_committed`."
+    },
+    {
+     "vi": "Chênh lệch giao dịch là tín hiệu riêng."
+    }
+   ],
+   "options": [
+    {
+     "vi": "Báo 2.500 đơn vị là lag tới last stable offset; bỏ high watermark khỏi mọi chỉ số giám sát của partition."
+    },
+    {
+     "vi": "Báo 2.500 đơn vị là lag tới last stable offset; báo 3.500 đơn vị là phần chưa ổn định của giao dịch."
+    },
+    {
+     "vi": "Báo 3.500 đơn vị là lag chính tới high watermark; báo 1.000 đơn vị riêng là phần chưa ổn định của giao dịch."
+    },
+    {
+     "vi": "Báo 2.500 đơn vị là lag tới last stable offset; báo riêng chênh lệch 1.000 đơn vị tới high watermark."
+    }
+   ]
+  },
+  {
+   "id": "sys-obs-sla-deadline",
+   "kind": "single",
+   "node": "pattern:observability/sla-misses-detector",
+   "level": "Junior",
+   "skill": "diagnosis",
+   "minutes": 3,
+   "title": {
+    "vi": "Thời gian xử lý và thời hạn giao"
+   },
+   "prompt": {
+    "vi": "Ngày 15/11/2026, `daily_revenue` phải có bản công bố đúng ngày trước hoặc đúng 07:00. Đầu vào sẵn từ 06:00, job chờ tới 06:35, xử lý đến 06:55 rồi xác thực và công bố lúc 07:05. Mục tiêu kỹ thuật cho thời gian xử lý là 30 phút. Người trực phải báo riêng mục tiêu kỹ thuật và cam kết với người đọc; không tính thời gian chờ vào thời gian xử lý. Bạn ghi nhận trạng thái nào?"
+   },
+   "hints": [
+    {
+     "vi": "Mốc xử lý và mốc công bố khác nhau."
+    },
+    {
+     "vi": "Deadline đã được định nghĩa bằng giờ nghiệp vụ."
+    }
+   ],
+   "options": [
+    {
+     "vi": "Xử lý đạt mục tiêu 20 phút; công bố trễ năm phút vì bản mới xuất hiện lúc 07:05."
+    },
+    {
+     "vi": "Xử lý đạt mục tiêu 30 phút; công bố trễ năm phút vì thời gian xác thực thuộc thời gian xử lý."
+    },
+    {
+     "vi": "Xử lý vượt mục tiêu 35 phút; công bố trễ năm phút vì tổng thời gian từ 06:00 là 65 phút."
+    },
+    {
+     "vi": "Xử lý đạt mục tiêu 20 phút; công bố đúng hạn vì job kết thúc xử lý trước 07:00."
+    }
+   ]
+  },
+  {
+   "id": "sys-obs-sla-no-run",
+   "kind": "single",
+   "node": "pattern:observability/sla-misses-detector",
+   "level": "Middle",
+   "skill": "reliability",
+   "minutes": 5,
+   "title": {
+    "vi": "Scheduler không tạo lần chạy"
+   },
+   "prompt": {
+    "vi": "Trong lịch `daily_revenue` ngày 15/11/2026, deadline vẫn là 07:00 và người dùng cần đúng revision của ngày nghiệp vụ. Giả sử scheduler gặp sự cố từ 06:00 và chưa tạo DAG run đến 07:01. Airflow 2.10.5 đang được dùng cho các task; nhóm đã có cảnh báo thời gian thực thi. Yêu cầu bổ sung là phát hiện thiếu bản công bố kể cả khi scheduler không chạy, không cần thay orchestrator. Bạn chọn giải pháp nào?"
+   },
+   "hints": [
+    {
+     "vi": "Không có task thì không có thời gian thực thi."
+    },
+    {
+     "vi": "Lịch nghĩa vụ có thể tồn tại độc lập với lịch run."
+    },
+    {
+     "vi": "Cần đúng ngày và revision."
+    }
+   ],
+   "options": [
+    {
+     "vi": "Đặt `execution_timeout` 60 phút cho task cuối, theo dõi trạng thái timeout và đối soát báo cáo sau khi task dừng."
+    },
+    {
+     "vi": "Kiểm tra lịch nghĩa vụ từ tiến trình độc lập, đối chiếu bản công bố đúng ngày và revision sau deadline."
+    },
+    {
+     "vi": "Đặt task SLA theo lịch DAG và ghi revision khi callback chạy; chỉ đối soát những run đã được scheduler tạo."
+    },
+    {
+     "vi": "Tạo sensor kiểm tra bản công bố trong chính DAG, đặt thời hạn 07:00 và báo lỗi nếu sensor chưa thấy bản mới."
+    }
+   ]
+  },
+  {
+   "id": "sys-obs-sla-histogram",
+   "kind": "single",
+   "node": "pattern:observability/sla-misses-detector",
+   "level": "Senior",
+   "skill": "modeling",
+   "minutes": 8,
+   "title": {
+    "vi": "Phân vị toàn hệ thống"
+   },
+   "prompt": {
+    "vi": "Bên cạnh báo cáo `daily_revenue` ngày 15/11/2026, nhóm đo độ trễ từ lúc nguồn nhận đến lúc đích ghi của nhiều worker xử lý dữ liệu phục vụ báo cáo. Hai worker có lưu lượng khác nhau; mỗi worker xuất p95 riêng và histogram classic với cùng bucket. Chủ hệ thống cần p95 chung theo tất cả bản ghi được ghi trong một cửa sổ, chấp nhận sai số bucket nhưng không chấp nhận mỗi worker có trọng số bằng nhau. Bạn chọn phép tổng hợp nào?"
+   },
+   "hints": [
+    {
+     "vi": "Worker có số bản ghi khác nhau."
+    },
+    {
+     "vi": "p95 là phân vị, không phải trung bình."
+    },
+    {
+     "vi": "Các histogram có ranh giới bucket giống nhau."
+    }
+   ],
+   "options": [
+    {
+     "vi": "Cộng số quan sát theo từng bucket trong cùng cửa sổ, giữ ranh giới bucket rồi ước lượng p95 chung."
+    },
+    {
+     "vi": "Lấy p95 lớn nhất giữa các worker trong cửa sổ và dùng làm p95 chung cho mọi bản ghi."
+    },
+    {
+     "vi": "Tính trung bình các p95 worker, rồi đối chiếu số bản ghi từng worker để giải thích khác biệt."
+    },
+    {
+     "vi": "Tính trung bình có trọng số số bản ghi của các p95 worker, giữ cùng cửa sổ rồi dùng làm p95 chung."
+    }
+   ]
+  },
+  {
+   "id": "sys-obs-dataset-identity",
+   "kind": "single",
+   "node": "pattern:observability/dataset-tracker",
+   "level": "Junior",
+   "skill": "governance",
+   "minutes": 3,
+   "title": {
+    "vi": "Trùng tên bảng khác môi trường"
+   },
+   "prompt": {
+    "vi": "Khi điều tra revision 42 của `gold.delivery_summary` ngày 15/11/2026, catalog hiện chỉ dùng tên `silver.shipments` để nối các cạnh. Cả môi trường test và production có bảng tên này, cùng schema và cùng loại storage nhưng thuộc hai hệ thống tách biệt. Nhóm BI muốn dùng OpenLineage để nối đồ thị giữa các job, không đổi tên bảng và không coi hai bản sao là một dataset. Bạn chọn quy ước định danh nào?"
+   },
+   "hints": [
+    {
+     "vi": "Tên bảng hiện không phân biệt hai môi trường."
+    },
+    {
+     "vi": "Danh tính cần được các producer dùng nhất quán."
+    }
+   ],
+   "options": [
+    {
+     "vi": "Dùng name là tên bảng, namespace là ID từng run; tạo một dataset mới cho mọi lần thực thi."
+    },
+    {
+     "vi": "Dùng name là tên bảng, namespace là tên loại storage chung cho cả test và production."
+    },
+    {
+     "vi": "Dùng name là tên bảng, namespace là owner team; dùng cùng owner cho test và production."
+    },
+    {
+     "vi": "Dùng name là tên bảng, namespace phân biệt hệ thống và môi trường; thống nhất quy ước giữa connector."
+    }
+   ]
+  },
+  {
+   "id": "sys-obs-dataset-run",
+   "kind": "single",
+   "node": "pattern:observability/dataset-tracker",
+   "level": "Middle",
+   "skill": "diagnosis",
+   "minutes": 5,
+   "title": {
+    "vi": "Điều tra bản công bố cũ"
+   },
+   "prompt": {
+    "vi": "Bản `gold.delivery_summary` revision 42 công bố lúc 08:00 ngày 15/11/2026 có thời điểm giao hàng sai. Đến 10:00, `build_summary` được sửa để đọc thêm bảng mới và đồ thị thiết kế trong catalog đã cập nhật. Nhóm BI cần xác định các nguồn thực sự góp vào bản 08:00; catalog có lưu run ID và tham chiếu commit của output. Không được lấy DAG hiện tại làm bằng chứng cho dữ liệu cũ. Bạn chọn cách điều tra nào?"
+   },
+   "hints": [
+    {
+     "vi": "Bản 08:00 có revision cụ thể."
+    },
+    {
+     "vi": "Đồ thị thiết kế có thể thay đổi sau công bố."
+    },
+    {
+     "vi": "Run ID cần đối chiếu với commit."
+    }
+   ],
+   "options": [
+    {
+     "vi": "Đi từ commit revision 42 tới run tương ứng, nhưng thay input bằng tập dataset của đồ thị thiết kế hiện tại."
+    },
+    {
+     "vi": "Đi từ tất cả run bắt đầu trước 08:00, ghép các input đã khai báo và bỏ qua tham chiếu commit."
+    },
+    {
+     "vi": "Đi từ commit revision 42 tới run tương ứng, truy input revision đã ghi nhận và đánh dấu phần thiếu bằng chứng."
+    },
+    {
+     "vi": "Đi từ đồ thị thiết kế mới nhất, giữ mọi cạnh hiện có và dùng thời điểm 08:00 làm nhãn điều tra."
+    }
+   ]
+  },
+  {
+   "id": "sys-obs-dataset-coverage",
+   "kind": "single",
+   "node": "pattern:observability/dataset-tracker",
+   "level": "Senior",
+   "skill": "governance",
+   "minutes": 8,
+   "title": {
+    "vi": "Nhánh không có lineage"
+   },
+   "prompt": {
+    "vi": "Trong đồ thị `gold.delivery_summary` ngày 15/11/2026, nhánh từ `raw.orders_cdc` được instrument đầy đủ. Script `sync_shipments` gọi `carrier_api` chưa phát sự kiện runtime, dù đội giao hàng đã đăng ký quan hệ thiết kế. Revision 42 vẫn cần điều tra trong ngày và chưa thể thay script. Chủ catalog yêu cầu không đánh đồng cạnh khai báo với lần đọc đã quan sát, đồng thời không làm biến mất phụ thuộc đã biết. Bạn chọn biểu diễn nào?"
+   },
+   "hints": [
+    {
+     "vi": "Quan hệ thiết kế đã được khai báo."
+    },
+    {
+     "vi": "Chưa có sự kiện thực thi của script."
+    },
+    {
+     "vi": "Đồ thị thiếu không chứng minh độc lập."
+    }
+   ],
+   "options": [
+    {
+     "vi": "Giữ cạnh khai báo như runtime dự kiến, gắn timestamp công bố gold cho lần đọc API chưa được quan sát."
+    },
+    {
+     "vi": "Giữ cạnh thiết kế, đánh dấu runtime chưa quan sát và giao owner xác minh revision 42."
+    },
+    {
+     "vi": "Giữ cạnh khai báo và gắn trạng thái runtime đã xác nhận nếu run downstream có báo hoàn tất."
+    },
+    {
+     "vi": "Bỏ cạnh API khỏi catalog cho đến khi có runtime event, giữ riêng danh sách owner của bảng silver."
+    }
+   ]
+  },
+  {
+   "id": "sys-obs-field-filter",
+   "kind": "single",
+   "node": "pattern:observability/fine-grained-tracker",
+   "level": "Junior",
+   "skill": "modeling",
+   "minutes": 3,
+   "title": {
+    "vi": "Cột lọc không nằm trong phép tính"
+   },
+   "prompt": {
+    "vi": "Bảng `daily_revenue` revision 42 ngày 15/11/2026 tính `net_revenue` bằng tổng `order_lines.amount * fx_rates.rate` của các dòng có `status=PAID`. Hai dòng L1 và L2 đóng góp 100 và 80. Nhóm chuẩn bị thay đổi nghĩa của `status` và muốn ghi lineage theo cột để tìm tác động, không cần lưu thêm ID từng dòng ở bước này. Họ dùng mô hình DIRECT và INDIRECT của OpenLineage. Bạn chọn quan hệ nào?"
+   },
+   "hints": [
+    {
+     "vi": "Cột trong điều kiện lọc quyết định tập dòng."
+    },
+    {
+     "vi": "Cột tạo giá trị khác cột ảnh hưởng gián tiếp."
+    }
+   ],
+   "options": [
+    {
+     "vi": "Ghi amount, rate và status đều là DIRECT vì cả ba đều xuất hiện trong logic tạo bảng."
+    },
+    {
+     "vi": "Ghi amount và rate là INDIRECT, status là DIRECT vì status quyết định dòng nào xuất hiện."
+    },
+    {
+     "vi": "Ghi amount và rate là DIRECT, bỏ status vì nó không nằm trong biểu thức nhân và cộng."
+    },
+    {
+     "vi": "Ghi amount và rate là DIRECT, status là INDIRECT vì nó quyết định tập dòng đóng góp."
+    }
+   ]
+  },
+  {
+   "id": "sys-obs-field-row-evidence",
+   "kind": "single",
+   "node": "pattern:observability/fine-grained-tracker",
+   "level": "Middle",
+   "skill": "reliability",
+   "minutes": 5,
+   "title": {
+    "vi": "Giải thích số 180"
+   },
+   "prompt": {
+    "vi": "Kiểm toán viên yêu cầu giải thích `net_revenue=180` của cửa hàng S1 trong revision 42 ngày 15/11/2026. Hai dòng L1 và L2 có amount 100 và 80, rate bằng 1. Sau đó revision 43 sửa tỷ giá và bảng nguồn có thể thay đổi. Catalog đã có column lineage. Yêu cầu là tính lại được con số lịch sử, với chính sách cho phép giữ version nguồn và bằng chứng đóng góp. Bạn chọn cách lưu nào?"
+   },
+   "hints": [
+    {
+     "vi": "Đồ thị cột không chứa danh tính bản ghi cụ thể."
+    },
+    {
+     "vi": "Revision 43 có thể khác revision 42."
+    },
+    {
+     "vi": "Cần giữ phiên bản của cả dữ liệu và quy tắc."
+    }
+   ],
+   "options": [
+    {
+     "vi": "Giữ L1, L2 và version nguồn, tỷ giá, quy tắc tính theo khóa output S1 và revision 42."
+    },
+    {
+     "vi": "Giữ đồ thị cột, danh sách L1 và L2 theo revision 42; khi cần tính lại, đọc phiên bản tỷ giá hiện tại."
+    },
+    {
+     "vi": "Giữ tổng 180 và phiên bản code của revision 42; khi kiểm toán, tìm các dòng có status PAID ở nguồn hiện tại."
+    },
+    {
+     "vi": "Giữ L1, L2 và version nguồn, tỷ giá, quy tắc tính theo S1; thay thế khi revision 43 được công bố."
+    }
+   ]
+  },
+  {
+   "id": "sys-obs-field-multiplicity",
+   "kind": "single",
+   "node": "pattern:observability/fine-grained-tracker",
+   "level": "Senior",
+   "skill": "modeling",
+   "minutes": 8,
+   "title": {
+    "vi": "Một khóa nguồn, nhiều đóng góp"
+   },
+   "prompt": {
+    "vi": "Trong kiểm tra `daily_revenue` ngày 15/11/2026, nhóm mở rộng phép đối soát revision 42 để tìm nguyên nhân một join có thể nhân dòng L1. Kết quả cũ của S1 là 180 từ L1=100 và L2=80. Hệ thống cần bằng chứng cho cả trường hợp một line xuất hiện nhiều lần sau join, không được coi ID nguồn duy nhất là số lần đóng góp. Mỗi dòng join có thể được định danh bằng khóa hai phía. Bạn chọn grain lưu quan hệ nào?"
+   },
+   "hints": [
+    {
+     "vi": "Một ID có thể xuất hiện nhiều lần trong kết quả join."
+    },
+    {
+     "vi": "Output revision phải giữ nguyên."
+    },
+    {
+     "vi": "Khóa hai phía giúp phân biệt đóng góp."
+    }
+   ],
+   "options": [
+    {
+     "vi": "Một dòng cho mỗi output revision và source line, lưu khóa line và version rồi loại trùng mọi occurrence."
+    },
+    {
+     "vi": "Một dòng cho mỗi output revision và source line, giữ số occurrence nhưng bỏ version của nguồn tỷ giá."
+    },
+    {
+     "vi": "Một dòng cho mỗi occurrence với khóa hai phía và version, nhưng chỉ giữ quan hệ của revision mới nhất."
+    },
+    {
+     "vi": "Một dòng cho mỗi output revision và occurrence đóng góp, giữ khóa hai phía join cùng version nguồn."
+    }
+   ]
+  },
+  {
+   "id": "sys-obs-mixed",
+   "kind": "multi",
+   "node": "pattern:observability",
+   "level": "Middle",
+   "skill": "diagnosis",
+   "minutes": 6,
+   "title": {
+    "vi": "Phân biệt các tín hiệu vận hành"
+   },
+   "prompt": {
+    "vi": "Ngày 15/11/2026, nhóm trực thấy `vehicle_positions` dừng công bố từ 09:00 dù GPS vẫn tới; P1 của `delivery_events` có khoảng cách offset tăng từ 3.000 lên 3.500. Báo cáo `daily_revenue` xuất hiện lúc 07:05 thay vì 07:00, dù xử lý chỉ 20 phút. Nhóm đã kiểm tra metric còn đủ mẫu và các mốc offset dùng cùng isolation level. Chưa có bằng chứng xác định nguyên nhân của từng sự cố. Những kết luận nào được hỗ trợ bởi các quan sát trên?"
+   },
+   "hints": [
+    {
+     "vi": "Mốc công bố và trạng thái process khác nhau."
+    },
+    {
+     "vi": "Offset đo khoảng cách vị trí, không phải giây."
+    },
+    {
+     "vi": "Deadline không đồng nhất với thời gian tính toán."
+    }
+   ],
+   "options": [
+    {
+     "vi": "Có dấu hiệu gián đoạn tiến độ ở đích GPS dù trạng thái nguồn và tiến trình vẫn bình thường."
+    },
+    {
+     "vi": "P1 đang tụt lại theo vị trí commit, cần đối chiếu với tiến độ ghi đích và phân bố tải."
+    },
+    {
+     "vi": "P1 đang chậm thêm đúng 500 giây; có thể quy nguyên nhân trực tiếp cho một task xử lý skew."
+    },
+    {
+     "vi": "Báo cáo vi phạm deadline năm phút dù thời gian xử lý vẫn nằm trong mục tiêu kỹ thuật."
+    },
+    {
+     "vi": "Có thể loại trừ mất dữ liệu từng vùng vì ba hệ thống đều đã từng phát sinh bản ghi trong ngày."
+    }
+   ]
+  },
+  {
+   "id": "sys-obs-case",
+   "kind": "case",
+   "node": "pattern:observability",
+   "level": "Senior",
+   "skill": "tradeoff",
+   "minutes": 18,
+   "title": {
+    "vi": "Thiết kế giám sát hệ thống giao hàng"
+   },
+   "prompt": {
+    "vi": "Ngày 15/11/2026, bạn phụ trách nền tảng giao hàng có luồng GPS, đơn theo vùng, consumer Kafka và báo cáo doanh thu. Một số tiến trình vẫn khỏe nhưng dữ liệu cũ; nhóm BI không tìm được nguồn của một revision báo cáo. Ban vận hành muốn bổ sung tín hiệu độc lập trong tuần này, giữ nguyên các engine và không biến mọi cảnh báo thành kết luận mất dữ liệu. Thiết kế phải hỗ trợ cả điều tra hiện tại và kiểm toán lịch sử. Bạn sẽ phối hợp các cơ chế như thế nào?"
+   },
+   "hints": [
+    {
+     "vi": "Định nghĩa đúng ranh giới quan sát trước khi chọn metric."
+    },
+    {
+     "vi": "Tiến độ, phân bố và deadline không thay thế nhau."
+    },
+    {
+     "vi": "Đồ thị lịch sử cần gắn với bằng chứng công bố."
+    }
+   ],
+   "requirements": [
+    [
+     {
+      "vi": "GPS"
+     },
+     {
+      "vi": "2.400 bản ghi/phút; công bố mới mỗi 2 phút trong giờ hoạt động."
+     }
+    ],
+    [
+     {
+      "vi": "Đơn hàng"
+     },
+     {
+      "vi": "Bốn vùng; baseline 25.000 mỗi vùng; lệch tuyệt đối >30%."
+     }
+    ],
+    [
+     {
+      "vi": "Kafka"
+     },
+     {
+      "vi": "P1 read_committed; commit 7.500; LSO 10.000; HW 11.000."
+     }
+    ],
+    [
+     {
+      "vi": "Báo cáo"
+     },
+     {
+      "vi": "Deadline 07:00; phải phát hiện cả khi không có DAG run."
+     }
+    ],
+    [
+     {
+      "vi": "Kiểm toán"
+     },
+     {
+      "vi": "Revision 42 cần bằng chứng theo dòng và ảnh hưởng của status."
+     }
+    ]
+   ],
+   "steps": [
+    {
+     "kind": "single",
+     "prompt": {
+      "vi": "Hệ thống giao hàng ngày 15/11/2026 yêu cầu `vehicle_positions` có dữ liệu mới mỗi hai phút trong giờ hoạt động. GPS vẫn nhận 2.400 bản ghi mỗi phút, nhưng writer không tiến sau 09:00. Exporter có thể mất kết nối độc lập; nhóm chỉ được bổ sung một mốc tiến độ đích và một quy tắc thiếu mẫu. Không được cập nhật mốc ở vòng rỗng hoặc khi mới thử ghi. Bạn chọn thiết kế nào?"
+     },
+     "options": [
+      {
+       "vi": "Cập nhật mốc sau mỗi lần ghi được gửi tới đích; cảnh báo tuổi mốc và kiểm tra thiếu mẫu theo dataset."
+      },
+      {
+       "vi": "Cập nhật mốc sau khi công bố lô mới thành công; cảnh báo tuổi mốc và kiểm tra thiếu mẫu riêng."
+      },
+      {
+       "vi": "Cập nhật mốc sau khi đọc nguồn thành công; cảnh báo tuổi mốc và kiểm tra thiếu mẫu riêng theo dataset."
+      },
+      {
+       "vi": "Cập nhật mốc sau khi công bố lô mới thành công; coi metric thiếu là timestamp hiện tại để tránh báo động."
+      }
+     ]
+    },
+    {
+     "kind": "single",
+     "prompt": {
+      "vi": "Trong giờ 09:00–10:00, `orders_hourly` có tổng 100.000 dòng nhưng các vùng A, B, C, D có 40.000, 25.000, 25.000 và 10.000. Baseline của cùng khung giờ là 25.000 mỗi vùng. Cửa sổ đã đóng và bốn metric đủ mẫu. Chủ nghiệp vụ yêu cầu điều tra vùng lệch tuyệt đối trên 30%, không chặn công bố chỉ vì cảnh báo chưa có bằng chứng mất dữ liệu. Bạn chọn quy tắc nào?"
+     },
+     "options": [
+      {
+       "vi": "So từng vùng với baseline cùng giờ; đánh dấu A và D để điều tra, không tự chặn công bố."
+      },
+      {
+       "vi": "So từng vùng với baseline cùng giờ; đánh dấu A và D rồi chặn mọi công bố cho đến khi số đếm trở về baseline."
+      },
+      {
+       "vi": "So tổng với baseline toàn hệ thống; mở điều tra từng vùng khi tổng lệch tuyệt đối trên 30%."
+      },
+      {
+       "vi": "So từng vùng với baseline cùng giờ; chỉ điều tra D vì giảm volume, giữ A bình thường do tăng đơn."
+      }
+     ]
+    },
+    {
+     "kind": "single",
+     "prompt": {
+      "vi": "Lúc 09:05, P1 của `delivery_events` có high watermark 11.000, last stable offset 10.000 và commit 7.500. Consumer đang dùng `read_committed`. Chủ dịch vụ cần khoảng cách tới mốc đọc ổn định, đồng thời muốn theo dõi tuổi dữ liệu đã công bố độc lập vì commit có thể đi trước ghi đích. Không thay isolation level hoặc cách commit trong đợt triển khai giám sát này. Bạn chọn bộ tín hiệu nào?"
+     },
+     "options": [
+      {
+       "vi": "Báo lag 3.500 đơn vị theo high watermark và tuổi bản công bố dựa trên bằng chứng ghi đích."
+      },
+      {
+       "vi": "Báo lag 2.500 đơn vị theo last stable offset và tuổi bản công bố suy từ thời điểm commit."
+      },
+      {
+       "vi": "Báo lag 2.500 đơn vị theo last stable offset và tuổi bản công bố dựa trên bằng chứng ghi đích."
+      },
+      {
+       "vi": "Báo lag 1.000 đơn vị theo chênh lệch hai end offset và tuổi bản công bố từ bằng chứng ghi đích."
+      }
+     ]
+    },
+    {
+     "kind": "single",
+     "prompt": {
+      "vi": "Báo cáo `daily_revenue` phải công bố trước hoặc đúng 07:00 ngày 15/11/2026. Đầu vào đã sẵn lúc 06:00, job bắt đầu 06:35 và xử lý xong 06:55; bản mới được đọc lúc 07:05. Sự cố scheduler cũng có thể làm không có DAG run nào. Chủ hệ thống cần lưu sự kiện vi phạm deadline kể cả khi báo cáo xuất hiện muộn, và không muốn thay Airflow 2.10.5. Bạn chọn cơ chế nào?"
+     },
+     "options": [
+      {
+       "vi": "Dùng timeout 60 phút tính từ lúc task bắt đầu; lưu sự kiện vi phạm nếu timeout xảy ra."
+      },
+      {
+       "vi": "Kiểm tra lịch độc lập sau deadline, lưu bản ghi vi phạm theo ngày; xóa bản ghi khi báo cáo xuất hiện."
+      },
+      {
+       "vi": "Kiểm tra thời gian xử lý khi DAG kết thúc, lưu vi phạm nếu xử lý vượt 30 phút và bản công bố chưa có."
+      },
+      {
+       "vi": "Kiểm tra lịch độc lập sau deadline, xác minh revision ngày nghiệp vụ; lưu vi phạm và mốc khôi phục."
+      }
+     ]
+    },
+    {
+     "kind": "single",
+     "prompt": {
+      "vi": "Kiểm toán viên yêu cầu vừa xác định nguồn góp vào `daily_revenue` revision 42 của S1 ngày 15/11/2026, vừa đánh giá tác động nếu đổi nghĩa `status`. L1 và L2 đóng góp 100 và 80 qua tỷ giá bằng 1. Revision 43 sẽ sửa tỷ giá; dữ liệu lịch sử và code được phép lưu theo policy. Catalog hỗ trợ quan hệ thiết kế và runtime, nhưng một script có thể thiếu telemetry. Bạn chọn gói bằng chứng nào?"
+     },
+     "options": [
+      {
+       "vi": "Giữ run và commit revision 42, quan hệ cột amount/rate và status, đóng góp L1/L2 kèm version nguồn."
+      },
+      {
+       "vi": "Giữ run và commit revision 42, quan hệ cột amount/rate, đóng góp L1/L2 kèm version nguồn."
+      },
+      {
+       "vi": "Giữ run và commit revision 42, quan hệ cột amount/rate/status, đóng góp L1/L2 đọc từ version nguồn mới nhất."
+      },
+      {
+       "vi": "Giữ đồ thị thiết kế hiện tại, quan hệ cột amount/rate/status và đóng góp L1/L2 kèm version nguồn."
       }
      ]
     }

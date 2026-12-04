@@ -89,6 +89,12 @@ FIGURES = {
     "dq-schema-transition",
     "dq-offline-segments",
     "dq-online-epoch",
+    "obs-flow-progress",
+    "obs-skew-distribution",
+    "obs-lag-offsets",
+    "obs-sla-clock",
+    "obs-dataset-graph",
+    "obs-field-row-lineage",
 }
 NODE_KINDS = ("group", "pattern")
 REQUIRED = (
@@ -117,6 +123,7 @@ FAMILY_MODULES = (
     "system_content_security",
     "system_content_storage",
     "system_content_data_quality",
+    "system_content_observability",
 )
 
 

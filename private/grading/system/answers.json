@@ -9544,5 +9544,920 @@
     ]
    }
   ]
+ },
+ "sys-obs-flow-boundary": {
+  "explain": {
+   "vi": "Tiến trình vẫn khỏe vì nó chưa dừng, nhưng đó không phải là bằng chứng dữ liệu đã đến đích. Mốc công bố chỉ tiến khi một lô mới được ghi thành công theo hợp đồng. Lúc 09:08, tuổi mốc là tám phút, vượt ngưỡng hai phút. So cùng tiến độ nguồn, người trực có thể khoanh vùng nhánh ghi thay vì chỉ kiểm tra tình trạng máy."
+  },
+  "tradeoff": {
+   "vi": "Xác minh bằng chứng công bố có thể cần thêm truy vấn metadata."
+  },
+  "changes_when": {
+   "vi": "Nếu hợp đồng chấp nhận lô rỗng, cần định nghĩa lại mốc tiến độ."
+  },
+  "follow_up": {
+   "vi": "Bạn sẽ kiểm tra độc lập mốc công bố từ kho đích như thế nào?"
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Chọn mốc tiến độ phản ánh dữ liệu công bố."
+  },
+  "tags": [
+   "pattern:flow-interruption-detector",
+   "tool:prometheus"
+  ],
+  "correct": [
+   1
+  ],
+  "why": [
+   {
+    "vi": "Đọc nguồn không chứng minh đích đã tiến."
+   },
+   {
+    "vi": "Mốc chỉ tiến khi điều kiện người dùng quan tâm thực sự đạt được."
+   },
+   {
+    "vi": "Mỗi lần thử ghi có thể làm mới metric dù đích chưa có dữ liệu."
+   },
+   {
+    "vi": "Vòng rỗng không đáp ứng hợp đồng công bố mới."
+   }
+  ]
+ },
+ "sys-obs-flow-missing": {
+  "explain": {
+   "vi": "Khi không có series phù hợp, phép so tuổi mốc không tạo ra phần tử cảnh báo cho dataset. Quy tắc kiểm tra thiếu mẫu bổ sung một tín hiệu độc lập. Tuy nhiên, sự vắng mặt của metric có thể bắt nguồn từ exporter hoặc đường thu thập, không nhất thiết từ writer. Kiểm tra metadata của đích sẽ giúp phân biệt công bố đã dừng với tình huống chỉ mất khả năng quan sát."
+  },
+  "tradeoff": {
+   "vi": "Thêm trạng thái thiếu quan sát làm runbook phức tạp hơn nhưng tránh quy trách nhiệm nhầm."
+  },
+  "changes_when": {
+   "vi": "Nếu có nguồn quan sát độc lập đáng tin cậy, có thể tự động đối chiếu trước khi thông báo."
+  },
+  "follow_up": {
+   "vi": "Bạn sẽ xử lý nhãn dataset mới chưa từng xuất metric như thế nào?"
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Phân biệt thiếu telemetry với mất tiến độ thực tế."
+  },
+  "tags": [
+   "pattern:flow-interruption-detector",
+   "tool:prometheus"
+  ],
+  "correct": [
+   2
+  ],
+  "why": [
+   {
+    "vi": "Dataset riêng lẻ có thể mất quan sát mà không cảnh báo."
+   },
+   {
+    "vi": "Gán kết luận mất công bố trước khi có bằng chứng."
+   },
+   {
+    "vi": "Phân biệt được mất telemetry với đích đứng yên."
+   },
+   {
+    "vi": "Giá trị giả biến thiếu bằng chứng thành một vi phạm đã xác nhận."
+   }
+  ]
+ },
+ "sys-obs-flow-alert-budget": {
+  "explain": {
+   "vi": "Tuổi mốc vượt ngưỡng trước khi Prometheus đánh giá biểu thức. Với chu kỳ 15 giây, độ trễ tới lần đánh giá đầu tối đa khoảng 15 giây theo giả định đề bài. Điều kiện duy trì thêm 30 giây có thể làm tổng vượt 30 giây. Bỏ thời gian duy trì đáp ứng ngân sách phát hiện đã nêu; xử lý thiếu mẫu bằng quy tắc độc lập thay vì kéo dài ngưỡng."
+  },
+  "tradeoff": {
+   "vi": "Bỏ `for` làm cảnh báo nhạy hơn với lỗi nhất thời của dữ liệu quan sát."
+  },
+  "changes_when": {
+   "vi": "Nếu ngân sách tăng, có thể dùng thời gian duy trì phù hợp với chu kỳ đánh giá."
+  },
+  "follow_up": {
+   "vi": "Bạn sẽ cộng thêm độ trễ scrape và chuyển thông báo vào ngân sách thế nào?"
+  },
+  "spoken": {
+   "vi": "Tôi sẽ giữ ngưỡng hai phút theo hợp đồng dữ liệu. Tôi không cộng thêm hai phút chờ để giảm nhiễu. Với lịch đánh giá 15 giây, tôi còn phần ngân sách cho các công đoạn khác. Tôi sẽ tách mất metric thành một sự cố quan sát riêng."
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Tính độ trễ phát hiện theo tuổi mốc và thời gian duy trì."
+  },
+  "tags": [
+   "pattern:flow-interruption-detector",
+   "tool:prometheus"
+  ],
+  "correct": [
+   2
+  ],
+  "why": [
+   {
+    "vi": "Có thể mất thêm 15 giây để bắt đầu điều kiện rồi mới chờ 30 giây."
+   },
+   {
+    "vi": "Ngưỡng mới cộng thêm 30 giây và còn độ trễ đánh giá."
+   },
+   {
+    "vi": "Lần đánh giá tiếp theo nằm trong ngân sách giả định."
+   },
+   {
+    "vi": "Thời gian duy trì 120 giây vượt ngân sách 30 giây."
+   }
+  ]
+ },
+ "sys-obs-skew-regions": {
+  "explain": {
+   "vi": "Tổng 100.000 chỉ cho biết tổng thể không thay đổi. A tăng 15.000 còn D giảm 15.000 nên hai biến động triệt tiêu ở mức tổng. So từng vùng với 25.000 cho thấy A và D cùng lệch tuyệt đối 60%, vượt 30%. Điều này chỉ xác định khu vực cần điều tra, chưa chứng minh số đơn của vùng D bị mất hay vùng A có lỗi."
+  },
+  "tradeoff": {
+   "vi": "Theo dõi từng vùng làm tăng số metric và chi phí quản lý đường cơ sở."
+  },
+  "changes_when": {
+   "vi": "Nếu các vùng có baseline khác nhau, cần giữ baseline riêng thay vì dùng cùng một giá trị."
+  },
+  "follow_up": {
+   "vi": "Bạn sẽ kiểm tra manifest nguồn của vùng D như thế nào?"
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Nhận diện biến động trái chiều bị tổng che khuất."
+  },
+  "tags": [
+   "pattern:skew-detector",
+   "tool:spark"
+  ],
+  "correct": [
+   2
+  ],
+  "why": [
+   {
+    "vi": "Điều kiện từng vùng không yêu cầu tất cả cùng bất thường."
+   },
+   {
+    "vi": "Baseline của hợp đồng là lịch sử từng vùng, không phải vùng lớn nhất."
+   },
+   {
+    "vi": "A và D lần lượt lệch +60% và -60%."
+   },
+   {
+    "vi": "Biến động A và D triệt tiêu nhau ở cấp tổng."
+   }
+  ]
+ },
+ "sys-obs-skew-missing": {
+  "explain": {
+   "vi": "A đã có số đếm thực tế nên có thể đánh giá mức tăng 60% mà không cần đợi D. Trạng thái của D khác: chưa có bằng chứng số đếm, do đó không thể tính phần trăm giảm một cách đáng tin cậy. Ghi nhận thiếu quan sát và đối chiếu manifest giúp điều tra mà không tạo ra số 0 giả. Kết quả vẫn phải chỉ rõ phạm vi ba vùng được đo."
+  },
+  "tradeoff": {
+   "vi": "Trạng thái chưa đủ quan sát cần được lưu riêng và có thời hạn xử lý."
+  },
+  "changes_when": {
+   "vi": "Nếu manifest xác nhận vùng D thực sự có 0 dòng, có thể tính lệch -100%."
+  },
+  "follow_up": {
+   "vi": "Bạn sẽ biểu diễn số vùng đã quan sát và số vùng kỳ vọng ra sao?"
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Xử lý quan sát thiếu và baseline trước khi xác định skew."
+  },
+  "tags": [
+   "pattern:skew-detector",
+   "tool:spark"
+  ],
+  "correct": [
+   1
+  ],
+  "why": [
+   {
+    "vi": "Giá trị nội suy che trạng thái chưa quan sát và đổi phạm vi quy tắc."
+   },
+   {
+    "vi": "Tận dụng bằng chứng sẵn có và không gán số 0 giả."
+   },
+   {
+    "vi": "Che khuất biến động đã quan sát ở A và thiếu độ bao phủ D."
+   },
+   {
+    "vi": "Thiếu metric chưa chứng minh số dòng bằng 0."
+   }
+  ]
+ },
+ "sys-obs-skew-stage": {
+  "explain": {
+   "vi": "Tỷ số chín lần cho thấy phân bố shuffle read bất thường, nhưng chưa đủ để xác định nguyên nhân thời gian chạy. Trang stage cung cấp số byte, thời gian task và các chỉ số liên quan. Đối chiếu chúng với khóa phân phối giúp phân biệt một partition nặng với chờ mạng hoặc áp lực bộ nhớ. Sau đó mới thử thay đổi có thể đo được và kiểm tra kết quả nghiệp vụ."
+  },
+  "tradeoff": {
+   "vi": "Chẩn đoán từng task cần thêm thời gian nhưng tránh thay đổi tài nguyên thiếu căn cứ."
+  },
+  "changes_when": {
+   "vi": "Nếu nhiều task có byte tương đương nhưng cùng chậm, ưu tiên kiểm tra tài nguyên chung."
+  },
+  "follow_up": {
+   "vi": "Bạn sẽ kiểm chứng tác dụng của salting mà không thay đổi tổng doanh thu như thế nào?"
+  },
+  "spoken": {
+   "vi": "Tôi sẽ mở stage chứa shuffle trước. Tỷ số chín lần là dấu hiệu đáng xem xét, không phải nguyên nhân đã được chứng minh. Tôi đối chiếu thời gian task, GC, spill và phân bố khóa. Sau đó tôi mới chọn cách chia tải và đo lại kết quả."
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Phân biệt volume skew và nguyên nhân task chậm."
+  },
+  "tags": [
+   "pattern:skew-detector",
+   "tool:spark"
+  ],
+  "correct": [
+   0
+  ],
+  "why": [
+   {
+    "vi": "Tách bằng chứng lệch tải khỏi các nguyên nhân khác."
+   },
+   {
+    "vi": "Tổng ổn định không loại trừ skew tại shuffle."
+   },
+   {
+    "vi": "Chưa tận dụng được bằng chứng lệch theo task hiện có."
+   },
+   {
+    "vi": "Tăng executor chưa chắc chia được tải của task lớn."
+   }
+  ]
+ },
+ "sys-obs-lag-partitions": {
+  "explain": {
+   "vi": "Với cùng quy ước vị trí tiếp theo, P0 có khoảng cách 11.000 trừ 10.900 bằng 100; P1 có 11.000 trừ 7.500 bằng 3.500. Cộng hai giá trị được 3.600 đơn vị offset. P1 chiếm phần lớn tồn đọng. Khoảng cách này không trực tiếp biểu diễn số giây hay số bản ghi nghiệp vụ chính xác vì có thể có khoảng trống offset và khác biệt giữa đọc với commit."
+  },
+  "tradeoff": {
+   "vi": "Tổng hợp toàn group thuận tiện nhưng cần giữ chi tiết từng partition để điều tra."
+  },
+  "changes_when": {
+   "vi": "Nếu group chưa có offset commit, cần biểu diễn trạng thái chưa xác định thay vì tự chọn 0."
+  },
+  "follow_up": {
+   "vi": "Bạn sẽ bổ sung mốc thời gian nào để đo độ cũ của dữ liệu ở đích?"
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Tính lag theo đúng mốc next offset và phạm vi group."
+  },
+  "tags": [
+   "pattern:lag-detector",
+   "tool:kafka"
+  ],
+  "correct": [
+   0
+  ],
+  "why": [
+   {
+    "vi": "P0=100, P1=3.500; tổng bằng 3.600."
+   },
+   {
+    "vi": "Bỏ 100 đơn vị của P0 khỏi tổng."
+   },
+   {
+    "vi": "Cả hai mốc đã là vị trí tiếp theo."
+   },
+   {
+    "vi": "1.800 là trung bình, không phải tổng."
+   }
+  ]
+ },
+ "sys-obs-lag-commit": {
+  "explain": {
+   "vi": "Offset commit cho biết vị trí phục hồi của consumer theo group. Khi ứng dụng commit trước khi ghi, tiến độ đó có thể vượt xa kết quả đã công bố. Vị trí đọc hoặc thời điểm bắt đầu ghi cũng không khắc phục được sự khác biệt này. Giữ metric broker để đo khoảng cách offset và bổ sung bằng chứng ghi thành công ở đích giúp nhận biết tình huống lag nhỏ nhưng dữ liệu vẫn cũ."
+  },
+  "tradeoff": {
+   "vi": "Theo dõi mốc đích riêng cần thiết kế mapping giữa phạm vi ghi và partition."
+  },
+  "changes_when": {
+   "vi": "Nếu commit luôn diễn ra sau ghi bền vững, hai tín hiệu có thể gần nhau nhưng vẫn cần kiểm tra độ trễ commit."
+  },
+  "follow_up": {
+   "vi": "Bạn sẽ xử lý sự cố crash sau ghi nhưng trước commit thế nào?"
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Phân biệt progress đọc, progress commit và ghi bền vững."
+  },
+  "tags": [
+   "pattern:lag-detector",
+   "tool:kafka"
+  ],
+  "correct": [
+   1
+  ],
+  "why": [
+   {
+    "vi": "Bắt đầu ghi không chứng minh công bố bền vững."
+   },
+   {
+    "vi": "Giữ metric broker nhưng xác minh đầu ra độc lập."
+   },
+   {
+    "vi": "Đọc cũng không đảm bảo ghi thành công."
+   },
+   {
+    "vi": "Commit sớm làm mốc này không phản ánh đích."
+   }
+  ]
+ },
+ "sys-obs-lag-isolation": {
+  "explain": {
+   "vi": "Với `read_committed`, end offset theo API là last stable offset. Khoảng cách từ 7.500 đến 10.000 bằng 2.500 đơn vị offset, phù hợp với phạm vi cần đo. Phần 11.000 trừ 10.000 bằng 1.000 đơn vị là chênh lệch giữa hai mốc cuối, không phải số record giao dịch chắc chắn chưa xử lý. Báo riêng hai giá trị tránh quy phần chưa ổn định cho tốc độ consumer."
+  },
+  "tradeoff": {
+   "vi": "Theo dõi hai mốc tăng độ phức tạp nhưng giúp phân biệt nguyên nhân tồn đọng."
+  },
+  "changes_when": {
+   "vi": "Nếu consumer chuyển sang `read_uncommitted`, mốc lag chính sẽ thay đổi theo cấu hình đó."
+  },
+  "follow_up": {
+   "vi": "Bạn sẽ bảo đảm hai lần lấy offset có thời điểm quan sát đủ gần nhau thế nào?"
+  },
+  "spoken": {
+   "vi": "Tôi sẽ xác nhận isolation level trước khi tính lag. Group này chỉ đọc theo mốc ổn định nên tôi dùng 10.000 để so với commit. Tôi giữ thêm phần chênh tới high watermark cho việc điều tra giao dịch. Tôi không gọi chênh lệch offset là số bản ghi chính xác."
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Chọn end offset phù hợp với consumer và cam kết đo."
+  },
+  "tags": [
+   "pattern:lag-detector",
+   "tool:kafka"
+  ],
+  "correct": [
+   3
+  ],
+  "why": [
+   {
+    "vi": "Không đáp ứng yêu cầu theo dõi riêng phần giao dịch."
+   },
+   {
+    "vi": "3.500 gồm cả khoảng cách từ commit tới mốc ổn định."
+   },
+   {
+    "vi": "Mốc chính không khớp isolation level yêu cầu."
+   },
+   {
+    "vi": "Đo đúng mốc của consumer và giữ tín hiệu giao dịch riêng."
+   }
+  ]
+ },
+ "sys-obs-sla-deadline": {
+  "explain": {
+   "vi": "Job xử lý từ 06:35 đến 06:55 nên thời gian xử lý là 20 phút, đạt mục tiêu 30 phút. Nhưng người đọc chỉ có bản mới lúc 07:05, sau deadline 07:00 năm phút. Mốc bắt đầu dự kiến 06:00 giúp tách 35 phút chờ, 20 phút xử lý và 10 phút xác thực, công bố. Chỉ nhìn thời gian tính toán sẽ không thấy nguyên nhân giao trễ."
+  },
+  "tradeoff": {
+   "vi": "Thu thập nhiều mốc tăng lượng metadata nhưng hỗ trợ phân tích nguyên nhân."
+  },
+  "changes_when": {
+   "vi": "Nếu hợp đồng chỉ yêu cầu thời gian xử lý, kết quả đánh giá cam kết sẽ khác."
+  },
+  "follow_up": {
+   "vi": "Bạn sẽ xử lý ngày nghỉ không có nghĩa vụ công bố như thế nào?"
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Phân biệt processing duration với deadline công bố."
+  },
+  "tags": [
+   "pattern:sla-misses-detector",
+   "tool:airflow"
+  ],
+  "correct": [
+   0
+  ],
+  "why": [
+   {
+    "vi": "Hai điều kiện được đánh giá ở hai ranh giới khác nhau."
+   },
+   {
+    "vi": "Đề quy định xử lý đến 06:55, không bao gồm xác thực."
+   },
+   {
+    "vi": "65 phút là thời gian từ lịch tới công bố, không phải thời gian xử lý."
+   },
+   {
+    "vi": "Kết thúc xử lý chưa phải công bố."
+   }
+  ]
+ },
+ "sys-obs-sla-no-run": {
+  "explain": {
+   "vi": "Các cơ chế timeout hoặc kiểm tra bên trong DAG đều cần một lần chạy đã tồn tại. Sự cố scheduler làm điều kiện đó không được thỏa mãn. Một tiến trình độc lập có lịch nghĩa vụ và quyền đọc bằng chứng công bố sẽ phát hiện deadline bị bỏ lỡ mà không phụ thuộc vào trạng thái task. Việc kiểm tra đúng revision còn tránh nhầm báo cáo ngày trước với bản mới."
+  },
+  "tradeoff": {
+   "vi": "Tiến trình độc lập cần giám sát riêng và quản lý lịch nghiệp vụ."
+  },
+  "changes_when": {
+   "vi": "Nếu chỉ có cam kết thời lượng của task đang chạy, timeout có thể đủ cho mục tiêu đó."
+  },
+  "follow_up": {
+   "vi": "Bạn sẽ phát hiện trường hợp chính tiến trình kiểm tra deadline bị dừng thế nào?"
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Phát hiện nghĩa vụ bị bỏ lỡ ngay cả khi không có task."
+  },
+  "tags": [
+   "pattern:sla-misses-detector",
+   "tool:airflow"
+  ],
+  "correct": [
+   1
+  ],
+  "why": [
+   {
+    "vi": "Không có task để timeout khi scheduler không tạo run."
+   },
+   {
+    "vi": "Có thể phát hiện thiếu dữ liệu ngay cả khi DAG không tồn tại."
+   },
+   {
+    "vi": "Bỏ sót trường hợp không có run theo yêu cầu."
+   },
+   {
+    "vi": "Sensor cũng không tồn tại khi DAG không được tạo."
+   }
+  ]
+ },
+ "sys-obs-sla-histogram": {
+  "explain": {
+   "vi": "Phân vị phụ thuộc vào toàn bộ thứ tự của các quan sát. Hai p95 riêng không giữ đủ thông tin để tính p95 của hợp hai tập, kể cả có trọng số số bản ghi. Các histogram cùng bucket cho phép cộng số quan sát trong từng bucket rồi ước lượng phân vị chung. Cần giới hạn cùng cửa sổ và cùng ranh giới đo; sai số còn phụ thuộc độ rộng bucket."
+  },
+  "tradeoff": {
+   "vi": "Histogram cần thêm series và có sai số do bucket."
+  },
+  "changes_when": {
+   "vi": "Nếu cần phân vị chính xác, phải giữ dữ liệu quan sát hoặc cấu trúc có bảo đảm thích hợp."
+  },
+  "follow_up": {
+   "vi": "Bạn sẽ bổ sung tín hiệu gì để các bản ghi không bao giờ được ghi không biến mất khỏi giám sát?"
+  },
+  "spoken": {
+   "vi": "Tôi sẽ không lấy trung bình các p95 riêng. Tôi gom số quan sát theo bucket trước rồi mới ước lượng phân vị. Cách này giữ trọng số theo từng bản ghi. Tôi cũng giữ một metric riêng cho dữ liệu chưa được ghi vì histogram chỉ phản ánh các quan sát đã có."
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Thiết kế p95 toàn hệ thống đúng theo population."
+  },
+  "tags": [
+   "pattern:sla-misses-detector",
+   "tool:prometheus"
+  ],
+  "correct": [
+   0
+  ],
+  "why": [
+   {
+    "vi": "Giữ phân bố tổng hợp và trọng số theo số quan sát."
+   },
+   {
+    "vi": "Là chỉ số bảo thủ khác, không phải phân vị toàn population."
+   },
+   {
+    "vi": "Trọng số worker bằng nhau, không tái tạo phân bố chung."
+   },
+   {
+    "vi": "Phân vị không cộng tuyến tính, kể cả khi có trọng số."
+   }
+  ]
+ },
+ "sys-obs-dataset-identity": {
+  "explain": {
+   "vi": "OpenLineage xác định dataset bằng namespace và name. Tên bảng giống nhau không đủ để kết luận cùng một đối tượng lưu trữ. Namespace phải phân biệt hai hệ thống trong kịch bản này, nhưng vẫn ổn định qua các run của cùng dataset. Quy ước thống nhất giữa connector giúp ghép các cạnh đúng. ID run nên dùng để truy vết lần thực thi, không thay namespace mỗi lần chạy."
+  },
+  "tradeoff": {
+   "vi": "Một quy ước namespace chung đòi hỏi phối hợp nhiều đội và kiểm tra cấu hình."
+  },
+  "changes_when": {
+   "vi": "Nếu hai connector thật sự đọc cùng dataset, cần chuẩn hóa namespace để không tạo hai node giả."
+  },
+  "follow_up": {
+   "vi": "Bạn sẽ kiểm tra trường hợp cùng dataset được gọi bằng URI và tên catalog khác nhau như thế nào?"
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Chọn định danh dataset không gộp nhầm môi trường."
+  },
+  "tags": [
+   "pattern:dataset-tracker",
+   "tool:openlineage"
+  ],
+  "correct": [
+   3
+  ],
+  "why": [
+   {
+    "vi": "Mất danh tính dataset ổn định giữa các run."
+   },
+   {
+    "vi": "Hai dataset vẫn có cùng cặp định danh."
+   },
+   {
+    "vi": "Owner có thể giống nhau ở hai môi trường."
+   },
+   {
+    "vi": "Cặp namespace và name phân biệt hai dataset."
+   }
+  ]
+ },
+ "sys-obs-dataset-run": {
+  "explain": {
+   "vi": "Đồ thị hiện tại mô tả thiết kế đã thay đổi lúc 10:00, không tự phản ánh lần công bố trước đó. Tham chiếu commit giúp xác định run tạo revision 42. Từ run đó, truy các input đã ghi nhận và revision tương ứng sẽ thu hẹp phạm vi điều tra. Nếu có nhánh chưa được thu thập lineage, cần thể hiện thiếu bằng chứng thay vì tự điền theo DAG mới."
+  },
+  "tradeoff": {
+   "vi": "Lưu lịch sử run và revision tốn thêm dung lượng nhưng cần cho điều tra lịch sử."
+  },
+  "changes_when": {
+   "vi": "Nếu mục tiêu chỉ là đánh giá tác động của thay đổi sắp tới, đồ thị thiết kế hiện tại có thể phù hợp."
+  },
+  "follow_up": {
+   "vi": "Bạn sẽ xử lý run báo hoàn tất nhưng không tìm thấy commit đích như thế nào?"
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Phân biệt đồ thị hiện tại và bằng chứng lần chạy lịch sử."
+  },
+  "tags": [
+   "pattern:dataset-tracker",
+   "tool:openlineage"
+  ],
+  "correct": [
+   2
+  ],
+  "why": [
+   {
+    "vi": "Giữ đúng run nhưng dùng sai quan hệ đầu vào."
+   },
+   {
+    "vi": "Không xác định được run thực sự tạo revision 42."
+   },
+   {
+    "vi": "Gắn quan hệ lịch sử với bản công bố cụ thể."
+   },
+   {
+    "vi": "Cạnh mới chưa chắc tồn tại ở lần tạo revision 42."
+   }
+  ]
+ },
+ "sys-obs-dataset-coverage": {
+  "explain": {
+   "vi": "Quan hệ thiết kế cung cấp hướng điều tra dù script chưa được instrument. Tuy nhiên, nó không chứng minh lần chạy tạo revision 42 đã đọc API. Giữ cạnh với loại bằng chứng rõ ràng và đánh dấu runtime chưa quan sát đáp ứng cả hai yêu cầu. Chủ sở hữu có thể đối chiếu log hoặc metadata bên ngoài, sau đó mới bổ sung bằng chứng tương ứng mà không làm giả lịch sử."
+  },
+  "tradeoff": {
+   "vi": "Catalog phải hỗ trợ trạng thái coverage thay vì chỉ lưu cạnh có hoặc không."
+  },
+  "changes_when": {
+   "vi": "Nếu script đã phát sự kiện đầy đủ và liên kết được commit, có thể xác minh quan hệ runtime."
+  },
+  "follow_up": {
+   "vi": "Bạn sẽ tính tỷ lệ coverage theo danh sách job quan trọng như thế nào?"
+  },
+  "spoken": {
+   "vi": "Tôi giữ quan hệ API vì đó là phụ thuộc đã biết. Nhưng tôi phân biệt nguồn khai báo với bằng chứng thực thi. Với revision 42, tôi sẽ nhờ owner đối chiếu log và phiên bản dữ liệu. Tôi không cho rằng không thấy cạnh nghĩa là không có phụ thuộc."
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Thiết kế coverage và xử lý bằng chứng runtime thiếu."
+  },
+  "tags": [
+   "pattern:dataset-tracker",
+   "tool:openlineage"
+  ],
+  "correct": [
+   1
+  ],
+  "why": [
+   {
+    "vi": "Timestamp đầu ra không phải bằng chứng lần đọc API."
+   },
+   {
+    "vi": "Giữ tri thức có sẵn và thể hiện giới hạn bằng chứng."
+   },
+   {
+    "vi": "Run downstream không chứng minh script đã đọc API."
+   },
+   {
+    "vi": "Mất phụ thuộc thiết kế đã biết, trái yêu cầu."
+   }
+  ]
+ },
+ "sys-obs-field-filter": {
+  "explain": {
+   "vi": "Giá trị 180 được tính từ amount và rate nên hai trường đó có quan hệ tạo giá trị trực tiếp. Status không phải toán hạng của phép nhân, nhưng nếu đổi nghĩa PAID thì tập dòng đi vào tổng có thể thay đổi. Vì vậy, nó có ảnh hưởng gián tiếp cần được ghi nhận. Chỉ lưu các trường xuất hiện trong biểu thức SELECT sẽ bỏ sót tác động của điều kiện lọc."
+  },
+  "tradeoff": {
+   "vi": "Theo dõi cả phụ thuộc gián tiếp làm đồ thị lớn hơn nhưng giúp phân tích tác động chính xác hơn."
+  },
+  "changes_when": {
+   "vi": "Nếu câu hỏi chỉ cần nguồn của một giá trị không có điều kiện lọc, phạm vi quan hệ có thể nhỏ hơn."
+  },
+  "follow_up": {
+   "vi": "Bạn sẽ biểu diễn khóa join có ảnh hưởng tới số dòng được chọn như thế nào?"
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Nhận diện phụ thuộc trực tiếp và gián tiếp."
+  },
+  "tags": [
+   "pattern:fine-grained-tracker",
+   "tool:openlineage"
+  ],
+  "correct": [
+   3
+  ],
+  "why": [
+   {
+    "vi": "Status chọn dòng chứ không trực tiếp tạo giá trị tổng."
+   },
+   {
+    "vi": "Đảo nghĩa nguồn tạo giá trị và nguồn ảnh hưởng."
+   },
+   {
+    "vi": "Bỏ sót ảnh hưởng của điều kiện lọc."
+   },
+   {
+    "vi": "Phân biệt đúng nguồn tạo giá trị và điều kiện lựa chọn."
+   }
+  ]
+ },
+ "sys-obs-field-row-evidence": {
+  "explain": {
+   "vi": "Column lineage mô tả những trường có ảnh hưởng, không xác định hai bản ghi đóng góp vào một dòng cụ thể. Khi dữ liệu nguồn thay đổi, danh tính L1 và L2 cũng chưa đủ nếu không biết version đã dùng. Lưu đóng góp theo khóa output và revision, kèm version nguồn và quy tắc, giúp tái dựng phép tính 100 cộng 80 thay vì vô tình tính theo bản mới."
+  },
+  "tradeoff": {
+   "vi": "Giữ version và bằng chứng dòng làm tăng dung lượng và yêu cầu kiểm soát truy cập."
+  },
+  "changes_when": {
+   "vi": "Nếu nguồn bất biến và luôn có thể tái dựng, manifest theo revision có thể thay cho lưu giá trị từng dòng."
+  },
+  "follow_up": {
+   "vi": "Bạn sẽ kiểm tra trường hợp một dòng nguồn góp nhiều lần do join như thế nào?"
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Xác định dữ liệu cần thiết để tái dựng một output row."
+  },
+  "tags": [
+   "pattern:fine-grained-tracker",
+   "tool:openlineage"
+  ],
+  "correct": [
+   0
+  ],
+  "why": [
+   {
+    "vi": "Bảo toàn bằng chứng để tái dựng đúng bản lịch sử."
+   },
+   {
+    "vi": "Tỷ giá hiện tại có thể khác tỷ giá đã dùng."
+   },
+   {
+    "vi": "Không giữ population lịch sử đã góp vào kết quả."
+   },
+   {
+    "vi": "Mất quan hệ revision 42 khi có bản mới."
+   }
+  ]
+ },
+ "sys-obs-field-multiplicity": {
+  "explain": {
+   "vi": "Tập ID duy nhất cho biết nguồn nào có tham gia nhưng không thể hiện số lần mỗi nguồn đóng góp. Nếu join làm L1 xuất hiện hai lần, việc loại trùng ID sẽ mất bằng chứng giải thích tổng. Grain theo occurrence và output revision giữ được sự khác biệt đó, đồng thời liên kết version của hai nguồn. Đây là cách lưu bằng chứng kiểm toán, không phải lý do chấp nhận phép join sai."
+  },
+  "tradeoff": {
+   "vi": "Grain chi tiết có thể làm bảng đóng góp tăng nhanh theo số dòng join."
+  },
+  "changes_when": {
+   "vi": "Nếu cần chỉ phân tích tác động theo cột, không cần lưu occurrence chi tiết."
+  },
+  "follow_up": {
+   "vi": "Bạn sẽ xác định khi nào có thể nén bằng chứng thành số lần xuất hiện mà vẫn tái dựng được?"
+  },
+  "spoken": {
+   "vi": "Tôi sẽ định nghĩa khóa đóng góp theo từng occurrence của join. Tôi giữ revision đầu ra và phiên bản nguồn để phân biệt lịch sử. Nếu chỉ giữ ID line duy nhất, tôi không giải thích được trường hợp nhân dòng. Sau khi tìm được nguyên nhân, tôi vẫn phải sửa và kiểm tra logic join."
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Thiết kế grain lineage khi join tạo nhiều occurrence."
+  },
+  "tags": [
+   "pattern:fine-grained-tracker",
+   "tool:openlineage"
+  ],
+  "correct": [
+   3
+  ],
+  "why": [
+   {
+    "vi": "Loại trùng làm mất multiplicity của các lần đóng góp."
+   },
+   {
+    "vi": "Có multiplicity nhưng chưa đủ tái dựng giá trị lịch sử."
+   },
+   {
+    "vi": "Không thể kiểm toán bản revision 42 sau khi có bản mới."
+   },
+   {
+    "vi": "Phân biệt được từng đóng góp kể cả line lặp lại."
+   }
+  ]
+ },
+ "sys-obs-mixed": {
+  "explain": {
+   "vi": "Các quan sát cho biết ba triệu chứng độc lập: đích GPS không có công bố mới, tiến độ commit P1 tụt lại và báo cáo giao muộn. Chúng không xác định nguyên nhân gốc. Khoảng cách offset không đổi trực tiếp thành giây và một lô được công bố không bảo đảm đủ mọi vùng. Tách từng tín hiệu giúp chọn nơi kiểm tra, sau đó mới đối chiếu dữ liệu và lineage để điều tra."
+  },
+  "tradeoff": {
+   "vi": "Nhiều tín hiệu giúp khoanh vùng nhưng cần quản lý thông báo để không mở nhiều sự cố cho cùng một nguyên nhân."
+  },
+  "changes_when": {
+   "vi": "Nếu hợp đồng cho phép GPS im lặng, cần điều chỉnh điều kiện gián đoạn theo lịch."
+  },
+  "follow_up": {
+   "vi": "Bạn sẽ liên kết ba cảnh báo thành một incident nếu phát hiện chúng cùng phụ thuộc một nguồn như thế nào?"
+  },
+  "kind": "multi",
+  "objective": {
+   "vi": "Chọn tín hiệu theo đúng ranh giới và không suy diễn quá mức."
+  },
+  "tags": [
+   "pattern:flow-interruption-detector",
+   "pattern:skew-detector",
+   "pattern:lag-detector",
+   "pattern:sla-misses-detector",
+   "tool:kafka",
+   "tool:prometheus"
+  ],
+  "correct": [
+   0,
+   1,
+   3
+  ],
+  "why": [
+   {
+    "vi": "Đích không tiến theo hợp đồng."
+   },
+   {
+    "vi": "Khoảng cách tăng là bằng chứng tụt lại theo commit."
+   },
+   {
+    "vi": "Chênh lệch offset không phải giây và không chứng minh nguyên nhân."
+   },
+   {
+    "vi": "Hai ranh giới đo khác nhau."
+   },
+   {
+    "vi": "Có tiến độ không chứng minh tính đầy đủ từng vùng."
+   }
+  ]
+ },
+ "sys-obs-case": {
+  "explain": {
+   "vi": "Thiết kế phải có mốc công bố GPS, phân bố đơn theo vùng, lag theo đúng isolation level và lịch kiểm tra deadline độc lập. Mỗi tín hiệu chỉ hỗ trợ kết luận trong phạm vi đã đo, không tự chứng minh nguyên nhân. Để giải thích kết quả lịch sử, cần gắn commit với run và revision, ghi cả phụ thuộc trực tiếp lẫn gián tiếp cùng bằng chứng đóng góp theo dòng. Các phần phối hợp nhưng không thay thế nhau."
+  },
+  "tradeoff": {
+   "vi": "Thu thập bằng chứng nhiều tầng tăng chi phí lưu trữ và vận hành; ưu tiên phạm vi có cam kết hoặc nhu cầu kiểm toán rõ."
+  },
+  "changes_when": {
+   "vi": "Nếu nguồn không có kỳ vọng liên tục hoặc không cần kiểm toán theo dòng, có thể giảm tần suất và độ chi tiết phù hợp."
+  },
+  "follow_up": {
+   "vi": "Bạn sẽ thiết kế runbook để tránh mở năm incident cho cùng một sự cố upstream như thế nào?"
+  },
+  "kind": "case",
+  "objective": {
+   "vi": "Kết hợp detector và tracker để phát hiện, khoanh vùng và giải thích sự cố."
+  },
+  "tags": [
+   "pattern:flow-interruption-detector",
+   "pattern:skew-detector",
+   "pattern:lag-detector",
+   "pattern:sla-misses-detector",
+   "pattern:dataset-tracker",
+   "pattern:fine-grained-tracker",
+   "tool:kafka",
+   "tool:prometheus",
+   "tool:openlineage",
+   "tool:airflow"
+  ],
+  "steps": [
+   {
+    "criterion": {
+     "vi": "Mốc tiến độ"
+    },
+    "points": 20,
+    "correct": [
+     1
+    ],
+    "why": [
+     {
+      "vi": "Lần thử ghi chưa chứng minh công bố."
+     },
+     {
+      "vi": "Đo đúng ranh giới và phân biệt thiếu telemetry."
+     },
+     {
+      "vi": "Đọc nguồn không chứng minh đích đã tiến."
+     },
+     {
+      "vi": "Làm mất tín hiệu thiếu quan sát."
+     }
+    ]
+   },
+   {
+    "criterion": {
+     "vi": "Phân bố tải"
+    },
+    "points": 20,
+    "correct": [
+     0
+    ],
+    "why": [
+     {
+      "vi": "Đúng phạm vi và ngưỡng, không suy diễn mất dữ liệu."
+     },
+     {
+      "vi": "Vi phạm yêu cầu không chặn chỉ vì cảnh báo."
+     },
+     {
+      "vi": "Tổng không đổi che khuất A và D."
+     },
+     {
+      "vi": "Ngưỡng tuyệt đối áp dụng cả tăng và giảm."
+     }
+    ]
+   },
+   {
+    "criterion": {
+     "vi": "Tiến độ consumer"
+    },
+    "points": 20,
+    "correct": [
+     2
+    ],
+    "why": [
+     {
+      "vi": "Mốc lag không khớp consumer read_committed."
+     },
+     {
+      "vi": "Commit không chứng minh đích đã tiến."
+     },
+     {
+      "vi": "Cả hai tín hiệu đáp ứng đúng phạm vi."
+     },
+     {
+      "vi": "Chênh giữa hai mốc cuối không phải lag của group."
+     }
+    ]
+   },
+   {
+    "criterion": {
+     "vi": "Deadline nghiệp vụ"
+    },
+    "points": 20,
+    "correct": [
+     3
+    ],
+    "why": [
+     {
+      "vi": "Không đo deadline và không thấy run chưa tạo."
+     },
+     {
+      "vi": "Xóa lịch sử vi phạm trái yêu cầu."
+     },
+     {
+      "vi": "Không phát hiện deadline độc lập hoặc run không tồn tại."
+     },
+     {
+      "vi": "Phát hiện thiếu run và giữ lịch sử sau phục hồi."
+     }
+    ]
+   },
+   {
+    "criterion": {
+     "vi": "Truy vết revision"
+    },
+    "points": 20,
+    "correct": [
+     0
+    ],
+    "why": [
+     {
+      "vi": "Bao phủ quan hệ giá trị, điều kiện lọc và bản công bố cụ thể."
+     },
+     {
+      "vi": "Thiếu ảnh hưởng của status tới tập đóng góp."
+     },
+     {
+      "vi": "Không bảo toàn dữ liệu lịch sử."
+     },
+     {
+      "vi": "Thiếu tương quan run và commit của revision 42."
+     }
+    ]
+   }
+  ]
  }
 }

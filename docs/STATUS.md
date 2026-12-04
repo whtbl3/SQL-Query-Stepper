@@ -266,6 +266,10 @@ _Last updated: 2026-12-02 (stable tag `stable-2026-12-02`: everything below comm
   Data Quality (2026-12-04, **local only, not deployed**):
   `scripts/system_content_data_quality.py`, 6 patterns, 20 questions incl. 1 case, 6 new
   figures. Self-score 3.89 < 4.2: waits for the owner's review in `reviews/data-quality.md`.
+  Observability (2026-12-04, **local only, not deployed**):
+  `scripts/system_content_observability.py`, 6 patterns, 20 questions incl. 1 case, 6 new
+  figures. Self-score 3.84 < 4.2: waits for the owner's review in `reviews/observability.md`.
+  All 9 pattern families now have content locally; 8 of them wait for the owner's review.
   UI pass (2026-12-03, Linear-style brief; owner approved): `#/system/pattern` has two views,
   Overview (an article "Introducing Data Engineering Design Patterns", vi + en, with figures;
   `PatternsOverview.tsx`) and Pattern Library (`#/system/pattern/library`, the 9 families as

@@ -3103,6 +3103,329 @@ const FIGURES: Record<string, (props: { n: number }) => ReactNode> = {
       </table>
     </Fig>
   ),
+  "obs-flow-progress": ({ n }) => (
+    <Fig
+      n={n}
+      caption={{
+        vi: "Nguồn vẫn tiến nhưng mốc công bố đứng ở 09:00; lúc 09:08 tuổi mốc là tám phút, vượt ngưỡng hai phút. Metric không còn mẫu là trạng thái riêng: thiếu quan sát, chưa phải bằng chứng đích ngừng.",
+        en: "The source keeps advancing while the publish milestone stays at 09:00; at 09:08 it is eight minutes old, past the two-minute threshold. A metric with no samples is a separate state: missing telemetry, not proof that the destination stopped.",
+      }}
+    >
+      <table className="rf-grid">
+        <thead>
+          <tr>
+            <th>Time</th>
+            <th>Source progress</th>
+            <th>Last publish</th>
+            <th>Age vs 2 min interval</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>09:00</td>
+            <td>advancing</td>
+            <td>09:00</td>
+            <td className="is-good">0 min · ok</td>
+          </tr>
+          <tr>
+            <td>09:03</td>
+            <td>advancing</td>
+            <td>09:00</td>
+            <td className="is-bad">3 min · frozen destination</td>
+          </tr>
+          <tr>
+            <td>09:08</td>
+            <td>advancing</td>
+            <td>09:00</td>
+            <td className="is-bad">8 min · frozen destination</td>
+          </tr>
+          <tr>
+            <td className="rf-grid-note" colSpan={4}>
+              metric missing (no samples for 2 min) → unknown: check the destination directly
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </Fig>
+  ),
+  "obs-skew-distribution": ({ n }) => (
+    <Fig
+      n={n}
+      caption={{
+        vi: "Tổng vẫn 100k vì A tăng và D giảm triệt tiêu nhau; so từng vùng với baseline mới thấy A và D lệch 60%. Lệch tải thực thi là tín hiệu riêng: task lớn nhất đọc shuffle gấp chín lần trung vị.",
+        en: "The total stays at 100k because A's rise and D's fall cancel out; comparing each region with its baseline shows A and D off by 60%. Execution skew is a separate signal: the largest task reads nine times the median shuffle.",
+      }}
+    >
+      <table className="rf-grid">
+        <thead>
+          <tr>
+            <th>Region</th>
+            <th>Baseline</th>
+            <th>Observed</th>
+            <th>Deviation</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Region A</td>
+            <td>25,000</td>
+            <td>40,000</td>
+            <td className="is-bad">+60% · investigate</td>
+          </tr>
+          <tr>
+            <td>Region B</td>
+            <td>25,000</td>
+            <td>25,000</td>
+            <td className="is-good">0%</td>
+          </tr>
+          <tr>
+            <td>Region C</td>
+            <td>25,000</td>
+            <td>25,000</td>
+            <td className="is-good">0%</td>
+          </tr>
+          <tr>
+            <td>Region D</td>
+            <td>25,000</td>
+            <td>10,000</td>
+            <td className="is-bad">−60% · investigate</td>
+          </tr>
+          <tr>
+            <td>Total</td>
+            <td>100,000</td>
+            <td>100,000</td>
+            <td>0% · total-only alert stays quiet</td>
+          </tr>
+        </tbody>
+      </table>
+      <div className="rf-gap" />
+      <table className="rf-grid">
+        <thead>
+          <tr>
+            <th>Spark stage</th>
+            <th>Shuffle read</th>
+            <th>Next step</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Median task</td>
+            <td>100 MB</td>
+            <td>—</td>
+          </tr>
+          <tr>
+            <td>Largest task</td>
+            <td className="is-bad">900 MB (9×)</td>
+            <td>compare duration, GC, spill and key distribution</td>
+          </tr>
+        </tbody>
+      </table>
+    </Fig>
+  ),
+  "obs-lag-offsets": ({ n }) => (
+    <Fig
+      n={n}
+      caption={{
+        vi: "Lag là khoảng cách giữa end offset và offset đã commit, tính bằng đơn vị offset chứ không phải giây. P0 giữ khoảng cách 100; P1 tăng từ 3.000 lên 3.500 dù consumer vẫn đang chạy.",
+        en: "Lag is the distance between the end offset and the committed offset, in offset units, not seconds. P0 holds a gap of 100; P1 grows from 3,000 to 3,500 even though its consumer is running.",
+      }}
+    >
+      <table className="rf-grid">
+        <thead>
+          <tr>
+            <th>Time</th>
+            <th>End offset</th>
+            <th>P0 committed</th>
+            <th>P0 gap</th>
+            <th>P1 committed</th>
+            <th>P1 gap</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>09:00</td>
+            <td>10,000</td>
+            <td>9,900</td>
+            <td className="is-good">100</td>
+            <td>7,000</td>
+            <td>3,000</td>
+          </tr>
+          <tr>
+            <td>09:05</td>
+            <td>11,000</td>
+            <td>10,900</td>
+            <td className="is-good">100</td>
+            <td>7,500</td>
+            <td className="is-bad">3,500 · growing</td>
+          </tr>
+          <tr>
+            <td className="rf-grid-note" colSpan={6}>
+              source +1,000 per 5 min · P1 commits +500 per 5 min · total gap at 09:05 = 3,600
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </Fig>
+  ),
+  "obs-sla-clock": ({ n }) => (
+    <Fig
+      n={n}
+      caption={{
+        vi: "Xử lý chỉ mất 20 phút nhưng báo cáo trễ năm phút: 35 phút chờ, 20 phút xử lý, 10 phút xác thực và công bố. SLA được đo tại ranh giới người đọc nhìn thấy bản mới, không phải lúc tính toán xong.",
+        en: "Processing takes only 20 minutes, yet the report is five minutes late: 35 minutes waiting, 20 computing, 10 validating and publishing. The SLA is measured where readers see the new revision, not where computation ends.",
+      }}
+    >
+      <table className="rf-grid">
+        <thead>
+          <tr>
+            <th>Milestone</th>
+            <th>Time</th>
+            <th>Segment</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Scheduled start</td>
+            <td>06:00</td>
+            <td>—</td>
+          </tr>
+          <tr>
+            <td>Actual start</td>
+            <td>06:35</td>
+            <td>35 min waiting for resources</td>
+          </tr>
+          <tr>
+            <td>Compute done</td>
+            <td>06:55</td>
+            <td className="is-good">20 min compute · within 30 min target</td>
+          </tr>
+          <tr>
+            <td>Deadline</td>
+            <td>07:00</td>
+            <td className="is-bad">no publication yet → miss recorded</td>
+          </tr>
+          <tr>
+            <td>Published</td>
+            <td>07:05</td>
+            <td className="is-bad">10 min validation and publish · 5 min overdue</td>
+          </tr>
+        </tbody>
+      </table>
+    </Fig>
+  ),
+  "obs-dataset-graph": ({ n }) => (
+    <Fig
+      n={n}
+      caption={{
+        vi: "Quan hệ dataset đi qua job, định danh bằng namespace và name để không gộp bảng test với production. Nhánh carrier chỉ có quan hệ khai báo, chưa có sự kiện runtime nên được đánh dấu thiếu bằng chứng.",
+        en: "Dataset relationships run through jobs and are identified by namespace and name, so test and production tables are not merged. The carrier branch has only a declared relationship and no runtime events, so it is marked as missing evidence.",
+      }}
+    >
+      <Stages
+        items={[
+          { label: "Raw orders", box: <code>raw.orders_cdc</code> },
+          { label: "normalize_orders", box: <small>runtime events</small> },
+          { label: "Silver orders", box: <code>prod · silver.orders</code> },
+        ]}
+      />
+      <div className="rf-gap" />
+      <Stages
+        items={[
+          { label: "Carrier API", box: <code>carrier_api</code> },
+          {
+            label: "sync_shipments",
+            box: <small>declared only · no runtime events</small>,
+            tone: "is-risk",
+          },
+          { label: "Silver shipments", box: <code>prod · silver.shipments</code> },
+        ]}
+      />
+      <div className="rf-gap" />
+      <Stages
+        items={[
+          { label: "Build summary", box: <small>reads both silver tables</small> },
+          { label: "Gold summary", box: <code>gold.delivery_summary</code> },
+          {
+            label: "Dashboards",
+            box: <small>revision 42 · registered consumers</small>,
+            tone: "is-ok",
+          },
+        ]}
+      />
+      <p className="rf-branch">
+        <span aria-hidden="true">↳</span> test · silver.shipments is a different dataset (other
+        namespace), never an input here
+      </p>
+    </Fig>
+  ),
+  "obs-field-row-lineage": ({ n }) => (
+    <Fig
+      n={n}
+      caption={{
+        vi: "Lineage theo cột cho biết amount và rate tạo giá trị trực tiếp, status ảnh hưởng gián tiếp qua bộ lọc. Bằng chứng theo dòng của revision 42 mới giải thích được con số 180 = L1 100 + L2 80.",
+        en: "Column lineage shows that amount and rate derive the value directly while status influences it indirectly through the filter. Row evidence for revision 42 is what explains 180 = L1 100 + L2 80.",
+      }}
+    >
+      <table className="rf-grid">
+        <thead>
+          <tr>
+            <th>Input field</th>
+            <th>Relationship to net_revenue</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>
+              <code>order_lines.amount</code>
+            </td>
+            <td className="is-good">direct input</td>
+          </tr>
+          <tr>
+            <td>
+              <code>fx_rates.rate</code>
+            </td>
+            <td className="is-good">direct input</td>
+          </tr>
+          <tr>
+            <td>
+              <code>order_lines.status</code>
+            </td>
+            <td>indirect · filter status = PAID</td>
+          </tr>
+        </tbody>
+      </table>
+      <div className="rf-gap" />
+      <table className="rf-grid">
+        <thead>
+          <tr>
+            <th>Output (S1, revision 42)</th>
+            <th>Line</th>
+            <th>amount × rate</th>
+            <th>Contribution</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>net_revenue = 180</td>
+            <td>Line L1</td>
+            <td>100 × 1</td>
+            <td>100</td>
+          </tr>
+          <tr>
+            <td>net_revenue = 180</td>
+            <td>Line L2</td>
+            <td>80 × 1</td>
+            <td>80</td>
+          </tr>
+          <tr>
+            <td className="rf-grid-note" colSpan={4}>
+              kept per revision with source and rule versions · revision 43 does not overwrite it
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </Fig>
+  ),
 };
 
 /** The figure a reading names, or nothing for a name that does not exist. */
