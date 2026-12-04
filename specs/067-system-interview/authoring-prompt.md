@@ -107,6 +107,7 @@ Mỗi câu bắt buộc có: `id` (`sys-<viết-tắt>-<ý>`), `title`, `kind`, 
 `minutes`, `objective`, `tags` (`pattern:...`, `tool:...`), `prompt`, `hints`, `options` kèm `why`
 cho từng option, `correct`, `explain`, `tradeoff`. Nên có thêm: `changes_when`, `follow_up`,
 `spoken` (câu trả lời nói như khi phỏng vấn, 4–6 câu), `pitfalls`.
+Riêng `case` không có `options` / `correct` ở cấp câu: lựa chọn và đáp án nằm trong từng `steps`.
 
 Chất lượng câu hỏi:
 - **Prompt** là một tình huống production có ràng buộc thật (thời gian, chưa thể đổi hệ thống, SLA).
