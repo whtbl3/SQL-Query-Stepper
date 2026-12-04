@@ -6346,5 +6346,1165 @@
     ]
    }
   ]
+ },
+ "sys-sec-vp-layout": {
+  "explain": {
+   "vi": "Yêu cầu là giữ 240 đơn chứ không giữ 240 bản sao của mỗi thuộc tính liên hệ. Nếu hồ sơ chỉ có một dòng trên mỗi khách, việc loại bỏ liên hệ khỏi dữ liệu hiện hành có thể thực hiện trên bảng riêng. Khóa ngẫu nhiên cho phép truy vấn nối khi có quyền mà không cần đưa email vào fact. Phạm vi backup, raw và các bản xuất vẫn phải được xử lý độc lập."
+  },
+  "tradeoff": {
+   "vi": "Đổi schema và bổ sung phép nối cho nghiệp vụ cần liên hệ."
+  },
+  "changes_when": {
+   "vi": "Nếu không thể thay schema, có thể phải sửa trực tiếp các dòng hiện có."
+  },
+  "follow_up": {
+   "vi": "Bạn sẽ xử lý hồ sơ có nhiều phiên bản lịch sử như thế nào?"
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Chọn cách tách định danh khỏi fact khi giữ lịch sử nghiệp vụ."
+  },
+  "tags": [
+   "pattern:vertical-partitioner",
+   "tool:postgresql"
+  ],
+  "correct": [
+   0
+  ],
+  "why": [
+   {
+    "vi": "Một dòng hồ sơ thay thế 240 lần lặp mà vẫn giữ nguyên fact."
+   },
+   {
+    "vi": "Định vị nhanh hơn nhưng thuộc tính liên hệ vẫn lặp theo đơn."
+   },
+   {
+    "vi": "Email trực tiếp vẫn xuất hiện trên 240 dòng fact."
+   },
+   {
+    "vi": "Vẫn phải sửa mọi bản sao email, trái mục tiêu thu hẹp phạm vi."
+   }
+  ]
+ },
+ "sys-sec-vp-replay": {
+  "explain": {
+   "vi": "Sổ xóa lưu quyết định nghiệp vụ nhưng không tự bảo vệ writer chạy đồng thời. Writer có thể đọc trạng thái chưa xóa, sau đó ghi hồ sơ khi transaction xóa đã commit. Vì vậy mọi đường ghi phải phối hợp theo cùng khóa khách, kiểm tra quyết định trong phạm vi được đồng bộ và từ chối bản raw cũ. Việc gộp sổ xóa với thao tác xóa trong database hỗ trợ tính nhất quán."
+  },
+  "tradeoff": {
+   "vi": "Đồng bộ theo khóa tăng chi phí phối hợp khi nhiều writer chạm cùng khách."
+  },
+  "changes_when": {
+   "vi": "Nếu không thể sửa tất cả writer, cần chặn đường ghi không tuân thủ trước khi công bố hoàn tất."
+  },
+  "follow_up": {
+   "vi": "Bạn sẽ thiết kế một phép thử crash giữa việc đọc sổ và ghi hồ sơ ra sao?"
+  },
+  "spoken": {
+   "vi": "Tôi sẽ giữ một sổ quyết định xóa. Các writer phải cùng tuân thủ cơ chế đồng bộ theo khóa khách. Tôi kiểm tra sổ ngay trong phạm vi được bảo vệ, không chỉ lúc bắt đầu job. Fact được giữ nguyên nếu chính sách cho phép. Sau đó tôi thử lại bằng raw cũ để chứng minh hồ sơ không xuất hiện lại."
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Ngăn replay và writer đồng thời tái tạo hồ sơ đã xóa."
+  },
+  "tags": [
+   "pattern:vertical-partitioner",
+   "tool:postgresql"
+  ],
+  "correct": [
+   1
+  ],
+  "why": [
+   {
+    "vi": "Một yêu cầu xóa mới có thể commit sau lần đọc sổ."
+   },
+   {
+    "vi": "Cùng giao thức loại bỏ khoảng trống giữa kiểm tra và ghi."
+   },
+   {
+    "vi": "Cache có thể cũ dù thao tác xóa đã được đồng bộ."
+   },
+   {
+    "vi": "Tạo khoảng thời gian dữ liệu đã xóa lại có thể đọc được."
+   }
+  ]
+ },
+ "sys-sec-vp-evidence": {
+  "explain": {
+   "vi": "Xóa dòng hồ sơ chỉ là bằng chứng của một kho. Phạm vi yêu cầu còn gồm raw và các file đang phục vụ; chúng cần kết quả đối soát trong hạn 24 giờ. Backup được phép giữ theo một điều kiện cụ thể, vì vậy cần ghi riêng thời hạn và kiểm thử restore áp dụng sổ xóa. Các fact đã được phép giữ không phải bị xóa chỉ để đơn giản hóa kiểm toán."
+  },
+  "tradeoff": {
+   "vi": "Quản lý bằng chứng nhiều kho làm tăng chi phí vận hành nhưng tránh báo hoàn tất sai."
+  },
+  "changes_when": {
+   "vi": "Nếu chính sách không cho giữ bất kỳ bản sao nào sau 24 giờ, phải đổi vòng đời backup."
+  },
+  "follow_up": {
+   "vi": "Bạn phân biệt bằng chứng truy vấn không thấy và bằng chứng hủy file như thế nào?"
+  },
+  "spoken": {
+   "vi": "Tôi bắt đầu bằng phạm vi dữ liệu phải loại bỏ. Tôi đối soát hồ sơ, raw và bản xuất đang phục vụ. Backup có ngoại lệ nên tôi quản lý thời hạn riêng và kiểm tra quy trình restore. Tôi không xóa fact được phép giữ. Chỉ khi các điều kiện tương ứng có bằng chứng thì mới công bố trạng thái hoàn tất."
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Thiết kế bằng chứng hoàn tất tách khỏi xóa dòng hiện hành."
+  },
+  "tags": [
+   "pattern:vertical-partitioner",
+   "tool:postgresql"
+  ],
+  "correct": [
+   2
+  ],
+  "why": [
+   {
+    "vi": "Raw chưa tách là bản sao thuộc phạm vi cần xử lý."
+   },
+   {
+    "vi": "Restore có thể làm thuộc tính liên hệ tái xuất hiện."
+   },
+   {
+    "vi": "Phân biệt các phạm vi và điều kiện giữ backup được phê duyệt."
+   },
+   {
+    "vi": "Vi phạm yêu cầu giữ fact và bỏ qua ngoại lệ backup đã được phê duyệt."
+   }
+  ]
+ },
+ "sys-sec-io-scope": {
+  "explain": {
+   "vi": "Predicate theo khách xác định đúng tập cần loại bỏ, còn partition ngày chỉ là một cách tổ chức lưu trữ. Vì trong sáu ngày có nhiều người, xóa cả partition làm mất các sự kiện ngoài phạm vi. Iceberg có thể thực hiện thao tác xóa theo điều kiện khi Spark được cấu hình phù hợp. Snapshot mới cần được đối soát để xác nhận rằng chỉ các bản ghi mục tiêu biến mất."
+  },
+  "tradeoff": {
+   "vi": "Rewrite file có thể đọc và ghi nhiều hơn kích thước của 18 dòng."
+  },
+  "changes_when": {
+   "vi": "Nếu predicate bao phủ toàn bộ partition cần xóa, thay đổi metadata có thể đủ cho phiên bản hiện hành."
+  },
+  "follow_up": {
+   "vi": "Bạn sẽ chọn snapshot nào để làm mốc đối soát?"
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Chọn phạm vi predicate thay vì bỏ cả partition."
+  },
+  "tags": [
+   "pattern:in-place-overwriter",
+   "tool:iceberg"
+  ],
+  "correct": [
+   3
+  ],
+  "why": [
+   {
+    "vi": "Dữ liệu tổng hợp không tái tạo các sự kiện gốc."
+   },
+   {
+    "vi": "Ứng dụng chưa thể đổi giao diện và bản hiện hành vẫn chứa dòng."
+   },
+   {
+    "vi": "View không sửa phiên bản hiện hành theo yêu cầu."
+   },
+   {
+    "vi": "Predicate nhắm đúng các sự kiện thuộc khách."
+   }
+  ]
+ },
+ "sys-sec-io-history": {
+  "explain": {
+   "vi": "Snapshot mới xác định những gì truy vấn hiện hành nhìn thấy, không chứng minh dữ liệu cũ đã bị hủy. S10 còn hợp lệ nên các file được tham chiếu có thể vẫn cần giữ. Khi hết thời hạn, bảo trì Iceberg và kiểm tra các tham chiếu là bước cần thiết. Nếu S3 lưu phiên bản object, việc xác minh phải bao gồm cả các phiên bản cũ trước khi ghi trạng thái hủy."
+  },
+  "tradeoff": {
+   "vi": "Giữ lịch sử giúp phục hồi nhưng kéo dài thời gian còn bản sao."
+  },
+  "changes_when": {
+   "vi": "Nếu không có ngoại lệ lưu lịch sử, cần thiết kế thời hạn ngắn hơn trước khi nhận SLA xóa."
+  },
+  "follow_up": {
+   "vi": "Bạn sẽ kiểm tra danh sách snapshot và object version theo thứ tự nào?"
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Nhận diện lịch sử vẫn giữ dữ liệu sau commit."
+  },
+  "tags": [
+   "pattern:in-place-overwriter",
+   "tool:iceberg"
+  ],
+  "correct": [
+   0
+  ],
+  "why": [
+   {
+    "vi": "Không đánh đồng commit với hủy các bản sao."
+   },
+   {
+    "vi": "Phiên bản object cũ có thể còn dù bảo trì bảng hoàn tất."
+   },
+   {
+    "vi": "S10 còn giữ dữ liệu nên chưa thể ghi purged."
+   },
+   {
+    "vi": "Có thể phá hỏng snapshot hợp lệ vẫn tham chiếu file."
+   }
+  ]
+ },
+ "sys-sec-io-sla": {
+  "explain": {
+   "vi": "Một thiết kế không thể đồng thời bảo đảm hủy mọi bản sao trong 24 giờ và chủ động giữ chúng bảy ngày. Xóa predicate vẫn hữu ích cho việc sửa dữ liệu hiện hành, nhưng điều kiện cam kết phải bao gồm lịch sử bảng, phiên bản object và file xuất. Cần xác định cơ chế bảo trì, phạm vi được phép hủy và bằng chứng trong thời hạn mới trước khi công bố SLA."
+  },
+  "tradeoff": {
+   "vi": "Rút ngắn retention giảm khả năng time travel và phục hồi."
+  },
+  "changes_when": {
+   "vi": "Nếu có ngoại lệ hợp lệ cho lịch sử hạn chế, hai trạng thái có thể có thời hạn khác nhau."
+  },
+  "follow_up": {
+   "vi": "Bạn sẽ báo cáo trường hợp một bản sao không thể hủy đúng hạn như thế nào?"
+  },
+  "spoken": {
+   "vi": "Tôi chưa cam kết thời hạn hủy trong khi retention còn bảy ngày. Tôi vẫn sửa bản hiện hành theo predicate. Sau đó tôi rà từng phạm vi bản sao và thay chính sách lưu tương ứng. Tôi kiểm thử khả năng hủy và đối soát trước khi nhận SLA. Khả năng phục hồi cần được đánh giá lại cùng thay đổi đó."
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Đánh giá mâu thuẫn SLA purge và lịch sử được giữ."
+  },
+  "tags": [
+   "pattern:in-place-overwriter",
+   "tool:iceberg"
+  ],
+  "correct": [
+   1
+  ],
+  "why": [
+   {
+    "vi": "Thu hồi quyền không thỏa yêu cầu hủy mọi bản sao."
+   },
+   {
+    "vi": "Giải quyết cả phạm vi hiện hành và thời gian lưu vật lý."
+   },
+   {
+    "vi": "Các bản sao ngoài snapshot vẫn tồn tại quá SLA."
+   },
+   {
+    "vi": "Giữ key và bản sao cũ không đáp ứng yêu cầu hủy."
+   }
+  ]
+ },
+ "sys-sec-fg-columns": {
+  "explain": {
+   "vi": "Giới hạn chi nhánh và giới hạn cột là hai điều kiện riêng. RLS trên bảng có thể áp phạm vi dòng cho role, trong khi grant theo cột giới hạn các thuộc tính được yêu cầu. Nếu chỉ thực thi một điều kiện, điều kiện kia vẫn phụ thuộc ứng dụng. Vì analyst có quyền gửi SQL trực tiếp, thiết kế phải bảo vệ cả truy vấn không đi qua dashboard."
+  },
+  "tradeoff": {
+   "vi": "Quyền chi tiết cần kiểm thử bằng role thật và duy trì khi schema thay đổi."
+  },
+  "changes_when": {
+   "vi": "Nếu người dùng không có quyền đọc bảng trực tiếp, một giao diện truy vấn hạn chế có thể đủ."
+  },
+  "follow_up": {
+   "vi": "Bạn sẽ kiểm thử `SELECT email` và truy vấn chi nhánh khác như thế nào?"
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Phân biệt quyền lọc dòng và quyền đọc cột."
+  },
+  "tags": [
+   "pattern:fine-grained-accessor",
+   "tool:postgresql"
+  ],
+  "correct": [
+   2
+  ],
+  "why": [
+   {
+    "vi": "Truy vấn trực tiếp vẫn có quyền đọc email."
+   },
+   {
+    "vi": "Role vẫn có thể truy vấn trực tiếp tất cả chi nhánh."
+   },
+   {
+    "vi": "Policy và column grant thực thi cả hai phạm vi."
+   },
+   {
+    "vi": "Đường đọc bảng trực tiếp bỏ qua ranh giới view."
+   }
+  ]
+ },
+ "sys-sec-fg-grant": {
+  "explain": {
+   "vi": "Việc role nhìn thấy email trong phạm vi miền Bắc cho thấy policy dòng vẫn thực thi nhưng quyền cột đã rộng hơn. PostgreSQL coi quyền SELECT cấp bảng là quyền đọc các cột của bảng, nên thu hồi một grant riêng ở cột không giải quyết được membership rộng. Cần loại bỏ đường cấp quyền đó, giữ grant giới hạn và kiểm thử bằng danh tính thực của analyst."
+  },
+  "tradeoff": {
+   "vi": "Sửa membership có thể ảnh hưởng ứng dụng khác dùng chung role; cần kiểm kê trước."
+  },
+  "changes_when": {
+   "vi": "Nếu công cụ mới thật sự cần email, nên dùng role riêng với phạm vi được phê duyệt."
+  },
+  "follow_up": {
+   "vi": "Bạn sẽ phát hiện quyền gián tiếp qua role nào khi audit?"
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Chẩn đoán quyền cấp bảng vẫn cho đọc cột."
+  },
+  "tags": [
+   "pattern:fine-grained-accessor",
+   "tool:postgresql"
+  ],
+  "correct": [
+   3
+  ],
+  "why": [
+   {
+    "vi": "Revoke cột không phủ định quyền cấp bảng còn hiệu lực."
+   },
+   {
+    "vi": "RLS không thay đổi phạm vi cột được cấp quyền."
+   },
+   {
+    "vi": "Analyst vẫn có đường truy vấn bảng trực tiếp."
+   },
+   {
+    "vi": "Xóa đường cấp quyền rộng và giữ cả hai điều kiện."
+   }
+  ]
+ },
+ "sys-sec-fg-object": {
+  "explain": {
+   "vi": "Quyền lấy object không áp một policy dòng bên trong file đã tải. Vì không thể chuyển sang giao diện truy vấn, phải chuẩn bị object có nội dung phù hợp trước khi trao quyền đọc. Phạm vi ARN của GetObject và điều kiện liệt kê cần thiết kế riêng. Chỉ hạn chế tên hiện trong danh sách không ngăn việc đọc một object khác nếu quyền GetObject vẫn rộng."
+  },
+  "tradeoff": {
+   "vi": "Tạo nhiều bản xuất làm tăng lưu trữ và cần theo dõi vòng đời của chúng."
+  },
+  "changes_when": {
+   "vi": "Nếu người dùng có thể dùng query gateway được kiểm soát, không nhất thiết phải nhân bản file theo chi nhánh."
+  },
+  "follow_up": {
+   "vi": "Bạn kiểm tra quyền đọc khi analyst biết chính xác key của object miền Nam ra sao?"
+  },
+  "spoken": {
+   "vi": "Tôi coi file tải trực tiếp là ranh giới dữ liệu. Tôi tạo bản xuất miền Bắc chỉ gồm các cột được duyệt. Tôi giới hạn quyền GetObject theo phạm vi của bản xuất. Quyền liệt kê được kiểm soát riêng. Tôi sẽ thử cả trường hợp đọc một key ngoài phạm vi đã biết trước."
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Chọn ranh giới quyền phù hợp khi cho tải Parquet trực tiếp."
+  },
+  "tags": [
+   "pattern:fine-grained-accessor",
+   "tool:s3"
+  ],
+  "correct": [
+   0
+  ],
+  "why": [
+   {
+    "vi": "File và quyền tải cùng khớp phạm vi dữ liệu được phép."
+   },
+   {
+    "vi": "Biết object key khác vẫn có thể dẫn đến đọc ngoài phạm vi."
+   },
+   {
+    "vi": "File tải về vẫn chứa email, trái ràng buộc cột."
+   },
+   {
+    "vi": "Client được nhận cả 600.000 dòng trước khi lọc."
+   }
+  ]
+ },
+ "sys-sec-en-gates": {
+  "explain": {
+   "vi": "SSE-KMS thêm một điều kiện về quyền sử dụng key khi đọc dữ liệu. Role kiểm kê được cấp nhầm quyền S3 nhưng không có quyền giải mã, nên yêu cầu tải nhóm object mới không đáp ứng điều kiện đó. Role tài chính được cấp cả hai quyền cần thiết. TLS bảo vệ kết nối khi truyền và không thay thế điều kiện cấp quyền giải mã khi lấy object."
+  },
+  "tradeoff": {
+   "vi": "Quản lý key riêng tăng công sức cấu hình và kiểm thử quyền đọc ghi."
+  },
+  "changes_when": {
+   "vi": "Nếu object dùng SSE-S3, ranh giới customer-managed KMS key của ví dụ không áp dụng."
+  },
+  "follow_up": {
+   "vi": "Bạn kiểm thử quyền của role kiểm kê mà không đọc dữ liệu thật như thế nào?"
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Nhận ra quyền giải mã tách khỏi quyền đọc object."
+  },
+  "tags": [
+   "pattern:encryptor",
+   "tool:s3"
+  ],
+  "correct": [
+   1
+  ],
+  "why": [
+   {
+    "vi": "KMS Decrypt vẫn cần khi download object SSE-KMS."
+   },
+   {
+    "vi": "Download SSE-KMS cần quyền Decrypt bên cạnh quyền S3."
+   },
+   {
+    "vi": "GenerateDataKey không phải quyền KMS được yêu cầu để download thông thường."
+   },
+   {
+    "vi": "ARN không cấp quyền giải mã; API download thông thường không trả ciphertext theo cách đó."
+   }
+  ]
+ },
+ "sys-sec-en-migrate": {
+  "explain": {
+   "vi": "Cơ chế mã hóa của object được ghi từ trước không thể suy ra từ cấu hình upload hiện tại. Nhóm cần xử lý 300 file SSE-S3 và mọi phiên bản thuộc phạm vi, đồng thời kiểm thử role tài chính có quyền với key mới. Chỉ sau khi kiểm tra rằng các đường đọc còn được phép phù hợp với chính sách mới thì mới thu hồi đường cũ."
+  },
+  "tradeoff": {
+   "vi": "Chuyển object lịch sử tốn I/O và có thể ảnh hưởng thời gian đối soát."
+  },
+  "changes_when": {
+   "vi": "Nếu chỉ yêu cầu áp dụng cho upload tương lai, nhóm cũ có thể có chính sách riêng."
+  },
+  "follow_up": {
+   "vi": "Bạn theo dõi một object còn phiên bản SSE-S3 bằng bằng chứng nào?"
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Xác minh cơ chế mã hóa của từng nhóm object lịch sử."
+  },
+  "tags": [
+   "pattern:encryptor",
+   "tool:s3"
+  ],
+  "correct": [
+   2
+  ],
+  "why": [
+   {
+    "vi": "Cấu hình mới không đổi cơ chế bảo vệ của 300 file cũ."
+   },
+   {
+    "vi": "Các phiên bản cũ vẫn không có ranh giới giải mã bắt buộc."
+   },
+   {
+    "vi": "Bao phủ nhóm cũ và kiểm soát chuyển đổi không gián đoạn."
+   },
+   {
+    "vi": "Bảo vệ phạm vi cũ nhưng vi phạm yêu cầu không ngừng đọc."
+   }
+  ]
+ },
+ "sys-sec-en-boundary": {
+  "explain": {
+   "vi": "Mã hóa ở kho lưu trữ giới hạn một đường truy xuất, nhưng ứng dụng finance được cấp quyền hợp lệ vẫn nhận nội dung rõ. Khi nội dung đi vào log, chính sách của object gốc không còn quyết định ai đọc được bản sao. Cần sửa nguồn phát sinh log, thu hẹp quyền đọc và xử lý log cũ, trong khi vẫn giữ đường đối soát được phép."
+  },
+  "tradeoff": {
+   "vi": "Giảm dữ liệu log có thể làm chẩn đoán khó hơn; nên giữ mã tham chiếu không nhạy cảm."
+  },
+  "changes_when": {
+   "vi": "Nếu finance không cần plaintext, có thể thiết kế xử lý trong vùng hạn chế hơn."
+  },
+  "follow_up": {
+   "vi": "Bạn sẽ kiểm tra cache và file tạm của ứng dụng ra sao?"
+  },
+  "spoken": {
+   "vi": "Tôi sẽ không đổi key chỉ để chữa lỗi log. Finance cần quyền giải mã hợp lệ để đối soát. Tôi xử lý đường sinh log và phạm vi quyền đọc log riêng. Bản log đã phát sinh cũng cần được kiểm kê. Sau đó tôi kiểm tra các bản sao khác như cache và file tạm."
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Phân biệt mã hóa với kiểm soát việc sử dụng plaintext."
+  },
+  "tags": [
+   "pattern:encryptor",
+   "tool:s3"
+  ],
+  "correct": [
+   3
+  ],
+  "why": [
+   {
+    "vi": "Đổi key object không bảo vệ plaintext trong log."
+   },
+   {
+    "vi": "Inventory vẫn đọc được nội dung bị cấm."
+   },
+   {
+    "vi": "Vi phạm quyền truy cập liên tục cần cho đối soát."
+   },
+   {
+    "vi": "Chặn đường lộ plaintext mà không làm mất khả năng đối soát."
+   }
+  ]
+ },
+ "sys-sec-an-grain": {
+  "explain": {
+   "vi": "Mục đích phân tích xác định mức chi tiết cần cung cấp. Nếu đối tác chỉ cần thống kê theo nhóm, công bố từng lượt sẽ đưa thêm thông tin ngoài nhu cầu. Tính số khách riêng biệt và tổng tiền bên trong vùng bảo vệ cho phép bỏ định danh và thời điểm từng lượt khỏi bản xuất. Kết quả tổng hợp vẫn cần đánh giá nguy cơ từ nhóm nhỏ và các bản công bố khác."
+  },
+  "tradeoff": {
+   "vi": "Bản tổng hợp hạn chế khả năng phân tích mới ngoài mục đích ban đầu."
+  },
+  "changes_when": {
+   "vi": "Nếu đối tác thực sự cần nối hành trình từng khách, cần đánh giá mô hình chia sẻ khác."
+  },
+  "follow_up": {
+   "vi": "Bạn ghi chú nhóm bị loại để người dùng hiểu tổng số như thế nào?"
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Chọn dữ liệu nhóm phù hợp với mục đích chia sẻ."
+  },
+  "tags": [
+   "pattern:anonymizer",
+   "tool:sql"
+  ],
+  "correct": [
+   0
+  ],
+  "why": [
+   {
+    "vi": "Cung cấp đúng grain phân tích và giảm thông tin nhận dạng."
+   },
+   {
+    "vi": "Giữ chi tiết không cần thiết có thể hỗ trợ liên kết."
+   },
+   {
+    "vi": "Giữ khả năng liên kết người dù mục đích không yêu cầu."
+   },
+   {
+    "vi": "Không đáp ứng hai chiều và chỉ số phân tích cần thiết."
+   }
+  ]
+ },
+ "sys-sec-an-threshold": {
+  "explain": {
+   "vi": "Trong grain của `store_visits`, một dòng biểu diễn một lượt, không phải một người. Ngưỡng 20 áp vào số chủ thể nên phải dùng số mã khách riêng biệt trong nhóm. Tổng tiền vẫn tính trên các lượt phù hợp. Nhóm A không vượt ngưỡng và không được công bố; các nhóm đủ số khách mới được chuyển tới đánh giá rủi ro, không tự động được phát hành."
+  },
+  "tradeoff": {
+   "vi": "Đếm distinct có thể tốn thêm tài nguyên so với đếm dòng."
+  },
+  "changes_when": {
+   "vi": "Nếu nguồn đã có đúng một dòng mỗi khách trong mỗi nhóm, đếm dòng có thể tương đương."
+  },
+  "follow_up": {
+   "vi": "Bạn kiểm tra nhóm có customer_id bị NULL như thế nào?"
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Phân biệt số sự kiện và số người trong ngưỡng công bố."
+  },
+  "tags": [
+   "pattern:anonymizer",
+   "tool:sql"
+  ],
+  "correct": [
+   1
+  ],
+  "why": [
+   {
+    "vi": "Số thời điểm khác nhau vẫn không phải số người."
+   },
+   {
+    "vi": "Đếm đúng chủ thể và giữ chỉ số tổng chi tiêu."
+   },
+   {
+    "vi": "Nhóm A vẫn đi ra ngoài trước khi được loại."
+   },
+   {
+    "vi": "Đáp ứng ngưỡng nhưng bỏ bước đánh giá bắt buộc."
+   }
+  ]
+ },
+ "sys-sec-an-release": {
+  "explain": {
+   "vi": "Nhóm đủ 20 khách vẫn có thể gây lộ thông tin khi kết hợp với những báo cáo chồng lấn hoặc nhiều lần cập nhật. Vì hợp đồng không cần bản khu vực theo ngày, nên không có lý do cung cấp thêm một đường suy luận. Nhóm cần xem xét các bản công bố trong cùng phạm vi, đánh giá mức đóng góp và chọn tập thống kê tối thiểu vẫn đáp ứng mục đích."
+  },
+  "tradeoff": {
+   "vi": "Giới hạn bản phát hành có thể giảm tính linh hoạt của đối tác."
+  },
+  "changes_when": {
+   "vi": "Nếu báo cáo khu vực thực sự bắt buộc, cần duyệt mô hình phát hành và cơ chế bảo vệ bổ sung."
+  },
+  "follow_up": {
+   "vi": "Bạn sẽ lưu lịch sử bản công bố để hỗ trợ đánh giá differencing ra sao?"
+  },
+  "spoken": {
+   "vi": "Tôi không xem ngưỡng 20 là chứng nhận vô danh. Tôi xem cả những báo cáo có thể được kết hợp với nhau. Nhu cầu hiện chỉ là báo cáo tuần nên tôi giữ phạm vi đó. Tôi đánh giá nhóm nhỏ và mức đóng góp trước khi gửi. Nếu cần thêm chiều phân tích thì phải đánh giá lại rủi ro."
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Nhận diện rủi ro suy luận dù vượt ngưỡng nhóm."
+  },
+  "tags": [
+   "pattern:anonymizer",
+   "tool:sql"
+  ],
+  "correct": [
+   2
+  ],
+  "why": [
+   {
+    "vi": "Đánh giá độc lập bỏ qua khả năng kết hợp các bản phát hành."
+   },
+   {
+    "vi": "Ngưỡng lớn hơn không tự chứng minh không thể suy luận từ chồng lấn."
+   },
+   {
+    "vi": "Đáp ứng hợp đồng và giảm đường suy luận không cần thiết."
+   },
+   {
+    "vi": "Tăng chi tiết và liên kết dù mục đích chỉ cần thống kê."
+   }
+  ]
+ },
+ "sys-sec-pa-scope": {
+  "explain": {
+   "vi": "Token phải giữ được quan hệ mà đối tác cần, đồng thời không tạo quan hệ bị cấm. Mapping theo cặp đối tác và khách cho phép cùng người nhận cùng mã trong phạm vi bốn tuần của A, còn B nhận mã khác. Bảng mapping ở nội bộ giúp cấp lại token đúng khi retry. Các thuộc tính còn lại vẫn cần kiểm soát vì token riêng không loại bỏ mọi khả năng liên kết."
+  },
+  "tradeoff": {
+   "vi": "Bảng mapping thêm trách nhiệm quản lý và xử lý yêu cầu xóa."
+  },
+  "changes_when": {
+   "vi": "Nếu phân tích không cần nối theo người, có thể công bố thống kê nhóm thay token."
+  },
+  "follow_up": {
+   "vi": "Bạn xác định phạm vi uniqueness của token như thế nào?"
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Chọn token ổn định theo đối tác và khách."
+  },
+  "tags": [
+   "pattern:pseudo-anonymizer",
+   "tool:postgresql"
+  ],
+  "correct": [
+   3
+  ],
+  "why": [
+   {
+    "vi": "Hai bên có khóa chung để nối trực tiếp."
+   },
+   {
+    "vi": "Token thay đổi theo tuần nên A không nối được cùng khách."
+   },
+   {
+    "vi": "A không thể tính tần suất quay lại theo từng người."
+   },
+   {
+    "vi": "Đáp ứng ổn định trong A và tách khóa nối giữa A với B."
+   }
+  ]
+ },
+ "sys-sec-pa-retry": {
+  "explain": {
+   "vi": "Độ ổn định cần gắn với cặp nguồn đã được cấp token. Nếu worker tạo token mới rồi cập nhật mapping khi retry, dữ liệu công bố trước đó không tự đổi theo. Ràng buộc cặp nguồn ngăn nhiều mapping, còn ràng buộc token theo đối tác ngăn hai khách dùng cùng mã. Giao thức cấp phát phải giữ mapping đã thắng thay vì ghi đè khi gặp xung đột."
+  },
+  "tradeoff": {
+   "vi": "Cấp token đồng thời cần xử lý tranh chấp và đọc lại mapping sau lỗi."
+  },
+  "changes_when": {
+   "vi": "Nếu dùng HMAC xác định với key ổn định, có thể tránh cấp mapping nhưng phải quản lý key."
+  },
+  "follow_up": {
+   "vi": "Bạn kiểm thử retry sau khi mapping commit nhưng trước khi file xuất commit ra sao?"
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Giữ mapping nhất quán trước retry và allocation đồng thời."
+  },
+  "tags": [
+   "pattern:pseudo-anonymizer",
+   "tool:postgresql"
+  ],
+  "correct": [
+   0
+  ],
+  "why": [
+   {
+    "vi": "Dùng giá trị hiện có hoặc mapping duy nhất được cấp thành công."
+   },
+   {
+    "vi": "Cặp nguồn vẫn có thể nhận nhiều token."
+   },
+   {
+    "vi": "Ghi đè a7 phá liên kết với tuần một."
+   },
+   {
+    "vi": "Giải quyết trùng mapping bằng cách vi phạm phạm vi liên kết giữa đối tác."
+   }
+  ]
+ },
+ "sys-sec-pa-hmac": {
+  "explain": {
+   "vi": "HMAC là phép tạo mã có khóa, không phải cơ chế giải mã để phục hồi định danh. Key riêng theo đối tác tạo hai miền mã khác nhau; giữ key và đầu vào ổn định trong khoảng phân tích giúp A nối các sự kiện. Nếu thay key giữa kỳ mà không có kế hoạch, liên kết bị đứt. Kết quả vẫn có thể bị suy luận qua thuộc tính khác và cần được bảo vệ."
+  },
+  "tradeoff": {
+   "vi": "Không cần vault nhưng vẫn phải quản lý key, phiên bản và xử lý sự cố lộ key."
+  },
+  "changes_when": {
+   "vi": "Nếu cần phục hồi định danh theo quy trình hợp lệ, token vault hoặc mã hóa có thể phù hợp hơn."
+  },
+  "follow_up": {
+   "vi": "Bạn sẽ lập kế hoạch chuyển key giữa hai kỳ phân tích thế nào?"
+  },
+  "spoken": {
+   "vi": "Tôi chọn HMAC vì không cần giải ngược token. Tôi dùng key riêng theo từng đối tác để tránh khóa nối chung. Key được giữ ổn định trong khoảng bốn tuần đã cam kết. Tôi bảo vệ nơi xử lý key và kiểm soát các cột khác. Khi đổi key, tôi sẽ đánh giá lại liên kết cần giữ."
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Đánh giá HMAC theo phạm vi key và khả năng liên kết."
+  },
+  "tags": [
+   "pattern:pseudo-anonymizer",
+   "tool:postgresql"
+  ],
+  "correct": [
+   1
+  ],
+  "why": [
+   {
+    "vi": "Kết quả giống nhau vẫn cho phép nối trực tiếp giữa hai bên."
+   },
+   {
+    "vi": "Cho phép liên kết nội bộ từng đối tác mà không trao cùng mã."
+   },
+   {
+    "vi": "A không nối được cùng người qua nhiều ngày."
+   },
+   {
+    "vi": "Vừa có khóa nối chung, vừa tăng khả năng thử email dự đoán."
+   }
+  ]
+ },
+ "sys-sec-sp-reference": {
+  "explain": {
+   "vi": "Ở đây không thể bỏ API key vì giao thức của đối tác không hỗ trợ danh tính workload. Thay vì lưu giá trị vào mã hoặc file triển khai, ứng dụng giữ một tham chiếu và lấy secret bằng quyền được giới hạn cho môi trường. Việc thay giá trị ở nơi quản lý secret không đòi hỏi xây dựng lại chương trình. Job vẫn phải xử lý làm mới key đang giữ."
+  },
+  "tradeoff": {
+   "vi": "Truy xuất secret tạo thêm một phụ thuộc vào dịch vụ quản lý."
+  },
+  "changes_when": {
+   "vi": "Nếu API chuyển sang xác thực workload, có thể bỏ việc quản lý key dài hạn."
+  },
+  "follow_up": {
+   "vi": "Bạn giới hạn quyền để job staging không đọc được secret production như thế nào?"
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Chọn tham chiếu secret khi đích chỉ hỗ trợ API key."
+  },
+  "tags": [
+   "pattern:secrets-pointer",
+   "tool:secrets-manager"
+  ],
+  "correct": [
+   2
+  ],
+  "why": [
+   {
+    "vi": "Giá trị vẫn nằm trong file triển khai bị cấm."
+   },
+   {
+    "vi": "Vẫn lưu biểu diễn secret trong Git và phải sửa nội dung cấu hình khi đổi."
+   },
+   {
+    "vi": "Đáp ứng API hiện có mà không nhúng key vào cấu hình."
+   },
+   {
+    "vi": "API không hỗ trợ cơ chế xác thực đó."
+   }
+  ]
+ },
+ "sys-sec-sp-rotation": {
+  "explain": {
+   "vi": "Rotation đã hoàn thành ở cả hai dịch vụ nhưng cache của tiến trình vẫn giữ giá trị cũ. Khi nhận lỗi xác thực phù hợp, làm mới từ phiên bản hiện hành có thể rút ngắn thời gian lỗi so với chờ TTL. Retry cần có giới hạn và sự kiện chưa thành công phải còn khả năng xử lý. Cam kết thời hạn vẫn phụ thuộc khả năng truy cập dịch vụ và API."
+  },
+  "tradeoff": {
+   "vi": "Cache ngắn tăng số lần gọi dịch vụ secret nhưng giảm thời gian giữ key cũ."
+  },
+  "changes_when": {
+   "vi": "Nếu đối tác hỗ trợ hai key đồng thời, có thể thiết kế chuyển đổi ít gián đoạn hơn."
+  },
+  "follow_up": {
+   "vi": "Bạn phân biệt lỗi xác thực do key hết hạn với lỗi quyền đọc secret như thế nào?"
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Phân biệt phiên bản hiện hành với cache ứng dụng."
+  },
+  "tags": [
+   "pattern:secrets-pointer",
+   "tool:secrets-manager"
+  ],
+  "correct": [
+   3
+  ],
+  "why": [
+   {
+    "vi": "TTL có thể kéo dài lỗi vượt năm phút."
+   },
+   {
+    "vi": "AWSPREVIOUS có thể là K1 đã thu hồi trong kịch bản."
+   },
+   {
+    "vi": "Mất cơ hội làm giàu các sự kiện thất bại."
+   },
+   {
+    "vi": "Đáp ứng thời hạn với giả định dịch vụ hoạt động và không bỏ dữ liệu lỗi."
+   }
+  ]
+ },
+ "sys-sec-sp-failure": {
+  "explain": {
+   "vi": "Lỗi lấy secret ngăn ứng dụng tiếp tục xác thực với API, và K1 không còn là phương án dự phòng. Việc tăng retry vô hạn không sửa được thiếu quyền. Cần giữ sự kiện ở trạng thái chờ có thể phục hồi, báo rõ lỗi bằng thông tin không nhạy cảm và khôi phục sau khi quyền được sửa. Không biến một lần ghi lỗi thành bằng chứng làm giàu thành công."
+  },
+  "tradeoff": {
+   "vi": "Bảo toàn sự kiện có thể làm tăng backlog và trễ SLA nhưng tránh mất dữ liệu."
+  },
+  "changes_when": {
+   "vi": "Nếu có key dự phòng production đã được phê duyệt và còn hiệu lực, có thể dùng giao thức failover riêng."
+  },
+  "follow_up": {
+   "vi": "Bạn sẽ phân biệt lỗi KMS Decrypt với lỗi GetSecretValue trong cảnh báo như thế nào?"
+  },
+  "spoken": {
+   "vi": "Tôi xác định đây là lỗi truy xuất secret. Tôi giới hạn retry và gửi cảnh báo không chứa giá trị key. Tôi giữ các sự kiện chưa làm giàu để có thể phát lại. Tôi không dùng secret staging làm dự phòng. Sau khi quyền được phục hồi, tôi lấy phiên bản hiện hành rồi xử lý phần tồn."
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Thiết kế xử lý lỗi retrieval không làm rò key hoặc mất dữ liệu."
+  },
+  "tags": [
+   "pattern:secrets-pointer",
+   "tool:secrets-manager"
+  ],
+  "correct": [
+   0
+  ],
+  "why": [
+   {
+    "vi": "Không lộ giá trị hay báo thành công khi chưa gọi API."
+   },
+   {
+    "vi": "Ghi giá trị secret vào log vẫn bị cấm dù quyền log hạn chế."
+   },
+   {
+    "vi": "Dùng credential ngoài phạm vi môi trường bị cấm."
+   },
+   {
+    "vi": "Báo trạng thái hoàn tất sai so với kết quả API."
+   }
+  ]
+ },
+ "sys-sec-sc-role": {
+  "explain": {
+   "vi": "S3 yêu cầu request có credentials, nhưng EC2 có thể cung cấp credentials tạm thời cho role đã gắn. Nếu bỏ nguồn key tĩnh và dùng chuỗi lấy credential của boto3, ứng dụng không phải quản lý access key dài hạn từng worker. Quyền của role cần giới hạn theo prefix và thao tác đọc. Chỉ thay cơ chế xác thực mà giữ quyền rộng vẫn chưa đạt mục tiêu."
+  },
+  "tradeoff": {
+   "vi": "Role giảm việc phân phối key nhưng cần kiểm tra trust và permission policy."
+  },
+  "changes_when": {
+   "vi": "Nếu đích không hỗ trợ xác thực bằng workload identity, tham chiếu secret có thể cần thiết."
+  },
+  "follow_up": {
+   "vi": "Bạn sẽ xác minh worker đang sử dụng role nào trước khi thu hồi key cũ?"
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Chọn IAM role thay cho phân phối access key dài hạn."
+  },
+  "tags": [
+   "pattern:secretless-connector",
+   "tool:iam"
+  ],
+  "correct": [
+   1
+  ],
+  "why": [
+   {
+    "vi": "Bộ lọc code không giới hạn quyền đọc thực tế."
+   },
+   {
+    "vi": "Đáp ứng phạm vi quyền và tránh phân phối key dài hạn."
+   },
+   {
+    "vi": "Vẫn phải duy trì access key dài hạn thay vì dùng danh tính workload."
+   },
+   {
+    "vi": "Vẫn phân phối credential dài hạn trên từng máy."
+   }
+  ]
+ },
+ "sys-sec-sc-chain": {
+  "explain": {
+   "vi": "Chuỗi tìm credential dừng khi đã chọn được một nguồn phù hợp; biến môi trường có thể đứng trước role EC2. Vì thế gắn role không tự động đổi danh tính của một process đang dùng key tĩnh. Cần loại bỏ nguồn cũ, khởi tạo lại tiến trình theo cấu hình đúng và xác minh danh tính cùng quyền truy cập thực tế trước khi thu hồi key cũ."
+  },
+  "tradeoff": {
+   "vi": "Khởi động lại theo từng worker giúp giảm gián đoạn nhưng cần theo dõi tiến độ migration."
+  },
+  "changes_when": {
+   "vi": "Nếu mọi worker đã dùng role và không có nguồn ghi đè, có thể bỏ bước dọn key tĩnh."
+  },
+  "follow_up": {
+   "vi": "Bạn sẽ thử một thao tác đọc ngoài prefix để xác nhận giới hạn quyền như thế nào?"
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Chẩn đoán credential provider chain và kiểm thử migration."
+  },
+  "tags": [
+   "pattern:secretless-connector",
+   "tool:boto3"
+  ],
+  "correct": [
+   2
+  ],
+  "why": [
+   {
+    "vi": "Thành công có thể đến từ key cũ còn hiệu lực."
+   },
+   {
+    "vi": "Mở rộng quyền trái ràng buộc và không kiểm tra đúng nguyên nhân."
+   },
+   {
+    "vi": "Buộc process tìm nguồn role rồi kiểm thử trước khi bỏ đường cũ."
+   },
+   {
+    "vi": "Vẫn ưu tiên nguồn cũ và phát sinh cơ chế quản lý credential thủ công."
+   }
+  ]
+ },
+ "sys-sec-sc-scope": {
+  "explain": {
+   "vi": "Role giải quyết danh tính và cách nhận credential nhưng không tự bảo đảm quyền tối thiểu. Nếu GetObject rộng, client có thể lấy object ngoài prefix dù ListBucket chỉ hiển thị metrics. Cần kiểm tra quyền hiệu lực trên cả thao tác đọc và liệt kê, giữ trust phù hợp, bỏ quyền ghi không cần thiết. Kiểm thử bằng danh tính thực giúp phát hiện quyền rộng đến từ policy khác."
+  },
+  "tradeoff": {
+   "vi": "Quyền chi tiết đòi hỏi cập nhật policy khi phạm vi dữ liệu hợp lệ thay đổi."
+  },
+  "changes_when": {
+   "vi": "Nếu workload mới cần đọc tài chính, nên đánh giá cấp role riêng thay vì mở rộng mọi worker."
+  },
+  "follow_up": {
+   "vi": "Bạn sẽ kiểm tra explicit deny và các policy tài nguyên khác trong audit như thế nào?"
+  },
+  "spoken": {
+   "vi": "Tôi tách việc cấp danh tính khỏi việc cấp quyền. Tôi giữ trust cần cho EC2 và sửa permission của role. Quyền đọc object chỉ bao phủ metrics, còn quyền liệt kê được giới hạn riêng. Tôi bỏ quyền ghi không dùng đến. Sau đó tôi thử cả truy vấn hợp lệ và truy cập ngoài phạm vi bằng role thật."
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Tách trust, permission và ranh giới truy cập object."
+  },
+  "tags": [
+   "pattern:secretless-connector",
+   "tool:iam"
+  ],
+  "correct": [
+   3
+  ],
+  "why": [
+   {
+    "vi": "Role vẫn có thể tải object tài chính nếu biết key."
+   },
+   {
+    "vi": "Trust kiểm soát ai nhận role chứ không giới hạn tài nguyên role đọc."
+   },
+   {
+    "vi": "Cấp quyền ghi không thuộc mục đích và vi phạm phạm vi chỉ đọc."
+   },
+   {
+    "vi": "Thu hẹp quyền tài nguyên trong khi giữ đúng cơ chế xác thực."
+   }
+  ]
+ },
+ "sys-sec-mixed-boundaries": {
+  "explain": {
+   "vi": "Bốn yêu cầu đặt ở những ranh giới khác nhau: vòng đời của hồ sơ, mức chi tiết được chia sẻ, quyền giải mã và cơ chế xác thực workload. Giải pháp đúng phải giữ fact đã được phép, giảm thông tin ra ngoài theo mục đích và cấp danh tính với quyền tối thiểu. Cấp Decrypt cho kiểm kê hoặc giữ token không cần thiết sẽ mở thêm đường truy cập hoặc liên kết."
+  },
+  "tradeoff": {
+   "vi": "Kết hợp nhiều lớp tăng công sức vận hành nhưng cho phép xác minh từng ranh giới riêng."
+  },
+  "changes_when": {
+   "vi": "Nếu đối tác cần phân tích theo người, có thể đánh giá token theo phạm vi thay vì chỉ thống kê nhóm."
+  },
+  "follow_up": {
+   "vi": "Bạn sẽ ghi evidence của từng ranh giới vào báo cáo audit như thế nào?"
+  },
+  "kind": "multi",
+  "objective": {
+   "vi": "Nhận diện các biện pháp đáp ứng đúng phạm vi khi kết hợp nhiều pattern."
+  },
+  "tags": [
+   "pattern:vertical-partitioner",
+   "pattern:encryptor",
+   "pattern:anonymizer",
+   "pattern:secretless-connector",
+   "tool:postgresql",
+   "tool:s3"
+  ],
+  "correct": [
+   0,
+   1,
+   3
+  ],
+  "why": [
+   {
+    "vi": "Phù hợp phạm vi xóa và giữ fact."
+   },
+   {
+    "vi": "Đáp ứng nhu cầu mà không giữ token không cần thiết."
+   },
+   {
+    "vi": "Nhóm kiểm kê không có nhu cầu đọc plaintext."
+   },
+   {
+    "vi": "Tránh phân phối key dài hạn và giới hạn quyền."
+   },
+   {
+    "vi": "Token không cần cho báo cáo và không loại bỏ rủi ro tái nhận dạng."
+   }
+  ]
+ },
+ "sys-sec-case": {
+  "explain": {
+   "vi": "Mỗi quyết định giải quyết một ranh giới khác nhau. Xóa hồ sơ và xử lý replay bảo vệ vòng đời; RLS cùng grant cột giới hạn truy vấn; quyền giải mã và migration bao phủ file thanh toán. Bản công bố chỉ giữ thống kê cần thiết và phải đánh giá nguy cơ. Cuối cùng, cơ chế xác thực phải tương thích từng đích mà không phân phối key dài hạn không cần thiết."
+  },
+  "tradeoff": {
+   "vi": "Các lớp bảo vệ tạo thêm trách nhiệm về audit, quản lý quyền, lưu trữ và phục hồi."
+  },
+  "changes_when": {
+   "vi": "Nếu chính sách yêu cầu hủy cả backup trong 24 giờ, cần thiết kế lại retention trước khi cam kết."
+  },
+  "follow_up": {
+   "vi": "Bạn chọn những phép thử âm tính và phép thử phục hồi nào cho từng ranh giới?"
+  },
+  "spoken": {
+   "vi": "Tôi bắt đầu từ phạm vi dữ liệu được phép giữ. Tôi thực thi quyền tại database và kho object, không chỉ trong giao diện. Tôi tách quyền giải mã khỏi quyền đọc và kiểm tra file lịch sử. Tôi chỉ phát hành thống kê cần thiết. Với kết nối, tôi dùng secret tham chiếu cho API và role cho S3."
+  },
+  "kind": "case",
+  "objective": {
+   "vi": "Phối hợp vòng đời dữ liệu, phân quyền, mã hóa, chia sẻ và xác thực theo yêu cầu độc lập."
+  },
+  "tags": [
+   "pattern:vertical-partitioner",
+   "pattern:fine-grained-accessor",
+   "pattern:encryptor",
+   "pattern:anonymizer",
+   "pattern:secrets-pointer",
+   "pattern:secretless-connector",
+   "tool:postgresql",
+   "tool:s3",
+   "tool:iam"
+  ],
+  "steps": [
+   {
+    "criterion": {
+     "vi": "Phạm vi xóa"
+    },
+    "points": 20,
+    "correct": [
+     0
+    ],
+    "why": [
+     {
+      "vi": "Thỏa phạm vi xóa và giữ dữ liệu được phép."
+     },
+     {
+      "vi": "Email vẫn tồn tại trong fact."
+     },
+     {
+      "vi": "Vi phạm điều kiện ngoại lệ backup."
+     },
+     {
+      "vi": "Có thể đáp ứng xóa nhưng không giảm phạm vi sửa hiện hành như yêu cầu."
+     }
+    ]
+   },
+   {
+    "criterion": {
+     "vi": "Phân quyền đọc"
+    },
+    "points": 20,
+    "correct": [
+     1
+    ],
+    "why": [
+     {
+      "vi": "Grant rộng vẫn cho đọc cột không được phép."
+     },
+     {
+      "vi": "Thực thi cả quyền dòng lẫn cột ở database."
+     },
+     {
+      "vi": "Người dùng có thể bỏ điều kiện lọc dòng."
+     },
+     {
+      "vi": "Đường đọc bảng trực tiếp vẫn còn."
+     }
+    ]
+   },
+   {
+    "criterion": {
+     "vi": "Mã hóa lịch sử"
+    },
+    "points": 20,
+    "correct": [
+     2
+    ],
+    "why": [
+     {
+      "vi": "Không bao phủ cơ chế mã hóa lịch sử."
+     },
+     {
+      "vi": "Vi phạm yêu cầu duy trì đối soát."
+     },
+     {
+      "vi": "Bao phủ cả hai nhóm và giữ đường đọc được phép."
+     },
+     {
+      "vi": "Phiên bản phục vụ cũ vẫn thiếu ranh giới riêng."
+     }
+    ]
+   },
+   {
+    "criterion": {
+     "vi": "Mức chi tiết phát hành"
+    },
+    "points": 20,
+    "correct": [
+     3
+    ],
+    "why": [
+     {
+      "vi": "Ngưỡng đếm lượt không phải chủ thể."
+     },
+     {
+      "vi": "Bỏ bước đánh giá bắt buộc."
+     },
+     {
+      "vi": "Bỏ qua liên kết giữa các bản công bố và thêm dữ liệu ngoài nhu cầu."
+     },
+     {
+      "vi": "Phù hợp mục đích và điều kiện công bố."
+     }
+    ]
+   },
+   {
+    "criterion": {
+     "vi": "Danh tính workload"
+    },
+    "points": 20,
+    "correct": [
+     0
+    ],
+    "why": [
+     {
+      "vi": "Phù hợp hai giao thức xác thực khác nhau."
+     },
+     {
+      "vi": "Vẫn duy trì credential IAM dài hạn cho worker."
+     },
+     {
+      "vi": "API đối tác không hỗ trợ xác thực IAM."
+     },
+     {
+      "vi": "Không bảo đảm chiến lược phục hồi trong năm phút sau rotation."
+     }
+    ]
+   }
+  ]
  }
 }

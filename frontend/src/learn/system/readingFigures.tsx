@@ -1957,6 +1957,394 @@ const FIGURES: Record<string, (props: { n: number }) => ReactNode> = {
       />
     </Fig>
   ),
+  "security-vertical-split": ({ n }) => (
+    <Fig
+      n={n}
+      caption={{
+        vi: "Sau khi tách, email và số điện thoại của c17 chỉ còn trong một dòng hồ sơ thay vì lặp trên 240 đơn; xóa hồ sơ vẫn giữ đủ 240 fact. Replay raw cũ cần một bước kiểm tra sổ xóa riêng.",
+        en: "After the split, c17's email and phone live in one profile row instead of repeating on 240 orders; deleting the profile keeps all 240 facts. Replaying old raw input needs its own erasure-register check.",
+      }}
+    >
+      <table className="rf-grid">
+        <thead>
+          <tr>
+            <th>Layout</th>
+            <th>Where contact details live</th>
+            <th>To change for c17</th>
+            <th>Orders after removal</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>order_history</td>
+            <td>email, phone on every order</td>
+            <td className="is-bad">240 rows</td>
+            <td>240</td>
+          </tr>
+          <tr>
+            <td>order_fact + customer_private</td>
+            <td>one profile row per customer</td>
+            <td className="is-good">1 profile row</td>
+            <td>240</td>
+          </tr>
+          <tr>
+            <td className="rf-grid-note" colSpan={4}>
+              join on a random customer_key, never on email · erasure_registry holds c17
+            </td>
+          </tr>
+        </tbody>
+      </table>
+      <div className="rf-gap" />
+      <Stages
+        items={[
+          { label: "Old raw", box: <code>c17 · email · phone</code>, tone: "is-risk" },
+          { label: "Registry check", box: <code>erasure_registry: c17</code> },
+          {
+            label: "Profile",
+            box: (
+              <>
+                <strong>blocked</strong>
+                <small>fact count unchanged</small>
+              </>
+            ),
+            tone: "is-ok",
+          },
+        ]}
+      />
+    </Fig>
+  ),
+  "security-overwrite-history": ({ n }) => (
+    <Fig
+      n={n}
+      caption={{
+        vi: "S11 không còn 18 sự kiện của c42, nhưng S10 còn giữ thì các file cũ vẫn còn. Xóa logic và hủy đã xác minh là hai mốc riêng; phiên bản object S3 là một phạm vi bằng chứng khác.",
+        en: "S11 no longer has c42's 18 events, but while S10 is retained the old files remain. Logical removal and verified purge are separate milestones; S3 object versions are separate evidence.",
+      }}
+    >
+      <table className="rf-grid">
+        <thead>
+          <tr>
+            <th>Snapshot</th>
+            <th>c42 events (6 days)</th>
+            <th>Other events</th>
+            <th>Files referenced</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>S10 (retained)</td>
+            <td className="is-bad">18 events</td>
+            <td>present</td>
+            <td>old files</td>
+          </tr>
+          <tr>
+            <td>S11 (current)</td>
+            <td className="is-good">none</td>
+            <td>present</td>
+            <td>new files</td>
+          </tr>
+        </tbody>
+      </table>
+      <div className="rf-gap" />
+      <Stages
+        items={[
+          { label: "Logical removal", box: <code>logical_removed</code>, tone: "is-ok" },
+          {
+            label: "Retire history",
+            box: (
+              <>
+                <small>expire S10</small>
+                <small>unreferenced files removed</small>
+              </>
+            ),
+          },
+          { label: "Versioned objects", box: <small>old versions checked</small> },
+          { label: "Verified purge", box: <code>purged</code>, tone: "is-ok" },
+        ]}
+      />
+    </Fig>
+  ),
+  "security-access-boundary": ({ n }) => (
+    <Fig
+      n={n}
+      caption={{
+        vi: "Grant theo cột và policy theo dòng là hai kiểm tra độc lập. Thêm SELECT cấp bảng làm lộ email trên các dòng miền Bắc dù policy dòng vẫn còn hiệu lực.",
+        en: "The column grant and the row policy are independent checks. Adding table-level SELECT exposes email on northern rows even though the row policy still holds.",
+      }}
+    >
+      <Stages
+        items={[
+          { label: "Principal", box: <code>analyst_north</code> },
+          {
+            label: "Column grant",
+            box: (
+              <>
+                <small>order_id, branch_id, amount</small>
+                <small>email denied</small>
+              </>
+            ),
+          },
+          {
+            label: "Row policy",
+            box: (
+              <>
+                <small>north: 200,000</small>
+                <small>central, south excluded</small>
+              </>
+            ),
+          },
+          {
+            label: "Allowed result",
+            box: <strong>200,000 rows · 3 columns</strong>,
+            tone: "is-ok",
+          },
+        ]}
+      />
+      <p className="rf-branch">
+        <span aria-hidden="true">↳</span> broad grant: table-level SELECT → email visible on north
+        rows; the row policy still holds
+      </p>
+    </Fig>
+  ),
+  "security-encryption-gates": ({ n }) => (
+    <Fig
+      n={n}
+      caption={{
+        vi: "Với 100 object SSE-KMS, tải về cần cả quyền S3 lẫn kms:Decrypt trên finance-key, nên grant S3 cấp nhầm cho inventory vẫn bị chặn. 300 object SSE-S3 cũ không có cổng thứ hai đó cho tới khi được chuyển.",
+        en: "For the 100 SSE-KMS objects a download needs both S3 access and kms:Decrypt on finance-key, so inventory's mistaken S3 grant is still blocked. The 300 older SSE-S3 objects have no such second gate until they are migrated.",
+      }}
+    >
+      <table className="rf-grid">
+        <thead>
+          <tr>
+            <th>Role</th>
+            <th>Objects</th>
+            <th>Object access (S3)</th>
+            <th>kms:Decrypt</th>
+            <th>Result</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Finance</td>
+            <td>100 SSE-KMS</td>
+            <td>allowed</td>
+            <td>allowed</td>
+            <td className="is-good">plaintext</td>
+          </tr>
+          <tr>
+            <td>Inventory</td>
+            <td>100 SSE-KMS</td>
+            <td>allowed by mistake</td>
+            <td>denied</td>
+            <td className="is-good">blocked</td>
+          </tr>
+          <tr>
+            <td>Inventory</td>
+            <td>300 SSE-S3</td>
+            <td>allowed by mistake</td>
+            <td>not involved</td>
+            <td className="is-bad">readable</td>
+          </tr>
+          <tr>
+            <td className="rf-grid-note" colSpan={5}>
+              config change at 08:30 applies to new uploads only · the old group still needs
+              migration
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </Fig>
+  ),
+  "security-anon-release": ({ n }) => (
+    <Fig
+      n={n}
+      caption={{
+        vi: "Ngưỡng đếm người chứ không đếm lượt: nhóm A có 25 lượt nhưng chỉ một khách. Đạt 20 khách chỉ là điều kiện để sang bước đánh giá rủi ro, chưa phải được phát hành.",
+        en: "The threshold counts people, not visits: group A has 25 visits from one customer. Reaching 20 customers only qualifies a group for disclosure review; it does not release it.",
+      }}
+    >
+      <Stages
+        items={[
+          { label: "Visit detail", box: <small>80,000 visits · internal only</small> },
+          {
+            label: "Group statistics",
+            box: (
+              <>
+                <small>store · week · age band</small>
+                <small>no identifiers</small>
+              </>
+            ),
+          },
+          { label: "Disclosure review", box: <small>linkage · overlap · dominance</small> },
+          { label: "Release", box: <strong>approved groups</strong>, tone: "is-ok" },
+        ]}
+      />
+      <div className="rf-gap" />
+      <table className="rf-grid">
+        <thead>
+          <tr>
+            <th>Group</th>
+            <th>Visits</th>
+            <th>Distinct customers</th>
+            <th>Decision</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Group A</td>
+            <td>25</td>
+            <td>1</td>
+            <td className="is-bad">hold</td>
+          </tr>
+          <tr>
+            <td>Group B</td>
+            <td>—</td>
+            <td>19</td>
+            <td className="is-bad">hold</td>
+          </tr>
+          <tr>
+            <td>Group C</td>
+            <td>—</td>
+            <td>20</td>
+            <td>review</td>
+          </tr>
+        </tbody>
+      </table>
+    </Fig>
+  ),
+  "security-token-scope": ({ n }) => (
+    <Fig
+      n={n}
+      caption={{
+        vi: "Token ổn định trong phạm vi một đối tác, không ổn định giữa các đối tác: c17 là a7 ở A trong cả hai tuần và b9 ở B. Bảng mapping nằm trong vault hạn chế, không bản xuất nào mang customer_id.",
+        en: "Tokens are stable within a recipient, not across recipients: c17 is a7 for A in both weeks and b9 for B. The mapping stays in a restricted vault; no export carries customer_id.",
+      }}
+    >
+      <table className="rf-grid">
+        <thead>
+          <tr>
+            <th>Recipient</th>
+            <th>Week 1</th>
+            <th>Week 2 (retry)</th>
+            <th>Linkage</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Partner A</td>
+            <td>
+              <code>a7</code>
+            </td>
+            <td>
+              retry looks up <code>a7</code>
+            </td>
+            <td className="is-good">weeks link within A</td>
+          </tr>
+          <tr>
+            <td>Partner B</td>
+            <td>
+              <code>b9</code>
+            </td>
+            <td>
+              <code>b9</code>
+            </td>
+            <td className="is-good">no shared key with A</td>
+          </tr>
+          <tr>
+            <td className="rf-grid-note" colSpan={4}>
+              token_map: (partner_id, customer_id) → token · restricted, never exported
+            </td>
+          </tr>
+        </tbody>
+      </table>
+      <p className="rf-branch">
+        <span aria-hidden="true">↳</span> retry mints a new token a8 → c17 is counted as two people
+      </p>
+    </Fig>
+  ),
+  "security-secret-rotation": ({ n }) => (
+    <Fig
+      n={n}
+      caption={{
+        vi: "Lấy giá trị theo tham chiếu và làm mới cache đang chạy là hai trách nhiệm riêng. Cache hai phút cộng với làm mới khi lỗi xác thực đưa job về K2; không làm mới thì tồn đọng tăng tới 10:05.",
+        en: "Resolving a reference and refreshing a running cache are separate responsibilities. A two-minute cache plus refresh on authentication failure brings the job to K2; without refresh, backlog grows until 10:05.",
+      }}
+    >
+      <table className="rf-grid">
+        <thead>
+          <tr>
+            <th>Time</th>
+            <th>Secret store</th>
+            <th>Partner API</th>
+            <th>Job cache</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>09:58</td>
+            <td>K1 = AWSCURRENT</td>
+            <td>K1 active</td>
+            <td>K1 fetched</td>
+          </tr>
+          <tr>
+            <td>10:00</td>
+            <td>K2 = AWSCURRENT</td>
+            <td>K1 revoked · K2 active</td>
+            <td className="is-bad">K1 stale → auth error</td>
+          </tr>
+          <tr>
+            <td>10:00+</td>
+            <td>—</td>
+            <td>—</td>
+            <td className="is-good">invalidate → fetch K2 → retry pending events</td>
+          </tr>
+        </tbody>
+      </table>
+      <p className="rf-branch">
+        <span aria-hidden="true">↳</span> no refresh: K1 kept until restart → backlog at 10:05
+      </p>
+    </Fig>
+  ),
+  "security-workload-identity": ({ n }) => (
+    <Fig
+      n={n}
+      caption={{
+        vi: "Role cung cấp credential tạm thời, nhưng ứng dụng phải xác minh nguồn credential thực sự được dùng: key trong biến môi trường đứng trước role trong chuỗi tìm kiếm nên phải gỡ khi chuyển đổi.",
+        en: "The role supplies temporary credentials, but the application must verify which provider is actually used: an environment key sits ahead of the role in the chain, so it is removed during migration.",
+      }}
+    >
+      <Stages
+        items={[
+          { label: "12 workers", box: <code>boto3</code> },
+          {
+            label: "Credential chain",
+            box: (
+              <>
+                <small>environment key (old, removed)</small>
+                <small>instance role (target)</small>
+              </>
+            ),
+          },
+          { label: "Instance role", box: <small>temporary credentials</small> },
+          {
+            label: "Scoped S3 read",
+            box: (
+              <>
+                <code>curated/metrics/</code>
+                <small>other prefixes excluded</small>
+              </>
+            ),
+            tone: "is-ok",
+          },
+        ]}
+      />
+      <p className="rf-branch">
+        <span aria-hidden="true">↳</span> environment key left in place → the worker keeps the old
+        IAM user identity
+      </p>
+    </Fig>
+  ),
 };
 
 /** The figure a reading names, or nothing for a name that does not exist. */

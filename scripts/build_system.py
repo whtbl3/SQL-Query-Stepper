@@ -66,6 +66,14 @@ FIGURES = {
     "exclusive-date-route",
     "single-run-state",
     "concurrent-day-lanes",
+    "security-vertical-split",
+    "security-overwrite-history",
+    "security-access-boundary",
+    "security-encryption-gates",
+    "security-anon-release",
+    "security-token-scope",
+    "security-secret-rotation",
+    "security-workload-identity",
 }
 NODE_KINDS = ("group", "pattern")
 REQUIRED = (
@@ -91,6 +99,7 @@ FAMILY_MODULES = (
     "system_content_ingestion",
     "system_content_data_value",
     "system_content_data_flow",
+    "system_content_security",
 )
 
 
