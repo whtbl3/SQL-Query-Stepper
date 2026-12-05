@@ -26,6 +26,36 @@ LEVELS = ("Junior", "Middle", "Senior")
 SKILLS = ("diagnosis", "reliability", "operations", "cost", "tradeoff", "governance", "modeling")
 KINDS = ("single", "multi", "ordering", "matching", "case")
 FIGURES = {
+    "mo-normalization-split",
+    "mo-star-layout",
+    "mo-additive-measures",
+    "mo-grain-levels",
+    "mo-scd2-rows",
+    "fd-window-partition",
+    "fd-chunked-read",
+    "fd-github-flow",
+    "fd-docker-layers",
+    "fd-pipefail",
+    "bt-latency-spectrum",
+    "bt-mr-vs-spark",
+    "bt-skewed-shuffle",
+    "bt-row-vs-column",
+    "bt-engine-choice",
+    "sv-semantic-layer",
+    "sv-ratio-of-sums",
+    "sv-import-vs-direct",
+    "sv-reverse-etl",
+    "sv-cache-layers",
+    "pl-environments",
+    "pl-slim-ci",
+    "pl-terraform-flow",
+    "pl-billing-models",
+    "pl-storage-lifecycle",
+    "cs-order-pipeline",
+    "cs-clickstream",
+    "cs-cdc-lakehouse",
+    "cs-stock-alerts",
+    "cs-erasure",
     "fmc-mechanism",
     "do-scope",
     "merger-merge",
@@ -126,12 +156,32 @@ FAMILY_MODULES = (
     "system_content_observability",
 )
 
+# Areas and tools (spec 067 area/tool units), copied from specs/067-system-interview/incoming/.
+UNIT_MODULES = (
+    "system_content_modeling",
+    "system_content_foundations",
+    "system_content_batch",
+    "system_content_serving",
+    "system_content_platform",
+    "system_content_cases",
+    "system_content_dbt",
+    "system_content_airflow",
+    "system_content_spark",
+    "system_content_kafka",
+    "system_content_flink",
+    "system_content_cdc",
+    "system_content_lakehouse",
+    "system_content_warehouse",
+    "system_content_quality",
+    "system_content_governance",
+)
+
 
 def load():
     """Idempotency from system_content.py, then each family module in FAMILY_MODULES."""
     sys.path.insert(0, str(ROOT / "scripts"))
     nodes, questions = [], []
-    for name in ("system_content", *FAMILY_MODULES):
+    for name in ("system_content", *FAMILY_MODULES, *UNIT_MODULES):
         spec = importlib.util.spec_from_file_location(name, ROOT / f"scripts/{name}.py")
         module = importlib.util.module_from_spec(spec)
         sys.modules[name] = module
@@ -158,7 +208,7 @@ def problems(nodes, questions) -> list[str]:
                 out.append(f"{nid}: node needs {field}.vi")
         # "::fig <name>" lines must name a figure the frontend has (readingFigures.tsx).
         for text in (n.get("reading") or {}).values():
-            for name in re.findall(r"^::fig (\S+)$", text, re.M):
+            for name in re.findall(r"^::fig (\S+)$", text, re.MULTILINE):
                 if name not in FIGURES:
                     out.append(f"{nid}: unknown figure {name}")
         for src in n.get("sources", []):

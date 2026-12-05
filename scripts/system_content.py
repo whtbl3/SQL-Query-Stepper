@@ -64,8 +64,8 @@ Tác vụ đã ghi doanh thu ngày 15/11 nhưng Airflow chưa nhận được b�
 chạy lại tác vụ. Nếu lần chạy này ghi thêm một dòng vào bảng, báo cáo sẽ tính doanh thu ngày
 đó hai lần.
 
-Một phép ghi có tính **idempotency** khi thực hiện lại với cùng đầu vào và cùng phạm vi cho ra
-cùng trạng thái đích như lần đầu. Nếu nguồn được bổ sung đơn hàng, lần chạy lại có thể cập nhật
+Một phép ghi có **tính lũy đẳng (idempotency)** nếu sau mỗi lần ghi với cùng đầu vào và cùng
+phạm vi ghi, dữ liệu ở đích vẫn ở trạng thái như sau lần ghi đầu tiên. Nếu nguồn được bổ sung đơn hàng, lần chạy lại có thể cập nhật
 doanh thu để phản ánh dữ liệu mới.
 
 ## Chọn cách ghi theo dữ liệu đầu vào
@@ -687,7 +687,7 @@ QUESTIONS = [
     # ===================================================================== group: overview
     {
         "id": "sys-idem-not-idempotent",
-        "title": vi("Thao tác nào sai khi task chạy hai lần?"),
+        "title": vi("Thao tác nào thiếu tính lũy đẳng?"),
         "kind": "multi",
         "node": G,
         "level": J,
@@ -697,13 +697,13 @@ QUESTIONS = [
         "tags": ["pattern:keyed-idempotency", "pattern:merger"],
         "prompt": vi(
             """
-Một task có thể bị scheduler chạy lại bất kỳ lúc nào, với cùng dữ liệu đầu vào. Những thao tác
-nào sau đây **cho kết quả sai** nếu task chạy hai lần? Chọn tất cả đáp án đúng.
+Bộ lập lịch cho chạy lại một tác vụ với cùng dữ liệu đầu vào. Thao tác nào làm dữ liệu thay đổi thêm
+hoặc lặp lại một tác động bên ngoài bảng ở lần chạy thứ hai? Chọn tất cả đáp án đúng.
 """
         ),
         "hints": [
-            vi("Với mỗi thao tác, trạng thái sau lần chạy thứ hai có phụ thuộc trạng thái sau lần thứ nhất không?"),
-            vi("Có thao tác nào tác động ra ngoài bảng, nơi không thể ghi đè?"),
+            vi("Hãy so sánh số dòng và giá trị trong bảng sau lần chạy đầu tiên và sau lần chạy thứ hai."),
+            vi("Ngoài dữ liệu trong bảng, người nhận có thể thấy điều gì khác sau lần chạy thứ hai?"),
         ],
         "options": [
             opt(

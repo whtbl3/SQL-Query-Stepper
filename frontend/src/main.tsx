@@ -1,6 +1,7 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { Shell } from "./Shell";
+import { AppError } from "./learn/ScreenError";
 import "./styles.css";
 import "./learn/warm-preview.css";
 import "./learn/datacravio.css";
@@ -36,7 +37,9 @@ if (root) {
   void stylesReady().then(() =>
     createRoot(root).render(
       <StrictMode>
-        <Shell />
+        <AppError>
+          <Shell />
+        </AppError>
       </StrictMode>,
     ),
   );

@@ -148,36 +148,40 @@ export function SideNav({
             const onSection = here?.section === section;
             return (
               <div key={section} className="side-group">
-                <div className="side-row">
-                  <a
-                    href={hrefOf({ name: "system", section })}
-                    aria-current={onSection && !here?.item ? "page" : undefined}
-                    className={onSection ? "is-within" : undefined}
-                  >
-                    <Icon d={SYSTEM_ICONS[section]} />
-                    {SECTION_TEXT[section].label[lang]}
-                  </a>
+                <a
+                  href={hrefOf({ name: "system", section })}
+                  aria-current={onSection && !here?.item ? "page" : undefined}
+                  aria-expanded={items.length > 0 ? isOpen : undefined}
+                  className={`side-row${onSection ? " is-within" : ""}`}
+                  onClick={() => {
+                    if (items.length === 0) return;
+                    // On the section's own page the row folds and unfolds its list;
+                    // from anywhere else it opens the page with the list unfolded.
+                    if (onSection && !here?.item) toggle(section);
+                    else setOpen((list) => (list.includes(section) ? list : [...list, section]));
+                  }}
+                >
+                  <Icon d={SYSTEM_ICONS[section]} />
+                  <span className="side-row-label">{SECTION_TEXT[section].label[lang]}</span>
                   {items.length > 0 && (
-                    <button
-                      type="button"
-                      className="side-toggle"
-                      aria-expanded={isOpen}
-                      aria-label={`${SECTION_TEXT[section].label[lang]}: ${isOpen ? "collapse" : "expand"}`}
-                      onClick={() => toggle(section)}
+                    <svg
+                      className="side-chevron"
+                      viewBox="0 0 12 12"
+                      width="12"
+                      height="12"
+                      aria-hidden="true"
                     >
-                      <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true">
-                        <path
-                          d="M4.5 2.5 8 6l-3.5 3.5"
-                          fill="none"
-                          stroke="currentColor"
-                          strokeWidth="1.6"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                        />
-                      </svg>
-                    </button>
+                      <path
+                        d="M4.5 2.5 8 6l-3.5 3.5"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="1.6"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                    </svg>
                   )}
-                </div>
+                </a>
                 {items.length > 0 && isOpen && (
                   <ul className="side-sub">
                     {items.map((item) => (

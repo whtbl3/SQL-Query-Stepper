@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { type ContentLang, useContentLang } from "../../content/lang";
 import { CaseQuestion } from "./CaseQuestion";
 import { Hints, LEVEL_CLASS, Notes } from "./Notes";
@@ -7,12 +7,16 @@ import { type Strings, UI } from "./strings";
 
 export type QuestionLayout = "list" | "workspace";
 
+/** Where "Next" goes from the workspace's result bar. */
+export type NextLink = { href: string; label: string };
+
 export function Question(props: {
   item: SysItem;
   index: number;
   onRight: (id: string) => void;
-  /** "workspace": the brief on the left, the answer on the right (2026-12-03). */
+  /** "workspace": the question on its own page (2026-12-03). */
   layout?: QuestionLayout;
+  next?: NextLink;
 }) {
   return props.item.kind === "case" ? <CaseQuestion {...props} /> : <OneQuestion {...props} />;
 }
@@ -22,11 +26,13 @@ function OneQuestion({
   index,
   onRight,
   layout = "list",
+  next,
 }: {
   item: SysItem;
   index: number;
   onRight: (id: string) => void;
   layout?: QuestionLayout;
+  next?: NextLink;
 }) {
   const [lang] = useContentLang();
   const t = UI[lang];
@@ -88,6 +94,41 @@ function OneQuestion({
         ? "partly"
         : "wrong";
 
+  // Keys in the workspace (2026-12-04): A–D (or 1–4) pick, Enter checks, then Enter goes on.
+  useEffect(() => {
+    if (layout !== "workspace") return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.metaKey || event.ctrlKey || event.altKey) return;
+      const target = event.target as HTMLElement | null;
+      if (target?.closest("input, select, textarea, [contenteditable]")) return;
+      if (event.key === "Enter") {
+        if (target?.closest("button, a, summary")) return;
+        if (done && next) window.location.assign(next.href);
+        else if (!done && ready && !busy) void submit();
+        return;
+      }
+      const options = item.options;
+      if (done || !options || (item.kind !== "single" && item.kind !== "multi")) return;
+      const key = event.key.toLowerCase();
+      const i = /^[1-9]$/.test(key)
+        ? Number(key) - 1
+        : key.length === 1
+          ? key.charCodeAt(0) - 97
+          : -1;
+      if (i < 0 || i >= options.length) return;
+      event.preventDefault();
+      setChoice((list) =>
+        item.kind === "single"
+          ? [i]
+          : list.includes(i)
+            ? list.filter((c) => c !== i)
+            : [...list, i],
+      );
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  });
+
   const head = (
     <header className="sys-q-head">
       <span className="sys-q-no">{String(index + 1).padStart(2, "0")}</span>
@@ -110,12 +151,15 @@ function OneQuestion({
           {item.options.map((option, i) => {
             const picked = choice.includes(i);
             const isRight = verdict?.answer.correct?.includes(i);
+            // A right option left unpicked in a "pick all" question: shown apart from the
+            // right picks, so a partly right answer says what was missing (2026-12-04).
+            const missed = done && Boolean(isRight) && !picked && item.kind === "multi";
             return (
               // biome-ignore lint/suspicious/noArrayIndexKey: fixed text, never reordered
               <li key={i}>
                 <button
                   type="button"
-                  className={`sys-option${picked ? " is-picked" : ""}${done ? (isRight ? " is-answer" : picked ? " is-miss" : "") : ""}`}
+                  className={`sys-option${picked ? " is-picked" : ""}${done ? (isRight ? " is-answer" : picked ? " is-miss" : "") : ""}${missed ? " is-missed" : ""}`}
                   aria-pressed={picked}
                   disabled={done}
                   onClick={() =>
@@ -139,6 +183,7 @@ function OneQuestion({
                     text={p(verdict.answer.why[i])}
                     right={Boolean(isRight)}
                     picked={picked}
+                    missed={missed}
                     t={t}
                   />
                 )}
@@ -227,22 +272,61 @@ function OneQuestion({
   );
   const className = `sys-q${status ? ` is-${status}` : ""}`;
 
+  // One column (owner's pick, 2026-12-04): the brief, the options, Check with the hints
+  // beside it, then the explanation, all in one reading width; the old two panes left most
+  // of the brief side empty for a three-line question.
+  // Two panes in one card, as in the case workspace and the SQL and Python practice
+  // (owner, 2026-12-04): the brief on the left (the explanation joins it after Check), the
+  // options on the right, and Check, the hints, then the verdict and Next in the footer.
   if (layout === "workspace")
     return (
-      <article className={`${className} sys-ws`} aria-labelledby={`${item.id}-title`}>
-        <div className="sys-ws-brief">
-          <WorkspaceMeta item={item} label={t[item.kind]} min={t.min} />
-          <h1 className="sys-ws-title">{p(item.title)}</h1>
-          {prompt}
-          {explained}
+      <article className={`${className} sys-ws sys-cw sys-qw`} aria-labelledby={`${item.id}-title`}>
+        <header className="sys-cw-head">
+          <div>
+            <WorkspaceMeta item={item} label={t[item.kind]} min={t.min} />
+            <h1 className="sys-ws-title">{p(item.title)}</h1>
+          </div>
+        </header>
+        <div className="sys-cw-body">
+          <aside className="sys-cw-brief">
+            <h4>{t.context}</h4>
+            {prompt}
+            {explained}
+          </aside>
+          <section className="sys-cw-decision" aria-label={t.yourAnswer}>
+            <p className="sys-cw-kicker">
+              {t.yourAnswer}
+              <span>{t[item.kind]}</span>
+            </p>
+            {answer}
+          </section>
         </div>
-        <div className="sys-ws-answer">
-          <h3>{t.yourAnswer}</h3>
-          <p className="sys-ws-hint">{t[item.kind]}</p>
-          {answer}
-          {actions}
-          {hints}
-        </div>
+        <footer className="sys-cw-foot">
+          {verdict ? (
+            <ResultLine
+              item={item}
+              verdict={verdict}
+              status={status ?? "wrong"}
+              lang={lang}
+              next={next}
+              onAgain={reset}
+            />
+          ) : (
+            <>
+              {hints}
+              <span className="sys-qw-keys">A–D · Enter</span>
+              {error && <span className="sys-note">{t.failed}</span>}
+              <button
+                type="button"
+                className="sys-submit"
+                disabled={!ready || busy}
+                onClick={submit}
+              >
+                {t.submit}
+              </button>
+            </>
+          )}
+        </footer>
       </article>
     );
 
@@ -275,11 +359,13 @@ function Why({
   text,
   right,
   picked,
+  missed,
   t,
-}: { text: string; right: boolean; picked: boolean; t: Strings }) {
+}: { text: string; right: boolean; picked: boolean; missed: boolean; t: Strings }) {
   return (
-    <div className={`sys-why${right ? " is-answer" : ""}`}>
+    <div className={`sys-why${right ? " is-answer" : ""}${missed ? " is-missed" : ""}`}>
       {picked && <span className="sys-why-pick">{t.yourPick}</span>}
+      {missed && <span className="sys-why-pick is-missed">{t.missed}</span>}
       <Rich text={text} />
     </div>
   );
@@ -373,5 +459,53 @@ function Explained({
         {t.again}
       </button>
     </div>
+  );
+}
+
+/** After Check, in the workspace footer (2026-12-04): the verdict, the right letters,
+ *  "Try again" and "Next". */
+function ResultLine({
+  item,
+  verdict,
+  status,
+  lang,
+  next,
+  onAgain,
+}: {
+  item: SysItem;
+  verdict: Verdict;
+  status: "right" | "partly" | "wrong";
+  lang: ContentLang;
+  next?: NextLink;
+  onAgain: () => void;
+}) {
+  const t = UI[lang];
+  const letters = (verdict.answer.correct ?? []).map((i) => String.fromCharCode(65 + i)).join(", ");
+  return (
+    <>
+      <output className={`sys-qw-result is-${status}`}>
+        <span className="sys-qw-icon" aria-hidden="true">
+          {status === "right" ? "✓" : status === "partly" ? "~" : "✕"}
+        </span>
+        <strong>{t[status]}</strong>
+        {item.kind !== "single" && <span>{Math.round(verdict.score * 100)}%</span>}
+        {status !== "right" && letters && (
+          <span>
+            {t.answerIs} {letters}
+          </span>
+        )}
+        {verdict.earned && (
+          <span className="sys-earned">{t.earned(verdict.earned.xp, verdict.earned.chalk)}</span>
+        )}
+      </output>
+      <button type="button" className="sys-cw-link" onClick={onAgain}>
+        {t.again}
+      </button>
+      {next && (
+        <a className="sys-qw-next" href={next.href}>
+          {next.label} →
+        </a>
+      )}
+    </>
   );
 }

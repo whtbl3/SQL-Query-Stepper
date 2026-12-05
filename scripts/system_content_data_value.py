@@ -1896,7 +1896,7 @@ QUESTIONS = [
         "objective": vi("Nhận ra batch boundary không phải session boundary."),
         "tags": ["pattern:incremental-sessionizer", "tool:postgresql"],
         "prompt": vi(
-            "Ngày 15/11/2026, `clicks` nhận hai triệu sự kiện mỗi ngày theo lô giờ. Quy tắc phiên theo `user_id` dùng gap 20 phút: từ 20 phút trở lên bắt đầu phiên mới. u7 có sự kiện lúc 09:50, 10:05 và 10:40. Pipeline chạy mỗi giờ và chỉ có thể đọc lô mới cùng state đã lưu, không đọc lại toàn bộ ngày. Chủ báo cáo chấp nhận chờ nguồn đầy đủ trước khi chốt. Với ba sự kiện của u7, thiết kế nào giữ đúng số phiên và đáp ứng giới hạn đọc?"
+            "Bảng `clicks` nhận hai triệu sự kiện mỗi ngày theo từng lô một giờ. Hai sự kiện liên tiếp của cùng một người dùng thuộc hai phiên khác nhau nếu cách nhau ít nhất 20 phút.\n\nNgày 15/11/2026, người dùng `u7` có ba sự kiện lúc 09:50, 10:05 và 10:40.\n\nPipeline chạy mỗi giờ và chỉ có thể đọc lô mới và trạng thái đã lưu, không đọc lại toàn bộ ngày. Chủ báo cáo chấp nhận chờ nguồn đầy đủ trước khi chốt. Với ba sự kiện của u7, thiết kế nào giữ đúng số phiên và đáp ứng giới hạn đọc?"
         ),
         "hints": [
             vi("Khoảng giữa 09:50 và 10:05 là bao nhiêu?"),
@@ -1940,7 +1940,7 @@ QUESTIONS = [
         "objective": vi("Tách completeness frontier và thời gian chạy."),
         "tags": ["pattern:incremental-sessionizer", "tool:postgresql"],
         "prompt": vi(
-            "Ngày 15/11/2026, `clicks` nhận hai triệu sự kiện mỗi ngày theo lô giờ. Quy tắc phiên theo `user_id` dùng gap 20 phút: từ 20 phút trở lên bắt đầu phiên mới. u7 có sự kiện lúc 09:50, 10:05 và 10:40. Đến 11:00 theo đồng hồ scheduler, nguồn mới xác nhận đầy đủ trước 10:30; lô 10:00 chưa hoàn tất. Job đã thấy sự kiện 10:40 nhưng có thể còn sự kiện chưa tới. KPI chỉ cho công bố final khi không còn sự kiện có thể nối phiên trong phạm vi cam kết. Bạn chọn cách đóng nào? SLA yêu cầu chốt từng phiên ngay ở lần chạy đầu tiên đủ điều kiện."
+            "Bảng `clicks` nhận hai triệu sự kiện mỗi ngày theo từng lô một giờ. Hai sự kiện liên tiếp của cùng một người dùng thuộc hai phiên khác nhau nếu cách nhau ít nhất 20 phút.\n\nNgày 15/11/2026, người dùng `u7` có ba sự kiện lúc 09:50, 10:05 và 10:40.\n\nĐến 11:00 theo đồng hồ scheduler, nguồn mới xác nhận đầy đủ trước 10:30; lô 10:00 chưa hoàn tất. Job đã thấy sự kiện 10:40 nhưng có thể còn sự kiện chưa tới. KPI chỉ cho công bố final khi không còn sự kiện có thể nối phiên trong phạm vi cam kết. Bạn chọn cách đóng nào? SLA yêu cầu chốt từng phiên ngay ở lần chạy đầu tiên đủ điều kiện."
         ),
         "hints": [
             vi("Frontier hiện được xác nhận tới đâu?"),
@@ -1987,7 +1987,7 @@ QUESTIONS = [
         "objective": vi("Thiết kế correction khi sự kiện muộn nối hai phiên."),
         "tags": ["pattern:incremental-sessionizer", "tool:postgresql"],
         "prompt": vi(
-            "Ngày 15/11/2026, `clicks` nhận hai triệu sự kiện mỗi ngày theo lô giờ. Quy tắc phiên theo `user_id` dùng gap 20 phút: từ 20 phút trở lên bắt đầu phiên mới. u7 có sự kiện lúc 09:50, 10:05 và 10:40. Sau khi chốt hai phiên, một sự kiện u7 lúc 10:23 mới xuất hiện. Nguồn xác nhận đây là dữ liệu hợp lệ cần sửa báo cáo; khoảng cách từ 10:05 tới 10:23 và tới 10:40 đều dưới 20 phút. Raw còn đủ, consumer chỉ đếm phiên final và hỗ trợ thay revision. Thiết kế correction nào phù hợp?"
+            "Bảng `clicks` nhận hai triệu sự kiện mỗi ngày theo từng lô một giờ. Hai sự kiện liên tiếp của cùng một người dùng thuộc hai phiên khác nhau nếu cách nhau ít nhất 20 phút.\n\nNgày 15/11/2026, người dùng `u7` có ba sự kiện lúc 09:50, 10:05 và 10:40.\n\nSau khi chốt hai phiên, một sự kiện u7 lúc 10:23 mới xuất hiện. Nguồn xác nhận đây là dữ liệu hợp lệ cần sửa báo cáo; khoảng cách từ 10:05 tới 10:23 và tới 10:40 đều dưới 20 phút. Raw còn đủ, consumer chỉ đếm phiên final và hỗ trợ thay revision. Thiết kế correction nào phù hợp?"
         ),
         "hints": [
             vi("Sự kiện mới nối được những khoảng nào?"),

@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { useContentLang } from "../../content/lang";
 import { Figure } from "./figures";
+import { PL_CS_FIGURES } from "./readingFiguresPlCs";
 import "./overview.css";
 
 /** Figures a pattern reading places with a "::fig <name>" line (2026-12-03). Labels are
@@ -3426,6 +3427,3556 @@ const FIGURES: Record<string, (props: { n: number }) => ReactNode> = {
       </table>
     </Fig>
   ),
+  "mo-normalization-split": ({ n }) => (
+    <Fig
+      n={n}
+      caption={{
+        vi: "Mỗi bước tìm cột vi phạm trong bảng hiện tại và chuyển nó sang bảng của mình; cuối cùng số điện thoại của Lan chỉ còn một chỗ.",
+        en: "Each step finds the offending columns in the current table and moves them to their own table; in the end Lan's phone is stored once.",
+      }}
+    >
+      <div className="rf-mo-reading">
+        <section className="rf-mo-section">
+          <strong className="rf-mo-title">
+            Step 1 · 1NF: one value per cell, no repeating groups.
+          </strong>
+          <table className="rf-grid rf-mo-table">
+            <caption>orders</caption>
+            <thead>
+              <tr>
+                <th scope="col">
+                  <u>
+                    order_
+                    <wbr />
+                    id
+                  </u>
+                </th>
+                <th scope="col">
+                  customer_
+                  <wbr />
+                  id
+                </th>
+                <th scope="col">
+                  customer_
+                  <wbr />
+                  name
+                </th>
+                <th scope="col">phone</th>
+                <th scope="col">city</th>
+                <th scope="col">
+                  product_
+                  <wbr />1
+                </th>
+                <th scope="col">
+                  product_
+                  <wbr />2
+                </th>
+                <th scope="col">
+                  product_
+                  <wbr />3
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>1001</td>
+                <td>C-1077</td>
+                <td>Lan</td>
+                <td>0901 111 222</td>
+                <td>Hanoi</td>
+                <td className="is-bad">Air fryer 5L</td>
+                <td className="is-bad">Knife set</td>
+                <td className="is-bad" />
+              </tr>
+              <tr>
+                <td>1042</td>
+                <td>C-1077</td>
+                <td>Lan</td>
+                <td>0901 111 222</td>
+                <td>Hanoi</td>
+                <td className="is-bad">Air fryer 5L</td>
+                <td className="is-bad" />
+                <td className="is-bad" />
+              </tr>
+            </tbody>
+            <tfoot>
+              <tr>
+                <td colSpan={8}>a 4th product has no column</td>
+              </tr>
+            </tfoot>
+          </table>
+          <span className="rf-mo-down" aria-hidden="true" />
+          <table className="rf-grid rf-mo-table">
+            <caption>order_lines</caption>
+            <thead>
+              <tr>
+                <th scope="col">
+                  <u>
+                    order_
+                    <wbr />
+                    id
+                  </u>
+                </th>
+                <th scope="col">
+                  <u>
+                    product_
+                    <wbr />
+                    id
+                  </u>
+                </th>
+                <th scope="col">
+                  product_
+                  <wbr />
+                  name
+                </th>
+                <th scope="col">
+                  customer_
+                  <wbr />
+                  id
+                </th>
+                <th scope="col">
+                  customer_
+                  <wbr />
+                  name
+                </th>
+                <th scope="col">phone</th>
+                <th scope="col">city</th>
+                <th scope="col">quantity</th>
+                <th scope="col">
+                  paid_
+                  <wbr />
+                  unit_
+                  <wbr />
+                  price
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>1001</td>
+                <td>P01</td>
+                <td>Air fryer 5L</td>
+                <td>C-1077</td>
+                <td>Lan</td>
+                <td>0901 111 222</td>
+                <td>Hanoi</td>
+                <td>1</td>
+                <td>1,890,000</td>
+              </tr>
+              <tr>
+                <td>1001</td>
+                <td>P02</td>
+                <td>Knife set</td>
+                <td>C-1077</td>
+                <td>Lan</td>
+                <td>0901 111 222</td>
+                <td>Hanoi</td>
+                <td>2</td>
+                <td>450,000</td>
+              </tr>
+              <tr>
+                <td>1042</td>
+                <td>P01</td>
+                <td>Air fryer 5L</td>
+                <td>C-1077</td>
+                <td>Lan</td>
+                <td>0901 111 222</td>
+                <td>Hanoi</td>
+                <td>1</td>
+                <td>1,890,000</td>
+              </tr>
+            </tbody>
+            <tfoot>
+              <tr>
+                <td colSpan={9}>
+                  <small>product_id values · illustrative</small>
+                </td>
+              </tr>
+            </tfoot>
+          </table>
+        </section>
+        <section className="rf-mo-section">
+          <strong className="rf-mo-title">
+            Step 2 · 2NF: every non-key column depends on the whole key.
+          </strong>
+          <table className="rf-grid rf-mo-table">
+            <caption>order_lines</caption>
+            <thead>
+              <tr>
+                <th colSpan={2}>Composite key</th>
+                <th colSpan={1}>depends on product_id only</th>
+                <th colSpan={4}>depends on order_id only</th>
+                <th colSpan={2}>Line measures</th>
+              </tr>
+              <tr>
+                <th scope="col">
+                  <u>
+                    order_
+                    <wbr />
+                    id
+                  </u>
+                </th>
+                <th scope="col">
+                  <u>
+                    product_
+                    <wbr />
+                    id
+                  </u>
+                </th>
+                <th scope="col">
+                  product_
+                  <wbr />
+                  name
+                </th>
+                <th scope="col">
+                  customer_
+                  <wbr />
+                  id
+                </th>
+                <th scope="col">
+                  customer_
+                  <wbr />
+                  name
+                </th>
+                <th scope="col">phone</th>
+                <th scope="col">city</th>
+                <th scope="col">quantity</th>
+                <th scope="col">
+                  paid_
+                  <wbr />
+                  unit_
+                  <wbr />
+                  price
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>1001</td>
+                <td>P01</td>
+                <td className="is-bad">Air fryer 5L</td>
+                <td className="is-bad">C-1077</td>
+                <td className="is-bad">Lan</td>
+                <td className="is-bad">0901 111 222</td>
+                <td className="is-bad">Hanoi</td>
+                <td>1</td>
+                <td>1,890,000</td>
+              </tr>
+              <tr>
+                <td>1001</td>
+                <td>P02</td>
+                <td className="is-bad">Knife set</td>
+                <td className="is-bad">C-1077</td>
+                <td className="is-bad">Lan</td>
+                <td className="is-bad">0901 111 222</td>
+                <td className="is-bad">Hanoi</td>
+                <td>2</td>
+                <td>450,000</td>
+              </tr>
+              <tr>
+                <td>1042</td>
+                <td>P01</td>
+                <td className="is-bad">Air fryer 5L</td>
+                <td className="is-bad">C-1077</td>
+                <td className="is-bad">Lan</td>
+                <td className="is-bad">0901 111 222</td>
+                <td className="is-bad">Hanoi</td>
+                <td>1</td>
+                <td>1,890,000</td>
+              </tr>
+            </tbody>
+            <tfoot>
+              <tr>
+                <td colSpan={9}>
+                  <small>product_id values · illustrative</small>
+                </td>
+              </tr>
+            </tfoot>
+          </table>
+          <span className="rf-mo-down" aria-hidden="true" />
+          <div className="rf-mo-pair">
+            <div className="rf-mo-stack">
+              <table className="rf-grid rf-mo-table">
+                <caption>orders</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">
+                      <u>
+                        order_
+                        <wbr />
+                        id
+                      </u>
+                    </th>
+                    <th scope="col">
+                      customer_
+                      <wbr />
+                      id
+                    </th>
+                    <th scope="col">
+                      customer_
+                      <wbr />
+                      name
+                    </th>
+                    <th scope="col">phone</th>
+                    <th scope="col">city</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>1001</td>
+                    <td>C-1077</td>
+                    <td>Lan</td>
+                    <td>0901 111 222</td>
+                    <td>Hanoi</td>
+                  </tr>
+                  <tr>
+                    <td>1042</td>
+                    <td>C-1077</td>
+                    <td>Lan</td>
+                    <td>0901 111 222</td>
+                    <td>Hanoi</td>
+                  </tr>
+                </tbody>
+              </table>
+              <table className="rf-grid rf-mo-table">
+                <caption>products</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">
+                      <u>
+                        product_
+                        <wbr />
+                        id
+                      </u>
+                    </th>
+                    <th scope="col">
+                      product_
+                      <wbr />
+                      name
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>P01</td>
+                    <td>Air fryer 5L</td>
+                  </tr>
+                  <tr>
+                    <td>P02</td>
+                    <td>Knife set</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div className="rf-mo-stack">
+              <table className="rf-grid rf-mo-table">
+                <caption>order_lines</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">
+                      <u>
+                        order_
+                        <wbr />
+                        id
+                      </u>
+                    </th>
+                    <th scope="col">
+                      <u>
+                        product_
+                        <wbr />
+                        id
+                      </u>
+                    </th>
+                    <th scope="col">quantity</th>
+                    <th scope="col">
+                      paid_
+                      <wbr />
+                      unit_
+                      <wbr />
+                      price
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>1001</td>
+                    <td>P01</td>
+                    <td>1</td>
+                    <td>1,890,000</td>
+                  </tr>
+                  <tr>
+                    <td>1001</td>
+                    <td>P02</td>
+                    <td>2</td>
+                    <td>450,000</td>
+                  </tr>
+                  <tr>
+                    <td>1042</td>
+                    <td>P01</td>
+                    <td>1</td>
+                    <td>1,890,000</td>
+                  </tr>
+                </tbody>
+                <tfoot>
+                  <tr>
+                    <td colSpan={4}>price paid stays on the line</td>
+                  </tr>
+                </tfoot>
+              </table>
+              <small>product_id values · illustrative</small>
+            </div>
+          </div>
+        </section>
+        <section className="rf-mo-section">
+          <strong className="rf-mo-title">
+            Step 3 · 3NF: no non-key column depends on another non-key column.
+          </strong>
+          <table className="rf-grid rf-mo-table">
+            <caption>orders</caption>
+            <thead>
+              <tr>
+                <th colSpan={2}>Order and customer</th>
+                <th colSpan={3}>depends on customer_id, not on the order</th>
+              </tr>
+              <tr>
+                <th scope="col">
+                  <u>
+                    order_
+                    <wbr />
+                    id
+                  </u>
+                </th>
+                <th scope="col">
+                  customer_
+                  <wbr />
+                  id
+                </th>
+                <th scope="col">
+                  customer_
+                  <wbr />
+                  name
+                </th>
+                <th scope="col">phone</th>
+                <th scope="col">city</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>1001</td>
+                <td>C-1077</td>
+                <td className="is-bad">Lan</td>
+                <td className="is-bad">0901 111 222</td>
+                <td className="is-bad">Hanoi</td>
+              </tr>
+              <tr>
+                <td>1042</td>
+                <td>C-1077</td>
+                <td className="is-bad">Lan</td>
+                <td className="is-bad">0901 111 222</td>
+                <td className="is-bad">Hanoi</td>
+              </tr>
+            </tbody>
+          </table>
+          <span className="rf-mo-down" aria-hidden="true" />
+          <div className="rf-mo-pair">
+            <table className="rf-grid rf-mo-table">
+              <caption>orders</caption>
+              <thead>
+                <tr>
+                  <th scope="col">
+                    <u>
+                      order_
+                      <wbr />
+                      id
+                    </u>
+                  </th>
+                  <th scope="col">
+                    customer_
+                    <wbr />
+                    id
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>1001</td>
+                  <td>C-1077</td>
+                </tr>
+                <tr>
+                  <td>1042</td>
+                  <td>C-1077</td>
+                </tr>
+              </tbody>
+            </table>
+            <table className="rf-grid rf-mo-table">
+              <caption>customers</caption>
+              <thead>
+                <tr>
+                  <th scope="col">
+                    <u>
+                      customer_
+                      <wbr />
+                      id
+                    </u>
+                  </th>
+                  <th scope="col">name</th>
+                  <th scope="col">phone</th>
+                  <th scope="col">city</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>C-1077</td>
+                  <td>Lan</td>
+                  <td className="is-good">0901 111 222</td>
+                  <td>Hanoi</td>
+                </tr>
+              </tbody>
+              <tfoot>
+                <tr>
+                  <td colSpan={4}>phone stored once</td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+        </section>
+      </div>
+    </Fig>
+  ),
+  "mo-star-layout": ({ n }) => (
+    <Fig
+      n={n}
+      caption={{
+        vi: "Câu hỏi chỉ cần fact và hai dimension; mỗi dimension giữ cả hierarchy trong một bảng.",
+        en: "The question needs the fact and two dimensions; each dimension keeps its whole hierarchy in one table.",
+      }}
+    >
+      <div className="rf-mo-reading">
+        <section className="rf-mo-section">
+          <strong className="rf-mo-title">Air fryer revenue by province</strong>
+          <small>Example order line · illustrative</small>
+          <div className="rf-mo-star">
+            <div className="rf-mo-north">
+              <strong>dim_date</strong>
+              <span>
+                <u>date_key</u>
+              </span>
+              <span>20260301</span>
+            </div>
+            <div className="rf-mo-west">
+              <strong>dim_customer</strong>
+              <span>
+                <u>customer_key</u>
+              </span>
+              <span>4821</span>
+              <span>province</span>
+              <span>
+                <b>Hanoi</b>
+                <small>group by</small>
+              </span>
+            </div>
+            <div className="rf-mo-hub">
+              <strong>fact_order_line</strong>
+              <span>
+                <u>customer_key</u>
+              </span>
+              <span>4821</span>
+              <span>
+                <u>product_key</u>
+              </span>
+              <span>101</span>
+              <span>
+                <u>date_key</u>
+              </span>
+              <span>20260301</span>
+              <span>
+                <u>channel_key</u>
+              </span>
+              <span>1</span>
+              <span>quantity</span>
+              <span>1</span>
+              <span>net_amount</span>
+              <span>1,890,000</span>
+            </div>
+            <div className="rf-mo-east">
+              <strong>dim_product</strong>
+              <span>
+                <u>product_key</u>
+              </span>
+              <span>101</span>
+              <span>product_name</span>
+              <span>
+                <b>Air fryer 5L</b>
+                <small>filter</small>
+              </span>
+            </div>
+            <div className="rf-mo-south">
+              <strong>dim_channel</strong>
+              <span>
+                <u>channel_key</u>
+              </span>
+              <span>1</span>
+            </div>
+          </div>
+          <pre className="rf-mo-sql">
+            <code>{`SELECT c.province, SUM(f.net_amount) AS revenue
+FROM fact_order_line f
+JOIN dim_product p ON p.product_key = f.product_key
+JOIN dim_customer c ON c.customer_key = f.customer_key
+WHERE p.product_name = 'Air fryer 5L'
+GROUP BY c.province;`}</code>
+          </pre>
+        </section>
+        <section className="rf-mo-section">
+          <strong className="rf-mo-title">Snowflake vs star dimension</strong>
+          <div className="rf-mo-pair">
+            <div className="rf-mo-stack">
+              <small>snowflake: 2 more joins</small>
+              <table className="rf-grid rf-mo-table">
+                <caption>dim_product</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">
+                      product_
+                      <wbr />
+                      name
+                    </th>
+                    <th scope="col">
+                      category_
+                      <wbr />
+                      name
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>Air fryer 5L</td>
+                    <td>Kitchen appliances</td>
+                  </tr>
+                </tbody>
+              </table>
+              <span className="rf-mo-down" aria-hidden="true" />
+              <table className="rf-grid rf-mo-table">
+                <caption>dim_category</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">
+                      <u>
+                        category_
+                        <wbr />
+                        name
+                      </u>
+                    </th>
+                    <th scope="col">
+                      department_
+                      <wbr />
+                      name
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>Kitchen appliances</td>
+                    <td>Home</td>
+                  </tr>
+                </tbody>
+              </table>
+              <span className="rf-mo-down" aria-hidden="true" />
+              <table className="rf-grid rf-mo-table">
+                <caption>dim_department</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">
+                      <u>
+                        department_
+                        <wbr />
+                        name
+                      </u>
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>Home</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div className="rf-mo-stack">
+              <small>star: one table, repeated category text is fine</small>
+              <table className="rf-grid rf-mo-table">
+                <caption>dim_product</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">
+                      product_
+                      <wbr />
+                      name
+                    </th>
+                    <th scope="col">
+                      category_
+                      <wbr />
+                      name
+                    </th>
+                    <th scope="col">
+                      department_
+                      <wbr />
+                      name
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>Air fryer 5L</td>
+                    <td>Kitchen appliances</td>
+                    <td>Home</td>
+                  </tr>
+                  <tr>
+                    <td>Knife set</td>
+                    <td>Kitchenware</td>
+                    <td>Home</td>
+                  </tr>
+                </tbody>
+              </table>
+              <small>Category and department names · illustrative</small>
+            </div>
+          </div>
+        </section>
+      </div>
+    </Fig>
+  ),
+  "mo-additive-measures": ({ n }) => (
+    <Fig
+      n={n}
+      caption={{
+        vi: "Cộng theo ngày chỉ đúng với doanh thu; tồn kho lấy số cuối kỳ, tỷ lệ chia từ hai tổng.",
+        en: "Summing across days is right only for revenue; stock takes the closing value, a rate divides two sums.",
+      }}
+    >
+      <div className="rf-mo-reading">
+        <table className="rf-grid rf-mo-table">
+          <caption>Daily measures</caption>
+          <thead>
+            <tr>
+              <th scope="col">measure</th>
+              <th scope="col">day 1</th>
+              <th scope="col">day 2</th>
+              <th scope="col">SUM of days</th>
+              <th scope="col">right answer</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>
+                net_amount<small>additive · illustrative</small>
+              </td>
+              <td>12,000,000</td>
+              <td>9,000,000</td>
+              <td className="is-good">21,000,000 ✓</td>
+              <td className="is-good">21,000,000</td>
+            </tr>
+            <tr>
+              <td>
+                on_hand_qty<small>air fryers · semi-additive</small>
+              </td>
+              <td>120</td>
+              <td>110</td>
+              <td className="is-bad">230 ✗</td>
+              <td className="is-good">closing 110 ✓</td>
+            </tr>
+            <tr>
+              <td>
+                discount_pct<small>non-additive · illustrative</small>
+              </td>
+              <td>10%</td>
+              <td>30%</td>
+              <td className="is-bad">avg 20% ✗</td>
+              <td className="is-good">13.3% ✓</td>
+            </tr>
+            <tr>
+              <td>
+                discount_amount<small>illustrative</small>
+              </td>
+              <td>1,000,000</td>
+              <td>600,000</td>
+              <td>1,600,000</td>
+              <td>numerator</td>
+            </tr>
+            <tr>
+              <td>
+                gross_amount<small>illustrative</small>
+              </td>
+              <td>10,000,000</td>
+              <td>2,000,000</td>
+              <td>12,000,000</td>
+              <td>denominator</td>
+            </tr>
+          </tbody>
+          <tfoot>
+            <tr>
+              <td colSpan={5}>1,600,000 / 12,000,000 = 13.3%</td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    </Fig>
+  ),
+  "mo-grain-levels": ({ n }) => (
+    <Fig
+      n={n}
+      caption={{
+        vi: "Phí giao hàng là fact của cả đơn: chép xuống từng dòng làm tổng gấp ba, phân bổ hoặc tách bảng thì đúng.",
+        en: "Shipping is an order-level fact: copying it to every line triples the total; allocating it or a separate table keeps it right.",
+      }}
+    >
+      <div className="rf-mo-reading">
+        <section className="rf-mo-section">
+          <strong className="rf-mo-title">Source: order header and lines</strong>
+          <table className="rf-grid rf-mo-table">
+            <caption>Order header</caption>
+            <thead>
+              <tr>
+                <th scope="col">
+                  <u>
+                    order_
+                    <wbr />
+                    id
+                  </u>
+                </th>
+                <th scope="col">
+                  shipping_
+                  <wbr />
+                  fee
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>1001</td>
+                <td>30,000</td>
+              </tr>
+            </tbody>
+          </table>
+          <span className="rf-mo-down" aria-hidden="true" />
+          <table className="rf-grid rf-mo-table">
+            <caption>Order lines</caption>
+            <thead>
+              <tr>
+                <th scope="col">
+                  product_
+                  <wbr />
+                  name
+                </th>
+                <th scope="col">
+                  line_
+                  <wbr />
+                  amount
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Air fryer 5L</td>
+                <td>1,890,000</td>
+              </tr>
+              <tr>
+                <td>Knife set</td>
+                <td>900,000</td>
+              </tr>
+              <tr>
+                <td>
+                  Cutting board<small>illustrative</small>
+                </td>
+                <td>210,000</td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+        <section className="rf-mo-section">
+          <strong className="rf-mo-title">Wrong: header fact copied to every line</strong>
+          <table className="rf-grid rf-mo-table">
+            <caption>Grain: one row per order line</caption>
+            <thead>
+              <tr>
+                <th scope="col">
+                  product_
+                  <wbr />
+                  name
+                </th>
+                <th scope="col">
+                  shipping_
+                  <wbr />
+                  fee
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Air fryer 5L</td>
+                <td className="is-bad">30,000</td>
+              </tr>
+              <tr>
+                <td>Knife set</td>
+                <td className="is-bad">30,000</td>
+              </tr>
+              <tr>
+                <td>
+                  Cutting board<small>illustrative</small>
+                </td>
+                <td className="is-bad">30,000</td>
+              </tr>
+            </tbody>
+            <tfoot>
+              <tr>
+                <td colSpan={2}>
+                  <b className="rf-mo-loss">SUM = 90,000 ✗</b>
+                </td>
+              </tr>
+            </tfoot>
+          </table>
+          <small>March report 2.1 billion vs courier invoice 0.9 billion</small>
+        </section>
+        <div className="rf-mo-pair">
+          <section className="rf-mo-section">
+            <strong className="rf-mo-title">Allocate by line amount</strong>
+            <table className="rf-grid rf-mo-table">
+              <caption>Order lines · illustrative</caption>
+              <thead>
+                <tr>
+                  <th scope="col">
+                    product_
+                    <wbr />
+                    name
+                  </th>
+                  <th scope="col">share</th>
+                  <th scope="col">
+                    allocated_
+                    <wbr />
+                    shipping
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Air fryer 5L</td>
+                  <td>63%</td>
+                  <td className="is-good">18,900</td>
+                </tr>
+                <tr>
+                  <td>Knife set</td>
+                  <td>30%</td>
+                  <td className="is-good">9,000</td>
+                </tr>
+                <tr>
+                  <td>
+                    Cutting board<small>illustrative</small>
+                  </td>
+                  <td>7%</td>
+                  <td className="is-good">2,100</td>
+                </tr>
+              </tbody>
+              <tfoot>
+                <tr>
+                  <td colSpan={3}>
+                    <b className="rf-mo-win">SUM = 30,000 ✓</b>
+                  </td>
+                </tr>
+              </tfoot>
+            </table>
+          </section>
+          <section className="rf-mo-section">
+            <strong className="rf-mo-title">Separate fact at order grain</strong>
+            <table className="rf-grid rf-mo-table">
+              <caption>fact_order</caption>
+              <thead>
+                <tr>
+                  <th scope="col">
+                    <u>
+                      order_
+                      <wbr />
+                      id
+                    </u>
+                  </th>
+                  <th scope="col">
+                    shipping_
+                    <wbr />
+                    fee
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>1001</td>
+                  <td className="is-good">30,000</td>
+                </tr>
+              </tbody>
+              <tfoot>
+                <tr>
+                  <td colSpan={2}>
+                    <b className="rf-mo-win">SUM = 30,000 ✓</b>
+                  </td>
+                </tr>
+              </tfoot>
+            </table>
+          </section>
+        </div>
+      </div>
+    </Fig>
+  ),
+  "mo-scd2-rows": ({ n }) => (
+    <Fig
+      n={n}
+      caption={{
+        vi: "Type 1 ghi đè nên doanh thu cũ đổi theo nơi ở mới; type 2 thêm dòng nên đơn cũ vẫn ở Hà Nội.",
+        en: "Type 1 overwrites, so old revenue follows the new city; type 2 adds a row, so old orders stay in Hanoi.",
+      }}
+    >
+      <div className="rf-mo-reading">
+        <section className="rf-mo-section">
+          <strong className="rf-mo-title">Before: Lan moves to Da Nang on 2026-04-10</strong>
+          <table className="rf-grid rf-mo-table">
+            <caption>dim_customer</caption>
+            <thead>
+              <tr>
+                <th scope="col">
+                  <u>
+                    customer_
+                    <wbr />
+                    key
+                  </u>
+                </th>
+                <th scope="col">
+                  customer_
+                  <wbr />
+                  id
+                </th>
+                <th scope="col">city</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>4821</td>
+                <td>C-1077</td>
+                <td>Hanoi</td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+        <section className="rf-mo-section">
+          <strong className="rf-mo-title">Type 1: overwrite</strong>
+          <table className="rf-grid rf-mo-table">
+            <caption>dim_customer</caption>
+            <thead>
+              <tr>
+                <th scope="col">
+                  <u>
+                    customer_
+                    <wbr />
+                    key
+                  </u>
+                </th>
+                <th scope="col">
+                  customer_
+                  <wbr />
+                  id
+                </th>
+                <th scope="col">city</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>4821</td>
+                <td>C-1077</td>
+                <td className="is-bad">Da Nang</td>
+              </tr>
+            </tbody>
+          </table>
+          <small>
+            2025 orders still point to 4821. The 2025 revenue (14M) now counts for Da Nang.
+          </small>
+        </section>
+        <section className="rf-mo-section">
+          <strong className="rf-mo-title">Type 2: add a new row</strong>
+          <table className="rf-grid rf-mo-table">
+            <caption>dim_customer</caption>
+            <thead>
+              <tr>
+                <th scope="col">
+                  <u>
+                    customer_
+                    <wbr />
+                    key
+                  </u>
+                </th>
+                <th scope="col">
+                  customer_
+                  <wbr />
+                  id
+                </th>
+                <th scope="col">city</th>
+                <th scope="col">
+                  valid_
+                  <wbr />
+                  from
+                </th>
+                <th scope="col">
+                  valid_
+                  <wbr />
+                  to
+                </th>
+                <th scope="col">
+                  is_
+                  <wbr />
+                  current
+                </th>
+                <th scope="col">Fact lookup</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>4821</td>
+                <td>C-1077</td>
+                <td>Hanoi</td>
+                <td>2024-02-10</td>
+                <td>2026-04-10</td>
+                <td>false</td>
+                <td>
+                  <span className="rf-mo-lookup">orders before 2026-04-10 · 4821</span>
+                </td>
+              </tr>
+              <tr>
+                <td className="is-good">9310</td>
+                <td className="is-good">C-1077</td>
+                <td className="is-good">Da Nang</td>
+                <td className="is-good">2026-04-10</td>
+                <td className="is-good">9999-12-31</td>
+                <td className="is-good">true</td>
+                <td>
+                  <span className="rf-mo-lookup">orders from 2026-04-10 · 9310</span>
+                </td>
+              </tr>
+            </tbody>
+            <tfoot>
+              <tr>
+                <td colSpan={7}>
+                  <b className="rf-mo-win">2025 revenue stays in Hanoi</b>
+                </td>
+              </tr>
+            </tfoot>
+          </table>
+        </section>
+      </div>
+    </Fig>
+  ),
+  "fd-window-partition": ({ n }) => (
+    <Fig
+      n={n}
+      caption={{
+        vi: "Window function giữ đủ 5 dòng và thêm cột; lọc rn = 1 còn mỗi đơn một dòng, lọc rank = 1 vẫn còn bản trùng.",
+        en: "The window function keeps all 5 rows and adds columns; rn = 1 leaves one row per order, rank = 1 keeps the duplicate.",
+      }}
+    >
+      <div className="rf-fd-reading">
+        <section>
+          <strong className="rf-fd-title">Query</strong>
+          <pre>
+            <code>
+              {
+                "SELECT order_id, status, updated_at,\n       ROW_NUMBER() OVER w AS rn, RANK() OVER w AS rank,\n       DENSE_RANK() OVER w AS dense_rank\nFROM raw_orders\nWINDOW w AS (PARTITION BY order_id ORDER BY updated_at DESC)\nORDER BY order_id, updated_at DESC, rn;"
+              }
+            </code>
+          </pre>
+        </section>
+        <section>
+          <strong className="rf-fd-title">
+            Result: every input row is kept, three columns are added
+          </strong>
+          <small>Status and timestamps · illustrative</small>
+          <table className="rf-grid rf-fd-table">
+            <thead>
+              <tr>
+                <th scope="col">Partition</th>
+                <th scope="col">order_id</th>
+                <th scope="col">status</th>
+                <th scope="col">updated_at</th>
+                <th scope="col">rn</th>
+                <th scope="col">rank</th>
+                <th scope="col">dense_rank</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th className="rf-fd-partition" scope="rowgroup" rowSpan={3}>
+                  partition
+                  <br />
+                  order_id = 1001
+                </th>
+                <td>1001</td>
+                <td>shipped</td>
+                <td className="rf-fd-tie">2026-03-02 10:00</td>
+                <td>1</td>
+                <td className="is-bad">1</td>
+                <td>1</td>
+              </tr>
+              <tr>
+                <td>1001</td>
+                <td>shipped</td>
+                <td className="rf-fd-tie">
+                  2026-03-02 10:00<small>tie: resent copy</small>
+                </td>
+                <td>2</td>
+                <td className="is-bad">1</td>
+                <td>1</td>
+              </tr>
+              <tr>
+                <td>1001</td>
+                <td>paid</td>
+                <td>2026-03-01 09:00</td>
+                <td>3</td>
+                <td>3</td>
+                <td>2</td>
+              </tr>
+            </tbody>
+            <tbody>
+              <tr>
+                <th className="rf-fd-partition" scope="rowgroup" rowSpan={2}>
+                  partition
+                  <br />
+                  order_id = 1002
+                </th>
+                <td>1002</td>
+                <td>paid</td>
+                <td>2026-03-01 09:30</td>
+                <td>1</td>
+                <td>1</td>
+                <td>1</td>
+              </tr>
+              <tr>
+                <td>1002</td>
+                <td>created</td>
+                <td>2026-03-01 08:00</td>
+                <td>2</td>
+                <td>2</td>
+                <td>2</td>
+              </tr>
+            </tbody>
+          </table>
+          <small>
+            Row numbers within a tie are not guaranteed. Add a unique tie-breaker to the window
+            ORDER BY.
+          </small>
+        </section>
+        <section>
+          <strong className="rf-fd-title">Filter rn = 1</strong>
+          <div className="rf-fd-pair">
+            <div className="rf-fd-group">
+              <table className="rf-grid rf-fd-table">
+                <caption>rn = 1</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">order_id</th>
+                    <th scope="col">status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td className="is-good">1001</td>
+                    <td className="is-good">shipped</td>
+                  </tr>
+                  <tr>
+                    <td className="is-good">1002</td>
+                    <td className="is-good">paid</td>
+                  </tr>
+                </tbody>
+              </table>
+              <small>one row per order</small>
+            </div>
+            <div className="rf-fd-group">
+              <table className="rf-grid rf-fd-table">
+                <caption>rank = 1</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">order_id</th>
+                    <th scope="col">status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td className="is-bad">1001</td>
+                    <td className="is-bad">shipped</td>
+                  </tr>
+                  <tr>
+                    <td className="is-bad">1001</td>
+                    <td className="is-bad">shipped</td>
+                  </tr>
+                  <tr>
+                    <td>1002</td>
+                    <td>paid</td>
+                  </tr>
+                </tbody>
+              </table>
+              <small>rank keeps both copies</small>
+            </div>
+          </div>
+        </section>
+      </div>
+    </Fig>
+  ),
+  "fd-chunked-read": ({ n }) => (
+    <Fig
+      n={n}
+      caption={{
+        vi: "Theo thứ tự của pandas: đọc ít cột, dùng kiểu gọn, rồi đọc từng khúc; bộ nhớ chỉ còn giữ một khúc.",
+        en: "In the pandas order: read fewer columns, use compact types, then read in chunks; memory holds one chunk at a time.",
+      }}
+    >
+      <div className="rf-fd-reading">
+        <section>
+          <strong className="rf-fd-title">1 · Load less data</strong>
+          <span className="rf-fd-ram">RAM 4 GB</span>
+          <code>deliveries.csv · 6 GB · 40 columns</code>
+          <div className="rf-fd-group">
+            <code>Option 1: pd.read_csv(path)[cols]</code>
+            <span className="rf-fd-meter">
+              <i className="rf-fd-full" />
+            </span>
+            <small>Loads all 40 columns first · Killed</small>
+          </div>
+          <div className="rf-fd-group">
+            <code>Option 2: pd.read_csv(path, usecols=cols)</code>
+            <span className="rf-fd-meter">
+              <i className="rf-fd-subset" />
+            </span>
+            <small>Reads 6 of 40 columns · bar lengths illustrative</small>
+          </div>
+        </section>
+        <section>
+          <strong className="rf-fd-title">2 · Use efficient datatypes</strong>
+          <span className="rf-fd-ram">RAM 4 GB</span>
+          <table className="rf-grid rf-fd-table">
+            <thead>
+              <tr>
+                <th scope="col">column</th>
+                <th scope="col">distinct values</th>
+                <th scope="col">dtype</th>
+                <th scope="col">memory · illustrative</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>province</td>
+                <td>34</td>
+                <td>object</td>
+                <td>
+                  <span className="rf-fd-meter">
+                    <i className="rf-fd-object" />
+                  </span>
+                </td>
+              </tr>
+              <tr>
+                <td>province</td>
+                <td>34</td>
+                <td>category</td>
+                <td>
+                  <span className="rf-fd-meter">
+                    <i className="rf-fd-category" />
+                  </span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+        <section>
+          <strong className="rf-fd-title">3 · Use chunking</strong>
+          <span className="rf-fd-ram">RAM 4 GB</span>
+          <code>pd.read_csv(path, usecols=cols, chunksize=500_000)</code>
+          <div className="rf-fd-flow">
+            <div className="rf-fd-box ">
+              deliveries.csv<small>500,000 rows per chunk</small>
+              <div className="rf-fd-chips">
+                <code>chunk 1</code>
+                <code>chunk 2</code>
+                <code>…</code>
+                <code>chunk n</code>
+              </div>
+            </div>
+            <span aria-hidden="true" className="rf-fd-arrow" />
+            <div className="rf-fd-box is-good">
+              one chunk in memory<code>chunk 1</code>
+            </div>
+            <span aria-hidden="true" className="rf-fd-arrow" />
+            <div className="rf-fd-box ">
+              <code>part-0001.parquet</code>
+              <code>part-0002.parquet</code>
+              <small>…</small>
+            </div>
+          </div>
+          <small>Fits row-by-row cleaning; not global sorts or joins.</small>
+        </section>
+      </div>
+    </Fig>
+  ),
+  "fd-github-flow": ({ n }) => (
+    <Fig
+      n={n}
+      caption={{
+        vi: "Nhánh tách từ main cho một việc, qua pull request có review và CI, gộp vào main rồi xóa.",
+        en: "A branch leaves main for one piece of work, goes through a reviewed and tested pull request, merges and is deleted.",
+      }}
+    >
+      <div className="rf-fd-reading">
+        <section>
+          <strong className="rf-fd-title">Commit graph and GitHub flow</strong>
+          <svg className="rf-fd-svg" viewBox="0 0 660 329" role="img">
+            <title>
+              Parent arrows point back to earlier commits. The five workflow steps connect to their
+              locations in the graph.
+            </title>
+            <defs>
+              <marker
+                id="fd-parent"
+                viewBox="0 0 8 8"
+                refX="7"
+                refY="4"
+                markerWidth="7"
+                markerHeight="7"
+                orient="auto"
+              >
+                <path d="M0 0 L8 4 L0 8 Z" fill="#95b7d7" />
+              </marker>
+            </defs>
+            <rect x="133" y="97" width="329" height="97" rx="5" className="rf-fd-frame" />
+            <text x="194" y="120" textAnchor="middle" className="rf-fd-label">
+              Pull request
+            </text>
+            <rect x="290" y="103" width="69" height="25" rx="5" className="rf-fd-badge" />
+            <text x="324" y="120" textAnchor="middle" className="rf-fd-label">
+              review
+            </text>
+            <rect x="367" y="103" width="44" height="25" rx="5" className="rf-fd-badge" />
+            <text x="389" y="120" textAnchor="middle" className="rf-fd-label">
+              CI
+            </text>
+            <path d="M83 51 H37" className="rf-fd-parent" markerEnd="url(#fd-parent)" />
+            <path d="M497 51 H99" className="rf-fd-parent" markerEnd="url(#fd-parent)" />
+            <path d="M173 157 L96 58" className="rf-fd-parent" markerEnd="url(#fd-parent)" />
+            <path d="M290 163 H185" className="rf-fd-parent" markerEnd="url(#fd-parent)" />
+            <path d="M418 163 H306" className="rf-fd-parent" markerEnd="url(#fd-parent)" />
+            <path d="M501 58 L432 157" className="rf-fd-parent" markerEnd="url(#fd-parent)" />
+            <circle cx="29" cy="51" r="6" className="rf-fd-dot" />
+            <text x="29" y="39" textAnchor="middle" className="rf-fd-label">
+              C1
+            </text>
+            <circle cx="91" cy="51" r="6" className="rf-fd-dot" />
+            <text x="91" y="39" textAnchor="middle" className="rf-fd-label">
+              C2
+            </text>
+            <circle cx="505" cy="51" r="6" className="rf-fd-dot" />
+            <text x="505" y="39" textAnchor="middle" className="rf-fd-label">
+              M
+            </text>
+            <circle cx="178" cy="163" r="6" className="rf-fd-dot" />
+            <text x="178" y="151" textAnchor="middle" className="rf-fd-label">
+              F1
+            </text>
+            <circle cx="298" cy="163" r="6" className="rf-fd-dot" />
+            <text x="298" y="151" textAnchor="middle" className="rf-fd-label">
+              F2
+            </text>
+            <circle cx="426" cy="163" r="6" className="rf-fd-dot" />
+            <text x="426" y="151" textAnchor="middle" className="rf-fd-label">
+              F3
+            </text>
+            <text x="542" y="54" textAnchor="middle" className="rf-fd-label">
+              main
+            </text>
+            <path d="M432 163 H465" className="rf-fd-wire" />
+            <rect x="465" y="143" width="190" height="44" rx="5" className="rf-fd-deleted" />
+            <text x="560" y="161" textAnchor="middle" className="rf-fd-label">
+              fix-duplicate-orders
+            </text>
+            <text x="560" y="178" textAnchor="middle" className="rf-fd-label">
+              deleted after merge
+            </text>
+            <path d="M63 248 V208 H91 V59" className="rf-fd-guide" />
+            <path d="M194 248 V210 H298 V171" className="rf-fd-guide" />
+            <path d="M325 248 V194" className="rf-fd-guide" />
+            <path d="M456 248 V213 H451 V86 H505 V59" className="rf-fd-guide" />
+            <path d="M587 248 V187" className="rf-fd-guide" />
+            <rect x="2" y="248" width="126" height="76" rx="5" className="rf-fd-frame" />
+            <text x="65" y="269" textAnchor="middle" className="rf-fd-step">
+              1
+            </text>
+            <text x="65" y="291" textAnchor="middle" className="rf-fd-label">
+              Create a
+            </text>
+            <text x="65" y="309" textAnchor="middle" className="rf-fd-label">
+              branch
+            </text>
+            <rect x="133" y="248" width="126" height="76" rx="5" className="rf-fd-frame" />
+            <text x="196" y="269" textAnchor="middle" className="rf-fd-step">
+              2
+            </text>
+            <text x="196" y="291" textAnchor="middle" className="rf-fd-label">
+              Commit small
+            </text>
+            <text x="196" y="309" textAnchor="middle" className="rf-fd-label">
+              changes
+            </text>
+            <rect x="264" y="248" width="126" height="76" rx="5" className="rf-fd-frame" />
+            <text x="327" y="269" textAnchor="middle" className="rf-fd-step">
+              3
+            </text>
+            <text x="327" y="291" textAnchor="middle" className="rf-fd-label">
+              Open a PR:
+            </text>
+            <text x="327" y="309" textAnchor="middle" className="rf-fd-label">
+              review + CI
+            </text>
+            <rect x="395" y="248" width="126" height="76" rx="5" className="rf-fd-frame" />
+            <text x="458" y="269" textAnchor="middle" className="rf-fd-step">
+              4
+            </text>
+            <text x="458" y="291" textAnchor="middle" className="rf-fd-label">
+              Address comments,
+            </text>
+            <text x="458" y="309" textAnchor="middle" className="rf-fd-label">
+              merge
+            </text>
+            <rect x="526" y="248" width="126" height="76" rx="5" className="rf-fd-frame" />
+            <text x="589" y="269" textAnchor="middle" className="rf-fd-step">
+              5
+            </text>
+            <text x="589" y="291" textAnchor="middle" className="rf-fd-label">
+              Delete the
+            </text>
+            <text x="589" y="309" textAnchor="middle" className="rf-fd-label">
+              branch
+            </text>
+          </svg>
+        </section>
+      </div>
+    </Fig>
+  ),
+  "fd-docker-layers": ({ n }) => (
+    <Fig
+      n={n}
+      caption={{
+        vi: "Một layer đổi thì mọi layer sau nó chạy lại; copy requirements.txt và cài package trước code để lần sửa code chỉ build lại phần cuối.",
+        en: "When a layer changes, every layer after it reruns; copy requirements.txt and install before the code so a code edit rebuilds only the end.",
+      }}
+    >
+      <div className="rf-fd-reading">
+        <section>
+          <strong className="rf-fd-title">Each instruction is a layer</strong>
+          <svg className="rf-fd-svg" viewBox="0 0 660 210" role="img">
+            <title>
+              Dockerfile instructions connect to image layers, from the base at the bottom to CMD at
+              the top.
+            </title>
+            <text x="6" y="15" textAnchor="start" className="rf-fd-step">
+              Dockerfile
+            </text>
+            <text x="565" y="15" textAnchor="middle" className="rf-fd-step">
+              Image layers
+            </text>
+            <text x="6" y="44" textAnchor="start" className="rf-fd-mono">
+              FROM python:3.12-slim
+            </text>
+            <path d="M411 40 C431 40 454 190 472 190" className="rf-fd-wire" />
+            <rect x="472" y="177" width="183" height="26" rx="5" className="rf-fd-frame" />
+            <text x="564" y="194" textAnchor="middle" className="rf-fd-mono">
+              FROM
+            </text>
+            <text x="6" y="74" textAnchor="start" className="rf-fd-mono">
+              WORKDIR /app
+            </text>
+            <path d="M411 70 C431 70 454 160 472 160" className="rf-fd-wire" />
+            <rect x="472" y="147" width="183" height="26" rx="5" className="rf-fd-frame" />
+            <text x="564" y="164" textAnchor="middle" className="rf-fd-mono">
+              WORKDIR
+            </text>
+            <text x="6" y="104" textAnchor="start" className="rf-fd-mono">
+              COPY requirements.txt .
+            </text>
+            <path d="M411 100 C431 100 454 130 472 130" className="rf-fd-wire" />
+            <rect x="472" y="117" width="183" height="26" rx="5" className="rf-fd-frame" />
+            <text x="564" y="134" textAnchor="middle" className="rf-fd-mono">
+              COPY requirements.txt
+            </text>
+            <text x="6" y="134" textAnchor="start" className="rf-fd-mono">
+              RUN pip install --no-cache-dir -r requirements.txt
+            </text>
+            <path d="M411 130 C431 130 454 100 472 100" className="rf-fd-wire" />
+            <rect x="472" y="87" width="183" height="26" rx="5" className="rf-fd-frame" />
+            <text x="564" y="104" textAnchor="middle" className="rf-fd-mono">
+              RUN pip install
+            </text>
+            <text x="6" y="164" textAnchor="start" className="rf-fd-mono">
+              COPY src/ ./src/
+            </text>
+            <path d="M411 160 C431 160 454 70 472 70" className="rf-fd-wire" />
+            <rect x="472" y="57" width="183" height="26" rx="5" className="rf-fd-frame" />
+            <text x="564" y="74" textAnchor="middle" className="rf-fd-mono">
+              COPY src/
+            </text>
+            <text x="6" y="194" textAnchor="start" className="rf-fd-mono">
+              CMD [&quot;python&quot;, &quot;-m&quot;, &quot;src.load_orders&quot;]
+            </text>
+            <path d="M411 190 C431 190 454 40 472 40" className="rf-fd-wire" />
+            <rect x="472" y="27" width="183" height="26" rx="5" className="rf-fd-frame" />
+            <text x="564" y="44" textAnchor="middle" className="rf-fd-mono">
+              CMD
+            </text>
+          </svg>
+        </section>
+        <section>
+          <strong className="rf-fd-title">
+            Edit src/load_orders.py · Dockerfile starts with COPY . .
+          </strong>
+          <div className="rf-fd-build">
+            <div className="rf-fd-layers">
+              <div className="rf-fd-box is-bad">
+                <code>CMD</code>
+                <span>rerun</span>
+              </div>
+              <div className="rf-fd-box is-bad">
+                <code>RUN pip install</code>
+                <span>rerun</span>
+              </div>
+              <div className="rf-fd-box is-bad">
+                <code>COPY . .</code>
+                <span>changed</span>
+              </div>
+              <div className="rf-fd-box is-good">
+                <code>WORKDIR</code>
+                <span>cached</span>
+              </div>
+              <div className="rf-fd-box is-good">
+                <code>FROM</code>
+                <span>cached</span>
+              </div>
+            </div>
+            <div className="rf-fd-bracket" style={{ height: 88 }}>
+              <span>this layer and every layer after it rebuild</span>
+            </div>
+          </div>
+          <div className="rf-fd-elapsed">≈ 6 minutes</div>
+        </section>
+        <section>
+          <strong className="rf-fd-title">Same edit · requirements.txt copied first</strong>
+          <div className="rf-fd-build">
+            <div className="rf-fd-layers">
+              <div className="rf-fd-box is-bad">
+                <code>CMD</code>
+                <span>rerun</span>
+              </div>
+              <div className="rf-fd-box is-bad">
+                <code>COPY src/</code>
+                <span>changed</span>
+              </div>
+              <div className="rf-fd-box is-good">
+                <code>RUN pip install</code>
+                <span>cached</span>
+              </div>
+              <div className="rf-fd-box is-good">
+                <code>COPY requirements.txt</code>
+                <span>cached</span>
+              </div>
+              <div className="rf-fd-box is-good">
+                <code>WORKDIR</code>
+                <span>cached</span>
+              </div>
+              <div className="rf-fd-box is-good">
+                <code>FROM</code>
+                <span>cached</span>
+              </div>
+            </div>
+            <div className="rf-fd-bracket" style={{ height: 58 }}>
+              <span>this layer and every layer after it rebuild</span>
+            </div>
+          </div>
+          <div className="rf-fd-elapsed">≈ 10 seconds</div>
+        </section>
+      </div>
+    </Fig>
+  ),
+  "fd-pipefail": ({ n }) => (
+    <Fig
+      n={n}
+      caption={{
+        vi: "Mặc định pipeline lấy mã của lệnh cuối nên gzip che lỗi của export; pipefail lấy mã lỗi và set -e dừng trước bước load.",
+        en: "By default a pipeline takes the last command's status, so gzip hides the export failure; pipefail keeps the error and set -e stops before the load.",
+      }}
+    >
+      <div className="rf-fd-reading">
+        <section>
+          <strong className="rf-fd-title">The pipeline</strong>
+          <pre>
+            <code>{"python export_orders.py | gzip > /data/orders.csv.gz"}</code>
+          </pre>
+          <div className="rf-fd-flow">
+            <div className="rf-fd-box is-bad">
+              <code>export_orders.py · exit 1</code>
+              <small>exit code illustrative</small>
+              <small>connection lost at row 600,000</small>
+            </div>
+            <span aria-hidden="true" className="rf-fd-pipe" />
+            <div className="rf-fd-box is-good">
+              <code>gzip · exit 0</code>
+            </div>
+          </div>
+        </section>
+        <section>
+          <strong className="rf-fd-title">Pipeline status, two rules</strong>
+          <div className="rf-fd-rule">
+            <div className="rf-fd-box ">default: status of the last command</div>
+            <span aria-hidden="true" className="rf-fd-arrow" />
+            <div className="rf-fd-box ">status 0</div>
+            <span aria-hidden="true" className="rf-fd-arrow" />
+            <div className="rf-fd-box is-bad">
+              <code>load_to_warehouse.py</code>
+              <small>loads a partial file; cron sees success</small>
+            </div>
+          </div>
+          <div className="rf-fd-rule">
+            <div className="rf-fd-box ">
+              pipefail: rightmost non-zero status<small>0 when all commands succeed</small>
+            </div>
+            <span aria-hidden="true" className="rf-fd-arrow" />
+            <div className="rf-fd-box ">status 1</div>
+            <span aria-hidden="true" className="rf-fd-arrow" />
+            <div className="rf-fd-box is-good">
+              <code>set -e stops the script</code>
+              <small>load never runs</small>
+            </div>
+          </div>
+        </section>
+        <section>
+          <strong className="rf-fd-title">Scheduling</strong>
+          <pre>
+            <code>
+              {
+                "0 2 * * * flock -n /tmp/orders.lock /opt/jobs/run_orders.sh >> /var/log/orders.log 2>&1"
+              }
+            </code>
+          </pre>
+          <div className="rf-fd-clock">
+            <div className="rf-fd-box ">
+              <code>0</code>
+              <small>minute</small>
+            </div>
+            <div className="rf-fd-box ">
+              <code>2</code>
+              <small>hour</small>
+            </div>
+            <div className="rf-fd-box ">
+              <code>*</code>
+              <small>day of month</small>
+            </div>
+            <div className="rf-fd-box ">
+              <code>*</code>
+              <small>month</small>
+            </div>
+            <div className="rf-fd-box ">
+              <code>*</code>
+              <small>day of week</small>
+            </div>
+          </div>
+          <div className="rf-fd-pair">
+            <div className="rf-fd-box ">
+              <code>flock -n</code>
+              <small>skip if the last run still holds the lock</small>
+            </div>
+            <div className="rf-fd-box ">
+              <code>&gt;&gt; /var/log/orders.log 2&gt;&amp;1</code>
+              <small>append stdout and stderr to a log</small>
+            </div>
+          </div>
+        </section>
+      </div>
+    </Fig>
+  ),
+  "bt-latency-spectrum": ({ n }) => (
+    <Fig
+      n={n}
+      caption={{
+        vi: "Hôm qua là dữ liệu có giới hạn, còn sự kiện đang tới thì không; micro-batch và batch mỗi giờ chỉ khác độ dài đoạn cắt.",
+        en: "Yesterday is bounded, today's arriving events are not; a micro-batch and an hourly batch differ only in how long each cut is.",
+      }}
+    >
+      <div className="rf-bt-reading">
+        <section>
+          <strong className="rf-bt-title">Bounded and unbounded</strong>
+          <svg className="rf-bt-svg" viewBox="0 0 660 148" role="img">
+            <title>Web events on a timeline with a bounded interval for yesterday.</title>
+            <defs>
+              <marker
+                id="bt-latency"
+                viewBox="0 0 8 8"
+                refX="7"
+                refY="4"
+                markerWidth="6"
+                markerHeight="6"
+                orient="auto"
+              >
+                <path d="M0 0L8 4L0 8Z" fill="currentColor" />
+              </marker>
+            </defs>
+            <text x="4" y="17" textAnchor="start">
+              Unbounded · streaming while events arrive
+            </text>
+            <path d="M12 33 H499" className="rf-bt-wire" />
+            <path d="M499 33 H645" className="rf-bt-dash" markerEnd="url(#bt-latency)" />
+            <path d="M12 62 H645" className="rf-bt-wire" markerEnd="url(#bt-latency)" />
+            <circle cx="16" cy="62" r="3" className="rf-bt-point" />
+            <circle cx="40" cy="62" r="3" className="rf-bt-point" />
+            <circle cx="78" cy="62" r="3" className="rf-bt-point" />
+            <circle cx="101" cy="62" r="3" className="rf-bt-point" />
+            <circle cx="149" cy="62" r="3" className="rf-bt-point" />
+            <circle cx="158" cy="62" r="3" className="rf-bt-point" />
+            <circle cx="197" cy="62" r="3" className="rf-bt-point" />
+            <circle cx="236" cy="62" r="3" className="rf-bt-point" />
+            <circle cx="243" cy="62" r="3" className="rf-bt-point" />
+            <circle cx="289" cy="62" r="3" className="rf-bt-point" />
+            <circle cx="312" cy="62" r="3" className="rf-bt-point" />
+            <circle cx="360" cy="62" r="3" className="rf-bt-point" />
+            <circle cx="401" cy="62" r="3" className="rf-bt-point" />
+            <circle cx="442" cy="62" r="3" className="rf-bt-point" />
+            <circle cx="476" cy="62" r="3" className="rf-bt-point" />
+            <circle cx="496" cy="62" r="3" className="rf-bt-point" />
+            <path d="M12 59 v9" className="rf-bt-wire" />
+            <text x="12" y="86" textAnchor="start">
+              start
+            </text>
+            <path d="M122 59 v9" className="rf-bt-wire" />
+            <text x="122" y="86" textAnchor="middle">
+              yesterday 00:00
+            </text>
+            <path d="M360 59 v9" className="rf-bt-wire" />
+            <text x="360" y="86" textAnchor="middle">
+              yesterday 24:00
+            </text>
+            <path d="M500 59 v9" className="rf-bt-wire" />
+            <text x="500" y="86" textAnchor="middle">
+              now (10:00)
+            </text>
+            <path d="M623 59 v9" className="rf-bt-wire" />
+            <text x="623" y="86" textAnchor="middle">
+              future
+            </text>
+            <path d="M122 92 v10 h238 v-10" className="rf-bt-wire" />
+            <text x="241" y="122" textAnchor="middle">
+              bounded: yesterday&#x27;s events
+            </text>
+            <text x="241" y="139" textAnchor="middle">
+              nightly batch at 02:00
+            </text>
+          </svg>
+        </section>
+        <section>
+          <strong className="rf-bt-title">Same stream, cut into batches</strong>
+          <small>07:00–10:00 · illustrative time axis</small>
+          <svg className="rf-bt-svg" viewBox="0 0 660 174" role="img">
+            <title>Three trigger intervals over the same three hours.</title>
+            <defs>
+              <marker
+                id="bt-cuts"
+                viewBox="0 0 8 8"
+                refX="7"
+                refY="4"
+                markerWidth="6"
+                markerHeight="6"
+                orient="auto"
+              >
+                <path d="M0 0L8 4L0 8Z" fill="currentColor" />
+              </marker>
+            </defs>
+            <text x="155" y="18" textAnchor="middle">
+              07:00
+            </text>
+            <text x="258" y="18" textAnchor="middle">
+              08:00
+            </text>
+            <text x="361" y="18" textAnchor="middle">
+              09:00
+            </text>
+            <text x="464" y="18" textAnchor="middle">
+              10:00
+            </text>
+            <text x="4" y="44" textAnchor="start">
+              micro-batch
+            </text>
+            <rect x="155" y="29" width="309" height="28" rx="3" className="rf-bt-node" />
+            <path d="M161 30 v26" className="rf-bt-wire" />
+            <path d="M167 30 v26" className="rf-bt-wire" />
+            <path d="M173 30 v26" className="rf-bt-wire" />
+            <path d="M179 30 v26" className="rf-bt-wire" />
+            <path d="M185 30 v26" className="rf-bt-wire" />
+            <path d="M191 30 v26" className="rf-bt-wire" />
+            <path d="M197 30 v26" className="rf-bt-wire" />
+            <path d="M203 30 v26" className="rf-bt-wire" />
+            <path d="M209 30 v26" className="rf-bt-wire" />
+            <path d="M215 30 v26" className="rf-bt-wire" />
+            <path d="M221 30 v26" className="rf-bt-wire" />
+            <path d="M227 30 v26" className="rf-bt-wire" />
+            <path d="M233 30 v26" className="rf-bt-wire" />
+            <path d="M239 30 v26" className="rf-bt-wire" />
+            <path d="M245 30 v26" className="rf-bt-wire" />
+            <path d="M251 30 v26" className="rf-bt-wire" />
+            <path d="M257 30 v26" className="rf-bt-wire" />
+            <path d="M263 30 v26" className="rf-bt-wire" />
+            <path d="M269 30 v26" className="rf-bt-wire" />
+            <path d="M275 30 v26" className="rf-bt-wire" />
+            <path d="M281 30 v26" className="rf-bt-wire" />
+            <path d="M287 30 v26" className="rf-bt-wire" />
+            <path d="M293 30 v26" className="rf-bt-wire" />
+            <path d="M299 30 v26" className="rf-bt-wire" />
+            <path d="M305 30 v26" className="rf-bt-wire" />
+            <path d="M311 30 v26" className="rf-bt-wire" />
+            <path d="M317 30 v26" className="rf-bt-wire" />
+            <path d="M323 30 v26" className="rf-bt-wire" />
+            <path d="M329 30 v26" className="rf-bt-wire" />
+            <path d="M335 30 v26" className="rf-bt-wire" />
+            <path d="M341 30 v26" className="rf-bt-wire" />
+            <path d="M347 30 v26" className="rf-bt-wire" />
+            <path d="M353 30 v26" className="rf-bt-wire" />
+            <path d="M359 30 v26" className="rf-bt-wire" />
+            <path d="M365 30 v26" className="rf-bt-wire" />
+            <path d="M371 30 v26" className="rf-bt-wire" />
+            <path d="M377 30 v26" className="rf-bt-wire" />
+            <path d="M383 30 v26" className="rf-bt-wire" />
+            <path d="M389 30 v26" className="rf-bt-wire" />
+            <path d="M395 30 v26" className="rf-bt-wire" />
+            <path d="M401 30 v26" className="rf-bt-wire" />
+            <path d="M407 30 v26" className="rf-bt-wire" />
+            <path d="M413 30 v26" className="rf-bt-wire" />
+            <path d="M419 30 v26" className="rf-bt-wire" />
+            <path d="M425 30 v26" className="rf-bt-wire" />
+            <path d="M431 30 v26" className="rf-bt-wire" />
+            <path d="M437 30 v26" className="rf-bt-wire" />
+            <path d="M443 30 v26" className="rf-bt-wire" />
+            <path d="M449 30 v26" className="rf-bt-wire" />
+            <path d="M455 30 v26" className="rf-bt-wire" />
+            <path d="M461 30 v26" className="rf-bt-wire" />
+            <text x="480" y="44" textAnchor="start">
+              Structured Streaming
+            </text>
+            <text x="480" y="60" textAnchor="start">
+              from ≈ 100 ms
+            </text>
+            <text x="4" y="95" textAnchor="start">
+              hourly batch
+            </text>
+            <rect x="155" y="80" width="309" height="28" rx="3" className="rf-bt-active" />
+            <text x="206" y="98" textAnchor="middle">
+              run at 08:00
+            </text>
+            <path d="M258 80 v28" className="rf-bt-wire" />
+            <text x="309" y="98" textAnchor="middle">
+              run at 09:00
+            </text>
+            <path d="M361 80 v28" className="rf-bt-wire" />
+            <text x="412" y="98" textAnchor="middle">
+              run at 10:00
+            </text>
+            <text x="480" y="93" textAnchor="start">
+              Marketing adjusts the
+            </text>
+            <text x="480" y="110" textAnchor="start">
+              ad budget each hour
+            </text>
+            <circle cx="188" cy="81" r="4" className="rf-bt-late" />
+            <path d="M188 76 v-10 h44" className="rf-bt-wire" />
+            <text x="237" y="70" textAnchor="start">
+              late mobile event
+            </text>
+            <text x="4" y="151" textAnchor="start">
+              nightly batch
+            </text>
+            <rect x="155" y="136" width="309" height="28" rx="3" className="rf-bt-node" />
+            <text x="310" y="154" textAnchor="middle">
+              next run 02:00
+            </text>
+          </svg>
+          <small>
+            At 10:00, the hourly job re-reads the last 3 hours to include late mobile events.
+          </small>
+        </section>
+      </div>
+    </Fig>
+  ),
+  "bt-mr-vs-spark": ({ n }) => (
+    <Fig
+      n={n}
+      caption={{
+        vi: "MapReduce ghi HDFS sau mỗi job; Spark ghi nhớ các transformation, tới action mới lập kế hoạch cả chuỗi và chỉ dừng ở chỗ shuffle.",
+        en: "MapReduce writes HDFS after every job; Spark records the transformations, plans the whole chain at the action and only stops at shuffles.",
+      }}
+    >
+      <div className="rf-bt-reading">
+        <section>
+          <strong className="rf-bt-title">One MapReduce job: count views per product</strong>
+          <small>product_id values · illustrative</small>
+          <svg className="rf-bt-svg" viewBox="0 0 660 244" role="img">
+            <title>
+              Two map tasks emit six pairs. Three reducers count the values for each key.
+            </title>
+            <defs>
+              <marker
+                id="bt-mr"
+                viewBox="0 0 8 8"
+                refX="7"
+                refY="4"
+                markerWidth="6"
+                markerHeight="6"
+                orient="auto"
+              >
+                <path d="M0 0L8 4L0 8Z" fill="currentColor" />
+              </marker>
+            </defs>
+            <text x="5" y="17" textAnchor="start">
+              Input on HDFS
+            </text>
+            <text x="235" y="17" textAnchor="start">
+              Shuffle: same key, same reducer
+            </text>
+            <text x="643" y="17" textAnchor="end">
+              Output on HDFS
+            </text>
+            <text x="5" y="45" textAnchor="start">
+              Map 1 emits
+            </text>
+            <rect x="5" y="62" width="97" height="24" rx="3" className="rf-bt-node" />
+            <text x="53.5" y="78.0" textAnchor="middle">
+              (P01, 1)
+            </text>
+            <path d="M102 74 H247 L439 66" className="rf-bt-wire" markerEnd="url(#bt-mr)" />
+            <rect x="5" y="89" width="97" height="24" rx="3" className="rf-bt-node" />
+            <text x="53.5" y="105.0" textAnchor="middle">
+              (P02, 1)
+            </text>
+            <path d="M102 101 H252 L439 118" className="rf-bt-wire" markerEnd="url(#bt-mr)" />
+            <rect x="5" y="116" width="97" height="24" rx="3" className="rf-bt-node" />
+            <text x="53.5" y="132.0" textAnchor="middle">
+              (P01, 1)
+            </text>
+            <path d="M102 128 H257 L439 72" className="rf-bt-wire" markerEnd="url(#bt-mr)" />
+            <text x="148" y="149" textAnchor="start">
+              Map 2 emits
+            </text>
+            <rect x="148" y="158" width="97" height="24" rx="3" className="rf-bt-node" />
+            <text x="196.5" y="174.0" textAnchor="middle">
+              (P03, 1)
+            </text>
+            <path d="M245 170 H265 L439 167" className="rf-bt-wire" markerEnd="url(#bt-mr)" />
+            <rect x="148" y="185" width="97" height="24" rx="3" className="rf-bt-node" />
+            <text x="196.5" y="201.0" textAnchor="middle">
+              (P01, 1)
+            </text>
+            <path d="M245 197 H270 L439 72" className="rf-bt-wire" markerEnd="url(#bt-mr)" />
+            <rect x="148" y="212" width="97" height="24" rx="3" className="rf-bt-node" />
+            <text x="196.5" y="228.0" textAnchor="middle">
+              (P03, 1)
+            </text>
+            <path d="M245 224 H275 L439 173" className="rf-bt-wire" markerEnd="url(#bt-mr)" />
+            <rect x="443" y="53" width="183" height="33" rx="3" className="rf-bt-active" />
+            <text x="534.5" y="73.5" textAnchor="middle">
+              P01 · 3 views
+            </text>
+            <rect x="443" y="102" width="183" height="33" rx="3" className="rf-bt-active" />
+            <text x="534.5" y="122.5" textAnchor="middle">
+              P02 · 1 view
+            </text>
+            <rect x="443" y="151" width="183" height="33" rx="3" className="rf-bt-active" />
+            <text x="534.5" y="171.5" textAnchor="middle">
+              P03 · 2 views
+            </text>
+          </svg>
+        </section>
+        <section>
+          <strong className="rf-bt-title">Five chained jobs</strong>
+          <svg className="rf-bt-svg" viewBox="0 0 660 86" role="img">
+            <title>Four intermediate HDFS writes separate five jobs.</title>
+            <defs>
+              <marker
+                id="bt-jobs"
+                viewBox="0 0 8 8"
+                refX="7"
+                refY="4"
+                markerWidth="6"
+                markerHeight="6"
+                orient="auto"
+              >
+                <path d="M0 0L8 4L0 8Z" fill="currentColor" />
+              </marker>
+            </defs>
+            <rect x="2" y="8" width="76" height="48" rx="3" className="rf-bt-node" />
+            <text x="40.0" y="27.5" textAnchor="middle">
+              filter
+            </text>
+            <text x="40.0" y="44.5" textAnchor="middle">
+              events
+            </text>
+            <path d="M78 32 h8" className="rf-bt-wire" />
+            <rect x="86" y="21" width="39" height="23" rx="3" className="rf-bt-node" />
+            <ellipse cx="105.5" cy="21" rx="19.5" ry="4" className="rf-bt-node" />
+            <text x="106" y="38" textAnchor="middle">
+              HDFS
+            </text>
+            <path d="M125 32 h7" className="rf-bt-wire" markerEnd="url(#bt-jobs)" />
+            <rect x="132" y="8" width="76" height="48" rx="3" className="rf-bt-node" />
+            <text x="170.0" y="27.5" textAnchor="middle">
+              group by
+            </text>
+            <text x="170.0" y="44.5" textAnchor="middle">
+              session
+            </text>
+            <path d="M208 32 h8" className="rf-bt-wire" />
+            <rect x="216" y="21" width="39" height="23" rx="3" className="rf-bt-node" />
+            <ellipse cx="235.5" cy="21" rx="19.5" ry="4" className="rf-bt-node" />
+            <text x="236" y="38" textAnchor="middle">
+              HDFS
+            </text>
+            <path d="M255 32 h7" className="rf-bt-wire" markerEnd="url(#bt-jobs)" />
+            <rect x="262" y="8" width="76" height="48" rx="3" className="rf-bt-warn" />
+            <text x="300.0" y="27.5" textAnchor="middle">
+              join
+            </text>
+            <text x="300.0" y="44.5" textAnchor="middle">
+              orders
+            </text>
+            <path d="M338 32 h8" className="rf-bt-wire" />
+            <rect x="346" y="21" width="39" height="23" rx="3" className="rf-bt-node" />
+            <ellipse cx="365.5" cy="21" rx="19.5" ry="4" className="rf-bt-node" />
+            <text x="366" y="38" textAnchor="middle">
+              HDFS
+            </text>
+            <path d="M385 32 h7" className="rf-bt-wire" markerEnd="url(#bt-jobs)" />
+            <rect x="392" y="8" width="76" height="48" rx="3" className="rf-bt-node" />
+            <text x="430.0" y="36.0" textAnchor="middle">
+              funnel
+            </text>
+            <path d="M468 32 h8" className="rf-bt-wire" />
+            <rect x="476" y="21" width="39" height="23" rx="3" className="rf-bt-node" />
+            <ellipse cx="495.5" cy="21" rx="19.5" ry="4" className="rf-bt-node" />
+            <text x="496" y="38" textAnchor="middle">
+              HDFS
+            </text>
+            <path d="M515 32 h7" className="rf-bt-wire" markerEnd="url(#bt-jobs)" />
+            <rect x="522" y="8" width="76" height="48" rx="3" className="rf-bt-node" />
+            <text x="560.0" y="27.5" textAnchor="middle">
+              rank
+            </text>
+            <text x="560.0" y="44.5" textAnchor="middle">
+              products
+            </text>
+            <text x="298" y="76" textAnchor="middle">
+              fails: script decides where to restart
+            </text>
+            <text x="600" y="76" textAnchor="middle">
+              ≈ 2 h
+            </text>
+          </svg>
+        </section>
+        <section>
+          <strong className="rf-bt-title">Same steps in Spark: lazy until an action</strong>
+          <table className="rf-grid rf-bt-table">
+            <thead>
+              <tr>
+                <th scope="col">Spark operations · pseudocode</th>
+                <th scope="col">Execution</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>
+                  <code>filtered = events.filter(valid)</code>
+                </td>
+                <td>recorded, not run (transformation)</td>
+              </tr>
+              <tr>
+                <td>
+                  <code>sessions = filtered.groupBy(session).agg(…)</code>
+                </td>
+                <td>recorded, not run (transformation)</td>
+              </tr>
+              <tr>
+                <td>
+                  <code>joined = sessions.join(orders)</code>
+                </td>
+                <td>recorded, not run (transformation)</td>
+              </tr>
+              <tr>
+                <td>
+                  <code>funnel = build_funnel(joined)</code>
+                </td>
+                <td>recorded, not run (transformation)</td>
+              </tr>
+              <tr>
+                <td>
+                  <code>ranked = rank_products(funnel)</code>
+                </td>
+                <td>recorded, not run (transformation)</td>
+              </tr>
+              <tr>
+                <td>
+                  <code>ranked.write.parquet(path)</code>
+                </td>
+                <td className="is-good">action: plan the whole chain, run one job</td>
+              </tr>
+            </tbody>
+          </table>
+          <small>One application · executors live the whole run</small>
+          <div className="rf-bt-stages">
+            <div className="rf-bt-stage">
+              <b>Stage 1</b>
+              <small>in memory</small>
+              <code>filter</code>
+            </div>
+            <div className="rf-bt-stage">
+              <b>Stage 2</b>
+              <small>shuffle · groupBy session</small>
+              <code>aggregate</code>
+              <small>cache() · reused by several actions</small>
+            </div>
+            <div className="rf-bt-stage">
+              <b>Stage 3</b>
+              <small>shuffle · join orders</small>
+              <code>funnel · rank</code>
+            </div>
+          </div>
+        </section>
+      </div>
+    </Fig>
+  ),
+  "bt-skewed-shuffle": ({ n }) => (
+    <Fig
+      n={n}
+      caption={{
+        vi: "Shuffle gom mọi dòng cùng key về một task, nên key NULL chiếm 30% làm một task chạy 4 giờ; bảng nhỏ thì broadcast, key đặc biệt thì tách riêng.",
+        en: "A shuffle sends every row of a key to one task, so a NULL key with 30% of rows runs for 4 hours; broadcast small tables and split off special keys.",
+      }}
+    >
+      <div className="rf-bt-reading">
+        <section>
+          <strong className="rf-bt-title">Shuffle by user_id</strong>
+          <small>Partition contents and user IDs · illustrative</small>
+          <svg className="rf-bt-svg" viewBox="0 0 660 330" role="img">
+            <title>Every input partition sends rows to each output partition.</title>
+            <defs>
+              <marker
+                id="bt-skew"
+                viewBox="0 0 8 8"
+                refX="7"
+                refY="4"
+                markerWidth="6"
+                markerHeight="6"
+                orient="auto"
+              >
+                <path d="M0 0L8 4L0 8Z" fill="currentColor" />
+              </marker>
+            </defs>
+            <text x="5" y="17" textAnchor="start">
+              Input partitions · user_id
+            </text>
+            <text x="460" y="17" textAnchor="start">
+              After shuffle · grouped by key
+            </text>
+            <rect x="4" y="29" width="152" height="94" rx="3" className="rf-bt-node" />
+            <text x="13" y="46" textAnchor="start">
+              Input 1
+            </text>
+            <text x="18" y="64" textAnchor="start">
+              U1
+            </text>
+            <text x="18" y="81" textAnchor="start">
+              U2
+            </text>
+            <text x="18" y="98" textAnchor="start">
+              NULL
+            </text>
+            <text x="18" y="115" textAnchor="start">
+              U1
+            </text>
+            <path
+              d="M156 44 C207 44 375 47 454 47"
+              className="rf-bt-wire"
+              markerEnd="url(#bt-skew)"
+            />
+            <path
+              d="M156 71 C207 71 392 148 454 148"
+              className="rf-bt-wire"
+              markerEnd="url(#bt-skew)"
+            />
+            <path
+              d="M156 98 C207 98 409 249 454 249"
+              className="rf-bt-wire"
+              markerEnd="url(#bt-skew)"
+            />
+            <rect x="4" y="130" width="152" height="94" rx="3" className="rf-bt-node" />
+            <text x="13" y="147" textAnchor="start">
+              Input 2
+            </text>
+            <text x="18" y="165" textAnchor="start">
+              NULL
+            </text>
+            <text x="18" y="182" textAnchor="start">
+              U1
+            </text>
+            <text x="18" y="199" textAnchor="start">
+              U2
+            </text>
+            <text x="18" y="216" textAnchor="start">
+              U2
+            </text>
+            <path
+              d="M156 145 C220 145 375 74 454 74"
+              className="rf-bt-wire"
+              markerEnd="url(#bt-skew)"
+            />
+            <path
+              d="M156 172 C220 172 392 175 454 175"
+              className="rf-bt-wire"
+              markerEnd="url(#bt-skew)"
+            />
+            <path
+              d="M156 199 C220 199 409 276 454 276"
+              className="rf-bt-wire"
+              markerEnd="url(#bt-skew)"
+            />
+            <rect x="4" y="231" width="152" height="94" rx="3" className="rf-bt-node" />
+            <text x="13" y="248" textAnchor="start">
+              Input 3
+            </text>
+            <text x="18" y="266" textAnchor="start">
+              U2
+            </text>
+            <text x="18" y="283" textAnchor="start">
+              NULL
+            </text>
+            <text x="18" y="300" textAnchor="start">
+              U1
+            </text>
+            <text x="18" y="317" textAnchor="start">
+              NULL
+            </text>
+            <path
+              d="M156 246 C233 246 375 101 454 101"
+              className="rf-bt-wire"
+              markerEnd="url(#bt-skew)"
+            />
+            <path
+              d="M156 273 C233 273 392 202 454 202"
+              className="rf-bt-wire"
+              markerEnd="url(#bt-skew)"
+            />
+            <path
+              d="M156 300 C233 300 409 303 454 303"
+              className="rf-bt-wire"
+              markerEnd="url(#bt-skew)"
+            />
+            <rect x="458" y="29" width="195" height="94" rx="3" className="rf-bt-node" />
+            <text x="555.5" y="71.5" textAnchor="middle">
+              Output 1
+            </text>
+            <text x="555.5" y="88.5" textAnchor="middle">
+              U1 U1 U1 U1
+            </text>
+            <rect x="458" y="130" width="195" height="94" rx="3" className="rf-bt-node" />
+            <text x="555.5" y="172.5" textAnchor="middle">
+              Output 2
+            </text>
+            <text x="555.5" y="189.5" textAnchor="middle">
+              U2 U2 U2 U2
+            </text>
+            <rect x="458" y="231" width="195" height="94" rx="3" className="rf-bt-warn" />
+            <text x="555.5" y="273.5" textAnchor="middle">
+              Output 3
+            </text>
+            <text x="555.5" y="290.5" textAnchor="middle">
+              NULL NULL NULL NULL
+            </text>
+          </svg>
+          <small>
+            Every output task reads from every input partition: disk, serialisation, network.
+          </small>
+          <small>Spark SQL default: 200 shuffle partitions</small>
+        </section>
+        <section>
+          <strong className="rf-bt-title">Broadcast instead of shuffle</strong>
+          <small>40 GB of events stay in their local partitions</small>
+          <svg className="rf-bt-svg" viewBox="0 0 660 146" role="img">
+            <title>Copy the products table to the three executors.</title>
+            <defs>
+              <marker
+                id="bt-broadcast"
+                viewBox="0 0 8 8"
+                refX="7"
+                refY="4"
+                markerWidth="6"
+                markerHeight="6"
+                orient="auto"
+              >
+                <path d="M0 0L8 4L0 8Z" fill="currentColor" />
+              </marker>
+            </defs>
+            <rect x="4" y="47" width="147" height="53" rx="3" className="rf-bt-node" />
+            <text x="77.5" y="69.0" textAnchor="middle">
+              products
+            </text>
+            <text x="77.5" y="86.0" textAnchor="middle">
+              8,000 rows
+            </text>
+            <path d="M151 58 L327 23" className="rf-bt-wire" markerEnd="url(#bt-broadcast)" />
+            <rect x="330" y="4" width="318" height="39" rx="3" className="rf-bt-node" />
+            <text x="489.0" y="27.5" textAnchor="middle">
+              Executor 1 · events partition 1 + products
+            </text>
+            <path d="M151 71 L327 70" className="rf-bt-wire" markerEnd="url(#bt-broadcast)" />
+            <rect x="330" y="51" width="318" height="39" rx="3" className="rf-bt-node" />
+            <text x="489.0" y="74.5" textAnchor="middle">
+              Executor 2 · events partition 2 + products
+            </text>
+            <path d="M151 84 L327 117" className="rf-bt-wire" markerEnd="url(#bt-broadcast)" />
+            <rect x="330" y="98" width="318" height="39" rx="3" className="rf-bt-node" />
+            <text x="489.0" y="121.5" textAnchor="middle">
+              Executor 3 · events partition 3 + products
+            </text>
+          </svg>
+          <small>Below 10 MB: broadcast the small table; events do not move.</small>
+        </section>
+        <section>
+          <strong className="rf-bt-title">Skew</strong>
+          <small>199 tasks · minutes (representative bars)</small>
+          <div className="rf-bt-bars">
+            <i className="rf-bt-fast" style={{ width: "7%" }} />
+            <i className="rf-bt-fast" style={{ width: "8%" }} />
+            <i className="rf-bt-fast" style={{ width: "7%" }} />
+            <i className="rf-bt-fast" style={{ width: "9%" }} />
+            <i className="rf-bt-fast" style={{ width: "8%" }} />
+            <i className="rf-bt-fast" style={{ width: "6%" }} />
+            <i className="rf-bt-fast" style={{ width: "9%" }} />
+            <i className="rf-bt-fast" style={{ width: "8%" }} />
+            <i className="rf-bt-fast" style={{ width: "7%" }} />
+            <i className="rf-bt-fast" style={{ width: "8%" }} />
+            <i className="rf-bt-fast" style={{ width: "9%" }} />
+            <i className="rf-bt-fast" style={{ width: "7%" }} />
+          </div>
+          <small>user_id = NULL · 30% of events · 4 h, then out of memory</small>
+          <div className="rf-bt-bars">
+            <i className="rf-bt-slow" style={{ width: "100%" }} />
+          </div>
+          <div className="rf-bt-pair">
+            <div className="rf-bt-panel">
+              <b>Split off NULL</b>
+              <small>NULL bypasses the join; other tasks stay balanced.</small>
+              <div className="rf-bt-bars">
+                <i className="rf-bt-fast" style={{ width: "24%" }} />
+                <i className="rf-bt-fast" style={{ width: "25%" }} />
+                <i className="rf-bt-fast" style={{ width: "24%" }} />
+              </div>
+            </div>
+            <div className="rf-bt-panel">
+              <b>AQE skew join</b>
+              <small>Split the long task · 4 tasks illustrative</small>
+              <div className="rf-bt-bars">
+                <i className="rf-bt-fast" style={{ width: "25%" }} />
+                <i className="rf-bt-fast" style={{ width: "25%" }} />
+                <i className="rf-bt-fast" style={{ width: "25%" }} />
+                <i className="rf-bt-fast" style={{ width: "25%" }} />
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </Fig>
+  ),
+  "bt-row-vs-column": ({ n }) => (
+    <Fig
+      n={n}
+      caption={{
+        vi: "Cùng một bảng: lưu theo dòng phải đọc mọi giá trị, lưu theo cột chỉ đọc hai đoạn; footer Parquet có min/max nên row group tháng 2 bị bỏ qua.",
+        en: "The same table: row storage reads every value, column storage reads two runs; Parquet's footer min/max lets the February row group be skipped.",
+      }}
+    >
+      <div className="rf-bt-reading">
+        <section>
+          <strong className="rf-bt-title">One table, two ways to lay it on disk</strong>
+          <table className="rf-grid rf-bt-table">
+            <caption>Event values · illustrative (dates shown as MM-DD)</caption>
+            <thead>
+              <tr>
+                <th scope="col">event_date</th>
+                <th scope="col">event_type</th>
+                <th scope="col">product_id</th>
+                <th scope="col">price</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>02-01</td>
+                <td>view</td>
+                <td>P01</td>
+                <td>90</td>
+              </tr>
+              <tr>
+                <td>02-28</td>
+                <td>cart</td>
+                <td>P02</td>
+                <td />
+              </tr>
+              <tr>
+                <td>03-01</td>
+                <td>view</td>
+                <td>P03</td>
+                <td>60</td>
+              </tr>
+            </tbody>
+          </table>
+          <small>row-oriented (CSV, Avro) · reads every value to reach 2 columns</small>
+          <div className="rf-bt-strip">
+            <span>02-01</span>
+            <span className="rf-bt-selected">view</span>
+            <span className="rf-bt-selected">P01</span>
+            <span>90</span>
+            <span>02-28</span>
+            <span className="rf-bt-selected">cart</span>
+            <span className="rf-bt-selected">P02</span>
+            <span />
+            <span>03-01</span>
+            <span className="rf-bt-selected">view</span>
+            <span className="rf-bt-selected">P03</span>
+            <span>60</span>
+          </div>
+          <small>column-oriented (Parquet, ORC) · reads 2 runs</small>
+          <div className="rf-bt-strip">
+            <span>02-01</span>
+            <span>02-28</span>
+            <span>03-01</span>
+            <span className="rf-bt-selected">view</span>
+            <span className="rf-bt-selected">cart</span>
+            <span className="rf-bt-selected">view</span>
+            <span className="rf-bt-selected">P01</span>
+            <span className="rf-bt-selected">P02</span>
+            <span className="rf-bt-selected">P03</span>
+            <span>90</span>
+            <span />
+            <span>60</span>
+          </div>
+          <small>Real file: 30 columns, 2 needed, 40 GB per day.</small>
+        </section>
+        <section>
+          <strong className="rf-bt-title">Parquet file layout</strong>
+          <div className="rf-bt-filelayout">
+            <div className="rf-bt-file">
+              <code>PAR1</code>
+              <div className="rf-bt-rg">
+                <b>row group 1</b>
+                <div className="rf-bt-chunks">
+                  <span>
+                    event_date<small>pages: unit of compression</small>
+                  </span>
+                  <span className="rf-bt-selected">event_type</span>
+                  <span className="rf-bt-selected">product_id</span>
+                  <span>price</span>
+                </div>
+              </div>
+              <div className="rf-bt-rg">
+                <b>row group 2</b>
+                <div className="rf-bt-chunks">
+                  <span>event_date</span>
+                  <span className="rf-bt-selected">event_type</span>
+                  <span className="rf-bt-selected">product_id</span>
+                  <span>price</span>
+                </div>
+              </div>
+              <code>File Metadata</code>
+              <code>metadata length</code>
+              <code>PAR1</code>
+            </div>
+            <div className="rf-bt-filecalls">
+              <div className="rf-bt-call2">2 · read only event_type and product_id chunks</div>
+              <div className="rf-bt-call1">1 · read the metadata first</div>
+            </div>
+          </div>
+        </section>
+        <section>
+          <strong className="rf-bt-title">Skip row groups with min/max</strong>
+          <code>WHERE event_date = &#x27;2026-03-01&#x27;</code>
+          <table className="rf-grid rf-bt-table">
+            <caption>File metadata · illustrative bounds</caption>
+            <thead>
+              <tr>
+                <th scope="col">row group</th>
+                <th scope="col">min</th>
+                <th scope="col">max</th>
+                <th scope="col">predicate pushdown</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>1</td>
+                <td>2026-02-01</td>
+                <td>2026-02-28</td>
+                <td className="is-muted">skipped</td>
+              </tr>
+              <tr>
+                <td>2</td>
+                <td>2026-03-01</td>
+                <td>2026-03-01</td>
+                <td className="is-good">read</td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+      </div>
+    </Fig>
+  ),
+  "bt-engine-choice": ({ n }) => (
+    <Fig
+      n={n}
+      caption={{
+        vi: "Vài GB cho một người: DuckDB chạy trong process, không phải chờ cluster; nhiều người trên nhiều nguồn: Trino chia việc cho workers qua connector.",
+        en: "A few GB for one person: DuckDB runs in-process, no cluster to wait for; many people over many sources: Trino splits work across workers through connectors.",
+      }}
+    >
+      <div className="rf-bt-reading">
+        <section>
+          <strong className="rf-bt-title">3 GB, one analyst</strong>
+          <svg className="rf-bt-svg" viewBox="0 0 660 175" role="img">
+            <title>
+              Elapsed times share a scale. DuckDB reads Parquet within the Python process.
+            </title>
+            <defs>
+              <marker
+                id="bt-engine"
+                viewBox="0 0 8 8"
+                refX="7"
+                refY="4"
+                markerWidth="6"
+                markerHeight="6"
+                orient="auto"
+              >
+                <path d="M0 0L8 4L0 8Z" fill="currentColor" />
+              </marker>
+            </defs>
+            <text x="4" y="20" textAnchor="start">
+              Spark cluster · ≈ 12 min
+            </text>
+            <rect x="4" y="29" width="220" height="19" rx="3" className="rf-bt-muted" />
+            <rect x="224" y="29" width="44" height="19" rx="3" className="rf-bt-active" />
+            <text x="4" y="67" textAnchor="start">
+              wait for cluster: 10 min
+            </text>
+            <text x="207" y="67" textAnchor="start">
+              job: 2 min
+            </text>
+            <text x="4" y="105" textAnchor="start">
+              DuckDB on a laptop · ≈ 0.5 min
+            </text>
+            <rect x="4" y="114" width="11" height="19" rx="3" className="rf-bt-active" />
+            <path d="M4 142 H268" className="rf-bt-wire" />
+            <text x="4" y="160" textAnchor="start">
+              0
+            </text>
+            <text x="268" y="160" textAnchor="end">
+              12 min
+            </text>
+            <rect x="335" y="4" width="315" height="70" rx="3" className="rf-bt-node" />
+            <text x="345" y="24" textAnchor="start">
+              Python process
+            </text>
+            <rect x="354" y="33" width="275" height="31" rx="3" className="rf-bt-active" />
+            <text x="491.5" y="52.5" textAnchor="middle">
+              duckdb · in-process, no server
+            </text>
+            <path d="M490 74 V101" className="rf-bt-wire" markerEnd="url(#bt-engine)" />
+            <rect x="391" y="107" width="198" height="34" rx="3" className="rf-bt-node" />
+            <ellipse cx="490" cy="107" rx="99" ry="5" className="rf-bt-node" />
+            <text x="490" y="129" textAnchor="middle">
+              object storage · Parquet
+            </text>
+            <text x="490" y="161" textAnchor="middle">
+              reads only the needed columns and row groups
+            </text>
+          </svg>
+        </section>
+        <section>
+          <strong className="rf-bt-title">50 people, tens of TB</strong>
+          <svg className="rf-bt-svg" viewBox="0 0 660 221" role="img">
+            <title>
+              Clients send SQL to the coordinator. Workers query catalogs via connectors and return
+              results.
+            </title>
+            <defs>
+              <marker
+                id="bt-trino"
+                viewBox="0 0 8 8"
+                refX="7"
+                refY="4"
+                markerWidth="6"
+                markerHeight="6"
+                orient="auto"
+              >
+                <path d="M0 0L8 4L0 8Z" fill="currentColor" />
+              </marker>
+            </defs>
+            <rect x="5" y="82" width="111" height="64" rx="3" className="rf-bt-node" />
+            <text x="60.5" y="109.5" textAnchor="middle">
+              50 BI users
+            </text>
+            <text x="60.5" y="126.5" textAnchor="middle">
+              (clients)
+            </text>
+            <rect x="158" y="82" width="132" height="64" rx="3" className="rf-bt-node" />
+            <text x="224.0" y="101.0" textAnchor="middle">
+              coordinator
+            </text>
+            <text x="224.0" y="118.0" textAnchor="middle">
+              parse, plan,
+            </text>
+            <text x="224.0" y="135.0" textAnchor="middle">
+              split work
+            </text>
+            <path d="M116 99 H155" className="rf-bt-wire" markerEnd="url(#bt-trino)" />
+            <path d="M158 132 H119" className="rf-bt-wire" markerEnd="url(#bt-trino)" />
+            <text x="135" y="94" textAnchor="middle">
+              SQL
+            </text>
+            <text x="131" y="165" textAnchor="middle">
+              results
+            </text>
+            <rect x="365" y="13" width="105" height="44" rx="3" className="rf-bt-node" />
+            <text x="417.5" y="39.0" textAnchor="middle">
+              worker 1
+            </text>
+            <path d="M290 92 L361 26" className="rf-bt-wire" markerEnd="url(#bt-trino)" />
+            <path d="M365 46 L294 119" className="rf-bt-dash" markerEnd="url(#bt-trino)" />
+            <path d="M470 25 L525 47" className="rf-bt-wire" markerEnd="url(#bt-trino)" />
+            <path d="M470 43 L525 153" className="rf-bt-wire" markerEnd="url(#bt-trino)" />
+            <rect x="365" y="90" width="105" height="44" rx="3" className="rf-bt-node" />
+            <text x="417.5" y="116.0" textAnchor="middle">
+              worker 2
+            </text>
+            <path d="M290 103 L361 103" className="rf-bt-wire" markerEnd="url(#bt-trino)" />
+            <path d="M365 123 L294 129" className="rf-bt-dash" markerEnd="url(#bt-trino)" />
+            <path d="M470 102 L525 56" className="rf-bt-wire" markerEnd="url(#bt-trino)" />
+            <path d="M470 120 L525 162" className="rf-bt-wire" markerEnd="url(#bt-trino)" />
+            <rect x="365" y="167" width="105" height="44" rx="3" className="rf-bt-node" />
+            <text x="417.5" y="193.0" textAnchor="middle">
+              worker 3
+            </text>
+            <path d="M290 114 L361 180" className="rf-bt-wire" markerEnd="url(#bt-trino)" />
+            <path d="M365 200 L294 139" className="rf-bt-dash" markerEnd="url(#bt-trino)" />
+            <path d="M470 179 L525 65" className="rf-bt-wire" markerEnd="url(#bt-trino)" />
+            <path d="M470 197 L525 171" className="rf-bt-wire" markerEnd="url(#bt-trino)" />
+            <rect x="527" y="32" width="129" height="55" rx="3" className="rf-bt-node" />
+            <text x="591.5" y="55.0" textAnchor="middle">
+              iceberg
+            </text>
+            <text x="591.5" y="72.0" textAnchor="middle">
+              lake · tens of TB
+            </text>
+            <rect x="527" y="138" width="129" height="55" rx="3" className="rf-bt-node" />
+            <text x="591.5" y="161.0" textAnchor="middle">
+              postgresql
+            </text>
+            <text x="591.5" y="178.0" textAnchor="middle">
+              customers
+            </text>
+            <text x="585" y="17" textAnchor="middle">
+              Catalogs / connectors
+            </text>
+          </svg>
+          <small>
+            3 workers · illustrative. Dashed paths return worker results to the coordinator.
+          </small>
+          <small>Trino stores no data; not for OLTP.</small>
+        </section>
+      </div>
+    </Fig>
+  ),
+  "sv-semantic-layer": ({ n }) => (
+    <Fig
+      n={n}
+      caption={{
+        vi: "Trước: mỗi công cụ một công thức, tháng 3 lệch 300 triệu. Sau: định nghĩa một lần, công cụ chỉ hỏi và Semantic Layer viết SQL.",
+        en: "Before: one formula per tool, 300 million apart in March. After: define once; tools only ask and the semantic layer writes the SQL.",
+      }}
+    >
+      <div className="rf-sv-reading">
+        <section>
+          <strong className="rf-sv-title">Before: the formula lives in each tool</strong>
+          <small>March revenue · formulas and tool totals illustrative</small>
+          <div className="rf-sv-three">
+            <div className="rf-sv-card">
+              <b>Power BI · DAX</b>
+              <code>SUM(gross_amount)</code>
+              <strong>4.20B</strong>
+            </div>
+            <div className="rf-sv-card">
+              <b>Superset · SQL</b>
+              <code>SUM(net_amount) + shipping</code>
+              <strong>4.05B</strong>
+            </div>
+            <div className="rf-sv-card">
+              <b>Notebook · pandas</b>
+              <code>df.net_amount.sum() − returns</code>
+              <strong>3.90B</strong>
+            </div>
+          </div>
+          <div className="rf-sv-bad">March: numbers differ by 300 million VND</div>
+        </section>
+        <section>
+          <strong className="rf-sv-title">Define once</strong>
+          <div className="rf-sv-definition">
+            <b>semantic layer</b>
+            <div className="rf-sv-field">
+              <code>metric · revenue</code>Sum of net_amount, excluding shipping, minus returns, by
+              order date.
+            </div>
+            <div className="rf-sv-field">
+              <code>dimensions</code>date, product, channel, city
+            </div>
+            <div className="rf-sv-field">
+              <code>relationship</code>fact_order_line joins dim_customer on customer_key.
+            </div>
+          </div>
+        </section>
+        <section>
+          <strong className="rf-sv-title">Tools ask, the layer writes SQL</strong>
+          <div className="rf-sv-requests">
+            <div className="rf-sv-request">
+              <div className="rf-sv-card">
+                <b>Power BI</b>
+                <small>revenue by channel, March</small>
+              </div>
+              <span className="rf-sv-down" aria-hidden="true" />
+            </div>
+            <div className="rf-sv-request">
+              <div className="rf-sv-card">
+                <b>Superset</b>
+                <small>revenue by channel, March</small>
+              </div>
+              <span className="rf-sv-down" aria-hidden="true" />
+            </div>
+            <div className="rf-sv-request">
+              <div className="rf-sv-card">
+                <b>Notebook</b>
+                <small>revenue by channel, March</small>
+              </div>
+              <span className="rf-sv-down" aria-hidden="true" />
+            </div>
+          </div>
+          <div className="rf-sv-layer">semantic layer</div>
+          <span className="rf-sv-down" aria-hidden="true" />
+          <pre>
+            <code>
+              {
+                "SELECT c.channel, SUM(f.net_amount) - SUM(f.return_amount) AS revenue\nFROM fact_order_line f\nJOIN dim_channel c ON c.channel_key = f.channel_key\nWHERE f.order_date >= :march_start AND f.order_date < :april_start\nGROUP BY c.channel;"
+              }
+            </code>
+          </pre>
+          <span className="rf-sv-down" aria-hidden="true" />
+          <div className="rf-sv-layer">warehouse</div>
+          <div className="rf-sv-returns">
+            <div className="rf-sv-return">
+              <span className="rf-sv-down" aria-hidden="true" />
+              <div className="rf-sv-ok">
+                <b>Power BI</b>
+                <small>Web · 2.10B VND</small>
+              </div>
+            </div>
+            <div className="rf-sv-return">
+              <span className="rf-sv-down" aria-hidden="true" />
+              <div className="rf-sv-ok">
+                <b>Superset</b>
+                <small>Web · 2.10B VND</small>
+              </div>
+            </div>
+            <div className="rf-sv-return">
+              <span className="rf-sv-down" aria-hidden="true" />
+              <div className="rf-sv-ok">
+                <b>Notebook</b>
+                <small>Web · 2.10B VND</small>
+              </div>
+            </div>
+          </div>
+          <small>Returned March revenue for Web · illustrative</small>
+        </section>
+      </div>
+    </Fig>
+  ),
+  "sv-ratio-of-sums": ({ n }) => (
+    <Fig
+      n={n}
+      caption={{
+        vi: "Trung bình 31 tỷ lệ ngày cho 3.1%, tổng đơn chia tổng phiên cho 2.4%; định nghĩa tử và mẫu để công cụ cộng trước rồi mới chia.",
+        en: "Averaging 31 daily rates gives 3.1%, total orders over total sessions gives 2.4%; define numerator and denominator so tools sum first and divide last.",
+      }}
+    >
+      <div className="rf-sv-reading">
+        <section>
+          <strong className="rf-sv-title">Daily rows</strong>
+          <table className="rf-grid rf-sv-table">
+            <caption>Daily counts and day mix · illustrative</caption>
+            <thead>
+              <tr>
+                <th scope="col">kind</th>
+                <th scope="col">days</th>
+                <th scope="col">sessions per day</th>
+                <th scope="col">orders per day</th>
+                <th scope="col">daily rate</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>sale day</td>
+                <td>2</td>
+                <td>80,000</td>
+                <td>800</td>
+                <td>1.0%</td>
+              </tr>
+              <tr>
+                <td>ordinary day</td>
+                <td>29</td>
+                <td>10,000</td>
+                <td>320</td>
+                <td>3.2%</td>
+              </tr>
+              <tr>
+                <td>month</td>
+                <td>31</td>
+                <td>450,000 total</td>
+                <td>10,880 total</td>
+                <td>?</td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+        <section>
+          <strong className="rf-sv-title">Two ways to fill the month row</strong>
+          <div className="rf-sv-calc">
+            <b>Average of daily rates</b>
+            <code>(2 × 1.0% + 29 × 3.2%) / 31</code>
+            <div className="rf-sv-bad">3.1% ✗</div>
+            <small>Every day gets the same weight.</small>
+          </div>
+          <div className="rf-sv-calc">
+            <b>Total orders / total sessions</b>
+            <code>10,880 / 450,000</code>
+            <div className="rf-sv-ok">2.4% ✓</div>
+            <small>What accounting computes.</small>
+          </div>
+        </section>
+        <section>
+          <strong className="rf-sv-title">Define the ratio, not the result</strong>
+          <div className="rf-sv-pair">
+            <div className="rf-sv-stack">
+              <pre>
+                <code>
+                  {"name: conversion_rate\ntype: ratio\nnumerator: orders\ndenominator: sessions"}
+                </code>
+              </pre>
+              <small>Both are summed at the level the user picks, then divided.</small>
+            </div>
+            <div className="rf-sv-card">
+              <b>Distinct counts</b>
+              <small>C-1077 buys on 3 days · illustrative</small>
+              <code>Daily buyers add to 3</code>
+              <code>Monthly distinct buyers = 1</code>
+            </div>
+          </div>
+        </section>
+      </div>
+    </Fig>
+  ),
+  "sv-import-vs-direct": ({ n }) => (
+    <Fig
+      n={n}
+      caption={{
+        vi: "Import nhanh nhưng dừng ở lần refresh 06:00; DirectQuery mới nhưng mỗi lần mở là 12 query; composite import lịch sử và chỉ query trực tiếp bảng hôm nay.",
+        en: "Import is fast but stops at the 06:00 refresh; DirectQuery is fresh but every open sends 12 queries; composite imports history and queries only today live.",
+      }}
+    >
+      <div className="rf-sv-reading">
+        <section>
+          <strong className="rf-sv-title">Import</strong>
+          <svg className="rf-sv-svg" viewBox="0 0 660 121" role="img">
+            <title>Import model, warehouse and report</title>
+            <defs>
+              <marker
+                id="sv-import"
+                viewBox="0 0 8 8"
+                refX="7"
+                refY="4"
+                orient="auto"
+                markerWidth="5"
+                markerHeight="5"
+              >
+                <path d="M0 0L8 4L0 8Z" fill="currentColor" />
+              </marker>
+            </defs>
+            <rect x="2" y="36" width="126" height="60" rx="4" className="rf-sv-box" />
+            <text x="65.0" y="70.0" textAnchor="middle">
+              warehouse
+            </text>
+            <rect x="537" y="36" width="120" height="60" rx="4" className="rf-sv-box" />
+            <text x="597.0" y="70.0" textAnchor="middle">
+              report
+            </text>
+            <rect x="238" y="36" width="184" height="60" rx="4" className="rf-sv-box" />
+            <text x="330.0" y="62.0" textAnchor="middle">
+              model
+            </text>
+            <text x="330.0" y="78.0" textAnchor="middle">
+              data in memory
+            </text>
+            <path d="M129 65 H235" className="rf-sv-wire" markerEnd="url(#sv-import)" />
+            <text x="182" y="20" textAnchor="middle">
+              scheduled refresh 06:00
+            </text>
+            <path d="M423 65 H534" className="rf-sv-wire" markerEnd="url(#sv-import)" />
+            <text x="482" y="113" textAnchor="middle">
+              opens instantly
+            </text>
+          </svg>
+          <div className="rf-sv-bad">At 15:00: numbers stop at 06:00.</div>
+          <small>Scheduled refresh limit: 8 per day on shared capacity, 48 on Premium.</small>
+        </section>
+        <section>
+          <strong className="rf-sv-title">DirectQuery</strong>
+          <svg className="rf-sv-svg" viewBox="0 0 660 121" role="img">
+            <title>DirectQuery model, warehouse and report</title>
+            <defs>
+              <marker
+                id="sv-direct"
+                viewBox="0 0 8 8"
+                refX="7"
+                refY="4"
+                orient="auto"
+                markerWidth="5"
+                markerHeight="5"
+              >
+                <path d="M0 0L8 4L0 8Z" fill="currentColor" />
+              </marker>
+            </defs>
+            <rect x="2" y="36" width="126" height="60" rx="4" className="rf-sv-box" />
+            <text x="65.0" y="70.0" textAnchor="middle">
+              warehouse
+            </text>
+            <rect x="537" y="36" width="120" height="60" rx="4" className="rf-sv-box" />
+            <text x="597.0" y="70.0" textAnchor="middle">
+              report
+            </text>
+            <rect x="238" y="36" width="184" height="60" rx="4" className="rf-sv-box" />
+            <text x="330.0" y="62.0" textAnchor="middle">
+              model
+            </text>
+            <text x="330.0" y="78.0" textAnchor="middle">
+              metadata only
+            </text>
+            <path d="M537 40.0 H425" className="rf-sv-thin" markerEnd="url(#sv-direct)" />
+            <path d="M238 40.0 H131" className="rf-sv-thin" markerEnd="url(#sv-direct)" />
+            <path d="M537 44.6 H425" className="rf-sv-thin" markerEnd="url(#sv-direct)" />
+            <path d="M238 44.6 H131" className="rf-sv-thin" markerEnd="url(#sv-direct)" />
+            <path d="M537 49.2 H425" className="rf-sv-thin" markerEnd="url(#sv-direct)" />
+            <path d="M238 49.2 H131" className="rf-sv-thin" markerEnd="url(#sv-direct)" />
+            <path d="M537 53.8 H425" className="rf-sv-thin" markerEnd="url(#sv-direct)" />
+            <path d="M238 53.8 H131" className="rf-sv-thin" markerEnd="url(#sv-direct)" />
+            <path d="M537 58.4 H425" className="rf-sv-thin" markerEnd="url(#sv-direct)" />
+            <path d="M238 58.4 H131" className="rf-sv-thin" markerEnd="url(#sv-direct)" />
+            <path d="M537 63.0 H425" className="rf-sv-thin" markerEnd="url(#sv-direct)" />
+            <path d="M238 63.0 H131" className="rf-sv-thin" markerEnd="url(#sv-direct)" />
+            <path d="M537 67.6 H425" className="rf-sv-thin" markerEnd="url(#sv-direct)" />
+            <path d="M238 67.6 H131" className="rf-sv-thin" markerEnd="url(#sv-direct)" />
+            <path
+              d="M537 72.19999999999999 H425"
+              className="rf-sv-thin"
+              markerEnd="url(#sv-direct)"
+            />
+            <path
+              d="M238 72.19999999999999 H131"
+              className="rf-sv-thin"
+              markerEnd="url(#sv-direct)"
+            />
+            <path d="M537 76.8 H425" className="rf-sv-thin" markerEnd="url(#sv-direct)" />
+            <path d="M238 76.8 H131" className="rf-sv-thin" markerEnd="url(#sv-direct)" />
+            <path d="M537 81.4 H425" className="rf-sv-thin" markerEnd="url(#sv-direct)" />
+            <path d="M238 81.4 H131" className="rf-sv-thin" markerEnd="url(#sv-direct)" />
+            <path d="M537 86.0 H425" className="rf-sv-thin" markerEnd="url(#sv-direct)" />
+            <path d="M238 86.0 H131" className="rf-sv-thin" markerEnd="url(#sv-direct)" />
+            <path d="M537 90.6 H425" className="rf-sv-thin" markerEnd="url(#sv-direct)" />
+            <path d="M238 90.6 H131" className="rf-sv-thin" markerEnd="url(#sv-direct)" />
+            <text x="330" y="18" textAnchor="middle">
+              12 charts = 12 queries per open
+            </text>
+          </svg>
+          <div className="rf-sv-bad">
+            Fresh at 15:00; 60 people open it a few times a day. The bill doubled.
+          </div>
+        </section>
+        <section>
+          <strong className="rf-sv-title">Composite</strong>
+          <svg className="rf-sv-svg" viewBox="0 0 660 121" role="img">
+            <title>Composite model, warehouse and report</title>
+            <defs>
+              <marker
+                id="sv-composite"
+                viewBox="0 0 8 8"
+                refX="7"
+                refY="4"
+                orient="auto"
+                markerWidth="5"
+                markerHeight="5"
+              >
+                <path d="M0 0L8 4L0 8Z" fill="currentColor" />
+              </marker>
+            </defs>
+            <rect x="2" y="36" width="126" height="60" rx="4" className="rf-sv-box" />
+            <text x="65.0" y="70.0" textAnchor="middle">
+              warehouse
+            </text>
+            <rect x="537" y="36" width="120" height="60" rx="4" className="rf-sv-box" />
+            <text x="597.0" y="70.0" textAnchor="middle">
+              report
+            </text>
+            <rect x="201" y="9" width="265" height="47" rx="4" className="rf-sv-box" />
+            <text x="333.5" y="28.5" textAnchor="middle">
+              orders_history
+            </text>
+            <text x="333.5" y="44.5" textAnchor="middle">
+              Import · refresh 06:00
+            </text>
+            <rect x="201" y="66" width="265" height="47" rx="4" className="rf-sv-green" />
+            <text x="333.5" y="85.5" textAnchor="middle">
+              orders_today
+            </text>
+            <text x="333.5" y="101.5" textAnchor="middle">
+              DirectQuery · small table
+            </text>
+            <path d="M128 51 L198 34" className="rf-sv-wire" markerEnd="url(#sv-composite)" />
+            <path d="M467 33 L534 49" className="rf-sv-wire" markerEnd="url(#sv-composite)" />
+            <path d="M537 79 L469 90" className="rf-sv-wire" markerEnd="url(#sv-composite)" />
+            <path d="M201 90 L131 79" className="rf-sv-wire" markerEnd="url(#sv-composite)" />
+          </svg>
+          <div className="rf-sv-ok">At 15:00: fast history, fresh today.</div>
+        </section>
+      </div>
+    </Fig>
+  ),
+  "sv-reverse-etl": ({ n }) => (
+    <Fig
+      n={n}
+      caption={{
+        vi: "Sync so kết quả với lần chạy trước và chỉ gửi dòng thêm, đổi, bỏ; dòng bỏ phải được gỡ ở đích, nếu không khách vẫn nhận email.",
+        en: "The sync compares with the previous run and sends only added, changed and removed rows; removed rows must leave the destination list too.",
+      }}
+    >
+      <div className="rf-sv-reading">
+        <section>
+          <strong className="rf-sv-title">Model and sync</strong>
+          <svg className="rf-sv-svg" viewBox="0 0 660 115" role="img">
+            <title>Warehouse model, sync configuration and email destination.</title>
+            <defs>
+              <marker
+                id="sv-sync"
+                viewBox="0 0 8 8"
+                refX="7"
+                refY="4"
+                orient="auto"
+                markerWidth="5"
+                markerHeight="5"
+              >
+                <path d="M0 0L8 4L0 8Z" fill="currentColor" />
+              </marker>
+            </defs>
+            <rect x="2" y="13" width="215" height="86" rx="4" className="rf-sv-box" />
+            <text x="109.5" y="44.0" textAnchor="middle">
+              warehouse · at_risk_customers
+            </text>
+            <text x="109.5" y="60.0" textAnchor="middle">
+              primary key: customer_id
+            </text>
+            <text x="109.5" y="76.0" textAnchor="middle">
+              ≥ 3 orders, none in 60 days
+            </text>
+            <path d="M218 54 H249" className="rf-sv-wire" markerEnd="url(#sv-sync)" />
+            <rect x="252" y="4" width="262" height="104" rx="4" className="rf-sv-box" />
+            <text x="383.0" y="36.0" textAnchor="middle">
+              sync · mode: upsert
+            </text>
+            <text x="383.0" y="52.0" textAnchor="middle">
+              customer_id maps to contact id
+            </text>
+            <text x="383.0" y="68.0" textAnchor="middle">
+              email maps to email
+            </text>
+            <text x="383.0" y="84.0" textAnchor="middle">
+              schedule: after the dbt run
+            </text>
+            <path d="M515 54 H546" className="rf-sv-wire" markerEnd="url(#sv-sync)" />
+            <rect x="549" y="28" width="109" height="52" rx="4" className="rf-sv-box" />
+            <text x="603.5" y="58.0" textAnchor="middle">
+              email tool
+            </text>
+          </svg>
+        </section>
+        <section>
+          <strong className="rf-sv-title">Compare with the previous run</strong>
+          <small>Customer IDs and emails · illustrative</small>
+          <div className="rf-sv-compare">
+            <table className="rf-grid rf-sv-table">
+              <caption>Previous run</caption>
+              <thead>
+                <tr>
+                  <th scope="col">customer_id</th>
+                  <th scope="col">email</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>C-101</td>
+                  <td>lan@…</td>
+                </tr>
+                <tr>
+                  <td>C-102</td>
+                  <td>minh.old@…</td>
+                </tr>
+                <tr>
+                  <td>C-103</td>
+                  <td>an@…</td>
+                </tr>
+                <tr>
+                  <td>C-104</td>
+                  <td>ha@…</td>
+                </tr>
+              </tbody>
+            </table>
+            <div className="rf-sv-delta">
+              <b>Change set</b>
+              <div className="rf-sv-ok">C-105 · + added</div>
+              <div className="rf-sv-changed">C-102 · ~ changed (email)</div>
+              <div className="rf-sv-bad">C-103 · − removed</div>
+              <div className="rf-sv-bad">C-104 · − removed (bought again)</div>
+              <div className="rf-sv-muted">C-101 · = unchanged, not sent</div>
+            </div>
+            <table className="rf-grid rf-sv-table">
+              <caption>Current run</caption>
+              <thead>
+                <tr>
+                  <th scope="col">customer_id</th>
+                  <th scope="col">email</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>C-101</td>
+                  <td>lan@…</td>
+                </tr>
+                <tr>
+                  <td>C-102</td>
+                  <td>minh.new@…</td>
+                </tr>
+                <tr>
+                  <td>C-105</td>
+                  <td>mai@…</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+        <section>
+          <strong className="rf-sv-title">What reaches the destination</strong>
+          <svg className="rf-sv-svg" viewBox="0 0 660 128" role="img">
+            <title>Three separate routes apply added, changed and removed records.</title>
+            <defs>
+              <marker
+                id="sv-delivery"
+                viewBox="0 0 8 8"
+                refX="7"
+                refY="4"
+                orient="auto"
+                markerWidth="5"
+                markerHeight="5"
+              >
+                <path d="M0 0L8 4L0 8Z" fill="currentColor" />
+              </marker>
+            </defs>
+            <rect x="2" y="8" width="127" height="111" rx="4" className="rf-sv-box" />
+            <text x="65.5" y="67.5" textAnchor="middle">
+              Change set
+            </text>
+            <rect x="529" y="8" width="129" height="111" rx="4" className="rf-sv-box" />
+            <text x="593.5" y="67.5" textAnchor="middle">
+              email tool
+            </text>
+            <path d="M130 24 H163" className="rf-sv-wire" markerEnd="url(#sv-delivery)" />
+            <rect x="167" y="9" width="317" height="30" rx="4" className="rf-sv-box" />
+            <text x="325.5" y="28.0" textAnchor="middle">
+              + add to list
+            </text>
+            <path d="M485 24 H526" className="rf-sv-wire" markerEnd="url(#sv-delivery)" />
+            <path d="M130 62 H163" className="rf-sv-wire" markerEnd="url(#sv-delivery)" />
+            <rect x="167" y="47" width="317" height="30" rx="4" className="rf-sv-box" />
+            <text x="325.5" y="66.0" textAnchor="middle">
+              ~ update contact
+            </text>
+            <path d="M485 62 H526" className="rf-sv-wire" markerEnd="url(#sv-delivery)" />
+            <path d="M130 101 H163" className="rf-sv-wire" markerEnd="url(#sv-delivery)" />
+            <rect x="167" y="86" width="317" height="30" rx="4" className="rf-sv-green" />
+            <text x="325.5" y="105.0" textAnchor="middle">
+              − remove from win-back list
+            </text>
+            <path d="M485 101 H526" className="rf-sv-wire" markerEnd="url(#sv-delivery)" />
+          </svg>
+          <small>Skip removal and returning customers keep getting win-back emails.</small>
+          <div className="rf-sv-layer">
+            First run: 50,000 added · A later hour: about 200 changed rows sent, not 50,000.
+          </div>
+        </section>
+      </div>
+    </Fig>
+  ),
+  "sv-cache-layers": ({ n }) => (
+    <Fig
+      n={n}
+      caption={{
+        vi: "60 lần mở là 60 lần quét cùng một kết quả; ba tầng cache đều giữ được kết quả, nhưng refresh phải chạy sau pipeline và dashboard phải ghi cập nhật lúc nào.",
+        en: "60 opens mean 60 scans for the same result; any of three layers can keep it, but the refresh must follow the pipeline and the dashboard must say when it was updated.",
+      }}
+    >
+      <div className="rf-sv-reading">
+        <section>
+          <strong className="rf-sv-title">The repeated query</strong>
+          <svg className="rf-sv-svg" viewBox="0 0 660 89" role="img">
+            <title>Sixty dashboard opens scan the same fact table.</title>
+            <defs>
+              <marker
+                id="sv-scan"
+                viewBox="0 0 8 8"
+                refX="7"
+                refY="4"
+                orient="auto"
+                markerWidth="5"
+                markerHeight="5"
+              >
+                <path d="M0 0L8 4L0 8Z" fill="currentColor" />
+              </marker>
+            </defs>
+            <circle cx="10" cy="23" r="2.2" className="rf-sv-dot" />
+            <circle cx="17" cy="23" r="2.2" className="rf-sv-dot" />
+            <circle cx="24" cy="23" r="2.2" className="rf-sv-dot" />
+            <circle cx="31" cy="23" r="2.2" className="rf-sv-dot" />
+            <circle cx="38" cy="23" r="2.2" className="rf-sv-dot" />
+            <circle cx="45" cy="23" r="2.2" className="rf-sv-dot" />
+            <circle cx="52" cy="23" r="2.2" className="rf-sv-dot" />
+            <circle cx="59" cy="23" r="2.2" className="rf-sv-dot" />
+            <circle cx="66" cy="23" r="2.2" className="rf-sv-dot" />
+            <circle cx="73" cy="23" r="2.2" className="rf-sv-dot" />
+            <circle cx="10" cy="30" r="2.2" className="rf-sv-dot" />
+            <circle cx="17" cy="30" r="2.2" className="rf-sv-dot" />
+            <circle cx="24" cy="30" r="2.2" className="rf-sv-dot" />
+            <circle cx="31" cy="30" r="2.2" className="rf-sv-dot" />
+            <circle cx="38" cy="30" r="2.2" className="rf-sv-dot" />
+            <circle cx="45" cy="30" r="2.2" className="rf-sv-dot" />
+            <circle cx="52" cy="30" r="2.2" className="rf-sv-dot" />
+            <circle cx="59" cy="30" r="2.2" className="rf-sv-dot" />
+            <circle cx="66" cy="30" r="2.2" className="rf-sv-dot" />
+            <circle cx="73" cy="30" r="2.2" className="rf-sv-dot" />
+            <circle cx="10" cy="37" r="2.2" className="rf-sv-dot" />
+            <circle cx="17" cy="37" r="2.2" className="rf-sv-dot" />
+            <circle cx="24" cy="37" r="2.2" className="rf-sv-dot" />
+            <circle cx="31" cy="37" r="2.2" className="rf-sv-dot" />
+            <circle cx="38" cy="37" r="2.2" className="rf-sv-dot" />
+            <circle cx="45" cy="37" r="2.2" className="rf-sv-dot" />
+            <circle cx="52" cy="37" r="2.2" className="rf-sv-dot" />
+            <circle cx="59" cy="37" r="2.2" className="rf-sv-dot" />
+            <circle cx="66" cy="37" r="2.2" className="rf-sv-dot" />
+            <circle cx="73" cy="37" r="2.2" className="rf-sv-dot" />
+            <circle cx="10" cy="44" r="2.2" className="rf-sv-dot" />
+            <circle cx="17" cy="44" r="2.2" className="rf-sv-dot" />
+            <circle cx="24" cy="44" r="2.2" className="rf-sv-dot" />
+            <circle cx="31" cy="44" r="2.2" className="rf-sv-dot" />
+            <circle cx="38" cy="44" r="2.2" className="rf-sv-dot" />
+            <circle cx="45" cy="44" r="2.2" className="rf-sv-dot" />
+            <circle cx="52" cy="44" r="2.2" className="rf-sv-dot" />
+            <circle cx="59" cy="44" r="2.2" className="rf-sv-dot" />
+            <circle cx="66" cy="44" r="2.2" className="rf-sv-dot" />
+            <circle cx="73" cy="44" r="2.2" className="rf-sv-dot" />
+            <circle cx="10" cy="51" r="2.2" className="rf-sv-dot" />
+            <circle cx="17" cy="51" r="2.2" className="rf-sv-dot" />
+            <circle cx="24" cy="51" r="2.2" className="rf-sv-dot" />
+            <circle cx="31" cy="51" r="2.2" className="rf-sv-dot" />
+            <circle cx="38" cy="51" r="2.2" className="rf-sv-dot" />
+            <circle cx="45" cy="51" r="2.2" className="rf-sv-dot" />
+            <circle cx="52" cy="51" r="2.2" className="rf-sv-dot" />
+            <circle cx="59" cy="51" r="2.2" className="rf-sv-dot" />
+            <circle cx="66" cy="51" r="2.2" className="rf-sv-dot" />
+            <circle cx="73" cy="51" r="2.2" className="rf-sv-dot" />
+            <circle cx="10" cy="58" r="2.2" className="rf-sv-dot" />
+            <circle cx="17" cy="58" r="2.2" className="rf-sv-dot" />
+            <circle cx="24" cy="58" r="2.2" className="rf-sv-dot" />
+            <circle cx="31" cy="58" r="2.2" className="rf-sv-dot" />
+            <circle cx="38" cy="58" r="2.2" className="rf-sv-dot" />
+            <circle cx="45" cy="58" r="2.2" className="rf-sv-dot" />
+            <circle cx="52" cy="58" r="2.2" className="rf-sv-dot" />
+            <circle cx="59" cy="58" r="2.2" className="rf-sv-dot" />
+            <circle cx="66" cy="58" r="2.2" className="rf-sv-dot" />
+            <circle cx="73" cy="58" r="2.2" className="rf-sv-dot" />
+            <text x="41" y="81" textAnchor="middle">
+              60 opens
+            </text>
+            <path d="M83 44 H120" className="rf-sv-wire" markerEnd="url(#sv-scan)" />
+            <rect x="123" y="13" width="193" height="65" rx="4" className="rf-sv-box" />
+            <text x="219.5" y="41.5" textAnchor="middle">
+              fact_order_line
+            </text>
+            <text x="219.5" y="57.5" textAnchor="middle">
+              2 years · ≈ 10M rows
+            </text>
+            <path d="M319 44 H392" className="rf-sv-thick" markerEnd="url(#sv-scan)" />
+            <text x="356" y="30" textAnchor="middle">
+              scan
+            </text>
+            <rect x="397" y="13" width="258" height="65" rx="4" className="rf-sv-box" />
+            <text x="526.0" y="41.5" textAnchor="middle">
+              ≈ 4,000 result rows
+            </text>
+            <text x="526.0" y="57.5" textAnchor="middle">
+              730 days × 5 channels
+            </text>
+          </svg>
+          <small>60 opens at 08:00 · 60 identical scans · 15 s each</small>
+        </section>
+        <section>
+          <strong className="rf-sv-title">Three places to keep the result</strong>
+          <table className="rf-grid rf-sv-table">
+            <caption>Warehouse result cache</caption>
+            <thead>
+              <tr>
+                <th scope="col">kept where</th>
+                <th scope="col">reused when</th>
+                <th scope="col">refreshed by</th>
+                <th scope="col">stale when</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Warehouse · 24 h</td>
+                <td>Same SQL + same data</td>
+                <td>Automatic</td>
+                <td>Data change: miss</td>
+              </tr>
+            </tbody>
+          </table>
+          <table className="rf-grid rf-sv-table">
+            <caption>Materialized view</caption>
+            <thead>
+              <tr>
+                <th scope="col">kept where</th>
+                <th scope="col">reused when</th>
+                <th scope="col">refreshed by</th>
+                <th scope="col">stale when</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Stored ≈ 4,000 rows</td>
+                <td>Query on the view</td>
+                <td>REFRESH MATERIALIZED VIEW</td>
+                <td>Until next refresh</td>
+              </tr>
+            </tbody>
+          </table>
+          <table className="rf-grid rf-sv-table">
+            <caption>Semantic-layer pre-aggregation</caption>
+            <thead>
+              <tr>
+                <th scope="col">kept where</th>
+                <th scope="col">reused when</th>
+                <th scope="col">refreshed by</th>
+                <th scope="col">stale when</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Cube summary table</td>
+                <td>Query matches rollup</td>
+                <td>Rollup refresh rule</td>
+                <td>Until rebuilt</td>
+              </tr>
+            </tbody>
+          </table>
+          <small>
+            Aggregate awareness: Cube uses a matching summary table to answer the query.
+          </small>
+        </section>
+        <section>
+          <strong className="rf-sv-title">The stale trap</strong>
+          <svg className="rf-sv-svg" viewBox="0 0 660 230" role="img">
+            <title>The first refresh races a late dbt run. The second waits for completion.</title>
+            <defs>
+              <marker
+                id="sv-clock"
+                viewBox="0 0 8 8"
+                refX="7"
+                refY="4"
+                orient="auto"
+                markerWidth="5"
+                markerHeight="5"
+              >
+                <path d="M0 0L8 4L0 8Z" fill="currentColor" />
+              </marker>
+            </defs>
+            <text x="4" y="14" textAnchor="start">
+              Late pipeline · illustrative times
+            </text>
+            <rect x="6" y="25" width="401" height="22" rx="4" className="rf-sv-box" />
+            <text x="205" y="41" textAnchor="middle">
+              dbt run · late
+            </text>
+            <rect x="239" y="57" width="163" height="25" rx="4" className="rf-sv-red" />
+            <text x="320.5" y="73.5" textAnchor="middle">
+              07:50 view refresh
+            </text>
+            <path d="M7 96 H645" className="rf-sv-wire" markerEnd="url(#sv-clock)" />
+            <text x="7" y="114" textAnchor="start">
+              07:00
+            </text>
+            <text x="408" y="114" textAnchor="middle">
+              08:10 · dbt finishes
+            </text>
+            <text x="647" y="114" textAnchor="end">
+              morning
+            </text>
+            <text x="4" y="144" textAnchor="start">
+              Dashboard misses yesterday; nobody knows.
+            </text>
+            <text x="4" y="178" textAnchor="start">
+              Refresh after dbt · illustrative times
+            </text>
+            <rect x="5" y="188" width="177" height="35" rx="4" className="rf-sv-box" />
+            <text x="93.5" y="209.5" textAnchor="middle">
+              dbt run ends 08:10
+            </text>
+            <path d="M184 205 H209" className="rf-sv-wire" markerEnd="url(#sv-clock)" />
+            <rect x="212" y="188" width="219" height="35" rx="4" className="rf-sv-box" />
+            <text x="321.5" y="209.5" textAnchor="middle">
+              refresh: pipeline’s last step
+            </text>
+            <path d="M433 205 H456" className="rf-sv-wire" markerEnd="url(#sv-clock)" />
+            <rect x="459" y="188" width="197" height="35" rx="4" className="rf-sv-green" />
+            <text x="557.5" y="209.5" textAnchor="middle">
+              dashboard: updated at 08:15
+            </text>
+          </svg>
+        </section>
+      </div>
+    </Fig>
+  ),
+  ...PL_CS_FIGURES,
 };
 
 /** The figure a reading names, or nothing for a name that does not exist. */

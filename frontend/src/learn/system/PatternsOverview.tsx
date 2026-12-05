@@ -260,9 +260,8 @@ export function Overview({ lang, libraryHref }: { lang: ContentLang; libraryHref
           </Figure>
           {L(
             <p>
-              Thử đi chậm qua sự cố ở giữa, vì nó cho thấy vì sao những vấn đề này khó nhận ra.
-              Không có dòng code nào sai. Job tính đúng, retry cũng tính đúng. Vấn đề nằm ở thứ tự
-              các sự kiện:
+              Cả hai lần chạy đều tính đúng doanh thu ngày 15/11. Vì sao báo cáo lại ghi nhận doanh
+              thu gấp đôi? Hãy theo dõi những gì xảy ra sau lần ghi đầu tiên.
             </p>,
             <p>
               Walk slowly through the middle failure, because it shows why these problems are hard
@@ -312,8 +311,8 @@ export function Overview({ lang, libraryHref }: { lang: ContentLang; libraryHref
                   tone: "risk",
                   what: L(
                     <>
-                      Airflow retry. Lần chạy hai tính ra đúng con số cũ và <em>append</em> thêm lần
-                      nữa.
+                      Airflow cho chạy lại tác vụ. Lần chạy thứ hai tính ra cùng số tiền rồi ghi
+                      thêm một dòng doanh thu cho ngày 15/11.
                     </>,
                     <>
                       Airflow retries. The second run computes the same number and <em>appends</em>{" "}

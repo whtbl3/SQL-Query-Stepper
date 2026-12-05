@@ -10459,5 +10459,5073 @@
     ]
    }
   ]
+ },
+ "sys-mo-norm-1": {
+  "explain": {
+   "vi": "Nguyên nhân là số điện thoại được chép vào 37 dòng. Muốn đổi thì phải sửa đủ cả 37, sót một là dữ liệu mâu thuẫn. Tách khách ra bảng `customers` để mỗi thông tin chỉ nằm ở một dòng. Đơn hàng chỉ giữ `customer_id`. Kết quả: sửa một lần là đúng ở mọi nơi, và các cột khác của khách cũng hết bị lỗi này."
+  },
+  "tradeoff": {
+   "vi": "Đọc một đơn hàng kèm tên khách giờ phải join hai bảng. Với ứng dụng bán hàng, mỗi lần chỉ đọc vài dòng theo khóa, nên phép join này rẻ."
+  },
+  "changes_when": {
+   "vi": "Nếu bảng chỉ dùng để phân tích và không bao giờ sửa tay, việc chép thông tin khách vào bảng lớn lại có thể chấp nhận được, vì không còn ai sửa sót."
+  },
+  "follow_up": {
+   "vi": "Sau khi tách bảng, làm sao để không ai xóa một khách vẫn còn đơn hàng?"
+  },
+  "spoken": {
+   "vi": "Lỗi này là update anomaly. Số điện thoại bị chép vào nhiều dòng nên sửa thiếu một dòng là dữ liệu mâu thuẫn. Em sẽ tách thông tin khách ra bảng customers, mỗi khách một dòng, còn bảng đơn hàng chỉ giữ customer_id. Như vậy đổi số điện thoại chỉ sửa một dòng. Các cột khác của khách cũng được sửa theo cách đó luôn. Đổi lại thì đọc đơn kèm tên khách phải join, nhưng ở hệ thống bán hàng phép join này rẻ."
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Nhận ra update anomaly và cách chia bảng để loại bỏ nó."
+  },
+  "tags": [
+   "topic:normalization",
+   "tool:postgresql"
+  ],
+  "correct": [
+   0
+  ],
+  "why": [
+   {
+    "vi": "Mỗi thông tin của khách chỉ còn ở một chỗ, nên sửa một lần là mọi đơn đều thấy giá trị mới. Cách này áp dụng cho mọi cột của khách, đúng yêu cầu sửa tận gốc."
+   },
+   {
+    "vi": "Dữ liệu vẫn lặp 37 lần. Trigger chỉ che lỗi cho một cột, phải viết thêm cho từng cột khác, và so theo tên sẽ sai khi hai khách trùng tên."
+   },
+   {
+    "vi": "Báo cáo này có thể ra một số, nhưng các dòng cũ vẫn mang số cũ. Câu query khác hay người khác đọc bảng vẫn thấy hai số, nên lỗi gốc vẫn còn."
+   },
+   {
+    "vi": "Index làm câu UPDATE chạy nhanh hơn, nhưng không làm dữ liệu hết lặp. Lần sửa tay sau vẫn có thể sót dòng."
+   }
+  ]
+ },
+ "sys-mo-norm-2": {
+  "explain": {
+   "vi": "2NF yêu cầu mọi cột không phải khóa phụ thuộc vào toàn bộ khóa. `product_name` chỉ phụ thuộc vào `product_id`, nên chuyển sang `products`. `unit_price` trông giống thông tin sản phẩm, nhưng thực ra là giá của từng lần mua. Nó phụ thuộc vào cả đơn hàng lẫn sản phẩm. Giữ nó ở `order_lines` thì doanh thu cũ không đổi khi giá niêm yết đổi."
+  },
+  "tradeoff": {
+   "vi": "Hai cột giá trùng tên dễ gây nhầm. Nên đặt tên rõ, ví dụ `list_price` trong `products` và `paid_unit_price` trong `order_lines`."
+  },
+  "changes_when": {
+   "vi": "Nếu cửa hàng không bao giờ đổi giá và không có giảm giá theo đơn, hai cột giá luôn bằng nhau. Khi đó vẫn nên giữ giá theo đơn, vì điều kiện này hiếm khi đúng lâu."
+  },
+  "follow_up": {
+   "vi": "Nếu đơn có mã giảm giá áp cho cả đơn, bạn lưu khoản giảm đó ở bảng nào?"
+  },
+  "spoken": {
+   "vi": "Em chuyển product_name sang bảng products, vì nó chỉ phụ thuộc vào product_id, tức là partial dependency. Còn unit_price thì em giữ lại, vì đó là giá khách trả cho đơn này, không phải giá đang niêm yết. Nếu chuyển nó đi thì khi marketing tăng giá, doanh thu các tháng trước sẽ bị tính lại theo giá mới. Em sẽ đặt tên rõ, kiểu paid_unit_price, để không ai nhầm với list_price."
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Áp dụng 2NF và phân biệt giá hiện tại với giá lúc mua."
+  },
+  "tags": [
+   "topic:normalization",
+   "topic:2nf"
+  ],
+  "correct": [
+   1
+  ],
+  "why": [
+   {
+    "vi": "`unit_price` ở đây là giá lúc mua, nó phụ thuộc vào cả đơn hàng. Chuyển nó đi thì doanh thu cũ sẽ tính theo giá mới, trái yêu cầu của kế toán."
+   },
+   {
+    "vi": "`product_name` chỉ phụ thuộc vào `product_id`, đó là partial dependency nên phải chuyển đi. `unit_price` là giá của từng đơn, phụ thuộc vào cả khóa, nên ở lại. Doanh thu cũ không đổi khi giá niêm yết đổi."
+   },
+   {
+    "vi": "`product_name` vẫn lặp ở mọi dòng của cùng sản phẩm, nên đổi tên sản phẩm vẫn phải sửa nhiều chỗ. Bảng chưa đạt 2NF."
+   },
+   {
+    "vi": "Cách này đạt 2NF cho `product_name`, nhưng doanh thu tháng trước sẽ tính theo giá 2.090.000 mới. Đây đúng là điều kế toán không cho phép."
+   }
+  ]
+ },
+ "sys-mo-norm-3": {
+  "explain": {
+   "vi": "Báo cáo chậm không phải vì 3NF sai. Nó chậm vì việc quét vài triệu dòng đang chạy chung máy với luồng đặt hàng. Database bán hàng nên giữ normalize để ghi an toàn. Việc phân tích chuyển sang một hệ thống riêng, nơi dữ liệu được denormalize để đọc nhanh. Như vậy CPU của primary không bị báo cáo chiếm."
+  },
+  "tradeoff": {
+   "vi": "Có thêm một hệ thống phải vận hành, và báo cáo chậm hơn dữ liệu thật một khoảng, tùy cách chép dữ liệu sang."
+  },
+  "changes_when": {
+   "vi": "Nếu dữ liệu nhỏ và báo cáo chỉ chạy một lần mỗi đêm, một read replica có thể đủ, chưa cần hệ thống phân tích riêng."
+  },
+  "follow_up": {
+   "vi": "Dữ liệu nên được chép sang hệ thống phân tích bằng cách nào để không làm chậm primary?"
+  },
+  "spoken": {
+   "vi": "Em không thêm city vào bảng orders. Vấn đề không nằm ở 3NF mà ở chỗ báo cáo nặng đang chạy chung với luồng đặt hàng. Em giữ database bán hàng normalize, rồi chép dữ liệu sang một hệ thống phân tích riêng và denormalize ở đó. Materialized view trên primary nghe hợp lý, nhưng refresh liên tục thì vẫn là câu join nặng chạy trên primary. Đổi lại là thêm một hệ thống và dữ liệu báo cáo sẽ trễ một chút."
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Quyết định denormalize ở đâu khi hệ thống ghi và hệ thống đọc tranh tài nguyên."
+  },
+  "tags": [
+   "topic:normalization",
+   "topic:denormalization",
+   "tool:postgresql"
+  ],
+  "correct": [
+   2
+  ],
+  "why": [
+   {
+    "vi": "Database bán hàng lại có dữ liệu lặp, và mỗi lần khách đổi địa chỉ, trigger phải sửa hàng loạt đơn ngay trên primary. Báo cáo vẫn quét vài triệu dòng trên primary."
+   },
+   {
+    "vi": "View giúp báo cáo đọc nhanh hơn. Nhưng refresh mỗi phút nghĩa là chạy đúng câu join nặng đó trên primary 60 lần một giờ, trong khi CPU đã 70%."
+   },
+   {
+    "vi": "Luồng đặt hàng giữ thiết kế an toàn cho việc ghi, còn việc quét và join chuyển sang máy khác. Denormalize vẫn được dùng, nhưng ở đúng chỗ, và còn ngân sách cho việc này."
+   },
+   {
+    "vi": "Mất foreign key thì dữ liệu dễ sai, ví dụ đơn trỏ tới khách không tồn tại. Báo cáo vẫn quét vài triệu dòng trên primary."
+   }
+  ]
+ },
+ "sys-mo-olap-1": {
+  "explain": {
+   "vi": "Cách phân biệt nhanh nhất là nhìn số dòng mỗi việc đụng tới. Ba việc đầu chỉ đọc hoặc ghi một vài dòng theo khóa, và có người đang chờ. Đó là OLTP. Việc tính doanh thu 24 tháng quét rất nhiều dòng rồi tổng hợp, chạy vài giây cũng được. Đó là OLAP. Chuyển nó đi thì database bán hàng không phải gánh câu query nặng."
+  },
+  "tradeoff": {
+   "vi": "Báo cáo trên hệ thống phân tích sẽ trễ hơn dữ liệu thật một khoảng, tùy lịch chép dữ liệu."
+  },
+  "changes_when": {
+   "vi": "Nếu cửa hàng còn rất nhỏ, vài nghìn đơn, câu tổng hợp chạy dưới một giây và có thể tạm chạy trên một read replica."
+  },
+  "follow_up": {
+   "vi": "Báo cáo này cần dữ liệu mới tới mức nào? Câu trả lời ảnh hưởng gì tới cách chép dữ liệu?"
+  },
+  "spoken": {
+   "vi": "Em nhìn số dòng mỗi việc đụng tới. Trừ tồn kho, tra trạng thái đơn, ghi thanh toán đều chỉ vài dòng theo khóa và có người đang chờ, nên là OLTP. Tính doanh thu 24 tháng thì quét hàng triệu dòng rồi cộng theo nhóm, đó là OLAP. Em sẽ chuyển việc đó sang hệ thống phân tích để database bán hàng không bị chậm."
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Phân biệt việc kiểu OLTP với việc kiểu OLAP qua cách đọc ghi dữ liệu."
+  },
+  "tags": [
+   "topic:oltp",
+   "topic:olap"
+  ],
+  "correct": [
+   3
+  ],
+  "why": [
+   {
+    "vi": "Việc này ghi vài dòng theo khóa và phải xong ngay trong lúc khách chờ. Đây là việc giao dịch, phải ở lại PostgreSQL."
+   },
+   {
+    "vi": "Chỉ đọc một dòng theo khóa, khách đang chờ kết quả. Đây là việc giao dịch."
+   },
+   {
+    "vi": "Ghi một dòng và cần đúng tuyệt đối. Đây là việc giao dịch, không phải phân tích."
+   },
+   {
+    "vi": "Câu này quét hàng triệu dòng của hai năm rồi cộng theo nhóm. Đây đúng là việc phân tích, nên chuyển sang hệ thống riêng."
+   }
+  ]
+ },
+ "sys-mo-olap-2": {
+  "explain": {
+   "vi": "Bài toán chỉ có một nguồn, chỉ cần trạng thái hiện tại, và ngân sách nhỏ. Read replica là bản sao chỉ đọc, chạy báo cáo trên đó thì primary không bị chiếm CPU. Kho phân tích riêng là cần thiết khi phải gộp nhiều nguồn hoặc giữ lịch sử. Hai điều đó chưa có ở đây."
+  },
+  "tradeoff": {
+   "vi": "Replica vẫn có cấu trúc bảng của OLTP, nên báo cáo vẫn phải join nhiều bảng. Replica cũng có thể trễ vài giây so với primary."
+  },
+  "changes_when": {
+   "vi": "Khi cửa hàng thêm nguồn thứ hai, ví dụ dữ liệu quảng cáo, hoặc cần biết khách ở tỉnh nào lúc mua, thì cần một kho phân tích."
+  },
+  "follow_up": {
+   "vi": "Nếu cần báo cáo theo tỉnh tại thời điểm mua hàng, read replica còn đủ không? Vì sao?"
+  },
+  "spoken": {
+   "vi": "Với một nguồn, không cần lịch sử và ngân sách nhỏ như vậy, em chọn read replica. Vấn đề thật là báo cáo chạy chung máy với đơn hàng, replica giải đúng chỗ đó. Data warehouse thì giải được nhưng quá tay so với ngân sách và một developer. Khi nào có thêm nguồn hoặc cần lịch sử thì em mới tính tới kho phân tích."
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Chọn giữa read replica và kho phân tích dựa trên nguồn, lịch sử và ngân sách."
+  },
+  "tags": [
+   "topic:oltp",
+   "topic:olap",
+   "tool:postgresql"
+  ],
+  "correct": [
+   0
+  ],
+  "why": [
+   {
+    "vi": "Một nguồn, không cần lịch sử, chi phí thấp, gần như không phải vận hành thêm gì. Báo cáo không còn tranh tài nguyên với primary, đúng vấn đề đang gặp."
+   },
+   {
+    "vi": "Cách này giải được vấn đề và còn dư. Nhưng nó vượt ngân sách và quá tải cho một developer, trong khi bài toán chỉ có một nguồn và không cần lịch sử."
+   },
+   {
+    "vi": "Cách này giảm ảnh hưởng tới đơn hàng, nhưng chủ cửa hàng cần số liệu buổi sáng. Khuyến mãi ban đêm hay chạy lại báo cáo giữa ngày vẫn gặp lỗi cũ."
+   },
+   {
+    "vi": "Mỗi đơn hàng giờ phải ghi thêm, ngay trên luồng thanh toán. Dữ liệu tổng hợp nằm trong bảng giao dịch rất dễ lệch khi có đơn bị hủy hay sửa."
+   }
+  ]
+ },
+ "sys-mo-olap-3": {
+  "explain": {
+   "vi": "Ba yêu cầu loại dần các phương án. Ba nguồn loại read replica. Mười lăm phút loại nạp hằng đêm. Không quét primary loại query trực tiếp. CDC đọc thay đổi từ log của database, nên không quét bảng mà vẫn đưa dữ liệu sang nhanh. Ở kho phân tích, dimension khách giữ lịch sử, nên biết được khách ở tỉnh nào lúc mua."
+  },
+  "tradeoff": {
+   "vi": "CDC thêm một thành phần phải vận hành và theo dõi. Thay đổi schema ở nguồn cũng cần được xử lý cẩn thận."
+  },
+  "changes_when": {
+   "vi": "Nếu yêu cầu độ trễ nới ra thành một ngày, nạp theo lịch kiểu incremental đơn giản hơn CDC và có thể đủ."
+  },
+  "follow_up": {
+   "vi": "Dimension khách giữ lịch sử tỉnh như thế nào? Bảng fact trỏ tới dòng nào của dimension?"
+  },
+  "spoken": {
+   "vi": "Em đi từ ràng buộc. Có ba nguồn nên read replica không đủ. Cần 15 phút nên nạp hằng đêm không đủ. Không được quét primary nên không query thẳng. Em dùng CDC đọc log của PostgreSQL để đưa thay đổi sang kho phân tích, nạp API và file theo lịch. Trong kho, em dựng star schema, dimension khách giữ lịch sử tỉnh để trả lời được câu hỏi theo thời điểm mua. Cái giá là phải vận hành CDC và xử lý thay đổi schema."
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Thiết kế đường đi từ OLTP sang OLAP khi có nhiều nguồn, cần lịch sử và độ trễ thấp."
+  },
+  "tags": [
+   "topic:olap",
+   "pattern:change-data-capture",
+   "pattern:incremental-loader"
+  ],
+  "correct": [
+   2
+  ],
+  "why": [
+   {
+    "vi": "Replica chỉ có trạng thái hiện tại của một database, nên khách đổi tỉnh là mất tỉnh cũ. Ghép API và file lúc chạy query vừa chậm vừa khó đúng."
+   },
+   {
+    "vi": "Gộp được ba nguồn và có thể giữ lịch sử, nhưng dữ liệu chỉ mới mỗi ngày một lần. Yêu cầu 15 phút không đạt, và dump toàn bộ là một lần quét lớn trên primary."
+   },
+   {
+    "vi": "CDC đọc log nên không quét bảng trên primary và đưa thay đổi sang trong vài phút. Kho phân tích gộp được ba nguồn, và dimension giữ lịch sử trả lời được câu hỏi theo tỉnh lúc mua."
+   },
+   {
+    "vi": "Câu query quét lớn chạy thẳng lên primary, đúng điều bị cấm. Database bán hàng cũng không giữ tỉnh cũ của khách."
+   }
+  ]
+ },
+ "sys-mo-star-1": {
+  "explain": {
+   "vi": "Bảng fact chỉ chứa khóa trỏ tới dimension và các số đo. Các cột mô tả dùng để lọc và nhóm thì nằm ở dimension. Nhóm hàng mô tả sản phẩm, nên đặt trong `dim_product`. Trong star schema, dimension được denormalize, nên tên nhóm hàng nằm ngay trên dòng sản phẩm và chỉ cần join một bước."
+  },
+  "tradeoff": {
+   "vi": "Tên nhóm hàng lặp lại trên mọi sản phẩm cùng nhóm. Điều này chấp nhận được vì `dim_product` chỉ có vài nghìn dòng và được nạp bằng pipeline."
+  },
+  "changes_when": {
+   "vi": "Nếu một sản phẩm thuộc nhiều nhóm cùng lúc, một cột không đủ. Khi đó cần thiết kế khác, ví dụ bảng nối giữa sản phẩm và nhóm."
+  },
+  "follow_up": {
+   "vi": "Nếu team đổi tên nhóm hàng, doanh thu tháng trước nên hiện tên cũ hay tên mới?"
+  },
+  "spoken": {
+   "vi": "Em đặt category_name trong dim_product. Nó là mô tả của sản phẩm, không phải số đo, nên không thuộc bảng fact. Em cũng không tách ra dim_category, vì như vậy là snowflake và phải join hai bước. Tên nhóm hàng có lặp lại trên nhiều sản phẩm, nhưng dimension nhỏ và do pipeline nạp, nên chấp nhận được."
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Xếp đúng cột vào bảng fact hoặc bảng dimension."
+  },
+  "tags": [
+   "topic:star-schema",
+   "topic:dimension"
+  ],
+  "correct": [
+   1
+  ],
+  "why": [
+   {
+    "vi": "Bảng fact sẽ lặp tên nhóm hàng ở hàng triệu dòng. Đổi tên nhóm hàng là phải sửa cả bảng fact, và bảng fact không còn chỉ chứa khóa với số đo."
+   },
+   {
+    "vi": "Nhóm hàng mô tả sản phẩm, nên nằm ở dimension sản phẩm. Lọc theo nhóm hàng chỉ cần join fact với `dim_product` một bước."
+   },
+   {
+    "vi": "Đây là snowflake. Lọc theo nhóm hàng phải join hai bước, trái với yêu cầu một bước."
+   },
+   {
+    "vi": "Nhóm hàng là thuộc tính của sản phẩm, không phải của ngày. Đặt ở `dim_date` thì không biết sản phẩm nào thuộc nhóm nào."
+   }
+  ]
+ },
+ "sys-mo-star-2": {
+  "explain": {
+   "vi": "Ba bảng nối tiếp nhau là snowflake dimension. Nó đúng về dữ liệu, nhưng người dùng khó tự nối nên báo cáo hay bị trống. Hierarchy cố định ba tầng thì có thể làm phẳng thành cột của `dim_product`. Kimball gọi đây là denormalized flattened dimension. Sau đó analyst chỉ cần nối fact với một bảng dimension."
+  },
+  "tradeoff": {
+   "vi": "Khi một nhóm hàng đổi tên, pipeline phải cập nhật nhiều dòng của `dim_product`. Với 8.000 dòng, việc này rất nhẹ."
+  },
+  "changes_when": {
+   "vi": "Nếu hierarchy không cố định số tầng, ví dụ cây danh mục sâu tùy ý, làm phẳng thành cột không được. Khi đó cần cấu trúc khác cho hierarchy."
+  },
+  "follow_up": {
+   "vi": "Khi một sản phẩm đổi nhóm, doanh thu cũ nên tính vào nhóm cũ hay nhóm mới? Việc này liên quan tới bài nào?"
+  },
+  "spoken": {
+   "vi": "Đây là snowflake dimension, đúng dữ liệu nhưng người dùng BI khó tự nối. Hierarchy cố định ba tầng nên em làm phẳng: đưa category_name và department_name thành cột của dim_product. Tên có lặp trên 8.000 dòng nhưng không đáng kể, đổi lại analyst chỉ nối một bảng. Nếu cây danh mục sâu tùy ý thì em mới phải nghĩ cách khác."
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Nhận ra snowflake dimension và biết khi nào nên làm phẳng."
+  },
+  "tags": [
+   "topic:star-schema",
+   "topic:snowflake-schema",
+   "tool:power-bi"
+  ],
+  "correct": [
+   3
+  ],
+  "why": [
+   {
+    "vi": "Tài liệu giúp được một phần, nhưng mỗi báo cáo mới vẫn phải nối đúng ba bảng. Người mới vào hoặc người quên sẽ lại ra báo cáo trống."
+   },
+   {
+    "vi": "Bảng fact có thêm một khóa mô tả sản phẩm, dễ lệch với `dim_product` khi sản phẩm đổi nhóm. Câu hỏi theo nhóm hàng vẫn phải đi đường vòng."
+   },
+   {
+    "vi": "View giúp một nhóm báo cáo, nhưng mô hình vẫn có hai cách đọc cùng một dữ liệu. Analyst vẫn phải biết lúc nào dùng view, lúc nào dùng bảng gốc."
+   },
+   {
+    "vi": "Đây là cách Kimball khuyên cho hierarchy cố định. Mọi thuộc tính sản phẩm nằm trên một dòng, analyst chỉ nối fact với `dim_product`. Lặp tên trên 8.000 dòng không đáng kể."
+   }
+  ]
+ },
+ "sys-mo-star-3": {
+  "explain": {
+   "vi": "Hai bảng fact chỉ ghép được trên cùng một dòng khi cột dùng để nhóm có cùng tên và cùng giá trị. Kimball gọi đó là conformed dimension. Dựng một `dim_customer` chung thì doanh thu và tiền trả cùng nhóm theo một danh sách tỉnh. Bảng fact sau này cũng dùng lại được, không phải sửa lại từng báo cáo."
+  },
+  "tradeoff": {
+   "vi": "Phải thống nhất định nghĩa khách và tỉnh giữa các team, thường cần người phụ trách dữ liệu của phía kinh doanh tham gia. Việc này tốn thời gian lúc đầu."
+  },
+  "changes_when": {
+   "vi": "Nếu hai quy trình thật sự nói về hai nhóm khách khác nhau, ví dụ khách lẻ và đại lý, có thể cần dimension riêng, nhưng cột dùng chung vẫn phải thống nhất."
+  },
+  "follow_up": {
+   "vi": "Khi khách chuyển tỉnh, tiền trả hàng nên tính theo tỉnh lúc mua hay lúc trả?"
+  },
+  "spoken": {
+   "vi": "Hai bảng fact chỉ ghép được nếu cột tỉnh giống hệt nhau, nên em dựng một dim_customer chung. Kimball gọi là conformed dimension. Bảng ánh xạ trong query sửa được báo cáo này, nhưng báo cáo nào cũng phải nhớ dùng nó, và fact_review sắp tới lại phải làm lại. Cái khó là phải thống nhất định nghĩa giữa các team, nhưng làm một lần thì các bảng fact sau dùng lại được."
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Dùng conformed dimension để ghép số liệu từ nhiều bảng fact."
+  },
+  "tags": [
+   "topic:star-schema",
+   "topic:conformed-dimension"
+  ],
+  "correct": [
+   0
+  ],
+  "why": [
+   {
+    "vi": "Đây là conformed dimension. Cùng tên cột, cùng giá trị, nên báo cáo nhóm theo tỉnh sẽ ghép được các bảng fact trên cùng một dòng. Bảng fact mới chỉ cần dùng lại dimension này."
+   },
+   {
+    "vi": "Báo cáo này sẽ đúng, nhưng mỗi báo cáo mới lại phải nhớ dùng bảng ánh xạ. Khi thêm `fact_review` sẽ có thêm một bộ ánh xạ, các lệch khác ngoài tên tỉnh vẫn còn."
+   },
+   {
+    "vi": "Hai quy trình có số đo và grain khác nhau, gộp lại dễ cộng nhầm tiền bán với tiền trả. Vấn đề hai danh sách khách cũng chưa được giải."
+   },
+   {
+    "vi": "Mỗi dashboard tự sửa một kiểu, rất dễ lệch nhau. Mô hình dữ liệu vẫn có hai danh sách khách khác nhau."
+   }
+  ]
+ },
+ "sys-mo-fd-1": {
+  "explain": {
+   "vi": "Bảng fact chứa khóa trỏ tới dimension và các số đo của sự kiện. Bảng dimension chứa mô tả. `quantity` và `net_amount` là số đo của từng dòng hàng. Tên và thành phố mô tả khách. `customer_key` nằm ở cả hai bảng để nối chúng với nhau."
+  },
+  "tradeoff": {
+   "vi": "Báo cáo theo thành phố phải join fact với `dim_customer`. Phép join này rẻ vì dimension nhỏ."
+  },
+  "changes_when": {
+   "vi": "Nếu cần thành phố lúc mua chứ không phải thành phố hiện tại, `dim_customer` phải giữ lịch sử. Đó là bài SCD."
+  },
+  "follow_up": {
+   "vi": "`order_number` nên nằm ở bảng nào, khi nó không có mô tả nào đi kèm?"
+  },
+  "spoken": {
+   "vi": "Bảng fact em để customer_key, quantity và net_amount, tức là khóa và số đo. Tên và thành phố là mô tả nên nằm ở dim_customer. Như vậy khách đổi thành phố thì chỉ sửa một dòng ở dimension."
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Phân biệt cột số đo với cột mô tả."
+  },
+  "tags": [
+   "topic:fact-table",
+   "topic:dimension"
+  ],
+  "correct": [
+   2
+  ],
+  "why": [
+   {
+    "vi": "Tên và thành phố lặp ở mọi dòng hàng, đổi thành phố phải sửa hàng trăm dòng. Trái yêu cầu chỉ sửa một chỗ."
+   },
+   {
+    "vi": "Tên khách vẫn lặp ở bảng fact. Bảng fact cũng mất khóa để nối sang dimension."
+   },
+   {
+    "vi": "Fact giữ khóa và số đo, dimension giữ mô tả. Thành phố chỉ nằm ở một dòng của `dim_customer`, đổi một lần là xong."
+   },
+   {
+    "vi": "Số đo thuộc về từng lần mua, không phải về khách. Đặt ở dimension thì mỗi khách chỉ có một số lượng, mất hết chi tiết đơn hàng."
+   }
+  ]
+ },
+ "sys-mo-fd-2": {
+  "explain": {
+   "vi": "Tồn kho là số đo semi-additive. Cộng các kho trong cùng một ngày thì có nghĩa. Cộng các ngày với nhau thì vô nghĩa. 3.410 gần bằng 110 nhân 31 ngày: dashboard đã cộng tồn của từng ngày. Cách đúng là chọn giá trị ngày cuối kỳ theo thời gian, còn theo kho thì vẫn cộng."
+  },
+  "tradeoff": {
+   "vi": "Mỗi công cụ BI định nghĩa phép \"lấy giá trị cuối kỳ\" theo một kiểu. Cần định nghĩa một lần ở lớp semantic để mọi dashboard dùng chung."
+  },
+  "changes_when": {
+   "vi": "Nếu câu hỏi là \"trung bình mỗi ngày có bao nhiêu hàng trong kho\", trung bình theo ngày mới là cách đúng."
+  },
+  "follow_up": {
+   "vi": "Tỷ lệ hàng bán ra trên tồn kho (sell-through) nên lưu và tính thế nào?"
+  },
+  "spoken": {
+   "vi": "On_hand_qty là semi-additive: cộng theo kho được, cộng theo ngày thì không. 3.410 gần đúng bằng 110 nhân 31, tức là dashboard đã cộng tồn của từng ngày. Em sẽ định nghĩa measure lấy giá trị ngày cuối kỳ theo thời gian, rồi cộng các kho. Như vậy ra được cả tồn cuối tháng từng kho lẫn tổng các kho."
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Nhận ra số đo semi-additive và tính đúng theo thời gian."
+  },
+  "tags": [
+   "topic:fact-table",
+   "topic:semi-additive"
+  ],
+  "correct": [
+   3
+  ],
+  "why": [
+   {
+    "vi": "Trung bình tháng là một chỉ số hợp lệ, nhưng ban giám đốc cần tồn cuối tháng. Trung bình cũng sai khi gộp nhiều kho: tổng tồn của mọi kho phải là cộng, không phải trung bình."
+   },
+   {
+    "vi": "Cột mới vẫn là tổng theo ngày, vẫn ra con số phóng đại. Cột cấp tháng cũng không khớp grain cấp ngày của bảng."
+   },
+   {
+    "vi": "Cách này tính ra tồn đúng, nhưng mỗi lần chạy dashboard phải quét toàn bộ lịch sử. Bảng snapshot hằng ngày sinh ra chính là để khỏi làm việc đó."
+   },
+   {
+    "vi": "`on_hand_qty` là semi-additive: cộng được theo kho và sản phẩm, không cộng được theo thời gian. Lấy giá trị ngày cuối tháng rồi cộng các kho thì ra đúng cả hai con số ban giám đốc cần."
+   }
+  ]
+ },
+ "sys-mo-fd-3": {
+  "explain": {
+   "vi": "Tỷ lệ là số đo non-additive. Lấy trung bình các tỷ lệ thì đơn 50.000 đồng nặng ngang đơn 5 triệu đồng, nên ra 12%. Kimball khuyên lưu các thành phần cộng được, ở đây là tiền hàng gốc và tiền giảm, rồi mới chia ở bước cuối. Cắt theo chiều nào cũng đúng, vì tử số và mẫu số đều cộng được qua mọi chiều."
+  },
+  "tradeoff": {
+   "vi": "Người dùng không còn kéo thẳng một cột tỷ lệ ra dùng được. Phải định nghĩa measure một lần ở lớp semantic và cấm dùng AVG cho nó."
+  },
+  "changes_when": {
+   "vi": "Nếu cần tỷ lệ giảm của từng dòng để soi lỗi nhập liệu, có thể tính nó lúc đọc từ hai cột. Không cần lưu thành cột."
+  },
+  "follow_up": {
+   "vi": "Biên lợi nhuận phần trăm theo nhóm hàng thì lưu những cột nào?"
+  },
+  "spoken": {
+   "vi": "Discount_pct là non-additive, lấy trung bình thì đơn nhỏ bị tính nặng ngang đơn lớn, nên ra 12%. Em lưu gross_amount và discount_amount, cả hai đều cộng được, rồi chia ở bước cuối. Đó đúng là công thức của kế toán, nên cắt theo ngày, kênh hay nhóm hàng cũng khớp. Em sẽ định nghĩa measure này ở lớp semantic để không ai dùng AVG nữa."
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Lưu thành phần cộng được thay cho số đo non-additive."
+  },
+  "tags": [
+   "topic:fact-table",
+   "topic:non-additive"
+  ],
+  "correct": [
+   1
+  ],
+  "why": [
+   {
+    "vi": "Có thể ra gần 7% nếu chọn đúng trọng số, nhưng mỗi dashboard phải nhớ công thức này. Trọng số theo tiền sau giảm cũng không đúng định nghĩa kế toán, vốn chia cho tiền hàng gốc."
+   },
+   {
+    "vi": "Hai thành phần đều additive, nên cộng theo bất kỳ chiều nào cũng đúng, rồi chia ở bước cuối. Công thức đúng như kế toán tính, nên lúc nào cũng khớp."
+   },
+   {
+    "vi": "Số tháng sẽ khớp, nhưng phòng kinh doanh cần xem theo ngày, kênh và nhóm hàng. Bảng tổng hợp theo tháng không cắt nhỏ được như vậy."
+   },
+   {
+    "vi": "Cột cấp tháng chép vào từng dòng là trộn grain. Theo kênh hay nhóm hàng vẫn không có con số đúng."
+   }
+  ]
+ },
+ "sys-mo-grain-1": {
+  "explain": {
+   "vi": "Bốn bước của Kimball là: quy trình, grain, dimension, số đo. Grain chốt trước để mọi cột thêm vào đều khớp với nó. Nên chọn atomic grain, tức mức thấp nhất mà quy trình ghi lại. Dữ liệu chi tiết trả lời được những câu hỏi chưa ai nghĩ tới."
+  },
+  "tradeoff": {
+   "vi": "Atomic grain có nhiều dòng hơn bảng tổng hợp. Có thể dựng thêm bảng tổng hợp để tăng tốc khi cần."
+  },
+  "changes_when": {
+   "vi": "Nếu nguồn chỉ cung cấp số tổng theo ngày, atomic grain của quy trình đó là ngày. Không thể chi tiết hơn dữ liệu có."
+  },
+  "follow_up": {
+   "vi": "Phí giao hàng tính cho cả đơn có khớp grain này không?"
+  },
+  "spoken": {
+   "vi": "Sau khi chọn quy trình bán hàng, em khai báo grain trước: một dòng là một sản phẩm trong một đơn hàng. Đây là mức chi tiết thấp nhất, nên trả lời được cả câu hỏi theo giờ lẫn những câu chưa ai hỏi. Rồi em mới chọn dimension và số đo khớp với câu đó."
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Phát biểu grain bằng lời nghiệp vụ trước khi chọn cột."
+  },
+  "tags": [
+   "topic:grain"
+  ],
+  "correct": [
+   3
+  ],
+  "why": [
+   {
+    "vi": "Số đo là bước bốn. Chọn số đo trước grain dễ dẫn tới trộn số đo cấp đơn với cấp dòng hàng."
+   },
+   {
+    "vi": "Bảng theo ngày không trả lời được câu hỏi theo giờ, và đã ngầm đoán trước mọi câu hỏi. Nó có thể là bảng phụ, không phải bảng gốc."
+   },
+   {
+    "vi": "Dimension phải khớp với grain đã chốt. Đi ngược lại thì không biết một dòng nghĩa là gì, và cùng tổ hợp khóa có thể có nhiều dòng."
+   },
+   {
+    "vi": "Đây đúng là bước hai. Atomic grain chi tiết nhất nên trả lời được cả câu hỏi theo giờ lẫn câu hỏi chưa nghĩ ra. Dimension và số đo chọn sau, khớp theo câu này."
+   }
+  ]
+ },
+ "sys-mo-grain-2": {
+  "explain": {
+   "vi": "Phí giao hàng thuộc về cả đơn, không khớp grain dòng hàng. Kimball nói các grain khác nhau phải ở các bảng khác nhau. Bảng `fact_order` ở grain đơn hàng giữ phí đúng một lần mỗi đơn, nên tổng khớp hóa đơn. `fact_sales` vẫn giữ chi tiết sản phẩm."
+  },
+  "tradeoff": {
+   "vi": "Báo cáo kết hợp phí giao hàng với doanh thu theo sản phẩm phải ghép hai bảng, hoặc chờ có quy tắc phân bổ."
+  },
+  "changes_when": {
+   "vi": "Khi phòng kinh doanh chốt quy tắc, ví dụ chia theo tỷ lệ tiền hàng, có thể thêm cột phí đã phân bổ vào `fact_sales`, miễn là tổng các dòng bằng phí của đơn."
+  },
+  "follow_up": {
+   "vi": "Nếu chia theo tỷ lệ tiền hàng, làm sao để tổng các dòng đúng bằng phí đơn khi có làm tròn?"
+  },
+  "spoken": {
+   "vi": "Phí giao hàng thuộc grain đơn hàng, chép vào từng dòng là trộn grain nên mới bị nhân lên. Em tách ra fact_order, mỗi dòng một đơn, giữ phí đúng một lần, nên tổng khớp hóa đơn. Chia phí xuống dòng hàng cũng được, nhưng đó là quy tắc kinh doanh, phải đợi phòng kinh doanh chốt."
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Xử lý số đo cấp đơn trong bảng fact cấp dòng hàng."
+  },
+  "tags": [
+   "topic:grain",
+   "topic:fact-table"
+  ],
+  "correct": [
+   2
+  ],
+  "why": [
+   {
+    "vi": "Hai đơn khác nhau cùng phí 30.000 đồng sẽ chỉ được tính một lần. Con số vẫn sai, chỉ là sai theo hướng khác."
+   },
+   {
+    "vi": "Tổng sẽ khớp, nhưng chia đều là một quy tắc phân bổ mà phòng kinh doanh chưa đồng ý. Báo cáo theo sản phẩm sẽ mang một con số chưa ai duyệt."
+   },
+   {
+    "vi": "Phí nằm đúng grain của nó, nên cộng theo tháng và tỉnh khớp hóa đơn. Không cần chọn quy tắc phân bổ khi chưa có quyết định."
+   },
+   {
+    "vi": "Phí giao hàng sẽ đúng, nhưng mất chi tiết sản phẩm. Câu hỏi sản phẩm nào bán chạy không còn trả lời được."
+   }
+  ]
+ },
+ "sys-mo-grain-3": {
+  "explain": {
+   "vi": "Chi phí chủ yếu đến từ 2.000 lần quét cả bảng mỗi ngày, không phải từ việc lưu 15 triệu dòng. Bảng tổng hợp theo ngày và nhóm hàng phục vụ đúng dashboard đó với ít dữ liệu quét. Kimball khuyên giữ atomic grain làm gốc, vì bảng tổng hợp đã ngầm đoán trước câu hỏi. Analyst vẫn cần câu hỏi theo giờ, theo khách."
+  },
+  "tradeoff": {
+   "vi": "Thêm một bảng phải nạp và kiểm tra. Tổng của bảng tổng hợp phải khớp với bảng atomic, nên cần một bài kiểm tra so sánh hai bảng."
+  },
+  "changes_when": {
+   "vi": "Nếu thật sự không ai cần chi tiết dữ liệu cũ, ví dụ quy định chỉ giữ 2 năm, có thể xóa dòng atomic cũ theo chính sách lưu trữ."
+  },
+  "follow_up": {
+   "vi": "Làm sao phát hiện bảng tổng hợp lệch với bảng atomic sau một lần nạp lỗi?"
+  },
+  "spoken": {
+   "vi": "Chi phí đến từ 2.000 lần quét cả bảng mỗi ngày, không phải từ việc lưu. Em giữ bảng atomic làm gốc và thêm bảng tổng hợp theo ngày, nhóm hàng cho dashboard trang chủ. Xóa bảng atomic thì rẻ hơn, nhưng analyst mất luôn câu hỏi theo giờ và theo khách. Em sẽ thêm một bài kiểm tra để tổng hai bảng luôn khớp nhau."
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Cân nhắc atomic grain với bảng tổng hợp khi có ràng buộc chi phí và tốc độ."
+  },
+  "tags": [
+   "topic:grain",
+   "topic:aggregate"
+  ],
+  "correct": [
+   1
+  ],
+  "why": [
+   {
+    "vi": "Rẻ nhất, nhưng mất vĩnh viễn câu trả lời theo giờ, theo khách, theo đơn mà analyst đang cần thường xuyên."
+   },
+   {
+    "vi": "2.000 lần mở mỗi ngày chỉ quét bảng tổng hợp nhỏ, nên chi phí giảm mạnh. Bảng atomic vẫn còn cho các câu hỏi chi tiết. Mỗi bảng có grain riêng."
+   },
+   {
+    "vi": "Mỗi người dùng vẫn quét cả bảng ở lần mở đầu tiên trong ngày. Số liệu cũng có thể cũ tới một ngày mà không ai biết."
+   },
+   {
+    "vi": "Cách này giảm dữ liệu lưu, nhưng dashboard trang chủ vẫn quét bảng mỗi lần mở. Câu hỏi chi tiết về năm trước cũng mất."
+   }
+  ]
+ },
+ "sys-mo-scd-1": {
+  "explain": {
+   "vi": "Ghi đè (type 1) xóa giá trị cũ, nên mọi đơn cũ lẫn mới đều thấy thành phố mới. SCD type 2 thêm một dòng cho mỗi lần thay đổi, mỗi dòng có surrogate key và khoảng hiệu lực riêng. Đơn hàng trỏ tới dòng đúng lúc mua, nên doanh thu cũ không chuyển theo."
+  },
+  "tradeoff": {
+   "vi": "Dimension có nhiều dòng hơn. Câu hỏi \"khách đang ở đâu\" phải lọc dòng hiện tại."
+  },
+  "changes_when": {
+   "vi": "Nếu báo cáo luôn cần thành phố hiện tại, ví dụ để gửi khuyến mãi theo vùng, type 1 là đủ."
+  },
+  "follow_up": {
+   "vi": "Pipeline nạp fact chọn dòng nào của khách cho một đơn đến trễ hai ngày?"
+  },
+  "spoken": {
+   "vi": "Ghi đè là type 1, nó xóa thành phố cũ nên doanh thu cũ chuyển theo. Em dùng type 2 cho city: mỗi lần đổi thì đóng dòng cũ, thêm dòng mới có surrogate key và valid_from, valid_to. Đơn cũ vẫn trỏ dòng Hà Nội, nên báo cáo 2025 chạy lại vẫn ra số cũ."
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Nhận ra SCD type 1 làm mất lịch sử và chọn type 2 khi cần giá trị lúc xảy ra."
+  },
+  "tags": [
+   "topic:scd",
+   "topic:dimension"
+  ],
+  "correct": [
+   0
+  ],
+  "why": [
+   {
+    "vi": "Đơn cũ vẫn trỏ tới dòng Hà Nội, đơn mới trỏ tới dòng Đà Nẵng. Doanh thu tính theo thành phố lúc mua, báo cáo cũ chạy lại ra đúng số cũ."
+   },
+   {
+    "vi": "Bản PDF giữ được con số đã gửi, nhưng chạy lại báo cáo vẫn ra số khác. Mọi phân tích mới vẫn tính sai thành phố."
+   },
+   {
+    "vi": "Chỉ giữ được một lần thay đổi. Khách chuyển nhà lần hai thì mất thành phố đầu tiên. Báo cáo cũng phải tự đoán đơn nào dùng cột nào."
+   },
+   {
+    "vi": "Bảng fact không nên chứa cột mô tả khách. Sửa hàng loạt dòng fact cho mỗi lần đổi địa chỉ vừa tốn kém vừa dễ sai."
+   }
+  ]
+ },
+ "sys-mo-scd-2": {
+  "explain": {
+   "vi": "Dòng `is_current` là phiên bản đúng ở thời điểm nạp, không phải ở thời điểm đặt hàng. Với type 2, fact phải nối tới dòng có khoảng hiệu lực chứa ngày của sự kiện. Dùng khoảng nửa mở `>= valid_from AND < valid_to` để mỗi ngày chỉ rơi vào đúng một dòng."
+  },
+  "tradeoff": {
+   "vi": "Phép tra theo khoảng chậm hơn tra bằng một giá trị. Khi nạp nhiều đơn, nên join theo lô thay vì tra từng đơn."
+  },
+  "changes_when": {
+   "vi": "Nếu cần giờ chính xác, ví dụ khách đổi hạng thành viên giữa ngày, khoảng hiệu lực phải dùng timestamp thay cho date."
+  },
+  "follow_up": {
+   "vi": "Nếu đơn đến trước cả khi dòng khách được tạo trong dimension thì làm sao?"
+  },
+  "spoken": {
+   "vi": "Is_current chỉ đúng tại lúc nạp, còn đơn đến trễ thì thuộc phiên bản cũ. Em tra theo ngày đặt: order_date lớn hơn hoặc bằng valid_from và nhỏ hơn valid_to. Đơn ngày 9 rơi vào dòng Hà Nội dù đến kho ngày 11. Em dùng khoảng nửa mở để mỗi ngày chỉ khớp một dòng."
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Nối fact với đúng phiên bản của dimension type 2 theo ngày sự kiện."
+  },
+  "tags": [
+   "topic:scd",
+   "topic:surrogate-key"
+  ],
+  "correct": [
+   3
+  ],
+  "why": [
+   {
+    "vi": "Trong một tuần, báo cáo mang thành phố sai. Job sửa lại cũng phải dùng đúng phép so ngày, vậy nên làm ngay từ đầu."
+   },
+   {
+    "vi": "Dimension sẽ trễ so với thực tế. Đơn đặt sau khi chuyển nhà nhưng trước khi được mở chặn sẽ mang thành phố cũ."
+   },
+   {
+    "vi": "Một `customer_id` có nhiều dòng trong dimension type 2, nên mỗi dòng fact sẽ nối ra nhiều dòng và doanh thu bị nhân lên."
+   },
+   {
+    "vi": "Chọn phiên bản theo ngày xảy ra sự kiện, không theo lúc nạp. Đơn ngày 09/04 rơi vào khoảng hiệu lực của dòng Hà Nội, dù đến kho ngày 11/04."
+   }
+  ]
+ },
+ "sys-mo-scd-3": {
+  "explain": {
+   "vi": "SCD được chọn theo từng cột. Chỉ cột nào báo cáo cần giá trị lúc xảy ra mới dùng type 2: ở đây là `city` và `membership_tier`. Cột đổi sau mỗi đơn như `loyalty_points` sẽ làm dimension phình theo số đơn, nên để ở chỗ khác. Sửa lỗi tên và số điện thoại thì ghi đè."
+  },
+  "tradeoff": {
+   "vi": "Cấu hình phức tạp hơn một snapshot theo dõi mọi cột. Phải ghi lại vì sao mỗi cột chọn type đó, để người sau không thêm cột vào `check_cols` mà không nghĩ."
+  },
+  "changes_when": {
+   "vi": "Nếu sau này cần phân tích điểm tích lũy theo thời gian, dùng một periodic snapshot riêng, ví dụ điểm của mỗi khách cuối mỗi tháng."
+  },
+  "follow_up": {
+   "vi": "Với chiến lược `check`, chuyện gì xảy ra nếu nguồn trả về `city` có thêm khoảng trắng ở cuối?"
+  },
+  "spoken": {
+   "vi": "Em chọn theo từng cột. City và membership_tier là type 2 vì báo cáo cần giá trị lúc mua, nên chỉ hai cột này vào check_cols. Tên và số điện thoại thì ghi đè. Loyalty_points đổi sau mỗi đơn, đưa vào type 2 thì dimension phình theo số đơn, nên em để nó ở bảng khác. Em sẽ ghi lại lý do để người sau không thêm cột bừa."
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Chọn cách xử lý thay đổi theo từng cột, cân nhắc kích thước dimension."
+  },
+  "tags": [
+   "topic:scd",
+   "tool:dbt"
+  ],
+  "correct": [
+   2
+  ],
+  "why": [
+   {
+    "vi": "`loyalty_points` đổi khoảng 2 triệu lần mỗi năm, nên dimension 300.000 khách sẽ có thêm hàng triệu dòng mỗi năm. Sửa lỗi chính tả trong tên cũng tạo phiên bản mới vô nghĩa."
+   },
+   {
+    "vi": "Báo cáo đúng giá trị lúc mua, nhưng bảng fact lại chứa cột mô tả. Đây đúng là lỗi trộn fact với dimension."
+   },
+   {
+    "vi": "Chỉ hai cột báo cáo cần giá trị lúc mua mới tạo phiên bản mới. Dimension tăng chậm. Điểm tích lũy đổi liên tục để ở chỗ khác, ví dụ một bảng snapshot riêng."
+   },
+   {
+    "vi": "Đây là cột làm dimension phình nhanh nhất. Hai cột báo cáo thật sự cần lại không được giữ lịch sử."
+   }
+  ]
+ },
+ "sys-mo-multi-fact-columns": {
+  "explain": {
+   "vi": "Bảng fact giữ khóa, số đo đúng grain, và degenerate dimension như số đơn. Cột mô tả khách và sản phẩm thuộc dimension. Số đo cấp đơn như phí giao hàng không khớp grain dòng hàng, nên phải ở bảng riêng hoặc được phân bổ theo quy tắc rõ ràng."
+  },
+  "tradeoff": {
+   "vi": "Bảng fact gọn thì báo cáo phải join. Bù lại, mô tả chỉ đổi ở một chỗ, và mọi số đo cộng lên đều đúng."
+  },
+  "kind": "multi",
+  "objective": {
+   "vi": "Nhận ra cột mô tả và số đo sai grain lẫn vào bảng fact."
+  },
+  "tags": [
+   "topic:fact-table",
+   "topic:grain",
+   "topic:dimension"
+  ],
+  "pitfalls": [
+   {
+    "vi": "Nghĩ `order_number` cũng phải tách ra dimension riêng. Nó không có mô tả gì thêm, nên giữ trong fact là đúng."
+   }
+  ],
+  "correct": [
+   1,
+   3,
+   5
+  ],
+  "why": [
+   {
+    "vi": "Khóa trỏ tới `dim_customer`. Bảng fact cần nó."
+   },
+   {
+    "vi": "Thành phố mô tả khách, thuộc `dim_customer`. Đặt ở fact thì đổi địa chỉ phải sửa nhiều dòng, và không chọn được type 1 hay type 2."
+   },
+   {
+    "vi": "Số tiền của dòng hàng, đúng grain. Đây là số đo additive."
+   },
+   {
+    "vi": "Phí giao hàng thuộc cả đơn. Chép vào mỗi dòng hàng thì tổng phí bị nhân theo số dòng."
+   },
+   {
+    "vi": "Degenerate dimension: cần để nhóm các dòng của một đơn, không có mô tả nào để tách ra bảng riêng."
+   },
+   {
+    "vi": "Nhóm hàng mô tả sản phẩm, thuộc `dim_product`."
+   }
+  ]
+ },
+ "sys-mo-case-shop-warehouse": {
+  "explain": {
+   "vi": "Thiết kế đúng đi theo bốn bước: chọn quy trình bán hàng, chốt atomic grain là dòng hàng, rồi xếp khóa và số đo vào fact, mô tả vào dimension. Số đo cấp đơn nằm ở bảng fact cấp đơn. `city` và `membership_tier` dùng type 2, và fact nối tới phiên bản theo ngày đặt hàng. Hierarchy cố định được làm phẳng để analyst tự làm báo cáo."
+  },
+  "tradeoff": {
+   "vi": "Hai bảng fact ở hai grain nghĩa là báo cáo kết hợp phí giao hàng với doanh thu sản phẩm phải ghép hai bảng. Dimension type 2 làm pipeline phức tạp hơn và cần kiểm tra không có hai dòng hiện tại cho cùng một khách."
+  },
+  "kind": "case",
+  "objective": {
+   "vi": "Đi từ database bán hàng tới star schema: chốt grain, xếp cột, xử lý số đo cấp đơn, giữ lịch sử dimension và nạp fact đúng phiên bản."
+  },
+  "tags": [
+   "topic:star-schema",
+   "topic:grain",
+   "topic:scd",
+   "tool:postgresql",
+   "tool:dbt"
+  ],
+  "pitfalls": [
+   {
+    "vi": "Dùng `is_current` khi nạp fact: đúng với đơn đến đúng giờ, sai với đơn đến trễ."
+   },
+   {
+    "vi": "Đưa mọi cột của khách vào type 2: dimension phình theo những thay đổi không ai cần xem lại."
+   }
+  ],
+  "steps": [
+   {
+    "criterion": {
+     "vi": "Grain của bảng fact chính"
+    },
+    "points": 20,
+    "correct": [
+     2
+    ],
+    "why": [
+     {
+      "vi": "Không trả lời được câu hỏi theo giờ, theo khách hay theo đơn. Bảng này có thể dựng thêm sau, nhưng không làm bảng gốc."
+     },
+     {
+      "vi": "Mất chi tiết sản phẩm, nên không trả lời được doanh thu theo sản phẩm và nhóm hàng."
+     },
+     {
+      "vi": "Đây là atomic grain của quy trình bán hàng. Nó trả lời được mọi câu hỏi trong yêu cầu, kể cả theo giờ."
+     },
+     {
+      "vi": "Đây là grain của một bảng tổng hợp khác. Nó mất chi tiết sản phẩm và giờ."
+     }
+    ]
+   },
+   {
+    "criterion": {
+     "vi": "Xếp cột vào fact và dimension"
+    },
+    "points": 20,
+    "correct": [
+     0,
+     1,
+     3
+    ],
+    "why": [
+     {
+      "vi": "Khóa trỏ tới dimension: bảng fact cần chúng."
+     },
+     {
+      "vi": "Số đo của dòng hàng, đúng grain và cộng được."
+     },
+     {
+      "vi": "Mô tả khách, thuộc `dim_customer`, nơi chọn được type 2."
+     },
+     {
+      "vi": "Degenerate dimension: nhóm các dòng của một đơn, không cần bảng riêng."
+     },
+     {
+      "vi": "Mô tả sản phẩm, thuộc `dim_product`, làm phẳng ngay trên dòng sản phẩm."
+     }
+    ]
+   },
+   {
+    "criterion": {
+     "vi": "Phí giao hàng cấp đơn"
+    },
+    "points": 15,
+    "correct": [
+     1
+    ],
+    "why": [
+     {
+      "vi": "Trộn grain: đơn ba sản phẩm có phí bị tính ba lần, tổng không khớp hóa đơn."
+     },
+     {
+      "vi": "Phí nằm đúng grain, nên tổng theo tháng khớp hóa đơn. Khi có quy tắc phân bổ được duyệt, có thể thêm cột phí đã phân bổ vào bảng dòng hàng."
+     },
+     {
+      "vi": "Phí là số đo của từng đơn, không phải mô tả khách. Đặt ở dimension thì mỗi khách chỉ có một con số."
+     },
+     {
+      "vi": "Phí thật phụ thuộc khuyến mãi, cân nặng, thời điểm. Tính lại từ bảng giá sẽ không khớp hóa đơn."
+     }
+    ]
+   },
+   {
+    "criterion": {
+     "vi": "Lịch sử thành phố và hạng thành viên"
+    },
+    "points": 20,
+    "correct": [
+     3
+    ],
+    "why": [
+     {
+      "vi": "Doanh thu cũ sẽ chuyển theo thành phố mới, trái yêu cầu tính theo lúc mua."
+     },
+     {
+      "vi": "Chỉ giữ một lần thay đổi, và báo cáo phải tự đoán đơn nào dùng cột nào."
+     },
+     {
+      "vi": "Có lịch sử theo ngày, nhưng bảng tăng 300.000 dòng mỗi ngày dù gần như không ai đổi. Fact cũng không có khóa ổn định để nối."
+     },
+     {
+      "vi": "Chỉ hai cột cần giá trị lúc mua mới tạo phiên bản, nên dimension tăng chậm. Đơn cũ vẫn trỏ phiên bản cũ."
+     }
+    ]
+   },
+   {
+    "criterion": {
+     "vi": "Nạp fact với đơn đến trễ"
+    },
+    "points": 15,
+    "correct": [
+     1
+    ],
+    "why": [
+     {
+      "vi": "Nếu khách đổi thành phố trong 3 ngày đó, đơn cũ sẽ trỏ phiên bản mới."
+     },
+     {
+      "vi": "Chọn phiên bản theo ngày xảy ra sự kiện, nên đơn đến trễ vẫn mang thành phố lúc đặt."
+     },
+     {
+      "vi": "Đó là phiên bản mới nhất, cùng lỗi như dùng `is_current`."
+     },
+     {
+      "vi": "Một khách có nhiều dòng type 2, nên một dòng fact nối ra nhiều dòng và doanh thu bị nhân lên."
+     }
+    ]
+   },
+   {
+    "criterion": {
+     "vi": "Dễ dùng cho analyst"
+    },
+    "points": 10,
+    "correct": [
+     1
+    ],
+    "why": [
+     {
+      "vi": "Snowflake: analyst kéo thả khó tự nối, báo cáo dễ bị trống."
+     },
+     {
+      "vi": "Analyst chỉ nối fact với một dimension. Lặp tên trên 8.000 dòng không đáng kể."
+     },
+     {
+      "vi": "Cột mô tả lặp trên hàng triệu dòng fact, đổi tên nhóm phải sửa cả bảng fact."
+     },
+     {
+      "vi": "Mỗi người nối một kiểu, ra mỗi người một con số."
+     }
+    ]
+   }
+  ]
+ },
+ "sys-fd-sql-1": {
+  "explain": {
+   "vi": "ROW_NUMBER đánh số 1, 2, 3 trong mỗi nhóm và không bao giờ cho hai dòng cùng số. Lọc `= 1` ra đúng một dòng mỗi đơn. RANK cho các dòng bằng nhau cùng hạng, nên khi `updated_at` trùng sẽ còn hai dòng. Cột phụ trong ORDER BY giúp kết quả ổn định: chạy lại bao nhiêu lần cũng chọn cùng một dòng."
+  },
+  "tradeoff": {
+   "vi": "Lọc mỗi lần đọc thì tốn công trên bảng lớn. Có thể lọc một lần lúc nạp bằng MERGE theo `order_id`."
+  },
+  "changes_when": {
+   "vi": "Nếu nguồn có số phiên bản tăng dần cho mỗi đơn, sắp theo số phiên bản sẽ chắc chắn hơn sắp theo thời gian."
+  },
+  "follow_up": {
+   "vi": "Nếu muốn giữ lại cả lịch sử trạng thái thay vì chỉ dòng mới nhất, bạn thiết kế bảng thế nào?"
+  },
+  "spoken": {
+   "vi": "Em dùng ROW_NUMBER partition theo order_id, sắp updated_at giảm dần, rồi lấy dòng số 1. Em không dùng RANK, vì hai bản cùng updated_at sẽ cùng hạng 1. Em thêm một cột phụ vào ORDER BY để chạy lại lúc nào cũng chọn cùng một dòng."
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Dùng ROW_NUMBER để lọc bản trùng và biết vì sao RANK không đủ."
+  },
+  "tags": [
+   "topic:window-function",
+   "tool:postgresql"
+  ],
+  "correct": [
+   1
+  ],
+  "why": [
+   {
+    "vi": "Hai bản cùng `updated_at` đều có hạng 1, nên đơn đó vẫn còn hai dòng."
+   },
+   {
+    "vi": "ROW_NUMBER không bao giờ trùng số trong một nhóm, nên mỗi đơn còn đúng một dòng. Thêm cột phụ vào ORDER BY để biết chắc dòng nào thắng khi `updated_at` bằng nhau."
+   },
+   {
+    "vi": "Chỉ ra được thời điểm mới nhất, mất hết các cột khác của dòng đó. Phải join lại, và join lại cũng ra hai dòng khi bằng nhau."
+   },
+   {
+    "vi": "DISTINCT chỉ bỏ các dòng giống hệt nhau. Các bản khác trạng thái vẫn còn nguyên."
+   }
+  ]
+ },
+ "sys-fd-sql-2": {
+  "explain": {
+   "vi": "Join nhân dòng khi khóa join không duy nhất ở bảng bên kia. Đơn trả hai lần thành hai dòng, nên `SUM(o.amount)` cộng nó hai lần. Gộp `payments` theo `order_id` trước khi join thì mỗi đơn chỉ còn một dòng bên phải. Trước mọi phép join, hãy hỏi: khóa này có duy nhất ở bên kia không?"
+  },
+  "tradeoff": {
+   "vi": "Câu query dài hơn một bước. Bù lại, mỗi bước có một grain rõ ràng và dễ kiểm tra."
+  },
+  "changes_when": {
+   "vi": "Nếu chỉ cần biết đơn đã thanh toán hay chưa, dùng `EXISTS` thay cho join."
+  },
+  "follow_up": {
+   "vi": "Làm sao viết một bài kiểm tra tự động bắt được lỗi nhân dòng này trong pipeline?"
+  },
+  "spoken": {
+   "vi": "Đơn trả hai lần có hai dòng trong payments, nên join xong nó thành hai dòng và doanh thu bị cộng lặp. Em gộp payments theo order_id trong một CTE trước, rồi mới LEFT JOIN. Như vậy mỗi đơn chỉ một dòng, mà đơn chưa trả vẫn còn."
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Nhận ra join làm nhân dòng và sửa bằng cách gộp trước khi join."
+  },
+  "tags": [
+   "topic:join",
+   "tool:postgresql"
+  ],
+  "correct": [
+   3
+  ],
+  "why": [
+   {
+    "vi": "Đơn trả hai lần vẫn thành hai dòng, doanh thu vẫn bị cộng lặp. Còn mất luôn các đơn chưa thanh toán."
+   },
+   {
+    "vi": "Hai đơn khác nhau có cùng số tiền sẽ chỉ được tính một lần. Con số vẫn sai, theo hướng khác."
+   },
+   {
+    "vi": "Không giải quyết dòng bị nhân. Còn biến LEFT JOIN thành INNER JOIN, mất đơn chưa thanh toán."
+   },
+   {
+    "vi": "Sau khi gộp, mỗi đơn chỉ có một dòng thanh toán, nên join không nhân dòng. Đơn chưa thanh toán vẫn còn nhờ LEFT JOIN."
+   }
+  ]
+ },
+ "sys-fd-sql-3": {
+  "explain": {
+   "vi": "Khi có ORDER BY mà không ghi frame, PostgreSQL dùng `RANGE UNBOUNDED PRECEDING`: từ đầu nhóm tới dòng cùng giá trị sắp xếp cuối cùng. Ba dòng cùng ngày vì thế cùng thấy tổng của cả ngày. `ROWS` cộng theo từng dòng. Nhưng muốn kết quả ổn định thì thứ tự trong ngày cũng phải cố định, nên thêm `tx_id` vào ORDER BY."
+  },
+  "tradeoff": {
+   "vi": "Thứ tự theo `tx_id` chỉ đúng nếu `tx_id` tăng theo thời gian thật. Nếu có giờ chính xác, sắp theo timestamp sẽ đúng nghĩa hơn."
+  },
+  "changes_when": {
+   "vi": "Nếu báo cáo chỉ cần số dư cuối mỗi ngày, frame mặc định lại đúng ý: mọi giao dịch trong ngày cùng một số."
+  },
+  "follow_up": {
+   "vi": "Viết câu lấy ra các khách từng có số dư âm, dùng kết quả cộng dồn này."
+  },
+  "spoken": {
+   "vi": "Frame mặc định khi có ORDER BY là RANGE tới hết các dòng cùng ngày, nên ba giao dịch cùng ngày ra cùng một số. Em ghi rõ ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW, và thêm tx_id vào ORDER BY. Có ROWS mà thiếu tx_id thì thứ tự trong ngày không cố định, chạy lại có thể ra kết quả khác."
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Hiểu frame mặc định của window function và khi nào phải ghi rõ ROWS."
+  },
+  "tags": [
+   "topic:window-function",
+   "topic:frame",
+   "tool:postgresql"
+  ],
+  "correct": [
+   0
+  ],
+  "why": [
+   {
+    "vi": "ROWS cộng từng dòng một, không gộp các dòng cùng ngày. Thêm `tx_id` vào ORDER BY thì thứ tự trong ngày luôn như nhau, nên kết quả ổn định khi chạy lại."
+   },
+   {
+    "vi": "Đó chính là frame mặc định. Các dòng cùng ngày vẫn được cộng chung."
+   },
+   {
+    "vi": "Không có ORDER BY thì frame là cả nhóm: mọi dòng của khách hiện cùng tổng cuối."
+   },
+   {
+    "vi": "Đã cộng từng dòng, nhưng thứ tự ba dòng cùng ngày không cố định. Chạy lại có thể ra thứ tự khác và kết quả khác."
+   }
+  ]
+ },
+ "sys-fd-py-1": {
+  "explain": {
+   "vi": "Tài liệu pandas khuyên đọc ít dữ liệu hơn, rồi chia khúc nếu vẫn chưa đủ. `usecols` bỏ các cột không cần ngay lúc đọc. `chunksize` trả về từng khúc thay vì cả file. Làm sạch từng dòng không cần biết các dòng khác, nên xử lý từng khúc là đúng."
+  },
+  "tradeoff": {
+   "vi": "Code phức tạp hơn một chút. Mỗi khúc ghi ra một file Parquet riêng hoặc ghi nối vào cùng dataset."
+  },
+  "changes_when": {
+   "vi": "Nếu bước sau cần sắp xếp hay loại trùng trên toàn bộ file, chia khúc không đủ. Khi đó nên dùng DuckDB hoặc Spark."
+  },
+  "follow_up": {
+   "vi": "Cột `province` chỉ có 34 giá trị. Bạn làm gì để nó tốn ít bộ nhớ hơn?"
+  },
+  "spoken": {
+   "vi": "Em đọc chỉ 6 cột cần bằng usecols và chia khúc bằng chunksize. Mỗi khúc làm sạch xong thì ghi ra Parquet rồi bỏ đi, nên bộ nhớ chỉ giữ một khúc. Làm sạch từng dòng không cần nhìn cả file nên chia khúc là hợp."
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Xử lý file lớn hơn bộ nhớ bằng cách đọc ít cột và chia khúc."
+  },
+  "tags": [
+   "topic:python",
+   "tool:pandas"
+  ],
+  "correct": [
+   2
+  ],
+  "why": [
+   {
+    "vi": "Bộ nhớ hết ngay lúc đọc cả file. Dọn rác sau đó không giúp được gì."
+   },
+   {
+    "vi": "Vẫn đọc cả 6 GB vào bộ nhớ cùng lúc, chỉ đổi từ DataFrame sang một chuỗi."
+   },
+   {
+    "vi": "Bỏ 34 cột không dùng làm giảm bộ nhớ, còn chia khúc thì mỗi lần chỉ giữ một phần file. Làm sạch từng dòng không cần nhìn cả file, nên chia khúc là hợp."
+   },
+   {
+    "vi": "File nén nhỏ hơn trên đĩa, nhưng pandas vẫn giải nén và giữ toàn bộ dữ liệu trong RAM."
+   }
+  ]
+ },
+ "sys-fd-py-2": {
+  "explain": {
+   "vi": "Không ghi phiên bản thì mỗi lần cài sẽ lấy bản mới nhất, nên job có thể hỏng dù code không đổi. Ghi chặt phiên bản, kể cả package phụ thuộc, vào file rồi cài từ file đó thì server giống máy developer. Môi trường ảo giữ cho mỗi project có bộ package riêng."
+  },
+  "tradeoff": {
+   "vi": "Phải chủ động nâng cấp phiên bản và chạy thử lại. Nếu không, lâu ngày sẽ dùng bản cũ còn lỗ hổng bảo mật."
+  },
+  "changes_when": {
+   "vi": "Nếu job đã chạy trong Docker image dựng sẵn, image đã cố định mọi thứ. Vẫn nên ghi phiên bản để build lại image ra cùng kết quả."
+  },
+  "follow_up": {
+   "vi": "Bạn nâng cấp pandas lên bản mới thế nào cho an toàn?"
+  },
+  "spoken": {
+   "vi": "Server cài pandas không ghi phiên bản nên kéo về bản mới, và bản đó làm hỏng job. Em dùng môi trường ảo riêng và ghi chặt phiên bản mọi package vào lock file, server cài từ file đó. Đổi lại thì nâng cấp phải làm chủ động và chạy thử lại."
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Cố định môi trường Python để server chạy đúng thứ đã thử."
+  },
+  "tags": [
+   "topic:python",
+   "topic:dependencies"
+  ],
+  "correct": [
+   0
+  ],
+  "why": [
+   {
+    "vi": "Server cài đúng phiên bản đã thử, kể cả các package phụ thuộc. Môi trường ảo tách package của job khỏi Python hệ thống."
+   },
+   {
+    "vi": "Bản mới nhất chính là thứ vừa làm hỏng job. Luôn nâng cấp làm lỗi kiểu này xảy ra thường xuyên hơn."
+   },
+   {
+    "vi": "Các job dùng chung một bộ package, nâng cấp cho job này có thể làm hỏng job khác. Phiên bản vẫn không được ghi lại."
+   },
+   {
+    "vi": "Chỉ ghi lại lỗi, không ngăn được việc server cài một phiên bản khác."
+   }
+  ]
+ },
+ "sys-fd-py-3": {
+  "explain": {
+   "vi": "Tài liệu Python phân biệt print cho output thường và logging cho sự kiện khi chương trình chạy. Logger theo tên module cho biết dòng log đến từ đâu. Ghi tên bước, số dòng và thời gian ở mỗi bước thì nhìn log là biết hỏng ở bước nào. Chỉ ghi id giúp log không chứa dữ liệu cá nhân."
+  },
+  "tradeoff": {
+   "vi": "Log riêng của Python không bắt được trường hợp process bị hệ điều hành dừng vì hết bộ nhớ. Dòng log cuối cùng chỉ cho biết bước đang chạy. Cần thêm metric bộ nhớ của container."
+  },
+  "changes_when": {
+   "vi": "Khi có nhiều job, nên ghi log dạng JSON và gửi về một hệ thống tập trung để tìm kiếm."
+  },
+  "follow_up": {
+   "vi": "Làm sao biết job bị dừng vì hết bộ nhớ, khi Python không kịp ghi gì?"
+  },
+  "spoken": {
+   "vi": "Em dùng logging.getLogger theo tên module, mỗi bước ghi một dòng info có tên bước, số dòng và thời gian. Khi lỗi thì dùng logger.exception để giữ traceback. Em chỉ ghi id chứ không ghi số điện thoại, để log không chứa dữ liệu cá nhân. Riêng trường hợp bị dừng vì hết RAM thì cần thêm metric bộ nhớ của container."
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Thiết kế logging để biết job hỏng ở bước nào mà không làm lộ dữ liệu."
+  },
+  "tags": [
+   "topic:python",
+   "topic:logging"
+  ],
+  "correct": [
+   3
+  ],
+  "why": [
+   {
+    "vi": "Có biết bước, nhưng in dòng dữ liệu là đưa số điện thoại khách vào log. print cũng không có mức độ hay thời gian."
+   },
+   {
+    "vi": "Lỗi bị nuốt mất. Job báo thành công trong khi dữ liệu thiếu, và không ai biết."
+   },
+   {
+    "vi": "Log ngập thông tin của thư viện, khó tìm dòng quan trọng. Một số thư viện ở mức DEBUG còn in cả câu SQL và dữ liệu."
+   },
+   {
+    "vi": "Mỗi dòng log cho biết bước nào, bao nhiêu dòng, bao lâu. `exception` giữ traceback. Ghi id thay cho số điện thoại thì vẫn tra được mà không lộ dữ liệu."
+   }
+  ]
+ },
+ "sys-fd-git-1": {
+  "explain": {
+   "vi": "Tài liệu Git ghi rõ: `.gitignore` không ảnh hưởng file đã được track. Muốn thôi theo dõi một file đang track, dùng `git rm --cached` để bỏ nó khỏi index, rồi giữ mẫu trong `.gitignore` để nó không bị thêm lại."
+  },
+  "tradeoff": {
+   "vi": "File vẫn còn trong các commit cũ. Nếu file chứa secret thì phải đổi secret đó."
+  },
+  "changes_when": {
+   "vi": "Nếu cả team cần một bản mẫu, commit file `local.example.yaml` không có giá trị thật."
+  },
+  "follow_up": {
+   "vi": "Nếu file đó chứa mật khẩu, `git rm --cached` có đủ không?"
+  },
+  "spoken": {
+   "vi": "gitignore không áp dụng cho file đã được track. Em chạy git rm --cached để bỏ file khỏi index mà vẫn giữ trên máy, giữ dòng trong gitignore, rồi commit."
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Biết .gitignore không áp dụng cho file đã được track."
+  },
+  "tags": [
+   "topic:git"
+  ],
+  "correct": [
+   1
+  ],
+  "why": [
+   {
+    "vi": "Git đã đọc luật mới. Luật không áp dụng cho file đã được track, nên đọc lại cũng vậy."
+   },
+   {
+    "vi": "File bị bỏ khỏi index nhưng vẫn nằm trên đĩa. Từ commit này Git thôi theo dõi nó, và `.gitignore` ngăn nó bị thêm lại."
+   },
+   {
+    "vi": "Mất nội dung trên máy và phải tạo lại bằng tay. `git rm --cached` làm được việc này mà không xóa file."
+   },
+   {
+    "vi": "Mẫu nào cũng không áp dụng cho file đã được track."
+   }
+  ]
+ },
+ "sys-fd-git-2": {
+  "explain": {
+   "vi": "Tài liệu GitHub nói việc đầu tiên là thu hồi hoặc đổi secret. Khi secret cũ không còn dùng được, thường không cần viết lại lịch sử. Xóa file ở commit mới hay thu hẹp quyền đều không lấy lại được bản đã lộ."
+  },
+  "tradeoff": {
+   "vi": "Đổi mật khẩu production cần cập nhật mọi nơi đang dùng nó cùng lúc, nếu không job khác sẽ hỏng."
+  },
+  "changes_when": {
+   "vi": "Nếu repo công khai, coi như mật khẩu đã bị lấy. Đổi ngay, và kiểm tra log truy cập database."
+  },
+  "follow_up": {
+   "vi": "Bạn đặt cơ chế gì để lần sau secret không lọt vào commit?"
+  },
+  "spoken": {
+   "vi": "Việc đầu tiên là đổi mật khẩu database và cập nhật secret ở nơi job chạy. Xóa file ở commit mới không đủ vì lịch sử vẫn còn, và nhiều người đã clone. Sau đó em git rm --cached file .env và thêm nó vào gitignore."
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Xử lý secret bị push theo đúng thứ tự: đổi secret trước."
+  },
+  "tags": [
+   "topic:git",
+   "topic:secrets"
+  ],
+  "correct": [
+   2
+  ],
+  "why": [
+   {
+    "vi": "Các commit cũ vẫn chứa file. Ai có quyền đọc repo vẫn xem được mật khẩu."
+   },
+   {
+    "vi": "Mất nhiều công, có nhiều tác dụng phụ, và các bản clone của 40 người vẫn còn mật khẩu. Mật khẩu vẫn dùng được."
+   },
+   {
+    "vi": "Đổi mật khẩu làm bản bị lộ vô dụng, kể cả trong các bản clone. Sau đó mới dọn repo để không lộ lần nữa."
+   },
+   {
+    "vi": "Những người đã clone vẫn giữ mật khẩu, và mật khẩu vẫn còn dùng được."
+   }
+  ]
+ },
+ "sys-fd-git-3": {
+  "explain": {
+   "vi": "Pro Git mô tả topic branch là branch ngắn hạn cho một việc, gộp xong thì xóa. Branch ngắn thì lệch ít, nên ít xung đột. Pull request có review và CI là chỗ rẻ nhất để bắt một model bị đổi grain trước khi nó chạy trên dữ liệu thật."
+  },
+  "tradeoff": {
+   "vi": "Review làm mỗi thay đổi chậm vài giờ, và CI cần một môi trường riêng để build thử."
+  },
+  "changes_when": {
+   "vi": "Nếu cần phát hành theo đợt có kiểm duyệt, có thể thêm branch release ngắn, nhưng không cần `develop` sống lâu."
+  },
+  "follow_up": {
+   "vi": "Làm sao để CI chỉ build các model bị đổi và các model phía sau, thay vì cả project?"
+  },
+  "spoken": {
+   "vi": "Em bỏ branch develop sống lâu. Mỗi việc một branch ngắn từ main, mở pull request có review và CI chạy dbt build. Branch ngắn thì ít xung đột, còn review và CI bắt được model đổi grain trước khi gộp. Đổi lại mỗi thay đổi chậm vài giờ."
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Chọn quy trình branch cho team data để giảm xung đột và lỗi khi gộp."
+  },
+  "tags": [
+   "topic:git",
+   "topic:code-review",
+   "tool:dbt"
+  ],
+  "correct": [
+   0
+  ],
+  "why": [
+   {
+    "vi": "Branch ngắn lệch ít khỏi `main` nên xung đột nhỏ. Mỗi thay đổi được người khác xem và CI chạy test trước khi gộp, nên đổi grain bị phát hiện sớm."
+   },
+   {
+    "vi": "Lần gộp lớn nhỏ đi một chút, nhưng branch riêng vẫn sống vài tuần. Vẫn không có ai xem từng thay đổi."
+   },
+   {
+    "vi": "Xung đột chuyển thành ghi đè lẫn nhau. Không có review hay CI, đổi grain vẫn lọt."
+   },
+   {
+    "vi": "Model phụ thuộc nhau qua `ref`. Tách repo làm phụ thuộc khó theo dõi hơn, và vẫn không có review."
+   }
+  ]
+ },
+ "sys-fd-docker-1": {
+  "explain": {
+   "vi": "Tài liệu Docker nói khi một layer đổi, mọi layer sau nó phải build lại. `COPY . .` đổi mỗi khi bất kỳ file nào đổi, nên `pip install` sau nó luôn chạy lại. Đặt bước ít đổi (cài package) trước bước hay đổi (copy code) thì sửa code chỉ build lại layer cuối."
+  },
+  "tradeoff": {
+   "vi": "Khi `requirements.txt` đổi, vẫn phải cài lại mọi package. Điều này chấp nhận được vì nó ít khi đổi."
+  },
+  "changes_when": {
+   "vi": "Nếu dùng lock file của một công cụ khác như `uv` hay `poetry`, copy lock file đó trước thay cho `requirements.txt`."
+  },
+  "follow_up": {
+   "vi": "File nào nên có trong `.dockerignore` của job này?"
+  },
+  "spoken": {
+   "vi": "Khi một layer đổi thì mọi layer sau phải build lại, mà COPY . . đổi mỗi lần sửa code. Em copy requirements.txt và cài package trước, rồi mới copy src. Như vậy sửa code chỉ build lại layer cuối."
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Sắp thứ tự lệnh trong Dockerfile để tận dụng build cache."
+  },
+  "tags": [
+   "topic:docker"
+  ],
+  "correct": [
+   2
+  ],
+  "why": [
+   {
+    "vi": "Tắt cache làm mọi lần build chậm như nhau, không nhanh hơn."
+   },
+   {
+    "vi": "Không đổi thứ tự layer nên `pip install` vẫn chạy lại. Còn làm image không ổn định vì tag `latest` đổi bất cứ lúc nào."
+   },
+   {
+    "vi": "Sửa code chỉ làm layer copy code đổi. Layer cài package đứng trước nên được dùng lại từ cache."
+   },
+   {
+    "vi": "Vẫn phải copy code trước khi cài, nên sửa code vẫn làm cài lại."
+   }
+  ]
+ },
+ "sys-fd-docker-2": {
+  "explain": {
+   "vi": "Tài liệu Docker mô tả volume là nơi lưu bền do Docker tạo và quản lý. Khi gắn vào container, thư mục của volume được gắn vào trong container. Xóa container không xóa named volume, nên container mới gắn cùng volume sẽ thấy dữ liệu cũ."
+  },
+  "tradeoff": {
+   "vi": "Volume cần được dọn khi không dùng nữa, nếu không sẽ chiếm đĩa. Muốn làm mới hoàn toàn thì phải xóa volume."
+  },
+  "changes_when": {
+   "vi": "Nếu muốn sửa file trên máy và thấy ngay trong container, như code đang viết, thì dùng bind mount thay cho volume."
+  },
+  "follow_up": {
+   "vi": "Làm sao để cả team có cùng dữ liệu mẫu mà không phải gửi file 2 GB cho nhau?"
+  },
+  "spoken": {
+   "vi": "Dữ liệu ghi trong container mất khi container bị xóa. Em gắn một named volume vào thư mục dữ liệu của PostgreSQL trong file Compose. Volume sống độc lập với container, nên tạo container mới vẫn thấy dữ liệu cũ."
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Dùng volume cho dữ liệu cần giữ qua các lần chạy container."
+  },
+  "tags": [
+   "topic:docker",
+   "tool:postgresql"
+  ],
+  "correct": [
+   1
+  ],
+  "why": [
+   {
+    "vi": "Image phình to, mọi thay đổi trong lúc thử vẫn mất khi xóa container, và cập nhật dữ liệu mẫu phải build lại image."
+   },
+   {
+    "vi": "Volume do Docker quản lý, tồn tại độc lập với container. Container mới gắn cùng volume sẽ thấy lại dữ liệu cũ."
+   },
+   {
+    "vi": "Chạy được tới lần đầu cần đổi phiên bản image hay cấu hình. Lúc đó vẫn phải tạo container mới và mất dữ liệu."
+   },
+   {
+    "vi": "Tạo ra image lớn chứa dữ liệu, khó tái tạo và khó chia sẻ. Đây không phải cách lưu dữ liệu bền."
+   }
+  ]
+ },
+ "sys-fd-docker-3": {
+  "explain": {
+   "vi": "Mỗi lệnh trong Dockerfile tạo một layer. Xóa file ở layer sau không xóa nó khỏi layer trước, nên secret phải không bao giờ được copy vào. Tài liệu Docker khuyên pin phiên bản base image vì tag có thể bị trỏ sang bản mới, và dùng multi-stage build để image cuối chỉ chứa thứ cần để chạy."
+  },
+  "tradeoff": {
+   "vi": "Pin phiên bản nghĩa là phải chủ động nâng cấp base image để nhận bản vá bảo mật."
+  },
+  "changes_when": {
+   "vi": "Nếu job cần dữ liệu tham chiếu nhỏ và ít đổi, như danh sách tỉnh thành, có thể để trong image. Dữ liệu lớn hay nhạy cảm thì không."
+  },
+  "follow_up": {
+   "vi": "Làm sao để có bản vá bảo mật của base image mà vẫn giữ build ổn định?"
+  },
+  "spoken": {
+   "vi": "Em thêm dockerignore để loại .env và file dữ liệu, truyền mật khẩu lúc chạy, pin base image python:3.12-slim, và dùng multi-stage để gcc chỉ ở stage build. Xóa file ở cuối Dockerfile không đủ vì layer trước vẫn còn. Mật khẩu đã nằm trong image cũ trên registry nên em đổi mật khẩu luôn."
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Dựng image nhỏ, ổn định, không chứa secret và dữ liệu."
+  },
+  "tags": [
+   "topic:docker",
+   "topic:secrets"
+  ],
+  "correct": [
+   3
+  ],
+  "why": [
+   {
+    "vi": "Các file vẫn nằm trong layer trước đó. Ai kéo image vẫn lấy ra được, và image không nhỏ đi."
+   },
+   {
+    "vi": "Registry vốn đã nén layer. Mật khẩu và dữ liệu vẫn nằm trong image."
+   },
+   {
+    "vi": "Mật khẩu vẫn nằm trong image, và người trong team không cần thấy nó. Kích thước và lỗi `latest` vẫn còn."
+   },
+   {
+    "vi": "Image không còn secret hay dữ liệu, nhỏ hơn vì không mang công cụ build, và build lại ra cùng kết quả. Mật khẩu đã nằm trong image cũ nên phải đổi."
+   }
+  ]
+ },
+ "sys-fd-bash-1": {
+  "explain": {
+   "vi": "Man page của Bash: mã thoát của pipeline là của lệnh cuối cùng, trừ khi bật `pipefail`. `pipefail` tắt sẵn. Bật nó thì pipeline trả mã lỗi của lệnh lỗi cuối cùng bên phải, nên `set -e` thấy lỗi và dừng script."
+  },
+  "tradeoff": {
+   "vi": "Một số lệnh như `grep` trả mã 1 khi không tìm thấy gì. Có `pipefail` thì trường hợp đó cũng làm script dừng, cần xử lý riêng."
+  },
+  "changes_when": {
+   "vi": "Nếu một lệnh trong pipeline được phép lỗi, xử lý riêng lệnh đó thay vì tắt `pipefail` cho cả script."
+  },
+  "follow_up": {
+   "vi": "Ngoài pipefail, bạn còn đặt tùy chọn nào ở đầu script, và vì sao?"
+  },
+  "spoken": {
+   "vi": "Mặc định mã thoát của pipeline là của lệnh cuối, ở đây là gzip, mà gzip thành công nên set -e không thấy lỗi. Em thêm set -o pipefail, để pipeline lỗi khi bất kỳ lệnh nào lỗi."
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Dùng pipefail để pipeline lỗi khi bất kỳ lệnh nào lỗi."
+  },
+  "tags": [
+   "topic:bash"
+  ],
+  "correct": [
+   0
+  ],
+  "why": [
+   {
+    "vi": "Có `pipefail`, pipeline lỗi khi bất kỳ lệnh nào lỗi, nên `set -e` sẽ dừng script ngay ở dòng export."
+   },
+   {
+    "vi": "`set -x` chỉ in lệnh ra trước khi chạy, không đổi cách xử lý lỗi."
+   },
+   {
+    "vi": "Không đổi gì về mã thoát của pipeline. Còn mất các tính năng của Bash."
+   },
+   {
+    "vi": "`|| true` làm ngược lại: biến mọi lỗi thành thành công."
+   }
+  ]
+ },
+ "sys-fd-bash-2": {
+  "explain": {
+   "vi": "Theo man page crontab(5), cron chỉ đặt vài biến: `SHELL=/bin/sh`, `HOME`, `LOGNAME`. Nó không chạy shell đăng nhập nên không có biến trong `.bashrc`. Job trong cron phải tự mang đủ đường dẫn và biến, và phải ghi output ra file để thấy được lỗi."
+  },
+  "tradeoff": {
+   "vi": "Đặt biến trong một file riêng thì phải giữ file đó an toàn, vì nó có thể chứa thông tin kết nối."
+  },
+  "changes_when": {
+   "vi": "Nếu job chạy trong container hay do Airflow gọi, biến môi trường được khai báo ở cấu hình của nền tảng đó."
+  },
+  "follow_up": {
+   "vi": "Làm sao để được báo khi job cron lỗi, thay vì tự vào xem log?"
+  },
+  "spoken": {
+   "vi": "Cron không đọc bashrc, chỉ có vài biến như SHELL là /bin/sh, HOME, LOGNAME. Em dùng đường dẫn đầy đủ tới script và dbt, nạp biến trong script từ một file riêng, và ghi output ra file log để thấy lỗi."
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Hiểu môi trường tối thiểu của cron và cách viết job không phụ thuộc shell đăng nhập."
+  },
+  "tags": [
+   "topic:cron",
+   "topic:bash"
+  ],
+  "correct": [
+   2
+  ],
+  "why": [
+   {
+    "vi": "Vấn đề là thiếu biến và đường dẫn, không phải quyền. Root cũng không có `~/.bashrc` của bạn."
+   },
+   {
+    "vi": "Job chạy mỗi phút với cùng lỗi, và có thể chạy chồng lên nhau."
+   },
+   {
+    "vi": "Cron chỉ đặt vài biến như SHELL, HOME, LOGNAME, nên phải tự cung cấp đường dẫn và biến. Ghi log để lần sau thấy được lỗi."
+   },
+   {
+    "vi": "Dòng crontab chạy bằng `/bin/sh`, có thể không hiểu `source`. Nhiều file `.bashrc` còn tự thoát khi không chạy tương tác."
+   }
+  ]
+ },
+ "sys-fd-bash-3": {
+  "explain": {
+   "vi": "`flock` giữ một khóa file trong lúc lệnh chạy. Theo man page, `-n` làm nó thoát ngay thay vì chờ khi khóa đang bị giữ. Thoát im lặng thì không ai biết có ngày bị bỏ qua, nên cần ghi log và báo động. Mỗi lần chạy chỉ ghi phân vùng của ngày mình, nên chạy bù sau đó không đụng dữ liệu của ngày khác."
+  },
+  "tradeoff": {
+   "vi": "Khóa file chỉ có tác dụng trên một máy. Nếu job có thể chạy trên nhiều máy thì cần khóa ở nơi dùng chung, hoặc dùng công cụ điều phối."
+  },
+  "changes_when": {
+   "vi": "Khi có nhiều job phụ thuộc nhau và cần retry, chuyển sang Airflow, nơi có thể giới hạn mỗi DAG chỉ một lần chạy cùng lúc."
+  },
+  "follow_up": {
+   "vi": "Nếu job chạy trên hai server để dự phòng, bạn ngăn chạy chồng thế nào?"
+  },
+  "spoken": {
+   "vi": "Em bọc lệnh bằng flock -n trên một file khóa, để lần chạy sau thoát ngay khi lần trước còn chạy. Em ghi log và báo động khi bị bỏ qua để biết mà chạy bù, và mỗi lần chỉ ghi phân vùng ngày của nó. Khóa file chỉ có tác dụng trên một máy, nhiều máy thì cần công cụ điều phối."
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Ngăn job cron chạy chồng và biết khi nào cron không còn đủ."
+  },
+  "tags": [
+   "topic:cron",
+   "topic:idempotency"
+  ],
+  "correct": [
+   1
+  ],
+  "why": [
+   {
+    "vi": "Chỉ đẩy giới hạn xa hơn. Dữ liệu trễ thêm một ngày, và đêm nào chạy quá 48 giờ vẫn chồng."
+   },
+   {
+    "vi": "Khóa chặn hai lần chạy cùng lúc. `-n` cho thoát ngay thay vì xếp hàng chờ. Báo động giúp biết có ngày bị bỏ qua cần chạy bù, còn ghi theo phân vùng ngày giúp chạy bù an toàn."
+   },
+   {
+    "vi": "Dễ sai: `grep` có thể tự khớp chính nó, và hai lần chạy cùng kiểm tra một lúc đều không thấy nhau rồi cùng chạy."
+   },
+   {
+    "vi": "Không còn chồng, nhưng các lần chạy xếp hàng sau một lần chạy rất lâu, và không ai biết đang trễ."
+   }
+  ]
+ },
+ "sys-fd-multi-nightly-job": {
+  "explain": {
+   "vi": "Ba chỗ đều cho mã thành công trong khi dữ liệu sai. Pipeline không có `pipefail` lấy mã của `gzip`. Join nhân dòng không báo lỗi gì. `except: pass` nuốt mọi lỗi. Đó là lý do job cần kiểm tra trên dữ liệu, như so số dòng với nguồn, chứ không chỉ dựa vào mã thoát."
+  },
+  "tradeoff": {
+   "vi": "Thêm kiểm tra dữ liệu làm job dài hơn vài phút, đổi lại bắt được lỗi mà mã thoát không bắt được."
+  },
+  "kind": "multi",
+  "objective": {
+   "vi": "Nhận ra các chỗ trong một job đơn giản có thể báo thành công khi dữ liệu sai."
+  },
+  "tags": [
+   "topic:bash",
+   "topic:sql",
+   "topic:python"
+  ],
+  "pitfalls": [
+   {
+    "vi": "Nghĩ rằng cron không báo lỗi tức là dữ liệu đúng. Cron chỉ biết mã thoát của lệnh."
+   }
+  ],
+  "correct": [
+   0,
+   1,
+   3
+  ],
+  "why": [
+   {
+    "vi": "Đúng: mã thoát lấy từ `gzip`, bước nạp chạy tiếp với file thiếu."
+   },
+   {
+    "vi": "Đúng: câu SQL chạy thành công, nhưng doanh thu bị cộng lặp."
+   },
+   {
+    "vi": "Không: cách ghi log không làm dữ liệu sai."
+   },
+   {
+    "vi": "Đúng: mọi lỗi bị nuốt, script trả mã 0 dù không xuất được gì."
+   },
+   {
+    "vi": "Không: pin phiên bản làm job ổn định hơn, không làm nó báo thành công giả."
+   }
+  ]
+ },
+ "sys-fd-case-nightly-orders": {
+  "explain": {
+   "vi": "Ba sự cố đến từ ba tầng. SQL cộng cả bản trùng, sửa bằng ROW_NUMBER. Python đọc cả file, sửa bằng usecols và chunksize. Shell lấy mã thoát của `gzip`, sửa bằng pipefail. Mật khẩu đã lộ phải được đổi trước. Container được pin phiên bản, sắp lệnh theo cache và không chứa secret. Cuối cùng, flock chặn chạy chồng, và một bước kiểm tra trên dữ liệu gửi báo động khi số liệu thiếu."
+  },
+  "tradeoff": {
+   "vi": "Cron cộng flock cộng script kiểm tra là đủ cho một job. Khi có nhiều job phụ thuộc nhau, cần retry và cần xem lịch sử chạy, công cụ điều phối như Airflow sẽ gọn hơn."
+  },
+  "kind": "case",
+  "objective": {
+   "vi": "Sửa một job hằng đêm từ đầu đến cuối: SQL lọc trùng, Python chịu được file lớn, secret ngoài repo, image gọn, lịch chạy không chồng và báo lỗi đúng."
+  },
+  "tags": [
+   "topic:sql",
+   "topic:python",
+   "topic:git",
+   "topic:docker",
+   "topic:bash",
+   "tool:postgresql"
+  ],
+  "pitfalls": [
+   {
+    "vi": "Tin vào mã thoát: SQL nhân dòng và pipeline không có pipefail đều trả thành công."
+   },
+   {
+    "vi": "Chỉ xóa `.env` khỏi repo mà không đổi mật khẩu."
+   }
+  ],
+  "steps": [
+   {
+    "criterion": {
+     "vi": "Doanh thu cao hơn thực tế"
+    },
+    "points": 20,
+    "correct": [
+     1
+    ],
+    "why": [
+     {
+      "vi": "Hai đơn khác nhau có cùng số tiền chỉ được tính một lần. Sai theo hướng khác."
+     },
+     {
+      "vi": "Mỗi đơn còn đúng một dòng, trạng thái mới nhất. Cột phụ trong ORDER BY làm kết quả ổn định khi `updated_at` trùng."
+     },
+     {
+      "vi": "Hai bản cùng `updated_at` đều hạng 1, nên đơn đó vẫn bị đếm hai lần."
+     },
+     {
+      "vi": "Mất lịch sử trạng thái, và đơn cũ đổi trạng thái hôm nay sẽ không còn dòng nào khác để so."
+     }
+    ]
+   },
+   {
+    "criterion": {
+     "vi": "Hết bộ nhớ khi file lớn"
+    },
+    "points": 20,
+    "correct": [
+     2
+    ],
+    "why": [
+     {
+      "vi": "Hết bộ nhớ xảy ra ngay lúc đọc cả file, trước khi tới `del`."
+     },
+     {
+      "vi": "Phụ thuộc người làm tay lúc nửa đêm. Không chạy tự động được."
+     },
+     {
+      "vi": "Bỏ 34 cột ngay lúc đọc và chỉ giữ một khúc trong bộ nhớ. Làm sạch từng dòng không cần cả file."
+     },
+     {
+      "vi": "Có thể không hết bộ nhớ nữa nhưng chậm đi rất nhiều, và vẫn đọc 34 cột không cần."
+     }
+    ]
+   },
+   {
+    "criterion": {
+     "vi": "Mật khẩu trong repo"
+    },
+    "points": 15,
+    "correct": [
+     0
+    ],
+    "why": [
+     {
+      "vi": "Mật khẩu cũ vô dụng kể cả trong các bản clone. Repo không còn theo dõi file, và `.gitignore` ngăn nó quay lại."
+     },
+     {
+      "vi": "Không áp dụng cho file đã được track. File và mật khẩu vẫn còn."
+     },
+     {
+      "vi": "Các commit cũ vẫn chứa mật khẩu, và mật khẩu vẫn dùng được."
+     },
+     {
+      "vi": "base64 không phải mã hóa. Ai cũng giải ra được trong một lệnh."
+     }
+    ]
+   },
+   {
+    "criterion": {
+     "vi": "Đóng gói vào container"
+    },
+    "points": 15,
+    "correct": [
+     0,
+     1,
+     3
+    ],
+    "why": [
+     {
+      "vi": "Build lại ra cùng kết quả, không bị đổi ngầm qua tag `latest`."
+     },
+     {
+      "vi": "Sửa code không làm cài lại package nhờ build cache."
+     },
+     {
+      "vi": "Đưa cả `.env` và file dữ liệu vào image, và làm hỏng build cache."
+     },
+     {
+      "vi": "Image không chứa secret."
+     },
+     {
+      "vi": "Image to hơn và mang công cụ build không cần lúc chạy. Multi-stage build để `gcc` chỉ ở stage build."
+     }
+    ]
+   },
+   {
+    "criterion": {
+     "vi": "Script dừng đúng khi lỗi"
+    },
+    "points": 15,
+    "correct": [
+     3
+    ],
+    "why": [
+     {
+      "vi": "Làm ngược lại: mọi lỗi thành thành công."
+     },
+     {
+      "vi": "Lần nào cũng báo thành công giả như nhau."
+     },
+     {
+      "vi": "Có thêm log nhưng script vẫn chạy tiếp sau lỗi."
+     },
+     {
+      "vi": "Mã thoát của pipeline không còn chỉ là của `gzip`. Script dừng trước bước nạp."
+     }
+    ]
+   },
+   {
+    "criterion": {
+     "vi": "Lịch chạy và báo động"
+    },
+    "points": 15,
+    "correct": [
+     1
+    ],
+    "why": [
+     {
+      "vi": "Phụ thuộc mắt người. Chạy chồng vẫn xảy ra."
+     },
+     {
+      "vi": "Không còn chạy chồng. Báo động dựa trên dữ liệu thật, nên bắt được cả lỗi mà mã thoát không bắt được."
+     },
+     {
+      "vi": "Đêm chạy hơn 24 giờ vẫn chồng, và dữ liệu của ngày chưa đủ lúc 22 giờ."
+     },
+     {
+      "vi": "Không chồng, nhưng các lần sau chờ lặng lẽ và không ai được báo."
+     }
+    ]
+   }
+  ]
+ },
+ "sys-bt-bs-1": {
+  "explain": {
+   "vi": "Yêu cầu là số không cũ quá 1 giờ, nên batch mỗi giờ là đủ. Batch dễ chạy lại, dễ xử lý dữ liệu trễ và team đã quen. Streaming chỉ đáng khi có người hoặc hệ thống hành động trong vài giây hay vài phút."
+  },
+  "tradeoff": {
+   "vi": "Chạy mỗi giờ thì chi phí tính toán cao hơn chạy mỗi đêm, và phải chắc mỗi lần chạy xong trước lần sau."
+  },
+  "changes_when": {
+   "vi": "Nếu yêu cầu đổi thành vài phút, như chặn gian lận, thì micro-batch ngắn hoặc streaming mới hợp."
+  },
+  "follow_up": {
+   "vi": "Mỗi lần chạy nên đọc lại bao nhiêu giờ để bắt dữ liệu trễ, và bạn quyết định con số đó thế nào?"
+  },
+  "spoken": {
+   "vi": "Marketing cần số không cũ quá một giờ, nên em chạy batch mỗi giờ, đọc lại vài giờ gần nhất để bắt dữ liệu trễ. Team đã quen Spark, không cần vận hành streaming. Nếu yêu cầu xuống vài phút thì mới tính tới streaming."
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Chọn batch hay streaming theo độ trễ người dùng thật sự cần."
+  },
+  "tags": [
+   "topic:batch",
+   "topic:streaming"
+  ],
+  "correct": [
+   2
+  ],
+  "why": [
+   {
+    "vi": "Độ trễ từng giây vượt xa yêu cầu 1 giờ, trong khi team phải học và vận hành một hệ thống mới."
+   },
+   {
+    "vi": "Không đáp ứng yêu cầu đã nói rõ: số không cũ quá 1 giờ."
+   },
+   {
+    "vi": "Đáp ứng độ trễ 1 giờ bằng công cụ team đã quen. Đọc lại vài giờ gần nhất giúp số liệu đúng khi sự kiện đến trễ."
+   },
+   {
+    "vi": "Tải phân tích đè lên database phục vụ khách hàng, và dữ liệu sự kiện web không nằm ở đó."
+   }
+  ]
+ },
+ "sys-bt-bs-2": {
+  "explain": {
+   "vi": "Streaming phải chốt kết quả tại một thời điểm, nên sự kiện đến sau lúc đóng cửa sổ bị bỏ lỡ hoặc phải xử lý riêng. Batch đọc sau khi dữ liệu đã về gần đủ, nên thấy được các sự kiện trễ. Dữ liệu từ app di động hay đến trễ là chuyện thường."
+  },
+  "tradeoff": {
+   "vi": "Giữ cửa sổ mở lâu hơn thì bắt thêm sự kiện trễ, nhưng số chốt muộn hơn và job phải giữ trạng thái lâu hơn."
+  },
+  "changes_when": {
+   "vi": "Nếu sự kiện đến đúng giờ, như từ server thay vì điện thoại, khoảng lệch này sẽ nhỏ hơn nhiều."
+  },
+  "follow_up": {
+   "vi": "Bạn đo thế nào để biết bao nhiêu phần trăm sự kiện đến trễ hơn 30 phút, 3 giờ, 24 giờ?"
+  },
+  "spoken": {
+   "vi": "App gửi sự kiện theo lô khi có mạng, nên có sự kiện của hôm qua đến sau 00:30. Streaming đã đóng cửa sổ nên bỏ lỡ, còn batch lúc 6 giờ vẫn đọc được. Em sẽ đo phân bố độ trễ để chọn thời điểm đóng cửa sổ."
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Hiểu vì sao streaming và batch lệch nhau khi dữ liệu đến trễ."
+  },
+  "tags": [
+   "topic:streaming",
+   "topic:late-data"
+  ],
+  "correct": [
+   0
+  ],
+  "why": [
+   {
+    "vi": "App gửi theo lô khi có mạng, nên có sự kiện đến trễ hàng giờ. Streaming đã chốt số, còn batch đọc sau nên thấy đủ hơn."
+   },
+   {
+    "vi": "Không đúng. Spark Structured Streaming hỗ trợ exactly-once. Mất dữ liệu có nguyên nhân cụ thể."
+   },
+   {
+    "vi": "Có thể, nhưng mô tả app gửi theo lô khi có mạng chỉ thẳng tới dữ liệu đến trễ. Cần kiểm tra trùng, nhưng đó không phải giải thích khả dĩ nhất."
+   },
+   {
+    "vi": "Lệch múi giờ thường làm dời số giữa các ngày, không làm số của streaming thấp hơn đều đặn mỗi ngày."
+   }
+  ]
+ },
+ "sys-bt-bs-3": {
+  "explain": {
+   "vi": "Hai yêu cầu khác nhau về độ trễ và độ chính xác, nên khó có một hệ thống làm tốt cả hai. Streaming cho số nhanh, chấp nhận thiếu dữ liệu trễ. Batch chạy sau khi dữ liệu đã về đủ để chốt số. Rủi ro lớn nhất là hai đường dùng logic khác nhau, nên định nghĩa phải nằm ở một chỗ."
+  },
+  "tradeoff": {
+   "vi": "Hai đường nghĩa là hai thứ phải vận hành và giám sát, và người dùng phải hiểu vì sao số trong ngày khác số chốt."
+  },
+  "changes_when": {
+   "vi": "Nếu dữ liệu không bao giờ đến trễ quá vài phút, một job streaming duy nhất có thể đáp ứng cả hai."
+  },
+  "follow_up": {
+   "vi": "Làm sao để định nghĩa \"doanh thu\" giống hệt nhau ở job streaming và job batch?"
+  },
+  "spoken": {
+   "vi": "Hai yêu cầu khác nhau, nên em tách hai đường. Streaming cửa sổ 5 phút cho vận hành, chấp nhận gần đúng. Batch hằng đêm đọc lại hai ngày gần nhất để chốt doanh thu cho tài chính. Định nghĩa chỉ số để ở một chỗ dùng chung, để hai đường không lệch logic."
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Thiết kế khi một hệ thống cần cả số gần đúng nhanh và số chốt chính xác."
+  },
+  "tags": [
+   "topic:batch",
+   "topic:streaming",
+   "topic:late-data"
+  ],
+  "correct": [
+   3
+  ],
+  "why": [
+   {
+    "vi": "Số ngày chốt sau 48 giờ, quá trễ cho tài chính. Job phải giữ trạng thái cả ngày, và vận hành không có số 5 phút."
+   },
+   {
+    "vi": "Mỗi lần chạy phải đọc và tính lại rất nhiều, trong khi tài chính vẫn cần đọc lại cả ngày sau khi dữ liệu trễ về đủ."
+   },
+   {
+    "vi": "Số ước lượng không khớp hóa đơn tới từng đồng."
+   },
+   {
+    "vi": "Mỗi đường đáp ứng đúng yêu cầu của nó. Batch đọc lại hai ngày nên bắt được sự kiện trễ tới 24 giờ. Định nghĩa dùng chung giữ hai đường không lệch logic."
+   }
+  ]
+ },
+ "sys-bt-mr-1": {
+  "explain": {
+   "vi": "Bài báo MapReduce: map xử lý một cặp key/value và sinh các cặp trung gian; reduce gộp mọi giá trị của cùng một key. Ở giữa, hệ thống chuyển mọi cặp cùng key về cùng một máy. Bước đó gọi là shuffle, và Spark vẫn giữ tên gọi này."
+  },
+  "tradeoff": {
+   "vi": "Gửi mọi số 1 qua mạng thì tốn. Có thể cộng sơ bộ ngay trên mỗi máy trước khi shuffle để gửi ít dữ liệu hơn."
+  },
+  "changes_when": {
+   "vi": "Nếu chỉ cần lượt xem của một sản phẩm, lọc trước rồi đếm, không cần shuffle cả tập."
+  },
+  "follow_up": {
+   "vi": "Spark làm gì để giảm lượng dữ liệu shuffle khi đếm như thế này?"
+  },
+  "spoken": {
+   "vi": "Map sinh cặp product_id và số 1 cho mỗi lượt xem. Hệ thống shuffle để gom các cặp cùng product_id về một chỗ. Reduce cộng các số 1 đó lại thành lượt xem của mỗi sản phẩm."
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Hiểu map, reduce và vị trí của shuffle trong MapReduce."
+  },
+  "tags": [
+   "topic:mapreduce",
+   "tool:spark"
+  ],
+  "correct": [
+   1
+  ],
+  "why": [
+   {
+    "vi": "Một hàm map chỉ thấy một phần dữ liệu, không đếm được tổng của mọi sản phẩm."
+   },
+   {
+    "vi": "Đúng mô hình: map sinh cặp key/value trung gian, shuffle gom theo key, reduce gộp mọi giá trị của một key."
+   },
+   {
+    "vi": "Mô tả việc đọc ghi, không phải mô hình map và reduce. Đọc cả file vào bộ nhớ cũng không chạy được với hàng tỷ sự kiện."
+   },
+   {
+    "vi": "Mục đích của MapReduce là chạy song song trên nhiều máy. Chuyển dữ liệu cùng key về một chỗ là bắt buộc."
+   }
+  ]
+ },
+ "sys-bt-mr-2": {
+  "explain": {
+   "vi": "Tài liệu Spark: transformation là lazy, chỉ được tính khi một action cần kết quả. Mặc định, mỗi action có thể tính lại toàn bộ chuỗi. Năm `count()` là năm lần chạy thêm. Cache phần được dùng lại giữ nó trong bộ nhớ, và tài liệu nói các action sau thường nhanh hơn trên 10 lần."
+  },
+  "tradeoff": {
+   "vi": "Cache chiếm bộ nhớ executor. Cache thứ không dùng lại chỉ làm job tốn bộ nhớ hơn."
+  },
+  "changes_when": {
+   "vi": "Nếu thật sự cần số dòng mỗi bước để kiểm tra chất lượng, lấy từ metric của Spark UI hoặc đếm trên bảng đã cache."
+  },
+  "follow_up": {
+   "vi": "Làm sao biết một DataFrame đã cache có thật sự nằm trong bộ nhớ hay đã bị đẩy ra?"
+  },
+  "spoken": {
+   "vi": "count là action, mà transformation thì lazy, nên mỗi count làm Spark chạy lại chuỗi từ đầu. Em bỏ các count không cần, và cache bảng phiên vì nó được dùng ở hai bước."
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Hiểu lazy evaluation và khi nào cache có ích."
+  },
+  "tags": [
+   "tool:spark",
+   "topic:lazy-evaluation"
+  ],
+  "correct": [
+   3
+  ],
+  "why": [
+   {
+    "vi": "Vẫn là một action, vẫn chạy lại cả chuỗi từ đầu."
+   },
+   {
+    "vi": "Tốn gấp ba tiền mà không bỏ được phần tính lại thừa."
+   },
+   {
+    "vi": "Biến job thành chuỗi ghi đọc đĩa như MapReduce, không giải quyết gốc vấn đề."
+   },
+   {
+    "vi": "Transformation là lazy, chỉ action mới chạy. Không cache thì mỗi action tính lại từ nguồn. Cache bảng phiên giúp hai bước dùng chung kết quả."
+   }
+  ]
+ },
+ "sys-bt-mr-3": {
+  "explain": {
+   "vi": "Chia job tại bước đắt và ổn định: lưu nó ra đĩa để chạy lại hay sửa bước sau không phải tính lại. Các bước còn lại giữ trong bộ nhớ để lấy lợi thế của Spark. Theo tài liệu Spark, dữ liệu không chia sẻ được giữa các application nếu không ghi ra bộ nhớ ngoài, nên cache không thay được bước ghi này."
+  },
+  "tradeoff": {
+   "vi": "Thêm một lần ghi và đọc bảng phiên, và phải điều phối hai job theo thứ tự."
+  },
+  "changes_when": {
+   "vi": "Nếu cả chuỗi chỉ mất vài phút, một job duy nhất đơn giản hơn và chạy lại cả chuỗi cũng không sao."
+  },
+  "follow_up": {
+   "vi": "Bảng phiên ghi theo ngày nhưng một phiên có thể kéo qua nửa đêm. Bạn xử lý thế nào?"
+  },
+  "spoken": {
+   "vi": "Em chia hai job. Job đầu dựng bảng phiên, bước đắt và ít đổi, ghi ra Parquet theo ngày. Job sau đọc bảng phiên và làm phần còn lại trong bộ nhớ. Cache không thay được vì nó mất khi application kết thúc. Mỗi job ghi đè đúng ngày của nó để chạy lại an toàn."
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Chuyển chuỗi MapReduce sang Spark mà vẫn giữ được khả năng chạy lại an toàn."
+  },
+  "tags": [
+   "topic:mapreduce",
+   "tool:spark",
+   "topic:idempotency"
+  ],
+  "correct": [
+   0
+  ],
+  "why": [
+   {
+    "vi": "Bước đắt và ổn định được lưu lại, nên sửa hay chạy lại các bước sau không phải tính lại 40 phút. Các bước sau vẫn chạy trong bộ nhớ. Ghi đè theo ngày giúp chạy lại an toàn."
+   },
+   {
+    "vi": "Nhanh nhất khi mọi thứ ổn, nhưng hỏng ở bước cuối hay sửa logic bước sau đều phải tính lại 40 phút gộp phiên."
+   },
+   {
+    "vi": "Giữ nguyên chuỗi ghi đọc đĩa của MapReduce. Spark chỉ thay engine mà không bỏ được phần tốn nhất."
+   },
+   {
+    "vi": "Cache nằm trong bộ nhớ của application. Job hỏng và kết thúc thì cache mất theo."
+   }
+  ]
+ },
+ "sys-bt-sh-1": {
+  "explain": {
+   "vi": "Tài liệu Spark: `spark.sql.autoBroadcastJoinThreshold` mặc định 10 MB, đặt `-1` là tắt broadcast. Broadcast gửi bảng nhỏ tới mọi executor, nên bảng lớn join tại chỗ mà không phải shuffle."
+  },
+  "tradeoff": {
+   "vi": "Mỗi executor phải giữ bảng nhỏ trong bộ nhớ. Với 2 MB thì không đáng kể."
+  },
+  "changes_when": {
+   "vi": "Nếu bảng bên kia lớn vài GB, broadcast có thể làm executor hết bộ nhớ. Khi đó sort-merge join là lựa chọn an toàn hơn."
+  },
+  "follow_up": {
+   "vi": "Vì sao có người lại đặt ngưỡng broadcast thành -1?"
+  },
+  "spoken": {
+   "vi": "Ngưỡng -1 là tắt broadcast, nên Spark phải shuffle cả 40 GB. Em bỏ cấu hình đó để Spark tự broadcast bảng 2 MB, hoặc dùng hint BROADCAST. Bảng nhỏ được gửi tới mọi executor nên bảng sự kiện không phải shuffle."
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Nhận ra khi nào broadcast join tránh được shuffle."
+  },
+  "tags": [
+   "tool:spark",
+   "topic:join",
+   "topic:shuffle"
+  ],
+  "correct": [
+   2
+  ],
+  "why": [
+   {
+    "vi": "Vẫn shuffle 40 GB, chỉ chia nhỏ hơn. Không bỏ được phần chuyển dữ liệu qua mạng."
+   },
+   {
+    "vi": "Repartition chính là một lần shuffle 40 GB."
+   },
+   {
+    "vi": "Bảng 2 MB được gửi tới mọi executor, mỗi partition sự kiện join tại chỗ. Bảng sự kiện không phải shuffle."
+   },
+   {
+    "vi": "Định dạng của bảng nhỏ không phải vấn đề. Shuffle 40 GB vẫn còn."
+   }
+  ]
+ },
+ "sys-bt-sh-2": {
+  "explain": {
+   "vi": "Shuffle theo key gửi mọi dòng cùng key về một partition. Key rỗng chiếm 30% nên một task phải làm 30% việc. Đó là skew. Dòng rỗng không có khách nào để join, nên tách ra là cách đơn giản và đúng nhất."
+  },
+  "tradeoff": {
+   "vi": "Logic của job có hai nhánh, phải nhớ gộp lại cho đủ khi tính phễu."
+  },
+  "changes_when": {
+   "vi": "Nếu key nóng là một khách thật có rất nhiều sự kiện, không tách bỏ được. Khi đó dựa vào AQE skew join hoặc salting."
+  },
+  "follow_up": {
+   "vi": "Làm sao phát hiện skew sớm, trước khi job hỏng giữa đêm?"
+  },
+  "spoken": {
+   "vi": "Đây là skew: mọi dòng user_id rỗng dồn về một task. Dòng rỗng không join được với bảng khách, nên em tách chúng ra xử lý riêng rồi gộp lại sau. Phần còn lại join bình thường, các task sẽ đều nhau."
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Nhận ra skew và xử lý key nóng."
+  },
+  "tags": [
+   "tool:spark",
+   "topic:skew",
+   "topic:shuffle"
+  ],
+  "correct": [
+   1
+  ],
+  "why": [
+   {
+    "vi": "Có thể qua được đêm nay, nhưng một task vẫn làm 30% việc trong khi 199 task kia ngồi chờ. Lượng khách vãng lai tăng thì lại hỏng."
+   },
+   {
+    "vi": "Dòng rỗng không join được với bảng khách. Tách chúng ra làm mất key nóng, nên các task đều nhau."
+   },
+   {
+    "vi": "Mọi dòng cùng key vẫn về cùng một partition. Có thêm partition không làm key rỗng nhỏ đi."
+   },
+   {
+    "vi": "Sắp xếp toàn bộ cũng cần shuffle, và key rỗng vẫn dồn về một chỗ."
+   }
+  ]
+ },
+ "sys-bt-sh-3": {
+  "explain": {
+   "vi": "Partition discovery của Spark tạo một thư mục cho mỗi giá trị. Cột có quá nhiều giá trị sinh ra rất nhiều file nhỏ. Ngày có ít giá trị và là bộ lọc chính, nên hợp làm partition. Với `user_id`, Parquet lưu min/max mỗi row group, nên sắp dữ liệu theo nó giúp engine bỏ qua row group không chứa khách cần tìm."
+  },
+  "tradeoff": {
+   "vi": "Sắp xếp khi ghi làm job ghi chậm hơn vì cần thêm một lần shuffle trong mỗi ngày."
+  },
+  "changes_when": {
+   "vi": "Nếu dùng Iceberg, có thể dùng hidden partitioning và sắp xếp theo nhiều cột mà không phải tự quản lý thư mục."
+  },
+  "follow_up": {
+   "vi": "Thêm `country` vào partition có đáng không, với 12 giá trị và dữ liệu lệch nhiều về một nước?"
+  },
+  "spoken": {
+   "vi": "Em chỉ partition theo event_date, vì đó là bộ lọc chính và có ít giá trị. Partition thêm user_id sẽ sinh hàng triệu thư mục nhỏ mỗi ngày. Em sắp xếp theo user_id trong mỗi ngày khi ghi, để thống kê min max của Parquet giúp bỏ qua row group khi lọc theo khách."
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Chọn cột partition khi ghi bảng để đọc nhanh mà không sinh quá nhiều file nhỏ."
+  },
+  "tags": [
+   "tool:spark",
+   "topic:partitioning",
+   "topic:small-files"
+  ],
+  "correct": [
+   0
+  ],
+  "why": [
+   {
+    "vi": "Mỗi ngày một thư mục 40 GB, file kích thước tốt. Lọc theo ngày chỉ đọc đúng thư mục, còn sắp theo `user_id` giúp predicate pushdown bỏ qua phần lớn row group khi lọc theo khách."
+   },
+   {
+    "vi": "Khoảng 5 triệu thư mục mỗi ngày, mỗi thư mục chỉ vài KB. Engine mất phần lớn thời gian liệt kê và mở file."
+   },
+   {
+    "vi": "Mọi query theo ngày phải quét 2 năm dữ liệu, dù chỉ cần một ngày."
+   },
+   {
+    "vi": "Query phổ biến nhất lọc theo ngày sẽ phải đọc mọi thư mục. Số thư mục cũng quá lớn."
+   }
+  ]
+ },
+ "sys-bt-ff-1": {
+  "explain": {
+   "vi": "Parquet chia mỗi row group thành column chunk cho từng cột, và metadata cho biết mỗi chunk nằm ở đâu. Query hai cột chỉ đọc hai cột. CSV, JSON hay Avro lưu theo dòng nên phải đi qua mọi cột."
+  },
+  "tradeoff": {
+   "vi": "Parquet không ghi thêm từng dòng tiện như CSV, và cần job chuyển đổi khi dữ liệu về."
+  },
+  "changes_when": {
+   "vi": "Nếu file chỉ để gửi cho người xem bằng Excel, CSV vẫn hợp hơn."
+  },
+  "follow_up": {
+   "vi": "Ngoài việc chọn cột, Parquet còn giúp bỏ qua dữ liệu theo điều kiện lọc thế nào?"
+  },
+  "spoken": {
+   "vi": "Em đổi sang Parquet, vì nó lưu theo cột. Báo cáo cần hai cột thì chỉ đọc hai column chunk đó. Dữ liệu cùng kiểu nằm cạnh nhau nên nén tốt, và kiểu cột cố định nên không phải đoán lại."
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Hiểu vì sao định dạng cột nhanh hơn CSV cho phân tích."
+  },
+  "tags": [
+   "topic:file-format",
+   "tool:parquet"
+  ],
+  "correct": [
+   3
+  ],
+  "why": [
+   {
+    "vi": "Vẫn lưu theo dòng, còn lặp tên cột trên mỗi dòng nên to hơn CSV."
+   },
+   {
+    "vi": "Vẫn phải đọc cả 30 cột, mà dung lượng đọc từ đĩa còn tăng lên nhiều lần."
+   },
+   {
+    "vi": "Avro lưu theo dòng, nên vẫn phải đọc qua mọi cột. Schema giúp đọc đúng kiểu, nhưng không bỏ qua cột được."
+   },
+   {
+    "vi": "Engine đọc metadata để biết cột nằm đâu, rồi chỉ đọc hai cột. Giá trị cùng kiểu đứng cạnh nhau nén tốt hơn."
+   }
+  ]
+ },
+ "sys-bt-ff-2": {
+  "explain": {
+   "vi": "Message là từng bản ghi, nên định dạng theo dòng hợp hơn. Tài liệu Avro: schema lúc ghi luôn có mặt khi đọc, và có thể đọc bằng một schema khác nhưng tương thích. Quản lý schema tập trung cho phép từ chối thay đổi phá vỡ tương thích trước khi nó tới bên đọc."
+  },
+  "tradeoff": {
+   "vi": "Cần thêm một nơi quản lý schema, và message nhị phân không đọc bằng mắt được như JSON."
+  },
+  "changes_when": {
+   "vi": "Nếu chỉ có một bên đọc và schema rất ổn định, JSON có thể đủ đơn giản."
+  },
+  "follow_up": {
+   "vi": "Khi các message Avro này được nạp vào data lake để phân tích, bạn lưu chúng ở định dạng nào?"
+  },
+  "spoken": {
+   "vi": "Mỗi message là một bản ghi, nên em chọn Avro, lưu theo dòng và nhị phân gọn. Avro luôn đọc kèm schema, và bên đọc dùng schema mới hơn vẫn đọc được dữ liệu cũ. Em thêm quản lý schema tập trung để chặn thay đổi phá tương thích."
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Chọn Avro cho dữ liệu ghi từng bản ghi và cần đổi schema an toàn."
+  },
+  "tags": [
+   "topic:file-format",
+   "tool:avro",
+   "tool:kafka"
+  ],
+  "correct": [
+   2
+  ],
+  "why": [
+   {
+    "vi": "Parquet hợp cho file lớn nhiều dòng để đọc theo cột. Một message một đơn hàng không tận dụng được gì, mà còn tốn metadata."
+   },
+   {
+    "vi": "Không có kiểu dữ liệu, không có schema, thêm cột là dễ lệch vị trí."
+   },
+   {
+    "vi": "Avro lưu theo dòng, nhị phân gọn, và luôn đọc kèm schema lúc ghi. Người đọc dùng schema mới hơn vẫn đọc được dữ liệu cũ theo luật schema resolution."
+   },
+   {
+    "vi": "Wiki không ngăn được ai đó đổi kiểu cột. Lỗi vẫn chỉ được phát hiện khi bên đọc hỏng."
+   }
+  ]
+ },
+ "sys-bt-ff-3": {
+  "explain": {
+   "vi": "Mỗi file Parquet tốn một lần mở và đọc metadata, nên hàng chục nghìn file nhỏ làm query chậm dù dữ liệu không nhiều. Gộp file là đúng hướng, nhưng gộp bằng tay trên thư mục đang được đọc dễ làm người đọc thấy dữ liệu trùng hoặc thiếu. Định dạng bảng commit thay đổi thành snapshot mới, nên compaction an toàn khi có người đang đọc."
+  },
+  "tradeoff": {
+   "vi": "Compaction tốn tính toán, và file cũ phải được dọn sau khi không còn snapshot nào trỏ tới."
+  },
+  "changes_when": {
+   "vi": "Nếu bảng chỉ được đọc sau khi ngày kết thúc, có thể gộp một lần vào cuối ngày mà không cần định dạng bảng."
+  },
+  "follow_up": {
+   "vi": "Job streaming có thể tự ghi file lớn hơn không, và đổi lại mất gì?"
+  },
+  "spoken": {
+   "vi": "Vấn đề là số lượng file: mỗi file tốn một lần mở và đọc metadata. Em dùng Iceberg hoặc Delta và chạy compaction định kỳ gộp thành file vài trăm MB. Mỗi lần gộp là một snapshot mới, nên analyst đang đọc không bao giờ thấy dữ liệu trùng hay thiếu."
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Xử lý vấn đề file nhỏ mà không làm hỏng dữ liệu đang được đọc."
+  },
+  "tags": [
+   "topic:file-format",
+   "topic:small-files",
+   "tool:parquet"
+  ],
+  "correct": [
+   1
+  ],
+  "why": [
+   {
+    "vi": "Làm số file tăng gấp mười. Vấn đề nằm ở số lượng file, không phải kích thước mỗi file."
+   },
+   {
+    "vi": "Ít file thì ít lần mở file và đọc metadata. Commit nguyên tử nghĩa là query đang chạy đọc snapshot cũ, query mới đọc snapshot mới, không ai thấy trạng thái nửa vời."
+   },
+   {
+    "vi": "Trong lúc script chạy, query có thể đọc cả file gộp lẫn file cũ chưa xóa, ra số trùng. Hoặc file bị xóa giữa lúc đang đọc."
+   },
+   {
+    "vi": "Mất mọi lợi thế của định dạng cột, mà số file vẫn y nguyên."
+   }
+  ]
+ },
+ "sys-bt-tq-1": {
+  "explain": {
+   "vi": "Tài liệu DuckDB: không có server để cài, chạy ngay trong process, nhắm tới truy vấn phân tích, và đẩy bộ lọc cùng danh sách cột vào lúc đọc Parquet. Với vài GB và một người dùng, không cần cluster."
+  },
+  "tradeoff": {
+   "vi": "Giới hạn ở một máy. Dữ liệu lớn hẳn lên hay cần chia sẻ cho nhiều người thì phải chuyển sang công cụ khác."
+  },
+  "changes_when": {
+   "vi": "Nếu dữ liệu là vài trăm GB, hay cả team cùng cần query, Trino, Spark hoặc kho phân tích có quản lý hợp hơn."
+  },
+  "follow_up": {
+   "vi": "Analyst muốn chia sẻ kết quả với team mỗi tuần. Bạn đưa query này vào đâu?"
+  },
+  "spoken": {
+   "vi": "3 GB vừa một laptop, nên em gợi ý DuckDB, đọc thẳng Parquet bằng SQL. Không cần server, không chờ cluster, và DuckDB chỉ đọc cột và row group cần. Lớn hơn nhiều hay nhiều người dùng chung thì mới cần cluster."
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Biết khi nào một engine chạy trong process là đủ."
+  },
+  "tags": [
+   "tool:duckdb",
+   "tool:spark"
+  ],
+  "correct": [
+   0
+  ],
+  "why": [
+   {
+    "vi": "DuckDB chạy trong process, không có server, nhắm tới truy vấn phân tích và đẩy bộ lọc cùng danh sách cột xuống lúc đọc Parquet. 3 GB vừa sức một laptop."
+   },
+   {
+    "vi": "Hết chờ, nhưng trả tiền cluster cả ngày cho vài query 3 GB."
+   },
+   {
+    "vi": "Một cluster cần vận hành, giám sát, phân quyền, quá nặng cho một người với 3 GB."
+   },
+   {
+    "vi": "Phải nạp dữ liệu trước, và PostgreSQL lưu theo dòng nên chậm hơn cho truy vấn quét nhiều dòng."
+   }
+  ]
+ },
+ "sys-bt-tq-2": {
+  "explain": {
+   "vi": "Tài liệu Trino: engine truy vấn phân tán, coordinator chia việc cho worker, truy cập nguồn qua connector như Iceberg hay PostgreSQL. Mỗi nguồn là một catalog. Trino không lưu dữ liệu nên không cần chép, và hợp cho nhiều người query tương tác."
+  },
+  "tradeoff": {
+   "vi": "Phải vận hành cluster. Mặc định một node hỏng làm query thất bại, nên query rất dài cần bật fault-tolerant execution hoặc chạy bằng Spark."
+  },
+  "changes_when": {
+   "vi": "Nếu không muốn vận hành cluster, một kho phân tích có quản lý đọc được Iceberg cũng là lựa chọn."
+  },
+  "follow_up": {
+   "vi": "Query kết hợp Iceberg với PostgreSQL có thể làm chậm database production thế nào, và bạn bảo vệ nó ra sao?"
+  },
+  "spoken": {
+   "vi": "Em chọn một cluster Trino. Trino là engine phân tán, đọc qua connector, nên khai báo một catalog cho Iceberg và một cho PostgreSQL mà không cần chép dữ liệu. Phân quyền theo catalog. Đổi lại phải vận hành cluster."
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Chọn engine cho nhiều người query tương tác trên dữ liệu lớn ở nhiều nơi."
+  },
+  "tags": [
+   "tool:trino",
+   "tool:duckdb",
+   "tool:postgresql"
+  ],
+  "correct": [
+   2
+  ],
+  "why": [
+   {
+    "vi": "Vài chục TB không vừa một máy, và 50 người mỗi người kéo dữ liệu về riêng thì tốn băng thông và khó phân quyền."
+   },
+   {
+    "vi": "PostgreSQL là database OLTP lưu theo dòng, không hợp cho phân tích vài chục TB. Lại phải chép dữ liệu."
+   },
+   {
+    "vi": "Trino là engine truy vấn phân tán, truy cập dữ liệu qua connector, có connector cho Iceberg và PostgreSQL. Không cần chép dữ liệu."
+   },
+   {
+    "vi": "Mỗi câu hỏi phải chờ viết và chạy job, không phải SQL tương tác."
+   }
+  ]
+ },
+ "sys-bt-tq-3": {
+  "explain": {
+   "vi": "Job batch lớn, chạy lâu, nhiều join cần engine phân tán biết chạy lại task hỏng: Spark hợp với việc này. Trino mặc định làm cả query thất bại khi một node hỏng. Nhưng thay đổi lớn nhất là bỏ việc dựng lại 2 năm mỗi đêm, chỉ xử lý phần dữ liệu mới."
+  },
+  "tradeoff": {
+   "vi": "Spark cần cluster và người vận hành. Xử lý tăng dần phải lo các phiên kéo qua ranh giới ngày."
+  },
+  "changes_when": {
+   "vi": "Nếu thật sự phải dựng lại toàn bộ hiếm khi, như khi đổi logic, có thể chạy một lần lớn trên Spark, còn hằng đêm chỉ chạy phần mới."
+  },
+  "follow_up": {
+   "vi": "Khi đổi logic phiên, bạn dựng lại 2 năm dữ liệu thế nào mà không làm gián đoạn người đang dùng bảng?"
+  },
+  "spoken": {
+   "vi": "Em chuyển sang Spark trên cluster, vì Spark chạy lại được từng task hỏng thay vì cả job. Trino mặc định làm cả query thất bại khi một node hỏng, không hợp cho job dài. Quan trọng hơn, em đổi job sang chỉ xử lý vài ngày gần nhất thay vì dựng lại 2 năm mỗi đêm."
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Chọn engine cho job batch lớn, chạy lâu, cần chịu lỗi."
+  },
+  "tags": [
+   "tool:duckdb",
+   "tool:trino",
+   "tool:spark"
+  ],
+  "correct": [
+   1
+  ],
+  "why": [
+   {
+    "vi": "Qua được lỗi hết đĩa, nhưng vẫn một máy chạy 9 tiếng, hỏng giờ thứ 8 là mất cả đêm."
+   },
+   {
+    "vi": "Spark chạy task song song, task hỏng được chạy lại riêng. Chỉ xử lý vài ngày gần nhất làm job nhỏ đi rất nhiều, nên hỏng cũng mất ít."
+   },
+   {
+    "vi": "Trino nhanh cho query tương tác, nhưng theo tài liệu, mặc định một node hỏng làm cả query thất bại và phải chạy lại bằng tay. Với job 2 TB chạy lâu, rủi ro vẫn cao."
+   },
+   {
+    "vi": "Tự viết lại phần chia việc, chuyển dữ liệu giữa các máy và chạy lại khi hỏng, tức là tự làm lại một engine phân tán."
+   }
+  ]
+ },
+ "sys-bt-multi-slow-job": {
+  "explain": {
+   "vi": "Ba nguyên nhân phổ biến: skew làm một task gánh phần lớn việc, file nhỏ làm engine tốn thời gian mở file, và action thừa làm tính lại chuỗi. AQE và broadcast join là những thứ giúp job nhanh hơn, không phải nguyên nhân làm chậm."
+  },
+  "tradeoff": {
+   "vi": "Mỗi nguyên nhân có cách sửa riêng. Spark UI là nơi đầu tiên để xem thời gian đi vào đâu."
+  },
+  "kind": "multi",
+  "objective": {
+   "vi": "Nhận ra các nguyên nhân phổ biến làm job batch chậm."
+  },
+  "tags": [
+   "tool:spark",
+   "topic:shuffle",
+   "topic:file-format"
+  ],
+  "pitfalls": [
+   {
+    "vi": "Tăng tài nguyên cluster trước khi xem Spark UI. Thêm máy không sửa được skew hay file nhỏ."
+   }
+  ],
+  "correct": [
+   0,
+   1,
+   2
+  ],
+  "why": [
+   {
+    "vi": "Đúng: dấu hiệu skew, một key nóng dồn về một task."
+   },
+   {
+    "vi": "Đúng: vấn đề file nhỏ, mất thời gian mở file và đọc metadata."
+   },
+   {
+    "vi": "Đúng: mỗi action làm Spark tính lại chuỗi từ đầu."
+   },
+   {
+    "vi": "Không: AQE bật mặc định từ Spark 3.2.0 và giúp gộp partition nhỏ, xử lý skew."
+   },
+   {
+    "vi": "Không: broadcast bảng nhỏ giúp tránh shuffle bảng lớn."
+   }
+  ]
+ },
+ "sys-bt-case-clickstream": {
+  "explain": {
+   "vi": "Yêu cầu xem mỗi sáng nên batch hằng đêm là đủ, xử lý lại 3 ngày để bắt dữ liệu trễ. Dữ liệu sạch lưu Parquet trong định dạng bảng, partition theo ngày. Join dùng broadcast cho bảng nhỏ, tách khách vãng lai để tránh skew, và giữ AQE. Analyst dùng DuckDB cho phần nhỏ. Team BI dùng Trino hoặc kho phân tích có quản lý cho cả 2 năm."
+  },
+  "tradeoff": {
+   "vi": "Xử lý lại 3 ngày mỗi đêm tốn gấp ba so với chỉ một ngày, đổi lại số liệu đúng khi có dữ liệu trễ. Hai engine cho hai nhóm người dùng nghĩa là phải giữ cả hai đọc cùng một bảng và cùng định nghĩa."
+  },
+  "kind": "case",
+  "objective": {
+   "vi": "Thiết kế job batch từ sự kiện thô tới bảng phễu: chọn chu kỳ, định dạng, partition, cách join và engine cho người dùng."
+  },
+  "tags": [
+   "tool:spark",
+   "tool:parquet",
+   "tool:duckdb",
+   "tool:trino",
+   "topic:shuffle"
+  ],
+  "pitfalls": [
+   {
+    "vi": "Chỉ xử lý ngày hôm qua: sự kiện trễ không bao giờ được tính."
+   },
+   {
+    "vi": "Partition theo cột có quá nhiều giá trị: hàng triệu file nhỏ."
+   }
+  ],
+  "steps": [
+   {
+    "criterion": {
+     "vi": "Chu kỳ xử lý"
+    },
+    "points": 15,
+    "correct": [
+     1
+    ],
+    "why": [
+     {
+      "vi": "Vượt xa yêu cầu xem mỗi sáng, và tốn công vận hành cùng xử lý dữ liệu trễ 48 giờ."
+     },
+     {
+      "vi": "Đủ cho việc xem lúc 8 giờ. Xử lý lại 3 ngày bắt được sự kiện trễ tới 48 giờ. Ghi đè theo ngày giúp chạy lại an toàn."
+     },
+     {
+      "vi": "Sự kiện đến trễ sau khi ngày đã chạy sẽ không bao giờ được tính."
+     },
+     {
+      "vi": "Marketing cần số mỗi sáng."
+     }
+    ]
+   },
+   {
+    "criterion": {
+     "vi": "Định dạng lưu"
+    },
+    "points": 15,
+    "correct": [
+     2
+    ],
+    "why": [
+     {
+      "vi": "Lưu theo dòng, không có kiểu cố định, và hàng nghìn file nhỏ mỗi ngày."
+     },
+     {
+      "vi": "Ít file hơn nhưng vẫn lưu theo dòng, phải đọc mọi cột."
+     },
+     {
+      "vi": "Lưu theo cột, kiểu cố định, file đủ lớn. Định dạng bảng cho phép ghi đè ba ngày gần nhất mà người đọc không thấy trạng thái nửa vời."
+     },
+     {
+      "vi": "Avro hợp cho message từng bản ghi, nhưng lưu theo dòng nên chậm cho phân tích quét vài cột."
+     }
+    ]
+   },
+   {
+    "criterion": {
+     "vi": "Partition"
+    },
+    "points": 15,
+    "correct": [
+     0
+    ],
+    "why": [
+     {
+      "vi": "Lọc theo ngày chỉ đọc đúng thư mục. Sắp theo `user_id` giúp thống kê min/max bỏ qua row group khi lọc theo khách."
+     },
+     {
+      "vi": "Hàng triệu thư mục nhỏ mỗi ngày."
+     },
+     {
+      "vi": "8.000 thư mục, và query theo ngày phải đọc mọi thư mục."
+     },
+     {
+      "vi": "Mỗi lần xử lý 3 ngày phải quét cả 2 năm."
+     }
+    ]
+   },
+   {
+    "criterion": {
+     "vi": "Join và skew"
+    },
+    "points": 20,
+    "correct": [
+     0,
+     1,
+     4
+    ],
+    "why": [
+     {
+      "vi": "Bảng nhỏ, gửi tới mọi executor, bảng sự kiện không phải shuffle."
+     },
+     {
+      "vi": "Bỏ key nóng, các task đều nhau."
+     },
+     {
+      "vi": "AQE giúp gộp partition nhỏ và tách partition lệch. Tắt đi là mất hai thứ đó."
+     },
+     {
+      "vi": "Một task phải ghi cả 40 GB, mất hết song song."
+     },
+     {
+      "vi": "AQE skew join tách partition quá lớn thành nhiều task."
+     }
+    ]
+   },
+   {
+    "criterion": {
+     "vi": "Engine cho analyst"
+    },
+    "points": 15,
+    "correct": [
+     3
+    ],
+    "why": [
+     {
+      "vi": "Chờ khởi động lâu hơn thời gian chạy query."
+     },
+     {
+      "vi": "Chậm, và bỏ qua mọi bước làm sạch."
+     },
+     {
+      "vi": "Vài GB vượt giới hạn của bảng tính."
+     },
+     {
+      "vi": "Không cần server, đọc thẳng Parquet với pushdown. Vài GB vừa một máy."
+     }
+    ]
+   },
+   {
+    "criterion": {
+     "vi": "Engine cho team BI"
+    },
+    "points": 20,
+    "correct": [
+     1
+    ],
+    "why": [
+     {
+      "vi": "2 năm dữ liệu không vừa một máy, và mỗi người tự kéo dữ liệu về."
+     },
+     {
+      "vi": "Engine phân tán cho nhiều người query tương tác, đọc dữ liệu tại chỗ, phân quyền tập trung."
+     },
+     {
+      "vi": "Database OLTP, lưu theo dòng, và tải phân tích đè lên hệ thống bán hàng."
+     },
+     {
+      "vi": "Không phải SQL tương tác."
+     }
+    ]
+   }
+  ]
+ },
+ "sys-sv-sl-1": {
+  "explain": {
+   "vi": "Tài liệu dbt: semantic layer cho định nghĩa chỉ số ở lớp modeling, để các bộ phận dùng cùng định nghĩa dù dùng công cụ nào. Gốc vấn đề là định nghĩa nằm rải rác, nên phải đưa nó về một chỗ."
+  },
+  "tradeoff": {
+   "vi": "Thêm một hệ thống phải vận hành, và chỉ có tác dụng khi các công cụ kết nối được với nó."
+  },
+  "changes_when": {
+   "vi": "Nếu chỉ có một công cụ BI và một nhóm người dùng, định nghĩa trong công cụ đó có thể đủ."
+  },
+  "follow_up": {
+   "vi": "Analyst vẫn viết SQL tay trên bảng fact cho báo cáo mới. Bạn xử lý thế nào?"
+  },
+  "spoken": {
+   "vi": "Gốc vấn đề là định nghĩa nằm ở ba chỗ. Em định nghĩa revenue một lần trong semantic layer, và cho cả ba công cụ đọc chỉ số từ đó. Công cụ nào hỏi cũng nhận cùng một con số."
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Hiểu semantic layer giải quyết vấn đề gì."
+  },
+  "tags": [
+   "topic:semantic-layer",
+   "topic:metrics"
+  ],
+  "correct": [
+   3
+  ],
+  "why": [
+   {
+    "vi": "Đúng tháng này. Công cụ thứ tư hay người mới sẽ viết công thức riêng và số lại lệch."
+   },
+   {
+    "vi": "Số cao nhất chưa chắc đúng, và hai công cụ kia vẫn giữ công thức riêng."
+   },
+   {
+    "vi": "Ép mọi người về một công cụ thường không khả thi, và định nghĩa vẫn nằm trong công cụ đó, không được review như code."
+   },
+   {
+    "vi": "Một định nghĩa ở một chỗ, công cụ nào hỏi cũng nhận cùng một con số. Thêm công cụ mới cũng dùng lại định nghĩa đó."
+   }
+  ]
+ },
+ "sys-sv-sl-2": {
+  "explain": {
+   "vi": "Bảng tổng hợp cố định cách cắt, nên mỗi câu hỏi mới cần một bảng mới, và định nghĩa bị chép ra nhiều nơi. Semantic layer giữ một định nghĩa và sinh SQL cho mọi cách cắt. Bảng tổng hợp vẫn có ích để tăng tốc cho những query hay chạy."
+  },
+  "tradeoff": {
+   "vi": "Query qua semantic layer có thể chậm hơn đọc bảng tổng hợp có sẵn, nên vẫn cần pre-aggregation cho query nóng."
+  },
+  "changes_when": {
+   "vi": "Nếu yêu cầu ổn định, chỉ vài cách cắt cố định, vài bảng tổng hợp có định nghĩa rõ là đủ."
+  },
+  "follow_up": {
+   "vi": "Làm sao gộp 14 bảng hiện có mà không làm hỏng các dashboard đang dùng chúng?"
+  },
+  "spoken": {
+   "vi": "Bảng tổng hợp cố định cách cắt nên mỗi tuần lại thêm bảng, và định nghĩa bị chép nhiều nơi. Em đưa revenue và các dimension vào semantic layer để cắt theo gì cũng được. Vài bảng hay dùng nhất giữ lại làm pre-aggregation để tăng tốc."
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "So sánh semantic layer với bảng tổng hợp sẵn trong kho."
+  },
+  "tags": [
+   "topic:semantic-layer",
+   "topic:aggregation"
+  ],
+  "correct": [
+   0
+  ],
+  "why": [
+   {
+    "vi": "Một định nghĩa phục vụ mọi cách cắt, không phải tạo bảng mới mỗi tuần. Bảng tổng hợp còn lại chỉ để tăng tốc, không còn là nơi định nghĩa."
+   },
+   {
+    "vi": "Số bảng tiếp tục tăng, và mỗi bảng vẫn có thể tính doanh thu hơi khác."
+   },
+   {
+    "vi": "Bảng gần như to bằng bảng fact, và vẫn sai với chỉ số không cộng được như số khách khác nhau."
+   },
+   {
+    "vi": "Mỗi dashboard lại tự viết công thức doanh thu, quay về vấn đề ba con số."
+   }
+  ]
+ },
+ "sys-sv-sl-3": {
+  "explain": {
+   "vi": "Semantic layer chỉ có ích khi số chính thức đi qua nó. Cấm hẳn SQL tay làm người dùng tìm đường vòng. Cách bền là phân biệt số chính thức với số khám phá, và làm cho việc thêm chỉ số mới vào semantic layer nhanh hơn việc tự viết SQL."
+  },
+  "tradeoff": {
+   "vi": "Data team phải cam kết thời gian xử lý yêu cầu, và cần cách đánh dấu dashboard nào là chính thức."
+  },
+  "changes_when": {
+   "vi": "Nếu một chỉ số liên quan tới báo cáo pháp lý hay tài chính, có thể cần kiểm soát chặt hơn, kể cả với số khám phá."
+  },
+  "follow_up": {
+   "vi": "Bạn đánh dấu và kiểm tra thế nào để biết dashboard nào là chính thức và đang dùng semantic layer?"
+  },
+  "spoken": {
+   "vi": "Em tách số chính thức với số khám phá. Báo cáo cho ban giám đốc chỉ dựng trên chỉ số của semantic layer. Analyst vẫn được query bảng fact để khám phá. Cách cắt mới vào semantic layer qua pull request có review, làm trong vài ngày, để không ai phải đi vòng."
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Giữ semantic layer là nguồn chỉ số chính thức khi người dùng vẫn có quyền viết SQL."
+  },
+  "tags": [
+   "topic:semantic-layer",
+   "topic:governance",
+   "tool:dbt"
+  ],
+  "correct": [
+   2
+  ],
+  "why": [
+   {
+    "vi": "Số chính thức sẽ khớp, nhưng analyst mất khả năng khám phá và sẽ tìm đường vòng khác, như xuất dữ liệu ra file."
+   },
+   {
+    "vi": "Quay lại tình trạng mỗi nơi một con số."
+   },
+   {
+    "vi": "Tách rõ số chính thức với số khám phá. Analyst không bị chặn, còn cách cắt hữu ích được đưa vào semantic layer nhanh qua quy trình có review."
+   },
+   {
+    "vi": "Định nghĩa chung bị đổi theo nhu cầu của từng người, số chính thức lại lệch theo cách khác."
+   }
+  ]
+ },
+ "sys-sv-md-1": {
+  "explain": {
+   "vi": "Tỷ lệ ở một mức phải là tổng tử số chia tổng mẫu số ở đúng mức đó. Lấy trung bình các tỷ lệ ngày cho mỗi ngày nặng như nhau, bất kể ngày đó có bao nhiêu phiên. dbt có loại chỉ số `ratio` với `numerator` và `denominator` riêng chính vì lý do này."
+  },
+  "tradeoff": {
+   "vi": "Phải lưu cả tử và mẫu, không chỉ lưu tỷ lệ, ở mọi bảng tổng hợp."
+  },
+  "changes_when": {
+   "vi": "Nếu câu hỏi là \"một ngày điển hình có tỷ lệ bao nhiêu\", trung bình hay trung vị tỷ lệ ngày mới đúng ý."
+  },
+  "follow_up": {
+   "vi": "Bảng tổng hợp theo ngày chỉ lưu cột tỷ lệ. Bạn sửa nó thế nào?"
+  },
+  "spoken": {
+   "vi": "Em lấy tổng đơn cả tháng chia tổng phiên cả tháng. Lấy trung bình tỷ lệ ngày thì mỗi ngày nặng như nhau, ngày khuyến mãi nhiều phiên bị xem nhẹ."
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Tính tỷ lệ ở mức tổng hợp bằng tổng tử chia tổng mẫu."
+  },
+  "tags": [
+   "topic:metrics",
+   "topic:ratio"
+  ],
+  "correct": [
+   1
+  ],
+  "why": [
+   {
+    "vi": "Mỗi ngày nặng như nhau, nên ngày khuyến mãi nhiều phiên mà tỷ lệ thấp bị xem nhẹ. Kết quả cao hơn thực tế."
+   },
+   {
+    "vi": "Tử và mẫu được cộng ở mức tháng rồi mới chia, nên mỗi phiên được tính như nhau. Đây là tỷ lệ đúng của cả tháng."
+   },
+   {
+    "vi": "Chỉ là tỷ lệ của một ngày, không phải của cả tháng."
+   },
+   {
+    "vi": "Cũng cho mỗi ngày nặng như nhau, chỉ bớt bị ảnh hưởng bởi ngày lệch."
+   }
+  ]
+ },
+ "sys-sv-md-2": {
+  "explain": {
+   "vi": "Số đếm khác nhau không cộng được: khách mua ba ngày được đếm ba lần khi cộng số theo ngày. Phải tính `COUNT(DISTINCT)` lại ở mức tháng từ dữ liệu chi tiết. Bảng tổng hợp theo ngày không trả lời được câu hỏi theo tháng cho loại chỉ số này."
+  },
+  "tradeoff": {
+   "vi": "Đếm khác nhau trên dữ liệu chi tiết tốn hơn đọc bảng tổng hợp. Có thể dựng thêm bảng tổng hợp theo tháng riêng."
+  },
+  "changes_when": {
+   "vi": "Nếu chỉ cần số gần đúng trên dữ liệu rất lớn, có thể dùng hàm đếm xấp xỉ của kho, và phải ghi rõ đó là số xấp xỉ."
+  },
+  "follow_up": {
+   "vi": "Semantic layer làm sao để không ai cộng `buyers` theo ngày lên tháng nữa?"
+  },
+  "spoken": {
+   "vi": "Số khách khác nhau không cộng dồn được, khách mua ba ngày bị đếm ba lần. Em tính COUNT DISTINCT lại ở mức tháng từ dữ liệu chi tiết, không cộng từ bảng ngày."
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Nhận ra số đếm khác nhau không cộng dồn được qua các mức."
+  },
+  "tags": [
+   "topic:metrics",
+   "topic:distinct-count"
+  ],
+  "correct": [
+   2
+  ],
+  "why": [
+   {
+    "vi": "Không có lý do để tin CRM thiếu, còn `SUM` của số đếm khác nhau theo ngày chắc chắn đếm trùng."
+   },
+   {
+    "vi": "Ra số khách trung bình mỗi ngày, không phải số khách của tháng."
+   },
+   {
+    "vi": "Đếm khác nhau phải tính lại ở mỗi mức. Khách mua nhiều ngày chỉ được đếm một lần trong tháng."
+   },
+   {
+    "vi": "Chỉ bỏ các ngày có cùng số khách. Con số vô nghĩa."
+   }
+  ]
+ },
+ "sys-sv-md-3": {
+  "explain": {
+   "vi": "Định nghĩa chỉ số phải nói rõ bảng, grain, ngày dùng để cắt, gồm và không gồm gì, và người chịu trách nhiệm. Khi hai nhóm cần hai cách tính khác nhau, đặt hai chỉ số có tên riêng, đừng để một tên mang hai nghĩa."
+  },
+  "tradeoff": {
+   "vi": "Có thêm chỉ số thì người dùng phải chọn đúng. Mô tả và tên phải đủ rõ để họ không lấy nhầm."
+  },
+  "changes_when": {
+   "vi": "Nếu công ty đã có một định nghĩa doanh thu chính thức theo chuẩn kế toán, mọi báo cáo cho ban giám đốc nên dùng định nghĩa đó."
+  },
+  "follow_up": {
+   "vi": "Khi tài chính đổi cách tính đơn hoàn, làm sao để mọi dashboard dùng `net_revenue` biết và cập nhật?"
+  },
+  "spoken": {
+   "vi": "Hai nhóm cần hai con số khác nhau, nên em tách thành gross_revenue theo ngày đặt và net_revenue theo ngày giao, trừ hoàn. Mỗi định nghĩa ghi rõ bảng, grain, ngày, gồm và không gồm gì, và có người sở hữu."
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Viết định nghĩa chỉ số đủ rõ để hai nhóm không hiểu khác nhau."
+  },
+  "tags": [
+   "topic:metrics",
+   "topic:semantic-layer"
+  ],
+  "correct": [
+   0
+  ],
+  "why": [
+   {
+    "vi": "Hai nhóm cần hai con số khác nhau, nên đặt hai tên khác nhau thay vì ép chung một. Định nghĩa đầy đủ và có chủ giúp không ai hiểu nhầm."
+   },
+   {
+    "vi": "Tài chính ghi nhận doanh thu theo ngày giao có lý do. Ép chung một ngày làm số của họ sai theo cách họ cần."
+   },
+   {
+    "vi": "Người xem vẫn thấy hai số cùng tên mà khác nhau. Ghi chú không giải quyết được."
+   },
+   {
+    "vi": "Ra một con số không khớp với cách tính nào."
+   }
+  ]
+ },
+ "sys-sv-bi-1": {
+  "explain": {
+   "vi": "Tài liệu Power BI: ở chế độ Import, dữ liệu được chép vào model và truy vấn trong bộ nhớ. Số chỉ mới tới lần refresh gần nhất, và số lần refresh theo lịch có giới hạn."
+  },
+  "tradeoff": {
+   "vi": "Import nhanh và không tốn tiền kho mỗi lần mở, đổi lại có độ trễ bằng chu kỳ refresh."
+  },
+  "changes_when": {
+   "vi": "Nếu đội vận hành cần số trong vài phút, phần đó cần query trực tiếp hoặc refresh thường xuyên hơn."
+  },
+  "follow_up": {
+   "vi": "Bạn cho đội vận hành thấy đơn hôm nay mà không chuyển cả dashboard sang DirectQuery thế nào?"
+  },
+  "spoken": {
+   "vi": "Import chép dữ liệu vào model lúc refresh 6 giờ sáng, nên số chỉ mới tới lúc đó. Đơn sau 6 giờ chưa có trong model cho tới lần refresh sau."
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Hiểu khác nhau giữa import và query trực tiếp trong BI tool."
+  },
+  "tags": [
+   "topic:bi",
+   "tool:power-bi"
+  ],
+  "correct": [
+   0
+  ],
+  "why": [
+   {
+    "vi": "Import truy vấn dữ liệu đã chép sẵn trong bộ nhớ. Đơn sau 6 giờ sáng chưa có trong model."
+   },
+   {
+    "vi": "Không có dấu hiệu kho lỗi. Hành vi này đúng với cách Import hoạt động."
+   },
+   {
+    "vi": "Không có quy tắc như vậy. Dữ liệu chỉ chưa được refresh."
+   },
+   {
+    "vi": "Không liên quan đến quyền. Dữ liệu chưa có trong model."
+   }
+  ]
+ },
+ "sys-sv-bi-2": {
+  "explain": {
+   "vi": "Tài liệu Power BI nêu lý do chọn DirectQuery là dữ liệu quá lớn hoặc cần số gần thời gian thực. Ở đây chỉ một biểu đồ cần điều đó. Tách phần cần mới ra một bảng nhỏ giữ được độ mới mà không bắt mọi lần mở đều quét bảng fact."
+  },
+  "tradeoff": {
+   "vi": "Phải giữ thêm một bảng \"hôm nay\" và một model kết hợp hai chế độ, phức tạp hơn một chút."
+  },
+  "changes_when": {
+   "vi": "Nếu mọi biểu đồ đều cần số mới, cho DirectQuery đọc từ materialized view hay pre-aggregation thay vì bảng fact."
+  },
+  "follow_up": {
+   "vi": "Bảng \"hôm nay\" cập nhật mỗi 15 phút thì lúc nửa đêm chuyển ngày bạn xử lý thế nào?"
+  },
+  "spoken": {
+   "vi": "Chỉ biểu đồ hôm nay cần số mới. Em để 11 biểu đồ xu hướng ở Import, còn biểu đồ hôm nay query trực tiếp một bảng nhỏ chỉ có đơn trong ngày, cập nhật mỗi 15 phút. Mỗi lần mở chỉ đọc bảng nhỏ nên rẻ và nhanh."
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Giữ độ mới cho dashboard mà không để chi phí kho tăng vọt."
+  },
+  "tags": [
+   "topic:bi",
+   "topic:cost",
+   "tool:power-bi"
+  ],
+  "correct": [
+   3
+  ],
+  "why": [
+   {
+    "vi": "Phần \"hôm nay\" vẫn trễ tới một giờ, không đạt 15 phút. Số lần refresh theo lịch cũng có giới hạn."
+   },
+   {
+    "vi": "Nhanh hơn nhưng còn tốn hơn. 60 người vẫn quét bảng fact mỗi lần mở."
+   },
+   {
+    "vi": "Chặn người dùng thay vì sửa thiết kế."
+   },
+   {
+    "vi": "Phần lịch sử nhanh và chỉ tốn tiền lúc refresh. Phần cần mới chỉ đọc một bảng nhỏ, nên mỗi lần mở rẻ và nhanh."
+   }
+  ]
+ },
+ "sys-sv-bi-3": {
+  "explain": {
+   "vi": "Tài liệu dbt: exposure khai báo một dashboard hay app dùng những model nào, để có thể chạy và test các model đó và hiện trong tài liệu. Biết trước ai phụ thuộc, báo họ, và giữ cột cũ một thời gian là cách đổi schema không làm ai hỏng bất ngờ."
+  },
+  "tradeoff": {
+   "vi": "Exposure phải được giữ cập nhật, nếu không nó cho cảm giác an toàn giả. Giữ cột song song làm bảng tạm thời có cột thừa."
+  },
+  "changes_when": {
+   "vi": "Nếu BI tool có lineage tự động tới kho, dùng nó thay cho khai báo tay."
+  },
+  "follow_up": {
+   "vi": "Làm sao để CI tự báo khi một pull request đổi model mà có exposure phụ thuộc?"
+  },
+  "spoken": {
+   "vi": "Em khai báo exposure cho các dashboard quan trọng để biết trước ai phụ thuộc model nào. Trước khi đổi tên, em báo người sở hữu và giữ cột cũ song song một thời gian rồi mới bỏ."
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Biết trước thay đổi model ảnh hưởng tới dashboard nào và đổi an toàn."
+  },
+  "tags": [
+   "topic:bi",
+   "tool:dbt",
+   "topic:lineage"
+  ],
+  "correct": [
+   1
+  ],
+  "why": [
+   {
+    "vi": "Model không bao giờ được sửa cho đúng, và tên sai tích tụ dần."
+   },
+   {
+    "vi": "Exposure cho biết trước dashboard nào phụ thuộc model. Giữ cột cũ song song cho các dashboard thời gian chuyển, nên không ai hỏng bất ngờ."
+   },
+   {
+    "vi": "Lỗi vẫn xảy ra, chỉ bị phát hiện muộn hơn."
+   },
+   {
+    "vi": "Chỉ phát hiện sau khi đã hỏng, và không biết hết có những dashboard nào để mở."
+   }
+  ]
+ },
+ "sys-sv-re-1": {
+  "explain": {
+   "vi": "Reverse ETL lấy kết quả từ kho và đẩy vào công cụ vận hành. Theo tài liệu Hightouch, sync có thể chạy theo lịch hoặc được gọi khi dbt hay Airflow chạy xong."
+  },
+  "tradeoff": {
+   "vi": "Thêm một công cụ phải trả tiền và quản lý, và kho trở thành nguồn cho hệ thống vận hành."
+  },
+  "changes_when": {
+   "vi": "Nếu danh sách chỉ cần một lần cho một chiến dịch, xuất tay một lần có thể đủ."
+  },
+  "follow_up": {
+   "vi": "Chạy sync hai lần liên tiếp thì làm sao để khách không bị thêm hai lần?"
+  },
+  "spoken": {
+   "vi": "Em dùng reverse ETL. Danh sách khách sắp rời bỏ là một model trong kho, sync tự động vào công cụ email sau khi pipeline chạy xong, không ai phải xuất tay nữa."
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Biết reverse ETL dùng để làm gì."
+  },
+  "tags": [
+   "topic:reverse-etl"
+  ],
+  "correct": [
+   2
+  ],
+  "why": [
+   {
+    "vi": "Vẫn làm tay, vẫn có tuần quên hay tải hai lần."
+   },
+   {
+    "vi": "Họ vẫn phải tải lên công cụ email bằng tay, và phải biết viết SQL."
+   },
+   {
+    "vi": "Kết quả từ kho được đẩy thẳng vào công cụ email theo lịch hay khi dbt chạy xong, không cần ai làm tay."
+   },
+   {
+    "vi": "Công cụ email chỉ cần danh sách khách, không cần cả kho. Lại đưa ra ngoài nhiều dữ liệu cá nhân không cần thiết."
+   }
+  ]
+ },
+ "sys-sv-re-2": {
+  "explain": {
+   "vi": "Tài liệu Hightouch: model cần primary key để nhận diện dòng và theo dõi thay đổi giữa các lần sync; sync có mode upsert; CDC so với lần trước và chỉ gửi dòng mới, đổi và bị bỏ. Insert mỗi giờ thì tạo bản trùng, và gửi lại toàn bộ thì lãng phí giới hạn API."
+  },
+  "tradeoff": {
+   "vi": "CDC cần lưu kết quả lần trước để so, và primary key phải thật sự ổn định."
+  },
+  "changes_when": {
+   "vi": "Nếu đích không hỗ trợ upsert, cần tra id ở đích trước khi ghi, hoặc chỉ dùng insert cho dữ liệu dạng sự kiện."
+  },
+  "follow_up": {
+   "vi": "Một lần dbt hỏng làm model trống. Sync có CDC sẽ làm gì, và bạn chặn nó thế nào?"
+  },
+  "spoken": {
+   "vi": "Insert mỗi giờ nên khách bị thêm lặp, còn gửi lại 50.000 dòng thì chạm giới hạn API. Em đặt primary key customer_id, đổi sang upsert, và bật CDC để chỉ gửi khoảng 200 thay đổi mỗi giờ."
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Thiết kế sync dùng khóa, upsert và chỉ gửi thay đổi."
+  },
+  "tags": [
+   "topic:reverse-etl",
+   "topic:idempotency"
+  ],
+  "correct": [
+   1
+  ],
+  "why": [
+   {
+    "vi": "Ít bị chặn hơn, nhưng vẫn tạo bản trùng, và số trong CRM trễ một ngày."
+   },
+   {
+    "vi": "Upsert theo khóa không tạo bản trùng khi chạy lại. Chỉ gửi khoảng 200 thay đổi mỗi giờ thì không chạm giới hạn API."
+   },
+   {
+    "vi": "Tốn tiền, và bản trùng vẫn còn vì mode insert."
+   },
+   {
+    "vi": "Gấp đôi số lần gọi API, và mất mọi dữ liệu mà team CSKH đã ghi vào CRM."
+   }
+  ]
+ },
+ "sys-sv-re-3": {
+  "explain": {
+   "vi": "Reverse ETL biến kho thành nguồn cho hệ thống vận hành, nên lỗi trong kho đi thẳng tới khách hàng. dbt chạy xong không có nghĩa dữ liệu đúng. Kiểm tra trên dữ liệu trước khi sync, như số dòng đột ngột giảm mạnh, chặn được lỗi trước khi nó rời khỏi kho."
+  },
+  "tradeoff": {
+   "vi": "Ngưỡng đặt chặt quá sẽ chặn cả thay đổi thật, như khi chính sách VIP đổi. Cần cách cho người duyệt và chạy tiếp."
+  },
+  "changes_when": {
+   "vi": "Nếu phân khúc thật sự biến động mạnh mỗi ngày, ngưỡng theo phần trăm không hợp. Khi đó so với khoảng dao động bình thường."
+  },
+  "follow_up": {
+   "vi": "Khi lỗi đã xảy ra, bạn khôi phục phân khúc VIP trong CRM thế nào?"
+  },
+  "spoken": {
+   "vi": "Em thêm test dữ liệu trước sync: số dòng không giảm quá 20 phần trăm so với hôm trước, khóa không trùng. Test hỏng thì chặn sync và báo động. dbt chạy xong không có nghĩa dữ liệu đúng, nên phải chặn trước khi lỗi rời khỏi kho."
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Bảo vệ hệ thống vận hành khi dữ liệu trong kho bị sai."
+  },
+  "tags": [
+   "topic:reverse-etl",
+   "topic:data-quality"
+  ],
+  "correct": [
+   3
+  ],
+  "why": [
+   {
+    "vi": "Không còn mất khách hàng loạt, nhưng khách không còn là VIP vẫn nằm trong phân khúc mãi."
+   },
+   {
+    "vi": "Lỗi vẫn bị đẩy đi khi tới lượt sync, và dữ liệu đúng cũng trễ một tuần."
+   },
+   {
+    "vi": "Biết sau khi CRM đã bị hỏng và chiến dịch có thể đã gửi."
+   },
+   {
+    "vi": "Lỗi ở kho bị chặn lại trước khi tới CRM. Sync vẫn gỡ dòng bị bỏ bình thường khi thay đổi nằm trong mức hợp lý."
+   }
+  ]
+ },
+ "sys-sv-ca-1": {
+  "explain": {
+   "vi": "Materialized view lưu kết quả query dạng bảng. Dữ liệu chỉ đổi mỗi đêm, nên tính một lần sau pipeline rồi cho mọi lần mở đọc kết quả đó. Trong PostgreSQL, view không tự cập nhật, nên phải gọi refresh ở bước cuối của pipeline."
+  },
+  "tradeoff": {
+   "vi": "View cũ cho tới lần refresh sau. Nếu pipeline chạy trễ mà refresh vẫn theo giờ cố định, view sẽ thiếu dữ liệu."
+  },
+  "changes_when": {
+   "vi": "Nếu câu query lặp lại y hệt và dữ liệu không đổi, result cache của kho có thể đã đủ mà không cần tạo view."
+  },
+  "follow_up": {
+   "vi": "Làm sao người xem biết số trên dashboard được cập nhật tới lúc nào?"
+  },
+  "spoken": {
+   "vi": "Dữ liệu chỉ đổi mỗi đêm, nên em tạo materialized view doanh thu theo ngày và kênh, refresh ngay sau khi pipeline chạy xong. 60 lần mở chỉ đọc 4.000 dòng thay vì quét 10 triệu dòng."
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Dùng materialized view cho bảng tóm tắt được đọc nhiều."
+  },
+  "tags": [
+   "topic:cache",
+   "topic:materialized-view"
+  ],
+  "correct": [
+   1
+  ],
+  "why": [
+   {
+    "vi": "Câu query vẫn phải đọc cả 2 năm để tổng hợp. Index không thay được việc tính sẵn."
+   },
+   {
+    "vi": "Tính một lần mỗi đêm, 60 lần mở chỉ đọc 4.000 dòng. Refresh sau pipeline nên số luôn khớp với dữ liệu mới nhất."
+   },
+   {
+    "vi": "Mỗi lần mở nhanh hơn nhưng vẫn quét 10 triệu dòng 60 lần, và tốn hơn."
+   },
+   {
+    "vi": "Không phải giải pháp kỹ thuật, và ảnh chụp không lọc hay xem chi tiết được."
+   }
+  ]
+ },
+ "sys-sv-ca-2": {
+  "explain": {
+   "vi": "Tài liệu PostgreSQL: REFRESH thay toàn bộ nội dung view, và không có CONCURRENTLY thì có thể chặn các kết nối đang đọc. CONCURRENTLY refresh mà không chặn SELECT, có thể nhanh hơn khi ít dòng bị ảnh hưởng, và yêu cầu ít nhất một UNIQUE index."
+  },
+  "tradeoff": {
+   "vi": "Khi rất nhiều dòng thay đổi, CONCURRENTLY tốn tài nguyên hơn và có thể chậm hơn refresh thường."
+  },
+  "changes_when": {
+   "vi": "Nếu không ai đọc view trong lúc refresh, như refresh lúc 3 giờ sáng, refresh thường đơn giản và nhanh hơn."
+  },
+  "follow_up": {
+   "vi": "Nếu view không có tổ hợp cột nào duy nhất, bạn làm gì để vẫn dùng được CONCURRENTLY?"
+  },
+  "spoken": {
+   "vi": "REFRESH thường thay toàn bộ view và chặn người đang đọc. Em tạo UNIQUE index trên order_date và channel, rồi dùng REFRESH CONCURRENTLY để không chặn dashboard. Chỉ vài trăm dòng đổi nên nó còn có thể nhanh hơn."
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Refresh materialized view mà không chặn người đang đọc."
+  },
+  "tags": [
+   "topic:materialized-view",
+   "tool:postgresql"
+  ],
+  "correct": [
+   0
+  ],
+  "why": [
+   {
+    "vi": "CONCURRENTLY không chặn người đang đọc, và có thể nhanh hơn khi chỉ ít dòng thay đổi. Nó cần ít nhất một UNIQUE index trên view."
+   },
+   {
+    "vi": "Không còn refresh, nhưng mỗi lần mở dashboard lại chạy query đầy đủ trên bảng gốc."
+   },
+   {
+    "vi": "REFRESH thường luôn thay toàn bộ nội dung, nên vẫn mất khoảng 2 phút và chặn đọc, chỉ là xảy ra thường xuyên hơn."
+   },
+   {
+    "vi": "Trong lúc tạo lại, view không tồn tại và dashboard báo lỗi."
+   }
+  ]
+ },
+ "sys-sv-ca-3": {
+  "explain": {
+   "vi": "Pre-aggregation theo ngày trả lời đúng mọi mức trên cho chỉ số cộng được như doanh thu. Số khách khác nhau thì không cộng được, nên phải đếm lại ở đúng mức được hỏi. Cube gọi cơ chế chọn pre-aggregation phù hợp là aggregate awareness: có pre-aggregation ở mức tháng thì query theo tháng sẽ dùng nó."
+  },
+  "tradeoff": {
+   "vi": "Thêm một pre-aggregation phải refresh và lưu trữ. Mỗi mức mới (tuần, quý) cho số khách lại cần một pre-aggregation riêng."
+  },
+  "changes_when": {
+   "vi": "Nếu chấp nhận số gần đúng, có thể lưu cấu trúc đếm xấp xỉ gộp được ở mức ngày, và phải ghi rõ đó là xấp xỉ."
+  },
+  "follow_up": {
+   "vi": "Số khách theo tuần cũng đang được hỏi. Bạn có tạo thêm pre-aggregation theo tuần không, dựa vào đâu?"
+  },
+  "spoken": {
+   "vi": "Doanh thu cộng được nên pre-aggregation ngày phục vụ đúng mọi mức. Số khách khác nhau thì không cộng được, nên em thêm pre-aggregation riêng ở mức tháng với COUNT DISTINCT từ dữ liệu chi tiết, và đánh dấu buyers là không cộng được để semantic layer không cộng nó từ mức ngày."
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Thiết kế pre-aggregation đúng cho cả chỉ số cộng được và không cộng được."
+  },
+  "tags": [
+   "topic:pre-aggregation",
+   "topic:semantic-layer",
+   "topic:distinct-count"
+  ],
+  "correct": [
+   2
+  ],
+  "why": [
+   {
+    "vi": "Đúng, nhưng mất tốc độ cho cả doanh thu, vốn đang đúng."
+   },
+   {
+    "vi": "Sai 60% không phải xấp xỉ. Người dùng sẽ ra quyết định trên số sai."
+   },
+   {
+    "vi": "Doanh thu cộng được nên dùng mức ngày cho mọi mức trên. Số khách phải đếm lại ở đúng mức, nên cần pre-aggregation riêng ở mức tháng, và semantic layer không được phép cộng nó từ mức ngày."
+   },
+   {
+    "vi": "Tỷ lệ trùng thay đổi theo tháng và theo kênh. Hệ số cố định sẽ sai theo cách khác."
+   }
+  ]
+ },
+ "sys-sv-multi-numbers-differ": {
+  "explain": {
+   "vi": "Ba nguồn lệch phổ biến: cắt theo ngày khác nhau, đọc dữ liệu ở thời điểm khác nhau vì cache hay refresh, và công thức tổng hợp khác nhau. Semantic layer giải quyết phần công thức, nhưng vẫn cần thống nhất ngày cắt và cho người xem biết số được cập nhật tới lúc nào."
+  },
+  "tradeoff": {
+   "vi": "Hiện \"cập nhật lúc\" và ghi rõ ngày cắt trên mọi dashboard tốn thêm chỗ, nhưng tiết kiệm nhiều cuộc họp."
+  },
+  "kind": "multi",
+  "objective": {
+   "vi": "Nhận ra các nguyên nhân làm cùng một chỉ số lệch nhau giữa các nơi."
+  },
+  "tags": [
+   "topic:metrics",
+   "topic:semantic-layer",
+   "topic:cache"
+  ],
+  "pitfalls": [
+   {
+    "vi": "Nghĩ rằng có semantic layer thì mọi số đều khớp. Ngày cắt và độ mới vẫn có thể khác nhau."
+   }
+  ],
+  "correct": [
+   0,
+   1,
+   3
+  ],
+  "why": [
+   {
+    "vi": "Đúng: đơn đặt cuối tháng 3 giao đầu tháng 4 nằm ở hai tháng khác nhau."
+   },
+   {
+    "vi": "Đúng: A thiếu dữ liệu từ sau 6 giờ sáng."
+   },
+   {
+    "vi": "Không: kiểu biểu đồ không đổi con số."
+   },
+   {
+    "vi": "Đúng: trung bình tỷ lệ cho mỗi ngày nặng như nhau, ra số khác."
+   },
+   {
+    "vi": "Không: cùng định nghĩa, cùng ngày, cùng thời điểm thì phải ra cùng số."
+   }
+  ]
+ },
+ "sys-sv-case-growing-shop": {
+  "explain": {
+   "vi": "Định nghĩa nằm ở semantic layer, đầy đủ và có chủ. Tỷ lệ là tổng tử chia tổng mẫu, số khách đếm lại ở mỗi mức. BI tách phần cần mới khỏi phần lịch sử. Reverse ETL dùng khóa, upsert, gỡ dòng bị bỏ và có test chặn trước sync. Pre-aggregation theo đúng tính chất cộng dồn của từng chỉ số, refresh theo pipeline."
+  },
+  "tradeoff": {
+   "vi": "Semantic layer, pre-aggregation và reverse ETL là ba thứ phải vận hành thêm. Với cửa hàng nhỏ hơn, một BI tool và vài bảng tổng hợp có định nghĩa rõ có thể đủ."
+  },
+  "kind": "case",
+  "objective": {
+   "vi": "Thiết kế lớp serving: nơi đặt định nghĩa, cách tính tỷ lệ và số khách, chế độ BI, reverse ETL an toàn và cache đúng chỗ."
+  },
+  "tags": [
+   "topic:semantic-layer",
+   "topic:metrics",
+   "topic:bi",
+   "topic:reverse-etl",
+   "topic:cache"
+  ],
+  "pitfalls": [
+   {
+    "vi": "Cộng số khách hay lấy trung bình tỷ lệ từ pre-aggregation theo ngày."
+   },
+   {
+    "vi": "Sync reverse ETL chạy ngay sau dbt mà không kiểm tra dữ liệu."
+   }
+  ],
+  "steps": [
+   {
+    "criterion": {
+     "vi": "Nơi đặt định nghĩa"
+    },
+    "points": 20,
+    "correct": [
+     2
+    ],
+    "why": [
+     {
+      "vi": "Đúng là nguyên nhân của ba con số doanh thu."
+     },
+     {
+      "vi": "Wiki không ngăn được công thức trong công cụ lệch khỏi mô tả."
+     },
+     {
+      "vi": "Một định nghĩa ở một chỗ, được review như code, mọi công cụ nhận cùng một con số."
+     },
+     {
+      "vi": "Không phục vụ được 60 người xem và cắt theo nhiều cách."
+     }
+    ]
+   },
+   {
+    "criterion": {
+     "vi": "Định nghĩa đúng cho mọi mức"
+    },
+    "points": 20,
+    "correct": [
+     0,
+     2,
+     4
+    ],
+    "why": [
+     {
+      "vi": "Ratio với tử và mẫu riêng."
+     },
+     {
+      "vi": "Cho mỗi ngày nặng như nhau, sai."
+     },
+     {
+      "vi": "Đếm khác nhau không cộng được."
+     },
+     {
+      "vi": "Đếm trùng khách mua nhiều ngày."
+     },
+     {
+      "vi": "Doanh thu cộng được."
+     }
+    ]
+   },
+   {
+    "criterion": {
+     "vi": "Chế độ BI cho vận hành"
+    },
+    "points": 15,
+    "correct": [
+     1
+    ],
+    "why": [
+     {
+      "vi": "Mọi lần mở của 60 người đều quét bảng fact, chi phí tăng mạnh."
+     },
+     {
+      "vi": "Đáp ứng 15 phút cho đúng phần cần, phần còn lại chỉ tốn tiền lúc refresh."
+     },
+     {
+      "vi": "48 lần là mỗi 30 phút, chưa đạt 15 phút, và mỗi lần refresh nạp lại cả lịch sử."
+     },
+     {
+      "vi": "Có thể dùng tạm, nhưng không trả lời được nhu cầu tổng hợp theo kênh của họ."
+     }
+    ]
+   },
+   {
+    "criterion": {
+     "vi": "Reverse ETL an toàn"
+    },
+    "points": 25,
+    "correct": [
+     1
+    ],
+    "why": [
+     {
+      "vi": "Tạo bản trùng, và tốn lượt gọi API."
+     },
+     {
+      "vi": "Chạy lại không trùng, ít lượt gọi API, phân khúc luôn đúng, và lỗi ở kho không lan tới CRM."
+     },
+     {
+      "vi": "Khách không còn VIP vẫn nhận ưu đãi VIP."
+     },
+     {
+      "vi": "Làm tay, dễ quên và dễ tải trùng."
+     }
+    ]
+   },
+   {
+    "criterion": {
+     "vi": "Cache cho báo cáo"
+    },
+    "points": 20,
+    "correct": [
+     0
+    ],
+    "why": [
+     {
+      "vi": "Chỉ số cộng được dùng mức ngày cho mọi mức trên. Số khách có pre-aggregation riêng ở đúng mức. Refresh theo pipeline nên không bị lệch."
+     },
+     {
+      "vi": "Số khách tháng và tỷ lệ tháng sẽ sai khi cộng hay lấy trung bình từ mức ngày."
+     },
+     {
+      "vi": "Không đạt yêu cầu chi phí."
+     },
+     {
+      "vi": "Chỉ giúp khi câu query y hệt và dữ liệu không đổi. Người dùng lọc theo nhiều cách khác nhau."
+     }
+    ]
+   }
+  ]
+ },
+ "sys-pl-env-1": {
+  "explain": {
+   "vi": "Tài liệu dbt chia môi trường thành development, nơi kỹ sư làm việc, và production, nơi người dùng đọc. dbt Core chọn môi trường qua target trong `profiles.yml`. Giữ thông tin đăng nhập production ngoài laptop là cách chắc nhất để không ai lỡ tay ghi đè."
+  },
+  "tradeoff": {
+   "vi": "Mỗi schema dev cần có dữ liệu để thử, nếu build lại toàn bộ thì tốn tiền."
+  },
+  "changes_when": {
+   "vi": "Nếu dùng dbt Cloud, môi trường dev và deploy được cấu hình trong giao diện thay cho profile."
+  },
+  "follow_up": {
+   "vi": "Làm sao mỗi người thử model của mình mà không phải build lại cả 300 model trong schema dev?"
+  },
+  "spoken": {
+   "vi": "Em tách target dev cho mỗi người, ghi vào schema riêng, còn target prod chỉ job deploy dùng. Chỉ nơi chạy job production có thông tin đăng nhập production, nên không ai lỡ tay ghi đè."
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Tách môi trường dev và prod cho project dbt."
+  },
+  "tags": [
+   "tool:dbt",
+   "topic:environments"
+  ],
+  "correct": [
+   3
+  ],
+  "why": [
+   {
+    "vi": "Vẫn ghi đè production, chỉ đổi giờ. Người làm ngoài giờ vẫn gây lỗi."
+   },
+   {
+    "vi": "Ít model bị ghi đè hơn, nhưng vẫn ghi đè production bằng bản đang thử."
+   },
+   {
+    "vi": "Dashboard phải đổi theo mỗi tuần, và vấn đề vẫn còn."
+   },
+   {
+    "vi": "Thử trên schema riêng không ảnh hưởng ai. Production chỉ được ghi bởi một quy trình có kiểm soát."
+   }
+  ]
+ },
+ "sys-pl-env-2": {
+  "explain": {
+   "vi": "Defer cần một manifest từ lần chạy trước, thường là production. Model nào không được build trong lần chạy này sẽ được tham chiếu tới bảng ở môi trường được defer tới. Như vậy người làm dev chỉ trả tiền cho đúng phần họ sửa."
+  },
+  "tradeoff": {
+   "vi": "Model dev đọc dữ liệu production, nên người làm dev thấy dữ liệu thật, kể cả dữ liệu cá nhân."
+  },
+  "changes_when": {
+   "vi": "Nếu dữ liệu production nhạy cảm, môi trường dev cần dữ liệu đã che thay cho defer thẳng tới production."
+  },
+  "follow_up": {
+   "vi": "Nếu bạn sửa cả một model cha ở giữa, defer xử lý các model giữa nó và model cuối thế nào?"
+  },
+  "spoken": {
+   "vi": "Em dùng defer với manifest production. Chỉ 2 model đang sửa được build, còn các model cha không đổi được đọc thẳng từ production. Không phải build 300 model cho mỗi người."
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Dùng defer để thử model trên dữ liệu production mà không build lại phía trên."
+  },
+  "tags": [
+   "tool:dbt",
+   "topic:environments",
+   "topic:defer"
+  ],
+  "correct": [
+   2
+  ],
+  "why": [
+   {
+    "vi": "Quay lại vấn đề ghi đè lẫn nhau."
+   },
+   {
+    "vi": "Tốn gấp 5 lần chi phí build production, dù đa số model không ai sửa."
+   },
+   {
+    "vi": "Theo tài liệu dbt, defer chạy một phần model mà không phải build model phía trên, trỏ tới model production. Sửa 2 thì build 2."
+   },
+   {
+    "vi": "Phải sửa code để thử rồi sửa lại trước khi gộp, dễ quên và đưa đường dẫn production vào code."
+   }
+  ]
+ },
+ "sys-pl-env-3": {
+  "explain": {
+   "vi": "Tài liệu dbt: `dbt clone` dùng zero-copy clone nếu nền tảng hỗ trợ, như Snowflake, nên có bản sao production mà gần như không tốn thêm chỗ lúc tạo. Staging dùng dữ liệu thật thì phải che dữ liệu cá nhân cho những người không cần thấy."
+  },
+  "tradeoff": {
+   "vi": "Clone tốn thêm chỗ khi dữ liệu trong staging bị sửa nhiều. Masking cần được khai báo và kiểm tra cho mọi cột nhạy cảm."
+  },
+  "changes_when": {
+   "vi": "Nếu nền tảng không hỗ trợ zero-copy clone, dbt tạo view trỏ về bảng gốc, hoặc dùng một tập dữ liệu mẫu nhỏ hơn."
+  },
+  "follow_up": {
+   "vi": "Làm sao bạn biết chắc mọi cột cá nhân trong staging đều đã được che?"
+  },
+  "spoken": {
+   "vi": "Em zero-copy clone production thành staging mỗi đêm, gần như không tốn thêm chỗ lúc tạo. Cột cá nhân được che bằng masking policy theo role, thực tập sinh chỉ thấy bản đã che."
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Dựng môi trường staging gần giống production với chi phí thấp và an toàn dữ liệu."
+  },
+  "tags": [
+   "tool:dbt",
+   "tool:snowflake",
+   "topic:environments"
+  ],
+  "correct": [
+   0
+  ],
+  "why": [
+   {
+    "vi": "Clone gần như không tốn thêm chỗ lúc tạo nên làm mới mỗi đêm được. Masking theo role giữ dữ liệu cá nhân khỏi người không cần thấy."
+   },
+   {
+    "vi": "Gấp đôi dung lượng lưu trữ và tốn credit tính toán cho việc copy mỗi đêm."
+   },
+   {
+    "vi": "Staging đọc trực tiếp production nhưng ghi đâu là chuyện khác. Thực tập sinh vẫn thấy dữ liệu cá nhân thật."
+   },
+   {
+    "vi": "CI chỉ build phần đổi trong schema tạm. Thay đổi lớn cần chạy cả pipeline trước khi phát hành."
+   }
+  ]
+ },
+ "sys-pl-ci-1": {
+  "explain": {
+   "vi": "Tài liệu dbt: job CI build và test các model bị ảnh hưởng trong một schema tạm riêng cho pull request, gửi kết quả về pull request, và có thể đặt luật chỉ cho gộp khi CI qua. Test có sẵn, chỉ cần chạy trước khi gộp."
+  },
+  "tradeoff": {
+   "vi": "Mỗi pull request tốn thêm thời gian và credit để build. Chỉ build phần bị đổi giúp giảm chi phí đó."
+  },
+  "changes_when": {
+   "vi": "Nếu project rất nhỏ, build cả project trong CI cũng chấp nhận được."
+  },
+  "follow_up": {
+   "vi": "Project có 300 model. Làm sao CI không phải build cả 300 cho mỗi pull request?"
+  },
+  "spoken": {
+   "vi": "Em thêm CI: mỗi pull request tự build và test các model bị đổi trong một schema tạm. Chỉ cho gộp khi CI qua, nên test unique bắt lỗi trước khi lên production."
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Hiểu CI cho project dbt chặn lỗi trước khi gộp."
+  },
+  "tags": [
+   "tool:dbt",
+   "topic:ci"
+  ],
+  "correct": [
+   1
+  ],
+  "why": [
+   {
+    "vi": "Lỗi vẫn lên production trước, chỉ được phát hiện sớm hơn vài giờ."
+   },
+   {
+    "vi": "Test `unique` chạy trên đúng thay đổi trước khi gộp, trong schema tạm không ảnh hưởng production."
+   },
+   {
+    "vi": "Dựa vào trí nhớ của từng người. Không có gì bảo đảm test đã chạy."
+   },
+   {
+    "vi": "Test đúng, chỉ chạy sai thời điểm."
+   }
+  ]
+ },
+ "sys-pl-ci-2": {
+  "explain": {
+   "vi": "Tài liệu dbt: `state:modified` chọn node mới và node bị đổi so với manifest được truyền vào. Dấu `+` lấy thêm model phía sau. Defer cho model cha không được build tham chiếu tới bảng production. Đây là cách làm thường gọi là Slim CI."
+  },
+  "tradeoff": {
+   "vi": "`state:modified` có thể bỏ sót thay đổi gián tiếp như đổi macro hay biến môi trường, nên vẫn nên build cả project định kỳ."
+  },
+  "changes_when": {
+   "vi": "Nếu chưa có manifest production, lần đầu phải build cả project để có manifest so sánh."
+  },
+  "follow_up": {
+   "vi": "Một pull request chỉ sửa một macro dùng ở 50 model. `state:modified` có chọn đủ không?"
+  },
+  "spoken": {
+   "vi": "Em tải manifest production và chạy dbt build select state:modified cộng, kèm defer, vào schema tạm của pull request. Chỉ model bị đổi và phía sau được build, model cha đọc từ production."
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Dùng state:modified và defer để CI chỉ build phần cần."
+  },
+  "tags": [
+   "tool:dbt",
+   "topic:ci",
+   "tool:github-actions"
+  ],
+  "correct": [
+   3
+  ],
+  "why": [
+   {
+    "vi": "Không chạy SQL, không chạy test, nên không bắt được lỗi trùng dòng hay lỗi dữ liệu."
+   },
+   {
+    "vi": "Dễ quên model phía sau, và phụ thuộc vào trí nhớ."
+   },
+   {
+    "vi": "Người mở pull request chờ tới sáng mới biết kết quả, và vẫn build cả 300 model."
+   },
+   {
+    "vi": "Chỉ build model bị đổi và các model phía sau. Model cha không đổi được đọc từ production nhờ defer."
+   }
+  ]
+ },
+ "sys-pl-ci-3": {
+  "explain": {
+   "vi": "Tài liệu GitHub: environment có luật bảo vệ với tối đa 6 người hoặc nhóm duyệt, và có thể chặn người tự duyệt lần chạy của mình. OIDC cho workflow xin token ngắn hạn từ nhà cung cấp cloud, nên không phải lưu credential dài hạn thành secret."
+  },
+  "tradeoff": {
+   "vi": "Deploy chờ người duyệt nên chậm hơn. Cấu hình OIDC cần quyền quản trị ở phía cloud hoặc kho."
+  },
+  "changes_when": {
+   "vi": "Nếu kho không hỗ trợ đăng nhập qua OIDC, dùng environment secret chỉ dành cho environment `production`, kết hợp đổi định kỳ."
+  },
+  "follow_up": {
+   "vi": "Làm sao giới hạn token OIDC chỉ được cấp cho workflow chạy từ nhánh `main`?"
+  },
+  "spoken": {
+   "vi": "Em gắn job deploy với environment production có required reviewers và chặn tự duyệt. Em dùng OIDC để workflow xin token ngắn hạn từ cloud, bỏ mật khẩu dài hạn trong secret."
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Thiết kế bước deploy production có người duyệt và không dùng credential dài hạn."
+  },
+  "tags": [
+   "tool:github-actions",
+   "topic:cd",
+   "topic:secrets"
+  ],
+  "correct": [
+   2
+  ],
+  "why": [
+   {
+    "vi": "Giảm thời gian một mật khẩu bị lộ có thể dùng, nhưng vẫn không có người duyệt, và ai có quyền ghi vẫn dùng được nó."
+   },
+   {
+    "vi": "Đưa credential production về laptop, không còn dấu vết deploy, và phụ thuộc một người."
+   },
+   {
+    "vi": "Job chờ một người được chỉ định duyệt, người kích hoạt không tự duyệt được. OIDC bỏ hẳn credential dài hạn khỏi GitHub."
+   },
+   {
+    "vi": "Mật khẩu nằm thẳng trong repo, ai đọc được repo là thấy. Tệ hơn trước."
+   }
+  ]
+ },
+ "sys-pl-iac-1": {
+  "explain": {
+   "vi": "Tài liệu Terraform: định nghĩa tài nguyên trong file đọc được, có version, dùng lại và chia sẻ được, quản lý bằng một quy trình nhất quán. `terraform plan` cho xem trước thay đổi, để người review đọc trước khi áp dụng."
+  },
+  "tradeoff": {
+   "vi": "Đưa hạ tầng đã có vào Terraform tốn công, và mọi người phải ngừng sửa tay."
+  },
+  "changes_when": {
+   "vi": "Nếu chỉ có vài tài nguyên ít khi đổi, ghi chép cẩn thận có thể đủ trong giai đoạn đầu."
+  },
+  "follow_up": {
+   "vi": "Terraform lưu thông tin gì để biết warehouse nào là của nó, và lưu ở đâu?"
+  },
+  "spoken": {
+   "vi": "Em khai báo warehouse, role và quyền bằng Terraform trong Git. Mọi thay đổi qua pull request, xem trước bằng terraform plan, và dựng lại môi trường bằng cùng cấu hình."
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Hiểu infrastructure as code giải quyết vấn đề gì."
+  },
+  "tags": [
+   "tool:terraform",
+   "topic:iac"
+  ],
+  "correct": [
+   2
+  ],
+  "why": [
+   {
+    "vi": "Wiki lệch khỏi thực tế ngay khi có người sửa tay."
+   },
+   {
+    "vi": "Ít người sửa hơn, nhưng vẫn không có ghi chép, review hay cách dựng lại."
+   },
+   {
+    "vi": "Cấu hình là nguồn sự thật, có version và review. Dựng lại môi trường bằng cùng cấu hình."
+   },
+   {
+    "vi": "Gọn được một lúc, rồi lại trôi về tình trạng cũ, và có thể làm hỏng job đang chạy."
+   }
+  ]
+ },
+ "sys-pl-iac-2": {
+  "explain": {
+   "vi": "Tài liệu Terraform: làm việc theo team với state local rất phức tạp; remote state cho cả team dùng chung. Backend hỗ trợ locking sẽ tự khóa state cho mọi thao tác có thể ghi. Secret ghi trong cấu hình bị lưu vào state, nên state phải ở nơi có mã hóa và phân quyền."
+  },
+  "tradeoff": {
+   "vi": "Cần dựng và bảo vệ backend. Khi một lần chạy hỏng giữa chừng, có thể phải gỡ khóa bằng tay."
+  },
+  "changes_when": {
+   "vi": "Nếu chỉ một người dùng Terraform cho một project nhỏ, state local có thể tạm đủ, nhưng không được commit vào Git."
+  },
+  "follow_up": {
+   "vi": "Làm sao không phải ghi mật khẩu service account vào cấu hình Terraform ngay từ đầu?"
+  },
+  "spoken": {
+   "vi": "Em chuyển state sang remote backend có locking, mã hóa và phân quyền, xóa state khỏi Git. Locking chặn hai lần apply cùng lúc. Mật khẩu đã nằm trong state cũ nên em đổi luôn."
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Quản lý Terraform state cho team: remote, có khóa, được bảo vệ."
+  },
+  "tags": [
+   "tool:terraform",
+   "topic:iac",
+   "topic:state"
+  ],
+  "correct": [
+   0
+  ],
+  "why": [
+   {
+    "vi": "Mọi người dùng chung một state mới nhất, locking chặn hai lần apply cùng lúc. State chứa secret nên phải được bảo vệ như secret."
+   },
+   {
+    "vi": "Dựa vào con người. Một lần quên là state lại lệch."
+   },
+   {
+    "vi": "Tắt chính cơ chế ngăn hai người ghi cùng lúc. Tài liệu Terraform khuyên không nên."
+   },
+   {
+    "vi": "Mỗi bản một khác, Terraform sẽ đề xuất tạo trùng hoặc xóa nhầm tài nguyên."
+   }
+  ]
+ },
+ "sys-pl-iac-3": {
+  "explain": {
+   "vi": "Terraform refresh state với hạ tầng thật rồi so với cấu hình, nên thay đổi tay sẽ hiện thành đề xuất đưa về như cấu hình. Khi thay đổi tay là đúng, sửa cấu hình cho khớp. Chạy plan định kỳ giúp phát hiện lệch như một cảnh báo."
+  },
+  "tradeoff": {
+   "vi": "Đường khẩn cấp là một lỗ hổng có chủ đích. Cần quy trình rõ để nó không thành thói quen."
+  },
+  "changes_when": {
+   "vi": "Nếu kích thước warehouse được tự động điều chỉnh bởi một công cụ khác, có thể cho Terraform bỏ qua thuộc tính đó."
+  },
+  "follow_up": {
+   "vi": "Bạn tự động báo lệch giữa Terraform và thực tế thế nào, gửi cho ai?"
+  },
+  "spoken": {
+   "vi": "Thay đổi tay đêm qua là đúng, nên em mở pull request đổi cấu hình cho khớp rồi mới gộp pull request kia. Về sau, thay đổi khẩn cấp phải đưa vào code trong ngày, và em chạy terraform plan định kỳ để báo lệch."
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Xử lý khi hạ tầng thật lệch khỏi cấu hình Terraform."
+  },
+  "tags": [
+   "tool:terraform",
+   "topic:iac",
+   "topic:drift"
+  ],
+  "correct": [
+   1
+  ],
+  "why": [
+   {
+    "vi": "Đưa warehouse về SMALL mà không ai quyết định điều đó. Job đêm nay chậm lại."
+   },
+   {
+    "vi": "Cấu hình lại là nguồn sự thật, ghi nhận đúng quyết định. Plan định kỳ phát hiện lệch sớm, thay vì chờ một pull request khác vô tình lộ ra."
+   },
+   {
+    "vi": "Warehouse quan trọng nhất trôi ra ngoài quản lý. Lần sau không ai biết cấu hình của nó."
+   },
+   {
+    "vi": "Lúc 2 giờ sáng job chậm mà phải chờ review pull request. Cần có đường khẩn cấp, chỉ cần đưa về code ngay sau đó."
+   }
+  ]
+ },
+ "sys-pl-wc-1": {
+  "explain": {
+   "vi": "Tài liệu Snowflake: warehouse tốn credit khi chạy; auto-suspend bảo đảm không để warehouse chạy khi không có query, auto-resume bật lại khi cần. Resource monitor theo dõi credit và có thể suspend warehouse khi chạm hạn mức."
+  },
+  "tradeoff": {
+   "vi": "Mỗi lần bật lại tính tối thiểu 60 giây, và cache của warehouse bị mất khi tắt, nên query đầu tiên sau khi bật có thể chậm hơn."
+  },
+  "changes_when": {
+   "vi": "Warehouse phục vụ dashboard nhiều người mở liên tục có thể đặt auto-suspend dài hơn để giữ cache."
+  },
+  "follow_up": {
+   "vi": "Làm sao bảo đảm mọi warehouse tạo sau này đều có auto-suspend?"
+  },
+  "spoken": {
+   "vi": "Em bật auto-suspend 60 giây và auto-resume cho mọi warehouse, để rảnh là tự tắt. Em đặt thêm resource monitor suspend warehouse khi chạm hạn mức credit."
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Dùng auto-suspend và resource monitor để không trả tiền cho warehouse rảnh."
+  },
+  "tags": [
+   "tool:snowflake",
+   "topic:cost"
+  ],
+  "correct": [
+   0
+  ],
+  "why": [
+   {
+    "vi": "Warehouse rảnh tự tắt nên không đốt credit. Resource monitor là lớp bảo vệ thứ hai khi có gì đó vẫn chạy quá mức."
+   },
+   {
+    "vi": "Rẻ hơn mỗi giờ, nhưng vẫn chạy 24/7 nếu không tự tắt."
+   },
+   {
+    "vi": "Dựa vào trí nhớ, và chính việc quên là nguyên nhân lần này."
+   },
+   {
+    "vi": "Tốn công tạo lại, và không áp dụng được cho warehouse dùng thường xuyên."
+   }
+  ]
+ },
+ "sys-pl-wc-2": {
+  "explain": {
+   "vi": "Tài liệu BigQuery: on-demand tính theo byte mỗi query xử lý. Với bảng không có clustering, LIMIT không giảm chi phí. Maximum bytes billed ước lượng byte trước khi chạy, và query vượt giới hạn sẽ thất bại mà không bị tính tiền."
+  },
+  "tradeoff": {
+   "vi": "Giới hạn byte chặt quá sẽ chặn cả query hợp lệ, nên đặt theo nhóm người dùng và có cách xin nâng."
+  },
+  "changes_when": {
+   "vi": "Nếu chỉ cần xem vài dòng, dùng chức năng xem trước bảng thay vì chạy query."
+  },
+  "follow_up": {
+   "vi": "Làm sao giới hạn tổng lượng dữ liệu một người có thể quét mỗi ngày?"
+  },
+  "spoken": {
+   "vi": "BigQuery on-demand tính theo byte xử lý. LIMIT không giảm chi phí trên bảng không có clustering, và SELECT sao quét mọi cột. Em hướng dẫn chọn cột, lọc partition, và đặt maximum bytes billed để query vượt ngưỡng thất bại mà không tốn tiền."
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Hiểu cách BigQuery on-demand tính tiền và đặt giới hạn."
+  },
+  "tags": [
+   "tool:bigquery",
+   "topic:cost"
+  ],
+  "correct": [
+   1
+  ],
+  "why": [
+   {
+    "vi": "On-demand tính theo byte được xử lý, không theo số dòng trả về."
+   },
+   {
+    "vi": "Đúng cơ chế tính tiền, và maximum bytes billed chặn query vượt ngưỡng trước khi chạy."
+   },
+   {
+    "vi": "Có thể hợp về sau, nhưng không giải thích được vấn đề, và query lãng phí vẫn chiếm slot của người khác."
+   },
+   {
+    "vi": "Chặn người dùng thay vì cho họ công cụ dùng đúng."
+   }
+  ]
+ },
+ "sys-pl-wc-3": {
+  "explain": {
+   "vi": "Tài liệu Snowflake: warehouse lớn hơn không nhất thiết nhanh hơn cho query nhỏ, nên chọn cỡ theo khối lượng. Tách warehouse theo nhóm việc cho phép cỡ, auto-suspend và resource monitor riêng. FinOps Foundation mô tả chi phí là trách nhiệm chung giữa kỹ thuật, tài chính và kinh doanh, nên mỗi nhóm cần thấy phần của mình."
+  },
+  "tradeoff": {
+   "vi": "Nhiều warehouse thì nhiều thứ phải cấu hình và theo dõi, và mỗi cái có chi phí khởi động riêng."
+  },
+  "changes_when": {
+   "vi": "Nếu dùng kho tính tiền theo byte quét như BigQuery on-demand, tách theo project hay gắn label cho job thay cho tách warehouse."
+  },
+  "follow_up": {
+   "vi": "Warehouse BI có nhiều người mở dashboard cùng lúc. Bạn xử lý lúc cao điểm thế nào mà không để nó lớn cả ngày?"
+  },
+  "spoken": {
+   "vi": "Em tách ba warehouse cho ELT, BI và ad-hoc, mỗi cái cỡ theo khối lượng thật, có auto-suspend và resource monitor riêng. Analyst không làm chậm dashboard nữa, và chi phí đo được theo nhóm để gửi cho từng nhóm."
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Tách warehouse theo nhóm việc để đo, cỡ đúng và giới hạn chi phí."
+  },
+  "tags": [
+   "tool:snowflake",
+   "topic:cost",
+   "topic:finops"
+  ],
+  "correct": [
+   2
+  ],
+  "why": [
+   {
+    "vi": "Đắt gấp đôi mỗi giờ, warehouse vẫn chạy cả ngày, và vẫn không biết ai tiêu bao nhiêu."
+   },
+   {
+    "vi": "Job dbt ban đêm có thể không kịp xong, và dashboard còn chậm hơn."
+   },
+   {
+    "vi": "Mỗi nhóm việc không giành tài nguyên của nhau, cỡ đúng, tắt khi rảnh. Chi phí đo được theo nhóm, nên kỹ thuật và tài chính cùng nhìn một con số."
+   },
+   {
+    "vi": "Chặn người dùng thay vì sửa thiết kế, và vẫn không đo được chi phí theo nhóm."
+   }
+  ]
+ },
+ "sys-pl-sc-1": {
+  "explain": {
+   "vi": "Tài liệu S3: lifecycle rule có hành động expiration, định nghĩa khi nào object hết hạn, và S3 tự xóa object hết hạn. Gắn rule với tiền tố `_tmp/` xử lý cả file đang có lẫn file sinh ra sau này."
+  },
+  "tradeoff": {
+   "vi": "Job chạy lâu hơn 7 ngày mà còn cần file tạm sẽ bị mất dữ liệu. Chọn thời hạn dài hơn job lâu nhất."
+  },
+  "changes_when": {
+   "vi": "Nếu file tạm cần giữ lại để điều tra lỗi, chuyển chúng sang một tiền tố khác trước khi rule xóa."
+  },
+  "follow_up": {
+   "vi": "Ngoài file tạm, dữ liệu JSON thô 3 năm nên xử lý thế nào?"
+  },
+  "spoken": {
+   "vi": "Em đặt lifecycle rule với expiration cho tiền tố _tmp, tự xóa sau 7 ngày. Xóa tay chỉ sạch một lần, còn rule xử lý cả file tạm của các job hỏng sau này."
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Dùng lifecycle rule để tự xóa dữ liệu tạm."
+  },
+  "tags": [
+   "tool:s3",
+   "topic:cost",
+   "topic:lifecycle"
+  ],
+  "correct": [
+   2
+  ],
+  "why": [
+   {
+    "vi": "Rẻ hơn, nhưng vẫn trả tiền lưu dữ liệu không ai cần, và chúng vẫn tích tụ."
+   },
+   {
+    "vi": "Sạch hôm nay. Job hỏng tuần sau lại để lại file tạm mới."
+   },
+   {
+    "vi": "S3 tự xóa file tạm sau 7 ngày, kể cả của các job hỏng trong tương lai."
+   },
+   {
+    "vi": "Trả tiền cho thứ không ai dùng."
+   }
+  ]
+ },
+ "sys-pl-sc-2": {
+  "explain": {
+   "vi": "Tài liệu S3: lifecycle có transition để chuyển lớp sau một thời gian và expiration để xóa khi hết hạn. Glacier Deep Archive là lớp rẻ nhất, dành cho lưu trữ dài hạn, lấy lại mất hàng giờ, hợp với dữ liệu chỉ đọc vài lần mỗi năm và chờ được."
+  },
+  "tradeoff": {
+   "vi": "Lớp lưu trữ dài hạn có phí lấy dữ liệu ra và thời gian lưu tối thiểu. Xử lý lại cả năm dữ liệu từ đó sẽ tốn và lâu."
+  },
+  "changes_when": {
+   "vi": "Nếu việc xử lý lại cần làm gấp trong vài phút, chọn lớp truy cập không thường xuyên nhưng lấy ngay, như Standard-IA hay Glacier Instant Retrieval."
+  },
+  "follow_up": {
+   "vi": "Khi phải xử lý lại dữ liệu của 2 năm trước, bạn lên kế hoạch thế nào với thời gian chờ khôi phục?"
+  },
+  "spoken": {
+   "vi": "Em đặt lifecycle: giữ Standard 30 ngày vì còn đọc lại, sau đó chuyển sang lớp lưu trữ dài hạn rẻ như Glacier Deep Archive vì gần như không đọc và chờ vài giờ được. Expiration sau 5 năm theo yêu cầu pháp chế."
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Chọn lớp lưu trữ và vòng đời theo tần suất đọc và thời gian chờ chấp nhận được."
+  },
+  "tags": [
+   "tool:s3",
+   "topic:cost",
+   "topic:lifecycle"
+  ],
+  "correct": [
+   3
+  ],
+  "why": [
+   {
+    "vi": "Trả giá đắt nhất cho dữ liệu gần như không ai đọc suốt 5 năm."
+   },
+   {
+    "vi": "Trái yêu cầu giữ 5 năm, và mất khả năng xử lý lại từ dữ liệu gốc."
+   },
+   {
+    "vi": "Trong 30 ngày đầu vẫn còn đọc lại để sửa lỗi chuyển đổi. Mỗi lần đọc phải chờ hàng giờ và tốn phí lấy ra."
+   },
+   {
+    "vi": "30 ngày đầu còn đọc thì để lớp đọc nhanh. Sau đó gần như không đọc và chờ vài giờ được, nên lớp lưu trữ dài hạn rẻ nhất là hợp. Tự xóa khi hết thời hạn lưu."
+   }
+  ]
+ },
+ "sys-pl-sc-3": {
+  "explain": {
+   "vi": "Tài liệu Snowflake: Time Travel giữ dữ liệu đã đổi hoặc đã xóa trong thời gian retention, mặc định 1 ngày, Enterprise cho tới 90 ngày với bảng thường; bảng transient chỉ 0 hoặc 1 ngày. Bảng ghi đè mỗi đêm với retention dài thì giữ rất nhiều bản cũ. Đặt retention theo giá trị khôi phục của từng loại bảng."
+  },
+  "tradeoff": {
+   "vi": "Retention ngắn nghĩa là xóa nhầm bảng staging thì phải dựng lại từ nguồn thay vì khôi phục ngay."
+  },
+  "changes_when": {
+   "vi": "Nếu bảng staging chứa dữ liệu nguồn không lấy lại được, như nguồn chỉ giữ 7 ngày, nó cần retention dài hơn hoặc một bản lưu riêng."
+  },
+  "follow_up": {
+   "vi": "Làm sao đo được bao nhiêu dung lượng đang dùng cho dữ liệu Time Travel của từng bảng?"
+  },
+  "spoken": {
+   "vi": "Bảng staging dựng lại mỗi đêm mà giữ 90 ngày Time Travel thì giữ rất nhiều bản cũ không cần. Em đặt retention ngắn cho staging, ví dụ bảng transient, và giữ retention dài cho fact và dimension chính cần khôi phục."
+  },
+  "kind": "single",
+  "objective": {
+   "vi": "Đặt thời gian giữ lịch sử theo giá trị của từng loại bảng."
+  },
+  "tags": [
+   "tool:snowflake",
+   "topic:cost",
+   "topic:time-travel"
+  ],
+  "correct": [
+   1
+  ],
+  "why": [
+   {
+    "vi": "Mất khả năng khôi phục cả các bảng fact và dimension quan trọng khi có người xóa nhầm."
+   },
+   {
+    "vi": "Bảng dựng lại được từ nguồn không cần giữ 90 bản cũ. Bảng quan trọng vẫn khôi phục được. Chi phí đi đúng chỗ cần."
+   },
+   {
+    "vi": "Mất mọi tính năng khác của Enterprise, và bảng quan trọng chỉ còn 1 ngày."
+   },
+   {
+    "vi": "Có thể hợp với vài bảng, nhưng phá các model và kiểm tra đang đọc bảng staging, và không xử lý gốc là retention đặt chung cho mọi thứ."
+   }
+  ]
+ },
+ "sys-pl-multi-bill": {
+  "explain": {
+   "vi": "Ba nguồn tốn phổ biến: tính toán chạy khi rảnh, build lại phần không đổi, và bản lịch sử giữ quá lâu. Defer và lifecycle rule là những cách giảm chi phí, không phải nguyên nhân làm tăng."
+  },
+  "tradeoff": {
+   "vi": "Mỗi biện pháp tiết kiệm có cái giá riêng: tắt nhanh mất cache, CI rút gọn có thể bỏ sót, retention ngắn khó khôi phục."
+  },
+  "kind": "multi",
+  "objective": {
+   "vi": "Nhận ra các nguyên nhân phổ biến làm chi phí nền tảng dữ liệu tăng."
+  },
+  "tags": [
+   "topic:cost",
+   "topic:finops"
+  ],
+  "pitfalls": [
+   {
+    "vi": "Cắt giảm mà không đo trước. Không biết tiền đi đâu thì dễ cắt nhầm thứ đang cần."
+   }
+  ],
+  "correct": [
+   0,
+   1,
+   3
+  ],
+  "why": [
+   {
+    "vi": "Đúng: chạy cả khi không có query."
+   },
+   {
+    "vi": "Đúng: tốn tính toán cho các model không đổi."
+   },
+   {
+    "vi": "Không: defer giúp không phải build lại model cha."
+   },
+   {
+    "vi": "Đúng: giữ nhiều bản cũ không cần."
+   },
+   {
+    "vi": "Không: giúp giảm chi phí lưu trữ."
+   }
+  ]
+ },
+ "sys-pl-case-platform": {
+  "explain": {
+   "vi": "Môi trường tách theo người, production chỉ job deploy ghi, dữ liệu cá nhân được che. CI chỉ build phần đổi, deploy có người duyệt và dùng OIDC. Hạ tầng vào Terraform với state an toàn. Chi phí được đo theo nhóm việc, warehouse tự tắt và có hạn mức, lưu trữ có vòng đời."
+  },
+  "tradeoff": {
+   "vi": "Mỗi lớp kiểm soát làm thay đổi chậm hơn một chút và có thêm thứ phải vận hành. Với team 5 người, nên làm theo thứ tự: môi trường và CI trước, rồi Terraform và chi phí."
+  },
+  "kind": "case",
+  "objective": {
+   "vi": "Thiết kế môi trường, CI/CD, hạ tầng bằng code và kiểm soát chi phí cho một team data nhỏ đang lớn nhanh."
+  },
+  "tags": [
+   "tool:dbt",
+   "tool:github-actions",
+   "tool:terraform",
+   "tool:snowflake",
+   "topic:cost"
+  ],
+  "pitfalls": [
+   {
+    "vi": "Có CI nhưng không có test quan trọng như `unique`: CI vẫn xanh khi dữ liệu sai."
+   },
+   {
+    "vi": "Đưa Terraform vào nhưng vẫn để mọi người sửa tay: cấu hình và thực tế lệch nhau."
+   }
+  ],
+  "steps": [
+   {
+    "criterion": {
+     "vi": "Môi trường"
+    },
+    "points": 20,
+    "correct": [
+     1
+    ],
+    "why": [
+     {
+      "vi": "Vẫn chung một nơi, vẫn có thể ghi đè bảng production."
+     },
+     {
+      "vi": "Không ai ghi đè production, thử nhanh nhờ defer, và dữ liệu cá nhân được che cho người không cần thấy."
+     },
+     {
+      "vi": "Tốn gấp nhiều lần lưu trữ và tính toán."
+     },
+     {
+      "vi": "Không có chỗ nào để thử thay đổi."
+     }
+    ]
+   },
+   {
+    "criterion": {
+     "vi": "CI"
+    },
+    "points": 20,
+    "correct": [
+     3
+    ],
+    "why": [
+     {
+      "vi": "Chậm và tốn cho mỗi pull request sửa 1–3 model."
+     },
+     {
+      "vi": "Không chạy test nên không bắt được lỗi dữ liệu."
+     },
+     {
+      "vi": "Người đọc không thấy được lỗi trùng dòng mà test bắt được."
+     },
+     {
+      "vi": "Chỉ build phần đổi và phía sau, test chạy trước khi gộp."
+     }
+    ]
+   },
+   {
+    "criterion": {
+     "vi": "Deploy production"
+    },
+    "points": 15,
+    "correct": [
+     0
+    ],
+    "why": [
+     {
+      "vi": "Có người duyệt, không có mật khẩu dài hạn trong GitHub."
+     },
+     {
+      "vi": "Không có người duyệt như yêu cầu, và mật khẩu dài hạn dễ lộ."
+     },
+     {
+      "vi": "Credential production trên laptop, không có dấu vết."
+     },
+     {
+      "vi": "Không phải người duyệt độc lập."
+     }
+    ]
+   },
+   {
+    "criterion": {
+     "vi": "Hạ tầng"
+    },
+    "points": 20,
+    "correct": [
+     2
+    ],
+    "why": [
+     {
+      "vi": "Lệch khỏi thực tế ngay khi có ai sửa tay."
+     },
+     {
+      "vi": "Gọn một lúc rồi lại trôi."
+     },
+     {
+      "vi": "Biết chính xác cái gì tồn tại, thay đổi được review, phát hiện thay đổi tay."
+     },
+     {
+      "vi": "Ít người sửa hơn nhưng vẫn không có ghi chép hay review."
+     }
+    ]
+   },
+   {
+    "criterion": {
+     "vi": "Chi phí"
+    },
+    "points": 25,
+    "correct": [
+     0,
+     1,
+     3,
+     4
+    ],
+    "why": [
+     {
+      "vi": "Đo được theo nhóm, không giành tài nguyên, tắt khi rảnh."
+     },
+     {
+      "vi": "Chặn khi chạm hạn mức credit."
+     },
+     {
+      "vi": "Query nhỏ không nhanh hơn trên warehouse lớn, chỉ tốn hơn."
+     },
+     {
+      "vi": "Không giữ nhiều bản cũ không cần."
+     },
+     {
+      "vi": "Giảm chi phí lưu trữ data lake."
+     }
+    ]
+   }
+  ]
+ },
+ "sys-cs-case-orders": {
+  "explain": {
+   "vi": "Lấy theo `updated_at` trong cửa sổ của lần chạy để thấy cả đơn cũ vừa đổi mà không quét cả bảng. Merge theo `order_id` nên chạy lại không trùng. Test chặn trước khi publish, freshness báo khi nguồn dừng. Xóa cứng, trễ vài phút hay cần mọi lần đổi là lúc chuyển sang CDC."
+  },
+  "tradeoff": {
+   "vi": "Merge tốn hơn append, và vì đơn đổi tới 30 ngày sau nên không giới hạn được phần bảng đích bị quét theo ngày tạo đơn."
+  },
+  "kind": "case",
+  "objective": {
+   "vi": "Thiết kế pipeline batch theo giờ từ PostgreSQL tới dashboard: lấy phần đổi, ghi idempotent, chặn số sai."
+  },
+  "tags": [
+   "tool:dbt",
+   "tool:airflow",
+   "tool:postgresql",
+   "pattern:incremental-loader",
+   "pattern:audit-write-audit-publish"
+  ],
+  "pitfalls": [
+   {
+    "vi": "Lấy theo `created_at`: đơn trả hàng không bao giờ được cập nhật."
+   },
+   {
+    "vi": "Dùng `now()` trong task: chạy lại cho kết quả khác."
+   }
+  ],
+  "steps": [
+   {
+    "criterion": {
+     "vi": "Lấy dữ liệu"
+    },
+    "points": 20,
+    "correct": [
+     1
+    ],
+    "why": [
+     {
+      "vi": "Đơn trả hàng sau vài ngày không bao giờ được lấy lại, doanh thu cao hơn thật."
+     },
+     {
+      "vi": "Thấy cả đơn mới lẫn đơn cũ vừa đổi, không quét cả bảng."
+     },
+     {
+      "vi": "Quét 20 triệu dòng mỗi giờ, trái ràng buộc về tải nguồn."
+     },
+     {
+      "vi": "Không thấy đơn cũ đổi trạng thái, và số đơn mỗi giờ không cố định."
+     }
+    ]
+   },
+   {
+    "criterion": {
+     "vi": "Lịch chạy"
+    },
+    "points": 15,
+    "correct": [
+     0
+    ],
+    "why": [
+     {
+      "vi": "Chạy lại giờ 14 thì đọc lại đúng giờ 14."
+     },
+     {
+      "vi": "Chạy lại hôm sau thì lấy nhầm cửa sổ."
+     },
+     {
+      "vi": "Chạy lại một giờ cũ không làm được, và biến hỏng là mất dấu."
+     },
+     {
+      "vi": "Trễ hơn 2 giờ là mất dữ liệu, và chạy lại thì đọc dữ liệu khác."
+     }
+    ]
+   },
+   {
+    "criterion": {
+     "vi": "Ghi vào kho"
+    },
+    "points": 25,
+    "correct": [
+     2
+    ],
+    "why": [
+     {
+      "vi": "Đơn đổi trạng thái thành hai dòng, chạy lại thì trùng."
+     },
+     {
+      "vi": "Đúng số nhưng tốn và chậm dần khi bảng lớn."
+     },
+     {
+      "vi": "Đơn có rồi thì cập nhật, đơn mới thì thêm. Chạy lại cho cùng kết quả."
+     },
+     {
+      "vi": "Đơn cũ đổi trạng thái có `created_at` ở ngày khác, nên dòng cũ không bị xóa và bị trùng."
+     }
+    ]
+   },
+   {
+    "criterion": {
+     "vi": "Chặn số sai"
+    },
+    "points": 25,
+    "correct": [
+     3
+    ],
+    "why": [
+     {
+      "vi": "Dashboard đã hiện số sai cả đêm trước khi ai biết."
+     },
+     {
+      "vi": "Merge không bắt được lỗi join làm trùng dòng hay trạng thái lạ."
+     },
+     {
+      "vi": "Không có bước kiểm tra nào trước khi người dùng thấy."
+     },
+     {
+      "vi": "Số sai bị chặn trước khi người dùng thấy, và biết ngay khi nguồn ngừng đổ."
+     }
+    ]
+   },
+   {
+    "criterion": {
+     "vi": "Khi nào đổi thiết kế"
+    },
+    "points": 15,
+    "correct": [
+     0,
+     1,
+     3
+    ],
+    "why": [
+     {
+      "vi": "Lấy theo `updated_at` không thấy dòng bị xóa."
+     },
+     {
+      "vi": "Batch theo giờ không đạt."
+     },
+     {
+      "vi": "Batch theo giờ vẫn xử lý được."
+     },
+     {
+      "vi": "Lấy theo `updated_at` mỗi giờ bỏ lỡ các lần đổi giữa hai lần chạy."
+     }
+    ]
+   }
+  ]
+ },
+ "sys-cs-case-clickstream": {
+  "explain": {
+   "vi": "Key theo `user_id` để sự kiện một người cùng partition. Tính theo `event_time` với watermark có giới hạn, bỏ trùng theo `event_id` trong watermark, session theo khoảng lặng 30 phút. Event quá trễ đi bảng riêng, batch tính lại cho số chốt. Gộp file và expire snapshot giữ query nhanh."
+  },
+  "tradeoff": {
+   "vi": "Hai đường song song (streaming tạm, batch chốt) nghĩa là hai bộ code phải cho cùng kết quả."
+  },
+  "kind": "case",
+  "objective": {
+   "vi": "Thiết kế clickstream gần real-time: key Kafka, event time, watermark, bỏ trùng, session, gộp file nhỏ."
+  },
+  "tags": [
+   "tool:kafka",
+   "tool:spark",
+   "tool:iceberg",
+   "pattern:windowed-deduplicator",
+   "pattern:stateful-sessionizer",
+   "pattern:compactor"
+  ],
+  "pitfalls": [
+   {
+    "vi": "Tính theo giờ nhận: event offline tạo đỉnh giả."
+   },
+   {
+    "vi": "Không có watermark: state tăng tới khi job chết."
+   }
+  ],
+  "steps": [
+   {
+    "criterion": {
+     "vi": "Key Kafka"
+    },
+    "points": 15,
+    "correct": [
+     3
+    ],
+    "why": [
+     {
+      "vi": "Sự kiện của một người rải ra nhiều partition, mất thứ tự trong từng người."
+     },
+     {
+      "vi": "Chia đều nhưng sự kiện của một người vẫn rải ra nhiều partition."
+     },
+     {
+      "vi": "Trang chủ dồn vào một partition, lệch tải nặng."
+     },
+     {
+      "vi": "Sự kiện của một người vào cùng partition, đọc đúng thứ tự ghi."
+     }
+    ]
+   },
+   {
+    "criterion": {
+     "vi": "Thời gian và event trễ"
+    },
+    "points": 25,
+    "correct": [
+     0
+    ],
+    "why": [
+     {
+      "vi": "Event offline vào đúng giờ, state có giới hạn, và event rất trễ vẫn được tính trong số chốt."
+     },
+     {
+      "vi": "Event offline dồn sang giờ sau, tạo đỉnh giả."
+     },
+     {
+      "vi": "State tăng mãi tới khi job hết bộ nhớ."
+     },
+     {
+      "vi": "Bắt hết event trễ nhưng session chỉ chốt sau một ngày, trái yêu cầu 15 phút."
+     }
+    ]
+   },
+   {
+    "criterion": {
+     "vi": "Bỏ trùng và session"
+    },
+    "points": 20,
+    "correct": [
+     1
+    ],
+    "why": [
+     {
+      "vi": "Event gửi lại có thể khác `event_time`; session theo giờ cắt đôi người đang dùng lúc 9:59."
+     },
+     {
+      "vi": "Bỏ đúng event gửi lại, session đóng sau 30 phút không có hoạt động như yêu cầu."
+     },
+     {
+      "vi": "Số trong ngày bị thổi phồng suốt cả ngày."
+     },
+     {
+      "vi": "State lớn mãi, và không cần vì trùng chỉ xảy ra trong vài giờ."
+     }
+    ]
+   },
+   {
+    "criterion": {
+     "vi": "File nhỏ"
+    },
+    "points": 20,
+    "correct": [
+     2
+    ],
+    "why": [
+     {
+      "vi": "Tốn hơn mà không sửa gốc là quá nhiều file nhỏ."
+     },
+     {
+      "vi": "Nhiều file nhỏ hơn nữa."
+     },
+     {
+      "vi": "Ít file hơn, metadata nhỏ hơn, query nhanh lại."
+     },
+     {
+      "vi": "File không nén, không có thống kê cột, chậm hơn."
+     }
+    ]
+   },
+   {
+    "criterion": {
+     "vi": "Trade-off"
+    },
+    "points": 20,
+    "correct": [
+     0,
+     1,
+     3
+    ],
+    "why": [
+     {
+      "vi": "Đúng bản chất watermark."
+     },
+     {
+      "vi": "Bỏ trùng chỉ nhớ trong khoảng watermark."
+     },
+     {
+      "vi": "Vẫn cần batch để tính lại với event rất trễ."
+     },
+     {
+      "vi": "Streaming chỉ đáng khi cần trễ thấp."
+     }
+    ]
+   }
+  ]
+ },
+ "sys-cs-case-cdc": {
+  "explain": {
+   "vi": "Đọc WAL bằng Debezium để thấy cả DELETE mà không query bảng. Key là primary key để giữ thứ tự theo dòng. Giữ event cuối mỗi key rồi MERGE có nhánh DELETE. Khi có lỗi có thể nhận trùng, MERGE theo key chịu được. Slot giữ WAL khi connector dừng nên phải theo dõi."
+  },
+  "tradeoff": {
+   "vi": "Thêm Kafka, Kafka Connect và một slot phải trông. Nếu trễ một giờ là đủ và không có xóa cứng, lấy theo `updated_at` rẻ hơn."
+  },
+  "kind": "case",
+  "objective": {
+   "vi": "Thiết kế CDC từ PostgreSQL qua Kafka vào Iceberg, có DELETE, chịu được trùng, và vận hành replication slot."
+  },
+  "tags": [
+   "tool:debezium",
+   "tool:kafka",
+   "tool:iceberg",
+   "tool:postgresql",
+   "pattern:change-data-capture"
+  ],
+  "pitfalls": [
+   {
+    "vi": "Bỏ qua event `d`: dòng bị xóa vẫn còn trên lake."
+   },
+   {
+    "vi": "Quên slot của connector đã ngừng: WAL tăng tới khi ổ đĩa đầy."
+   }
+  ],
+  "steps": [
+   {
+    "criterion": {
+     "vi": "Cách lấy thay đổi"
+    },
+    "points": 20,
+    "correct": [
+     2
+    ],
+    "why": [
+     {
+      "vi": "Không thấy xóa cứng, và tạo tải lặp lại lên database đang phục vụ website."
+     },
+     {
+      "vi": "Thêm việc ghi cho mỗi giao dịch của website, và vẫn phải lấy bảng log ra."
+     },
+     {
+      "vi": "Thấy cả DELETE, không query bảng, trễ thấp."
+     },
+     {
+      "vi": "400 GB mỗi 5 phút là không thể."
+     }
+    ]
+   },
+   {
+    "criterion": {
+     "vi": "Thứ tự"
+    },
+    "points": 15,
+    "correct": [
+     0
+    ],
+    "why": [
+     {
+      "vi": "Thay đổi của cùng một dòng vào cùng partition, đến đúng thứ tự."
+     },
+     {
+      "vi": "Cả bảng dồn vào một partition, không song song được."
+     },
+     {
+      "vi": "Hai lần đổi của một khách có thể vào hai partition, áp dụng sai thứ tự."
+     },
+     {
+      "vi": "Mỗi event một key, mất thứ tự theo dòng."
+     }
+    ]
+   },
+   {
+    "criterion": {
+     "vi": "Áp dụng vào Iceberg"
+    },
+    "points": 25,
+    "correct": [
+     3
+    ],
+    "why": [
+     {
+      "vi": "Một khách có nhiều dòng, khách bị xóa vẫn còn."
+     },
+     {
+      "vi": "Một khách đổi hai lần trong batch thì hai dòng nguồn khớp một dòng đích, và Iceberg báo lỗi."
+     },
+     {
+      "vi": "Viết lại cả bảng mỗi vài phút, quá tốn."
+     },
+     {
+      "vi": "Áp dụng đúng trạng thái cuối, kể cả xóa. Chạy lại cho cùng kết quả."
+     }
+    ]
+   },
+   {
+    "criterion": {
+     "vi": "Lỗi và trùng"
+    },
+    "points": 20,
+    "correct": [
+     1
+    ],
+    "why": [
+     {
+      "vi": "Slot giữ WAL nên không mất. Snapshot lại không cần."
+     },
+     {
+      "vi": "Debezium nói rõ consumer phải chịu được trùng; MERGE theo key cho cùng kết quả."
+     },
+     {
+      "vi": "Khi có lỗi, Debezium chỉ bảo đảm at-least-once."
+     },
+     {
+      "vi": "Không cần, connector chạy tiếp từ offset đã lưu."
+     }
+    ]
+   },
+   {
+    "criterion": {
+     "vi": "Vận hành"
+    },
+    "points": 20,
+    "correct": [
+     0,
+     1,
+     2
+    ],
+    "why": [
+     {
+      "vi": "Không có cảnh báo thì ổ đĩa database có thể đầy."
+     },
+     {
+      "vi": "Slot bị bỏ quên vẫn giữ WAL."
+     },
+     {
+      "vi": "MERGE mỗi vài phút sinh nhiều snapshot và file nhỏ."
+     },
+     {
+      "vi": "Tombstone giúp compaction xóa hẳn giá trị của key đã bị xóa."
+     }
+    ]
+   }
+  ]
+ },
+ "sys-cs-case-stock": {
+  "explain": {
+   "vi": "Event time với watermark 30 giây khớp độ trễ đã thấy. Tumbling window 5 phút theo mã hàng khớp luật. Allowed lateness cộng side output xử lý event trễ, phía nhận bỏ trùng theo cửa sổ. Exactly-once cần checkpoint, Kafka transaction và consumer read_committed, với checkpoint đủ dày để giữ trễ dưới 1 phút."
+  },
+  "tradeoff": {
+   "vi": "Exactly-once đổi lấy độ trễ theo checkpoint và thêm cấu hình transaction. At-least-once cộng bỏ trùng ở phía nhận là lựa chọn đơn giản hơn."
+  },
+  "kind": "case",
+  "objective": {
+   "vi": "Thiết kế job Flink đếm theo cửa sổ event time, xử lý event trễ và không gửi cảnh báo trùng khi khởi động lại."
+  },
+  "tags": [
+   "tool:flink",
+   "tool:kafka",
+   "pattern:late-data-detector",
+   "pattern:checkpointer"
+  ],
+  "pitfalls": [
+   {
+    "vi": "Bật EXACTLY_ONCE nhưng consumer vẫn read_uncommitted."
+   },
+   {
+    "vi": "Checkpoint thưa làm cảnh báo trễ theo checkpoint."
+   }
+  ],
+  "steps": [
+   {
+    "criterion": {
+     "vi": "Thời gian"
+    },
+    "points": 20,
+    "correct": [
+     3
+    ],
+    "why": [
+     {
+      "vi": "Đơn đến trễ bị tính sang cửa sổ sau."
+     },
+     {
+      "vi": "Mọi event không đúng thứ tự bị coi là trễ, đếm thiếu."
+     },
+     {
+      "vi": "Đếm đủ nhưng cảnh báo trễ 10 phút, trái yêu cầu 1 phút."
+     },
+     {
+      "vi": "Khớp độ trễ đã quan sát, cảnh báo vẫn trong 1 phút."
+     }
+    ]
+   },
+   {
+    "criterion": {
+     "vi": "Cửa sổ"
+    },
+    "points": 15,
+    "correct": [
+     1
+    ],
+    "why": [
+     {
+      "vi": "Mã hàng bán liên tục thì session không bao giờ đóng, không có cảnh báo."
+     },
+     {
+      "vi": "Cửa sổ cố định, không chồng nhau, khớp luật 5 phút."
+     },
+     {
+      "vi": "Không bao giờ đóng, không đúng luật trong 5 phút."
+     },
+     {
+      "vi": "Không khớp luật 5 phút."
+     }
+    ]
+   },
+   {
+    "criterion": {
+     "vi": "Event trễ"
+    },
+    "points": 20,
+    "correct": [
+     0
+    ],
+    "why": [
+     {
+      "vi": "Bắt thêm event hơi trễ, không mất dấu event rất trễ, và lần phát lại không gọi người trực hai lần."
+     },
+     {
+      "vi": "Mất dấu đơn trễ, không biết có bao nhiêu."
+     },
+     {
+      "vi": "State giữ cả giờ, và cửa sổ có thể phát lại rất muộn."
+     },
+     {
+      "vi": "Cửa sổ tính lại có thể phát kết quả thứ hai, người trực bị gọi hai lần."
+     }
+    ]
+   },
+   {
+    "criterion": {
+     "vi": "Không trùng khi khởi động lại"
+    },
+    "points": 25,
+    "correct": [
+     2
+    ],
+    "why": [
+     {
+      "vi": "Sau khởi động lại có thể phát lại kết quả, gọi trùng."
+     },
+     {
+      "vi": "Không trùng, nhưng message chỉ hiện khi checkpoint commit, nên trễ tới 5 phút."
+     },
+     {
+      "vi": "Không trùng, và message hiện ra trong yêu cầu 1 phút."
+     },
+     {
+      "vi": "Consumer vẫn thấy message của transaction bị hủy."
+     }
+    ]
+   },
+   {
+    "criterion": {
+     "vi": "Trade-off"
+    },
+    "points": 20,
+    "correct": [
+     0,
+     1,
+     3
+    ],
+    "why": [
+     {
+      "vi": "Message chỉ hiện khi transaction commit."
+     },
+     {
+      "vi": "Đơn giản hơn, trễ thấp hơn, nếu phía nhận làm đúng."
+     },
+     {
+      "vi": "Tốn tài nguyên hơn."
+     },
+     {
+      "vi": "Đúng bản chất watermark."
+     }
+    ]
+   }
+  ]
+ },
+ "sys-cs-case-erasure": {
+  "explain": {
+   "vi": "Catalog và lineage cho biết dữ liệu nằm đâu. Tách định danh khỏi sự kiện để mỗi lần xóa chỉ xóa một dòng. DELETE chưa đủ: phải expire snapshot, dọn file cũ, và tính Time Travel cùng Fail-safe vào thời hạn. Giữ hóa đơn theo luật kèm căn cứ, và ghi log không chứa dữ liệu cá nhân."
+  },
+  "tradeoff": {
+   "vi": "Tách định danh thêm một join và cần phân quyền chặt. Expire snapshot sớm làm mất khả năng time travel để sửa lỗi."
+  },
+  "kind": "case",
+  "objective": {
+   "vi": "Lên kế hoạch xóa dữ liệu một người ở mọi hệ thống, kể cả bản lịch sử, trong thời hạn, và giữ những gì luật bắt buộc."
+  },
+  "tags": [
+   "tool:iceberg",
+   "tool:snowflake",
+   "tool:kafka",
+   "pattern:pseudo-anonymizer",
+   "pattern:anonymizer"
+  ],
+  "pitfalls": [
+   {
+    "vi": "Chỉ xóa ở nguồn: bản trên lake và kho vẫn còn."
+   },
+   {
+    "vi": "Quên Time Travel và Fail-safe khi tính thời hạn."
+   }
+  ],
+  "steps": [
+   {
+    "criterion": {
+     "vi": "Tìm dữ liệu"
+    },
+    "points": 15,
+    "correct": [
+     3
+    ],
+    "why": [
+     {
+      "vi": "Bản ở lake, kho và snapshot không tự mất."
+     },
+     {
+      "vi": "Chậm, bỏ sót dữ liệu không chứa email, và không lặp lại được."
+     },
+     {
+      "vi": "Dựa vào trí nhớ, dễ sót."
+     },
+     {
+      "vi": "Biết đủ chỗ cần xóa trước khi xóa."
+     }
+    ]
+   },
+   {
+    "criterion": {
+     "vi": "Thiết kế để xóa rẻ"
+    },
+    "points": 20,
+    "correct": [
+     0
+    ],
+    "why": [
+     {
+      "vi": "Xóa dòng định danh, phần lớn dữ liệu sự kiện không phải viết lại."
+     },
+     {
+      "vi": "Vẫn là dữ liệu của khách trong mọi bảng; khóa chung không xóa riêng được một người."
+     },
+     {
+      "vi": "Hash của email vẫn tra ngược được bằng cách hash email đã biết."
+     },
+     {
+      "vi": "Mỗi yêu cầu viết lại hàng trăm triệu dòng."
+     }
+    ]
+   },
+   {
+    "criterion": {
+     "vi": "Bản lịch sử"
+    },
+    "points": 25,
+    "correct": [
+     2
+    ],
+    "why": [
+     {
+      "vi": "Snapshot Iceberg và Time Travel của Snowflake vẫn giữ bản cũ."
+     },
+     {
+      "vi": "Phá pipeline CDC; retention 7 ngày đã tự dọn trong thời hạn."
+     },
+     {
+      "vi": "Bản cũ thật sự biến mất, và kế hoạch nằm trong một tháng."
+     },
+     {
+      "vi": "30 ngày Time Travel cộng 7 ngày Fail-safe vượt một tháng."
+     }
+    ]
+   },
+   {
+    "criterion": {
+     "vi": "Ngoại lệ"
+    },
+    "points": 20,
+    "correct": [
+     1
+    ],
+    "why": [
+     {
+      "vi": "Vi phạm nghĩa vụ lưu hóa đơn."
+     },
+     {
+      "vi": "Điều 17 có ngoại lệ khi phải giữ để thực hiện nghĩa vụ pháp lý."
+     },
+     {
+      "vi": "Ngoại lệ chỉ áp dụng cho phần cần giữ, không cho mọi thứ."
+     },
+     {
+      "vi": "Ngoại lệ không làm cả yêu cầu mất hiệu lực."
+     }
+    ]
+   },
+   {
+    "criterion": {
+     "vi": "Ghi lại"
+    },
+    "points": 20,
+    "correct": [
+     0,
+     1,
+     2
+    ],
+    "why": [
+     {
+      "vi": "Để chứng minh thời hạn."
+     },
+     {
+      "vi": "Để chứng minh đã xóa ở đâu."
+     },
+     {
+      "vi": "Để giải thích vì sao còn dữ liệu."
+     },
+     {
+      "vi": "Giữ lại chính dữ liệu đã được yêu cầu xóa."
+     }
+    ]
+   }
+  ]
  }
 }

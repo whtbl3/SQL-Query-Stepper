@@ -6,6 +6,7 @@ import { Sources } from "./Notes";
 import { PatternsHome } from "./PatternsHome";
 import { Question } from "./Question";
 import { QuestionList } from "./QuestionList";
+import { RoadmapPage } from "./RoadmapPage";
 import {
   type Catalog,
   Rich,
@@ -16,7 +17,7 @@ import {
   pick,
   useCatalog,
 } from "./content";
-import { SECTION_TEXT, type SystemSection, itemsOf } from "./sections";
+import { SECTION_TEXT, type SystemSection, itemsOf, prefixOf, sectionOf } from "./sections";
 import "./system.css";
 
 const words = (lang: ContentLang) =>
@@ -25,6 +26,14 @@ const words = (lang: ContentLang) =>
         soon: "Sắp ra mắt",
         right: "câu đúng",
         group: "Nhóm pattern",
+        area: "Mảng kiến thức",
+        tool: "Công cụ",
+        topic: "Chủ đề",
+        topics: "Các chủ đề",
+        overview: "Tổng quan",
+        readArea: "Đọc bài tổng quan",
+        topicList: "Danh sách chủ đề",
+        nTopics: (n: number) => `${n} chủ đề`,
         pattern: "Pattern",
         progress: "Tiến độ của bạn",
         solved: "đã đúng",
@@ -58,6 +67,14 @@ const words = (lang: ContentLang) =>
         soon: "Coming soon",
         right: "right",
         group: "Pattern group",
+        area: "Area",
+        tool: "Tool",
+        topic: "Topic",
+        topics: "Topics",
+        overview: "Overview",
+        readArea: "Read the overview",
+        topicList: "Topic list",
+        nTopics: (n: number) => `${n} ${n === 1 ? "topic" : "topics"}`,
         pattern: "Pattern",
         progress: "Your progress",
         solved: "solved",
@@ -110,13 +127,18 @@ export function SystemPage({
   const about = SECTION_TEXT[section];
   const items = itemsOf(section);
   const current = items.find((i) => i.id === item);
-  const nodeOf = (id: string) => catalog?.nodes.find((n) => n.id === `${section}:${id}`);
+  const nodeOf = (id: string) => catalog?.nodes.find((n) => n.id === `${prefixOf(section)}:${id}`);
   const group = current ? nodeOf(current.id) : undefined;
   const pattern = group && sub ? nodeOf(`${current?.id}/${sub}`) : undefined;
 
   // The top of Patterns: the Overview article, or the library at #/system/pattern/library.
+  if (section === "roadmap" && !item) return <RoadmapPage />;
   if (section === "pattern" && (!item || item === "library"))
     return <PatternsHome view={item ? "library" : "overview"} />;
+  // Cases live in the area:cases group; its pages sit under the roadmap.
+  const casesNode = catalog?.nodes.find((n) => n.id === "area:cases");
+  if (section === "cases" && !item && catalog && casesNode)
+    return <GroupView catalog={catalog} section="roadmap" node={casesNode} tab={tab} q={q} />;
   if (catalog && pattern && group)
     return <PatternView catalog={catalog} group={group} node={pattern} tab={tab} q={q} />;
   if (catalog && group && current)
@@ -329,6 +351,12 @@ function GroupView({
   const cases = all.filter((x) => x.kind === "case");
   const slug = node.id.split(":")[1];
   const title = pick(node.title, lang);
+  // Areas and tools reuse this view; only pattern groups talk about "patterns".
+  const kind = node.id.startsWith("area:")
+    ? "area"
+    : node.id.startsWith("tool:")
+      ? "tool"
+      : "group";
   const at = (t?: SystemTab, id?: string) =>
     hrefOf({ name: "system", section, item: slug, tab: t, q: id });
   const patterns = catalog.nodes.filter((n) => n.id.startsWith(`${node.id}/`));
@@ -372,29 +400,41 @@ function GroupView({
       </Crumbs>
       <header className="sx-hero">
         <div>
-          <p className="sx-eyebrow is-accent">{w.group}</p>
+          <p className="sx-eyebrow is-accent">{w[kind]}</p>
           <div className="sx-title-line">
             <h1>{title}</h1>
-            <ProgressCard
-              done={all.filter((x) => right.includes(x.id)).length}
-              total={all.length}
-              lang={lang}
-            />
+            {all.length > 0 && (
+              <ProgressCard
+                done={all.filter((x) => right.includes(x.id)).length}
+                total={all.length}
+                lang={lang}
+              />
+            )}
           </div>
           <p className="sx-lead">{pick(node.summary, lang)}</p>
         </div>
       </header>
       <Tabs
         items={[
-          { href: at(), label: w.patterns, on: !tab },
-          { href: at("concepts"), label: w.concepts, on: tab === "concepts" },
           {
-            href: at("questions"),
-            label: w.allQuestions,
-            count: asked.length,
-            on: tab === "questions" || tab === "practice",
+            href: at(),
+            label: kind === "group" ? w.patterns : kind === "area" ? w.topics : w.overview,
+            on: !tab,
           },
-          { href: at("cases"), label: w.cases, count: cases.length, on: tab === "cases" },
+          { href: at("concepts"), label: w.concepts, on: tab === "concepts" },
+          ...(asked.length > 0
+            ? [
+                {
+                  href: at("questions"),
+                  label: w.allQuestions,
+                  count: asked.length,
+                  on: tab === "questions" || tab === "practice",
+                },
+              ]
+            : []),
+          ...(cases.length > 0
+            ? [{ href: at("cases"), label: w.cases, count: cases.length, on: tab === "cases" }]
+            : []),
         ]}
       />
 
@@ -423,17 +463,21 @@ function GroupView({
               <Rich text={first} />
             </div>
             <a href={at("concepts")}>
-              {w.readOverview}{" "}
+              {kind === "group" ? w.readOverview : w.readArea}{" "}
               <span className="sx-glyph" aria-hidden="true">
                 ›
               </span>
             </a>
           </aside>
 
-          <div className="sx-section-head">
-            <h2>{w.catalog}</h2>
-            <span>{w.nPatterns(patterns.length)}</span>
-          </div>
+          {patterns.length > 0 && (
+            <div className="sx-section-head">
+              <h2>{kind === "group" ? w.catalog : w.topicList}</h2>
+              <span>
+                {kind === "group" ? w.nPatterns(patterns.length) : w.nTopics(patterns.length)}
+              </span>
+            </div>
+          )}
           <div className="sx-catalog">
             {node.subgroups?.map((group) => {
               const name = pick(group.label, lang);
@@ -470,6 +514,35 @@ function GroupView({
               );
             })}
           </div>
+          {node.topics && node.topics.length > 0 && (
+            <div className="sx-catalog sx-topics">
+              {node.topics.map((t) => (
+                <section key={t.name} className="sx-family">
+                  <h3>
+                    {t.name} <small>· {t.level}</small>
+                  </h3>
+                  <div className="sx-topic-summary">
+                    <Rich text={pick(t.summary, lang)} />
+                  </div>
+                  <ul>
+                    {t.links.map((l) => (
+                      <li key={l.url}>
+                        <a href={l.url} target="_blank" rel="noreferrer">
+                          <span className="sx-row-text">
+                            <strong>{l.title}</strong>
+                            {l.type && <small>{l.type}</small>}
+                          </span>
+                          <span className="sx-row-go" aria-hidden="true">
+                            ↗
+                          </span>
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              ))}
+            </div>
+          )}
         </>
       )}
     </main>
@@ -488,9 +561,10 @@ function PatternView({
   const [right, addRight] = useRight(catalog);
   const qs = catalog.items.filter((q) => q.node === node.id);
   const slug = group.id.split(":")[1];
+  const sec = sectionOf(group.id);
   const id = node.id.split("/").pop() ?? "";
   const at = (t?: SystemTab, qid?: string) =>
-    hrefOf({ name: "system", section: "pattern", item: slug, sub: id, tab: t, q: qid });
+    hrefOf({ name: "system", section: sec, item: slug, sub: id, tab: t, q: qid });
   const groupTitle = pick(group.title, lang);
   const title = pick(node.title, lang);
 
@@ -521,7 +595,7 @@ function PatternView({
     .map((n) => ({
       href: hrefOf({
         name: "system",
-        section: "pattern",
+        section: sec,
         item: slug,
         sub: n.id.split("/").pop(),
       }),
@@ -534,13 +608,15 @@ function PatternView({
       <Crumbs>
         <span>System Design</span>
         <span aria-hidden="true">/</span>
-        <a href={hrefOf({ name: "system", section: "pattern", item: slug })}>{groupTitle}</a>
+        <a href={hrefOf({ name: "system", section: sec, item: slug })}>{groupTitle}</a>
         <span aria-hidden="true">/</span>
         <span aria-current="page">{title}</span>
       </Crumbs>
       <header className="sx-hero">
         <div>
-          <p className="sx-eyebrow is-accent">{w.pattern}</p>
+          <p className="sx-eyebrow is-accent">
+            {group.id.startsWith("area:") ? w.topic : w.pattern}
+          </p>
           <h1>{title}</h1>
           <p className="sx-lead">{pick(node.summary, lang)}</p>
           <p className="sx-meta">
@@ -607,8 +683,12 @@ function Workspace({
   const item = questions[at];
   const prev = questions[at - 1];
   const next = questions[at + 1];
+  // A new question starts at the top. The body is a statement: newer browsers return a
+  // Promise from scrollTo, and React called it as the effect's cleanup on "Next" (2026-12-04).
   // biome-ignore lint/correctness/useExhaustiveDependencies: a new question starts at the top.
-  useEffect(() => window.scrollTo({ top: 0 }), [item?.id]);
+  useEffect(() => {
+    window.scrollTo({ top: 0 });
+  }, [item?.id]);
   return (
     <main className="ui page sys-page sx-workspace">
       <div className="sx-ws-top">
@@ -619,43 +699,40 @@ function Workspace({
           {back.label}
         </a>
         {item && <span className="sx-ws-count">{w.questionOf(at + 1, questions.length)}</span>}
+        {item && (
+          <span className="sx-ws-step">
+            {prev ? (
+              <a href={href(prev.id)} aria-label={w.previous} title={pick(prev.title, lang)}>
+                ‹
+              </a>
+            ) : (
+              <span aria-hidden="true">‹</span>
+            )}
+            {next ? (
+              <a href={href(next.id)} aria-label={w.next} title={pick(next.title, lang)}>
+                ›
+              </a>
+            ) : (
+              <span aria-hidden="true">›</span>
+            )}
+          </span>
+        )}
         <PageActions />
       </div>
       {item ? (
         <>
-          <Question key={item.id} item={item} index={at} onRight={onRight} layout="workspace" />
-          <nav className="sx-ws-nav" aria-label={back.label}>
-            {prev ? (
-              <a href={href(prev.id)} title={pick(prev.title, lang)}>
-                <span className="sx-glyph" aria-hidden="true">
-                  ‹
-                </span>{" "}
-                {w.previous}
-              </a>
-            ) : (
-              <span />
-            )}
-            <span className="sx-ws-dots" aria-hidden="true">
-              {questions.map((x, i) => (
-                <i key={x.id} className={i === at ? "is-on" : undefined} />
-              ))}
-            </span>
-            {next ? (
-              <a href={href(next.id)} title={pick(next.title, lang)}>
-                {w.next}{" "}
-                <span className="sx-glyph" aria-hidden="true">
-                  ›
-                </span>
-              </a>
-            ) : (
-              <a href={back.href}>
-                {w.backToList}{" "}
-                <span className="sx-glyph" aria-hidden="true">
-                  ›
-                </span>
-              </a>
-            )}
-          </nav>
+          <Question
+            key={item.id}
+            item={item}
+            index={at}
+            onRight={onRight}
+            layout="workspace"
+            next={
+              next
+                ? { href: href(next.id), label: w.next }
+                : { href: back.href, label: w.backToList }
+            }
+          />
         </>
       ) : (
         <p className="sys-note">{w.empty}</p>

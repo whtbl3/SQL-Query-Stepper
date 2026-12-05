@@ -1460,6 +1460,632 @@ a.sys-card:hover {
   opacity: 0.35;
   cursor: default;
 }
+@media (max-width: 1100px) {
+  .sys-map {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 620px) {
+  .sys-map {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.sys-page .sys-overview .sys-overview-toggle {
+  display: inline-flex;
+  gap: 6px;
+  margin-top: 4px;
+  padding: 6px 12px;
+  border: 1px solid color-mix(in srgb, var(--color-accent) 40%, transparent);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--color-accent);
+  font-size: 13.5px;
+}
+.sys-page .sys-overview .sys-overview-toggle:hover {
+  background: color-mix(in srgb, var(--color-accent) 10%, transparent);
+}
+.sys-page .sys-legend {
+  margin: 14px 0 0;
+}
+.sys-page .sys-legend + .sys-qs-title {
+  margin-top: 56px;
+}
+
+/* ---- Engineering workspace (2026-12-03, the owner's three concepts) -------------------------
+   A group: hero, tabs (Patterns, Concepts, Mixed practice, Design cases), a catalog of pattern
+   families. A pattern: an engineering-blog article, ~68ch, contents fixed on the right.
+   Practice: one question at a time, the brief left and the answer right, full screen. */
+:root .ui.page.sx-page {
+  max-width: none;
+  padding-top: 20px;
+}
+.sx-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 28px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--color-line);
+}
+.sx-crumbs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+  color: var(--color-muted);
+  font-size: 13px;
+}
+.sx-crumbs a {
+  color: var(--color-text-2);
+  text-decoration: none;
+}
+.sx-crumbs a:hover {
+  color: var(--color-text);
+}
+.sx-crumbs [aria-current] {
+  color: var(--color-text);
+  font-weight: 600;
+}
+.ui .sx-eyebrow {
+  display: block;
+  margin: 0 0 8px;
+  color: var(--color-muted);
+  font: 650 11px / 1.3 var(--font-mono, monospace);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.ui .sx-eyebrow.is-accent {
+  color: var(--color-accent);
+}
+.sx-hero {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
+}
+:root .sx-page .sx-hero h1 {
+  font-size: clamp(30px, 3.2vw, 42px);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+.ui .sx-lead {
+  max-width: 62ch;
+  margin: 10px 0 0;
+  color: var(--color-text-2);
+  font-size: 15.5px;
+  line-height: 1.6;
+}
+.ui .sx-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 16px 0 0;
+  color: var(--color-muted);
+  font-size: 13px;
+}
+.sx-chip {
+  padding: 3px 10px;
+  border: 1px solid #26344d;
+  border-radius: 6px;
+  background: var(--color-surface);
+  color: var(--color-text-2);
+  font-size: 12px;
+}
+.sx-title-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 24px;
+}
+/* Same as the Interviews title bar (interviews.css .iv-progress-summary). */
+.ui .sx-progress {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.sx-progress strong {
+  color: var(--color-text);
+  font-size: 17px;
+  font-weight: 700;
+}
+.sx-progress small {
+  margin-inline-start: 4px;
+  font-size: 12px;
+}
+.sx-progress-bar {
+  display: block;
+  width: 240px;
+  height: 7px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: oklch(28% 0.04 258);
+}
+.sx-progress-bar > span {
+  display: block;
+  height: 100%;
+  background: var(--color-success);
+}
+.ui .sx-cta {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  padding: 11px 20px;
+  border-radius: 10px;
+  background: var(--color-accent);
+  color: var(--color-accent-ink);
+  font: 650 14px / 1 var(--font-body);
+  text-decoration: none;
+}
+.ui .sx-cta:hover {
+  background: var(--color-accent-strong);
+}
+
+.sx-tabs {
+  display: flex;
+  gap: 26px;
+  margin: 28px 0 28px;
+  border-bottom: 1px solid var(--color-line);
+}
+.ui .sx-tabs a {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: -1px;
+  padding: 10px 0 11px;
+  border-bottom: 2px solid transparent;
+  color: var(--color-muted);
+  font: 600 14px / 1 var(--font-body);
+  text-decoration: none;
+}
+.ui .sx-tabs a:hover {
+  color: var(--color-text);
+}
+.ui .sx-tabs a[aria-current="page"] {
+  border-bottom-color: var(--color-accent);
+  color: var(--color-text);
+}
+.sx-tabs a span {
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--color-surface-2);
+  color: var(--color-text-2);
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Patterns tab */
+.sx-callout {
+  display: flex;
+  box-sizing: border-box;
+  width: fit-content;
+  max-width: 100%;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 48px;
+  padding: 18px 22px;
+  border: 1px solid #26344d;
+  border-left: 3px solid var(--color-accent);
+  border-radius: 10px;
+  background: var(--color-surface);
+}
+.ui .sx-callout h2 {
+  margin: 0 0 6px;
+  color: var(--color-text);
+  font: 650 15px / 1.4 var(--font-body);
+}
+.ui .sx-callout p {
+  max-width: 78ch;
+  margin: 0;
+  color: var(--color-text-2);
+  font-size: 14px;
+  line-height: 1.6;
+}
+.ui .sx-callout a {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  color: var(--color-accent);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.sx-section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 36px 0 14px;
+}
+.ui .sx-section-head h2 {
+  margin: 0;
+  color: var(--color-text);
+  font: 700 20px / 1.3 var(--font-body);
+  letter-spacing: -0.01em;
+}
+.sx-section-head span {
+  color: var(--color-muted);
+  font-size: 13px;
+}
+.sx-catalog {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  align-items: start;
+}
+.sx-family {
+  overflow: hidden;
+  border: 1px solid #26344d;
+  border-top-color: #33445f;
+  border-radius: 12px;
+  background: var(--panel-light, none), var(--color-surface);
+}
+.ui .sx-family h3 {
+  margin: 0;
+  padding: 12px 18px;
+  border-bottom: 1px solid #26344d;
+  color: var(--color-text);
+  font: 650 13.5px / 1.3 var(--font-body);
+}
+.sx-family ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sx-family li + li {
+  border-top: 1px solid oklch(22% 0.034 258);
+}
+.ui .sx-family a {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 18px;
+  color: var(--color-muted);
+  text-decoration: none;
+  transition: background-color 0.12s;
+}
+.ui .sx-family a:hover {
+  background: oklch(84% 0.075 225 / 0.06);
+  color: var(--color-text);
+}
+.sx-row-text {
+  display: grid;
+  flex: 1;
+  gap: 3px;
+  min-width: 0;
+}
+.sx-row-text strong {
+  color: var(--color-text);
+  font-size: 14px;
+  font-weight: 600;
+}
+.sx-row-text small {
+  color: var(--color-muted);
+  font-size: 12.5px;
+  overflow-wrap: anywhere;
+}
+.sx-row-count {
+  color: var(--color-muted);
+  font: 500 12px / 1 var(--font-mono, monospace);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.sx-row-count.is-done {
+  color: var(--color-success);
+}
+
+/* Reading: an article with a fixed aside */
+.sx-article-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 68ch) 220px;
+  justify-content: center;
+  gap: 72px;
+  align-items: start;
+}
+.sx-prose {
+  color: oklch(86% 0.015 250);
+  font-size: 16.5px;
+  line-height: 1.78;
+}
+.sx-page .sx-prose p,
+.sx-page .sx-prose ul,
+.sx-page .sx-prose ol {
+  margin: 0 0 18px;
+}
+.sx-page .sx-prose :is(ul, ol) {
+  padding-left: 22px;
+}
+.sx-page .sx-prose li + li {
+  margin-top: 6px;
+}
+.sx-page .sx-prose strong {
+  color: var(--color-text);
+}
+.ui .sx-prose h2 {
+  margin: 40px 0 14px;
+  scroll-margin-top: 24px;
+  color: var(--color-text);
+  font: 700 23px / 1.3 var(--font-body);
+  letter-spacing: -0.015em;
+}
+.ui .sx-prose h2:first-child {
+  margin-top: 0;
+}
+.ui .sx-prose h3 {
+  margin: 28px 0 10px;
+  color: var(--color-text);
+  font: 650 17px / 1.4 var(--font-body);
+}
+.sx-page .sx-prose table {
+  width: 100%;
+  margin: 8px 0 24px;
+  overflow: hidden;
+  border: 1px solid #26344d;
+  border-radius: 10px;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 14px;
+  line-height: 1.55;
+}
+.sx-page .sx-prose :is(th, td) {
+  padding: 10px 12px;
+  border-bottom: 1px solid oklch(22% 0.034 258);
+  text-align: left;
+  vertical-align: top;
+}
+.sx-page .sx-prose tr:last-child td {
+  border-bottom: 0;
+}
+.sx-page .sx-prose th {
+  background: oklch(17.5% 0.033 258);
+  color: var(--color-muted);
+  font-size: 12px;
+  font-weight: 650;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.sx-page .sx-prose td:first-child {
+  color: var(--color-text);
+}
+.sx-aside {
+  position: sticky;
+  top: 24px;
+  display: grid;
+  gap: 28px;
+  max-height: calc(100dvh - 48px);
+  overflow-y: auto;
+}
+.sx-toc,
+.sx-related {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ui .sx-toc a {
+  display: block;
+  padding: 5px 0 5px 12px;
+  border-left: 2px solid var(--color-line);
+  color: var(--color-muted);
+  font-size: 13.5px;
+  line-height: 1.4;
+  text-decoration: none;
+}
+.ui .sx-toc a:hover {
+  border-left-color: var(--color-accent);
+  color: var(--color-text);
+}
+.ui .sx-related a {
+  display: block;
+  padding: 5px 0;
+  color: var(--color-text-2);
+  font-size: 13.5px;
+  font-weight: 550;
+  text-decoration: none;
+}
+.ui .sx-related a:hover {
+  color: var(--color-accent);
+}
+.sx-related a span {
+  color: var(--color-muted);
+  font-size: 11px;
+}
+.sx-article .sys-sources {
+  margin-top: 40px;
+}
+
+/* Practice workspace */
+:root .ui.page.sx-workspace {
+  display: flex;
+  flex-direction: column;
+  max-width: none;
+  min-height: 100dvh;
+  padding: 0 var(--gutter, 24px) 18px;
+}
+.sx-ws-top {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 60px;
+  border-bottom: 1px solid var(--color-line);
+}
+.ui .sx-ws-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-inline-end: auto;
+  color: var(--color-text-2);
+  font-size: 13.5px;
+  text-decoration: none;
+}
+.ui .sx-ws-back:hover {
+  color: var(--color-text);
+}
+.sx-ws-back span:last-child {
+  color: var(--color-muted);
+}
+.sx-ws-count {
+  color: var(--color-muted);
+  font: 500 12.5px / 1 var(--font-mono, monospace);
+  font-variant-numeric: tabular-nums;
+}
+.sx-workspace .sx-ws-top .shell-page-actions {
+  margin-inline-start: 0;
+}
+.sx-workspace .sys-q.sys-ws {
+  display: grid;
+  flex: 1;
+  grid-template-columns: minmax(0, 1.35fr) minmax(360px, 1fr);
+  margin-top: 18px;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid #26344d;
+  border-top-color: #33445f;
+  border-radius: 14px;
+  background: var(--panel-light, none), var(--color-surface);
+  box-shadow: var(--panel-glow, none);
+}
+.sys-ws-brief {
+  padding: 30px 36px 36px;
+  overflow-y: auto;
+}
+.sys-ws-brief .sys-q-prompt {
+  max-width: 70ch;
+  font-size: 16px;
+  line-height: 1.75;
+}
+.sys-ws-answer {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 26px 26px 28px;
+  border-left: 1px solid #26344d;
+  background: oklch(14.5% 0.031 258);
+  overflow-y: auto;
+}
+.ui .sys-ws-answer > h3 {
+  margin: 0;
+  color: var(--color-text);
+  font: 700 17px / 1.3 var(--font-body);
+}
+.ui .sys-ws-hint {
+  margin: -6px 0 6px;
+  color: var(--color-muted);
+  font-size: 13px;
+}
+.ui .sys-ws-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 16px;
+  color: var(--color-muted);
+  font-size: 12.5px;
+}
+.sys-ws-meta span + span::before {
+  margin-inline-end: 10px;
+  content: "·";
+}
+.sys-ws-level {
+  font: 700 11.5px / 1 var(--font-mono, monospace);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.sys-ws-level.is-junior {
+  color: var(--color-success);
+}
+.sys-ws-level.is-middle {
+  color: oklch(80% 0.13 75);
+}
+.sys-ws-level.is-senior {
+  color: oklch(76% 0.14 50);
+}
+.sys-ws-meta .sys-ws-level + span::before {
+  display: none;
+}
+.sys-ws-answer .sys-option {
+  align-items: center;
+  padding: 13px 14px;
+  border-color: #26344d;
+  background: var(--color-surface);
+}
+.sys-ws-answer .sys-option.is-picked {
+  border-color: var(--color-accent);
+  background: var(--color-accent-soft);
+  box-shadow: 0 0 0 1px var(--color-accent) inset;
+}
+.sys-ws-answer .sys-letter {
+  display: inline-grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
+  background: var(--color-surface-2);
+  color: var(--color-text-2);
+  line-height: 1;
+}
+.sys-ws-answer .sys-option.is-picked .sys-letter {
+  background: var(--color-accent);
+  color: var(--color-accent-ink);
+}
+.sys-ws-answer .sys-mark:empty {
+  display: none;
+}
+.sys-ws-answer .sys-actions {
+  margin-top: auto;
+  padding-top: 8px;
+}
+.sys-ws-answer .sys-submit {
+  width: 100%;
+  padding-block: 12px;
+}
+.sys-ws-answer .sys-hints {
+  text-align: center;
+}
+.sys-ws-brief .sys-explained {
+  max-width: 70ch;
+  margin-top: 28px;
+}
+.sys-ws-brief .sys-reqs {
+  margin-top: 20px;
+}
+.sx-ws-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-top: 14px;
+}
+:root .ui .sx-ws-nav button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 14px;
+  border: 1px solid #26344d;
+  border-radius: 8px;
+  background: var(--color-surface);
+  color: var(--color-text-2);
+  font: 600 13.5px / 1 var(--font-body);
+  cursor: pointer;
+}
+:root .ui .sx-ws-nav button:hover:not(:disabled) {
+  border-color: var(--color-accent);
+  color: var(--color-text);
+}
+:root .ui .sx-ws-nav button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
 .sx-ws-dots {
   display: flex;
   flex-wrap: wrap;
@@ -1928,6 +2554,8 @@ a:hover .sx-glyph {
 /* Question lists use the Interviews table (owner, 2026-12-03); levels take its three colours. */
 /* The Interviews page fits its table to the screen; here the list flows under the tabs. */
 :root .sx-qlist.iv-index {
+  /* Flowing, the list is as tall as its rows: measuring it to fit would find one row. */
+  --iv-fit-page: 0;
   display: block;
   width: 100%;
   max-width: none;
@@ -1985,4 +2613,922 @@ a:hover .sx-glyph {
   padding: 14px 16px;
   white-space: pre;
   overflow-x: auto;
+}
+
+/* ---- Question workspace, editorial (owner's pick of three mock-ups, 2026-12-04) --------- */
+/* One reading column on the page ground: a large title, the brief at 17px, options as rows
+   between hairlines, Check with the hints beside it; after Check a bar fixed at the bottom
+   holds the verdict and "Next", and the explanation reads as label | text. */
+.sx-ws-progress {
+  display: block;
+  height: 2px;
+  margin: -1px calc(-1 * var(--gutter, 24px)) 0;
+  background: #1b2740;
+}
+.sx-ws-progress i {
+  display: block;
+  height: 100%;
+  background: var(--color-accent);
+  transition: width 0.3s ease;
+}
+.sx-workspace.is-focus > .sys-q.sys-ws,
+.sx-workspace.is-focus > .sx-ws-nav {
+  width: 100%;
+  max-width: 720px;
+  margin-inline: auto;
+}
+.sx-workspace.is-focus .sys-q.sys-ws.sys-focus {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 30px;
+  margin-top: 0;
+  padding: 56px 0 120px;
+  overflow: visible;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+.ui .sys-focus .sys-ws-meta {
+  margin-bottom: 14px;
+  font: 500 12px / 1 var(--font-mono, monospace);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+:root .ui .sys-focus .sys-ws-title {
+  margin: 0 0 20px;
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
+}
+.sys-focus-brief .sys-q-prompt {
+  max-width: none;
+  color: var(--color-text-2);
+  font-size: 17px;
+  line-height: 1.8;
+}
+.sys-focus-answer {
+  display: flex;
+  flex-direction: column;
+  gap: 26px;
+}
+.sys-focus .sys-options {
+  gap: 0;
+  border-top: 1px solid var(--color-line);
+}
+.sys-focus .sys-options > li {
+  border-bottom: 1px solid var(--color-line);
+}
+:root .sys-focus .sys-option {
+  align-items: flex-start;
+  gap: 16px;
+  padding: 18px 6px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--color-text-2);
+  font-size: 16px;
+  line-height: 1.6;
+}
+:root .sys-focus .sys-option:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--color-surface) 60%, transparent);
+  color: var(--color-text);
+}
+.sys-focus .sys-letter {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  margin-top: -2px;
+  border: 1px solid #33445f;
+  border-radius: 50%;
+  background: none;
+  color: var(--color-muted);
+  font: 600 12.5px / 1 var(--font-mono, monospace);
+}
+:root .sys-focus .sys-option.is-picked {
+  color: var(--color-text);
+}
+.sys-focus .sys-option.is-picked .sys-letter {
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+  color: var(--color-accent-ink);
+}
+.sys-focus .sys-mark:empty {
+  display: none;
+}
+:root .sys-focus .sys-option.is-answer .sys-letter {
+  border-color: var(--color-success);
+  background: var(--color-success);
+  color: var(--color-accent-ink);
+}
+:root .sys-focus .sys-option.is-miss .sys-letter {
+  border-color: var(--color-error, #f87171);
+  background: var(--color-error, #f87171);
+  color: var(--color-accent-ink);
+}
+:root .sys-focus .sys-option.is-answer.is-missed .sys-letter {
+  border-style: dashed;
+  background: none;
+  color: var(--color-success);
+}
+:root .sys-focus .sys-option.is-answer,
+:root .sys-focus .sys-option.is-miss {
+  color: var(--color-text);
+}
+.sys-focus .sys-why {
+  margin: -6px 0 16px 52px;
+  padding: 0;
+  border: 0;
+  color: var(--color-muted);
+  font-size: 14.5px;
+}
+.sys-focus .sys-pairs,
+.sys-focus .sys-steps {
+  gap: 10px;
+}
+.sys-focus .sys-pair,
+.sys-focus .sys-steps > li {
+  border-color: var(--color-line);
+  background: var(--color-surface);
+}
+/* Check and "Hint" share a row; a hint, once asked for, opens on its own line below. */
+.sys-focus-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 24px;
+}
+.sys-focus-row .sys-actions {
+  margin: 0;
+}
+:root .sys-focus-row .sys-submit {
+  min-width: 132px;
+  padding: 13px 30px;
+  border-radius: 10px;
+  color: var(--color-accent-ink);
+  font-weight: 600;
+}
+.sys-focus-row .sys-hints {
+  display: contents;
+}
+:root .sys-focus-row .sys-hint-button {
+  order: 1;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-muted);
+  font-size: 14px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+:root .sys-focus-row .sys-hint-button:hover {
+  color: var(--color-text);
+}
+.sys-focus-row::after {
+  order: 1;
+  margin-inline-start: auto;
+  color: #66758f;
+  font: 500 12px / 1 var(--font-mono, monospace);
+  content: "A–D · Enter";
+}
+.sys-focus-row .sys-hint {
+  flex-basis: 100%;
+  order: 2;
+  margin: 0;
+  text-align: start;
+}
+/* The explanation as label | text; the verdict and "Try again" live in the result bar. */
+.sys-focus .sys-explained {
+  margin-top: 6px;
+  padding-top: 26px;
+  border-top: 1px solid var(--color-line);
+}
+.sys-focus .sys-explained > .sys-verdict,
+.sys-focus .sys-explained > .sys-again {
+  display: none;
+}
+.sys-focus .sys-explained > section {
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr);
+  gap: 0 28px;
+  margin: 0 0 20px;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.sys-focus .sys-explained > section > h4 {
+  margin: 4px 0 0;
+}
+.sys-focus .sys-explained > section > :not(h4) {
+  grid-column: 2;
+  color: var(--color-text-2);
+  font-size: 15.5px;
+  line-height: 1.7;
+}
+.sys-focus .sys-explained > details {
+  margin: 4px 0 20px 178px;
+}
+.sys-resultbar {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: var(--shell-sidebar, 0px);
+  z-index: 20;
+  display: block;
+  border-top: 1px solid var(--color-line);
+  background: color-mix(in srgb, #0a1222 94%, transparent);
+  backdrop-filter: blur(8px);
+}
+.sys-resultbar.is-wrong {
+  border-top-color: color-mix(in srgb, var(--color-error, #f87171) 55%, transparent);
+  background: color-mix(in srgb, #2a1219 92%, transparent);
+}
+.sys-resultbar.is-partly {
+  border-top-color: color-mix(in srgb, var(--level-intermediate, #fbbf24) 55%, transparent);
+}
+.sys-resultbar.is-right {
+  border-top-color: color-mix(in srgb, var(--color-success) 55%, transparent);
+  background: color-mix(in srgb, #0f2a22 92%, transparent);
+}
+.sys-resultbar-in {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  max-width: 720px;
+  min-height: 76px;
+  margin: 0 auto;
+  padding: 0 4px;
+}
+.sys-resultbar-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--color-error, #f87171);
+  color: #2a1219;
+  font-weight: 800;
+}
+.is-right .sys-resultbar-icon {
+  background: var(--color-success);
+  color: #0f2a22;
+}
+.is-partly .sys-resultbar-icon {
+  background: var(--level-intermediate, #fbbf24);
+  color: #2a2012;
+}
+.ui .sys-resultbar p {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  margin: 0 auto 0 0;
+  color: var(--color-text-2);
+  font-size: 14px;
+}
+.sys-resultbar strong {
+  color: var(--color-error, #f87171);
+  font-size: 17px;
+}
+.is-right.sys-resultbar strong {
+  color: var(--color-success);
+}
+.is-partly.sys-resultbar strong {
+  color: var(--level-intermediate, #fbbf24);
+}
+:root .sys-resultbar-again {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-text-2);
+  font-size: 14px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+.ui .sys-resultbar-next {
+  padding: 11px 22px;
+  border-radius: 10px;
+  background: var(--color-accent);
+  color: var(--color-accent-ink);
+  font-weight: 600;
+  text-decoration: none;
+}
+.ui .sys-resultbar-next .sx-glyph {
+  color: inherit;
+}
+/* Previous and next beside the count. */
+.sx-ws-step {
+  display: inline-flex;
+  gap: 2px;
+}
+.ui .sx-ws-step a,
+.sx-ws-step span {
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  color: var(--color-text-2);
+  font-size: 18px;
+  line-height: 1;
+  text-decoration: none;
+}
+.ui .sx-ws-step a:hover {
+  background: var(--color-surface-2);
+  color: var(--color-text);
+}
+.sx-ws-step span {
+  color: var(--color-muted);
+  opacity: 0.4;
+}
+.sx-workspace.is-focus > .sx-ws-nav {
+  display: none;
+}
+/* A right option left out of a "pick all" answer: dashed, and labelled (cases too). */
+:root .sys-option.is-answer.is-missed {
+  border-style: dashed;
+}
+.sys-why-pick.is-missed {
+  color: var(--color-success);
+}
+
+/* ---- Case workspace (owner's concept, 2026-12-04) --------------------------------------- */
+/* One card: title and headline number, the systems, a stepper of named decisions; context
+   and requirements on the left, the decision on the right; hints and Continue below. */
+.sx-workspace .sys-q.sys-ws.sys-cw {
+  display: flex;
+  flex-direction: column;
+  max-width: 1280px;
+  margin: 22px auto 24px;
+  padding: 0;
+  overflow: visible;
+}
+.sys-cw-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 26px 32px 0;
+}
+:root .ui .sys-cw .sys-ws-title {
+  margin: 0;
+  font-size: 28px;
+  letter-spacing: -0.015em;
+}
+.ui .sys-cw-metric {
+  margin: 0 0 4px;
+  color: var(--color-text-2);
+  font: 500 14px / 1 var(--font-mono, monospace);
+  white-space: nowrap;
+}
+.sys-cw-systems {
+  display: flex;
+  gap: 14px;
+  margin: 22px 32px 0;
+  padding: 0;
+  list-style: none;
+}
+.sys-cw-systems li {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  padding: 11px 12px;
+  border: 1px solid #33445f;
+  border-radius: 8px;
+  background: #16233a;
+  color: var(--color-text);
+  font: 500 12.5px / 1.2 var(--font-mono, monospace);
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sys-cw-systems.is-flow {
+  gap: 30px;
+}
+.sys-cw-systems.is-flow li + li::before {
+  position: absolute;
+  top: 50%;
+  left: -27px;
+  width: 24px;
+  height: 1px;
+  background: #4a5d7d;
+  content: "";
+}
+.sys-cw-systems.is-flow li + li::after {
+  position: absolute;
+  top: calc(50% - 4px);
+  left: -8px;
+  border: 4px solid transparent;
+  border-left: 5px solid #4a5d7d;
+  content: "";
+}
+.sys-cw-systems.is-flow li {
+  overflow: visible;
+}
+.sys-cw-stepper {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  margin: 26px 32px 0;
+  padding: 0 0 18px;
+  border-bottom: 1px solid var(--color-line);
+  list-style: none;
+}
+.sys-cw-stepper li {
+  position: relative;
+}
+.sys-cw-stepper li + li::before {
+  position: absolute;
+  top: 13px;
+  right: calc(50% + 18px);
+  left: calc(-50% + 18px);
+  height: 1px;
+  background: #2f3f5c;
+  content: "";
+}
+:root .sys-cw-stepper button {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: var(--color-muted);
+  font: 500 12.5px / 1.3 var(--font-body);
+  cursor: pointer;
+}
+:root .sys-cw-stepper button:disabled {
+  cursor: default;
+  opacity: 0.55;
+}
+.sys-cw-dot {
+  display: grid;
+  place-items: center;
+  width: 27px;
+  height: 27px;
+  border: 1px solid #3a4c6b;
+  border-radius: 50%;
+  background: var(--color-surface);
+  color: var(--color-text-2);
+  font: 600 11.5px / 1 var(--font-mono, monospace);
+}
+.is-current .sys-cw-dot {
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+  color: var(--color-accent-ink);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-accent) 18%, transparent);
+}
+.is-answered .sys-cw-dot {
+  border-color: color-mix(in srgb, var(--color-accent) 60%, transparent);
+  color: var(--color-accent);
+}
+.sys-cw-dot.is-full {
+  border-color: var(--color-success);
+  color: var(--color-success);
+}
+.sys-cw-dot.is-part {
+  border-color: var(--level-intermediate, #fbbf24);
+  color: var(--level-intermediate, #fbbf24);
+}
+.sys-cw-dot.is-none {
+  border-color: var(--color-error, #f87171);
+  color: var(--color-error, #f87171);
+}
+.is-current .sys-cw-dot:is(.is-full, .is-part, .is-none) {
+  color: var(--color-accent-ink);
+}
+:root .sys-cw-stepper .is-current button {
+  color: var(--color-text);
+}
+.sys-cw-name {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ui .sys-cw-result {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin: 18px 32px 0;
+}
+.sys-cw-result strong {
+  font-size: 18px;
+}
+.sys-cw-result.is-right strong {
+  color: var(--color-success);
+}
+.sys-cw-result.is-partly strong {
+  color: var(--level-intermediate, #fbbf24);
+}
+.sys-cw-result small {
+  color: var(--color-muted);
+}
+.sys-cw-body {
+  display: grid;
+  grid-template-columns: minmax(280px, 0.8fr) minmax(0, 1.4fr);
+}
+.sys-cw-brief {
+  padding: 24px 28px 28px 32px;
+  border-right: 1px solid var(--color-line);
+}
+.ui .sys-cw-brief h4 {
+  margin: 0 0 10px;
+  color: var(--color-muted);
+  font: 600 11px / 1 var(--font-mono, monospace);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.ui .sys-cw-brief h4 + * + h4 {
+  margin-top: 26px;
+}
+.sys-cw-prompt {
+  color: var(--color-text-2);
+  font-size: 14px;
+  line-height: 1.7;
+}
+.sys-cw-prompt p {
+  margin: 0;
+}
+.sys-cw-reqs {
+  margin: 0;
+}
+.sys-cw-reqs div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 8px 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--color-line) 70%, transparent);
+  font-size: 13.5px;
+}
+.sys-cw-reqs dt {
+  color: var(--color-muted);
+}
+.sys-cw-reqs dd {
+  margin: 0;
+  color: var(--color-text);
+  text-align: end;
+}
+.sys-cw-decision {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 24px 32px 28px;
+}
+.ui .sys-cw-kicker {
+  display: flex;
+  gap: 12px;
+  margin: 0;
+  color: var(--color-accent);
+  font: 600 11.5px / 1 var(--font-mono, monospace);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.sys-cw-kicker span {
+  color: var(--color-muted);
+}
+.sys-cw-kicker .sys-cw-points {
+  margin-inline-start: auto;
+  color: var(--color-text);
+}
+.sys-cw-question {
+  color: var(--color-text);
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+.sys-cw-question p {
+  margin: 0;
+}
+.sys-cw .sys-options {
+  gap: 8px;
+}
+:root .sys-cw .sys-option {
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 14px;
+  border-color: var(--color-line);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--color-surface) 70%, transparent);
+  font-size: 14.5px;
+}
+:root .sys-cw .sys-option.is-picked {
+  border-color: var(--color-accent);
+  background: var(--color-accent-soft);
+}
+.sys-cw-mark {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin-top: 3px;
+  border: 1.5px solid #4a5d7d;
+  border-radius: 50%;
+}
+.sys-cw-mark.is-box {
+  border-radius: 4px;
+}
+.is-picked .sys-cw-mark {
+  border-color: var(--color-accent);
+  box-shadow: inset 0 0 0 3px var(--color-surface), inset 0 0 0 8px var(--color-accent);
+}
+.is-answer .sys-cw-mark {
+  border-color: var(--color-success);
+}
+.is-answer.is-picked .sys-cw-mark {
+  box-shadow: inset 0 0 0 3px var(--color-surface), inset 0 0 0 8px var(--color-success);
+}
+.is-miss .sys-cw-mark {
+  border-color: var(--color-error, #f87171);
+  box-shadow: inset 0 0 0 3px var(--color-surface), inset 0 0 0 8px var(--color-error, #f87171);
+}
+.sys-cw .sys-why {
+  margin: 4px 0 6px 28px;
+}
+.sys-cw-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 22px;
+  padding: 16px 32px;
+  border-top: 1px solid var(--color-line);
+}
+.sys-cw-foot .sys-hints {
+  display: contents;
+}
+:root .sys-cw-foot :is(.sys-hint-button, .sys-cw-link) {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-muted);
+  font-size: 14px;
+  cursor: pointer;
+}
+:root .sys-cw-foot .sys-hint-button {
+  order: 0;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+:root .sys-cw-foot :is(.sys-hint-button, .sys-cw-link):hover {
+  color: var(--color-text);
+}
+:root .sys-cw-foot .sys-submit {
+  order: 2;
+  margin-inline-start: auto;
+  padding: 11px 24px;
+  border-radius: 9px;
+  color: var(--color-accent-ink);
+  font-weight: 600;
+}
+.sys-cw-foot .sys-cw-link {
+  order: 1;
+}
+.sys-cw-foot .sys-hint {
+  flex-basis: 100%;
+  order: 3;
+  margin: 0;
+  text-align: start;
+}
+.sys-cw > .sys-explained {
+  max-width: none;
+  margin: 0;
+  padding: 26px 32px 32px;
+  border-top: 1px solid var(--color-line);
+}
+.sys-cw > .sys-explained > .sys-verdict {
+  display: none;
+}
+@media (max-width: 900px) {
+  .sys-cw-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sys-cw-brief {
+    border-right: 0;
+    border-bottom: 1px solid var(--color-line);
+  }
+  .sys-cw-systems {
+    flex-wrap: wrap;
+  }
+}
+/* The footer stays in reach while the card is taller than the screen. */
+.sys-cw-foot {
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+  border-radius: 0 0 14px 14px;
+  background: color-mix(in srgb, #111c30 94%, transparent);
+  backdrop-filter: blur(8px);
+}
+.sys-focus .sys-explained {
+  border-top: 0;
+  padding-top: 8px;
+}
+:root .sys-page .sys-cw .sys-cw-result {
+  margin: 18px 32px 0;
+}
+/* Graded case options: green for the right ones, red for a wrong pick. */
+:root .sys-cw .sys-option.is-answer {
+  border-color: color-mix(in srgb, var(--color-success) 70%, transparent);
+  background: color-mix(in srgb, var(--color-success) 8%, transparent);
+}
+:root .sys-cw .sys-option.is-miss {
+  border-color: color-mix(in srgb, var(--color-error, #f87171) 70%, transparent);
+  background: color-mix(in srgb, var(--color-error, #f87171) 7%, transparent);
+}
+:root .sys-page .sys-cw-result.is-partly strong {
+  color: var(--level-intermediate, #fbbf24);
+}
+:root .sys-page .sys-cw-result.is-right strong {
+  color: var(--color-success);
+}
+
+/* ---- Two-pane workspaces, one height (owner, 2026-12-04) -------------------------------- */
+/* Questions and cases share the card and, like the SQL and Python practice, fit the screen:
+   each pane scrolls on its own and the footer never leaves view. */
+.sx-workspace .sys-q.sys-ws.sys-cw {
+  width: 100%;
+  height: calc(100dvh - 61px - 38px);
+  min-height: 520px;
+  margin: 20px auto 0;
+}
+.sys-cw-body {
+  flex: 1;
+  min-height: 0;
+}
+.sys-cw-brief,
+.sys-cw-decision {
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+.sys-cw-foot {
+  position: static;
+  margin-top: auto;
+}
+.sys-qw .sys-cw-head {
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--color-line);
+}
+.sys-qw .sys-cw-body {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+.sys-qw .sys-cw-brief {
+  padding: 26px 34px 30px 32px;
+}
+.sys-qw .sys-cw-brief .sys-q-prompt {
+  color: var(--color-text);
+  font-size: 16.5px;
+  line-height: 1.8;
+}
+.sys-qw .sys-cw-decision {
+  gap: 16px;
+  padding: 26px 32px 30px;
+  background: color-mix(in srgb, #050a14 35%, transparent);
+}
+.sys-qw .sys-letter {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
+  background: var(--color-surface-2);
+  color: var(--color-text-2);
+  font: 600 12px / 1 var(--font-mono, monospace);
+}
+.sys-qw .sys-option.is-picked .sys-letter {
+  background: var(--color-accent);
+  color: var(--color-accent-ink);
+}
+.sys-qw .sys-option.is-answer .sys-letter {
+  background: var(--color-success);
+  color: var(--color-accent-ink);
+}
+.sys-qw .sys-option.is-miss .sys-letter {
+  background: var(--color-error, #f87171);
+  color: var(--color-accent-ink);
+}
+.sys-qw .sys-option.is-answer.is-missed .sys-letter {
+  background: none;
+  box-shadow: inset 0 0 0 1px var(--color-success);
+  color: var(--color-success);
+}
+.sys-qw .sys-mark:empty {
+  display: none;
+}
+:root .sys-qw .sys-option {
+  align-items: center;
+  padding: 13px 14px;
+  font-size: 15px;
+}
+.sys-qw .sys-why {
+  margin: 4px 0 8px 40px;
+}
+/* The explanation joins the brief after Check; the verdict is in the footer. */
+.sys-cw-brief > .sys-explained {
+  margin-top: 26px;
+  padding-top: 22px;
+  border-top: 1px solid var(--color-line);
+}
+.sys-cw-brief > .sys-explained > .sys-verdict,
+.sys-cw-brief > .sys-explained > .sys-again {
+  display: none;
+}
+.sys-cw-brief > .sys-explained > section {
+  margin-bottom: 16px;
+}
+.sys-cw-brief > .sys-explained :is(p, li) {
+  font-size: 14.5px;
+  line-height: 1.7;
+}
+/* Footer: hints left, the keys and Check right; after Check the verdict, Try again, Next. */
+.sys-qw-keys {
+  order: 1;
+  margin-inline-start: auto;
+  color: #66758f;
+  font: 500 12px / 1 var(--font-mono, monospace);
+}
+:root .sys-qw .sys-cw-foot .sys-submit {
+  min-width: 132px;
+  margin-inline-start: 0;
+}
+.sys-qw-result {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  margin-inline-end: auto;
+  color: var(--color-text-2);
+  font-size: 14px;
+}
+.sys-qw-icon {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--color-error, #f87171);
+  color: #2a1219;
+  font-weight: 800;
+}
+.sys-qw-result strong {
+  color: var(--color-error, #f87171);
+  font-size: 16px;
+}
+.sys-qw-result.is-right .sys-qw-icon {
+  background: var(--color-success);
+  color: #0f2a22;
+}
+.sys-qw-result.is-right strong {
+  color: var(--color-success);
+}
+.sys-qw-result.is-partly .sys-qw-icon {
+  background: var(--level-intermediate, #fbbf24);
+  color: #2a2012;
+}
+.sys-qw-result.is-partly strong {
+  color: var(--level-intermediate, #fbbf24);
+}
+.ui .sys-qw-next {
+  order: 2;
+  padding: 11px 24px;
+  border-radius: 9px;
+  background: var(--color-accent);
+  color: var(--color-accent-ink);
+  font-weight: 600;
+  text-decoration: none;
+}
+@media (max-width: 900px) {
+  .sx-workspace .sys-q.sys-ws.sys-cw {
+    height: auto;
+  }
+  .sys-qw .sys-cw-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+:root .sx-workspace .sys-q.sys-ws.sys-cw {
+  flex: none;
+  overflow: hidden;
+}
+/* Tool topic summary inside a family card (2026-12-05). */
+.ui .sx-topic-summary {
+  padding: 10px 18px 4px;
+  color: var(--color-muted);
+  font-size: 13.5px;
+  line-height: 1.55;
+}
+.ui .sx-topic-summary p {
+  margin: 0 0 6px;
+}
+.ui .sx-topics {
+  margin-top: 24px;
 }

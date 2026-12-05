@@ -2092,7 +2092,7 @@ QUESTIONS = [
         "objective": vi("Bảo vệ cardinality và tham chiếu khi chuẩn hóa."),
         "tags": ["pattern:normalizer", "tool:postgresql"],
         "prompt": vi(
-            "Sau migration `order_items` ngày 15/11/2026, PostgreSQL 16 có `stores` 400 dòng và `order_lines` hai triệu dòng. Tổng doanh thu sau khi join cao hơn nguồn; kiểm tra thấy hai dòng `stores` cùng `store_id=17` nhưng tên khác nhau. Nghiệp vụ xác nhận mỗi cửa hàng chỉ có một tên hiện tại. Nhóm có quyền chỉnh constraint và cần giữ tất cả dòng hàng hợp lệ. Bạn chọn cách xử lý nào?"
+            "Trong PostgreSQL, tổng doanh thu sau khi nối bảng `order_lines` với bảng `stores` cao hơn tổng doanh thu ở nguồn. Bảng `stores` có hai dòng cùng `store_id=17` nhưng tên cửa hàng khác nhau. Bộ phận nghiệp vụ xác nhận mỗi cửa hàng chỉ có một tên hiện tại.\n\nNhóm có thể sửa các ràng buộc trong cơ sở dữ liệu và cần giữ lại mọi dòng hàng hợp lệ. Bạn chọn cách xử lý nào?"
         ),
         "hints": [
             vi("Hai kết quả join cho một khóa làm gì với doanh thu?"),

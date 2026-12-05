@@ -47,6 +47,13 @@ export interface SysNode {
   summary: Text;
   reading: Text;
   sources?: { title: string; url: string; note?: string }[];
+  /** A tool's roadmap: links per topic, Basic → Intermediate → Advanced. */
+  topics?: {
+    level: string;
+    name: string;
+    summary: Text;
+    links: { title: string; url: string; type?: string }[];
+  }[];
   items: string[];
 }
 

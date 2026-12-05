@@ -254,6 +254,48 @@ export const TOOLS: SystemItem[] = [
   },
 ];
 
+/** Areas written in full (spec 067 area units), at #/system/roadmap/<id>. */
+export const AREA_ITEMS: SystemItem[] = [
+  {
+    id: "foundations",
+    label: { vi: "Nền tảng", en: "Foundations" },
+    detail: { vi: "SQL, Python, Git, Docker, Linux", en: "SQL, Python, Git, Docker, Linux" },
+  },
+  {
+    id: "modeling",
+    label: { vi: "Modeling", en: "Modeling" },
+    detail: { vi: "3NF, star schema, grain, SCD", en: "3NF, star schema, grain, SCD" },
+  },
+  {
+    id: "batch",
+    label: { vi: "Batch", en: "Batch" },
+    detail: { vi: "Spark, file format, Trino, DuckDB", en: "Spark, file formats, Trino, DuckDB" },
+  },
+  {
+    id: "serving",
+    label: { vi: "Serving", en: "Serving" },
+    detail: { vi: "Semantic layer, BI, reverse ETL", en: "Semantic layer, BI, reverse ETL" },
+  },
+  {
+    id: "platform",
+    label: { vi: "Platform & Cost", en: "Platform & Cost" },
+    detail: { vi: "CI/CD, Terraform, FinOps", en: "CI/CD, Terraform, FinOps" },
+  },
+  {
+    id: "cases",
+    label: { vi: "Case tổng hợp", en: "Capstone cases" },
+    detail: { vi: "5 case end-to-end", en: "5 end-to-end cases" },
+  },
+];
+
+/** The catalog id prefix of a section's items. */
+export const prefixOf = (section: SystemSection) =>
+  section === "roadmap" || section === "cases" ? "area" : section;
+
+/** The section whose pages show a catalog node. */
+export const sectionOf = (nodeId: string): SystemSection =>
+  nodeId.startsWith("area:") ? "roadmap" : nodeId.startsWith("tool:") ? "tool" : "pattern";
+
 export const SECTION_TEXT: Record<SystemSection, { label: Text; lead: Text }> = {
   roadmap: {
     label: { vi: "Roadmap", en: "Roadmap" },
@@ -293,4 +335,10 @@ export const SECTION_TEXT: Record<SystemSection, { label: Text; lead: Text }> = 
 };
 
 export const itemsOf = (section: SystemSection): SystemItem[] =>
-  section === "pattern" ? PATTERN_GROUPS : section === "tool" ? TOOLS : [];
+  section === "pattern"
+    ? PATTERN_GROUPS
+    : section === "tool"
+      ? TOOLS
+      : section === "roadmap"
+        ? AREA_ITEMS
+        : [];
