@@ -217,6 +217,65 @@ def load_file(path: Path) -> dict:
     return from_document(doc)
 
 
+YAML_DIR = ROOT / "datasets/interview_cases/authoring/sql"
+
+
+class _Dumper(yaml.SafeDumper):
+    """Multi-line text as a block scalar (|), so solutions and hints read as written."""
+
+
+def _literal(dumper, data):
+    style = "|" if "\n" in data else None
+    return dumper.represent_scalar("tag:yaml.org,2002:str", data, style=style)
+
+
+_Dumper.add_representer(str, _literal)
+
+
+def to_document(draft: dict) -> dict:
+    """The draft as a problem file's mapping: the inverse of from_document, in file order."""
+    doc = {
+        "id": draft["id"],
+        "difficulty": draft["difficulty"],
+        "minutes": draft["minutes"],
+        "topic": draft["topic"].strip(),
+        "tables": list(draft["tables"]),
+        "ordered": draft["ordered"],
+        "title": {language: draft["title"][language].strip() for language in LANGUAGES},
+        "prompt": {language: draft["prompt"][language].strip() for language in LANGUAGES},
+        "brief": {
+            language: {
+                "goal": [text.strip() for text in draft["brief"][language]["goal"]],
+                "returns": [
+                    {"column": column.strip(), "description": description.strip()}
+                    for column, description in draft["brief"][language]["returns"]
+                ],
+                "rules": [text.strip() for text in draft["brief"][language]["rules"]],
+            }
+            for language in LANGUAGES
+        },
+        "solution": draft["solution"].strip() + "\n",
+    }
+    if draft.get("starter"):
+        doc["starter"] = draft["starter"].strip() + "\n"
+    if draft.get("hints"):
+        doc["hints"] = {
+            language: [text.strip() for text in draft["hints"].get(language, [])]
+            for language in LANGUAGES
+        }
+    if draft.get("explanation"):
+        doc["explanation"] = {
+            language: draft["explanation"][language].strip() for language in LANGUAGES
+        }
+    return doc
+
+
+def dump_yaml(draft: dict) -> str:
+    return yaml.dump(
+        to_document(draft), Dumper=_Dumper, allow_unicode=True, sort_keys=False, width=100
+    )
+
+
 def _append(path: Path, key: str, item_key: str, entry_id: str, value) -> None:
     """Add one entry to a JSON file, keeping its layout (two-space indent, UTF-8)."""
     data = json.loads(path.read_text(encoding="utf-8"))

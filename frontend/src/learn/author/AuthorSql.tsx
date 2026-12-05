@@ -106,6 +106,54 @@ function reasons(data: { detail?: unknown }): string[] {
   return [typeof detail === "string" ? detail : "The request failed"];
 }
 
+/** The draft a problem file becomes (parse endpoint) as the form's text fields. */
+interface ParsedDraft {
+  id?: string;
+  title?: Partial<Record<Lang, string>>;
+  prompt?: Partial<Record<Lang, string>>;
+  difficulty?: string;
+  minutes?: number;
+  topic?: string;
+  tables?: string[];
+  ordered?: boolean;
+  starter?: string;
+  solution?: string;
+  brief?: Partial<
+    Record<Lang, { goal?: string[]; rules?: string[]; returns?: [string, string][] }>
+  >;
+  hints?: Partial<Record<Lang, string[]>>;
+}
+
+function fromParsed(parsed: ParsedDraft): Draft {
+  const pair = (value?: Partial<Record<Lang, string>>) => ({
+    vi: value?.vi ?? "",
+    en: value?.en ?? "",
+  });
+  const brief = (lang: Lang) => parsed.brief?.[lang] ?? {};
+  return {
+    id: parsed.id ?? "",
+    title: pair(parsed.title),
+    prompt: pair(parsed.prompt),
+    difficulty: parsed.difficulty ?? "Easy",
+    minutes: String(parsed.minutes ?? 10),
+    topic: parsed.topic ?? "",
+    tables: parsed.tables ?? [],
+    ordered: Boolean(parsed.ordered),
+    starter: parsed.starter ?? "",
+    solution: parsed.solution ?? "",
+    goal: { vi: (brief("vi").goal ?? []).join("\n"), en: (brief("en").goal ?? []).join("\n") },
+    rules: { vi: (brief("vi").rules ?? []).join("\n"), en: (brief("en").rules ?? []).join("\n") },
+    returns: {
+      vi: (brief("vi").returns ?? []).map(([c, d]) => `${c} | ${d}`).join("\n"),
+      en: (brief("en").returns ?? []).map(([c, d]) => `${c} | ${d}`).join("\n"),
+    },
+    hints: {
+      vi: (parsed.hints?.vi ?? []).join("\n"),
+      en: (parsed.hints?.en ?? []).join("\n"),
+    },
+  };
+}
+
 function loadDraft(): Draft {
   try {
     const saved = window.localStorage.getItem(DRAFT_KEY);
@@ -162,6 +210,21 @@ export function AuthorSql() {
         : [...draft.tables, name],
     );
 
+  async function readFile(file: File) {
+    const { ok, data } = await call("POST", "/api/authoring/sql/parse", {
+      yaml: await file.text(),
+    });
+    if (!ok) {
+      setProblems(reasons(data));
+      return;
+    }
+    setProblems([]);
+    setSaved(null);
+    setResult(null);
+    setChecked(null);
+    setDraft(fromParsed(data.draft));
+  }
+
   async function check() {
     setBusy(true);
     setSaved(null);
@@ -184,8 +247,11 @@ export function AuthorSql() {
     setBusy(false);
     if (ok) {
       setProblems([]);
-      const check = data.brief_check_ok ? "" : `\n\n${data.brief_check}`;
-      setSaved(`Đã lưu ${data.saved}. Chạy: ${data.next}${check}`);
+      const brief = data.brief_check_ok ? "" : `\n\nKiểm tra brief:\n${data.brief_check}`;
+      const init = data.interviews_init_ok
+        ? "Đã tính đáp án (interviews-init)."
+        : `interviews-init lỗi, chạy lại bằng tay:\n${data.interviews_init}`;
+      setSaved(`Đã lưu ${data.saved} vào ${data.file}. ${init}${brief}`);
       setDraft(EMPTY);
       setResult(null);
       setChecked(null);
@@ -208,11 +274,35 @@ export function AuthorSql() {
       <header>
         <h1>Tạo đề SQL</h1>
         <p className="author-hint">
-          Nháp lưu trên trình duyệt này. Kiểm tra chạy lời giải mẫu trên dữ liệu mẫu; Lưu ghi vào
-          hai file trong repository (chỉ trên máy local). Cách khuyên dùng: viết file YAML theo
-          datasets/interview_cases/authoring/sql/TEMPLATE.yaml rồi chạy scripts/author_sql.py.
+          Nháp lưu trên trình duyệt này. Kiểm tra chạy lời giải mẫu trên dữ liệu mẫu. Lưu (chỉ trên
+          máy local) ghi file YAML, hai file JSON, rồi tự tính đáp án.
         </p>
       </header>
+
+      <section
+        className="author-drop"
+        onDragOver={(event) => event.preventDefault()}
+        onDrop={(event) => {
+          event.preventDefault();
+          const file = event.dataTransfer.files[0];
+          if (file) void readFile(file);
+        }}
+      >
+        <h2>Đọc từ file YAML</h2>
+        <p className="author-hint">
+          Kéo file <code>&lt;id&gt;.yaml</code> vào đây, hoặc chọn file. Form sẽ được điền; rồi bấm
+          Kiểm tra và Lưu. Mẫu: <code>datasets/interview_cases/authoring/sql/TEMPLATE.yaml</code>.
+        </p>
+        <input
+          type="file"
+          accept=".yaml,.yml"
+          onChange={(event) => {
+            const file = event.target.files?.[0];
+            if (file) void readFile(file);
+            event.target.value = "";
+          }}
+        />
+      </section>
 
       <section>
         <h2>Thông tin</h2>

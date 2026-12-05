@@ -110,3 +110,8 @@
 .author-sql .author-reset {
   justify-self: start;
 }
+.author-sql .author-drop {
+  border: 1px dashed var(--line, #243149);
+  border-radius: 8px;
+  padding: 14px;
+}

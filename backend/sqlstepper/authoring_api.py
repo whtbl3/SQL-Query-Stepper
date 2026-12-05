@@ -9,6 +9,7 @@ import subprocess
 import sys
 from pathlib import Path
 
+import yaml
 from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel
 
@@ -17,6 +18,7 @@ from sqlstepper import auth, authoring, interview_api
 router = APIRouter(prefix="/api/authoring/sql", tags=["authoring"])
 ROOT = Path(__file__).resolve().parents[2]
 PREVIEW_ROWS = 50
+INTERVIEWS_INIT = ["bash", str(ROOT / "datasets/sales_orders_v1/manage.sh"), "interviews-init"]
 
 
 def _author(request: Request) -> None:
@@ -80,6 +82,10 @@ class Draft(BaseModel):
     draft: dict
 
 
+class Text(BaseModel):
+    yaml: str
+
+
 @router.get("/tables")
 def data_sets(request: Request):
     _author(request)
@@ -102,12 +108,33 @@ def check(body: Draft, request: Request):
     return {"ok": True, **check_draft(body.draft)}
 
 
+@router.post("/parse")
+def parse(body: Text, request: Request):
+    """A problem file's text (YAML) as the draft the form shows. Nothing is written."""
+    _author(request)
+    try:
+        doc = yaml.safe_load(body.yaml)
+        draft = authoring.from_document(doc)
+    except yaml.YAMLError as error:
+        raise HTTPException(422, {"problems": [f"not valid YAML: {error}"]}) from error
+    except ValueError as error:
+        raise HTTPException(422, {"problems": [str(error)]}) from error
+    return {"draft": draft}
+
+
 @router.post("/save")
 def save(body: Draft, request: Request):
+    """Local only: write the YAML file and the two JSON entries, then compute the expected
+    outputs (interviews-init). The YAML file is the source; a later save of the same id is
+    refused because the id is taken."""
     _author(request)
     if not authoring.writes_enabled():
         raise HTTPException(403, "Saving works on the local machine only")
     check_draft(body.draft)
+    path = authoring.YAML_DIR / f"{body.draft['id']}.yaml"
+    if path.exists():
+        raise HTTPException(422, {"problems": [f"{path.name} already exists"]})
+    path.write_text(authoring.dump_yaml(body.draft), encoding="utf-8")
     authoring.write_draft(body.draft)
     report = subprocess.run(
         [sys.executable, str(ROOT / "scripts/check_interview_briefs.py")],
@@ -116,9 +143,18 @@ def save(body: Draft, request: Request):
         timeout=120,
         check=False,
     )
+    init = subprocess.run(
+        INTERVIEWS_INIT,
+        capture_output=True,
+        text=True,
+        timeout=900,
+        check=False,
+    )
     return {
         "saved": body.draft["id"],
-        "next": "datasets/sales_orders_v1/manage.sh interviews-init",
+        "file": path.name,
         "brief_check": report.stdout[-2000:],
         "brief_check_ok": report.returncode == 0,
+        "interviews_init_ok": init.returncode == 0,
+        "interviews_init": (init.stdout + init.stderr)[-2000:],
     }

@@ -4,11 +4,12 @@ import asyncio
 import copy
 import json
 import shutil
+import sys
 
 import httpx
 import pytest
 
-from sqlstepper import auth, authoring, interview_api, premium
+from sqlstepper import auth, authoring, authoring_api, interview_api, premium
 from sqlstepper.app import app
 
 
@@ -155,6 +156,11 @@ def test_save_writes_both_files_in_their_layout(monkeypatch, tmp_path):
     shutil.copy(authoring.BRIEFS, briefs)
     monkeypatch.setattr(authoring, "CATALOG", catalog)
     monkeypatch.setattr(authoring, "BRIEFS", briefs)
+    monkeypatch.setattr(authoring, "YAML_DIR", tmp_path)
+    # Never run the real interviews-init from a test: it writes the PostgreSQL state.
+    monkeypatch.setattr(
+        authoring_api, "INTERVIEWS_INIT", [sys.executable, "-c", "print('init stub')"]
+    )
     monkeypatch.setenv("CHALKLINE_AUTHORING_WRITE", "1")
 
     draft = a_draft()
@@ -167,6 +173,9 @@ def test_save_writes_both_files_in_their_layout(monkeypatch, tmp_path):
     assert "expected" not in saved_case  # interviews-init computes it
     saved_brief = json.loads(briefs.read_text())["briefs"][draft["id"]]
     assert [column for column, _ in saved_brief["en"]["returns"]] == ["order_id", "amount"]
+
+    assert (tmp_path / f"{draft['id']}.yaml").exists()
+    assert response.json()["interviews_init_ok"] is True
 
     again = call("POST", "/api/authoring/sql/save", shared(), json={"draft": draft})
     assert again.status_code == 422  # the id is now taken
