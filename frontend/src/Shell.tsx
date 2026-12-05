@@ -103,6 +103,7 @@ export function Shell() {
   const shell = {
     route,
     name: signedIn ? session.name : null,
+    author: signedIn && Boolean(session.author),
     onSignIn: () => setAsked(true),
     onSignOut: leave,
   };

@@ -9,12 +9,15 @@ import "./app-shell.css";
 export function AppShell({
   route,
   name,
+  author = false,
   onSignIn,
   onSignOut,
   children,
 }: {
   route: Route;
   name: string | null;
+  /** Shows the authoring link in the account menu (spec 068). */
+  author?: boolean;
   onSignIn: () => void;
   onSignOut: () => void;
   children: ReactNode;
@@ -61,7 +64,13 @@ export function AppShell({
           <span className="visually-hidden">Menu</span>
         </button>
       )}
-      <AccountControls route={route} name={name} onSignIn={onSignIn} onSignOut={onSignOut} />
+      <AccountControls
+        route={route}
+        name={name}
+        author={author}
+        onSignIn={onSignIn}
+        onSignOut={onSignOut}
+      />
     </>
   );
 

@@ -31,6 +31,7 @@ function ContentLangSwitch() {
 /** The avatar at the bar's end (spec 065): a menu with who is signed in, their chalk, their
  *  profile and Sign out. It closes on a choice, Escape, a click elsewhere, or a new page. */
 function AvatarMenu({
+  author = false,
   name,
   current,
   route,
@@ -39,6 +40,7 @@ function AvatarMenu({
   name: string;
   current: boolean;
   route: Route;
+  author?: boolean;
   onSignOut: () => void;
 }) {
   const menu = useRef<HTMLDetailsElement>(null);
@@ -81,6 +83,7 @@ function AvatarMenu({
           </span>
         </div>
         <a href={hrefOf({ name: "profile" })}>Profile</a>
+        {author && <a href={hrefOf({ name: "author" })}>Tạo đề SQL</a>}
         {!INTERVIEWS_ONLY && <a href={hrefOf({ name: "home" })}>My learning</a>}
         <button type="button" onClick={onSignOut}>
           Sign out
@@ -116,11 +119,13 @@ export function PremiumLink({ current }: { current: boolean }) {
 export function AccountControls({
   route,
   name,
+  author = false,
   onSignIn,
   onSignOut,
 }: {
   route: Route;
   name: string | null;
+  author?: boolean;
   onSignIn: () => void;
   onSignOut: () => void;
 }) {
@@ -132,6 +137,7 @@ export function AccountControls({
           name={name}
           current={route.name === "profile"}
           route={route}
+          author={author}
           onSignOut={onSignOut}
         />
       ) : (
