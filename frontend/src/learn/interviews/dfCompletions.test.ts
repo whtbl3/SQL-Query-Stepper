@@ -74,3 +74,31 @@ describe("what a dot is on", () => {
     expect(await first("pandas", "    m = users.merge(trades)\n    m.")).toContain("user_id");
   });
 });
+
+describe("column names inside quotes", () => {
+  const tables = [
+    { name: "orders", columns: [{ name: "amount", type: "double" }] },
+    { name: "customers", columns: [{ name: "customer_id", type: "bigint" }] },
+  ];
+  const labelsAfter = async (engine: string, code: string) => {
+    const doc = `def f(orders, customers):\n    ${code}`;
+    const state = EditorState.create({ doc });
+    const { dfSuggestions } = await import("./dfCompletions");
+    const result = await dfSuggestions(
+      engine,
+      tables,
+      "f",
+    )(new CompletionContext(state, doc.length, true));
+    return (result?.options ?? []).map((option) => option.label);
+  };
+
+  it("offers this problem's columns in a string argument", async () => {
+    expect(await labelsAfter("pyspark", "orders.groupBy('")).toContain("amount");
+    expect(await labelsAfter("pyspark", "F.col('")).toContain("customer_id");
+    expect(await labelsAfter("pandas", "orders['")).toContain("amount");
+  });
+
+  it("does not offer bare column names, which are not Python names", async () => {
+    expect(await labelsAfter("pandas", "am")).not.toContain("amount");
+  });
+});
