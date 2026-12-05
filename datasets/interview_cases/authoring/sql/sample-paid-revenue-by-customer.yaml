@@ -1,0 +1,47 @@
+# Đề mẫu: doanh thu theo khách, chỉ tính đơn đã thanh toán.
+id: sample-paid-revenue-by-customer
+difficulty: Medium
+minutes: 15
+topic: Aggregation
+tables: [customers, orders]
+ordered: true
+
+title: {vi: Doanh thu đã thanh toán theo khách, en: Paid revenue by customer}
+
+prompt:
+  vi: Với mỗi khách có đơn đã thanh toán, trả về tên khách, số đơn đã thanh toán và tổng doanh thu.
+  en: For each customer with paid orders, return the customer name, the number of paid orders and the total revenue.
+
+brief:
+  vi:
+    goal: [Bộ phận tài chính muốn biết khách nào mang lại doanh thu.]
+    returns:
+      - {column: name, description: Tên khách.}
+      - {column: paid_orders, description: Số đơn đã thanh toán của khách.}
+      - {column: revenue, description: Tổng amount của các đơn đã thanh toán.}
+    rules:
+      - Bỏ qua các đơn có status khác 'paid'.
+      - Sắp xếp revenue giảm dần, rồi name tăng dần.
+  en:
+    goal: [Finance wants to know which customers bring in revenue.]
+    returns:
+      - {column: name, description: The customer's name.}
+      - {column: paid_orders, description: How many of the customer's orders are paid.}
+      - {column: revenue, description: Sum of amount over those paid orders.}
+    rules:
+      - Ignore orders whose status is not 'paid'.
+      - Sort by revenue descending, then name ascending.
+
+solution: |
+  SELECT c.name,
+         COUNT(*) AS paid_orders,
+         SUM(o.amount) AS revenue
+  FROM customers AS c
+  JOIN orders AS o ON o.customer_id = c.customer_id
+  WHERE o.status = 'paid'
+  GROUP BY c.name
+  ORDER BY revenue DESC, c.name
+
+starter: |
+  SELECT *
+  FROM customers;
