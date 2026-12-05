@@ -209,7 +209,8 @@ export function AuthorSql() {
         <h1>Tạo đề SQL</h1>
         <p className="author-hint">
           Nháp lưu trên trình duyệt này. Kiểm tra chạy lời giải mẫu trên dữ liệu mẫu; Lưu ghi vào
-          hai file trong repository (chỉ trên máy local).
+          hai file trong repository (chỉ trên máy local). Cách khuyên dùng: viết file YAML theo
+          datasets/interview_cases/authoring/sql/TEMPLATE.yaml rồi chạy scripts/author_sql.py.
         </p>
       </header>
 

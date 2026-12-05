@@ -177,3 +177,63 @@ def test_draft_is_not_mutated_by_checks():
     before = copy.deepcopy(draft)
     call("POST", "/api/authoring/sql/check", shared(), json={"draft": draft})
     assert draft == before
+
+
+def test_a_yaml_problem_reads_into_the_draft_the_checks_take(tmp_path):
+    path = tmp_path / "test-authoring-orders.yaml"
+    path.write_text(
+        """
+id: test-authoring-orders
+difficulty: Easy
+minutes: 10
+topic: Basics
+tables: [orders]
+ordered: false
+title: {vi: Thử, en: Trial}
+prompt: {vi: Liệt kê đơn., en: List orders.}
+brief:
+  vi:
+    goal: [Liệt kê đơn.]
+    returns:
+      - {column: order_id, description: Đơn.}
+      - {column: amount, description: Số tiền.}
+    rules: [Không cần thứ tự.]
+  en:
+    goal: [List orders.]
+    returns:
+      - {column: order_id, description: The order.}
+      - {column: amount, description: Its amount.}
+    rules: [No particular order.]
+solution: |
+  SELECT order_id, amount
+  FROM orders
+""",
+        encoding="utf-8",
+    )
+    draft = authoring.load_file(path)
+    assert draft["brief"]["en"]["returns"] == [
+        ["order_id", "The order."],
+        ["amount", "Its amount."],
+    ]
+    assert draft["solution"].startswith("SELECT order_id, amount")
+    tables = interview_api.catalog()["tables"]
+    assert authoring.draft_problems(draft, tables, set()) == []
+
+
+def test_a_misspelt_key_is_an_error_not_ignored(tmp_path):
+    path = tmp_path / "x.yaml"
+    path.write_text("id: x-one\nsolutoin: SELECT 1\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="unknown keys: solutoin"):
+        authoring.load_file(path)
+
+
+def test_returns_must_be_column_and_description_mappings():
+    with pytest.raises(ValueError, match="each item needs column and description"):
+        authoring.from_document({"brief": {"en": {"returns": [["order_id", "The order."]]}}})
+
+
+def test_yaml_syntax_errors_say_so(tmp_path):
+    path = tmp_path / "bad.yaml"
+    path.write_text("id: [unclosed\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="not valid YAML"):
+        authoring.load_file(path)

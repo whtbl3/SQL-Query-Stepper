@@ -16,6 +16,12 @@ kết quả, rồi bấm **Lưu** để ghi vào hai file JSON trên máy local.
 
 ## Quyết định
 
+- **Đề viết bằng file YAML, một file cho mỗi đề** (2026-12-05, sau khi form nhập tay bị đánh
+  giá là khó dùng): `datasets/interview_cases/authoring/sql/<id>.yaml`, mẫu là `TEMPLATE.yaml`.
+  File YAML là nguồn; `scripts/author_sql.py check <file>` kiểm tra đúng như trang tác giả, và
+  `save` (chỉ local, tên file phải là `<id>.yaml`) thêm vào `catalog.json` và `briefs.json`.
+  Khóa lạ bị báo lỗi thay vì bỏ qua. `returns` là danh sách `{column, description}`.
+
 - **Tác giả** là tài khoản dùng chung (đăng nhập `admin`) hoặc tài khoản Google có email trong
   `CHALKLINE_OWNER_EMAILS`. Cùng quy tắc với `premium.always()`. Mọi API ghi kiểm tra quyền ở
   server; giao diện chỉ ẩn trang.

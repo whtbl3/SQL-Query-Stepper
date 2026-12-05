@@ -36,7 +36,7 @@ def _existing_ids() -> set[str]:
     return ids
 
 
-def _check(draft: dict) -> dict:
+def check_draft(draft: dict) -> dict:
     """Every check a problem must pass before it is saved. Raises 422 with the reasons."""
     tables = interview_api.catalog()["tables"]
     problems = authoring.draft_problems(draft, tables, _existing_ids())
@@ -99,7 +99,7 @@ def data_sets(request: Request):
 @router.post("/check")
 def check(body: Draft, request: Request):
     _author(request)
-    return {"ok": True, **_check(body.draft)}
+    return {"ok": True, **check_draft(body.draft)}
 
 
 @router.post("/save")
@@ -107,7 +107,7 @@ def save(body: Draft, request: Request):
     _author(request)
     if not authoring.writes_enabled():
         raise HTTPException(403, "Saving works on the local machine only")
-    _check(body.draft)
+    check_draft(body.draft)
     authoring.write_draft(body.draft)
     report = subprocess.run(
         [sys.executable, str(ROOT / "scripts/check_interview_briefs.py")],

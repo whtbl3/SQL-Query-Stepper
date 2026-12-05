@@ -11,6 +11,8 @@ import os
 import re
 from pathlib import Path
 
+import yaml
+
 from sqlstepper import auth, premium
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -159,6 +161,60 @@ def brief_entry(draft: dict) -> dict:
         }
         for language in LANGUAGES
     }
+
+
+TOP_KEYS = frozenset(
+    {
+        "id", "title", "prompt", "brief", "difficulty", "minutes", "topic", "tables",
+        "ordered", "starter", "solution", "hints", "explanation",
+    }
+)  # fmt: skip
+BRIEF_KEYS = frozenset({"goal", "returns", "rules"})
+
+
+def from_document(doc) -> dict:
+    """One problem file, read as the draft the checks take. A misspelt key is an error, not
+    silently ignored; `returns` is a list of {column, description} mappings in the file."""
+    if not isinstance(doc, dict):
+        raise ValueError("the file must hold one problem: a mapping of keys")
+    unknown = sorted(set(doc) - TOP_KEYS)
+    if unknown:
+        raise ValueError(f"unknown keys: {', '.join(unknown)}")
+    draft = {key: value for key, value in doc.items() if key != "brief"}
+    brief = doc.get("brief")
+    if brief is not None and not isinstance(brief, dict):
+        raise ValueError("brief must have vi and en")
+    if isinstance(brief, dict):
+        converted = {}
+        for language, part in brief.items():
+            if not isinstance(part, dict):
+                converted[language] = part
+                continue
+            unknown_brief = sorted(set(part) - BRIEF_KEYS)
+            if unknown_brief:
+                raise ValueError(f"brief.{language}: unknown keys {', '.join(unknown_brief)}")
+            returns = part.get("returns")
+            if isinstance(returns, list):
+                pairs = []
+                for item in returns:
+                    if not (isinstance(item, dict) and set(item) == {"column", "description"}):
+                        raise ValueError(
+                            f"brief.{language}.returns: each item needs column and description"
+                        )
+                    pairs.append([str(item["column"]), str(item["description"])])
+                part = {**part, "returns": pairs}
+            converted[language] = part
+        draft["brief"] = converted
+    return draft
+
+
+def load_file(path: Path) -> dict:
+    """Read a problem's YAML file. Raises ValueError with the reason for a file that is not one."""
+    try:
+        doc = yaml.safe_load(path.read_text(encoding="utf-8"))
+    except yaml.YAMLError as error:
+        raise ValueError(f"not valid YAML: {error}") from error
+    return from_document(doc)
 
 
 def _append(path: Path, key: str, item_key: str, entry_id: str, value) -> None:
