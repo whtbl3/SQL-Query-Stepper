@@ -13,6 +13,13 @@ interface Table {
   name: string;
   columns: [string, string][];
   rows: number;
+  sample: unknown[][];
+}
+
+/** Sample input of a table: the file's own data, or a data set's first rows. */
+interface Input {
+  columns: [string, string][];
+  rows: unknown[][];
 }
 
 /** The draft the server reads from the YAML (returns as [column, description] pairs). */
@@ -26,6 +33,7 @@ interface Parsed {
   tables: string[];
   ordered: boolean;
   starter?: string;
+  data?: Record<string, { columns: [string, string][]; rows: unknown[][] }>;
   brief: Record<Lang, { goal: string[]; returns: [string, string][]; rules: string[] }>;
 }
 
@@ -52,6 +60,39 @@ function reasons(data: { detail?: unknown }): string[] {
     return (detail as { problems: string[] }).problems;
   }
   return [typeof detail === "string" ? detail : "The request failed"];
+}
+
+function SampleTable({ name, input }: { name: string; input: Input }) {
+  return (
+    <div className="author-sample">
+      <p className="author-muted">
+        <code>{name}</code>
+      </p>
+      <div className="author-result">
+        <table>
+          <thead>
+            <tr>
+              {input.columns.map(([column, type]) => (
+                <th key={column}>
+                  {column} <span className="author-muted">{type}</span>
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {input.rows.map((row) => (
+              <tr key={row.map(String).join("|")}>
+                {row.map((cell, index) => {
+                  const column = input.columns[index]?.[0] ?? String(index);
+                  return <td key={column}>{cell === null ? "NULL" : String(cell)}</td>;
+                })}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
 }
 
 function ResultTable({ result }: { result: Rows }) {
@@ -134,6 +175,17 @@ export function AuthorSql() {
     }, 400);
     return () => window.clearTimeout(timer);
   }, [text]);
+
+  /** Each table the problem uses, with its sample input: the file's data, else the data set's rows. */
+  const inputs = useMemo(() => {
+    const byName = new Map(tables.map((table) => [table.name, table]));
+    return (parsed?.tables ?? []).map((name): [string, Input] => {
+      const own = parsed?.data?.[name];
+      if (own) return [name, own];
+      const data = byName.get(name);
+      return [name, { columns: data?.columns ?? [], rows: data?.sample ?? [] }];
+    });
+  }, [parsed, tables]);
 
   const schema = useMemo<SqlSchema>(() => {
     const byName = new Map(tables.map((table) => [table.name, table]));
@@ -280,6 +332,10 @@ export function AuthorSql() {
                 {parsed.tables.join(", ")}
               </p>
               <p>{parsed.prompt[lang]}</p>
+              <h4>Dữ liệu đầu vào</h4>
+              {inputs.map(([name, input]) => (
+                <SampleTable key={name} name={name} input={input} />
+              ))}
               <ul>
                 {brief.goal.map((item) => (
                   <li key={item}>{item}</li>
@@ -318,6 +374,12 @@ export function AuthorSql() {
                 </button>
               </div>
               {run && <ResultTable result={run} />}
+              {checkedRows && checked === text && (
+                <section>
+                  <h4>Kết quả mong đợi</h4>
+                  <ResultTable result={checkedRows} />
+                </section>
+              )}
             </div>
           ) : (
             <p className="author-muted">Chưa có đề hợp lệ để hiển thị.</p>
@@ -341,13 +403,6 @@ export function AuthorSql() {
           Lưu
         </button>
       </div>
-
-      {checkedRows && checked === text && (
-        <section>
-          <h2>Lời giải mẫu đạt</h2>
-          <ResultTable result={checkedRows} />
-        </section>
-      )}
 
       {saved && <pre className="author-saved">{saved}</pre>}
     </main>

@@ -28,6 +28,7 @@ brief:                              # khung trả lời: đúng các cột này,
       - {column: amount, description: Its amount.}
     rules: [No particular row order.]
 
+# data: (không bắt buộc) dữ liệu mẫu riêng: columns [tên, kiểu], rows. Xem sample-paid-revenue-by-customer.yaml.
 solution: |                         # lời giải mẫu; hệ thống chạy nó trên dữ liệu mẫu để kiểm tra
   SELECT order_id, amount
   FROM orders

@@ -102,12 +102,16 @@ def draft_problems(draft: dict, catalog_tables: dict, existing_ids: set[str]) ->
     if not isinstance(draft.get("topic"), str) or not draft["topic"].strip():
         problems.append("topic is missing")
     tables = draft.get("tables")
+    data = draft.get("data") or {}
     if not isinstance(tables, list) or not tables:
         problems.append("choose at least one table")
     else:
         for name in tables:
-            if name not in catalog_tables:
-                problems.append(f"table {name} is not in the data sets")
+            if name not in catalog_tables and name not in data:
+                problems.append(f"table {name} is not in the data sets or in data")
+        for name in data:
+            if name not in tables:
+                problems.append(f"data has {name}, which the tables list does not name")
     if not isinstance(draft.get("ordered"), bool):
         problems.append("ordered must be true or false (does the row order count?)")
     if not isinstance(draft.get("solution"), str) or not draft["solution"].strip():
@@ -142,6 +146,8 @@ def case_entry(draft: dict) -> dict:
             language: [text.strip() for text in draft["hints"].get(language, [])]
             for language in LANGUAGES
         }
+    if draft.get("data"):
+        entry["table_data"] = draft["data"]
     if draft.get("explanation"):
         entry["explanation"] = {
             language: draft["explanation"][language].strip() for language in LANGUAGES
@@ -166,7 +172,7 @@ def brief_entry(draft: dict) -> dict:
 TOP_KEYS = frozenset(
     {
         "id", "title", "prompt", "brief", "difficulty", "minutes", "topic", "tables",
-        "ordered", "starter", "solution", "hints", "explanation",
+        "ordered", "starter", "solution", "hints", "explanation", "data",
     }
 )  # fmt: skip
 BRIEF_KEYS = frozenset({"goal", "returns", "rules"})
@@ -180,7 +186,9 @@ def from_document(doc) -> dict:
     unknown = sorted(set(doc) - TOP_KEYS)
     if unknown:
         raise ValueError(f"unknown keys: {', '.join(unknown)}")
-    draft = {key: value for key, value in doc.items() if key != "brief"}
+    draft = {key: value for key, value in doc.items() if key not in ("brief", "data")}
+    if doc.get("data") is not None:
+        draft["data"] = _data(doc["data"])
     brief = doc.get("brief")
     if brief is not None and not isinstance(brief, dict):
         raise ValueError("brief must have vi and en")
@@ -206,6 +214,33 @@ def from_document(doc) -> dict:
             converted[language] = part
         draft["brief"] = converted
     return draft
+
+
+def _data(value) -> dict:
+    """The sample data written in the file: {table: {columns: [[name, type]], rows: [[...]]}}.
+    Every row has one value per column."""
+    if not isinstance(value, dict):
+        raise ValueError("data must map table names to columns and rows")
+    for name, table in value.items():
+        if not (isinstance(table, dict) and set(table) == {"columns", "rows"}):
+            raise ValueError(f"data.{name} needs columns and rows")
+        columns = table["columns"]
+        if not (
+            isinstance(columns, list)
+            and columns
+            and all(
+                isinstance(item, list) and len(item) == 2 and all(isinstance(x, str) for x in item)
+                for item in columns
+            )
+        ):
+            raise ValueError(f"data.{name}.columns must be [name, type] pairs")
+        rows = table["rows"]
+        if not isinstance(rows, list) or not rows:
+            raise ValueError(f"data.{name}.rows must list at least one row")
+        for row in rows:
+            if not (isinstance(row, list) and len(row) == len(columns)):
+                raise ValueError(f"data.{name}: every row needs {len(columns)} values")
+    return value
 
 
 def load_file(path: Path) -> dict:

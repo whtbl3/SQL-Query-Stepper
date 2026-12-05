@@ -49,6 +49,16 @@ def _draft(text: str) -> dict:
         raise HTTPException(422, {"problems": [str(error)]}) from error
 
 
+def _case(draft: dict) -> dict:
+    """The case the solution and the learner's query run on: the problem's tables, with the
+    sample data the file gives (the rest come from the data sets)."""
+    return {
+        "id": draft["id"],
+        "tables": list(draft["tables"]),
+        "table_data": draft.get("data") or {},
+    }
+
+
 def check_draft(draft: dict) -> dict:
     """Every check a problem must pass before it is saved. Raises 422 with the reasons."""
     tables = interview_api.catalog()["tables"]
@@ -56,7 +66,7 @@ def check_draft(draft: dict) -> dict:
     if problems:
         raise HTTPException(422, {"problems": problems})
     names = [column for column, _ in draft["brief"]["en"]["returns"]]
-    case = {"id": draft["id"], "tables": list(draft["tables"])}
+    case = _case(draft)
     try:
         compiled = interview_api.ENGINES["duckdb"].compile(draft["solution"], case)
         columns, rows, truncated = interview_api.run_on(interview_api.sample_tables(case), compiled)
@@ -108,6 +118,7 @@ def data_sets(request: Request):
                 "name": name,
                 "columns": [list(column) for column in data["columns"]],
                 "rows": len(data["rows"]),
+                "sample": data["rows"][:5],
             }
             for name, data in sorted(tables.items())
         ]
@@ -132,7 +143,7 @@ def run(body: Query, request: Request):
     """Run a learner's SQL against the problem's sample data, as a learner's run would."""
     _author(request)
     draft = _draft(body.yaml)
-    case = {"id": draft["id"], "tables": list(draft["tables"])}
+    case = _case(draft)
     try:
         compiled = interview_api.ENGINES["duckdb"].compile(body.sql, case)
         columns, rows, truncated = interview_api.run_on(interview_api.sample_tables(case), compiled)

@@ -313,3 +313,40 @@ def test_run_reports_a_query_error_with_its_message():
     )
     assert response.status_code == 422
     assert response.json()["detail"]["problems"]
+
+
+def test_sample_data_in_the_file_is_the_input_and_rows_must_fit_the_columns():
+    text = """
+id: test-authoring-inline
+difficulty: Easy
+minutes: 10
+topic: Basics
+tables: [visits]
+ordered: false
+title: {vi: Thử, en: Trial}
+prompt: {vi: Đếm., en: Count.}
+brief:
+  vi:
+    goal: [Đếm.]
+    returns: [{column: n, description: Số dòng.}]
+    rules: [Không cần thứ tự.]
+  en:
+    goal: [Count.]
+    returns: [{column: n, description: Row count.}]
+    rules: [No order.]
+data:
+  visits:
+    columns: [[visit_id, INTEGER]]
+    rows: [[1], [2], [3]]
+solution: SELECT COUNT(*) AS n FROM visits
+"""
+    draft = authoring.from_document(yaml.safe_load(text))
+    assert draft["data"]["visits"]["rows"] == [[1], [2], [3]]
+    assert authoring.draft_problems(draft, interview_api.catalog()["tables"], set()) == []
+    response = call("POST", "/api/authoring/sql/check", shared(), json={"yaml": text})
+    assert response.status_code == 200, response.text
+    assert response.json()["rows"] == [[3]]
+
+    broken = text.replace("rows: [[1], [2], [3]]", "rows: [[1, 9]]")
+    with pytest.raises(ValueError, match="every row needs 1 values"):
+        authoring.from_document(yaml.safe_load(broken))

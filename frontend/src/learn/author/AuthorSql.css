@@ -157,3 +157,11 @@
   margin-right: 8px;
   padding: 0;
 }
+.author-sql .author-preview h4 {
+  margin: 8px 0 0;
+  font-size: 0.9rem;
+}
+.author-sql .author-sample {
+  display: grid;
+  gap: 4px;
+}

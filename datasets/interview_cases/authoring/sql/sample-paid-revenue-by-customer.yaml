@@ -1,4 +1,4 @@
-# Đề mẫu: doanh thu theo khách, chỉ tính đơn đã thanh toán.
+# Đề mẫu: doanh thu theo khách, chỉ tính đơn đã thanh toán. Dữ liệu mẫu khai báo ngay trong file.
 id: sample-paid-revenue-by-customer
 difficulty: Medium
 minutes: 15
@@ -31,6 +31,23 @@ brief:
     rules:
       - Ignore orders whose status is not 'paid'.
       - Sort by revenue descending, then name ascending.
+
+# Dữ liệu đầu vào: mỗi bảng có columns [tên, kiểu] và rows (mỗi dòng đủ số giá trị).
+data:
+  customers:
+    columns: [[customer_id, INTEGER], [name, VARCHAR]]
+    rows:
+      - [1, An]
+      - [2, Binh]
+      - [3, Chi]
+  orders:
+    columns: [[order_id, INTEGER], [customer_id, INTEGER], [amount, INTEGER], [status, VARCHAR]]
+    rows:
+      - [1, 1, 100, paid]
+      - [2, 1, 50, paid]
+      - [3, 1, 70, cancelled]
+      - [4, 2, 200, paid]
+      - [5, 3, 30, cancelled]
 
 solution: |
   SELECT c.name,
