@@ -1,60 +1,27 @@
-# One SQL interview problem (spec 068). Copy this file to <id>.yaml, where <id> is the
-# problem's id, then:
-#   backend/.venv/bin/python scripts/author_sql.py check  datasets/interview_cases/authoring/sql/<id>.yaml
-#   CHALKLINE_AUTHORING_WRITE=1 backend/.venv/bin/python scripts/author_sql.py save <file>
-# save appends the problem to catalog.json and briefs.json; then run
-#   datasets/sales_orders_v1/manage.sh interviews-init
-# Every key is required except starter, hints and explanation. A misspelt key is an error.
-
-id: example-orders-amounts          # lowercase, digits, dashes; the file name must match
-difficulty: Easy                    # Easy | Medium | Hard
-minutes: 10                         # 5 to 60
+# Copy to <id>.yaml. Check it, then save it on the author page (or: scripts/author_sql.py check <file>).
+id: example-orders-amounts
+difficulty: Easy
+minutes: 10
 topic: Basics
-tables: [orders]                    # from the data sets: see the Tables list in the author page
-ordered: false                      # true when the row order counts
-
-title:
-  vi: Số tiền từng đơn
-  en: Amount of each order
-
+tables: [orders]
+ordered: false
+title: {vi: Số tiền từng đơn, en: Amount of each order}
 prompt:
   vi: Liệt kê mã đơn và số tiền của mọi đơn.
   en: List the order id and the amount of every order.
-
 brief:
   vi:
-    goal:
-      - Bộ phận tài chính cần danh sách đơn và số tiền.
+    goal: [Bộ phận tài chính cần danh sách đơn và số tiền.]
     returns:
-      - column: order_id
-        description: Mã đơn.
-      - column: amount
-        description: Số tiền của đơn.
-    rules:
-      - Không cần sắp xếp kết quả.
+      - {column: order_id, description: Mã đơn.}
+      - {column: amount, description: Số tiền của đơn.}
+    rules: [Không cần sắp xếp kết quả.]
   en:
-    goal:
-      - Finance needs each order and its amount.
+    goal: [Finance needs each order and its amount.]
     returns:
-      - column: order_id
-        description: The order.
-      - column: amount
-        description: Its amount.
-    rules:
-      - No particular row order.
-
-# The reference answer. The checks run it on the sample data and it must return the brief's
-# columns, in order.
+      - {column: order_id, description: The order.}
+      - {column: amount, description: Its amount.}
+    rules: [No particular row order.]
 solution: |
   SELECT order_id, amount
   FROM orders
-
-starter: |
-  SELECT *
-  FROM orders;
-
-hints:
-  vi:
-    - Chọn đúng hai cột.
-  en:
-    - Select exactly the two columns.
