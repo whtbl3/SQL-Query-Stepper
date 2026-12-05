@@ -8,6 +8,7 @@ import sys
 
 import httpx
 import pytest
+import yaml
 
 from sqlstepper import auth, authoring, authoring_api, interview_api, premium
 from sqlstepper.app import app
@@ -39,6 +40,37 @@ def shared():
 def learner(monkeypatch):
     user = auth.google_user("sub-lan", "lan@example.com", "Lan")
     return {auth.COOKIE: auth.open_session("Lan", user)}
+
+
+def as_yaml(draft: dict) -> str:
+    """A draft as the problem file a learner's author would write (returns as mappings)."""
+    doc = {
+        "id": draft["id"],
+        "difficulty": draft["difficulty"],
+        "minutes": draft["minutes"],
+        "topic": draft["topic"],
+        "tables": draft["tables"],
+        "ordered": draft["ordered"],
+        "title": draft["title"],
+        "prompt": draft["prompt"],
+        "brief": {
+            language: {
+                "goal": draft["brief"][language]["goal"],
+                "returns": [
+                    {"column": column, "description": description}
+                    for column, description in draft["brief"][language]["returns"]
+                ],
+                "rules": draft["brief"][language]["rules"],
+            }
+            for language in ("vi", "en")
+        },
+        "solution": draft["solution"],
+    }
+    return yaml.safe_dump(doc, allow_unicode=True, sort_keys=False)
+
+
+def as_body(draft: dict) -> dict:
+    return {"yaml": as_yaml(draft)}
 
 
 def a_draft():
@@ -106,8 +138,8 @@ def test_only_authors_are_authors(monkeypatch):
 def test_learners_get_403_on_every_authoring_route(monkeypatch):
     cookies = learner(monkeypatch)
     assert call("GET", "/api/authoring/sql/tables", cookies).status_code == 403
-    assert call("POST", "/api/authoring/sql/check", cookies, json={"draft": {}}).status_code == 403
-    assert call("POST", "/api/authoring/sql/save", cookies, json={"draft": {}}).status_code == 403
+    assert call("POST", "/api/authoring/sql/check", cookies, json={"yaml": ""}).status_code == 403
+    assert call("POST", "/api/authoring/sql/save", cookies, json={"yaml": ""}).status_code == 403
 
 
 def test_the_data_sets_list_their_columns():
@@ -120,7 +152,7 @@ def test_the_data_sets_list_their_columns():
 
 
 def test_check_runs_the_solution_and_returns_its_rows():
-    response = call("POST", "/api/authoring/sql/check", shared(), json={"draft": a_draft()})
+    response = call("POST", "/api/authoring/sql/check", shared(), json=as_body(a_draft()))
     assert response.status_code == 200, response.text
     body = response.json()
     assert body["ok"] is True
@@ -131,7 +163,7 @@ def test_check_runs_the_solution_and_returns_its_rows():
 def test_check_refuses_columns_out_of_brief_order():
     draft = a_draft()
     draft["solution"] = "SELECT amount, order_id FROM orders"
-    response = call("POST", "/api/authoring/sql/check", shared(), json={"draft": draft})
+    response = call("POST", "/api/authoring/sql/check", shared(), json=as_body(draft))
     assert response.status_code == 422
     assert "the brief lists" in response.json()["detail"]["problems"][0]
 
@@ -139,13 +171,13 @@ def test_check_refuses_columns_out_of_brief_order():
 def test_check_reports_a_solution_that_reads_another_table():
     draft = a_draft()
     draft["solution"] = "SELECT customer_id FROM customers"
-    response = call("POST", "/api/authoring/sql/check", shared(), json={"draft": draft})
+    response = call("POST", "/api/authoring/sql/check", shared(), json=as_body(draft))
     assert response.status_code == 422
 
 
 def test_save_is_refused_on_the_server(monkeypatch):
     monkeypatch.delenv("CHALKLINE_AUTHORING_WRITE", raising=False)
-    response = call("POST", "/api/authoring/sql/save", shared(), json={"draft": a_draft()})
+    response = call("POST", "/api/authoring/sql/save", shared(), json=as_body(a_draft()))
     assert response.status_code == 403
 
 
@@ -164,7 +196,7 @@ def test_save_writes_both_files_in_their_layout(monkeypatch, tmp_path):
     monkeypatch.setenv("CHALKLINE_AUTHORING_WRITE", "1")
 
     draft = a_draft()
-    response = call("POST", "/api/authoring/sql/save", shared(), json={"draft": draft})
+    response = call("POST", "/api/authoring/sql/save", shared(), json=as_body(draft))
     assert response.status_code == 200, response.text
     assert response.json()["saved"] == draft["id"]
 
@@ -177,14 +209,14 @@ def test_save_writes_both_files_in_their_layout(monkeypatch, tmp_path):
     assert (tmp_path / f"{draft['id']}.yaml").exists()
     assert response.json()["interviews_init_ok"] is True
 
-    again = call("POST", "/api/authoring/sql/save", shared(), json={"draft": draft})
+    again = call("POST", "/api/authoring/sql/save", shared(), json=as_body(draft))
     assert again.status_code == 422  # the id is now taken
 
 
 def test_draft_is_not_mutated_by_checks():
     draft = a_draft()
     before = copy.deepcopy(draft)
-    call("POST", "/api/authoring/sql/check", shared(), json={"draft": draft})
+    call("POST", "/api/authoring/sql/check", shared(), json=as_body(draft))
     assert draft == before
 
 
@@ -246,3 +278,38 @@ def test_yaml_syntax_errors_say_so(tmp_path):
     path.write_text("id: [unclosed\n", encoding="utf-8")
     with pytest.raises(ValueError, match="not valid YAML"):
         authoring.load_file(path)
+
+
+def test_parse_reads_the_yaml_into_a_draft():
+    response = call("POST", "/api/authoring/sql/parse", shared(), json=as_body(a_draft()))
+    assert response.status_code == 200, response.text
+    draft = response.json()["draft"]
+    assert draft["id"] == "test-authoring-orders"
+    assert draft["brief"]["en"]["returns"] == [
+        ["order_id", "The order."],
+        ["amount", "Its amount."],
+    ]
+
+
+def test_run_gives_a_learner_query_the_sample_rows():
+    response = call(
+        "POST",
+        "/api/authoring/sql/run",
+        shared(),
+        json={"yaml": as_yaml(a_draft()), "sql": "SELECT order_id FROM orders LIMIT 3"},
+    )
+    assert response.status_code == 200, response.text
+    body = response.json()
+    assert body["columns"] == ["order_id"]
+    assert body["row_count"] == 3
+
+
+def test_run_reports_a_query_error_with_its_message():
+    response = call(
+        "POST",
+        "/api/authoring/sql/run",
+        shared(),
+        json={"yaml": as_yaml(a_draft()), "sql": "SELECT no_such_column FROM orders"},
+    )
+    assert response.status_code == 422
+    assert response.json()["detail"]["problems"]

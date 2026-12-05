@@ -21,6 +21,10 @@ kết quả, rồi bấm **Lưu** để ghi vào hai file JSON trên máy local.
   File YAML là nguồn; `scripts/author_sql.py check <file>` kiểm tra đúng như trang tác giả, và
   `save` (chỉ local, tên file phải là `<id>.yaml`) thêm vào `catalog.json` và `briefs.json`.
   Khóa lạ bị báo lỗi thay vì bỏ qua. `returns` là danh sách `{column, description}`.
+- **Trang gồm hai phần** (2026-12-06, bạn yêu cầu): bên trái là nội dung file YAML (mở file hoặc
+  dán, sửa trực tiếp); bên phải là đề như học viên thấy, có ô SQL và nút Chạy thử (`POST
+  /api/authoring/sql/run`) chạy câu SQL trên dữ liệu mẫu. Không còn form. Kiểm tra lời giải và
+  Lưu đều nhận YAML thô; lưu ghi đúng văn bản tác giả viết.
 - **Không dùng terminal** (2026-12-06, bạn duyệt): kéo file YAML vào trang tác giả, trang điền
   form qua `POST /api/authoring/sql/parse`, bấm Kiểm tra rồi Lưu. Lưu trên máy local ghi file
   YAML (từ nháp, không từ bản gốc), ghi hai file JSON, rồi chạy `interviews-init`.

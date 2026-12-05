@@ -1,7 +1,8 @@
-"""The SQL authoring API (spec 068): list the data sets, check a draft problem, save it.
+"""The SQL authoring API (spec 068). The page sends the problem's YAML text; the server reads it,
+checks it, runs SQL against its sample data, and (local only) saves it.
 
-Only authors (see authoring.is_author) reach these routes. Checking writes nothing; saving
-writes the two repository files, and only when CHALKLINE_AUTHORING_WRITE=1 on a local machine.
+Only authors (see authoring.is_author) reach these routes. Checking and running write nothing;
+saving writes the YAML file and the two JSON entries when CHALKLINE_AUTHORING_WRITE=1.
 """
 
 import json
@@ -36,6 +37,16 @@ def _existing_ids() -> set[str]:
     }
     ids |= set(json.loads(authoring.BRIEFS.read_text(encoding="utf-8"))["briefs"])
     return ids
+
+
+def _draft(text: str) -> dict:
+    """The YAML text as a draft; a file that is not a problem is a 422 with the reason."""
+    try:
+        return authoring.from_document(yaml.safe_load(text))
+    except yaml.YAMLError as error:
+        raise HTTPException(422, {"problems": [f"not valid YAML: {error}"]}) from error
+    except ValueError as error:
+        raise HTTPException(422, {"problems": [str(error)]}) from error
 
 
 def check_draft(draft: dict) -> dict:
@@ -78,12 +89,13 @@ def check_draft(draft: dict) -> dict:
     }
 
 
-class Draft(BaseModel):
-    draft: dict
-
-
 class Text(BaseModel):
     yaml: str
+
+
+class Query(BaseModel):
+    yaml: str
+    sql: str
 
 
 @router.get("/tables")
@@ -102,40 +114,56 @@ def data_sets(request: Request):
     }
 
 
-@router.post("/check")
-def check(body: Draft, request: Request):
-    _author(request)
-    return {"ok": True, **check_draft(body.draft)}
-
-
 @router.post("/parse")
 def parse(body: Text, request: Request):
-    """A problem file's text (YAML) as the draft the form shows. Nothing is written."""
+    """The YAML as a draft (what the page shows). Nothing is run or written."""
     _author(request)
+    return {"draft": _draft(body.yaml)}
+
+
+@router.post("/check")
+def check(body: Text, request: Request):
+    _author(request)
+    return {"ok": True, **check_draft(_draft(body.yaml))}
+
+
+@router.post("/run")
+def run(body: Query, request: Request):
+    """Run a learner's SQL against the problem's sample data, as a learner's run would."""
+    _author(request)
+    draft = _draft(body.yaml)
+    case = {"id": draft["id"], "tables": list(draft["tables"])}
     try:
-        doc = yaml.safe_load(body.yaml)
-        draft = authoring.from_document(doc)
-    except yaml.YAMLError as error:
-        raise HTTPException(422, {"problems": [f"not valid YAML: {error}"]}) from error
-    except ValueError as error:
+        compiled = interview_api.ENGINES["duckdb"].compile(body.sql, case)
+        columns, rows, truncated = interview_api.run_on(interview_api.sample_tables(case), compiled)
+    except HTTPException as error:
+        detail = error.detail
+        message = detail.get("message") if isinstance(detail, dict) else detail
+        raise HTTPException(422, {"problems": [str(message)]}) from error
+    except Exception as error:
         raise HTTPException(422, {"problems": [str(error)]}) from error
-    return {"draft": draft}
+    return {
+        "columns": list(columns),
+        "rows": [list(row) for row in rows[:PREVIEW_ROWS]],
+        "row_count": len(rows),
+        "truncated": bool(truncated),
+    }
 
 
 @router.post("/save")
-def save(body: Draft, request: Request):
-    """Local only: write the YAML file and the two JSON entries, then compute the expected
-    outputs (interviews-init). The YAML file is the source; a later save of the same id is
-    refused because the id is taken."""
+def save(body: Text, request: Request):
+    """Local only: write the YAML text as the author wrote it, the two JSON entries, then
+    compute the expected outputs (interviews-init). A saved id cannot be saved again."""
     _author(request)
     if not authoring.writes_enabled():
         raise HTTPException(403, "Saving works on the local machine only")
-    check_draft(body.draft)
-    path = authoring.YAML_DIR / f"{body.draft['id']}.yaml"
+    draft = _draft(body.yaml)
+    check_draft(draft)
+    path = authoring.YAML_DIR / f"{draft['id']}.yaml"
     if path.exists():
         raise HTTPException(422, {"problems": [f"{path.name} already exists"]})
-    path.write_text(authoring.dump_yaml(body.draft), encoding="utf-8")
-    authoring.write_draft(body.draft)
+    path.write_text(body.yaml, encoding="utf-8")
+    authoring.write_draft(draft)
     report = subprocess.run(
         [sys.executable, str(ROOT / "scripts/check_interview_briefs.py")],
         capture_output=True,
@@ -143,15 +171,9 @@ def save(body: Draft, request: Request):
         timeout=120,
         check=False,
     )
-    init = subprocess.run(
-        INTERVIEWS_INIT,
-        capture_output=True,
-        text=True,
-        timeout=900,
-        check=False,
-    )
+    init = subprocess.run(INTERVIEWS_INIT, capture_output=True, text=True, timeout=900, check=False)
     return {
-        "saved": body.draft["id"],
+        "saved": draft["id"],
         "file": path.name,
         "brief_check": report.stdout[-2000:],
         "brief_check_ok": report.returncode == 0,

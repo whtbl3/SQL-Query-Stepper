@@ -1,126 +1,159 @@
-/* The SQL authoring page (spec 068). Plain and functional: a form for the owner, not a
- * learner screen, so it takes the app's tokens and nothing decorative. */
+/* The SQL authoring page (spec 068): the problem file on the left, the learner's view on the
+ * right. Plain and functional, in the app's tokens. */
 .author-sql {
-  max-width: 960px;
+  max-width: 1200px;
   margin: 0 auto;
   padding: 24px 16px 64px;
   display: grid;
-  gap: 20px;
+  gap: 16px;
 }
 .author-sql h1 {
   margin: 0;
   font-size: 1.5rem;
 }
 .author-sql h2 {
-  margin: 0 0 8px;
-  font-size: 1.05rem;
+  margin: 0;
+  font-size: 1rem;
 }
-.author-sql label {
-  display: grid;
-  gap: 4px;
-  font-size: 0.9rem;
+.author-sql h3 {
+  margin: 0 0 4px;
+  font-size: 1.2rem;
 }
-.author-sql label.author-check {
+.author-top {
   display: flex;
   align-items: center;
-  gap: 6px;
-  align-self: end;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
 }
-.author-sql input,
-.author-sql select,
+.author-file {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.9rem;
+}
+.author-split {
+  display: grid;
+  grid-template-columns: minmax(300px, 1fr) minmax(0, 1.3fr);
+  gap: 16px;
+  align-items: start;
+}
+@media (max-width: 860px) {
+  .author-split {
+    grid-template-columns: 1fr;
+  }
+}
+.author-pane {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+.author-pane-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.author-sql .author-yaml,
 .author-sql textarea {
-  font: inherit;
-  padding: 6px 8px;
+  font-family: var(--mono, ui-monospace, monospace);
+  font-size: 0.85rem;
+  line-height: 1.5;
+  min-height: 560px;
+  padding: 10px;
   border: 1px solid var(--line, #243149);
   border-radius: 6px;
   background: var(--card, #111c30);
   color: inherit;
+  resize: vertical;
+  white-space: pre;
+  tab-size: 2;
 }
-.author-sql .author-code {
-  font-family: var(--mono, ui-monospace, monospace);
-  font-size: 0.85rem;
-}
-.author-sql .author-row {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: 12px;
-}
-.author-sql fieldset {
-  display: grid;
-  gap: 10px;
-  border: 1px solid var(--line, #243149);
-  border-radius: 8px;
-  padding: 12px;
-}
-.author-sql .author-tables {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-  display: grid;
-}
-.author-sql .author-muted,
-.author-sql .author-hint {
-  color: var(--muted, #9ba9bf);
-  font-size: 0.85rem;
-}
-.author-sql .author-actions {
+.author-lang {
   display: flex;
-  gap: 10px;
+  gap: 4px;
 }
 .author-sql button {
   font: inherit;
-  padding: 8px 16px;
+  padding: 6px 12px;
   border-radius: 6px;
   border: 1px solid var(--line, #243149);
   background: var(--raised, #1a273e);
   color: inherit;
   cursor: pointer;
 }
+.author-sql button[aria-pressed="true"] {
+  border-color: var(--accent, #3bc8ff);
+}
 .author-sql button:disabled {
   opacity: 0.5;
   cursor: not-allowed;
 }
-.author-sql .author-problems {
+.author-preview {
+  display: grid;
+  gap: 10px;
+}
+.author-preview ul {
   margin: 0;
   padding-left: 20px;
-  color: #ff8a8a;
 }
-.author-sql .author-result {
-  overflow-x: auto;
-  max-height: 320px;
-  overflow-y: auto;
-}
-.author-sql .author-result table {
-  border-collapse: collapse;
+.author-muted {
+  color: var(--muted, #9ba9bf);
   font-size: 0.85rem;
+  margin: 0;
 }
-.author-sql .author-result th,
-.author-sql .author-result td {
+.author-returns {
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+.author-returns th,
+.author-returns td {
   border: 1px solid var(--line, #243149);
   padding: 4px 8px;
   text-align: left;
 }
-.author-sql .author-saved {
+.author-editor {
+  min-height: 180px;
+  border: 1px solid var(--line, #243149);
+  border-radius: 6px;
+  overflow: hidden;
+}
+.author-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.author-problems {
+  margin: 0;
+  padding-left: 20px;
+  color: #ff8a8a;
+}
+.author-result {
+  overflow: auto;
+  max-height: 260px;
+}
+.author-result table {
+  border-collapse: collapse;
+  font-size: 0.85rem;
+}
+.author-result th,
+.author-result td {
+  border: 1px solid var(--line, #243149);
+  padding: 4px 8px;
+  text-align: left;
+}
+.author-saved {
   white-space: pre-wrap;
   padding: 12px;
   border-radius: 6px;
   background: var(--card, #111c30);
 }
-.author-sql .author-reset {
-  justify-self: start;
+.author-sql fieldset.author-lang {
+  border: 0;
+  padding: 0;
+  margin: 0;
 }
-.author-sql .author-drop {
-  border: 1px dashed var(--line, #243149);
-  border-radius: 8px;
-  padding: 14px;
-}
-/* The table list: one row per table, checkbox beside its name (the generic label is a grid). */
-.author-sql .author-tables {
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-  gap: 8px 16px;
-}
-.author-sql .author-tables label {
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
+.author-sql fieldset.author-lang legend {
+  float: left;
+  margin-right: 8px;
+  padding: 0;
 }

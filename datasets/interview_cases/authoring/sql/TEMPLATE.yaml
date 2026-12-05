@@ -1,27 +1,37 @@
-# Copy to <id>.yaml. Check it, then save it on the author page (or: scripts/author_sql.py check <file>).
-id: example-orders-amounts
-difficulty: Easy
-minutes: 10
-topic: Basics
-tables: [orders]
-ordered: false
+# Đề SQL phỏng vấn. Trừ starter, mọi khóa đều bắt buộc.
+
+id: example-orders-amounts          # chữ thường, số, gạch ngang; id đã có thì không lưu được
+difficulty: Easy                    # Easy | Medium | Hard
+minutes: 10                         # từ 5 đến 60
+topic: Basics                       # nhóm trong thư viện
+tables: [orders]                    # bảng có sẵn: customers, daily_metrics, employees, events,
+                                    # logins, orders, payments
+ordered: false                      # true nếu thứ tự các dòng là một phần của đáp án
+
 title: {vi: Số tiền từng đơn, en: Amount of each order}
-prompt:
+
+prompt:                             # đề bài học viên đọc
   vi: Liệt kê mã đơn và số tiền của mọi đơn.
   en: List the order id and the amount of every order.
-brief:
+
+brief:                              # khung trả lời: đúng các cột này, đúng thứ tự
   vi:
-    goal: [Bộ phận tài chính cần danh sách đơn và số tiền.]
-    returns:
+    goal: [Bộ phận tài chính cần danh sách đơn và số tiền.]   # mỗi mục một câu
+    returns:                        # cột trả về: tên và mô tả
       - {column: order_id, description: Mã đơn.}
       - {column: amount, description: Số tiền của đơn.}
-    rules: [Không cần sắp xếp kết quả.]
+    rules: [Không cần sắp xếp kết quả.]                       # quy tắc, nêu rõ thứ tự dòng
   en:
     goal: [Finance needs each order and its amount.]
     returns:
       - {column: order_id, description: The order.}
       - {column: amount, description: Its amount.}
     rules: [No particular row order.]
-solution: |
+
+solution: |                         # lời giải mẫu; hệ thống chạy nó trên dữ liệu mẫu để kiểm tra
   SELECT order_id, amount
   FROM orders
+
+starter: |                          # không bắt buộc: chữ có sẵn trong ô SQL của học viên
+  SELECT *
+  FROM orders;
