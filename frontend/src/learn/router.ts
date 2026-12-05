@@ -27,7 +27,9 @@ export type Route =
     }
   | { name: "sandbox" }
   | { name: "pricing" }
-  | { name: "profile" };
+  | { name: "profile" }
+  /** Authoring a problem (spec 068): #/author/sql, for the authors only (the server checks). */
+  | { name: "author" };
 
 /** The sandbox has a path of its own (`/sandbox`), so opening it always loads the page;
  *  the learning screens are hash routes on `/`. Anything unknown is Home. */
@@ -40,7 +42,13 @@ const GROUP_TABS = ["concepts", "questions", "practice", "cases"] as const;
 export function parseRoute(hash: string, pathname = "/"): Route {
   const route = parseRouteAll(hash, pathname);
   if (!INTERVIEWS_ONLY) return route;
-  if (route.name === "sandbox" || route.name === "profile" || route.name === "system") return route;
+  if (
+    route.name === "sandbox" ||
+    route.name === "profile" ||
+    route.name === "system" ||
+    route.name === "author"
+  )
+    return route;
   if (route.name === "practice" && route.area !== "data-engineer") return route;
   return { name: "practice", area: "interviews" };
 }
@@ -58,6 +66,7 @@ function parseRouteAll(hash: string, pathname = "/"): Route {
     .map(decodeURIComponent);
   if (parts[0] === "sandbox") return { name: "sandbox" };
   if (parts[0] === "pricing") return { name: "pricing" };
+  if (parts[0] === "author") return { name: "author" };
   if (parts[0] === "system") {
     const section = SYSTEM_SECTIONS.find((id) => id === parts[1]) ?? "roadmap";
     if (!parts[2]) return { name: "system", section };
@@ -113,6 +122,8 @@ export function hrefOf(route: Route): string {
       return "/#/";
     case "pricing":
       return "/#/pricing";
+    case "author":
+      return "/#/author/sql";
     case "profile":
       return "/#/profile";
     case "system":

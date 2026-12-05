@@ -1,0 +1,179 @@
+"""Spec 068: authoring SQL problems. Who may author, what a draft must hold, checking and saving."""
+
+import asyncio
+import copy
+import json
+import shutil
+
+import httpx
+import pytest
+
+from sqlstepper import auth, authoring, interview_api, premium
+from sqlstepper.app import app
+
+
+@pytest.fixture(autouse=True)
+def fresh(monkeypatch):
+    auth.reset()
+    premium.reset()
+    monkeypatch.delenv("CHALKLINE_OWNER_EMAILS", raising=False)
+    monkeypatch.delenv("CHALKLINE_AUTHORING_WRITE", raising=False)
+
+
+def call(method, path, cookies=None, **kwargs):
+    async def go():
+        transport = httpx.ASGITransport(app=app)
+        async with httpx.AsyncClient(
+            transport=transport, base_url="http://test", cookies=cookies or {}
+        ) as client:
+            return await client.request(method, path, **kwargs)
+
+    return asyncio.run(go())
+
+
+def shared():
+    return {auth.COOKIE: auth.open_session("admin")}
+
+
+def learner(monkeypatch):
+    user = auth.google_user("sub-lan", "lan@example.com", "Lan")
+    return {auth.COOKIE: auth.open_session("Lan", user)}
+
+
+def a_draft():
+    """A valid draft on the orders table: every returned column is in the brief, in order."""
+    returns_en = [["order_id", "The order."], ["amount", "Its amount."]]
+    returns_vi = [["order_id", "Đơn hàng."], ["amount", "Số tiền của đơn."]]
+    return {
+        "id": "test-authoring-orders",
+        "title": {"vi": "Thử nghiệm", "en": "Trial"},
+        "prompt": {"vi": "Liệt kê đơn và số tiền.", "en": "List orders and amounts."},
+        "brief": {
+            "vi": {
+                "goal": ["Liệt kê đơn."],
+                "returns": returns_vi,
+                "rules": ["Không sắp xếp."],
+            },
+            "en": {
+                "goal": ["List orders."],
+                "returns": returns_en,
+                "rules": ["No particular order."],
+            },
+        },
+        "difficulty": "Easy",
+        "minutes": 10,
+        "topic": "Basics",
+        "tables": ["orders"],
+        "ordered": False,
+        "solution": "SELECT order_id, amount FROM orders",
+        "hints": {"vi": ["Chọn hai cột."], "en": ["Select two columns."]},
+    }
+
+
+def test_draft_passes_and_reports_each_gap():
+    tables = interview_api.catalog()["tables"]
+    assert authoring.draft_problems(a_draft(), tables, set()) == []
+
+    broken = a_draft()
+    broken["title"] = {"en": "Trial"}
+    broken["minutes"] = 99
+    broken["tables"] = ["no_such_table"]
+    broken["id"] = "Bad Id"
+    problems = authoring.draft_problems(broken, tables, set())
+    assert any("title.vi" in item for item in problems)
+    assert any("minutes" in item for item in problems)
+    assert any("no_such_table" in item for item in problems)
+    assert any(item.startswith("id:") for item in problems)
+
+
+def test_an_id_already_used_is_refused():
+    tables = interview_api.catalog()["tables"]
+    problems = authoring.draft_problems(a_draft(), tables, {"test-authoring-orders"})
+    assert problems == ["id test-authoring-orders is already used"]
+
+
+def test_only_authors_are_authors(monkeypatch):
+    assert authoring.is_author(auth.Account("admin", None)) is True
+    monkeypatch.setenv("CHALKLINE_OWNER_EMAILS", "owner@example.com")
+    owner = auth.google_user("sub-owner", "owner@example.com", "Owner")
+    other = auth.google_user("sub-other", "other@example.com", "Other")
+    assert authoring.is_author(auth.Account("Owner", owner)) is True
+    assert authoring.is_author(auth.Account("Other", other)) is False
+    assert authoring.is_author(None) is False
+
+
+def test_learners_get_403_on_every_authoring_route(monkeypatch):
+    cookies = learner(monkeypatch)
+    assert call("GET", "/api/authoring/sql/tables", cookies).status_code == 403
+    assert call("POST", "/api/authoring/sql/check", cookies, json={"draft": {}}).status_code == 403
+    assert call("POST", "/api/authoring/sql/save", cookies, json={"draft": {}}).status_code == 403
+
+
+def test_the_data_sets_list_their_columns():
+    body = call("GET", "/api/authoring/sql/tables", shared()).json()
+    names = {table["name"] for table in body["tables"]}
+    assert "orders" in names
+    orders = next(table for table in body["tables"] if table["name"] == "orders")
+    column_names = [name for name, _ in orders["columns"]]
+    assert "amount" in column_names and "order_id" in column_names
+
+
+def test_check_runs_the_solution_and_returns_its_rows():
+    response = call("POST", "/api/authoring/sql/check", shared(), json={"draft": a_draft()})
+    assert response.status_code == 200, response.text
+    body = response.json()
+    assert body["ok"] is True
+    assert body["columns"] == ["order_id", "amount"]
+    assert body["row_count"] > 0
+
+
+def test_check_refuses_columns_out_of_brief_order():
+    draft = a_draft()
+    draft["solution"] = "SELECT amount, order_id FROM orders"
+    response = call("POST", "/api/authoring/sql/check", shared(), json={"draft": draft})
+    assert response.status_code == 422
+    assert "the brief lists" in response.json()["detail"]["problems"][0]
+
+
+def test_check_reports_a_solution_that_reads_another_table():
+    draft = a_draft()
+    draft["solution"] = "SELECT customer_id FROM customers"
+    response = call("POST", "/api/authoring/sql/check", shared(), json={"draft": draft})
+    assert response.status_code == 422
+
+
+def test_save_is_refused_on_the_server(monkeypatch):
+    monkeypatch.delenv("CHALKLINE_AUTHORING_WRITE", raising=False)
+    response = call("POST", "/api/authoring/sql/save", shared(), json={"draft": a_draft()})
+    assert response.status_code == 403
+
+
+def test_save_writes_both_files_in_their_layout(monkeypatch, tmp_path):
+    catalog = tmp_path / "catalog.json"
+    briefs = tmp_path / "briefs.json"
+    shutil.copy(authoring.CATALOG, catalog)
+    shutil.copy(authoring.BRIEFS, briefs)
+    monkeypatch.setattr(authoring, "CATALOG", catalog)
+    monkeypatch.setattr(authoring, "BRIEFS", briefs)
+    monkeypatch.setenv("CHALKLINE_AUTHORING_WRITE", "1")
+
+    draft = a_draft()
+    response = call("POST", "/api/authoring/sql/save", shared(), json={"draft": draft})
+    assert response.status_code == 200, response.text
+    assert response.json()["saved"] == draft["id"]
+
+    saved_case = next(c for c in json.loads(catalog.read_text())["cases"] if c["id"] == draft["id"])
+    assert saved_case["solution"].strip() == draft["solution"]
+    assert "expected" not in saved_case  # interviews-init computes it
+    saved_brief = json.loads(briefs.read_text())["briefs"][draft["id"]]
+    assert [column for column, _ in saved_brief["en"]["returns"]] == ["order_id", "amount"]
+
+    again = call("POST", "/api/authoring/sql/save", shared(), json={"draft": draft})
+    assert again.status_code == 422  # the id is now taken
+
+
+def test_draft_is_not_mutated_by_checks():
+    draft = a_draft()
+    before = copy.deepcopy(draft)
+    call("POST", "/api/authoring/sql/check", shared(), json={"draft": draft})
+    assert draft == before

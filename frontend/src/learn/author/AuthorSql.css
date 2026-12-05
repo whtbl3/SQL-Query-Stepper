@@ -1,0 +1,112 @@
+/* The SQL authoring page (spec 068). Plain and functional: a form for the owner, not a
+ * learner screen, so it takes the app's tokens and nothing decorative. */
+.author-sql {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 24px 16px 64px;
+  display: grid;
+  gap: 20px;
+}
+.author-sql h1 {
+  margin: 0;
+  font-size: 1.5rem;
+}
+.author-sql h2 {
+  margin: 0 0 8px;
+  font-size: 1.05rem;
+}
+.author-sql label {
+  display: grid;
+  gap: 4px;
+  font-size: 0.9rem;
+}
+.author-sql label.author-check {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  align-self: end;
+}
+.author-sql input,
+.author-sql select,
+.author-sql textarea {
+  font: inherit;
+  padding: 6px 8px;
+  border: 1px solid var(--line, #243149);
+  border-radius: 6px;
+  background: var(--card, #111c30);
+  color: inherit;
+}
+.author-sql .author-code {
+  font-family: var(--mono, ui-monospace, monospace);
+  font-size: 0.85rem;
+}
+.author-sql .author-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px;
+}
+.author-sql fieldset {
+  display: grid;
+  gap: 10px;
+  border: 1px solid var(--line, #243149);
+  border-radius: 8px;
+  padding: 12px;
+}
+.author-sql .author-tables {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 6px;
+}
+.author-sql .author-muted,
+.author-sql .author-hint {
+  color: var(--muted, #9ba9bf);
+  font-size: 0.85rem;
+}
+.author-sql .author-actions {
+  display: flex;
+  gap: 10px;
+}
+.author-sql button {
+  font: inherit;
+  padding: 8px 16px;
+  border-radius: 6px;
+  border: 1px solid var(--line, #243149);
+  background: var(--raised, #1a273e);
+  color: inherit;
+  cursor: pointer;
+}
+.author-sql button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.author-sql .author-problems {
+  margin: 0;
+  padding-left: 20px;
+  color: #ff8a8a;
+}
+.author-sql .author-result {
+  overflow-x: auto;
+  max-height: 320px;
+  overflow-y: auto;
+}
+.author-sql .author-result table {
+  border-collapse: collapse;
+  font-size: 0.85rem;
+}
+.author-sql .author-result th,
+.author-sql .author-result td {
+  border: 1px solid var(--line, #243149);
+  padding: 4px 8px;
+  text-align: left;
+}
+.author-sql .author-saved {
+  white-space: pre-wrap;
+  padding: 12px;
+  border-radius: 6px;
+  background: var(--card, #111c30);
+}
+.author-sql .author-reset {
+  justify-self: start;
+}

@@ -24,6 +24,7 @@ from sqlstepper.system_design_api import router as system_router
 from sqlstepper.engine import Engine, ParsedTable, TableError
 from sqlstepper.exercise_api import router as exercise_router
 from sqlstepper.i18n import speaking
+from sqlstepper.authoring_api import router as authoring_router
 from sqlstepper.interview_api import router as interview_router
 from sqlstepper.markdown import MarkdownTableError, parse_markdown_tables
 from sqlstepper.pg_api import router as pg_router
@@ -49,6 +50,7 @@ app.include_router(quiz_router)
 app.include_router(python_router)
 app.include_router(exercise_router)
 app.include_router(interview_router)
+app.include_router(authoring_router)
 app.include_router(google_auth.router)
 app.include_router(premium_router)
 app.include_router(rewards_router)

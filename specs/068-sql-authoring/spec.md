@@ -1,0 +1,48 @@
+# Spec 068: Tạo đề SQL phỏng vấn
+
+Status: Approved · Chọn trong hội thoại, 2026-12-05: (1) đề lưu trong file JSON trong git;
+(2) tác giả là tài khoản admin và hai email owner; (3) làm SQL trước.
+
+## Vấn đề
+
+Thêm một đề SQL hiện nay phải tự viết hai mục trong `datasets/interview_cases/` (`catalog.json`
+và `briefs.json`), rồi chạy `interviews-init` và kiểm tra bằng `check_interview_briefs.py`.
+Không có chỗ nào trong ứng dụng để làm việc này.
+
+## Mục tiêu
+
+Tác giả soạn đề trên trang `#/author/sql`, bấm **Kiểm tra** để chạy lời giải mẫu và xem
+kết quả, rồi bấm **Lưu** để ghi vào hai file JSON trên máy local. Việc commit do tác giả làm.
+
+## Quyết định
+
+- **Tác giả** là tài khoản dùng chung (đăng nhập `admin`) hoặc tài khoản Google có email trong
+  `CHALKLINE_OWNER_EMAILS`. Cùng quy tắc với `premium.always()`. Mọi API ghi kiểm tra quyền ở
+  server; giao diện chỉ ẩn trang.
+- **Kiểm tra** (`POST /api/authoring/sql/check`) không ghi gì. Nó:
+  - kiểm tra đủ trường, id chưa dùng, mỗi bảng được chọn có trong bộ dữ liệu, tiêu đề, đề bài,
+    brief và gợi ý có cả tiếng Việt lẫn tiếng Anh;
+  - chạy lời giải mẫu trên dữ liệu mẫu của các bảng đã chọn (DuckDB, cùng bộ chạy với trang
+    luyện tập), bắt lỗi cú pháp và lỗi tham chiếu bảng ngoài danh sách;
+  - so tên cột kết quả với danh sách `returns` của brief, đúng thứ tự.
+- **Lưu** (`POST /api/authoring/sql/save`) chỉ hoạt động khi `CHALKLINE_AUTHORING_WRITE=1`, tức
+  trên máy local có git. Trên server, endpoint này trả 403. Lưu chạy lại toàn bộ kiểm tra rồi
+  thêm một mục vào `catalog.json` và một mục vào `briefs.json`. Mục `expected` không ghi tay:
+  tác giả chạy `datasets/sales_orders_v1/manage.sh interviews-init` để tính lại.
+- **Đề chưa lưu** không được giữ trên server. Bản nháp của form nằm trong trình duyệt.
+
+## Ngoài phạm vi (đợt này)
+
+- Đề Python và modeling (làm sau, theo cùng khuôn).
+- Sửa hoặc xóa đề đã có.
+- Xuất bản tự động lên server: việc đẩy code vẫn qua `deploy/push.sh`.
+
+## Acceptance criteria
+
+- [ ] Tài khoản không phải tác giả nhận 403 trên mọi endpoint `/api/authoring/*`.
+- [ ] Đề thiếu trường, trùng id, hoặc chọn bảng ngoài bộ dữ liệu bị từ chối với lý do cụ thể.
+- [ ] Lời giải lỗi cú pháp hoặc tham chiếu bảng ngoài danh sách báo đúng dòng.
+- [ ] Cột kết quả sai thứ tự so với brief bị báo, không lưu được.
+- [ ] Lưu trên server (không bật cờ) trả 403 và không ghi file.
+- [ ] Lưu trên local ghi đúng hai file, JSON hợp lệ, và `check_interview_briefs.py` không báo lỗi
+      cho đề mới sau khi `interviews-init` chạy.

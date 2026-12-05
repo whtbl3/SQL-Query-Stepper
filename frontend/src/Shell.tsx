@@ -19,6 +19,7 @@ import { Home } from "./learn/Home";
 import { PracticePage } from "./learn/PracticePage";
 import { ScreenError } from "./learn/ScreenError";
 import { SignIn } from "./learn/SignIn";
+import { AuthorSql } from "./learn/author/AuthorSql";
 import { needsSignIn, unitById } from "./learn/curriculum";
 import { emptyProgress, useProgress } from "./learn/progress";
 import { courseHref, useRoute } from "./learn/router";
@@ -136,6 +137,7 @@ export function Shell() {
             <Stepper />
           </Suspense>
         )}
+        {route.name === "author" && <AuthorSql />}
         {route.name === "home" && (
           <Home
             progress={progress}
