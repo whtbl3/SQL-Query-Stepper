@@ -1,11 +1,28 @@
 import { type ReactNode, createContext, useContext } from "react";
 
-export const PageActionsContext = createContext<ReactNode>(null);
+type PageControls = {
+  headerMenu: ReactNode;
+  toolbar: ReactNode;
+  account: ReactNode;
+};
 
-/** A slot in the current page's title or toolbar for the shared shell controls. */
-export function PageActions() {
+export const PageActionsContext = createContext<PageControls | null>(null);
+
+/** A slot in the current page for the shared shell controls. */
+export function PageActions({
+  placement = "header",
+  children,
+}: { placement?: "header" | "toolbar" | "account"; children?: ReactNode }) {
   const actions = useContext(PageActionsContext);
-  return actions ? <div className="shell-page-actions ui">{actions}</div> : null;
+  if (!actions) return null;
+  if (placement === "toolbar") return actions.toolbar;
+  return (
+    <div className="shell-page-actions ui">
+      {(placement === "header" || !actions.toolbar) && actions.headerMenu}
+      {children}
+      {actions.account}
+    </div>
+  );
 }
 
 export function PageTitleRow({ children }: { children: ReactNode }) {

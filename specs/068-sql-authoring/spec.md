@@ -29,6 +29,19 @@ kết quả, rồi bấm **Lưu** để ghi vào hai file JSON trên máy local.
   form qua `POST /api/authoring/sql/parse`, bấm Kiểm tra rồi Lưu. Lưu trên máy local ghi file
   YAML (từ nháp, không từ bản gốc), ghi hai file JSON, rồi chạy `interviews-init`.
 
+- **YAML thiết kế lại** (2026-12-05): `TEMPLATE.yaml` chia 5 nhóm có comment (thông tin chung,
+  đề bài, dữ liệu, chấm điểm, trợ giúp) và tự nó là một đề chạy được. `hints` và `explanation`
+  (danh sách câu, vi+en) thành bắt buộc vì trang Interviews đọc `hints[lang]` và API lời giải đọc
+  `explanation`. Thêm khóa không bắt buộc: `reference` (mặc định Chalkline), `tests` (test ẩn
+  `{name, data}`, data đủ mọi bảng, cho phép `rows: []`; Kiểm tra chạy lời giải trên từng test,
+  Lưu ghi `hidden_tests` kèm kết quả DuckDB, interviews-init tính lại trên PostgreSQL), `forbid`
+  (regex câu SQL không được chứa).
+- **Lời giải theo engine** (2026-12-07): một đề giữ `solution` làm lời giải SQL chuẩn để
+  sinh kết quả trên DuckDB. Khóa tùy chọn `solutions` chứa mã cho `postgres`, `sqlite`,
+  `pandas` hoặc `pyspark`. Khi kiểm tra và xuất bản, mỗi bản đã khai báo phải trả kết quả
+  đúng trên cùng dữ liệu mẫu và test ẩn bằng engine tương ứng. pandas và PySpark dùng tên
+  hàm hiển thị trong Studio. SQL Practice hiện **Show answer** theo engine học viên chọn.
+  Danh mục công khai chỉ trả danh sách engine có lời giải. Quyền mở đáp án áp dụng cho cả đề.
 - **Tác giả** là tài khoản dùng chung (đăng nhập `admin`) hoặc tài khoản Google có email trong
   `CHALKLINE_OWNER_EMAILS`. Cùng quy tắc với `premium.always()`. Mọi API ghi kiểm tra quyền ở
   server; giao diện chỉ ẩn trang.

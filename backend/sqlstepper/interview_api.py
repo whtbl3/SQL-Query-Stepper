@@ -44,7 +44,14 @@ BRIEFS = Path(__file__).resolve().parents[2] / "datasets/interview_cases/briefs.
 # only (2026-12-02), kept apart for the same reason: {"cases": {id: {"title", "pattern"}}}.
 TITLES_VI = Path(__file__).resolve().parents[2] / "datasets/interview_cases/titles_vi.json"
 PRIVATE = frozenset(
-    {"solution", "explanation", "explanation_blocks", "hidden_tests", "reference_tests"}
+    {
+        "solution",
+        "solutions",
+        "explanation",
+        "explanation_blocks",
+        "hidden_tests",
+        "reference_tests",
+    }
 )
 SLOTS = threading.BoundedSemaphore(4)
 # A run waits this long for a free slot before "busy" (2026-11-12: a class at once).
@@ -100,7 +107,9 @@ FUNCTIONS = frozenset(
 
 
 @lru_cache(maxsize=4)
-def load(local_stamps, briefs_stamp=None, expected_stamp=None, titles_stamp=None):
+def load(
+    local_stamps, briefs_stamp=None, expected_stamp=None, titles_stamp=None, catalog_stamp=None
+):
     data = json.loads(CATALOG.read_text())
     for path, stamp in local_stamps:
         if stamp is None:
@@ -175,7 +184,7 @@ def catalog():
             return None
 
     return load(
-        tuple(stamps), stamp(BRIEFS), stamp(interview_pg.EXPECTED), stamp(TITLES_VI)
+        tuple(stamps), stamp(BRIEFS), stamp(interview_pg.EXPECTED), stamp(TITLES_VI), stamp(CATALOG)
     )
 
 
@@ -357,6 +366,14 @@ def generated_tests(case):
     key = (case["id"], id(catalog()))
     if key in _generated:
         return _generated[key]
+    tests = build_generated_tests(case)
+    if len(_generated) > 256:
+        _generated.clear()
+    _generated[key] = tests
+    return tests
+
+
+def build_generated_tests(case):
     tests = []
     solution = case.get("solution")
     if solution and case.get("runnable", True) and case.get("gradable", True):
@@ -370,9 +387,6 @@ def generated_tests(case):
                 tests.append(
                     {"name": name, "tables": tables, "expected": {"columns": columns, "rows": rows}}
                 )
-    if len(_generated) > 256:
-        _generated.clear()
-    _generated[key] = tests
     return tests
 
 
@@ -423,7 +437,10 @@ def hidden_results(case, compiled, engine, session, reveal=False):
 
 
 def execute(case_id, sql, grade=False, engine_name="duckdb", reveal=False):
-    case = problem(case_id)
+    return execute_case(problem(case_id), sql, grade, engine_name, reveal)
+
+
+def execute_case(case, sql, grade=False, engine_name="duckdb", reveal=False, *, draft=False):
     if case.get("runnable") is False:
         raise HTTPException(400, "This problem has no runnable sample data")
     engine = ENGINES.get(engine_name)
@@ -440,7 +457,9 @@ def execute(case_id, sql, grade=False, engine_name="duckdb", reveal=False):
         raise HTTPException(429, "Runner is busy. Please try again shortly.")
     started = time.monotonic()
     try:
-        with engine.session() as session:
+        with (
+            engine.session(draft=True) if draft and engine.name == "postgres" else engine.session()
+        ) as session:
             sample = sample_tables(case)
             grading = grade and case.get("gradable", True)
             if hasattr(session, "prefetch"):  # one sandboxed process for every data set
@@ -553,7 +572,7 @@ def engine_types(case):
 
 
 # What a locked problem shows in the library (spec 063): what it is, not what it asks.
-LOCKED_KEYS = ("id", "title", "difficulty", "topic", "pattern", "minutes", "source")
+LOCKED_KEYS = ("id", "title", "difficulty", "topic", "pattern", "minutes", "source", "published_at")
 
 
 def locked(case: dict, request: Request) -> bool:
@@ -581,6 +600,7 @@ def list_cases(request: Request):
         cases.append(
             {
                 **{key: value for key, value in case.items() if key not in PRIVATE},
+                "answer_engines": list(case.get("solutions", {})),
                 "engine_types": engine_types(case),
                 # The function a pandas or PySpark answer defines (LeetCode's shape).
                 "entry": interview_engines.entry_name(case),
@@ -620,6 +640,7 @@ def solution(case_id: str, request: Request):
         )
     return {
         "sql": case["solution"],
+        "solutions": case.get("solutions", {}),
         "explanation": case["explanation"],
         "blocks": case.get("explanation_blocks"),
     }

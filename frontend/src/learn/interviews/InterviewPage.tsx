@@ -7,11 +7,7 @@ import { ExerciseSteps } from "../../content/ExerciseSteps";
 import { Instructions } from "../../content/Instructions";
 import { EngineBadge } from "../../content/LessonRenderer";
 import { PracticeStatusIcon } from "../../content/PracticeStatusIcon";
-import {
-  ExpectedOutputTable,
-  ResultComparison,
-  SampleRowsTable,
-} from "../../content/ResultComparison";
+import { ResultComparison } from "../../content/ResultComparison";
 import { Verdict } from "../../content/Verdict";
 import type { ExpectedOutput, QueryResult } from "../../content/adapters";
 import type { MarkdownNode } from "../../content/contract";
@@ -23,14 +19,16 @@ import { ChalkGate } from "../ChalkGate";
 import { ChalkIcon } from "../Dashboard";
 import { PageActions, PageTitleRow } from "../PageActions";
 import { type Earned, announceEarned, earnedText } from "../rewards";
+import { ProblemData } from "./ProblemData";
 import "../../content/practice-editor.css";
 import "../code-surface.css";
 import { ResetButton } from "../../content/ResetButton";
 import { FilterSelect } from "../FilterSelect";
+import { PythonCode } from "../PythonCode";
 import { SqlCode } from "../SqlCode";
 import { PROGRESS_SYNCED, keepsProgress, progressChanged } from "../cloud";
 import { PremiumGate } from "../premium/Premium";
-import { hrefOf } from "../router";
+import { hrefOf, isPythonProblem } from "../router";
 import { type Brief, BriefView } from "./Brief";
 import { type EngineInfo, EnginePicker } from "./EnginePicker";
 import {
@@ -43,11 +41,8 @@ import {
   useLibraryFilters,
 } from "./LibraryIndex";
 import { Md } from "./Md";
-import {
-  PythonInterviewLibrary,
-  PythonInterviewProblem,
-  isPythonProblem,
-} from "./PythonInterviews";
+import { NewProblemNotifications, orderNewProblems } from "./NewProblemNotifications";
+import { PythonInterviewLibrary, PythonInterviewProblem } from "./PythonInterviews";
 import { QueryPlan, planHint } from "./QueryPlan";
 import { RunProgress } from "./RunProgress";
 import { dfSuggestions, signatureHelp } from "./dfCompletions";
@@ -58,6 +53,7 @@ type Lang = "vi" | "en";
 type Text = Record<Lang, string>;
 interface Case {
   id: string;
+  published_at?: string;
   title: Text;
   prompt: Text;
   difficulty: "Easy" | "Medium" | "Hard";
@@ -81,6 +77,7 @@ interface Case {
   brief?: Brief;
   /** The engine the reference answer is written for. */
   reference_engine?: string;
+  answer_engines?: string[];
   /** The function a pandas or PySpark answer defines. */
   entry?: string;
   /** Premium (spec 063); locked when the viewer has no Premium: only its name comes. */
@@ -108,6 +105,7 @@ interface Catalog {
 }
 interface Solution {
   sql: string;
+  solutions?: Record<string, string>;
   explanation: Record<Lang, string[]>;
   blocks?: MarkdownNode[] | null;
 }
@@ -463,7 +461,6 @@ function CaseResults({
     </div>
   );
 }
-let request: Promise<Catalog> | null = null;
 
 /** A query that did not run: DuckDB's message, what kind it is and the line it points at. */
 class QueryError extends Error {
@@ -495,11 +492,7 @@ const titleOf = (item: Case, lang: ContentLang) =>
 const topicOf = (topic: string, lang: ContentLang) => (lang === "vi" && TOPIC_VI[topic]) || topic;
 
 function library() {
-  request ??= json<Catalog>("/api/interviews").catch((error) => {
-    request = null;
-    throw error;
-  });
-  return request;
+  return json<Catalog>("/api/interviews");
 }
 function stored(key: string, fallback: string) {
   try {
@@ -735,7 +728,8 @@ export function InterviewPage({ caseId }: { caseId?: string }) {
   const statusOf = (item: { id: string }): Status =>
     passed.includes(item.id) ? "solved" : startedSql(item.id) ? "started" : "todo";
   const needle = fold(query.trim());
-  const shown = catalog.cases.filter(
+  const { recent, newIds, ordered } = orderNewProblems(catalog.cases);
+  const shown = ordered.filter(
     (item) =>
       (!topic || item.topic === topic) &&
       (!difficulty || item.difficulty === difficulty) &&
@@ -760,6 +754,15 @@ export function InterviewPage({ caseId }: { caseId?: string }) {
       lang={ui}
       title={ui === "vi" ? "Phỏng vấn SQL" : copy.title}
       switcher={switcher}
+      headerAction={
+        <NewProblemNotifications
+          items={recent}
+          lang={ui}
+          titleOf={titleOf}
+          topicOf={topicOf}
+          onTopic={(topic) => updateFilters({ topic, query: "", difficulty: null, status: null })}
+        />
+      }
       items={shown}
       pageOffset={pageOffset}
       onPageOffsetChange={setPageOffset}
@@ -816,6 +819,7 @@ export function InterviewPage({ caseId }: { caseId?: string }) {
           ungraded={item.gradable === false ? copy.ungraded : undefined}
           difficulty={item.difficulty}
           locked={item.locked}
+          isNew={newIds.has(item.id)}
           status={statusOf(item)}
           lang={ui}
         />
@@ -1005,7 +1009,7 @@ function InterviewWorkspace({
   const [contentLang] = useContentLang();
   // SQL engines share one draft; each dataframe engine keeps its own (2026-11-26).
   const python = PYTHON_ENGINES.has(engine);
-  const hasAnswer = engine === "postgres";
+  const hasAnswer = engine === "postgres" || exercise.answer_engines?.includes(engine);
   const draftKey = python
     ? `chalkline.interviews.${engine}.${exercise.id}`
     : `chalkline.interviews.sql.${exercise.id}`;
@@ -1040,6 +1044,8 @@ function InterviewWorkspace({
   // The code changed since the run that failed: the error is old, its line may have moved.
   const [errorEdited, setErrorEdited] = useState(false);
   const [solution, setSolution] = useState<Solution | null>(null);
+  const solutionCode =
+    solution?.solutions?.[engine] ?? (engine === "postgres" ? solution?.sql : "");
   const [solutionError, setSolutionError] = useState("");
   const [loadingSolution, setLoadingSolution] = useState(false);
   const [answerOpen, setAnswerOpen] = useState(false);
@@ -1230,7 +1236,10 @@ function InterviewWorkspace({
             <span aria-hidden="true">/</span>
             <span>{topicOf(exercise.topic, contentLang)}</span>
           </nav>
-          <ProblemPicker exercise={exercise} catalog={catalog} lang={lang} />
+          <div className="workspace-title-row">
+            <PageActions placement="toolbar" />
+            <ProblemPicker exercise={exercise} catalog={catalog} lang={lang} />
+          </div>
         </div>
         <div className="shell-heading-end">
           <nav className="unit-back" aria-label={copy.back}>
@@ -1241,7 +1250,7 @@ function InterviewWorkspace({
               ← {copy.back}
             </a>
           </nav>
-          <PageActions />
+          <PageActions placement="account" />
         </div>
       </header>
       <div className="unit-body">
@@ -1295,91 +1304,17 @@ function InterviewWorkspace({
                           names={names}
                         />
                       )}
-                      {exercise.tables.length > 0 && (
-                        <div className="exercise-schema">
-                          {exercise.tables.map((name) => (
-                            <details key={name} open={exercise.tables.length === 1}>
-                              <summary>
-                                <span>{copy.table}</span> <code>{name}</code>
-                              </summary>
-                              <div className="result-scroll">
-                                <table>
-                                  <thead>
-                                    <tr>
-                                      <th scope="col">{copy.column}</th>
-                                      <th scope="col">{copy.type}</th>
-                                    </tr>
-                                  </thead>
-                                  <tbody>
-                                    {tableOf(name).columns.map(([column, type], index) => (
-                                      <tr key={column}>
-                                        <td>
-                                          <code>{column}</code>
-                                        </td>
-                                        <td className="exercise-schema-type">
-                                          {(
-                                            exercise.engine_types?.[engine]?.[name]?.[index] ?? type
-                                          ).toLowerCase()}
-                                        </td>
-                                      </tr>
-                                    ))}
-                                  </tbody>
-                                </table>
-                              </div>
-                            </details>
-                          ))}
-                        </div>
-                      )}
-                      {/* The sample rows come first (the input, then what to produce) and stay
-                          folded, as hints do: the data is a click away. */}
-                      <div className="exercise-hints">
-                        {exercise.tables.map((name) => (
-                          <details key={name} className="iv-sample">
-                            <summary>
-                              {copy.sample} · {name}
-                              <span className="iv-sample-count">
-                                {tableOf(name).rows.length}{" "}
-                                {tableOf(name).rows.length === 1 ? "row" : "rows"}
-                              </span>
-                            </summary>
-                            <SampleRowsTable
-                              title={name}
-                              columns={tableOf(name).columns.map(([column]) => column)}
-                              rows={tableOf(name).rows}
-                            />
-                          </details>
-                        ))}
-                      </div>
-                      {expected.columns.length > 0 && (
-                        // The brief's table never changes with a run: the comparison is in the cases.
-                        <ExpectedOutputTable expected={expected} />
-                      )}
-                      <div className="exercise-hints">
-                        {exercise.hint_blocks
-                          ? exercise.hint_blocks.map((nodes, index) => (
-                              <details key={String(index)}>
-                                <summary>
-                                  {exercise.hint_blocks?.length === 1
-                                    ? copy.hint
-                                    : `${copy.hint} ${index + 1}`}
-                                </summary>
-                                <Md nodes={nodes} />
-                              </details>
-                            ))
-                          : exercise.hints[lang].length > 0 && (
-                              <details>
-                                <summary>{copy.hint}</summary>
-                                {exercise.hints[lang].map((line) => (
-                                  <p key={line}>{line}</p>
-                                ))}
-                              </details>
-                            )}
-                      </div>
-                      {/* The answers are PostgreSQL (the committed ones run there too): other
-                          engines have none to show (2026-11-26). */}
+                      <ProblemData
+                        exercise={exercise}
+                        tableOf={tableOf}
+                        lang={lang}
+                        copy={copy}
+                        types={exercise.engine_types?.[engine]}
+                        expected={expected}
+                      />
                       {hasAnswer && (
                         <div className="exercise-answer iv-solution">
-                          {solution && answerOpen ? (
+                          {solution && solutionCode && answerOpen ? (
                             <>
                               <p className="exercise-answer-head">
                                 <span>{copy.answer}</span>
@@ -1388,7 +1323,7 @@ function InterviewWorkspace({
                                     type="button"
                                     className="btn btn-quiet btn-small"
                                     onClick={() => {
-                                      edit(solution.sql);
+                                      edit(solutionCode);
                                       // Straight back to the editor, ready to run or change it.
                                       card.current
                                         ?.querySelector<HTMLElement>(".cm-content")
@@ -1406,7 +1341,11 @@ function InterviewWorkspace({
                                   </button>
                                 </span>
                               </p>
-                              {solution.sql && <SqlCode code={solution.sql} />}
+                              {python ? (
+                                <PythonCode code={solutionCode} />
+                              ) : (
+                                <SqlCode code={solutionCode} />
+                              )}
                               {solution.blocks ? (
                                 <Md nodes={solution.blocks} />
                               ) : (
@@ -1436,7 +1375,7 @@ function InterviewWorkspace({
                               what="solution"
                               label={loadingSolution ? copy.loadingAnswer : copy.solution}
                               busy={loadingSolution}
-                              onOpen={() => (solution ? setAnswerOpen(true) : void reveal())}
+                              onOpen={() => (solutionCode ? setAnswerOpen(true) : void reveal())}
                             />
                           )}
                           {solutionError && <p className="meta">{solutionError}</p>}

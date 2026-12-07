@@ -4,7 +4,8 @@ Classic interview patterns, written for Chalkline in our own words: each problem
 and prints to stdout. `solution` is the reference program (private); `check`, when given, is a
 slower brute-force program that must agree with it on every input; `inputs` are the test
 inputs, the first being the public example. Expected outputs are computed by running the
-reference, never typed by hand."""
+reference, never typed by hand. Set optional `published_at` to an ISO 8601 timestamp with a
+time zone when first publishing a problem to show it in the new-problem notifications."""
 
 import random
 

@@ -10,6 +10,7 @@ export function LibraryIndex<T>({
   counts,
   tracksDrafts = true,
   switcher,
+  headerAction,
   ...table
 }: {
   lang: UiLang;
@@ -20,6 +21,7 @@ export function LibraryIndex<T>({
   onStatusChange: (status: Status | null) => void;
   tracksDrafts?: boolean;
   switcher: ReactNode;
+  headerAction?: ReactNode;
   items: readonly T[];
   renderRow: (item: T) => ReactNode;
   pageOffset: number;
@@ -33,7 +35,7 @@ export function LibraryIndex<T>({
             <h1>{title}</h1>
             <ProgressSummary lang={lang} counts={counts} tracksDrafts={tracksDrafts} />
           </div>
-          <PageActions />
+          <PageActions>{headerAction}</PageActions>
         </header>
         <div className="iv-library-tabs">{switcher}</div>
         <LibraryTable lang={lang} counts={counts} tracksDrafts={tracksDrafts} {...table} />
@@ -332,6 +334,7 @@ export function ProblemRow({
   ungraded,
   difficulty,
   locked,
+  isNew,
   status,
   lang,
 }: {
@@ -341,6 +344,7 @@ export function ProblemRow({
   ungraded?: string;
   difficulty: string;
   locked?: boolean;
+  isNew?: boolean;
   status: Status;
   lang: UiLang;
 }) {
@@ -357,6 +361,7 @@ export function ProblemRow({
             {title}
           </a>
           {locked && <span className="pm-lock">Premium</span>}
+          {isNew && <span className="iv-new-problem">New</span>}
         </span>
         <div className="iv-problem-details">
           <span className="iv-topic-inline" title={topic}>

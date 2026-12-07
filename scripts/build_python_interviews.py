@@ -188,6 +188,7 @@ def main() -> None:
         problems.append(
             {
                 "id": pid,
+                **({"published_at": p["published_at"]} if p.get("published_at") else {}),
                 "title": p["title"],
                 "topic": p["topic"],
                 "pattern": p["pattern"],

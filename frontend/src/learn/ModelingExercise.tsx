@@ -89,7 +89,10 @@ export function ModelingExercise({ slug }: { slug: string }) {
             <span aria-hidden="true">/</span>
             <span>{exercise.topic}</span>
           </nav>
-          <h1>{(lang === "en" && exercise.en?.title) || exercise.title}</h1>
+          <div className="workspace-title-row">
+            <PageActions placement="toolbar" />
+            <h1>{(lang === "en" && exercise.en?.title) || exercise.title}</h1>
+          </div>
         </div>
         <div className="shell-heading-end">
           <nav className="unit-back" aria-label="Library">
@@ -97,7 +100,7 @@ export function ModelingExercise({ slug }: { slug: string }) {
               ← Library
             </a>
           </nav>
-          <PageActions />
+          <PageActions placement="account" />
         </div>
       </header>
       <Workspace

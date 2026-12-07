@@ -75,12 +75,13 @@ export function PatternsHome({ view }: { view: "overview" | "library" }) {
   return (
     <main className="ui page sys-page sx-page px-page">
       <div className="sx-top">
+        <PageActions placement="toolbar" />
         <nav className="sx-crumbs" aria-label="Breadcrumb">
           <span>System Design</span>
           <span aria-hidden="true">/</span>
           <span aria-current="page">Patterns</span>
         </nav>
-        <PageActions />
+        <PageActions placement="account" />
       </div>
       <header className="px-head">
         <h1>{w.title}</h1>

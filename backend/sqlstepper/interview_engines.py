@@ -270,13 +270,13 @@ class Postgres:
         return tree.sql(dialect="postgres")
 
     @contextlib.contextmanager
-    def session(self):
+    def session(self, *, draft=False):
         try:
             connection = interview_pg.connect()
         except interview_pg.Unavailable as error:
             raise HTTPException(503, "PostgreSQL is not available right now") from error
         try:
-            yield _PgSession(connection)
+            yield _PgSession(connection, draft=draft)
         finally:
             connection.close()
 
@@ -295,13 +295,19 @@ class Postgres:
 
 
 class _PgSession:
-    def __init__(self, connection):
+    def __init__(self, connection, *, draft=False):
         self.connection = connection
+        self.draft = draft
 
     def run(self, tables, compiled):
-        columns, fetched = interview_pg.run(
-            self.connection, interview_pg.schema_of(tables), compiled, MAX_ROWS + 1
-        )
+        if self.draft:
+            columns, fetched = interview_pg.run_draft(
+                self.connection, tables, compiled, MAX_ROWS + 1
+            )
+        else:
+            columns, fetched = interview_pg.run(
+                self.connection, interview_pg.schema_of(tables), compiled, MAX_ROWS + 1
+            )
         rows, truncated = bounded(columns, fetched)
         return columns, rows, truncated
 
@@ -698,7 +704,9 @@ def _sail_nodes(text):
             continue
         depth = (len(line) - len(line.lstrip())) // 2
         name, _, detail = line.strip().partition(": ")
-        node = _plan_node(name.removesuffix("Exec") or name, [_short(detail, 240)] if detail else [])
+        node = _plan_node(
+            name.removesuffix("Exec") or name, [_short(detail, 240)] if detail else []
+        )
         while stack and stack[-1][0] >= depth:
             stack.pop()
         (stack[-1][1]["children"] if stack else roots).append(node)

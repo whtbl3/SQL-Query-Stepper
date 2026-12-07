@@ -59,6 +59,20 @@ solution: |
   GROUP BY c.name
   ORDER BY revenue DESC, c.name
 
+hints:
+  vi:
+    - Lọc status = 'paid' trước khi nhóm, để đơn hủy không vào số đơn lẫn doanh thu.
+  en:
+    - Filter status = 'paid' before grouping, so cancelled orders affect neither count nor revenue.
+
+explanation:
+  vi:
+    - JOIN để lấy tên khách, WHERE giữ đơn đã thanh toán, GROUP BY theo khách.
+    - Khách chỉ có đơn hủy (Chi) bị loại ngay ở WHERE nên không xuất hiện.
+  en:
+    - JOIN for the customer's name, WHERE keeps paid orders, GROUP BY the customer.
+    - A customer with only cancelled orders (Chi) is dropped by WHERE, so they do not appear.
+
 starter: |
   SELECT *
   FROM customers;

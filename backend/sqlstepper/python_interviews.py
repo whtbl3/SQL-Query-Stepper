@@ -16,6 +16,7 @@ from sqlstepper.quiz_grading import GradingError
 
 CATALOG = ROOT / "datasets" / "python_interviews" / "catalog.json"
 PRIVATE = ROOT / "private" / "grading" / "python-interviews"
+AUTHORED = PRIVATE.with_name("python-interviews-authored")
 
 
 # Vietnamese titles and pattern lines (2026-12-02), shared with the SQL problems.
@@ -50,7 +51,15 @@ def _catalog(stamp: int) -> dict:
 
 def catalog() -> dict:
     try:
-        return _catalog(_stamp())
+        base = _catalog(_stamp())
+        additions = [
+            json.loads(path.read_text(encoding="utf-8"))
+            for path in sorted(AUTHORED.glob("*/problem.json"))
+        ]
+        problems = [*base["problems"], *additions]
+        if len({problem["id"] for problem in problems}) != len(problems):
+            raise ValueError("Duplicate Python interview IDs")
+        return {**base, "problems": problems}
     except (OSError, ValueError, KeyError):
         raise GradingError(
             "CONTENT_INVALID", "The Python interview problems are not valid.", 503
@@ -58,7 +67,13 @@ def catalog() -> dict:
 
 
 def keys() -> dict[str, GradingFile]:
-    return load_python_keys(PRIVATE)
+    built = load_python_keys(PRIVATE)
+    return built | load_python_keys(AUTHORED) if AUTHORED.is_dir() else built
+
+
+def _folder(problem_id: str):
+    authored = AUTHORED / problem_id
+    return authored if authored.is_dir() else PRIVATE / problem_id
 
 
 def _index() -> dict:
@@ -83,7 +98,7 @@ def solution(problem_id: str) -> dict[str, str]:
     entry = key.exercises.get(problem_id) if key else None
     if not entry:
         raise GradingError("GRADING_DATA_INVALID", "The Python grading data is not valid.", 503)
-    code = (PRIVATE / problem_id / entry.reference_file).read_text(encoding="utf-8")
+    code = (_folder(problem_id) / entry.reference_file).read_text(encoding="utf-8")
     return {"code": code, "explanation": entry.explanation_en.summary}
 
 
@@ -117,7 +132,7 @@ def _function_parts(problem_id: str):
         raise GradingError("LESSON_NOT_FOUND", "Problem not found.", 404)
     key = keys().get(problem_id)
     entry = key.exercises.get(problem_id) if key else None
-    folder = PRIVATE / problem_id
+    folder = _folder(problem_id)
     try:
         driver = (folder / "driver.py").read_text(encoding="utf-8")
         meta = json.loads((folder / "calls.json").read_text(encoding="utf-8"))
@@ -216,5 +231,5 @@ def run_function(problem_id: str, code: str, submit: bool = False, reveal: bool 
 def function_solution(problem_id: str) -> dict[str, str]:
     """The reference function (not the hidden driver), with its explanation."""
     entry, _driver, _meta = _function_parts(problem_id)
-    code = (PRIVATE / problem_id / "reference_function.py").read_text(encoding="utf-8")
+    code = (_folder(problem_id) / "reference_function.py").read_text(encoding="utf-8")
     return {"code": code, "explanation": entry.explanation_en.summary}

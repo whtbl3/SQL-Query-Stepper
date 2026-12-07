@@ -132,13 +132,13 @@ def run(connection, schema, query, limit):
 # --- provisioning (administrator only) -----------------------------------------------------
 
 
-def _datasets():
+def _datasets(pending=None):
     """Every problem's data sets: [(case, name, tables)], the sample first."""
     from sqlstepper import interview_api
 
     found = []
     data = interview_api.catalog()
-    for case in data["cases"]:
+    for case in [*data["cases"], *([pending] if pending else [])]:
         # A problem without sample tables cannot run anywhere; one marked not runnable only
         # because DuckDB could not run its answer (sql-practice) is tried here.
         local = case.get("table_data") or {}
@@ -172,6 +172,36 @@ def column_types(table):
             chosen = "integer"
         found.append(chosen)
     return found
+
+
+def run_draft(connection, tables, query, limit):
+    """Expose unprovisioned draft rows to a checked SELECT on the read-only connection."""
+    definitions = []
+    for name, table in tables.items():
+        names = sql.SQL(", ").join(sql.Identifier(column) for column, _ in table["columns"])
+        types = [sql.SQL(kind) for kind in column_types(table)]
+        cast = sql.SQL("{}::{}")
+        rows = table["rows"]
+        if rows:
+            values = sql.SQL(", ").join(
+                sql.SQL("({})").format(
+                    sql.SQL(", ").join(
+                        cast.format(sql.Literal(value), kind)
+                        for kind, value in zip(types, row, strict=True)
+                    )
+                )
+                for row in rows
+            )
+            body = sql.SQL("VALUES {}").format(values)
+        else:
+            body = sql.SQL("SELECT {} WHERE FALSE").format(
+                sql.SQL(", ").join(cast.format(sql.SQL("NULL"), kind) for kind in types)
+            )
+        definitions.append(sql.SQL("{} ({}) AS ({})").format(sql.Identifier(name), names, body))
+    statement = sql.SQL("WITH {} SELECT * FROM ({}) AS _draft_answer").format(
+        sql.SQL(", ").join(definitions), sql.SQL(query)
+    )
+    return run(connection, "pg_catalog", statement, limit)
 
 
 def _load_schema(cursor, schema, tables):
@@ -315,7 +345,9 @@ def setup():
     _ensure_database(base)
     admin = psycopg2.connect(**base, dbname=DATABASE, connect_timeout=3)
     admin.autocommit = True
-    datasets = _datasets()
+    pending_path = os.environ.get("CHALKLINE_PENDING_INTERVIEW")
+    pending = json.loads(Path(pending_path).read_text()) if pending_path else None
+    datasets = _datasets(pending) if pending else _datasets()
     try:
         with admin.cursor() as cursor:
             cursor.execute(

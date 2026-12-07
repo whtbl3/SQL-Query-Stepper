@@ -4,7 +4,7 @@ import asyncio
 import copy
 import json
 import shutil
-import sys
+from datetime import datetime
 
 import httpx
 import pytest
@@ -65,7 +65,12 @@ def as_yaml(draft: dict) -> str:
             for language in ("vi", "en")
         },
         "solution": draft["solution"],
+        "hints": draft["hints"],
+        "explanation": draft["explanation"],
     }
+    for key in ("reference", "tests", "forbid", "data", "solutions"):
+        if key in draft:
+            doc[key] = draft[key]
     return yaml.safe_dump(doc, allow_unicode=True, sort_keys=False)
 
 
@@ -100,6 +105,7 @@ def a_draft():
         "ordered": False,
         "solution": "SELECT order_id, amount FROM orders",
         "hints": {"vi": ["Chọn hai cột."], "en": ["Select two columns."]},
+        "explanation": {"vi": ["Chỉ cần hai cột."], "en": ["Two columns are enough."]},
     }
 
 
@@ -190,9 +196,7 @@ def test_save_writes_both_files_in_their_layout(monkeypatch, tmp_path):
     monkeypatch.setattr(authoring, "BRIEFS", briefs)
     monkeypatch.setattr(authoring, "YAML_DIR", tmp_path)
     # Never run the real interviews-init from a test: it writes the PostgreSQL state.
-    monkeypatch.setattr(
-        authoring_api, "INTERVIEWS_INIT", [sys.executable, "-c", "print('init stub')"]
-    )
+    monkeypatch.setattr(authoring_api, "initialize_case", lambda case: None)
     monkeypatch.setenv("CHALKLINE_AUTHORING_WRITE", "1")
 
     draft = a_draft()
@@ -248,6 +252,8 @@ brief:
 solution: |
   SELECT order_id, amount
   FROM orders
+hints: {vi: [Gợi ý.], en: [A hint.]}
+explanation: {vi: [Giải thích.], en: [Why.]}
 """,
         encoding="utf-8",
     )
@@ -339,6 +345,8 @@ data:
     columns: [[visit_id, INTEGER]]
     rows: [[1], [2], [3]]
 solution: SELECT COUNT(*) AS n FROM visits
+hints: {vi: [Gợi ý.], en: [A hint.]}
+explanation: {vi: [Giải thích.], en: [Why.]}
 """
     draft = authoring.from_document(yaml.safe_load(text))
     assert draft["data"]["visits"]["rows"] == [[1], [2], [3]]
@@ -350,3 +358,179 @@ solution: SELECT COUNT(*) AS n FROM visits
     broken = text.replace("rows: [[1], [2], [3]]", "rows: [[1, 9]]")
     with pytest.raises(ValueError, match="every row needs 1 values"):
         authoring.from_document(yaml.safe_load(broken))
+
+
+def test_the_template_is_a_problem_that_passes_every_check():
+    path = authoring.YAML_DIR / "TEMPLATE.yaml"
+    response = call("POST", "/api/authoring/sql/check", shared(), json={"yaml": path.read_text()})
+    assert response.status_code == 200, response.text
+    assert [test["name"] for test in response.json()["tests"]] == [
+        "every customer has ordered",
+        "no orders at all",
+    ]
+
+
+def test_hints_and_explanation_are_required():
+    # The interview page reads hints[lang] and the solution view explanation: without them
+    # the saved problem breaks its page.
+    draft = a_draft()
+    del draft["hints"]
+    draft["explanation"] = {"vi": ["Có."]}
+    problems = authoring.draft_problems(draft, interview_api.catalog()["tables"], set())
+    assert "hints must have vi and en lists" in problems
+    assert any(item.startswith("explanation.en") for item in problems)
+
+
+ORDERS = {"columns": [["order_id", "INTEGER"], ["amount", "INTEGER"]], "rows": [[1, 5]]}
+
+
+def test_hidden_tests_run_on_check_and_are_saved_with_their_rows(monkeypatch, tmp_path):
+    catalog = tmp_path / "catalog.json"
+    briefs = tmp_path / "briefs.json"
+    shutil.copy(authoring.CATALOG, catalog)
+    shutil.copy(authoring.BRIEFS, briefs)
+    monkeypatch.setattr(authoring, "CATALOG", catalog)
+    monkeypatch.setattr(authoring, "BRIEFS", briefs)
+    monkeypatch.setattr(authoring, "YAML_DIR", tmp_path)
+    monkeypatch.setattr(authoring_api, "initialize_case", lambda case: None)
+    monkeypatch.setenv("CHALKLINE_AUTHORING_WRITE", "1")
+    draft = a_draft()
+    draft["tests"] = [
+        {"name": "one order", "data": {"orders": ORDERS}},
+        {"name": "no orders", "data": {"orders": {**ORDERS, "rows": []}}},
+    ]
+    draft["forbid"] = [r"\bLIMIT\b"]
+    draft["reference"] = {"provider": "DataLemur", "company": "Amazon"}
+    draft["solutions"] = {"sqlite": draft["solution"]}
+
+    check = call("POST", "/api/authoring/sql/check", shared(), json=as_body(draft))
+    assert check.status_code == 200, check.text
+    assert check.json()["tests"][0]["rows"] == [[1, 5]]
+    assert check.json()["tests"][1]["rows"] == []
+    assert check.json()["engine_checks"]["sqlite"]["hidden"] == [
+        {"name": "one order", "passed": True},
+        {"name": "no orders", "passed": True},
+    ]
+
+    response = call("POST", "/api/authoring/sql/save", shared(), json=as_body(draft))
+    assert response.status_code == 200, response.text
+    case = next(c for c in json.loads(catalog.read_text())["cases"] if c["id"] == draft["id"])
+    assert case["hidden_tests"][0] == {
+        "name": "one order",
+        "tables": {"orders": ORDERS},
+        "expected": {"columns": ["order_id", "amount"], "rows": [[1, 5]]},
+    }
+    assert case["forbid"] == [r"\bLIMIT\b"]
+    assert case["reference"] == {
+        "provider": "DataLemur",
+        "company": "Amazon",
+        "title": "Trial",
+        "url": "",
+    }
+    assert case["explanation"]["en"] == ["Two columns are enough."]
+    assert case["solutions"] == draft["solutions"]
+    assert datetime.fromisoformat(case["published_at"]).utcoffset().total_seconds() == 0
+    assert (
+        yaml.safe_load((tmp_path / f"{draft['id']}.yaml").read_text())["solutions"]
+        == draft["solutions"]
+    )
+
+    monkeypatch.setattr(interview_api, "CATALOG", catalog)
+    published = call("GET", "/api/interviews", shared()).json()["cases"]
+    public_case = next(c for c in published if c["id"] == draft["id"])
+    assert public_case["answer_engines"] == ["sqlite"]
+    assert public_case["published_at"] == case["published_at"]
+    assert "solutions" not in public_case
+    url = f"/api/interviews/{draft['id']}/solution"
+    assert call("GET", url).status_code == 402
+    assert call("GET", url, shared()).json()["solutions"] == draft["solutions"]
+
+
+def test_engine_answer_must_pass_hidden_tests_before_publishing(monkeypatch):
+    draft = a_draft()
+    draft["tests"] = [{"name": "no orders", "data": {"orders": {**ORDERS, "rows": []}}}]
+    draft["solutions"] = {
+        "sqlite": draft["solution"]
+        + " UNION ALL SELECT 99, 0 WHERE NOT EXISTS (SELECT 1 FROM orders)"
+    }
+    monkeypatch.setenv("CHALKLINE_AUTHORING_WRITE", "1")
+    for endpoint in ("check", "save"):
+        response = call("POST", f"/api/authoring/sql/{endpoint}", shared(), json=as_body(draft))
+        assert response.status_code == 422, response.text
+        assert response.json()["detail"]["problems"] == ["solutions.sqlite: failed no orders"]
+    assert draft["id"] not in authoring_api._existing_ids()
+
+
+def test_invalid_engine_answers_are_reported_at_their_yaml_keys():
+    draft = a_draft()
+    draft["solutions"] = {"spark": "some code", "pandas": ""}
+    response = call("POST", "/api/authoring/sql/parse", shared(), json=as_body(draft))
+    assert response.status_code == 422
+    issues = response.json()["detail"]["diagnostics"]
+    assert [item["message"].split(":")[0] for item in issues] == [
+        "solutions.spark",
+        "solutions.pandas",
+    ]
+    assert issues[1]["line"] == issues[0]["line"] + 1
+
+
+def test_a_hidden_test_must_give_every_table_and_patterns_must_compile():
+    draft = a_draft()
+    draft["tables"] = ["orders", "customers"]
+    draft["tests"] = [{"name": "only orders", "data": {"orders": ORDERS}}]
+    draft["forbid"] = ["(unclosed"]
+    draft = authoring.from_document(yaml.safe_load(as_yaml(draft)))
+    problems = authoring.draft_problems(draft, interview_api.catalog()["tables"], set())
+    assert any(
+        item.startswith("tests.only orders: data must give every table") for item in problems
+    )
+    assert any(item.startswith("forbid /(unclosed/") for item in problems)
+    with pytest.raises(ValueError, match="tests\\[0\\] needs name and data"):
+        authoring.from_document({"tests": [{"name": "x"}]})
+
+
+def test_author_diagnostics_point_at_syntax_and_nested_schema_errors():
+    broken = call("POST", "/api/authoring/sql/parse", shared(), json={"yaml": "id: [\n"})
+    assert broken.status_code == 422
+    assert broken.json()["detail"]["kind"] == "syntax"
+    assert broken.json()["detail"]["line"] == 2
+    draft = a_draft()
+    draft["title"]["vi"] = ""
+    text = as_yaml(draft)
+    invalid = call("POST", "/api/authoring/sql/parse", shared(), json={"yaml": text})
+    issue = invalid.json()["detail"]["diagnostics"][0]
+    assert issue["kind"] == "schema"
+    assert text.splitlines()[issue["line"] - 1].strip().startswith("vi:")
+
+
+def test_edited_candidate_uses_reference_and_never_publishes():
+    draft = a_draft()
+    draft["tests"] = [{"name": "empty", "data": {"orders": {**ORDERS, "rows": []}}}]
+    body = {"yaml": as_yaml(draft), "sql": draft["solution"] + " WHERE false"}
+    result = call("POST", "/api/authoring/sql/test", shared(), json=body)
+    assert result.status_code == 200, result.text
+    assert result.json()["sample_passed"] is False
+    assert result.json()["hidden"] == [{"name": "empty", "passed": True}]
+    assert draft["id"] not in authoring_api._existing_ids()
+
+
+def test_updating_solution_only_replaces_its_yaml_scalar():
+    text = (authoring.YAML_DIR / "TEMPLATE.yaml").read_text()
+    sql = "SELECT 1 AS n\nFROM orders\n"
+    result = call("POST", "/api/authoring/sql/solution", shared(), json={"yaml": text, "sql": sql})
+    assert result.status_code == 200, result.text
+    updated = result.json()["yaml"]
+    assert yaml.safe_load(updated) == {**yaml.safe_load(text), "solution": sql}
+    assert updated.split("solution: |")[0] == text.split("solution: |")[0]
+    assert updated.split("ordered: true", 1)[1] == text.split("ordered: true", 1)[1]
+
+
+def test_provisioning_failure_leaves_no_catalog_entry_or_yaml(monkeypatch, tmp_path):
+    monkeypatch.setenv("CHALKLINE_AUTHORING_WRITE", "1")
+    monkeypatch.setattr(authoring, "YAML_DIR", tmp_path)
+    monkeypatch.setattr(authoring_api, "INTERVIEWS_INIT", ["false"])
+    draft = a_draft()
+    failed = call("POST", "/api/authoring/sql/save", shared(), json=as_body(draft))
+    assert failed.status_code == 422
+    assert draft["id"] not in authoring_api._existing_ids()
+    assert list(tmp_path.iterdir()) == []

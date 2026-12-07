@@ -1,6 +1,6 @@
 import { type ReactNode, useEffect, useState } from "react";
 import { type ContentLang, useContentLang } from "../../content/lang";
-import { PageActions, PageTitleRow } from "../PageActions";
+import { PageActions } from "../PageActions";
 import { type SystemTab, hrefOf } from "../router";
 import { Sources } from "./Notes";
 import { PatternsHome } from "./PatternsHome";
@@ -145,24 +145,24 @@ export function SystemPage({
     return <GroupView catalog={catalog} section={section} node={group} tab={tab} q={q} />;
 
   return (
-    <main className="ui page sys-page">
-      <p className="sys-crumbs">
-        <span>System Design</span>
-        <span aria-hidden="true">/</span>
-        {current ? (
-          <a href={hrefOf({ name: "system", section })}>{about.label[lang]}</a>
-        ) : (
-          <span>{about.label[lang]}</span>
-        )}
-      </p>
-      <PageTitleRow>
-        <h1>
-          {current ? current.label[lang] : about.label[lang]}
-          {(!catalog || current || items.length === 0) && (
-            <span className="sys-soon">{w.soon}</span>
+    <main className="ui page sys-page sx-page">
+      <div className="sx-top">
+        <PageActions placement="toolbar" />
+        <p className="sx-crumbs">
+          <span>System Design</span>
+          <span aria-hidden="true">/</span>
+          {current ? (
+            <a href={hrefOf({ name: "system", section })}>{about.label[lang]}</a>
+          ) : (
+            <span>{about.label[lang]}</span>
           )}
-        </h1>
-      </PageTitleRow>
+        </p>
+        <PageActions placement="account" />
+      </div>
+      <h1>
+        {current ? current.label[lang] : about.label[lang]}
+        {(!catalog || current || items.length === 0) && <span className="sys-soon">{w.soon}</span>}
+      </h1>
       <p className="sys-lead">{current ? current.detail[lang] : about.lead[lang]}</p>
 
       {current?.patterns && (
@@ -231,10 +231,11 @@ function ProgressCard({ done, total, lang }: { done: number; total: number; lang
 function Crumbs({ children }: { children: ReactNode }) {
   return (
     <div className="sx-top">
+      <PageActions placement="toolbar" />
       <nav className="sx-crumbs" aria-label="Breadcrumb">
         {children}
       </nav>
-      <PageActions />
+      <PageActions placement="account" />
     </div>
   );
 }
@@ -692,6 +693,7 @@ function Workspace({
   return (
     <main className="ui page sys-page sx-workspace">
       <div className="sx-ws-top">
+        <PageActions placement="toolbar" />
         <a className="sx-ws-back" href={back.href}>
           <span className="sx-glyph" aria-hidden="true">
             ‹
@@ -717,7 +719,7 @@ function Workspace({
             )}
           </span>
         )}
-        <PageActions />
+        <PageActions placement="account" />
       </div>
       {item ? (
         <>

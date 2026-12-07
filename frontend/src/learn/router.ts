@@ -8,6 +8,8 @@ const STEPS: StepId[] = ["learn", "quiz", "practice"];
 export type PracticeArea = "modeling" | "interviews" | "data-engineer";
 const AREAS: PracticeArea[] = ["modeling", "interviews", "data-engineer"];
 
+export const isPythonProblem = (id: string) => id.startsWith("pyi-");
+
 /** The screens of the learning platform (spec 040). */
 export type Route =
   | { name: "home" }
@@ -29,7 +31,7 @@ export type Route =
   | { name: "pricing" }
   | { name: "profile" }
   /** Authoring a problem (spec 068): #/author/sql, for the authors only (the server checks). */
-  | { name: "author" };
+  | { name: "author"; language?: "python" };
 
 /** The sandbox has a path of its own (`/sandbox`), so opening it always loads the page;
  *  the learning screens are hash routes on `/`. Anything unknown is Home. */
@@ -66,7 +68,8 @@ function parseRouteAll(hash: string, pathname = "/"): Route {
     .map(decodeURIComponent);
   if (parts[0] === "sandbox") return { name: "sandbox" };
   if (parts[0] === "pricing") return { name: "pricing" };
-  if (parts[0] === "author") return { name: "author" };
+  if (parts[0] === "author")
+    return parts[1] === "python" ? { name: "author", language: "python" } : { name: "author" };
   if (parts[0] === "system") {
     const section = SYSTEM_SECTIONS.find((id) => id === parts[1]) ?? "roadmap";
     if (!parts[2]) return { name: "system", section };
@@ -123,7 +126,7 @@ export function hrefOf(route: Route): string {
     case "pricing":
       return "/#/pricing";
     case "author":
-      return "/#/author/sql";
+      return `/#/author/${route.language ?? "sql"}`;
     case "profile":
       return "/#/profile";
     case "system":

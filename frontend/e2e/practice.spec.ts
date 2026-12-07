@@ -212,6 +212,24 @@ test("Interview: a missing problem and the small-screen layout", async ({ page }
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/#/practice/interviews/second-salary");
   await expect(page.locator(".iv-unit .cm-content")).toBeVisible();
+  const menu = page.getByRole("button", { name: "Menu", exact: true });
+  await expect(menu).toBeVisible();
+  expect(await menu.evaluate((button) => button.getBoundingClientRect().left)).toBe(0);
+  const language = page.getByRole("group", { name: "Content language" });
+  const navigation = page.getByRole("dialog", { name: "Main navigation" });
+  for (const [code, closeName] of [
+    ["VI", "Thu gọn menu"],
+    ["EN", "Collapse menu"],
+  ]) {
+    await language.getByRole("button", { name: code, exact: true }).click();
+    await menu.click();
+    const close = navigation.getByRole("button", { name: closeName, exact: true });
+    await expect(close).toHaveText("");
+    await expect(close.locator("svg")).toBeVisible();
+    await close.click();
+    await expect(navigation).toBeHidden();
+    await expect(menu).toBeFocused();
+  }
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(391);
 });
 

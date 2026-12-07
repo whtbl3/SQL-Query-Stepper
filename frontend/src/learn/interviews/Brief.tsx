@@ -29,10 +29,10 @@ const COPY = {
 
 /** The brief in the language the learner reads content in (VI|EN, shared with lessons). A
  *  problem without a Vietnamese brief stays English. The switch is the one in the header. */
-export function BriefView({ brief: both }: { brief: Brief }) {
+export function BriefView({ brief: both, language }: { brief: Brief; language?: "vi" | "en" }) {
   const [chosen] = useContentLang();
   const hasVi = Boolean(both.vi && both.en);
-  const lang = hasVi ? chosen : "en";
+  const lang = hasVi ? (language ?? chosen) : "en";
   const brief = both[lang] ?? both.en ?? both.vi;
   if (!brief) return null;
   const copy = COPY[lang];

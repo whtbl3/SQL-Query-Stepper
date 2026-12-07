@@ -23,14 +23,17 @@ export function AppShell({
   children: ReactNode;
 }) {
   const small = useMedia("(max-width: 900px)");
-  // A workspace (the Sandbox, an interview problem) takes the whole screen, as a problem page
-  // does on LeetCode: no sidebar, the navigation one tap away in the drawer (2026-12-03).
-  const workspace =
-    route.name === "sandbox" ||
-    (route.name === "practice" && route.area === "interviews" && Boolean(route.item)) ||
-    (route.name === "system" &&
-      Boolean(route.q) &&
-      (route.tab === "practice" || route.tab === "cases" || route.tab === "questions"));
+  // Keep the sidebar on library and overview pages. Detail pages use the full-width shell.
+  const practiceProblem =
+    route.name === "practice" &&
+    (route.area === "interviews" || route.area === "modeling") &&
+    Boolean(route.item);
+  const studio = route.name === "author";
+  const systemDetail =
+    route.name === "system" &&
+    Boolean(route.item || route.q) &&
+    !(route.section === "pattern" && route.item === "library");
+  const workspace = studio || practiceProblem || route.name === "sandbox" || systemDetail;
   const narrow = small || workspace;
   const drawer = useRef<HTMLDialogElement>(null);
   const closeDrawer = () => drawer.current?.close();
@@ -38,41 +41,68 @@ export function AppShell({
   useEffect(() => drawer.current?.close(), [route]);
 
   const navigation = (
-    <SideNav route={route} signedIn={name !== null} onClose={narrow ? closeDrawer : undefined} />
+    <SideNav
+      route={route}
+      signedIn={name !== null}
+      onClose={narrow ? closeDrawer : undefined}
+      workspaceMenu={workspace}
+    />
   );
-  const actions = (
-    <>
-      {small && (
-        <button
-          type="button"
-          className="shell-menu-button"
-          aria-haspopup="dialog"
-          aria-controls="shell-navigation"
-          onClick={() => drawer.current?.showModal()}
-        >
-          <svg
-            viewBox="0 0 16 16"
-            width="16"
-            height="16"
-            aria-hidden="true"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.5"
-          >
-            <path d="M2 4h12M2 8h12M2 12h12" />
-          </svg>
-          <span className="visually-hidden">Menu</span>
-        </button>
-      )}
-      <AccountControls
-        route={route}
-        name={name}
-        author={author}
-        onSignIn={onSignIn}
-        onSignOut={onSignOut}
-      />
-    </>
+  const headerMenu = narrow && !studio && (
+    <button
+      type="button"
+      className="shell-menu-button"
+      aria-haspopup="dialog"
+      aria-controls="shell-navigation"
+      onClick={() => drawer.current?.showModal()}
+    >
+      <svg
+        viewBox="0 0 16 16"
+        width="16"
+        height="16"
+        aria-hidden="true"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.5"
+      >
+        <path d="M2 4h12M2 8h12M2 12h12" />
+      </svg>
+      <span className="visually-hidden">Menu</span>
+    </button>
   );
+  const account = (
+    <AccountControls
+      route={route}
+      name={name}
+      author={author}
+      onSignIn={onSignIn}
+      onSignOut={onSignOut}
+    />
+  );
+  const toolbar = workspace ? (
+    <button
+      type="button"
+      className="workspace-menu-toggle workspace-menu-tab"
+      aria-haspopup="dialog"
+      aria-controls="shell-navigation"
+      onClick={() => drawer.current?.showModal()}
+    >
+      <svg
+        viewBox="0 0 16 16"
+        width="16"
+        height="16"
+        aria-hidden="true"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
+        <path d="m6 4 4 4-4 4" />
+      </svg>
+      Menu
+    </button>
+  ) : null;
 
   return (
     <div className="learn app-shell" data-workspace={workspace || undefined}>
@@ -92,7 +122,9 @@ export function AppShell({
         navigation
       )}
       <div className="app-shell-main">
-        <PageActionsContext.Provider value={actions}>{children}</PageActionsContext.Provider>
+        <PageActionsContext.Provider value={{ headerMenu, toolbar, account }}>
+          {children}
+        </PageActionsContext.Provider>
       </div>
     </div>
   );

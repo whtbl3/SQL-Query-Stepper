@@ -634,7 +634,27 @@
 /* A tighter head (2026-11-27): the problem's name once, in the page's head; the card's bar
    keeps its level and tools; less room above the workspace. */
 :root .unit.file-lesson.step-practice.iv-unit > .unit-head {
+  --workspace-header-gutter: var(--gutter);
   padding-block: 8px 6px;
+  padding-inline: var(--workspace-header-gutter);
+}
+.iv-title-row {
+  display: flex;
+  flex-basis: 100%;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.iv-title-row .workspace-menu-tab {
+  margin-inline-start: calc(-1 * var(--workspace-header-gutter));
+}
+.iv-title-row .practice-topic-picker {
+  flex: 1;
+}
+@media (max-width: 900px) {
+  :root .unit.file-lesson.step-practice.iv-unit > .unit-head {
+    --workspace-header-gutter: 16px;
+  }
 }
 :root .unit.file-lesson.step-practice.iv-unit .unit-title h1 {
   margin-block: 2px;
@@ -1881,4 +1901,74 @@
   .iv-page-gap {
     width: 14px;
   }
+}
+
+.iv-library-head {
+  position: relative;
+}
+.iv-notifications summary {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 32px;
+  padding: 0 8px;
+  border-radius: var(--radius-control);
+  color: var(--color-text-2);
+  cursor: pointer;
+  list-style: none;
+}
+.iv-notifications summary::-webkit-details-marker {
+  display: none;
+}
+.iv-notifications summary:hover,
+.iv-notifications[open] summary {
+  background: var(--color-surface-2);
+}
+.iv-notifications-count,
+.iv-new-problem {
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: var(--color-accent-soft);
+  color: var(--color-accent);
+  font: 600 11px / 1.3 var(--font-body);
+}
+.iv-notifications-panel {
+  position: absolute;
+  z-index: 10;
+  inset: calc(100% + 6px) 0 auto auto;
+  width: min(20rem, calc(100vw - 40px));
+  max-height: min(24rem, 55dvh);
+  overflow: auto;
+  padding: 12px;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  box-shadow: var(--color-shadow) 0 8px 24px;
+}
+.iv-notifications-panel h2 {
+  font: 650 14px / 1.4 var(--font-body);
+}
+.iv-notifications-panel ul {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.iv-notifications-panel li {
+  display: grid;
+  gap: 4px;
+  padding: 8px 0;
+  border-top: 1px solid var(--color-line);
+}
+.iv-notifications-panel :is(span, p) {
+  color: var(--color-muted);
+  font-size: 12px;
+}
+.iv-notifications-panel button {
+  padding: 2px 5px;
+  border: 0;
+  border-radius: 4px;
+  background: var(--color-accent-soft);
+  color: var(--color-accent);
+  font: inherit;
+  cursor: pointer;
 }

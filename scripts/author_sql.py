@@ -26,9 +26,9 @@ def read(path: Path) -> dict:
         sys.exit(f"{path}: {error}")
 
 
-def checked(draft: dict) -> None:
+def checked(draft: dict) -> dict:
     try:
-        result = authoring_api.check_draft(draft)
+        result, _ = authoring_api.verify_draft(draft)
     except HTTPException as error:
         problems = (
             error.detail.get("problems", [error.detail])
@@ -39,6 +39,13 @@ def checked(draft: dict) -> None:
     print(
         f"ok: {draft['id']} returns {', '.join(result['columns'])} ({result['row_count']} rows)"
     )
+    for test in result["tests"]:
+        print(f"   test {test['name']!r}: {len(test['rows'])} rows")
+    for check in result["engine_checks"].values():
+        print(
+            f"   {check['label']}: sample and {len(check['hidden'])} hidden tests passed"
+        )
+    return result
 
 
 def main(argv: list[str]) -> int:
@@ -56,8 +63,9 @@ def main(argv: list[str]) -> int:
         )
     if path.stem != draft.get("id"):
         sys.exit(f"the file name must be {draft.get('id')}.yaml, not {path.name}")
-    checked(draft)
-    authoring.write_draft(draft)
+    with authoring.publication_lock():
+        result = checked(draft)
+        authoring.write_draft(draft, result["tests"])
     print(
         f"saved {draft['id']}: run datasets/sales_orders_v1/manage.sh interviews-init"
     )

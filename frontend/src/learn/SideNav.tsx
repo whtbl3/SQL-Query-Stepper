@@ -60,9 +60,11 @@ export function SideNav({
   route,
   signedIn,
   onClose,
-}: { route: Route; signedIn: boolean; onClose?: () => void }) {
+  workspaceMenu,
+}: { route: Route; signedIn: boolean; onClose?: () => void; workspaceMenu: boolean }) {
   const [lang] = useContentLang();
   const [open, setOpen] = useState<SystemSection[]>(readOpen);
+  const closeText = route.name === "author" || lang === "vi" ? "Thu gọn" : "Collapse";
   const here = route.name === "system" ? route : null;
   // The section of the page you are on is open.
   const hereSection = here?.section;
@@ -85,11 +87,11 @@ export function SideNav({
         {onClose && (
           <button
             type="button"
-            className="side-close"
-            aria-label="Close navigation"
+            className={workspaceMenu ? "workspace-menu-toggle" : "side-close"}
+            aria-label={workspaceMenu ? `${closeText} menu` : "Close navigation"}
             onClick={onClose}
           >
-            ×
+            {workspaceMenu ? <Icon d="M4 5h16v14H4zM9 5v14m7-10-3 3 3 3" /> : "×"}
           </button>
         )}
       </div>

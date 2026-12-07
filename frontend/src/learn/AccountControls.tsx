@@ -83,7 +83,7 @@ function AvatarMenu({
           </span>
         </div>
         <a href={hrefOf({ name: "profile" })}>Profile</a>
-        {author && <a href={hrefOf({ name: "author" })}>Tạo đề SQL</a>}
+        {author && <a href={hrefOf({ name: "author" })}>Tạo đề</a>}
         {!INTERVIEWS_ONLY && <a href={hrefOf({ name: "home" })}>My learning</a>}
         <button type="button" onClick={onSignOut}>
           Sign out

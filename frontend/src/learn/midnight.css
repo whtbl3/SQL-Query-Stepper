@@ -91,6 +91,9 @@
 :root[data-theme="dark"] .unit-stepper,
 :root[data-theme="dark"] .exercise-work,
 :root[data-theme="dark"] .iv-work,
+:root[data-theme="dark"] .studio-source,
+:root[data-theme="dark"] .studio-learner-sql,
+:root[data-theme="dark"] .studio-testing,
 :root[data-theme="dark"] .editor-pane {
   --landing-muted: #9ba9bf;
   --sandbox-shell: #050a14;
@@ -105,6 +108,9 @@
     .unit-stepper,
     .exercise-work,
     .iv-work,
+    .studio-source,
+    .studio-learner-sql,
+    .studio-testing,
     .editor-pane,
     .lesson-sql,
     .sql-block pre,

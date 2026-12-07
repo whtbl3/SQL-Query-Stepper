@@ -727,7 +727,8 @@ export function Stepper({
     >
       {/* Beside a lesson the page's own bar is the only bar (spec 040): no second header. */}
       {!embedded && (
-        <header className="topbar">
+        <header className="topbar sandbox-topbar">
+          <PageActions placement="toolbar" />
           <button
             type="button"
             className="icon-button"
@@ -765,7 +766,7 @@ export function Stepper({
             DuckDB
           </span>
           {motionButton}
-          <PageActions />
+          <PageActions placement="account" />
         </header>
       )}
 

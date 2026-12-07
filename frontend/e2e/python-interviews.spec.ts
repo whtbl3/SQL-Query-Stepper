@@ -6,13 +6,24 @@ import { expect, test } from "@playwright/test";
 test("the Interviews page switches to the Python library and filters by topic", async ({
   page,
 }) => {
+  await page.route("**/api/python-interviews", async (route) => {
+    const response = await route.fetch();
+    const catalog = await response.json();
+    const recent = catalog.problems.find((item: { id: string }) => item.id === "pyi-two-sum");
+    recent.published_at = new Date().toISOString();
+    await route.fulfill({ response, json: catalog });
+  });
   await page.goto("/#/practice/interviews");
   await page.getByRole("button", { name: "Python", exact: true }).click();
   // Titles, skill names and the library's own words follow the content language
   // (2026-12-02); the e2e browser reads Vietnamese.
   await expect(page.getByRole("heading", { name: /Phỏng vấn Python/ })).toBeVisible();
-  await page.getByRole("button", { name: "Chủ đề", exact: true }).click();
-  await page.locator(".filter-options").getByText("Mảng & hashing", { exact: true }).click();
+  await expect(page.locator(".iv-rows tr").first().getByText("New", { exact: true })).toBeVisible();
+  await page.locator(".shell-page-actions").getByLabel("Thông báo đề mới").click();
+  const notifications = page.locator(".iv-notifications-panel");
+  await expect(notifications.getByRole("link")).toHaveAttribute("href", /\/pyi-two-sum$/);
+  await notifications.getByRole("button", { name: "Mảng & hashing" }).click();
+  await expect(notifications).toBeHidden();
   await expect(page.getByRole("button", { name: "Mảng & hashing", exact: true })).toBeVisible();
   await expect(page.getByRole("link", { name: "Hai số có tổng bằng mục tiêu" })).toBeVisible();
   await page.screenshot({ path: "test-results/python-interviews-library.png", fullPage: false });

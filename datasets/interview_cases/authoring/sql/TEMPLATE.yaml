@@ -1,38 +1,219 @@
-# Đề SQL phỏng vấn. Trừ starter, mọi khóa đều bắt buộc.
+# ════════════════════════════════════════════════════════════════════════════════════════
+#  MẪU ĐỀ SQL  ·  datasets/interview_cases/authoring/sql/TEMPLATE.yaml
+#
+#  Cách dùng: sao chép file này thành <id>.yaml (tên file = id), sửa từng mục, kéo vào trang
+#  #/author/sql → "Kiểm tra lời giải" → "Lưu" (chỉ trên máy local).
+#  Terminal: backend/.venv/bin/python scripts/author_sql.py check <file.yaml>
+#
+#  File chia 5 nhóm, theo đúng thứ tự học viên gặp trên trang đề:
+#    1. THÔNG TIN CHUNG   id, title, difficulty, minutes, topic, reference
+#    2. ĐỀ BÀI            prompt, brief (goal / returns / rules)
+#    3. DỮ LIỆU           tables, data
+#    4. CHẤM ĐIỂM         solution, solutions, ordered, tests, forbid
+#    5. TRỢ GIÚP          hints, explanation, starter
+#
+#  Ký hiệu trong comment:  [bắt buộc]  [không bắt buộc]
+#  Quy ước chung:
+#    - Mọi chữ học viên đọc đều có cả vi và en.
+#    - Tên bảng, tên cột, code SQL luôn viết tiếng Anh, kể cả trong câu tiếng Việt.
+#    - Khóa lạ (viết sai tên khóa) bị báo lỗi, không bị bỏ qua.
+#    - Chuỗi có dấu ':' hoặc bắt đầu bằng ký tự đặc biệt (', ", *, &, #, [) thì đặt trong "...".
+#    - Đoạn nhiều dòng (SQL, đề dài) dùng  |  rồi xuống dòng, thụt lề 2 dấu cách.
+# ════════════════════════════════════════════════════════════════════════════════════════
 
-id: example-orders-amounts          # chữ thường, số, gạch ngang; id đã có thì không lưu được
-difficulty: Easy                    # Easy | Medium | Hard
-minutes: 10                         # từ 5 đến 60
-topic: Basics                       # nhóm trong thư viện
-tables: [orders]                    # bảng có sẵn: customers, daily_metrics, employees, events,
-                                    # logins, orders, payments
-ordered: false                      # true nếu thứ tự các dòng là một phần của đáp án
 
-title: {vi: Số tiền từng đơn, en: Amount of each order}
+# ── 1. THÔNG TIN CHUNG ───────────────────────────────────────────────────────────────────
 
-prompt:                             # đề bài học viên đọc
-  vi: Liệt kê mã đơn và số tiền của mọi đơn.
-  en: List the order id and the amount of every order.
+id: example-customers-without-orders
+  # [bắt buộc] chữ thường, số, gạch ngang; 3–64 ký tự; không trùng đề đã có.
+  # Gợi ý: <chủ đề>-<việc cần làm>, ví dụ: paid-revenue-by-customer, second-highest-salary.
 
-brief:                              # khung trả lời: đúng các cột này, đúng thứ tự
+title:                                  # [bắt buộc] tên đề trong thư viện, ngắn gọn
+  vi: Khách chưa từng đặt đơn
+  en: Customers who never ordered
+
+difficulty: Easy                        # [bắt buộc] Easy | Medium | Hard
+minutes: 10                             # [bắt buộc] thời gian gợi ý, số nguyên 5–60
+topic: Joins                            # [bắt buộc] nhóm trong thư viện, viết tiếng Anh.
+                                        #   Dùng đúng tên nhóm có sẵn để gộp với các đề cùng chủ đề.
+                                        #   Tên mới sẽ tự xuất hiện trong bộ lọc sau khi xuất bản.
+                                        #   Ví dụ: Aggregation, Joins, Subqueries, Window functions,
+                                        #   Date & time, Data quality.
+
+reference:                              # [không bắt buộc] nguồn cảm hứng của đề.
+  provider: Chalkline                   #   Bỏ cả khối → mặc định Chalkline, title = title.en.
+  company: ""                           #   Đề phỏng theo DataLemur/LeetCode: ghi provider,
+  title: Customers who never ordered    #   company, tên gốc và url để đối chiếu.
+  url: ""
+
+
+# ── 2. ĐỀ BÀI ────────────────────────────────────────────────────────────────────────────
+
+prompt:                                 # [bắt buộc] đoạn văn ngắn: bối cảnh + yêu cầu.
+  vi: >-                                #   >-  = gộp các dòng thành một đoạn.
+    Đội marketing muốn gửi ưu đãi cho những khách đã đăng ký nhưng chưa đặt đơn nào.
+    Liệt kê các khách đó.
+  en: >-
+    Marketing wants to send an offer to customers who signed up but never placed an order.
+    List those customers.
+
+brief:                                  # [bắt buộc] khung trả lời hiện thay cho prompt.
   vi:
-    goal: [Bộ phận tài chính cần danh sách đơn và số tiền.]   # mỗi mục một câu
-    returns:                        # cột trả về: tên và mô tả
-      - {column: order_id, description: Mã đơn.}
-      - {column: amount, description: Số tiền của đơn.}
-    rules: [Không cần sắp xếp kết quả.]                       # quy tắc, nêu rõ thứ tự dòng
+    goal:                               # 1–3 câu: ai cần, để làm gì
+      - Đội marketing cần danh sách khách chưa từng đặt đơn để gửi ưu đãi.
+    returns:                            # ĐÚNG các cột lời giải trả về, ĐÚNG thứ tự.
+      - column: customer_id             #   column: tên cột (tiếng Anh, giống hệt ở vi và en)
+        description: Mã khách.          #   description: cách tính, đủ để không phải đoán
+      - column: name
+        description: Tên khách.
+    rules:                              # điều kiện lọc, NULL, làm tròn, hòa điểm, THỨ TỰ DÒNG
+      - Đơn bị hủy vẫn tính là đã đặt đơn.
+      - Bỏ qua đơn không có customer_id (khách vãng lai).
+      - Sắp xếp theo customer_id tăng dần.
   en:
-    goal: [Finance needs each order and its amount.]
+    goal:
+      - Marketing needs the customers who never ordered, to send them an offer.
     returns:
-      - {column: order_id, description: The order.}
-      - {column: amount, description: Its amount.}
-    rules: [No particular row order.]
+      - column: customer_id
+        description: The customer's id.
+      - column: name
+        description: The customer's name.
+    rules:
+      - A cancelled order still counts as an order.
+      - Ignore orders without a customer_id (guest checkouts).
+      - Sort by customer_id ascending.
 
-# data: (không bắt buộc) dữ liệu mẫu riêng: columns [tên, kiểu], rows. Xem sample-paid-revenue-by-customer.yaml.
-solution: |                         # lời giải mẫu; hệ thống chạy nó trên dữ liệu mẫu để kiểm tra
-  SELECT order_id, amount
-  FROM orders
 
-starter: |                          # không bắt buộc: chữ có sẵn trong ô SQL của học viên
+# ── 3. DỮ LIỆU ───────────────────────────────────────────────────────────────────────────
+
+tables: [customers, orders]
+  # [bắt buộc] mọi bảng đề dùng. Mỗi bảng lấy từ một trong hai nguồn:
+  #   a) bộ dữ liệu có sẵn: customers, daily_metrics, employees, events, logins, orders, payments
+  #   b) khai báo trong `data:` bên dưới (cùng tên → `data` thắng bộ có sẵn).
+
+data:
+  # [không bắt buộc] dữ liệu mẫu riêng của đề = bảng "Example" học viên nhìn thấy.
+  # Nên viết riêng: ít dòng (5–12), mỗi dòng có lý do tồn tại (một bẫy, một trường hợp biên).
+  # Mỗi bảng:
+  #   columns: danh sách [tên, KIỂU]. Kiểu: INTEGER, BIGINT, DOUBLE, DECIMAL, VARCHAR,
+  #            DATE ('2025-03-01'), TIMESTAMP ('2025-03-01 08:30:00'), BOOLEAN, TIME
+  #   rows:    mỗi dòng một danh sách, đủ số giá trị theo columns; ô trống viết null
+  customers:
+    columns: [[customer_id, INTEGER], [name, VARCHAR], [city, VARCHAR]]
+    rows:
+      - [1, An, Hanoi]
+      - [2, Binh, HCMC]
+      - [3, Chi, Hanoi]
+      - [4, Dung, Danang]
+  orders:
+    columns: [[order_id, INTEGER], [customer_id, INTEGER], [amount, INTEGER], [status, VARCHAR]]
+    rows:
+      - [101, 1, 120, paid]
+      - [102, 1, 80, cancelled]
+      - [103, 3, 50, cancelled]   # khách 3 chỉ có đơn hủy: vẫn là "đã đặt"
+      - [104, null, 30, paid]     # bẫy: NOT IN (... NULL ...) trả về rỗng
+
+
+# ── 4. CHẤM ĐIỂM ─────────────────────────────────────────────────────────────────────────
+
+# [bắt buộc] solution: lời giải SQL chuẩn, chạy trên DuckDB để sinh kết quả mong đợi.
+# Không ghi kết quả mong đợi bằng tay: hệ thống chạy lời giải trên `data` và từng `tests`
+# để ra đáp án. Học viên có thể trả lời bằng PostgreSQL, SQLite, pandas hoặc PySpark;
+# mọi engine chấm theo cùng đáp án này.
+# Tên cột kết quả phải trùng brief.returns (dùng AS để đặt tên).
+# Lưu ý: comment # đặt TRÊN khóa; mọi dòng thụt lề dưới  |  đều là SQL.
+solution: |
+  SELECT c.customer_id, c.name
+  FROM customers AS c
+  WHERE NOT EXISTS (
+    SELECT 1
+    FROM orders AS o
+    WHERE o.customer_id = c.customer_id
+  )
+  ORDER BY c.customer_id
+
+# [không bắt buộc] solutions: lời giải để học viên mở theo engine họ đang dùng.
+# Khóa hỗ trợ: postgres, sqlite, pandas, pyspark. Chỉ khai báo các bản bạn muốn cung cấp.
+# Mỗi bản phải đạt dữ liệu mẫu và toàn bộ test ẩn trên engine đó.
+# Với pandas/PySpark, dùng đúng tên hàm Studio hiển thị, nhận bảng theo thứ tự
+# trong `tables` và trả DataFrame có các cột như brief.returns.
+#
+# solutions:
+#   sqlite: |
+#     SELECT c.customer_id, c.name
+#     FROM customers AS c
+#     WHERE NOT EXISTS (SELECT 1 FROM orders AS o WHERE o.customer_id = c.customer_id)
+#     ORDER BY c.customer_id
+#   pandas: |
+#     def customers_who_never_ordered(customers, orders):
+#         ordered = orders["customer_id"].dropna()
+#         return customers.loc[~customers["customer_id"].isin(ordered), ["customer_id", "name"]].sort_values("customer_id")
+#   pyspark: |
+#     from pyspark.sql import functions as F
+#
+#     def customers_who_never_ordered(customers, orders):
+#         return customers.join(orders, "customer_id", "left_anti").select("customer_id", "name").orderBy(F.col("customer_id").asc_nulls_last())
+
+ordered: true
+  # [bắt buộc] true  = thứ tự dòng là một phần đáp án (khi rules có "Sắp xếp ...")
+  #            false = chỉ so tập dòng, không quan tâm thứ tự
+
+tests:
+  # [không bắt buộc] bộ dữ liệu ẩn, chạy khi học viên Submit. Học viên chỉ thấy `name`.
+  # Bỏ trống → hệ thống tự tạo: bảng rỗng, còn 1 dòng, nhân đôi, đảo thứ tự.
+  # Mỗi test: name (mô tả điều nó thử, tiếng Anh) + data đủ MỌI bảng trong `tables`,
+  # cùng cột với dữ liệu mẫu. rows: [] = bảng rỗng.
+  - name: every customer has ordered
+    data:
+      customers:
+        columns: [[customer_id, INTEGER], [name, VARCHAR], [city, VARCHAR]]
+        rows:
+          - [1, An, Hanoi]
+      orders:
+        columns: [[order_id, INTEGER], [customer_id, INTEGER], [amount, INTEGER], [status, VARCHAR]]
+        rows:
+          - [101, 1, 120, paid]
+  - name: no orders at all
+    data:
+      customers:
+        columns: [[customer_id, INTEGER], [name, VARCHAR], [city, VARCHAR]]
+        rows:
+          - [1, An, Hanoi]
+          - [2, Binh, HCMC]
+      orders:
+        columns: [[order_id, INTEGER], [customer_id, INTEGER], [amount, INTEGER], [status, VARCHAR]]
+        rows: []
+
+forbid: []
+  # [không bắt buộc] biểu thức chính quy (không phân biệt hoa thường) mà câu SQL của học viên
+  # không được chứa, khi đề muốn ép một cách làm. Ví dụ: ['\bLIMIT\b', '\bOVER\s*\(']
+  # Chỉ áp dụng cho engine SQL, không áp cho pandas/PySpark.
+
+
+# ── 5. TRỢ GIÚP ──────────────────────────────────────────────────────────────────────────
+
+hints:                                  # [bắt buộc] 1–3 gợi ý, từ nhẹ tới rõ; không lộ lời giải
+  vi:
+    - Khách "chưa đặt đơn" là khách không có dòng nào trong orders trùng customer_id.
+    - Cẩn thận với customer_id NULL trong orders nếu dùng NOT IN.
+  en:
+    - A customer who never ordered has no row in orders with their customer_id.
+    - Watch out for NULL customer_id values in orders if you use NOT IN.
+
+explanation:                            # [bắt buộc] hiện cùng lời giải: vì sao làm vậy,
+  vi:                                   #   bẫy nào; mỗi mục một ý
+    - NOT EXISTS giữ khách khi truy vấn con không tìm thấy đơn nào của khách đó.
+    - "NOT IN (SELECT customer_id FROM orders) sai khi có một customer_id NULL: so sánh với NULL
+      cho UNKNOWN nên không khách nào được giữ."
+    - LEFT JOIN ... WHERE o.order_id IS NULL cũng đúng.
+  en:
+    - NOT EXISTS keeps a customer when the subquery finds none of their orders.
+    - "NOT IN (SELECT customer_id FROM orders) fails once a customer_id is NULL: comparing with
+      NULL gives UNKNOWN, so no customer is kept."
+    - LEFT JOIN ... WHERE o.order_id IS NULL works too.
+
+# [không bắt buộc] starter: chữ có sẵn trong ô SQL của học viên.
+# Bỏ trống → SELECT * FROM <bảng đầu tiên trong tables>;
+starter: |
   SELECT *
-  FROM orders;
+  FROM customers;

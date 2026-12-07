@@ -159,12 +159,13 @@ export function RoadmapPage() {
   return (
     <main className="ui page sys-page sx-page rm-page">
       <div className="sx-top">
+        <PageActions placement="toolbar" />
         <nav className="sx-crumbs" aria-label="Breadcrumb">
           <span>System Design</span>
           <span aria-hidden="true">/</span>
           <span aria-current="page">Roadmap</span>
         </nav>
-        <PageActions />
+        <PageActions placement="account" />
       </div>
       <div className="rm-col">
         <header className="px-head rm-head">

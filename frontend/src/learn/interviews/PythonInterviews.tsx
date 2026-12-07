@@ -16,6 +16,7 @@ import {
   countStatuses,
   useLibraryFilters,
 } from "./LibraryIndex";
+import { NewProblemNotifications, orderNewProblems } from "./NewProblemNotifications";
 import {
   type FunctionExample,
   type FunctionResult,
@@ -32,11 +33,13 @@ import "./interviews.css";
 type Level = "Easy" | "Medium" | "Hard";
 export interface PythonProblem {
   id: string;
+  published_at?: string;
   title: string;
   topic: string;
   pattern: string;
   /** Vietnamese title and pattern line (datasets/interview_cases/titles_vi.json). */
   title_vi?: string;
+  description_vi?: string;
   pattern_vi?: string;
   difficulty: Level;
   minutes: number;
@@ -52,21 +55,11 @@ const titleOf = (p: PythonProblem, lang: ContentLang) => (lang === "vi" && p.tit
 const topicOf = (topic: string, lang: ContentLang) =>
   (lang === "vi" && (TOPICS_VI as Record<string, string>)[topic]) || topic;
 
-export const isPythonProblem = (id: string) => id.startsWith("pyi-");
-
-let request: Promise<PythonProblem[]> | null = null;
-function problems(): Promise<PythonProblem[]> {
-  request ??= fetch("/api/python-interviews", { credentials: "same-origin" })
-    .then(async (response) => {
-      if (!response.ok) throw new Error("Unable to load the Python problems.");
-      const value = (await response.json()) as { problems: PythonProblem[] };
-      return value.problems;
-    })
-    .catch((error) => {
-      request = null;
-      throw error;
-    });
-  return request;
+async function problems(): Promise<PythonProblem[]> {
+  const response = await fetch("/api/python-interviews", { credentials: "same-origin" });
+  if (!response.ok) throw new Error("Unable to load the Python problems.");
+  const value = (await response.json()) as { problems: PythonProblem[] };
+  return value.problems;
 }
 
 async function post<T>(url: string, body: unknown): Promise<T> {
@@ -182,7 +175,8 @@ export function PythonInterviewLibrary({ switcher }: { switcher: ReactNode }) {
     // A Python draft is not kept, so a problem is solved or not started (2026-12-02).
     passed.includes(p.id) ? "solved" : "todo";
   const needle = fold(query.trim());
-  const shown = list.filter(
+  const { recent, newIds, ordered } = orderNewProblems(list);
+  const shown = ordered.filter(
     (p) =>
       (!topic || p.topic === topic) &&
       (!difficulty || p.difficulty === difficulty) &&
@@ -206,6 +200,15 @@ export function PythonInterviewLibrary({ switcher }: { switcher: ReactNode }) {
       lang={ui}
       title={ui === "vi" ? "Phỏng vấn Python" : "Python interviews"}
       switcher={switcher}
+      headerAction={
+        <NewProblemNotifications
+          items={recent}
+          lang={ui}
+          titleOf={titleOf}
+          topicOf={topicOf}
+          onTopic={(topic) => updateFilters({ topic, query: "", difficulty: null, status: null })}
+        />
+      }
       items={shown}
       pageOffset={pageOffset}
       onPageOffsetChange={setPageOffset}
@@ -262,6 +265,7 @@ export function PythonInterviewLibrary({ switcher }: { switcher: ReactNode }) {
           topic={topicOf(p.topic, ui)}
           difficulty={p.difficulty}
           locked={p.locked}
+          isNew={newIds.has(p.id)}
           status={statusOf(p)}
           lang={ui}
         />
@@ -325,7 +329,10 @@ export function PythonInterviewProblem({ id }: { id: string }) {
             <span aria-hidden="true">/</span>
             <span>Python · {topicOf(problem.topic, contentLang)}</span>
           </nav>
-          <h1 id="unit-title">{titleOf(problem, contentLang)}</h1>
+          <div className="workspace-title-row">
+            <PageActions placement="toolbar" />
+            <h1 id="unit-title">{titleOf(problem, contentLang)}</h1>
+          </div>
         </div>
         <div className="shell-heading-end">
           <nav className="unit-back" aria-label="Library">
@@ -333,7 +340,7 @@ export function PythonInterviewProblem({ id }: { id: string }) {
               ← Library
             </a>
           </nav>
-          <PageActions />
+          <PageActions placement="account" />
         </div>
       </header>
       <div className="unit-body">
@@ -343,7 +350,13 @@ export function PythonInterviewProblem({ id }: { id: string }) {
               <PythonFunctionWorkspace
                 key={problem.id}
                 item={problem.id}
-                exercise={{ ...problem.exercise, title: titleOf(problem, contentLang) }}
+                exercise={{
+                  ...problem.exercise,
+                  title: titleOf(problem, contentLang),
+                  instructions:
+                    (contentLang === "vi" && problem.description_vi) ||
+                    problem.exercise.instructions,
+                }}
                 fn={problem.function}
                 examples={problem.examples}
                 solved={passed.includes(problem.id)}

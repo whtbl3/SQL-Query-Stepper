@@ -149,7 +149,7 @@ def interview_catalog(request: Request):
     except GradingError as caught:
         return _error(caught)
     if not premium_api.allowed(request):
-        keep = ("id", "title", "topic", "pattern", "difficulty", "minutes")
+        keep = ("id", "title", "topic", "pattern", "difficulty", "minutes", "published_at")
         data = {
             **data,
             "problems": [

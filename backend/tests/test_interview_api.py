@@ -7,7 +7,7 @@ import httpx
 import pytest
 from fastapi import FastAPI, HTTPException
 
-from sqlstepper.interview_api import ORIGINALS, catalog, execute, router
+from sqlstepper.interview_api import CATALOG, ORIGINALS, catalog, execute, router
 
 app = FastAPI()
 app.include_router(router)
@@ -89,11 +89,11 @@ def test_public_api_lists_cases_without_solutions_and_returns_real_results():
     response = client.get("/api/interviews")
     assert response.status_code == 200
     cases = response.json()["cases"]
-    # The 16 committed cases and Chalkline's originals (the local copies are off in tests).
-    total = 16 + len(json.loads(ORIGINALS.read_text())["cases"])
+    # The catalogue and Chalkline's originals (the local copies are off in tests).
+    total = sum(len(json.loads(path.read_text())["cases"]) for path in (CATALOG, ORIGINALS))
     assert len(cases) == total
     assert client.get("/api/interviews/count").json() == {"count": total}
-    assert all("solution" not in case and "explanation" not in case for case in cases)
+    assert all(not {"solution", "solutions", "explanation"} & case.keys() for case in cases)
     assert client.get("/api/interviews/second-salary/solution").status_code == 402
     solution = client.get("/api/interviews/second-salary/solution", cookies=shared()).json()
     result = client.post(
@@ -157,11 +157,12 @@ def test_local_study_cases_are_merged_only_when_present_and_enabled(tmp_path, mo
     local.write_text(json.dumps({"schema_version": 1, "cases": [case]}))
     monkeypatch.setattr(interview_api, "LOCAL_CASES", local)
     monkeypatch.setattr(interview_api, "LOCAL_PRACTICE", tmp_path / "absent.json")
-    assert all(item["id"] != "dl-sample" for item in catalog()["cases"])
+    public = catalog()["cases"]
+    assert all(item["id"] != "dl-sample" for item in public)
     monkeypatch.setenv("CHALKLINE_LOCAL_INTERVIEWS", "1")
     client = Client()
     listed = client.get("/api/interviews").json()["cases"]
-    assert len(listed) == 17 + len(json.loads(ORIGINALS.read_text())["cases"])
+    assert len(listed) == len(public) + 1
     assert "explanation_blocks" not in listed[-1] and "solution" not in listed[-1]
     assert client.get("/api/interviews/dl-sample/solution", cookies=shared()).json()["blocks"]
     # The case's own table shadows the catalogue's `orders`; PostgreSQL syntax and functions

@@ -1,0 +1,38 @@
+# Một đề Python dạng hàm. Ba test đầu hiện trong đề, từ test thứ tư trở đi là test ẩn.
+id: pyi-count-even-example
+title:
+  vi: Đếm số chẵn
+  en: Count even numbers
+topic: Arrays & hashing
+pattern: counting
+difficulty: Easy
+minutes: 10
+description:
+  vi: Cho một danh sách số nguyên, trả về số phần tử chẵn.
+  en: Given a list of integers, return how many of them are even.
+function: count_even
+parameters: [nums]
+starter: |
+  def count_even(nums):
+      pass
+solution: |
+  def count_even(nums):
+      return sum(n % 2 == 0 for n in nums)
+hints:
+  - An even integer has remainder zero when divided by two.
+explanation:
+  vi: Duyệt từng số và đếm các số có phần dư bằng không khi chia cho hai.
+  en: Scan the list and count the integers whose remainder modulo two is zero.
+tests:
+  - name: Mixed values
+    args: [[1, 2, 4, 5]]
+    expected: 2
+  - name: Empty list
+    args: [[]]
+    expected: 0
+  - name: All odd
+    args: [[1, 3, 5]]
+    expected: 0
+  - name: Negative values and zero
+    args: [[-4, -3, 0]]
+    expected: 2

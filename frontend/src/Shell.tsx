@@ -19,7 +19,7 @@ import { Home } from "./learn/Home";
 import { PracticePage } from "./learn/PracticePage";
 import { ScreenError } from "./learn/ScreenError";
 import { SignIn } from "./learn/SignIn";
-import { AuthorSql } from "./learn/author/AuthorSql";
+
 import { needsSignIn, unitById } from "./learn/curriculum";
 import { emptyProgress, useProgress } from "./learn/progress";
 import { courseHref, useRoute } from "./learn/router";
@@ -29,6 +29,39 @@ import { applyMotion, readMotion } from "./theme";
 
 // The Stepper (with the code editor) and the lessons that embed it are loaded when a screen
 // needs them: Home's other parts, the course and Practice pages do not wait for them.
+const AuthorSql = lazy(() =>
+  import("./learn/author/AuthorSql").then((m) => ({ default: m.AuthorSql })),
+);
+const AuthorPython = lazy(() =>
+  import("./learn/author/AuthorPython").then((m) => ({ default: m.AuthorPython })),
+);
+function AuthorWorkspace({ language }: { language: "sql" | "python" }) {
+  const [visited, setVisited] = useState(() => new Set([language]));
+
+  useEffect(() => {
+    setVisited((current) => (current.has(language) ? current : new Set([...current, language])));
+  }, [language]);
+
+  return (
+    <>
+      {(language === "sql" || visited.has("sql")) && (
+        <div hidden={language !== "sql"}>
+          <Suspense fallback={<main className="ui page" aria-busy="true" />}>
+            <AuthorSql />
+          </Suspense>
+        </div>
+      )}
+      {(language === "python" || visited.has("python")) && (
+        <div hidden={language !== "python"}>
+          <Suspense fallback={<main className="ui page" aria-busy="true" />}>
+            <AuthorPython />
+          </Suspense>
+        </div>
+      )}
+    </>
+  );
+}
+
 const Stepper = lazy(() => import("./App").then((m) => ({ default: m.Stepper })));
 // A Data Modeling exercise brings the diagram editor (React Flow); it loads with its page.
 const ModelingExercise = lazy(() =>
@@ -132,13 +165,21 @@ export function Shell() {
     <AppShell {...shell}>
       <EarnedToast />
       {/* Keyed by screen; a lesson's steps share one key, so its Stepper is kept between them. */}
-      <ScreenError key={route.name === "unit" ? `unit:${route.unit}` : JSON.stringify(route)}>
+      <ScreenError
+        key={
+          route.name === "unit"
+            ? `unit:${route.unit}`
+            : route.name === "author"
+              ? "author"
+              : JSON.stringify(route)
+        }
+      >
         {route.name === "sandbox" && (
           <Suspense fallback={<main className="ui page" aria-busy="true" />}>
             <Stepper />
           </Suspense>
         )}
-        {route.name === "author" && <AuthorSql />}
+        {route.name === "author" && <AuthorWorkspace language={route.language ?? "sql"} />}
         {route.name === "home" && (
           <Home
             progress={progress}
