@@ -3,14 +3,14 @@
 Read this first. Keep it current: when a piece of work lands or a plan changes, rewrite the
 part it touches (date it). Specs (`specs/NNN-*`) hold the detail; this page says where we are.
 
-_Last updated: 2026-12-02 (stable tag `stable-2026-12-02`: everything below committed and deployed)._
+_Last updated: 2026-12-07. Previous stable tag: `stable-2026-12-02`._
 
 ## Live
 - Site: https://chalklinedata.vercel.app (Vercel serves the static build, `/api/*` goes to the
   Oracle VM `chalkline`, ap-tokyo-1, 2 OCPU / 12 GB, 1 uvicorn worker).
 - Deploy: `deploy/push.sh chalkline` from `app/` (builds, rsyncs, runs `interviews-init`,
   `backup.sh`, `df-sandbox.sh`, restarts, copies the accounts DB to `~/chalkline-backups`,
-  updates Vercel). Last deploy: 2026-12-03 (234aea5: System Design Patterns overview/library, question catalog and reading figures, spec 067; compact app shell), Premium OFF (owner: everything free for now).
+  updates Vercel). Last deploy: 2026-12-07 (`9b92b2c`, SQL/Python Studio, authoring workflow, new-problem notifications and workspace navigation). Oracle and Vercel verified. 109 targeted backend tests passed. Premium OFF (owner: everything free for now).
 - Server `.env` (never in git): Google sign-in, `CHALKLINE_PREMIUM=off` (2026-11-28: all free;
   set `on` and restart to bring the gate back),
   `CHALKLINE_OWNER_EMAILS` (the owner's two Google emails; always Premium).
