@@ -617,8 +617,14 @@ function LanguageSwitch({ value, onChange }: { value: Language; onChange: (l: La
 export function InterviewPage({
   caseId,
   initialEngine,
+  topicContext,
   notificationUser,
-}: { caseId?: string; initialEngine?: string; notificationUser?: string | null }) {
+}: {
+  caseId?: string;
+  initialEngine?: string;
+  topicContext?: string;
+  notificationUser?: string | null;
+}) {
   const lang: Lang = "en";
   const [contentLang] = useContentLang();
   const [catalog, setCatalog] = useState<Catalog | null>(null);
@@ -629,7 +635,7 @@ export function InterviewPage({
     updateFilters,
     pageOffset,
     setPageOffset,
-  } = useLibraryFilters();
+  } = useLibraryFilters(topicContext);
   const [passed, setPassed] = useState(savedPasses);
   // A Google account's passes merged in (spec 059).
   useEffect(() => {
@@ -662,9 +668,16 @@ export function InterviewPage({
       live = false;
     };
   }, [revision]);
-  if (caseId && isPythonProblem(caseId)) return <PythonInterviewProblem id={caseId} />;
+  if (caseId && isPythonProblem(caseId))
+    return <PythonInterviewProblem id={caseId} topicContext={topicContext} />;
   if (!caseId && language === "python")
-    return <PythonInterviewLibrary switcher={switcher} notificationUser={notificationUser} />;
+    return (
+      <PythonInterviewLibrary
+        switcher={switcher}
+        topicContext={topicContext}
+        notificationUser={notificationUser}
+      />
+    );
   if (!catalog)
     return (
       <main className="ui page iv-page">
@@ -700,7 +713,9 @@ export function InterviewPage({
     return (
       <main className="ui page">
         <nav className="crumbs" aria-label="Breadcrumb">
-          <a href={hrefOf({ name: "practice", area: "interviews" })}>{copy.crumb}</a>
+          <a href={hrefOf({ name: "practice", area: "interviews", topic: topicContext })}>
+            {copy.crumb}
+          </a>
           <span aria-hidden="true">/</span>
           <span>{topicOf(selected.topic, contentLang)}</span>
         </nav>
@@ -714,6 +729,7 @@ export function InterviewPage({
     return selected ? (
       <InterviewWorkspace
         initialEngine={initialEngine}
+        topicContext={topicContext}
         key={caseId}
         exercise={selected}
         catalog={catalog}
@@ -735,7 +751,9 @@ export function InterviewPage({
         <PageTitleRow>
           <h1>{copy.notFound}</h1>
         </PageTitleRow>
-        <a href={hrefOf({ name: "practice", area: "interviews" })}>{copy.back}</a>
+        <a href={hrefOf({ name: "practice", area: "interviews", topic: topicContext })}>
+          {copy.back}
+        </a>
       </main>
     );
   const statusOf = (item: { id: string }): Status =>
@@ -830,7 +848,12 @@ export function InterviewPage({
       renderRow={(item) => (
         <ProblemRow
           key={item.id}
-          href={hrefOf({ name: "practice", area: "interviews", item: item.id })}
+          href={hrefOf({
+            name: "practice",
+            area: "interviews",
+            item: item.id,
+            topic: topic ?? undefined,
+          })}
           title={titleOf(item, ui)}
           topic={topicOf(item.topic, ui)}
           ungraded={item.gradable === false ? copy.ungraded : undefined}
@@ -959,7 +982,12 @@ function ProblemPicker({
                 {group.cases.map((item) => (
                   <a
                     key={item.id}
-                    href={hrefOf({ name: "practice", area: "interviews", item: item.id })}
+                    href={hrefOf({
+                      name: "practice",
+                      area: "interviews",
+                      item: item.id,
+                      topic: item.topic,
+                    })}
                     className="practice-topic-option"
                     aria-current={item.id === exercise.id ? "page" : undefined}
                     onClick={() => setOpen(false)}
@@ -992,6 +1020,7 @@ function ProblemPicker({
  *  head with the way back, then the card with the brief, the editor and the result. */
 function InterviewWorkspace({
   initialEngine,
+  topicContext,
   exercise,
   catalog,
   lang,
@@ -1004,6 +1033,7 @@ function InterviewWorkspace({
   passed: boolean;
   onPass: () => void;
   initialEngine?: string;
+  topicContext?: string;
 }) {
   const engines = (
     catalog.engines ?? [{ name: "duckdb", label: "DuckDB", available: true }]
@@ -1077,7 +1107,12 @@ function InterviewWorkspace({
   const runnable = exercise.runnable !== false;
   const gradable = runnable && exercise.gradable !== false;
   const at = catalog.cases.indexOf(exercise);
-  const next = catalog.cases[at + 1];
+  const sameTopic = topicContext === exercise.topic ? topicContext : undefined;
+  const orderedCases = sameTopic ? orderNewProblems(catalog.cases).ordered : catalog.cases;
+  const currentIndex = orderedCases.findIndex((item) => item.id === exercise.id);
+  const next = sameTopic
+    ? orderedCases.slice(currentIndex + 1).find((item) => item.topic === sameTopic)
+    : catalog.cases[at + 1];
   const schema = useMemo<SqlSchema>(
     () =>
       Object.fromEntries(
@@ -1251,7 +1286,9 @@ function InterviewWorkspace({
       <header className="unit-head ui">
         <div className="unit-title">
           <nav className="crumbs" aria-label={copy.back}>
-            <a href={hrefOf({ name: "practice", area: "interviews" })}>{copy.crumb}</a>
+            <a href={hrefOf({ name: "practice", area: "interviews", topic: topicContext })}>
+              {copy.crumb}
+            </a>
             <span aria-hidden="true">/</span>
             <span>{topicOf(exercise.topic, contentLang)}</span>
           </nav>
@@ -1264,7 +1301,7 @@ function InterviewWorkspace({
           <nav className="unit-back" aria-label={copy.back}>
             <a
               className="btn btn-quiet btn-small"
-              href={hrefOf({ name: "practice", area: "interviews" })}
+              href={hrefOf({ name: "practice", area: "interviews", topic: topicContext })}
             >
               ← {copy.back}
             </a>
@@ -1530,7 +1567,12 @@ function InterviewWorkspace({
                         {next && (verdict === "correct" || passed) && (
                           <a
                             className="btn btn-primary btn-small"
-                            href={hrefOf({ name: "practice", area: "interviews", item: next.id })}
+                            href={hrefOf({
+                              name: "practice",
+                              area: "interviews",
+                              item: next.id,
+                              topic: sameTopic,
+                            })}
                           >
                             {copy.next}
                           </a>

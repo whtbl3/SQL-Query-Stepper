@@ -16,7 +16,14 @@ export type Route =
   | { name: "course"; course: string; tab: "outline" | "map" }
   | { name: "unit"; unit: string; step: StepId | null }
   | { name: "draft-preview"; lesson: string; step?: StepId | null }
-  | { name: "practice"; area: PracticeArea; item?: string; engine?: "pyspark" }
+  | {
+      name: "practice";
+      area: PracticeArea;
+      item?: string;
+      engine?: "pyspark";
+      /** Preserve the selected interview topic while moving through its problems. */
+      topic?: string;
+    }
   /** System Design (spec 067): #/system/<section>[/<item>[/<sub>]], sub a pattern of a group. */
   | {
       name: "system";
@@ -61,8 +68,12 @@ export const INTERVIEWS_ONLY = import.meta.env.MODE !== "e2e" && import.meta.env
 
 function parseRouteAll(hash: string, pathname = "/"): Route {
   if (pathname.replace(/\/+$/, "") === "/sandbox") return { name: "sandbox" };
-  const parts = hash
-    .replace(/^#\/?/, "")
+  const routeHash = hash.replace(/^#\/?/, "");
+  const queryIndex = routeHash.indexOf("?");
+  const routePath = queryIndex < 0 ? routeHash : routeHash.slice(0, queryIndex);
+  const query = new URLSearchParams(queryIndex < 0 ? "" : routeHash.slice(queryIndex + 1));
+  const topic = query.get("topic") || undefined;
+  const parts = routePath
     .split("/")
     .filter((p) => p !== "")
     .map(decodeURIComponent);
@@ -105,8 +116,9 @@ function parseRouteAll(hash: string, pathname = "/"): Route {
         area,
         item: parts[2],
         ...(area === "interviews" && parts[3] === "pyspark" ? { engine: "pyspark" as const } : {}),
+        ...(area === "interviews" && topic ? { topic } : {}),
       };
-    return { name: "practice", area };
+    return { name: "practice", area, ...(area === "interviews" && topic ? { topic } : {}) };
   }
   if (parts[0] === "course" && parts[1]) {
     return {
@@ -147,7 +159,7 @@ export function hrefOf(route: Route): string {
     case "system":
       return `/#/system/${route.section}${route.item ? `/${encodeURIComponent(route.item)}` : ""}${route.item && route.sub ? `/${encodeURIComponent(route.sub)}` : ""}${route.item && route.tab ? `/${route.tab}` : ""}${route.item && route.tab && route.q ? `/${encodeURIComponent(route.q)}` : ""}`;
     case "practice":
-      return `/#/practice/${route.area}${route.item ? `/${encodeURIComponent(route.item)}` : ""}${route.engine ? `/${route.engine}` : ""}`;
+      return `/#/practice/${route.area}${route.item ? `/${encodeURIComponent(route.item)}` : ""}${route.engine ? `/${route.engine}` : ""}${route.topic ? `?topic=${encodeURIComponent(route.topic)}` : ""}`;
     case "course":
       return `/#/course/${encodeURIComponent(route.course)}${route.tab === "map" ? "/map" : ""}`;
     case "unit":

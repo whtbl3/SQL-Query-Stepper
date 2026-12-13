@@ -162,8 +162,9 @@ const fold = (text: string) =>
 /** The Python problem library. */
 export function PythonInterviewLibrary({
   switcher,
+  topicContext,
   notificationUser,
-}: { switcher: ReactNode; notificationUser?: string | null }) {
+}: { switcher: ReactNode; topicContext?: string; notificationUser?: string | null }) {
   const { list, error, retry } = useProblems();
   const [passed] = usePasses();
   const [contentLang] = useContentLang();
@@ -172,7 +173,7 @@ export function PythonInterviewLibrary({
     updateFilters,
     pageOffset,
     setPageOffset,
-  } = useLibraryFilters();
+  } = useLibraryFilters(topicContext);
   if (!list) return <Loading error={error} retry={retry} />;
   const statusOf = (p: { id: string }): Status =>
     // A Python draft is not kept, so a problem is solved or not started (2026-12-02).
@@ -267,7 +268,12 @@ export function PythonInterviewLibrary({
       renderRow={(p) => (
         <ProblemRow
           key={p.id}
-          href={hrefOf({ name: "practice", area: "interviews", item: p.id })}
+          href={hrefOf({
+            name: "practice",
+            area: "interviews",
+            item: p.id,
+            topic: topic ?? undefined,
+          })}
           title={titleOf(p, ui)}
           topic={topicOf(p.topic, ui)}
           difficulty={p.difficulty}
@@ -282,7 +288,10 @@ export function PythonInterviewLibrary({
 }
 
 /** One Python problem: the course's Python workspace, graded by the interview endpoints. */
-export function PythonInterviewProblem({ id }: { id: string }) {
+export function PythonInterviewProblem({
+  id,
+  topicContext,
+}: { id: string; topicContext?: string }) {
   const { list, error, retry } = useProblems();
   const [contentLang] = useContentLang();
   const [passed, pass] = usePasses();
@@ -301,7 +310,7 @@ export function PythonInterviewProblem({ id }: { id: string }) {
   if (!list) return <Loading error={error} retry={retry} />;
   const at = list.findIndex((p) => p.id === id);
   const problem = list[at];
-  const library = hrefOf({ name: "practice", area: "interviews" });
+  const library = hrefOf({ name: "practice", area: "interviews", topic: topicContext });
   if (!problem)
     return (
       <main className="ui page iv-page">
@@ -325,7 +334,12 @@ export function PythonInterviewProblem({ id }: { id: string }) {
         <PremiumGate what="problem" />
       </main>
     );
-  const next = list[at + 1];
+  const sameTopic = topicContext === problem.topic ? topicContext : undefined;
+  const orderedProblems = sameTopic ? orderNewProblems(list).ordered : list;
+  const currentIndex = orderedProblems.findIndex((item) => item.id === problem.id);
+  const next = sameTopic
+    ? orderedProblems.slice(currentIndex + 1).find((item) => item.topic === sameTopic)
+    : list[at + 1];
   return (
     // The SQL problem's frame (InterviewWorkspace): the course's practice workbench, full width.
     <main className="unit step-practice file-lesson iv-unit" lang="en">
@@ -380,6 +394,7 @@ export function PythonInterviewProblem({ id }: { id: string }) {
                             name: "practice",
                             area: "interviews",
                             item: next.id,
+                            topic: sameTopic,
                           }).slice(1);
                         },
                       }

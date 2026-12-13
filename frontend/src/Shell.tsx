@@ -212,6 +212,7 @@ export function Shell() {
               <InterviewPage
                 caseId={route.item}
                 initialEngine={route.engine}
+                topicContext={route.topic}
                 notificationUser={signedIn ? session.name : null}
               />
             </Suspense>

@@ -263,10 +263,10 @@ type LibraryFilters = {
   status: Status | null;
 };
 
-export function useLibraryFilters() {
+export function useLibraryFilters(initialTopic?: string) {
   const [filters, setFilters] = useState<LibraryFilters>({
     query: "",
-    topic: null,
+    topic: initialTopic ?? null,
     difficulty: null,
     status: null,
   });
