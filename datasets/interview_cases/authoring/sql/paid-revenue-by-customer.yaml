@@ -1,0 +1,142 @@
+id: paid-revenue-by-customer
+
+title:
+  vi: Doanh thu theo khách hàng
+  en: Paid revenue by customer
+
+difficulty: Easy
+minutes: 10
+topic: Aggregation
+
+reference:
+  provider: Chalkline
+  company: ""
+  title: Paid revenue by customer
+  url: ""
+
+prompt:
+  vi: >-
+    Đội kinh doanh muốn biết tổng doanh thu từ các đơn hàng đã thanh toán
+    của từng khách hàng. Hãy lập báo cáo doanh thu theo khách hàng.
+  en: >-
+    The sales team wants to know the total revenue from paid orders
+    for each customer. Generate a revenue report by customer.
+
+brief:
+  vi:
+    goal:
+      - Tính tổng doanh thu từ các đơn hàng đã thanh toán của từng khách hàng.
+    returns:
+      - column: customer_id
+        description: Mã khách hàng.
+      - column: total_revenue
+        description: Tổng amount của các đơn hàng có status bằng paid.
+    rules:
+      - Chỉ tính đơn hàng có status bằng paid.
+      - Bỏ qua đơn hàng có customer_id hoặc amount là NULL.
+      - Chỉ trả về khách hàng có ít nhất một đơn hàng thỏa điều kiện.
+      - Sắp xếp total_revenue giảm dần; nếu bằng nhau, sắp xếp customer_id tăng dần.
+  en:
+    goal:
+      - Calculate total revenue from paid orders for each customer.
+    returns:
+      - column: customer_id
+        description: The customer ID.
+      - column: total_revenue
+        description: The sum of amount for orders with status equal to paid.
+    rules:
+      - Include only orders with status equal to paid.
+      - Ignore orders with a NULL customer_id or amount.
+      - Return only customers with at least one qualifying order.
+      - Sort by total_revenue descending, then customer_id ascending to break ties.
+
+tables: [orders]
+
+data:
+  orders:
+    columns: [[order_id, INTEGER], [customer_id, INTEGER], [amount, INTEGER], [status, VARCHAR]]
+    rows:
+      - [101, 1, 100, paid]
+      - [102, 1, 150, paid]
+      - [103, 2, 250, paid]
+      - [104, 2, 500, cancelled]
+      - [105, 3, 80, paid]
+      - [106, 3, 200, pending]
+      - [107, 4, 400, cancelled]
+      - [108, null, 600, paid]
+      - [109, 5, null, paid]
+
+solution: |
+  SELECT customer_id, SUM(amount) AS total_revenue
+  FROM orders
+  WHERE status = 'paid'
+    AND customer_id IS NOT NULL
+    AND amount IS NOT NULL
+  GROUP BY customer_id
+  ORDER BY total_revenue DESC, customer_id ASC;
+
+ordered: true
+
+tests:
+  - name: no qualifying orders
+    data:
+      orders:
+        columns: [[order_id, INTEGER], [customer_id, INTEGER], [amount, INTEGER], [status, VARCHAR]]
+        rows:
+          - [201, 1, 100, cancelled]
+          - [202, 2, 200, pending]
+          - [203, null, 300, paid]
+          - [204, 3, null, paid]
+  - name: tied revenue and multiple paid orders
+    data:
+      orders:
+        columns: [[order_id, INTEGER], [customer_id, INTEGER], [amount, INTEGER], [status, VARCHAR]]
+        rows:
+          - [301, 9, 120, paid]
+          - [302, 2, 70, paid]
+          - [303, 2, 50, paid]
+          - [304, 1, 200, paid]
+          - [305, 9, 1000, cancelled]
+  - name: zero revenue and null values
+    data:
+      orders:
+        columns: [[order_id, INTEGER], [customer_id, INTEGER], [amount, INTEGER], [status, VARCHAR]]
+        rows:
+          - [401, 1, 0, paid]
+          - [402, 2, null, paid]
+          - [403, 3, 50, paid]
+          - [404, 3, null, paid]
+          - [405, 4, 90, null]
+  - name: empty orders table
+    data:
+      orders:
+        columns: [[order_id, INTEGER], [customer_id, INTEGER], [amount, INTEGER], [status, VARCHAR]]
+        rows: []
+
+forbid: []
+
+hints:
+  vi:
+    - Lọc các đơn hàng hợp lệ trước khi tính tổng doanh thu.
+    - Dùng GROUP BY để gom các đơn hàng của cùng một khách hàng.
+    - Dùng SUM(amount) và sắp xếp theo hai cột để xử lý trường hợp bằng doanh thu.
+  en:
+    - Filter qualifying orders before calculating revenue.
+    - Use GROUP BY to group orders belonging to the same customer.
+    - Use SUM(amount) and sort by two columns to handle revenue ties.
+
+explanation:
+  vi:
+    - WHERE loại bỏ đơn chưa thanh toán và các dòng có customer_id hoặc amount là NULL.
+    - GROUP BY customer_id tạo một nhóm cho mỗi khách hàng có đơn hợp lệ.
+    - SUM(amount) tính tổng doanh thu của từng nhóm.
+    - ORDER BY total_revenue DESC, customer_id ASC đảm bảo thứ tự xác định khi doanh thu bằng nhau.
+  en:
+    - WHERE removes unpaid orders and rows with a NULL customer_id or amount.
+    - GROUP BY customer_id creates one group for each customer with qualifying orders.
+    - SUM(amount) calculates total revenue for each group.
+    - ORDER BY total_revenue DESC, customer_id ASC ensures deterministic ordering when revenues are tied.
+
+starter: |
+  SELECT *
+  FROM orders;

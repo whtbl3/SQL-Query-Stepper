@@ -1,0 +1,92 @@
+id: qa-trip-duration-udf
+difficulty: Medium
+minutes: 20
+topic: Data quality
+tables:
+- trips
+ordered: false
+title:
+  vi: Phân loại thời lượng chuyến đi
+  en: Trip duration bands
+prompt:
+  vi: Trả mỗi trip_id và nhãn short nếu dưới 15 phút, medium từ 15 đến dưới 60, long từ 60 trở lên. Thời lượng âm
+    hoặc NULL cho nhãn NULL. Có thể giải bằng PySpark trong bộ chọn engine.
+  en: Trả mỗi trip_id và nhãn short nếu dưới 15 phút, medium từ 15 đến dưới 60, long từ 60 trở lên. Thời lượng âm
+    hoặc NULL cho nhãn NULL. Có thể giải bằng PySpark trong bộ chọn engine.
+brief:
+  vi:
+    goal:
+    - Trả mỗi trip_id và nhãn short nếu dưới 15 phút, medium từ 15 đến dưới 60, long từ 60 trở lên. Thời lượng âm
+      hoặc NULL cho nhãn NULL. Có thể giải bằng PySpark trong bộ chọn engine.
+    returns: &id001
+    - column: trip_id
+      description: Mã chuyến
+    - column: duration_band
+      description: Nhãn thời lượng
+    rules:
+    - Thứ tự dòng có thể tùy ý. Tên và thứ tự cột phải đúng như mô tả.
+  en:
+    goal:
+    - Trả mỗi trip_id và nhãn short nếu dưới 15 phút, medium từ 15 đến dưới 60, long từ 60 trở lên. Thời lượng âm
+      hoặc NULL cho nhãn NULL. Có thể giải bằng PySpark trong bộ chọn engine.
+    returns: *id001
+    rules:
+    - Any row order. Thứ tự dòng có thể tùy ý. Tên và thứ tự cột phải đúng như mô tả.
+data:
+  trips:
+    columns: &id004
+    - - trip_id
+      - INTEGER
+    - - minutes
+      - INTEGER
+    rows:
+    - - 1
+      - 0
+    - - 2
+      - 14
+    - - 3
+      - 15
+    - - 4
+      - 60
+    - - 5
+      - null
+solution: |-
+  SELECT trip_id, CASE WHEN minutes < 0 OR minutes IS NULL THEN NULL
+   WHEN minutes < 15 THEN 'short' WHEN minutes < 60 THEN 'medium' ELSE 'long' END AS duration_band FROM trips
+hints:
+  vi: &id002
+  - Thống nhất đơn vị và ranh giới trước.
+  en: *id002
+explanation:
+  vi: &id003
+  - Thống nhất đơn vị và ranh giới trước. Ví dụ minh họa dùng phút, ngắn dưới 15, trung bình từ 15 đến dưới 60,
+    dài từ 60 trở lên. Trả NULL cho dữ liệu thiếu hoặc âm để tránh xếp nhầm. Các mốc 0, 15 và 60 là ba ca kiểm thử
+    quan trọng.
+  - Nếu được tự chọn cách triển khai, ba nhánh điều kiện này cũng viết được bằng when/otherwise ngay trong biểu
+    thức Spark.
+  en: *id003
+tests:
+- name: invalid and boundaries
+  data:
+    trips:
+      columns: *id004
+      rows:
+      - - 1
+        - -1
+      - - 2
+        - 59
+      - - 3
+        - 61
+solutions:
+  pyspark: |-
+    from pyspark.sql import functions as F
+
+    def trip_duration_bands(trips):
+        @F.udf("string")
+        def band(minutes):
+            if minutes is None or minutes < 0:
+                return None
+            if minutes < 15:
+                return "short"
+            return "medium" if minutes < 60 else "long"
+        return trips.select("trip_id", band("minutes").alias("duration_band"))

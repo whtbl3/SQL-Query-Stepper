@@ -18,7 +18,7 @@ import { Celebrate } from "../Celebrate";
 import { ChalkGate } from "../ChalkGate";
 import { ChalkIcon } from "../Dashboard";
 import { PageActions, PageTitleRow } from "../PageActions";
-import { type Earned, announceEarned, earnedText } from "../rewards";
+import { type Earned, earnedText, rewardsChanged } from "../rewards";
 import { ProblemData } from "./ProblemData";
 import "../../content/practice-editor.css";
 import "../code-surface.css";
@@ -406,9 +406,7 @@ function CaseResults({
             )}
           </span>
         </header>
-        {/* Every case sits in one grid cell, only the chosen one shown, so the panel keeps
-            the tallest case's height and the editor does not jump between tabs (2026-12-02).
-            visibility: hidden keeps the others out of tab order and the accessibility tree. */}
+        {/* Keep each tab's Input disclosure state. Only the selected tab sizes the console. */}
         <div className="iv-case-stack">
           {cases.map((test, index) => (
             <div
@@ -616,7 +614,11 @@ function LanguageSwitch({ value, onChange }: { value: Language; onChange: (l: La
   );
 }
 
-export function InterviewPage({ caseId }: { caseId?: string }) {
+export function InterviewPage({
+  caseId,
+  initialEngine,
+  notificationUser,
+}: { caseId?: string; initialEngine?: string; notificationUser?: string | null }) {
   const lang: Lang = "en";
   const [contentLang] = useContentLang();
   const [catalog, setCatalog] = useState<Catalog | null>(null);
@@ -661,14 +663,18 @@ export function InterviewPage({ caseId }: { caseId?: string }) {
     };
   }, [revision]);
   if (caseId && isPythonProblem(caseId)) return <PythonInterviewProblem id={caseId} />;
-  if (!caseId && language === "python") return <PythonInterviewLibrary switcher={switcher} />;
+  if (!caseId && language === "python")
+    return <PythonInterviewLibrary switcher={switcher} notificationUser={notificationUser} />;
   if (!catalog)
     return (
       <main className="ui page iv-page">
         <PageTitleRow>
           <h1>{contentLang === "vi" ? "Phỏng vấn SQL" : copy.title}</h1>
         </PageTitleRow>
-        <div className="iv-loading">
+        <div
+          className={`iv-loading${error ? "" : " iv-loading--waiting"}`}
+          aria-busy={error ? undefined : true}
+        >
           {error ? (
             <>
               <p role="alert">{error}</p>
@@ -677,7 +683,13 @@ export function InterviewPage({ caseId }: { caseId?: string }) {
               </button>
             </>
           ) : (
-            <p aria-busy="true">{copy.loading}</p>
+            <div
+              className="iv-progress-bar"
+              role="progressbar"
+              aria-label={contentLang === "vi" ? "Đang tải thư viện phỏng vấn" : copy.loading}
+            >
+              <span />
+            </div>
           )}
         </div>
       </main>
@@ -701,6 +713,7 @@ export function InterviewPage({ caseId }: { caseId?: string }) {
   if (caseId)
     return selected ? (
       <InterviewWorkspace
+        initialEngine={initialEngine}
         key={caseId}
         exercise={selected}
         catalog={catalog}
@@ -755,13 +768,17 @@ export function InterviewPage({ caseId }: { caseId?: string }) {
       title={ui === "vi" ? "Phỏng vấn SQL" : copy.title}
       switcher={switcher}
       headerAction={
-        <NewProblemNotifications
-          items={recent}
-          lang={ui}
-          titleOf={titleOf}
-          topicOf={topicOf}
-          onTopic={(topic) => updateFilters({ topic, query: "", difficulty: null, status: null })}
-        />
+        notificationUser && (
+          <NewProblemNotifications
+            key={notificationUser}
+            items={recent}
+            lang={ui}
+            user={notificationUser}
+            titleOf={titleOf}
+            topicOf={topicOf}
+            onTopic={(topic) => updateFilters({ topic, query: "", difficulty: null, status: null })}
+          />
+        )
       }
       items={shown}
       pageOffset={pageOffset}
@@ -974,6 +991,7 @@ function ProblemPicker({
 /** One problem, laid out as a lesson's practice step (UnitPage + ExerciseRenderer): the page
  *  head with the way back, then the card with the brief, the editor and the result. */
 function InterviewWorkspace({
+  initialEngine,
   exercise,
   catalog,
   lang,
@@ -985,12 +1003,13 @@ function InterviewWorkspace({
   lang: Lang;
   passed: boolean;
   onPass: () => void;
+  initialEngine?: string;
 }) {
   const engines = (
     catalog.engines ?? [{ name: "duckdb", label: "DuckDB", available: true }]
   ).filter((item) => item.available);
   const [engine, setEngine] = useState(() => {
-    const chosen = stored(ENGINE_KEY, "postgres");
+    const chosen = initialEngine ?? stored(ENGINE_KEY, "postgres");
     return engines.some((item) => item.name === chosen) ? chosen : (engines[0]?.name ?? "duckdb");
   });
   const chooseEngine = (next: string) => {
@@ -1156,7 +1175,7 @@ function InterviewWorkspace({
       setEdited(latest.current !== submitted);
       if (grade) setAttempt((n) => n + 1);
       if (grade && value.verdict === "correct" && latest.current === submitted) onPass();
-      announceEarned(value.earned);
+      if (value.earned) rewardsChanged();
     } catch (reason) {
       if (!abort.signal.aborted)
         setError(
@@ -1482,9 +1501,9 @@ function InterviewWorkspace({
                           </Verdict>
                         )}
                         {verdict === "correct" && result?.earned && (
-                          <span className="chalk-earned">
+                          <output className="chalk-earned">
                             <ChalkIcon size={14} /> {earnedText(result.earned)}
-                          </span>
+                          </output>
                         )}
                         {verdict !== "correct" && (
                           <>

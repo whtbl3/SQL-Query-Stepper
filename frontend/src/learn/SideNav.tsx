@@ -12,6 +12,11 @@ const PRACTICE = [
     icon: "M4 5h16v11H8l-4 4z",
   },
   {
+    area: "interview-reports",
+    label: "Interview Q&A",
+    icon: "M4 4h12l4 4v12H4zM8 10h8M8 14h8",
+  },
+  {
     area: "modeling",
     label: "Data modeling",
     icon: "M4 4h7v7H4zM13 13h7v7h-7zM7.5 11v5.5H13",
@@ -130,7 +135,9 @@ export function SideNav({
                 }
               >
                 <Icon d={item.icon} />
-                {item.label}
+                {item.area === "interview-reports" && lang === "vi"
+                  ? "Câu hỏi phỏng vấn"
+                  : item.label}
               </a>
             ),
           )}

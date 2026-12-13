@@ -160,7 +160,10 @@ const fold = (text: string) =>
     .toLowerCase();
 
 /** The Python problem library. */
-export function PythonInterviewLibrary({ switcher }: { switcher: ReactNode }) {
+export function PythonInterviewLibrary({
+  switcher,
+  notificationUser,
+}: { switcher: ReactNode; notificationUser?: string | null }) {
   const { list, error, retry } = useProblems();
   const [passed] = usePasses();
   const [contentLang] = useContentLang();
@@ -201,13 +204,17 @@ export function PythonInterviewLibrary({ switcher }: { switcher: ReactNode }) {
       title={ui === "vi" ? "Phỏng vấn Python" : "Python interviews"}
       switcher={switcher}
       headerAction={
-        <NewProblemNotifications
-          items={recent}
-          lang={ui}
-          titleOf={titleOf}
-          topicOf={topicOf}
-          onTopic={(topic) => updateFilters({ topic, query: "", difficulty: null, status: null })}
-        />
+        notificationUser && (
+          <NewProblemNotifications
+            key={notificationUser}
+            items={recent}
+            lang={ui}
+            user={notificationUser}
+            titleOf={titleOf}
+            topicOf={topicOf}
+            onTopic={(topic) => updateFilters({ topic, query: "", difficulty: null, status: null })}
+          />
+        )
       }
       items={shown}
       pageOffset={pageOffset}

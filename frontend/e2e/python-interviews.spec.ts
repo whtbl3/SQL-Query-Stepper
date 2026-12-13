@@ -21,8 +21,9 @@ test("the Interviews page switches to the Python library and filters by topic", 
   await expect(page.locator(".iv-rows tr").first().getByText("New", { exact: true })).toBeVisible();
   await page.locator(".shell-page-actions").getByLabel("Thông báo đề mới").click();
   const notifications = page.locator(".iv-notifications-panel");
-  await expect(notifications.getByRole("link")).toHaveAttribute("href", /\/pyi-two-sum$/);
-  await notifications.getByRole("button", { name: "Mảng & hashing" }).click();
+  const twoSumNotice = notifications.locator('li:has(a[href$="/pyi-two-sum"])');
+  await expect(twoSumNotice.getByRole("link")).toHaveAttribute("href", /\/pyi-two-sum$/);
+  await twoSumNotice.getByRole("button", { name: "Mảng & hashing" }).click();
   await expect(notifications).toBeHidden();
   await expect(page.getByRole("button", { name: "Mảng & hashing", exact: true })).toBeVisible();
   await expect(page.getByRole("link", { name: "Hai số có tổng bằng mục tiêu" })).toBeVisible();

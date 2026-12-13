@@ -5,8 +5,8 @@ import { SYSTEM_SECTIONS, type SystemSection } from "./system/sections";
 const STEPS: StepId[] = ["learn", "quiz", "practice"];
 
 /** Practice's areas; "data-engineer" is the Data Engineer track (spec 066). */
-export type PracticeArea = "modeling" | "interviews" | "data-engineer";
-const AREAS: PracticeArea[] = ["modeling", "interviews", "data-engineer"];
+export type PracticeArea = "modeling" | "interviews" | "data-engineer" | "interview-reports";
+const AREAS: PracticeArea[] = ["modeling", "interviews", "data-engineer", "interview-reports"];
 
 export const isPythonProblem = (id: string) => id.startsWith("pyi-");
 
@@ -16,7 +16,7 @@ export type Route =
   | { name: "course"; course: string; tab: "outline" | "map" }
   | { name: "unit"; unit: string; step: StepId | null }
   | { name: "draft-preview"; lesson: string; step?: StepId | null }
-  | { name: "practice"; area: PracticeArea; item?: string }
+  | { name: "practice"; area: PracticeArea; item?: string; engine?: "pyspark" }
   /** System Design (spec 067): #/system/<section>[/<item>[/<sub>]], sub a pattern of a group. */
   | {
       name: "system";
@@ -38,7 +38,7 @@ export type Route =
 /** System Design tabs (2026-12-03): a group reads as Patterns (no tab), Concepts, Questions
  *  (all of them, or only the mixed ones as "practice") and Design cases; a pattern as Reference
  *  (no tab) and Questions. A question id after a list tab opens it in the workspace. */
-export type SystemTab = "concepts" | "practice" | "cases" | "questions";
+export type SystemTab = "interview" | "concepts" | "practice" | "cases" | "questions";
 const GROUP_TABS = ["concepts", "questions", "practice", "cases"] as const;
 
 export function parseRoute(hash: string, pathname = "/"): Route {
@@ -73,6 +73,15 @@ function parseRouteAll(hash: string, pathname = "/"): Route {
   if (parts[0] === "system") {
     const section = SYSTEM_SECTIONS.find((id) => id === parts[1]) ?? "roadmap";
     if (!parts[2]) return { name: "system", section };
+    if (section === "tool" && parts[3] === "interview") {
+      return {
+        name: "system",
+        section,
+        item: parts[2],
+        tab: "interview",
+        ...(parts[4] ? { q: parts[4] } : {}),
+      };
+    }
     // A group's tab sits where a pattern would (#/system/pattern/<group>/concepts); a
     // pattern's tab comes after it (#/system/pattern/<group>/<pattern>/questions).
     const groupTab = GROUP_TABS.find((tab) => tab === parts[3]);
@@ -90,7 +99,13 @@ function parseRouteAll(hash: string, pathname = "/"): Route {
   if (parts[0] === "practice" && AREAS.includes(parts[1] as PracticeArea)) {
     const area = parts[1] as PracticeArea;
     // Modeling and interview exercises each have a stable address of their own.
-    if (parts[2]) return { name: "practice", area, item: parts[2] };
+    if (parts[2])
+      return {
+        name: "practice",
+        area,
+        item: parts[2],
+        ...(area === "interviews" && parts[3] === "pyspark" ? { engine: "pyspark" as const } : {}),
+      };
     return { name: "practice", area };
   }
   if (parts[0] === "course" && parts[1]) {
@@ -132,7 +147,7 @@ export function hrefOf(route: Route): string {
     case "system":
       return `/#/system/${route.section}${route.item ? `/${encodeURIComponent(route.item)}` : ""}${route.item && route.sub ? `/${encodeURIComponent(route.sub)}` : ""}${route.item && route.tab ? `/${route.tab}` : ""}${route.item && route.tab && route.q ? `/${encodeURIComponent(route.q)}` : ""}`;
     case "practice":
-      return `/#/practice/${route.area}${route.item ? `/${encodeURIComponent(route.item)}` : ""}`;
+      return `/#/practice/${route.area}${route.item ? `/${encodeURIComponent(route.item)}` : ""}${route.engine ? `/${route.engine}` : ""}`;
     case "course":
       return `/#/course/${encodeURIComponent(route.course)}${route.tab === "map" ? "/map" : ""}`;
     case "unit":

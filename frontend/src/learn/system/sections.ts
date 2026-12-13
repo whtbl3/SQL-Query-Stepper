@@ -210,6 +210,16 @@ export const PATTERN_GROUPS: SystemItem[] = [
 ];
 
 export const TOOLS: SystemItem[] = [
+  {
+    id: "s3",
+    label: { vi: "Amazon S3", en: "Amazon S3" },
+    detail: { vi: "Lưu trữ đối tượng", en: "Object storage" },
+  },
+  {
+    id: "oracle",
+    label: { vi: "Oracle Database", en: "Oracle Database" },
+    detail: { vi: "Cơ sở dữ liệu", en: "Database" },
+  },
   { id: "dbt", label: { vi: "dbt", en: "dbt" }, detail: { vi: "Transform", en: "Transform" } },
   {
     id: "airflow",

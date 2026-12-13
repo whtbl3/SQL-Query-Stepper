@@ -119,6 +119,9 @@ test("Interviews: a filterable library, real SQL, a kept draft and a passed mark
     localStorage.setItem("chalkline.interviews.sql.paid-revenue", "SELECT 1");
   });
   await page.goto("/#/practice/interviews");
+  const library = await (await page.request.get("/api/interviews")).json();
+  const topics = library.cases.map((entry: {topic: string}) => entry.topic);
+  const total = topics.length;
   const rows = page.locator(".iv-rows tr");
   const paging = page.getByRole("navigation", { name: "Change result page", exact: true });
   const range = page.locator(".iv-pagination-footer output");
@@ -127,27 +130,27 @@ test("Interviews: a filterable library, real SQL, a kept draft and a passed mark
     "aria-pressed",
     "true",
   );
-  await expect(status.getByRole("button", { name: "To do 56", exact: true })).toBeVisible();
+  await expect(status.getByRole("button", { name: `To do ${total - 1}`, exact: true })).toBeVisible();
   await expect(paging).toBeInViewport();
   const perPage = await rows.count();
   expect(perPage).toBeGreaterThan(0);
   expect(perPage).toBeLessThan(15);
-  await expect(range).toHaveText(`1–${perPage} / 57 problems`);
+  await expect(range).toHaveText(`1–${perPage} / ${total} problems`);
   await expect(paging.getByRole("button", { name: "Previous page" })).toBeDisabled();
-  const lastPage = Math.ceil(57 / perPage);
+  const lastPage = Math.ceil(total / perPage);
   const lastPageOffset = (lastPage - 1) * perPage;
   await paging.getByRole("button", { name: `Page ${lastPage}`, exact: true }).click();
   await expect(
     paging.getByRole("button", { name: `Page ${lastPage}`, exact: true }),
   ).toHaveAttribute("aria-current", "page");
-  await expect(rows).toHaveCount(57 - lastPageOffset);
-  await expect(range).toHaveText(`${lastPageOffset + 1}–57 / 57 problems`);
+  await expect(rows).toHaveCount(total - lastPageOffset);
+  await expect(range).toHaveText(`${lastPageOffset + 1}–${total} / ${total} problems`);
   await expect(paging.getByRole("button", { name: "Next page" })).toBeDisabled();
   await status.getByRole("button", { name: "In progress 1", exact: true }).click();
   await expect(rows).toHaveCount(1);
   await expect(rows.first()).toHaveAttribute("data-status", "started");
   await expect(rows.getByRole("link")).toHaveAttribute("href", /paid-revenue$/);
-  await status.getByRole("button", { name: "To do 56", exact: true }).click();
+  await status.getByRole("button", { name: `To do ${total - 1}`, exact: true }).click();
   await expect(rows.locator(".iv-state[data-status='todo']")).toHaveCount(perPage);
   await status.getByRole("button", { name: "All", exact: true }).click();
   await page.getByRole("button", { name: "Topics", exact: true }).click();
@@ -156,14 +159,14 @@ test("Interviews: a filterable library, real SQL, a kept draft and a passed mark
   );
   expect(pageOverflow).toBeLessThanOrEqual(0);
   await page.locator(".filter-options").getByText("Joins", { exact: true }).click();
-  await expect(rows).toHaveCount(2);
+  await expect(rows).toHaveCount(topics.filter((topic: string) => topic === "Joins").length);
   await expect(rows.first().locator(".iv-topic-cell")).toHaveText("Joins");
   await expect(paging).toHaveCount(0);
   await page.getByRole("button", { name: "Joins", exact: true }).click();
   await page.getByRole("button", { name: "Reset", exact: true }).click();
   await page.keyboard.press("Escape");
   await expect(rows).toHaveCount(perPage);
-  await expect(range).toHaveText(`1–${perPage} / 57 problems`);
+  await expect(range).toHaveText(`1–${perPage} / ${total} problems`);
   await page.getByRole("searchbox").fill("salary");
   await expect(rows).toHaveCount(3);
   await page.getByRole("searchbox").fill("");

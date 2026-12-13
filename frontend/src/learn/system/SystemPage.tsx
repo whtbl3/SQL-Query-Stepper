@@ -1,6 +1,9 @@
 import { type ReactNode, useEffect, useState } from "react";
 import { type ContentLang, useContentLang } from "../../content/lang";
 import { PageActions } from "../PageActions";
+import { ReportAnswer } from "../interviews/ReportAnswer";
+import { destinations, toolInterviewHref } from "../interviews/reportDestinations";
+import reportedQuestions from "../interviews/reported-prompts.json";
 import { type SystemTab, hrefOf } from "../router";
 import { Sources } from "./Notes";
 import { PatternsHome } from "./PatternsHome";
@@ -360,6 +363,10 @@ function GroupView({
       : "group";
   const at = (t?: SystemTab, id?: string) =>
     hrefOf({ name: "system", section, item: slug, tab: t, q: id });
+  const interviews =
+    kind === "tool"
+      ? reportedQuestions.filter((question) => destinations[question.id]?.tools?.includes(slug))
+      : [];
   const patterns = catalog.nodes.filter((n) => n.id.startsWith(`${node.id}/`));
   const listTab = tab === "questions" || tab === "practice" || tab === "cases";
   const list = tab === "cases" ? cases : asked;
@@ -423,6 +430,16 @@ function GroupView({
             on: !tab,
           },
           { href: at("concepts"), label: w.concepts, on: tab === "concepts" },
+          ...(interviews.length
+            ? [
+                {
+                  href: at("interview"),
+                  label: w.interview,
+                  count: interviews.length,
+                  on: tab === "interview",
+                },
+              ]
+            : []),
           ...(asked.length > 0
             ? [
                 {
@@ -439,7 +456,37 @@ function GroupView({
         ]}
       />
 
-      {tab === "concepts" ? (
+      {tab === "interview" && kind === "tool" ? (
+        <section
+          className="sx-catalog report-tool-interviews"
+          lang="vi"
+          aria-label="Câu hỏi phỏng vấn"
+        >
+          <div className="sx-family">
+            <ul>
+              {interviews.map((question) => (
+                <li key={question.id}>
+                  <a
+                    href={toolInterviewHref(slug, q === question.id ? undefined : question.id)}
+                    aria-expanded={q === question.id}
+                  >
+                    <span className="sx-row-text">
+                      <strong>{question.question}</strong>
+                      <small>
+                        {question.company} · {question.role}
+                      </small>
+                    </span>
+                    <span className="sx-row-go" aria-hidden="true">
+                      {q === question.id ? "⌄" : "›"}
+                    </span>
+                  </a>
+                  {q === question.id && <ReportAnswer question={question} />}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      ) : tab === "concepts" ? (
         <Article node={node} lang={lang} />
       ) : listTab ? (
         <QuestionList

@@ -4,6 +4,7 @@ export const TOPICS_VI: Record<string, string> = {
   Aggregation: "Tổng hợp",
   Subqueries: "Truy vấn con",
   "Date & time": "Ngày & giờ",
+  "Date and time": "Ngày & giờ",
   Joins: "Phép nối",
   "Data quality": "Chất lượng dữ liệu",
   "Cohort retention": "Giữ chân theo cohort",

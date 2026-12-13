@@ -1634,6 +1634,2357 @@
           ]
         ]
       }
+    },
+    {
+      "id": "paid-revenue-by-customer",
+      "difficulty": "Easy",
+      "topic": "Aggregation",
+      "tables": [
+        "orders"
+      ],
+      "minutes": 10,
+      "title": {
+        "vi": "Doanh thu theo khách hàng",
+        "en": "Paid revenue by customer"
+      },
+      "prompt": {
+        "vi": "Đội kinh doanh muốn biết tổng doanh thu từ các đơn hàng đã thanh toán của từng khách hàng. Hãy lập báo cáo doanh thu theo khách hàng.",
+        "en": "The sales team wants to know the total revenue from paid orders for each customer. Generate a revenue report by customer."
+      },
+      "solution": "SELECT customer_id, SUM(amount) AS total_revenue\nFROM orders\nWHERE status = 'paid'\n  AND customer_id IS NOT NULL\n  AND amount IS NOT NULL\nGROUP BY customer_id\nORDER BY total_revenue DESC, customer_id ASC;\n",
+      "ordered": true,
+      "starter": "SELECT *\nFROM orders;\n",
+      "hints": {
+        "vi": [
+          "Lọc các đơn hàng hợp lệ trước khi tính tổng doanh thu.",
+          "Dùng GROUP BY để gom các đơn hàng của cùng một khách hàng.",
+          "Dùng SUM(amount) và sắp xếp theo hai cột để xử lý trường hợp bằng doanh thu."
+        ],
+        "en": [
+          "Filter qualifying orders before calculating revenue.",
+          "Use GROUP BY to group orders belonging to the same customer.",
+          "Use SUM(amount) and sort by two columns to handle revenue ties."
+        ]
+      },
+      "explanation": {
+        "vi": [
+          "WHERE loại bỏ đơn chưa thanh toán và các dòng có customer_id hoặc amount là NULL.",
+          "GROUP BY customer_id tạo một nhóm cho mỗi khách hàng có đơn hợp lệ.",
+          "SUM(amount) tính tổng doanh thu của từng nhóm.",
+          "ORDER BY total_revenue DESC, customer_id ASC đảm bảo thứ tự xác định khi doanh thu bằng nhau."
+        ],
+        "en": [
+          "WHERE removes unpaid orders and rows with a NULL customer_id or amount.",
+          "GROUP BY customer_id creates one group for each customer with qualifying orders.",
+          "SUM(amount) calculates total revenue for each group.",
+          "ORDER BY total_revenue DESC, customer_id ASC ensures deterministic ordering when revenues are tied."
+        ]
+      },
+      "reference": {
+        "provider": "Chalkline",
+        "company": "",
+        "title": "Paid revenue by customer",
+        "url": ""
+      },
+      "table_data": {
+        "orders": {
+          "columns": [
+            [
+              "order_id",
+              "INTEGER"
+            ],
+            [
+              "customer_id",
+              "INTEGER"
+            ],
+            [
+              "amount",
+              "INTEGER"
+            ],
+            [
+              "status",
+              "VARCHAR"
+            ]
+          ],
+          "rows": [
+            [
+              101,
+              1,
+              100,
+              "paid"
+            ],
+            [
+              102,
+              1,
+              150,
+              "paid"
+            ],
+            [
+              103,
+              2,
+              250,
+              "paid"
+            ],
+            [
+              104,
+              2,
+              500,
+              "cancelled"
+            ],
+            [
+              105,
+              3,
+              80,
+              "paid"
+            ],
+            [
+              106,
+              3,
+              200,
+              "pending"
+            ],
+            [
+              107,
+              4,
+              400,
+              "cancelled"
+            ],
+            [
+              108,
+              null,
+              600,
+              "paid"
+            ],
+            [
+              109,
+              5,
+              null,
+              "paid"
+            ]
+          ]
+        }
+      },
+      "hidden_tests": [
+        {
+          "name": "no qualifying orders",
+          "tables": {
+            "orders": {
+              "columns": [
+                [
+                  "order_id",
+                  "INTEGER"
+                ],
+                [
+                  "customer_id",
+                  "INTEGER"
+                ],
+                [
+                  "amount",
+                  "INTEGER"
+                ],
+                [
+                  "status",
+                  "VARCHAR"
+                ]
+              ],
+              "rows": [
+                [
+                  201,
+                  1,
+                  100,
+                  "cancelled"
+                ],
+                [
+                  202,
+                  2,
+                  200,
+                  "pending"
+                ],
+                [
+                  203,
+                  null,
+                  300,
+                  "paid"
+                ],
+                [
+                  204,
+                  3,
+                  null,
+                  "paid"
+                ]
+              ]
+            }
+          },
+          "expected": {
+            "columns": [
+              "customer_id",
+              "total_revenue"
+            ],
+            "rows": []
+          }
+        },
+        {
+          "name": "tied revenue and multiple paid orders",
+          "tables": {
+            "orders": {
+              "columns": [
+                [
+                  "order_id",
+                  "INTEGER"
+                ],
+                [
+                  "customer_id",
+                  "INTEGER"
+                ],
+                [
+                  "amount",
+                  "INTEGER"
+                ],
+                [
+                  "status",
+                  "VARCHAR"
+                ]
+              ],
+              "rows": [
+                [
+                  301,
+                  9,
+                  120,
+                  "paid"
+                ],
+                [
+                  302,
+                  2,
+                  70,
+                  "paid"
+                ],
+                [
+                  303,
+                  2,
+                  50,
+                  "paid"
+                ],
+                [
+                  304,
+                  1,
+                  200,
+                  "paid"
+                ],
+                [
+                  305,
+                  9,
+                  1000,
+                  "cancelled"
+                ]
+              ]
+            }
+          },
+          "expected": {
+            "columns": [
+              "customer_id",
+              "total_revenue"
+            ],
+            "rows": [
+              [
+                1,
+                200
+              ],
+              [
+                2,
+                120
+              ],
+              [
+                9,
+                120
+              ]
+            ]
+          }
+        },
+        {
+          "name": "zero revenue and null values",
+          "tables": {
+            "orders": {
+              "columns": [
+                [
+                  "order_id",
+                  "INTEGER"
+                ],
+                [
+                  "customer_id",
+                  "INTEGER"
+                ],
+                [
+                  "amount",
+                  "INTEGER"
+                ],
+                [
+                  "status",
+                  "VARCHAR"
+                ]
+              ],
+              "rows": [
+                [
+                  401,
+                  1,
+                  0,
+                  "paid"
+                ],
+                [
+                  402,
+                  2,
+                  null,
+                  "paid"
+                ],
+                [
+                  403,
+                  3,
+                  50,
+                  "paid"
+                ],
+                [
+                  404,
+                  3,
+                  null,
+                  "paid"
+                ],
+                [
+                  405,
+                  4,
+                  90,
+                  null
+                ]
+              ]
+            }
+          },
+          "expected": {
+            "columns": [
+              "customer_id",
+              "total_revenue"
+            ],
+            "rows": [
+              [
+                3,
+                50
+              ],
+              [
+                1,
+                0
+              ]
+            ]
+          }
+        },
+        {
+          "name": "empty orders table",
+          "tables": {
+            "orders": {
+              "columns": [
+                [
+                  "order_id",
+                  "INTEGER"
+                ],
+                [
+                  "customer_id",
+                  "INTEGER"
+                ],
+                [
+                  "amount",
+                  "INTEGER"
+                ],
+                [
+                  "status",
+                  "VARCHAR"
+                ]
+              ],
+              "rows": []
+            }
+          },
+          "expected": {
+            "columns": [
+              "customer_id",
+              "total_revenue"
+            ],
+            "rows": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "qa-department-salaries",
+      "difficulty": "Medium",
+      "topic": "Window functions",
+      "tables": [
+        "payroll"
+      ],
+      "minutes": 20,
+      "title": {
+        "vi": "Ba mức lương theo phòng ban",
+        "en": "Ba mức lương theo phòng ban"
+      },
+      "prompt": {
+        "vi": "Liệt kê nhân viên có lương thuộc ba mức cao nhất của phòng mình. Giữ tất cả nhân viên đồng hạng, bỏ lương NULL.",
+        "en": "Liệt kê nhân viên có lương thuộc ba mức cao nhất của phòng mình. Giữ tất cả nhân viên đồng hạng, bỏ lương NULL."
+      },
+      "solution": "WITH r AS (\n SELECT dept, emp, pay, DENSE_RANK() OVER (PARTITION BY dept ORDER BY pay DESC) AS pos\n FROM payroll WHERE pay IS NOT NULL\n)\nSELECT dept, emp, pay FROM r WHERE pos <= 3\n",
+      "ordered": false,
+      "starter": "SELECT *\nFROM payroll;\n",
+      "hints": {
+        "vi": [
+          "Xếp lương giảm dần trong từng phòng ban bằng DENSE_RANK(), rồi giữ các dòng có hạng từ 1 đến 3."
+        ],
+        "en": [
+          "Xếp lương giảm dần trong từng phòng ban bằng DENSE_RANK(), rồi giữ các dòng có hạng từ 1 đến 3."
+        ]
+      },
+      "explanation": {
+        "vi": [
+          "Xếp lương giảm dần trong từng phòng ban bằng DENSE_RANK(), rồi giữ các dòng có hạng từ 1 đến 3. Hai người cùng mức lương đều xuất hiện trong kết quả.",
+          "Ví dụ, lương 100, 100, 90, 80 cho hạng 1, 1, 2, 3. Nếu dùng RANK(), dãy hạng là 1, 1, 3, 4 và mức 80 sẽ bị loại. Chỉ đưa mức lương đã biết vào phép xếp hạng."
+        ],
+        "en": [
+          "Xếp lương giảm dần trong từng phòng ban bằng DENSE_RANK(), rồi giữ các dòng có hạng từ 1 đến 3. Hai người cùng mức lương đều xuất hiện trong kết quả.",
+          "Ví dụ, lương 100, 100, 90, 80 cho hạng 1, 1, 2, 3. Nếu dùng RANK(), dãy hạng là 1, 1, 3, 4 và mức 80 sẽ bị loại. Chỉ đưa mức lương đã biết vào phép xếp hạng."
+        ]
+      },
+      "reference": {
+        "provider": "Chalkline",
+        "company": "",
+        "title": "Ba mức lương theo phòng ban",
+        "url": ""
+      },
+      "table_data": {
+        "payroll": {
+          "columns": [
+            [
+              "dept",
+              "INTEGER"
+            ],
+            [
+              "emp",
+              "INTEGER"
+            ],
+            [
+              "pay",
+              "INTEGER"
+            ]
+          ],
+          "rows": [
+            [
+              1,
+              10,
+              90
+            ],
+            [
+              1,
+              11,
+              90
+            ],
+            [
+              1,
+              12,
+              80
+            ],
+            [
+              1,
+              13,
+              70
+            ],
+            [
+              1,
+              14,
+              60
+            ],
+            [
+              2,
+              15,
+              50
+            ]
+          ]
+        }
+      },
+      "hidden_tests": [
+        {
+          "name": "ties at cutoff",
+          "tables": {
+            "payroll": {
+              "columns": [
+                [
+                  "dept",
+                  "INTEGER"
+                ],
+                [
+                  "emp",
+                  "INTEGER"
+                ],
+                [
+                  "pay",
+                  "INTEGER"
+                ]
+              ],
+              "rows": [
+                [
+                  2,
+                  1,
+                  8
+                ],
+                [
+                  2,
+                  2,
+                  7
+                ],
+                [
+                  2,
+                  3,
+                  6
+                ],
+                [
+                  2,
+                  4,
+                  6
+                ],
+                [
+                  2,
+                  5,
+                  null
+                ],
+                [
+                  3,
+                  6,
+                  null
+                ]
+              ]
+            }
+          },
+          "expected": {
+            "columns": [
+              "dept",
+              "emp",
+              "pay"
+            ],
+            "rows": [
+              [
+                2,
+                1,
+                8
+              ],
+              [
+                2,
+                2,
+                7
+              ],
+              [
+                2,
+                3,
+                6
+              ],
+              [
+                2,
+                4,
+                6
+              ]
+            ]
+          }
+        }
+      ],
+      "expected": {
+        "columns": [
+          "dept",
+          "emp",
+          "pay"
+        ],
+        "rows": [
+          [
+            1,
+            10,
+            90
+          ],
+          [
+            1,
+            11,
+            90
+          ],
+          [
+            1,
+            12,
+            80
+          ],
+          [
+            1,
+            13,
+            70
+          ],
+          [
+            2,
+            15,
+            50
+          ]
+        ]
+      },
+      "published_at": "2026-12-07T14:54:54.324052+00:00",
+      "gradable": true,
+      "runnable": true
+    },
+    {
+      "id": "qa-login-streak",
+      "difficulty": "Medium",
+      "topic": "Date and time",
+      "tables": [
+        "logins"
+      ],
+      "minutes": 20,
+      "title": {
+        "vi": "Các chuỗi ngày đăng nhập",
+        "en": "Các chuỗi ngày đăng nhập"
+      },
+      "prompt": {
+        "vi": "Trả một dòng cho mỗi chuỗi ngày đăng nhập liên tiếp của từng người. Mỗi ngày chỉ tính một lần.",
+        "en": "Trả một dòng cho mỗi chuỗi ngày đăng nhập liên tiếp của từng người. Mỗi ngày chỉ tính một lần."
+      },
+      "solution": "WITH days AS (SELECT DISTINCT uid, day FROM logins),\nislands AS (\n SELECT uid, day, day - CAST(ROW_NUMBER() OVER (PARTITION BY uid ORDER BY day) AS INTEGER) AS grp FROM days\n)\nSELECT uid, MIN(day) AS start_day, MAX(day) AS end_day, COUNT(*) AS n_days FROM islands GROUP BY uid, grp\n",
+      "ordered": false,
+      "starter": "SELECT *\nFROM logins;\n",
+      "hints": {
+        "vi": [
+          "Quy đổi thời điểm đăng nhập về ngày theo múi giờ nghiệp vụ và giữ một dòng cho mỗi cặp người dùng, ngày."
+        ],
+        "en": [
+          "Quy đổi thời điểm đăng nhập về ngày theo múi giờ nghiệp vụ và giữ một dòng cho mỗi cặp người dùng, ngày."
+        ]
+      },
+      "explanation": {
+        "vi": [
+          "Quy đổi thời điểm đăng nhập về ngày theo múi giờ nghiệp vụ và giữ một dòng cho mỗi cặp người dùng, ngày. Đánh số các ngày tăng dần. Trong một chuỗi liên tiếp, ngày và số thứ tự cùng tăng một đơn vị nên hiệu của chúng không đổi.",
+          "Ví dụ, đăng nhập ngày 1, 1, 2, 4 cho hai chuỗi dài 2 và 1. Ví dụ SQL dưới đây dùng PostgreSQL và giả sử login_day đã là ngày nghiệp vụ."
+        ],
+        "en": [
+          "Quy đổi thời điểm đăng nhập về ngày theo múi giờ nghiệp vụ và giữ một dòng cho mỗi cặp người dùng, ngày. Đánh số các ngày tăng dần. Trong một chuỗi liên tiếp, ngày và số thứ tự cùng tăng một đơn vị nên hiệu của chúng không đổi.",
+          "Ví dụ, đăng nhập ngày 1, 1, 2, 4 cho hai chuỗi dài 2 và 1. Ví dụ SQL dưới đây dùng PostgreSQL và giả sử login_day đã là ngày nghiệp vụ."
+        ]
+      },
+      "reference": {
+        "provider": "Chalkline",
+        "company": "",
+        "title": "Các chuỗi ngày đăng nhập",
+        "url": ""
+      },
+      "table_data": {
+        "logins": {
+          "columns": [
+            [
+              "uid",
+              "INTEGER"
+            ],
+            [
+              "day",
+              "DATE"
+            ]
+          ],
+          "rows": [
+            [
+              1,
+              "2025-01-01"
+            ],
+            [
+              1,
+              "2025-01-01"
+            ],
+            [
+              1,
+              "2025-01-02"
+            ],
+            [
+              1,
+              "2025-01-05"
+            ],
+            [
+              2,
+              "2025-01-02"
+            ]
+          ]
+        }
+      },
+      "hidden_tests": [
+        {
+          "name": "month boundary",
+          "tables": {
+            "logins": {
+              "columns": [
+                [
+                  "uid",
+                  "INTEGER"
+                ],
+                [
+                  "day",
+                  "DATE"
+                ]
+              ],
+              "rows": [
+                [
+                  4,
+                  "2024-02-28"
+                ],
+                [
+                  4,
+                  "2024-03-01"
+                ],
+                [
+                  4,
+                  "2024-02-29"
+                ]
+              ]
+            }
+          },
+          "expected": {
+            "columns": [
+              "uid",
+              "start_day",
+              "end_day",
+              "n_days"
+            ],
+            "rows": [
+              [
+                4,
+                "2024-02-28",
+                "2024-03-01",
+                3
+              ]
+            ]
+          }
+        }
+      ],
+      "expected": {
+        "columns": [
+          "uid",
+          "start_day",
+          "end_day",
+          "n_days"
+        ],
+        "rows": [
+          [
+            1,
+            "2025-01-01",
+            "2025-01-02",
+            2
+          ],
+          [
+            1,
+            "2025-01-05",
+            "2025-01-05",
+            1
+          ],
+          [
+            2,
+            "2025-01-02",
+            "2025-01-02",
+            1
+          ]
+        ]
+      },
+      "published_at": "2026-12-07T14:54:54.324052+00:00",
+      "gradable": true,
+      "runnable": true
+    },
+    {
+      "id": "qa-top-selling-product",
+      "difficulty": "Medium",
+      "topic": "Aggregation",
+      "tables": [
+        "sales"
+      ],
+      "minutes": 20,
+      "title": {
+        "vi": "Sản phẩm dẫn đầu năm 2025",
+        "en": "Sản phẩm dẫn đầu năm 2025"
+      },
+      "prompt": {
+        "vi": "Tìm mọi sản phẩm bán được nhiều đơn vị nhất trong năm 2025 theo ngày bán. Chỉ xét sản phẩm có giao dịch trong năm, giữ các sản phẩm đồng hạng.",
+        "en": "Tìm mọi sản phẩm bán được nhiều đơn vị nhất trong năm 2025 theo ngày bán. Chỉ xét sản phẩm có giao dịch trong năm, giữ các sản phẩm đồng hạng."
+      },
+      "solution": "WITH totals AS (\n SELECT product_id, SUM(qty) AS units FROM sales\n WHERE sold_on >= '2025-01-01' AND sold_on < '2026-01-01' GROUP BY product_id\n) SELECT product_id, units FROM totals WHERE units = (SELECT MAX(units) FROM totals)\n",
+      "ordered": false,
+      "starter": "SELECT *\nFROM sales;\n",
+      "hints": {
+        "vi": [
+          "Thống nhất cách đo “bán chạy”."
+        ],
+        "en": [
+          "Thống nhất cách đo “bán chạy”."
+        ]
+      },
+      "explanation": {
+        "vi": [
+          "Thống nhất cách đo “bán chạy”. Ví dụ dưới đây đo số đơn vị bán ra, với mỗi dòng orders chứa mã sản phẩm, số lượng và ngày bán. Lọc theo khoảng thời gian từ đầu năm đến trước đầu năm kế tiếp. Cộng số lượng theo sản phẩm trước khi nối với tên sản phẩm.",
+          "Nếu hai sản phẩm cùng bán 500 đơn vị và đó là mức cao nhất, trả về cả hai. Nếu nghiệp vụ tính doanh thu thuần, cần thay thước đo và thống nhất cách xử lý hàng trả lại."
+        ],
+        "en": [
+          "Thống nhất cách đo “bán chạy”. Ví dụ dưới đây đo số đơn vị bán ra, với mỗi dòng orders chứa mã sản phẩm, số lượng và ngày bán. Lọc theo khoảng thời gian từ đầu năm đến trước đầu năm kế tiếp. Cộng số lượng theo sản phẩm trước khi nối với tên sản phẩm.",
+          "Nếu hai sản phẩm cùng bán 500 đơn vị và đó là mức cao nhất, trả về cả hai. Nếu nghiệp vụ tính doanh thu thuần, cần thay thước đo và thống nhất cách xử lý hàng trả lại."
+        ]
+      },
+      "reference": {
+        "provider": "Chalkline",
+        "company": "",
+        "title": "Sản phẩm dẫn đầu năm 2025",
+        "url": ""
+      },
+      "table_data": {
+        "sales": {
+          "columns": [
+            [
+              "product_id",
+              "INTEGER"
+            ],
+            [
+              "sold_on",
+              "DATE"
+            ],
+            [
+              "qty",
+              "INTEGER"
+            ]
+          ],
+          "rows": [
+            [
+              1,
+              "2025-01-01",
+              2
+            ],
+            [
+              1,
+              "2025-02-01",
+              3
+            ],
+            [
+              2,
+              "2025-12-31",
+              5
+            ],
+            [
+              3,
+              "2026-01-01",
+              12
+            ],
+            [
+              3,
+              "2025-01-10",
+              2
+            ]
+          ]
+        }
+      },
+      "hidden_tests": [
+        {
+          "name": "no sales in year",
+          "tables": {
+            "sales": {
+              "columns": [
+                [
+                  "product_id",
+                  "INTEGER"
+                ],
+                [
+                  "sold_on",
+                  "DATE"
+                ],
+                [
+                  "qty",
+                  "INTEGER"
+                ]
+              ],
+              "rows": [
+                [
+                  1,
+                  "2024-12-31",
+                  4
+                ]
+              ]
+            }
+          },
+          "expected": {
+            "columns": [
+              "product_id",
+              "units"
+            ],
+            "rows": []
+          }
+        },
+        {
+          "name": "single leader",
+          "tables": {
+            "sales": {
+              "columns": [
+                [
+                  "product_id",
+                  "INTEGER"
+                ],
+                [
+                  "sold_on",
+                  "DATE"
+                ],
+                [
+                  "qty",
+                  "INTEGER"
+                ]
+              ],
+              "rows": [
+                [
+                  1,
+                  "2025-04-03",
+                  7
+                ],
+                [
+                  2,
+                  "2025-05-01",
+                  5
+                ]
+              ]
+            }
+          },
+          "expected": {
+            "columns": [
+              "product_id",
+              "units"
+            ],
+            "rows": [
+              [
+                1,
+                7
+              ]
+            ]
+          }
+        }
+      ],
+      "expected": {
+        "columns": [
+          "product_id",
+          "units"
+        ],
+        "rows": [
+          [
+            1,
+            5
+          ],
+          [
+            2,
+            5
+          ]
+        ]
+      },
+      "published_at": "2026-12-07T14:54:54.324052+00:00",
+      "gradable": true,
+      "runnable": true
+    },
+    {
+      "id": "qa-longest-trip",
+      "difficulty": "Medium",
+      "topic": "Window functions",
+      "tables": [
+        "trips"
+      ],
+      "minutes": 20,
+      "title": {
+        "vi": "Chuyến dài nhất của mỗi xe",
+        "en": "Chuyến dài nhất của mỗi xe"
+      },
+      "prompt": {
+        "vi": "Trả về mọi chuyến có quãng đường lớn nhất của từng xe. Giữ đồng hạng và bỏ quãng đường chưa biết.",
+        "en": "Trả về mọi chuyến có quãng đường lớn nhất của từng xe. Giữ đồng hạng và bỏ quãng đường chưa biết."
+      },
+      "solution": "SELECT vehicle_id, trip_id, km FROM trips t\nWHERE km = (SELECT MAX(t2.km) FROM trips t2 WHERE t2.vehicle_id = t.vehicle_id)\n",
+      "ordered": false,
+      "starter": "SELECT *\nFROM trips;\n",
+      "hints": {
+        "vi": [
+          "Nếu độ dài được đo bằng quãng đường, lấy MAX(distance) theo vehicle_id."
+        ],
+        "en": [
+          "Nếu độ dài được đo bằng quãng đường, lấy MAX(distance) theo vehicle_id."
+        ]
+      },
+      "explanation": {
+        "vi": [
+          "Nếu độ dài được đo bằng quãng đường, lấy MAX(distance) theo vehicle_id. Để lấy cả mã chuyến và giữ các chuyến đồng hạng, xếp hạng các chuyến theo quãng đường giảm dần trong từng xe, rồi giữ hạng đầu. Bỏ quãng đường chưa biết trước khi xếp hạng.",
+          "Một xe có ba chuyến dài 8, 12, 12 km sẽ trả về hai chuyến 12 km. Nếu cần đúng một chuyến, chốt quy tắc phá hòa, chẳng hạn chuyến kết thúc sớm nhất."
+        ],
+        "en": [
+          "Nếu độ dài được đo bằng quãng đường, lấy MAX(distance) theo vehicle_id. Để lấy cả mã chuyến và giữ các chuyến đồng hạng, xếp hạng các chuyến theo quãng đường giảm dần trong từng xe, rồi giữ hạng đầu. Bỏ quãng đường chưa biết trước khi xếp hạng.",
+          "Một xe có ba chuyến dài 8, 12, 12 km sẽ trả về hai chuyến 12 km. Nếu cần đúng một chuyến, chốt quy tắc phá hòa, chẳng hạn chuyến kết thúc sớm nhất."
+        ]
+      },
+      "reference": {
+        "provider": "Chalkline",
+        "company": "",
+        "title": "Chuyến dài nhất của mỗi xe",
+        "url": ""
+      },
+      "table_data": {
+        "trips": {
+          "columns": [
+            [
+              "vehicle_id",
+              "INTEGER"
+            ],
+            [
+              "trip_id",
+              "INTEGER"
+            ],
+            [
+              "day",
+              "DATE"
+            ],
+            [
+              "km",
+              "INTEGER"
+            ]
+          ],
+          "rows": [
+            [
+              1,
+              10,
+              "2025-01-01",
+              8
+            ],
+            [
+              1,
+              11,
+              "2025-01-01",
+              12
+            ],
+            [
+              1,
+              12,
+              "2025-01-02",
+              12
+            ],
+            [
+              2,
+              20,
+              "2025-01-01",
+              4
+            ]
+          ]
+        }
+      },
+      "hidden_tests": [
+        {
+          "name": "missing distance",
+          "tables": {
+            "trips": {
+              "columns": [
+                [
+                  "vehicle_id",
+                  "INTEGER"
+                ],
+                [
+                  "trip_id",
+                  "INTEGER"
+                ],
+                [
+                  "day",
+                  "DATE"
+                ],
+                [
+                  "km",
+                  "INTEGER"
+                ]
+              ],
+              "rows": [
+                [
+                  2,
+                  6,
+                  "2026-01-01",
+                  null
+                ],
+                [
+                  2,
+                  7,
+                  "2026-01-02",
+                  2
+                ],
+                [
+                  3,
+                  8,
+                  "2026-01-01",
+                  null
+                ]
+              ]
+            }
+          },
+          "expected": {
+            "columns": [
+              "vehicle_id",
+              "trip_id",
+              "km"
+            ],
+            "rows": [
+              [
+                2,
+                7,
+                2
+              ]
+            ]
+          }
+        }
+      ],
+      "expected": {
+        "columns": [
+          "vehicle_id",
+          "trip_id",
+          "km"
+        ],
+        "rows": [
+          [
+            1,
+            11,
+            12
+          ],
+          [
+            1,
+            12,
+            12
+          ],
+          [
+            2,
+            20,
+            4
+          ]
+        ]
+      },
+      "published_at": "2026-12-07T14:54:54.324052+00:00",
+      "gradable": true,
+      "runnable": true
+    },
+    {
+      "id": "qa-trip-distance-change",
+      "difficulty": "Medium",
+      "topic": "Window functions",
+      "tables": [
+        "trips"
+      ],
+      "minutes": 20,
+      "title": {
+        "vi": "Chênh lệch quãng đường giữa hai chuyến",
+        "en": "Chênh lệch quãng đường giữa hai chuyến"
+      },
+      "prompt": {
+        "vi": "Với mỗi chuyến, lấy km hiện tại trừ km chuyến trước của cùng xe. Xét theo day rồi trip_id tăng dần. Nếu thiếu một trong hai quãng đường hoặc chưa có chuyến trước, trả NULL.",
+        "en": "Với mỗi chuyến, lấy km hiện tại trừ km chuyến trước của cùng xe. Xét theo day rồi trip_id tăng dần. Nếu thiếu một trong hai quãng đường hoặc chưa có chuyến trước, trả NULL."
+      },
+      "solution": "SELECT vehicle_id, trip_id, km - LAG(km) OVER (\n PARTITION BY vehicle_id ORDER BY day, trip_id\n) AS delta_km FROM trips\n",
+      "ordered": false,
+      "starter": "SELECT *\nFROM trips;\n",
+      "hints": {
+        "vi": [
+          "Dùng LAG(distance) với một cửa sổ riêng cho mỗi xe."
+        ],
+        "en": [
+          "Dùng LAG(distance) với một cửa sổ riêng cho mỗi xe."
+        ]
+      },
+      "explanation": {
+        "vi": [
+          "Dùng LAG(distance) với một cửa sổ riêng cho mỗi xe. Sắp theo thời điểm khởi hành và dùng trip_id làm khóa phụ khi hai chuyến trùng giờ. Lấy quãng đường hiện tại trừ giá trị trước đó.",
+          "Với các chuyến 10, 14, 9 km, kết quả lần lượt là NULL, +4 và −5 km. NULL ở dòng đầu thể hiện xe chưa có chuyến trước để so sánh."
+        ],
+        "en": [
+          "Dùng LAG(distance) với một cửa sổ riêng cho mỗi xe. Sắp theo thời điểm khởi hành và dùng trip_id làm khóa phụ khi hai chuyến trùng giờ. Lấy quãng đường hiện tại trừ giá trị trước đó.",
+          "Với các chuyến 10, 14, 9 km, kết quả lần lượt là NULL, +4 và −5 km. NULL ở dòng đầu thể hiện xe chưa có chuyến trước để so sánh."
+        ]
+      },
+      "reference": {
+        "provider": "Chalkline",
+        "company": "",
+        "title": "Chênh lệch quãng đường giữa hai chuyến",
+        "url": ""
+      },
+      "table_data": {
+        "trips": {
+          "columns": [
+            [
+              "vehicle_id",
+              "INTEGER"
+            ],
+            [
+              "trip_id",
+              "INTEGER"
+            ],
+            [
+              "day",
+              "DATE"
+            ],
+            [
+              "km",
+              "INTEGER"
+            ]
+          ],
+          "rows": [
+            [
+              1,
+              10,
+              "2025-01-01",
+              8
+            ],
+            [
+              1,
+              11,
+              "2025-01-01",
+              12
+            ],
+            [
+              1,
+              12,
+              "2025-01-02",
+              12
+            ],
+            [
+              2,
+              20,
+              "2025-01-01",
+              4
+            ]
+          ]
+        }
+      },
+      "hidden_tests": [
+        {
+          "name": "missing distance",
+          "tables": {
+            "trips": {
+              "columns": [
+                [
+                  "vehicle_id",
+                  "INTEGER"
+                ],
+                [
+                  "trip_id",
+                  "INTEGER"
+                ],
+                [
+                  "day",
+                  "DATE"
+                ],
+                [
+                  "km",
+                  "INTEGER"
+                ]
+              ],
+              "rows": [
+                [
+                  2,
+                  6,
+                  "2026-01-01",
+                  null
+                ],
+                [
+                  2,
+                  7,
+                  "2026-01-02",
+                  2
+                ],
+                [
+                  3,
+                  8,
+                  "2026-01-01",
+                  null
+                ]
+              ]
+            }
+          },
+          "expected": {
+            "columns": [
+              "vehicle_id",
+              "trip_id",
+              "delta_km"
+            ],
+            "rows": [
+              [
+                3,
+                8,
+                null
+              ],
+              [
+                2,
+                6,
+                null
+              ],
+              [
+                2,
+                7,
+                null
+              ]
+            ]
+          }
+        }
+      ],
+      "expected": {
+        "columns": [
+          "vehicle_id",
+          "trip_id",
+          "delta_km"
+        ],
+        "rows": [
+          [
+            1,
+            10,
+            null
+          ],
+          [
+            1,
+            11,
+            4
+          ],
+          [
+            1,
+            12,
+            0
+          ],
+          [
+            2,
+            20,
+            null
+          ]
+        ]
+      },
+      "published_at": "2026-12-07T14:54:54.324052+00:00",
+      "gradable": true,
+      "runnable": true
+    },
+    {
+      "id": "qa-first-time-booker",
+      "difficulty": "Medium",
+      "topic": "Aggregation",
+      "tables": [
+        "bookings"
+      ],
+      "minutes": 20,
+      "title": {
+        "vi": "Khách mới của từng khu nghỉ dưỡng",
+        "en": "Khách mới của từng khu nghỉ dưỡng"
+      },
+      "prompt": {
+        "vi": "Theo từng resort, đếm khách có lần đặt đầu tiên tại chính resort đó trong tháng 6/2025. Dữ liệu chỉ gồm lượt đặt hợp lệ. Chỉ trả resort có khách mới.",
+        "en": "Theo từng resort, đếm khách có lần đặt đầu tiên tại chính resort đó trong tháng 6/2025. Dữ liệu chỉ gồm lượt đặt hợp lệ. Chỉ trả resort có khách mới."
+      },
+      "solution": "WITH firsts AS (\n SELECT resort_id, guest_id, MIN(booked_on) AS first_day FROM bookings GROUP BY resort_id, guest_id\n) SELECT resort_id, COUNT(*) AS new_guests FROM firsts\nWHERE first_day >= '2025-06-01' AND first_day < '2025-07-01' GROUP BY resort_id\n",
+      "ordered": false,
+      "starter": "SELECT *\nFROM bookings;\n",
+      "hints": {
+        "vi": [
+          "Chốt phạm vi của “lần đầu”."
+        ],
+        "en": [
+          "Chốt phạm vi của “lần đầu”."
+        ]
+      },
+      "explanation": {
+        "vi": [
+          "Chốt phạm vi của “lần đầu”. Nếu xét riêng từng khu nghỉ dưỡng, lấy ngày đặt hợp lệ sớm nhất theo cặp khách, khu nghỉ dưỡng trên toàn bộ lịch sử. Sau đó mới lọc những lần đầu rơi vào kỳ báo cáo và đếm khách theo khu.",
+          "Nếu lọc dữ liệu tháng 6 trước rồi mới tìm lần đầu, khách đã đặt tháng 5 sẽ bị đếm nhầm. Nếu chỉ xét lần đầu trên toàn nền tảng, phân nhóm theo khách và giữ thông tin khu nghỉ dưỡng của lượt đặt đầu tiên."
+        ],
+        "en": [
+          "Chốt phạm vi của “lần đầu”. Nếu xét riêng từng khu nghỉ dưỡng, lấy ngày đặt hợp lệ sớm nhất theo cặp khách, khu nghỉ dưỡng trên toàn bộ lịch sử. Sau đó mới lọc những lần đầu rơi vào kỳ báo cáo và đếm khách theo khu.",
+          "Nếu lọc dữ liệu tháng 6 trước rồi mới tìm lần đầu, khách đã đặt tháng 5 sẽ bị đếm nhầm. Nếu chỉ xét lần đầu trên toàn nền tảng, phân nhóm theo khách và giữ thông tin khu nghỉ dưỡng của lượt đặt đầu tiên."
+        ]
+      },
+      "reference": {
+        "provider": "Chalkline",
+        "company": "",
+        "title": "Khách mới của từng khu nghỉ dưỡng",
+        "url": ""
+      },
+      "table_data": {
+        "bookings": {
+          "columns": [
+            [
+              "resort_id",
+              "INTEGER"
+            ],
+            [
+              "guest_id",
+              "INTEGER"
+            ],
+            [
+              "booked_on",
+              "DATE"
+            ]
+          ],
+          "rows": [
+            [
+              1,
+              3,
+              "2025-05-31"
+            ],
+            [
+              1,
+              3,
+              "2025-06-04"
+            ],
+            [
+              2,
+              3,
+              "2025-06-01"
+            ],
+            [
+              2,
+              4,
+              "2025-06-30"
+            ],
+            [
+              2,
+              4,
+              "2025-06-30"
+            ]
+          ]
+        }
+      },
+      "hidden_tests": [
+        {
+          "name": "no first booking in June",
+          "tables": {
+            "bookings": {
+              "columns": [
+                [
+                  "resort_id",
+                  "INTEGER"
+                ],
+                [
+                  "guest_id",
+                  "INTEGER"
+                ],
+                [
+                  "booked_on",
+                  "DATE"
+                ]
+              ],
+              "rows": [
+                [
+                  1,
+                  1,
+                  "2025-07-01"
+                ],
+                [
+                  2,
+                  2,
+                  "2025-05-02"
+                ]
+              ]
+            }
+          },
+          "expected": {
+            "columns": [
+              "resort_id",
+              "new_guests"
+            ],
+            "rows": []
+          }
+        }
+      ],
+      "expected": {
+        "columns": [
+          "resort_id",
+          "new_guests"
+        ],
+        "rows": [
+          [
+            2,
+            2
+          ]
+        ]
+      },
+      "published_at": "2026-12-07T14:54:54.324052+00:00",
+      "gradable": true,
+      "runnable": true
+    },
+    {
+      "id": "qa-resort-cancellations",
+      "difficulty": "Medium",
+      "topic": "Aggregation",
+      "tables": [
+        "bookings"
+      ],
+      "minutes": 20,
+      "title": {
+        "vi": "Tỷ lệ hủy theo nhóm đặt phòng",
+        "en": "Tỷ lệ hủy theo nhóm đặt phòng"
+      },
+      "prompt": {
+        "vi": "Mỗi dòng là một lượt đặt và trạng thái tại ngày chốt. Với các lượt đặt từ đầu tháng 1 đến hết tháng 3/2025, tính tỷ lệ đã hủy trên toàn bộ lượt đặt của từng resort (0 đến 1). Chỉ lấy resort có lượt đặt trong kỳ. Không làm tròn.",
+        "en": "Mỗi dòng là một lượt đặt và trạng thái tại ngày chốt. Với các lượt đặt từ đầu tháng 1 đến hết tháng 3/2025, tính tỷ lệ đã hủy trên toàn bộ lượt đặt của từng resort (0 đến 1). Chỉ lấy resort có lượt đặt trong kỳ. Không làm tròn."
+      },
+      "solution": "SELECT resort_id, AVG(CASE WHEN status = 'cancelled' THEN 1.0 ELSE 0.0 END) AS cancel_rate\nFROM bookings WHERE booked_on >= '2025-01-01' AND booked_on < '2025-04-01' GROUP BY resort_id\n",
+      "ordered": false,
+      "starter": "SELECT *\nFROM bookings;\n",
+      "hints": {
+        "vi": [
+          "Cần phân biệt hai chỉ số."
+        ],
+        "en": [
+          "Cần phân biệt hai chỉ số."
+        ]
+      },
+      "explanation": {
+        "vi": [
+          "Cần phân biệt hai chỉ số. Số lượt hủy trung bình mỗi tháng bằng tổng lượt hủy trong ba tháng chia 3, kể cả tháng có 0 lượt hủy. Với tỷ lệ hủy theo nhóm đặt phòng, dùng số lượt đặt trong kỳ đã hủy tính đến ngày chốt, chia tổng lượt đặt trong cùng kỳ.",
+          "Ví dụ ba tháng có 10/100, 2/10 và 0/10 lượt hủy. Trung bình có 4 lượt hủy mỗi tháng. Tỷ lệ gộp là 12/120 = 10%. Khi mẫu số bằng 0, trả NULL và ghi rõ kỳ chưa có lượt đặt."
+        ],
+        "en": [
+          "Cần phân biệt hai chỉ số. Số lượt hủy trung bình mỗi tháng bằng tổng lượt hủy trong ba tháng chia 3, kể cả tháng có 0 lượt hủy. Với tỷ lệ hủy theo nhóm đặt phòng, dùng số lượt đặt trong kỳ đã hủy tính đến ngày chốt, chia tổng lượt đặt trong cùng kỳ.",
+          "Ví dụ ba tháng có 10/100, 2/10 và 0/10 lượt hủy. Trung bình có 4 lượt hủy mỗi tháng. Tỷ lệ gộp là 12/120 = 10%. Khi mẫu số bằng 0, trả NULL và ghi rõ kỳ chưa có lượt đặt."
+        ]
+      },
+      "reference": {
+        "provider": "Chalkline",
+        "company": "",
+        "title": "Tỷ lệ hủy theo nhóm đặt phòng",
+        "url": ""
+      },
+      "table_data": {
+        "bookings": {
+          "columns": [
+            [
+              "resort_id",
+              "INTEGER"
+            ],
+            [
+              "booked_on",
+              "DATE"
+            ],
+            [
+              "status",
+              "VARCHAR"
+            ]
+          ],
+          "rows": [
+            [
+              1,
+              "2025-01-02",
+              "cancelled"
+            ],
+            [
+              1,
+              "2025-02-19",
+              "booked"
+            ],
+            [
+              1,
+              "2025-02-20",
+              "booked"
+            ],
+            [
+              2,
+              "2025-03-31",
+              "booked"
+            ],
+            [
+              2,
+              "2025-04-01",
+              "cancelled"
+            ]
+          ]
+        }
+      },
+      "hidden_tests": [
+        {
+          "name": "all cancelled",
+          "tables": {
+            "bookings": {
+              "columns": [
+                [
+                  "resort_id",
+                  "INTEGER"
+                ],
+                [
+                  "booked_on",
+                  "DATE"
+                ],
+                [
+                  "status",
+                  "VARCHAR"
+                ]
+              ],
+              "rows": [
+                [
+                  3,
+                  "2025-01-01",
+                  "cancelled"
+                ],
+                [
+                  4,
+                  "2024-12-31",
+                  "booked"
+                ]
+              ]
+            }
+          },
+          "expected": {
+            "columns": [
+              "resort_id",
+              "cancel_rate"
+            ],
+            "rows": [
+              [
+                3,
+                1.0
+              ]
+            ]
+          }
+        }
+      ],
+      "expected": {
+        "columns": [
+          "resort_id",
+          "cancel_rate"
+        ],
+        "rows": [
+          [
+            1,
+            0.3333333333333333
+          ],
+          [
+            2,
+            0.0
+          ]
+        ]
+      },
+      "published_at": "2026-12-07T14:54:54.324052+00:00",
+      "gradable": true,
+      "runnable": true
+    },
+    {
+      "id": "qa-resort-peak-season",
+      "difficulty": "Medium",
+      "topic": "Aggregation",
+      "tables": [
+        "inventory"
+      ],
+      "minutes": 20,
+      "title": {
+        "vi": "Mùa có công suất phòng cao nhất",
+        "en": "Mùa có công suất phòng cao nhất"
+      },
+      "prompt": {
+        "vi": "Mỗi dòng thể hiện một ngày của resort, với số đêm phòng đã dùng và có thể bán. Gộp theo mùa rồi lấy mùa có tỷ lệ sử dụng cao nhất của mỗi resort. Bỏ mùa có tổng sức chứa bằng 0 và giữ đồng hạng.",
+        "en": "Mỗi dòng thể hiện một ngày của resort, với số đêm phòng đã dùng và có thể bán. Gộp theo mùa rồi lấy mùa có tỷ lệ sử dụng cao nhất của mỗi resort. Bỏ mùa có tổng sức chứa bằng 0 và giữ đồng hạng."
+      },
+      "solution": "WITH rates AS (\n SELECT resort_id, season, 1.0 * SUM(occupied) / SUM(capacity) AS rate\n FROM inventory GROUP BY resort_id, season HAVING SUM(capacity) > 0\n), ranked AS (\n SELECT resort_id, season, DENSE_RANK() OVER (PARTITION BY resort_id ORDER BY rate DESC) AS pos FROM rates\n) SELECT resort_id, season FROM ranked WHERE pos = 1\n",
+      "ordered": false,
+      "starter": "SELECT *\nFROM inventory;\n",
+      "hints": {
+        "vi": [
+          "Nếu mục tiêu là bố trí nhân sự phục vụ khách đang lưu trú, hãy đếm số đêm phòng thực sự có khách."
+        ],
+        "en": [
+          "Nếu mục tiêu là bố trí nhân sự phục vụ khách đang lưu trú, hãy đếm số đêm phòng thực sự có khách."
+        ]
+      },
+      "explanation": {
+        "vi": [
+          "Nếu mục tiêu là bố trí nhân sự phục vụ khách đang lưu trú, hãy đếm số đêm phòng thực sự có khách. Phân bổ mỗi lượt ở vào các ngày từ ngày nhận phòng đến trước ngày trả phòng, rồi gộp theo mùa địa phương.",
+          "Một lượt ở từ 31/5 đến 2/6 đóng góp một đêm cho tháng 5 và một đêm cho tháng 6. Nếu so mức sử dụng giữa các mùa có độ dài khác nhau, chia số đêm phòng có khách cho tổng số đêm phòng có thể bán."
+        ],
+        "en": [
+          "Nếu mục tiêu là bố trí nhân sự phục vụ khách đang lưu trú, hãy đếm số đêm phòng thực sự có khách. Phân bổ mỗi lượt ở vào các ngày từ ngày nhận phòng đến trước ngày trả phòng, rồi gộp theo mùa địa phương.",
+          "Một lượt ở từ 31/5 đến 2/6 đóng góp một đêm cho tháng 5 và một đêm cho tháng 6. Nếu so mức sử dụng giữa các mùa có độ dài khác nhau, chia số đêm phòng có khách cho tổng số đêm phòng có thể bán."
+        ]
+      },
+      "reference": {
+        "provider": "Chalkline",
+        "company": "",
+        "title": "Mùa có công suất phòng cao nhất",
+        "url": ""
+      },
+      "table_data": {
+        "inventory": {
+          "columns": [
+            [
+              "resort_id",
+              "INTEGER"
+            ],
+            [
+              "season",
+              "VARCHAR"
+            ],
+            [
+              "occupied",
+              "INTEGER"
+            ],
+            [
+              "capacity",
+              "INTEGER"
+            ]
+          ],
+          "rows": [
+            [
+              1,
+              "dry",
+              2,
+              2
+            ],
+            [
+              1,
+              "dry",
+              0,
+              8
+            ],
+            [
+              1,
+              "wet",
+              3,
+              5
+            ],
+            [
+              2,
+              "dry",
+              0,
+              0
+            ],
+            [
+              2,
+              "wet",
+              1,
+              2
+            ]
+          ]
+        }
+      },
+      "hidden_tests": [
+        {
+          "name": "two peak seasons",
+          "tables": {
+            "inventory": {
+              "columns": [
+                [
+                  "resort_id",
+                  "INTEGER"
+                ],
+                [
+                  "season",
+                  "VARCHAR"
+                ],
+                [
+                  "occupied",
+                  "INTEGER"
+                ],
+                [
+                  "capacity",
+                  "INTEGER"
+                ]
+              ],
+              "rows": [
+                [
+                  1,
+                  "muaxuan",
+                  2,
+                  4
+                ],
+                [
+                  1,
+                  "muahe",
+                  3,
+                  6
+                ],
+                [
+                  2,
+                  "muathu",
+                  0,
+                  0
+                ]
+              ]
+            }
+          },
+          "expected": {
+            "columns": [
+              "resort_id",
+              "season"
+            ],
+            "rows": [
+              [
+                1,
+                "muaxuan"
+              ],
+              [
+                1,
+                "muahe"
+              ]
+            ]
+          }
+        }
+      ],
+      "expected": {
+        "columns": [
+          "resort_id",
+          "season"
+        ],
+        "rows": [
+          [
+            1,
+            "wet"
+          ],
+          [
+            2,
+            "wet"
+          ]
+        ]
+      },
+      "published_at": "2026-12-07T14:54:54.324052+00:00",
+      "gradable": true,
+      "runnable": true
+    },
+    {
+      "id": "qa-join-fanout",
+      "difficulty": "Medium",
+      "topic": "Joins",
+      "tables": [
+        "orders",
+        "lines",
+        "payments"
+      ],
+      "minutes": 20,
+      "title": {
+        "vi": "Đối chiếu tiền hàng và tiền thanh toán",
+        "en": "Đối chiếu tiền hàng và tiền thanh toán"
+      },
+      "prompt": {
+        "vi": "Trả đúng một dòng cho mỗi đơn. Cộng riêng giá trị các dòng hàng và các khoản thanh toán. Bên nào chưa có dữ liệu thì tính bằng 0.",
+        "en": "Trả đúng một dòng cho mỗi đơn. Cộng riêng giá trị các dòng hàng và các khoản thanh toán. Bên nào chưa có dữ liệu thì tính bằng 0."
+      },
+      "solution": "WITH g AS (SELECT order_id, SUM(amount) AS goods FROM lines GROUP BY order_id),\np AS (SELECT order_id, SUM(amount) AS paid FROM payments GROUP BY order_id)\nSELECT o.order_id, COALESCE(g.goods,0) AS goods, COALESCE(p.paid,0) AS paid\nFROM orders o LEFT JOIN g ON o.order_id = g.order_id LEFT JOIN p ON o.order_id = p.order_id\n",
+      "ordered": false,
+      "starter": "SELECT *\nFROM orders;\n",
+      "hints": {
+        "vi": [
+          "Giả sử một đơn có hai dòng hàng và hai lần thanh toán."
+        ],
+        "en": [
+          "Giả sử một đơn có hai dòng hàng và hai lần thanh toán."
+        ]
+      },
+      "explanation": {
+        "vi": [
+          "Giả sử một đơn có hai dòng hàng và hai lần thanh toán. Nối trực tiếp hai bảng theo mã đơn tạo bốn dòng. Số tiền của mỗi lần thanh toán xuất hiện hai lần.",
+          "Nếu kết quả cần một dòng mỗi đơn, hãy tính tổng tiền thanh toán theo đơn và tổng giá trị hàng theo đơn ở hai truy vấn con riêng, sau đó nối vào bảng đơn. Dùng LEFT JOIN nếu vẫn cần các đơn chưa thanh toán. Kiểm tra số dòng mỗi đơn và tổng tiền trước, sau phép nối."
+        ],
+        "en": [
+          "Giả sử một đơn có hai dòng hàng và hai lần thanh toán. Nối trực tiếp hai bảng theo mã đơn tạo bốn dòng. Số tiền của mỗi lần thanh toán xuất hiện hai lần.",
+          "Nếu kết quả cần một dòng mỗi đơn, hãy tính tổng tiền thanh toán theo đơn và tổng giá trị hàng theo đơn ở hai truy vấn con riêng, sau đó nối vào bảng đơn. Dùng LEFT JOIN nếu vẫn cần các đơn chưa thanh toán. Kiểm tra số dòng mỗi đơn và tổng tiền trước, sau phép nối."
+        ]
+      },
+      "reference": {
+        "provider": "Chalkline",
+        "company": "",
+        "title": "Đối chiếu tiền hàng và tiền thanh toán",
+        "url": ""
+      },
+      "table_data": {
+        "orders": {
+          "columns": [
+            [
+              "order_id",
+              "INTEGER"
+            ]
+          ],
+          "rows": [
+            [
+              1
+            ],
+            [
+              2
+            ],
+            [
+              3
+            ]
+          ]
+        },
+        "lines": {
+          "columns": [
+            [
+              "order_id",
+              "INTEGER"
+            ],
+            [
+              "amount",
+              "INTEGER"
+            ]
+          ],
+          "rows": [
+            [
+              1,
+              20
+            ],
+            [
+              1,
+              10
+            ],
+            [
+              2,
+              50
+            ]
+          ]
+        },
+        "payments": {
+          "columns": [
+            [
+              "order_id",
+              "INTEGER"
+            ],
+            [
+              "amount",
+              "INTEGER"
+            ]
+          ],
+          "rows": [
+            [
+              1,
+              15
+            ],
+            [
+              1,
+              15
+            ],
+            [
+              3,
+              12
+            ]
+          ]
+        }
+      },
+      "hidden_tests": [
+        {
+          "name": "no detail rows",
+          "tables": {
+            "orders": {
+              "columns": [
+                [
+                  "order_id",
+                  "INTEGER"
+                ]
+              ],
+              "rows": [
+                [
+                  8
+                ]
+              ]
+            },
+            "lines": {
+              "columns": [
+                [
+                  "order_id",
+                  "INTEGER"
+                ],
+                [
+                  "amount",
+                  "INTEGER"
+                ]
+              ],
+              "rows": []
+            },
+            "payments": {
+              "columns": [
+                [
+                  "order_id",
+                  "INTEGER"
+                ],
+                [
+                  "amount",
+                  "INTEGER"
+                ]
+              ],
+              "rows": []
+            }
+          },
+          "expected": {
+            "columns": [
+              "order_id",
+              "goods",
+              "paid"
+            ],
+            "rows": [
+              [
+                8,
+                0,
+                0
+              ]
+            ]
+          }
+        }
+      ],
+      "expected": {
+        "columns": [
+          "order_id",
+          "goods",
+          "paid"
+        ],
+        "rows": [
+          [
+            1,
+            30,
+            30
+          ],
+          [
+            2,
+            50,
+            0
+          ],
+          [
+            3,
+            0,
+            12
+          ]
+        ]
+      },
+      "published_at": "2026-12-07T14:54:54.324052+00:00",
+      "gradable": true,
+      "runnable": true
+    },
+    {
+      "id": "qa-odd-even-measurements",
+      "difficulty": "Medium",
+      "topic": "Window functions",
+      "tables": [
+        "readings"
+      ],
+      "minutes": 20,
+      "title": {
+        "vi": "Tổng phép đo lẻ và chẵn theo cảm biến",
+        "en": "Tổng phép đo lẻ và chẵn theo cảm biến"
+      },
+      "prompt": {
+        "vi": "Mỗi cảm biến đánh số lại các phép đo trong từng ngày theo reading_id tăng dần, bắt đầu từ 1. Tính tổng giá trị theo vị trí lẻ và chẵn. Nhóm vắng một loại vị trí trả 0 cho tổng đó.",
+        "en": "Mỗi cảm biến đánh số lại các phép đo trong từng ngày theo reading_id tăng dần, bắt đầu từ 1. Tính tổng giá trị theo vị trí lẻ và chẵn. Nhóm vắng một loại vị trí trả 0 cho tổng đó."
+      },
+      "solution": "WITH numbered AS (\n SELECT *, ROW_NUMBER() OVER (PARTITION BY sensor, day ORDER BY reading_id) AS pos FROM readings\n) SELECT sensor, day, SUM(CASE WHEN pos % 2 = 1 THEN val ELSE 0 END) AS odd_sum,\nSUM(CASE WHEN pos % 2 = 0 THEN val ELSE 0 END) AS even_sum FROM numbered GROUP BY sensor, day\n",
+      "ordered": false,
+      "starter": "SELECT *\nFROM readings;\n",
+      "hints": {
+        "vi": [
+          "Đánh số lại từ 1 cho từng ngày, theo thời điểm đo và một mã đo duy nhất để phá hòa."
+        ],
+        "en": [
+          "Đánh số lại từ 1 cho từng ngày, theo thời điểm đo và một mã đo duy nhất để phá hòa."
+        ]
+      },
+      "explanation": {
+        "vi": [
+          "Đánh số lại từ 1 cho từng ngày, theo thời điểm đo và một mã đo duy nhất để phá hòa. Dựa vào tính chẵn lẻ của số thứ tự để chọn cột tổng. Với ba phép đo lần lượt là 8, 5, 2 thì tổng ở vị trí lẻ là 10, ở vị trí chẵn là 5."
+        ],
+        "en": [
+          "Đánh số lại từ 1 cho từng ngày, theo thời điểm đo và một mã đo duy nhất để phá hòa. Dựa vào tính chẵn lẻ của số thứ tự để chọn cột tổng. Với ba phép đo lần lượt là 8, 5, 2 thì tổng ở vị trí lẻ là 10, ở vị trí chẵn là 5."
+        ]
+      },
+      "reference": {
+        "provider": "Chalkline",
+        "company": "",
+        "title": "Tổng phép đo lẻ và chẵn theo cảm biến",
+        "url": ""
+      },
+      "table_data": {
+        "readings": {
+          "columns": [
+            [
+              "sensor",
+              "INTEGER"
+            ],
+            [
+              "day",
+              "DATE"
+            ],
+            [
+              "reading_id",
+              "INTEGER"
+            ],
+            [
+              "val",
+              "INTEGER"
+            ]
+          ],
+          "rows": [
+            [
+              1,
+              "2025-07-01",
+              1,
+              8
+            ],
+            [
+              1,
+              "2025-07-01",
+              3,
+              2
+            ],
+            [
+              1,
+              "2025-07-01",
+              2,
+              5
+            ],
+            [
+              2,
+              "2025-07-01",
+              4,
+              9
+            ],
+            [
+              1,
+              "2025-07-02",
+              5,
+              6
+            ]
+          ]
+        }
+      },
+      "hidden_tests": [
+        {
+          "name": "negative readings",
+          "tables": {
+            "readings": {
+              "columns": [
+                [
+                  "sensor",
+                  "INTEGER"
+                ],
+                [
+                  "day",
+                  "DATE"
+                ],
+                [
+                  "reading_id",
+                  "INTEGER"
+                ],
+                [
+                  "val",
+                  "INTEGER"
+                ]
+              ],
+              "rows": [
+                [
+                  3,
+                  "2025-07-01",
+                  2,
+                  -2
+                ],
+                [
+                  3,
+                  "2025-07-01",
+                  1,
+                  0
+                ]
+              ]
+            }
+          },
+          "expected": {
+            "columns": [
+              "sensor",
+              "day",
+              "odd_sum",
+              "even_sum"
+            ],
+            "rows": [
+              [
+                3,
+                "2025-07-01",
+                0,
+                -2
+              ]
+            ]
+          }
+        }
+      ],
+      "expected": {
+        "columns": [
+          "sensor",
+          "day",
+          "odd_sum",
+          "even_sum"
+        ],
+        "rows": [
+          [
+            1,
+            "2025-07-01",
+            10,
+            5
+          ],
+          [
+            1,
+            "2025-07-02",
+            6,
+            0
+          ],
+          [
+            2,
+            "2025-07-01",
+            9,
+            0
+          ]
+        ]
+      },
+      "published_at": "2026-12-07T14:54:54.324052+00:00",
+      "gradable": true,
+      "runnable": true
+    },
+    {
+      "id": "qa-trip-duration-udf",
+      "difficulty": "Medium",
+      "topic": "Data quality",
+      "tables": [
+        "trips"
+      ],
+      "minutes": 20,
+      "title": {
+        "vi": "Phân loại thời lượng chuyến đi",
+        "en": "Trip duration bands"
+      },
+      "prompt": {
+        "vi": "Trả mỗi trip_id và nhãn short nếu dưới 15 phút, medium từ 15 đến dưới 60, long từ 60 trở lên. Thời lượng âm hoặc NULL cho nhãn NULL. Có thể giải bằng PySpark trong bộ chọn engine.",
+        "en": "Trả mỗi trip_id và nhãn short nếu dưới 15 phút, medium từ 15 đến dưới 60, long từ 60 trở lên. Thời lượng âm hoặc NULL cho nhãn NULL. Có thể giải bằng PySpark trong bộ chọn engine."
+      },
+      "solution": "SELECT trip_id, CASE WHEN minutes < 0 OR minutes IS NULL THEN NULL\n WHEN minutes < 15 THEN 'short' WHEN minutes < 60 THEN 'medium' ELSE 'long' END AS duration_band FROM trips\n",
+      "ordered": false,
+      "starter": "SELECT *\nFROM trips;\n",
+      "hints": {
+        "vi": [
+          "Thống nhất đơn vị và ranh giới trước."
+        ],
+        "en": [
+          "Thống nhất đơn vị và ranh giới trước."
+        ]
+      },
+      "explanation": {
+        "vi": [
+          "Thống nhất đơn vị và ranh giới trước. Ví dụ minh họa dùng phút, ngắn dưới 15, trung bình từ 15 đến dưới 60, dài từ 60 trở lên. Trả NULL cho dữ liệu thiếu hoặc âm để tránh xếp nhầm. Các mốc 0, 15 và 60 là ba ca kiểm thử quan trọng.",
+          "Nếu được tự chọn cách triển khai, ba nhánh điều kiện này cũng viết được bằng when/otherwise ngay trong biểu thức Spark."
+        ],
+        "en": [
+          "Thống nhất đơn vị và ranh giới trước. Ví dụ minh họa dùng phút, ngắn dưới 15, trung bình từ 15 đến dưới 60, dài từ 60 trở lên. Trả NULL cho dữ liệu thiếu hoặc âm để tránh xếp nhầm. Các mốc 0, 15 và 60 là ba ca kiểm thử quan trọng.",
+          "Nếu được tự chọn cách triển khai, ba nhánh điều kiện này cũng viết được bằng when/otherwise ngay trong biểu thức Spark."
+        ]
+      },
+      "reference": {
+        "provider": "Chalkline",
+        "company": "",
+        "title": "Phân loại thời lượng chuyến đi",
+        "url": ""
+      },
+      "solutions": {
+        "pyspark": "from pyspark.sql import functions as F\n\ndef trip_duration_bands(trips):\n    @F.udf(\"string\")\n    def band(minutes):\n        if minutes is None or minutes < 0:\n            return None\n        if minutes < 15:\n            return \"short\"\n        return \"medium\" if minutes < 60 else \"long\"\n    return trips.select(\"trip_id\", band(\"minutes\").alias(\"duration_band\"))\n"
+      },
+      "table_data": {
+        "trips": {
+          "columns": [
+            [
+              "trip_id",
+              "INTEGER"
+            ],
+            [
+              "minutes",
+              "INTEGER"
+            ]
+          ],
+          "rows": [
+            [
+              1,
+              0
+            ],
+            [
+              2,
+              14
+            ],
+            [
+              3,
+              15
+            ],
+            [
+              4,
+              60
+            ],
+            [
+              5,
+              null
+            ]
+          ]
+        }
+      },
+      "hidden_tests": [
+        {
+          "name": "invalid and boundaries",
+          "tables": {
+            "trips": {
+              "columns": [
+                [
+                  "trip_id",
+                  "INTEGER"
+                ],
+                [
+                  "minutes",
+                  "INTEGER"
+                ]
+              ],
+              "rows": [
+                [
+                  1,
+                  -1
+                ],
+                [
+                  2,
+                  59
+                ],
+                [
+                  3,
+                  61
+                ]
+              ]
+            }
+          },
+          "expected": {
+            "columns": [
+              "trip_id",
+              "duration_band"
+            ],
+            "rows": [
+              [
+                1,
+                null
+              ],
+              [
+                2,
+                "medium"
+              ],
+              [
+                3,
+                "long"
+              ]
+            ]
+          }
+        }
+      ],
+      "expected": {
+        "columns": [
+          "trip_id",
+          "duration_band"
+        ],
+        "rows": [
+          [
+            1,
+            "short"
+          ],
+          [
+            2,
+            "short"
+          ],
+          [
+            3,
+            "medium"
+          ],
+          [
+            4,
+            "long"
+          ],
+          [
+            5,
+            null
+          ]
+        ]
+      },
+      "published_at": "2026-12-07T14:54:54.324052+00:00",
+      "gradable": true,
+      "runnable": true
     }
   ]
 }

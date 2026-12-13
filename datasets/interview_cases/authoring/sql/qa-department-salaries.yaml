@@ -1,0 +1,105 @@
+id: qa-department-salaries
+difficulty: Medium
+minutes: 20
+topic: Window functions
+tables:
+- payroll
+ordered: false
+title:
+  vi: Ba mức lương theo phòng ban
+  en: Ba mức lương theo phòng ban
+prompt:
+  vi: Liệt kê nhân viên có lương thuộc ba mức cao nhất của phòng mình. Giữ tất cả nhân viên đồng hạng, bỏ lương
+    NULL.
+  en: Liệt kê nhân viên có lương thuộc ba mức cao nhất của phòng mình. Giữ tất cả nhân viên đồng hạng, bỏ lương
+    NULL.
+brief:
+  vi:
+    goal:
+    - Liệt kê nhân viên có lương thuộc ba mức cao nhất của phòng mình. Giữ tất cả nhân viên đồng hạng, bỏ lương
+      NULL.
+    returns: &id001
+    - column: dept
+      description: Phòng ban
+    - column: emp
+      description: Nhân viên
+    - column: pay
+      description: Lương
+    rules:
+    - Thứ tự dòng có thể tùy ý. Tên và thứ tự cột phải đúng như mô tả.
+  en:
+    goal:
+    - Liệt kê nhân viên có lương thuộc ba mức cao nhất của phòng mình. Giữ tất cả nhân viên đồng hạng, bỏ lương
+      NULL.
+    returns: *id001
+    rules:
+    - Any row order. Thứ tự dòng có thể tùy ý. Tên và thứ tự cột phải đúng như mô tả.
+data:
+  payroll:
+    columns: &id004
+    - - dept
+      - INTEGER
+    - - emp
+      - INTEGER
+    - - pay
+      - INTEGER
+    rows:
+    - - 1
+      - 10
+      - 90
+    - - 1
+      - 11
+      - 90
+    - - 1
+      - 12
+      - 80
+    - - 1
+      - 13
+      - 70
+    - - 1
+      - 14
+      - 60
+    - - 2
+      - 15
+      - 50
+solution: |-
+  WITH r AS (
+   SELECT dept, emp, pay, DENSE_RANK() OVER (PARTITION BY dept ORDER BY pay DESC) AS pos
+   FROM payroll WHERE pay IS NOT NULL
+  )
+  SELECT dept, emp, pay FROM r WHERE pos <= 3
+hints:
+  vi: &id002
+  - Xếp lương giảm dần trong từng phòng ban bằng DENSE_RANK(), rồi giữ các dòng có hạng từ 1 đến 3.
+  en: *id002
+explanation:
+  vi: &id003
+  - Xếp lương giảm dần trong từng phòng ban bằng DENSE_RANK(), rồi giữ các dòng có hạng từ 1 đến 3. Hai người cùng
+    mức lương đều xuất hiện trong kết quả.
+  - Ví dụ, lương 100, 100, 90, 80 cho hạng 1, 1, 2, 3. Nếu dùng RANK(), dãy hạng là 1, 1, 3, 4 và mức 80 sẽ bị loại.
+    Chỉ đưa mức lương đã biết vào phép xếp hạng.
+  en: *id003
+tests:
+- name: ties at cutoff
+  data:
+    payroll:
+      columns: *id004
+      rows:
+      - - 2
+        - 1
+        - 8
+      - - 2
+        - 2
+        - 7
+      - - 2
+        - 3
+        - 6
+      - - 2
+        - 4
+        - 6
+      - - 2
+        - 5
+        - null
+      - - 3
+        - 6
+        - null

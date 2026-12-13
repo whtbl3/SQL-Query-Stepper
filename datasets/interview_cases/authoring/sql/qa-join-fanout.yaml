@@ -1,0 +1,103 @@
+id: qa-join-fanout
+difficulty: Medium
+minutes: 20
+topic: Joins
+tables:
+- orders
+- lines
+- payments
+ordered: false
+title:
+  vi: Đối chiếu tiền hàng và tiền thanh toán
+  en: Đối chiếu tiền hàng và tiền thanh toán
+prompt:
+  vi: Trả đúng một dòng cho mỗi đơn. Cộng riêng giá trị các dòng hàng và các khoản thanh toán. Bên nào chưa có dữ
+    liệu thì tính bằng 0.
+  en: Trả đúng một dòng cho mỗi đơn. Cộng riêng giá trị các dòng hàng và các khoản thanh toán. Bên nào chưa có dữ
+    liệu thì tính bằng 0.
+brief:
+  vi:
+    goal:
+    - Trả đúng một dòng cho mỗi đơn. Cộng riêng giá trị các dòng hàng và các khoản thanh toán. Bên nào chưa có dữ
+      liệu thì tính bằng 0.
+    returns: &id001
+    - column: order_id
+      description: Mã đơn
+    - column: goods
+      description: Tổng tiền hàng
+    - column: paid
+      description: Tổng tiền đã trả
+    rules:
+    - Thứ tự dòng có thể tùy ý. Tên và thứ tự cột phải đúng như mô tả.
+  en:
+    goal:
+    - Trả đúng một dòng cho mỗi đơn. Cộng riêng giá trị các dòng hàng và các khoản thanh toán. Bên nào chưa có dữ
+      liệu thì tính bằng 0.
+    returns: *id001
+    rules:
+    - Any row order. Thứ tự dòng có thể tùy ý. Tên và thứ tự cột phải đúng như mô tả.
+data:
+  orders:
+    columns: &id004
+    - - order_id
+      - INTEGER
+    rows:
+    - - 1
+    - - 2
+    - - 3
+  lines:
+    columns: &id005
+    - - order_id
+      - INTEGER
+    - - amount
+      - INTEGER
+    rows:
+    - - 1
+      - 20
+    - - 1
+      - 10
+    - - 2
+      - 50
+  payments:
+    columns: &id006
+    - - order_id
+      - INTEGER
+    - - amount
+      - INTEGER
+    rows:
+    - - 1
+      - 15
+    - - 1
+      - 15
+    - - 3
+      - 12
+solution: |-
+  WITH g AS (SELECT order_id, SUM(amount) AS goods FROM lines GROUP BY order_id),
+  p AS (SELECT order_id, SUM(amount) AS paid FROM payments GROUP BY order_id)
+  SELECT o.order_id, COALESCE(g.goods,0) AS goods, COALESCE(p.paid,0) AS paid
+  FROM orders o LEFT JOIN g ON o.order_id = g.order_id LEFT JOIN p ON o.order_id = p.order_id
+hints:
+  vi: &id002
+  - Giả sử một đơn có hai dòng hàng và hai lần thanh toán.
+  en: *id002
+explanation:
+  vi: &id003
+  - Giả sử một đơn có hai dòng hàng và hai lần thanh toán. Nối trực tiếp hai bảng theo mã đơn tạo bốn dòng. Số tiền
+    của mỗi lần thanh toán xuất hiện hai lần.
+  - Nếu kết quả cần một dòng mỗi đơn, hãy tính tổng tiền thanh toán theo đơn và tổng giá trị hàng theo đơn ở hai
+    truy vấn con riêng, sau đó nối vào bảng đơn. Dùng LEFT JOIN nếu vẫn cần các đơn chưa thanh toán. Kiểm tra số
+    dòng mỗi đơn và tổng tiền trước, sau phép nối.
+  en: *id003
+tests:
+- name: no detail rows
+  data:
+    orders:
+      columns: *id004
+      rows:
+      - - 8
+    lines:
+      columns: *id005
+      rows: []
+    payments:
+      columns: *id006
+      rows: []

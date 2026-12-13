@@ -92,6 +92,9 @@
   padding: 40px 20px;
   color: var(--color-muted);
 }
+.iv-loading--waiting {
+  padding: 0;
+}
 @media (max-width: 900px) {
   .iv-page {
     padding: 24px 18px;
@@ -984,20 +987,19 @@
 .iv-cases .iv-hidden-opened {
   margin: 10px 14px 0;
 }
-/* All cases in one cell: the stack is as tall as the tallest, the others kept invisible. */
 .iv-case-stack {
-  display: grid;
+  display: flex;
+  flex-direction: column;
   min-height: 0;
 }
 .iv-case-slot {
-  grid-area: 1 / 1;
   display: flex;
   flex-direction: column;
   min-width: 0;
   min-height: 0;
 }
 .iv-case-slot:not([data-active]) {
-  visibility: hidden;
+  display: none;
 }
 
 /* A run in progress (2026-12-02): a sliding bar and a clock; an older result dims below. */
@@ -1906,25 +1908,54 @@
 .iv-library-head {
   position: relative;
 }
+.iv-notifications {
+  position: relative;
+  z-index: 12;
+}
 .iv-notifications summary {
   display: flex;
   align-items: center;
-  gap: 5px;
-  min-height: 32px;
-  padding: 0 8px;
-  border-radius: var(--radius-control);
+  justify-content: center;
+  gap: 6px;
+  min-width: 36px;
+  min-height: 34px;
+  padding: 0 7px;
+  border: 1px solid var(--color-line);
+  border-radius: 999px;
+  background: var(--color-surface);
   color: var(--color-text-2);
   cursor: pointer;
   list-style: none;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease;
 }
 .iv-notifications summary::-webkit-details-marker {
   display: none;
 }
 .iv-notifications summary:hover,
 .iv-notifications[open] summary {
-  background: var(--color-surface-2);
+  border-color: color-mix(in srgb, var(--color-accent) 36%, var(--color-line));
+  background: var(--color-accent-soft);
+  color: var(--color-accent);
 }
-.iv-notifications-count,
+.iv-notifications summary:focus-visible,
+.iv-notifications-panel :focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+.iv-notifications-count {
+  display: inline-grid;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  place-items: center;
+  border-radius: 999px;
+  background: var(--color-accent-soft);
+  color: var(--color-accent);
+  font: 600 11px / 1.3 var(--font-body);
+}
 .iv-new-problem {
   padding: 2px 6px;
   border-radius: 4px;
@@ -1934,41 +1965,136 @@
 }
 .iv-notifications-panel {
   position: absolute;
-  z-index: 10;
-  inset: calc(100% + 6px) 0 auto auto;
-  width: min(20rem, calc(100vw - 40px));
-  max-height: min(24rem, 55dvh);
-  overflow: auto;
-  padding: 12px;
+  z-index: 30;
+  top: calc(100% + 8px);
+  right: 0;
+  display: flex;
+  width: min(22rem, calc(100vw - 32px));
+  max-height: min(27rem, 68dvh);
+  flex-direction: column;
+  overflow: hidden;
   border: 1px solid var(--color-line);
   border-radius: var(--radius-card);
   background: var(--color-surface);
-  box-shadow: var(--color-shadow) 0 8px 24px;
+  box-shadow: var(--color-shadow) 0 14px 32px;
 }
-.iv-notifications-panel h2 {
-  font: 650 14px / 1.4 var(--font-body);
+.iv-notifications-panel-head {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--color-line);
+}
+.iv-notifications-panel-head h2 {
+  margin: 0;
+  color: var(--color-text);
+  font: 600 13px / 1.35 var(--font-body);
+}
+.iv-notifications-read-all {
+  display: inline-flex;
+  min-height: 28px;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  flex: none;
+  padding: 0 8px;
+  border: 1px solid color-mix(in srgb, var(--color-accent) 24%, var(--color-line));
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--color-accent) 7%, var(--color-surface));
+  color: var(--color-accent);
+  font: 600 11px / 1 var(--font-body);
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease;
+}
+.iv-notifications-read-all:hover {
+  border-color: color-mix(in srgb, var(--color-accent) 50%, var(--color-line));
+  background: var(--color-accent-soft);
+}
+.iv-notifications-read-all:active {
+  background: color-mix(in srgb, var(--color-accent) 16%, var(--color-surface));
+}
+.iv-notifications-read-status {
+  display: inline-flex;
+  min-height: 28px;
+  align-items: center;
+  gap: 5px;
+  padding: 0 8px;
+  color: var(--color-muted);
+  font: 500 11px / 1 var(--font-body);
+  white-space: nowrap;
 }
 .iv-notifications-panel ul {
-  margin: 8px 0 0;
-  padding: 0;
+  min-height: 0;
+  margin: 0;
+  overflow-y: auto;
+  padding: 3px 12px 8px;
   list-style: none;
 }
 .iv-notifications-panel li {
+  position: relative;
   display: grid;
   gap: 4px;
-  padding: 8px 0;
+  padding: 10px 6px 10px 14px;
   border-top: 1px solid var(--color-line);
 }
-.iv-notifications-panel :is(span, p) {
-  color: var(--color-muted);
-  font-size: 12px;
+.iv-notifications-panel li:first-child {
+  border-top: 0;
 }
-.iv-notifications-panel button {
-  padding: 2px 5px;
-  border: 0;
-  border-radius: 4px;
-  background: var(--color-accent-soft);
+.iv-notifications-panel li::before {
+  position: absolute;
+  top: 16px;
+  left: 2px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: transparent;
+  content: "";
+}
+.iv-notifications-panel li[data-unread]::before {
+  background: var(--color-accent);
+  box-shadow: 0 0 0 3px var(--color-accent-soft);
+}
+.iv-notifications-panel a {
+  color: var(--color-text-2);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.4;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.iv-notifications-panel li[data-unread] a {
+  color: var(--color-text);
+  font-weight: 600;
+}
+.iv-notifications-panel a:hover {
   color: var(--color-accent);
-  font: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+.iv-notifications-topic {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--color-muted);
+  font-size: 11px;
+  line-height: 1.4;
+}
+.iv-notifications-panel .iv-notifications-topic button {
+  padding: 3px 7px;
+  border: 0;
+  border-radius: 5px;
+  background: var(--color-surface-2);
+  color: var(--color-accent);
+  font: 500 11px / 1.3 var(--font-body);
   cursor: pointer;
+}
+.iv-notifications-panel .iv-notifications-topic button:hover {
+  background: var(--color-accent-soft);
 }

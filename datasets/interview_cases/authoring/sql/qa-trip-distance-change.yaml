@@ -1,0 +1,97 @@
+id: qa-trip-distance-change
+difficulty: Medium
+minutes: 20
+topic: Window functions
+tables:
+- trips
+ordered: false
+title:
+  vi: Chênh lệch quãng đường giữa hai chuyến
+  en: Chênh lệch quãng đường giữa hai chuyến
+prompt:
+  vi: Với mỗi chuyến, lấy km hiện tại trừ km chuyến trước của cùng xe. Xét theo day rồi trip_id tăng dần. Nếu thiếu
+    một trong hai quãng đường hoặc chưa có chuyến trước, trả NULL.
+  en: Với mỗi chuyến, lấy km hiện tại trừ km chuyến trước của cùng xe. Xét theo day rồi trip_id tăng dần. Nếu thiếu
+    một trong hai quãng đường hoặc chưa có chuyến trước, trả NULL.
+brief:
+  vi:
+    goal:
+    - Với mỗi chuyến, lấy km hiện tại trừ km chuyến trước của cùng xe. Xét theo day rồi trip_id tăng dần. Nếu thiếu
+      một trong hai quãng đường hoặc chưa có chuyến trước, trả NULL.
+    returns: &id001
+    - column: vehicle_id
+      description: Mã xe
+    - column: trip_id
+      description: Mã chuyến
+    - column: delta_km
+      description: Chênh lệch km
+    rules:
+    - Thứ tự dòng có thể tùy ý. Tên và thứ tự cột phải đúng như mô tả.
+  en:
+    goal:
+    - Với mỗi chuyến, lấy km hiện tại trừ km chuyến trước của cùng xe. Xét theo day rồi trip_id tăng dần. Nếu thiếu
+      một trong hai quãng đường hoặc chưa có chuyến trước, trả NULL.
+    returns: *id001
+    rules:
+    - Any row order. Thứ tự dòng có thể tùy ý. Tên và thứ tự cột phải đúng như mô tả.
+data:
+  trips:
+    columns: &id004
+    - - vehicle_id
+      - INTEGER
+    - - trip_id
+      - INTEGER
+    - - day
+      - DATE
+    - - km
+      - INTEGER
+    rows:
+    - - 1
+      - 10
+      - '2025-01-01'
+      - 8
+    - - 1
+      - 11
+      - '2025-01-01'
+      - 12
+    - - 1
+      - 12
+      - '2025-01-02'
+      - 12
+    - - 2
+      - 20
+      - '2025-01-01'
+      - 4
+solution: |-
+  SELECT vehicle_id, trip_id, km - LAG(km) OVER (
+   PARTITION BY vehicle_id ORDER BY day, trip_id
+  ) AS delta_km FROM trips
+hints:
+  vi: &id002
+  - Dùng LAG(distance) với một cửa sổ riêng cho mỗi xe.
+  en: *id002
+explanation:
+  vi: &id003
+  - Dùng LAG(distance) với một cửa sổ riêng cho mỗi xe. Sắp theo thời điểm khởi hành và dùng trip_id làm khóa phụ
+    khi hai chuyến trùng giờ. Lấy quãng đường hiện tại trừ giá trị trước đó.
+  - Với các chuyến 10, 14, 9 km, kết quả lần lượt là NULL, +4 và −5 km. NULL ở dòng đầu thể hiện xe chưa có chuyến
+    trước để so sánh.
+  en: *id003
+tests:
+- name: missing distance
+  data:
+    trips:
+      columns: *id004
+      rows:
+      - - 2
+        - 6
+        - '2026-01-01'
+        - null
+      - - 2
+        - 7
+        - '2026-01-02'
+        - 2
+      - - 3
+        - 8
+        - '2026-01-01'
+        - null

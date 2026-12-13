@@ -29,6 +29,7 @@ type Props = {
  *  closes on a click outside and on Escape, which hands the focus back to the trigger. */
 export function FilterSelect(props: Props) {
   const { label, options, allLabel, countWord, hint, fitViewport } = props;
+  const vi = props.locale === "vi";
   const [open, setOpen] = useState(false);
   const [needle, setNeedle] = useState("");
   const root = useRef<HTMLDivElement>(null);
@@ -144,7 +145,7 @@ export function FilterSelect(props: Props) {
           <button
             type="button"
             className="filter-panel-head"
-            aria-label={`Close ${label.toLowerCase()}`}
+            aria-label={`${vi ? "Đóng" : "Close"} ${label.toLowerCase()}`}
             onClick={() => {
               setOpen(false);
               trigger.current?.focus();
@@ -167,8 +168,8 @@ export function FilterSelect(props: Props) {
               type="search"
               className="filter-find"
               value={needle}
-              placeholder={"Filter list…"}
-              aria-label={`Filter ${label.toLowerCase()}`}
+              placeholder={vi ? "Tìm trong danh sách…" : "Filter list…"}
+              aria-label={`${vi ? "Lọc" : "Filter"} ${label.toLowerCase()}`}
               onChange={(e) => setNeedle(e.target.value)}
             />
           )}
@@ -190,7 +191,9 @@ export function FilterSelect(props: Props) {
                 </li>
               );
             })}
-            {shown.length === 0 && <li className="filter-none">"No matches"</li>}
+            {shown.length === 0 && (
+              <li className="filter-none">{vi ? "Không có kết quả" : "No matches"}</li>
+            )}
           </ul>
           <div className="filter-foot">
             {hint && <span className="filter-hint">{hint}</span>}
@@ -200,7 +203,7 @@ export function FilterSelect(props: Props) {
               onClick={reset}
               disabled={!chosen.length}
             >
-              Reset
+              {vi ? "Đặt lại" : "Reset"}
             </button>
           </div>
         </div>

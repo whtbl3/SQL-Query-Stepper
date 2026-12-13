@@ -78,9 +78,17 @@ const PricingPage = lazy(() =>
 const DeTrackPage = lazy(() =>
   import("./learn/detrack/DeTrackPage").then((m) => ({ default: m.DeTrackPage })),
 );
+const InterviewReports = lazy(() => import("./learn/interviews/InterviewReports"));
 const InterviewPage = lazy(() =>
   import("./learn/interviews/InterviewPage").then((m) => ({ default: m.InterviewPage })),
 );
+
+const practiceTitles = {
+  interviews: "Interviews",
+  "interview-reports": "Câu hỏi phỏng vấn",
+  modeling: "Data modeling",
+  "data-engineer": "Data Engineer",
+};
 
 const NO_PROGRESS = emptyProgress();
 
@@ -118,7 +126,7 @@ export function Shell() {
       route.name === "sandbox"
         ? "Chalkline | Sandbox"
         : route.name === "practice"
-          ? `Chalkline | ${route.area === "modeling" ? "Data modeling" : route.area === "data-engineer" ? "Data Engineer" : "Interviews"}`
+          ? `Chalkline | ${practiceTitles[route.area]}`
           : route.name === "system"
             ? "Chalkline | System Design"
             : route.name === "profile"
@@ -141,6 +149,8 @@ export function Shell() {
     onSignOut: leave,
   };
   const unit = route.name === "unit" ? unitById(route.unit) : undefined;
+  const hasInlineInterviewRewards =
+    route.name === "practice" && route.area === "interviews" && Boolean(route.item);
   const locked = !signedIn && unit !== undefined && needsSignIn(unit.course);
   // A locked lesson shows the sign-in box on its own; asked from the bar, it opens over the
   // page you are on, and closing it goes back to that page (redesigned 2026-11-13).
@@ -163,7 +173,7 @@ export function Shell() {
   }
   return (
     <AppShell {...shell}>
-      <EarnedToast />
+      {!hasInlineInterviewRewards && <EarnedToast />}
       {/* Keyed by screen; a lesson's steps share one key, so its Stepper is kept between them. */}
       <ScreenError
         key={
@@ -193,9 +203,17 @@ export function Shell() {
             <Suspense fallback={<main className="ui page" aria-busy="true" />}>
               <DeTrackPage itemId={route.item} />
             </Suspense>
+          ) : route.area === "interview-reports" ? (
+            <Suspense fallback={<main className="ui page" aria-busy="true" />}>
+              <InterviewReports />
+            </Suspense>
           ) : route.area === "interviews" ? (
             <Suspense fallback={<main className="ui page" aria-busy="true" />}>
-              <InterviewPage caseId={route.item} />
+              <InterviewPage
+                caseId={route.item}
+                initialEngine={route.engine}
+                notificationUser={signedIn ? session.name : null}
+              />
             </Suspense>
           ) : route.item ? (
             <Suspense fallback={<main className="ui page" aria-busy="true" />}>

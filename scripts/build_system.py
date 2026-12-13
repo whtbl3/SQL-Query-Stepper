@@ -174,6 +174,7 @@ UNIT_MODULES = (
     "system_content_warehouse",
     "system_content_quality",
     "system_content_governance",
+    "system_content_s3_oracle",
 )
 
 
