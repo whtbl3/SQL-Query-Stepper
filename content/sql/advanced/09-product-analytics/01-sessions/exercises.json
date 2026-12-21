@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "exercises": [
+    {
+      "id": "sql-advanced-sessions-ex1",
+      "type": "sql_read_only",
+      "title": "Chia phiên cho từng người",
+      "instructions": "Trả một dòng mỗi user_id, session_no với event_count. Sự kiện đầu của mỗi người hoặc khoảng ngắt từ 20 phút trở lên mở phiên mới. Sắp theo người rồi theo số phiên.",
+      "difficulty": "medium",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [],
+      "starter_code": "WITH events(user_id, event_min) AS (\n  VALUES ('A', 0), ('A', 19), ('A', 39), ('B', 10)\n)\nSELECT * FROM events;",
+      "hints": [
+        "Tìm sự kiện liền trước của chính người đó rồi đánh dấu lúc bắt đầu, sau cùng mới gộp phiên.",
+        "A có khoảng ngắt 19 rồi 20. B phải có phiên 1 của riêng mình dù diễn ra giữa các sự kiện A.",
+        "LAG lấy phút trước. SUM của cờ mở phiên theo thứ tự event_min và từng user_id tạo số phiên.",
+        "prev AS (SELECT ..., LAG(...) OVER (...) AS prior FROM events), numbered AS (SELECT ..., SUM(CASE ... END) OVER (...) AS session_no FROM prev). Sau đó GROUP BY người và phiên."
+      ],
+      "validation": {
+        "mode": "result"
+      }
+    }
+  ]
+}

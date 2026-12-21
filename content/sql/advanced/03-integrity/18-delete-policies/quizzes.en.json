@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "sql-advanced-delete-policies-q1",
+      "type": "multiple_choice",
+      "prompt": "After deleting a customer with ON DELETE SET NULL, what happens to their order?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The order stays and its customer ID becomes NULL"
+        },
+        {
+          "id": "b",
+          "text": "The order is deleted along with the customer"
+        },
+        {
+          "id": "c",
+          "text": "The order is assigned to the smallest customer ID"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Checking your answer…"
+      }
+    }
+  ]
+}

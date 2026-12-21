@@ -12,20 +12,56 @@ import "@fontsource/newsreader/400.css";
 import "@fontsource/newsreader/500.css";
 import "./learn/learn.css";
 import { Suspense, lazy, useEffect, useState } from "react";
+import { AppShell } from "./learn/AppShell";
 import { CoursePage } from "./learn/CoursePage";
+import { EarnedToast, ProfilePage } from "./learn/Dashboard";
 import { Home } from "./learn/Home";
-import { LearnBar } from "./learn/LearnBar";
 import { PracticePage } from "./learn/PracticePage";
 import { ScreenError } from "./learn/ScreenError";
 import { SignIn } from "./learn/SignIn";
+
 import { needsSignIn, unitById } from "./learn/curriculum";
 import { emptyProgress, useProgress } from "./learn/progress";
 import { courseHref, useRoute } from "./learn/router";
 import { useSession } from "./learn/session";
+import { SystemPage } from "./learn/system/SystemPage";
 import { applyMotion, readMotion } from "./theme";
 
 // The Stepper (with the code editor) and the lessons that embed it are loaded when a screen
 // needs them: Home's other parts, the course and Practice pages do not wait for them.
+const AuthorSql = lazy(() =>
+  import("./learn/author/AuthorSql").then((m) => ({ default: m.AuthorSql })),
+);
+const AuthorPython = lazy(() =>
+  import("./learn/author/AuthorPython").then((m) => ({ default: m.AuthorPython })),
+);
+function AuthorWorkspace({ language }: { language: "sql" | "python" }) {
+  const [visited, setVisited] = useState(() => new Set([language]));
+
+  useEffect(() => {
+    setVisited((current) => (current.has(language) ? current : new Set([...current, language])));
+  }, [language]);
+
+  return (
+    <>
+      {(language === "sql" || visited.has("sql")) && (
+        <div hidden={language !== "sql"}>
+          <Suspense fallback={<main className="ui page" aria-busy="true" />}>
+            <AuthorSql />
+          </Suspense>
+        </div>
+      )}
+      {(language === "python" || visited.has("python")) && (
+        <div hidden={language !== "python"}>
+          <Suspense fallback={<main className="ui page" aria-busy="true" />}>
+            <AuthorPython />
+          </Suspense>
+        </div>
+      )}
+    </>
+  );
+}
+
 const Stepper = lazy(() => import("./App").then((m) => ({ default: m.Stepper })));
 // A Data Modeling exercise brings the diagram editor (React Flow); it loads with its page.
 const ModelingExercise = lazy(() =>
@@ -39,9 +75,20 @@ const UnitPage = lazy(() => import("./learn/UnitPage").then((m) => ({ default: m
 const PricingPage = lazy(() =>
   import("./learn/premium/Premium").then((m) => ({ default: m.PricingPage })),
 );
+const DeTrackPage = lazy(() =>
+  import("./learn/detrack/DeTrackPage").then((m) => ({ default: m.DeTrackPage })),
+);
+const InterviewReports = lazy(() => import("./learn/interviews/InterviewReports"));
 const InterviewPage = lazy(() =>
   import("./learn/interviews/InterviewPage").then((m) => ({ default: m.InterviewPage })),
 );
+
+const practiceTitles = {
+  interviews: "Interviews",
+  "interview-reports": "Câu hỏi phỏng vấn",
+  modeling: "Data modeling",
+  "data-engineer": "Data Engineer",
+};
 
 const NO_PROGRESS = emptyProgress();
 
@@ -77,10 +124,14 @@ export function Shell() {
   useEffect(() => {
     document.title =
       route.name === "sandbox"
-        ? "Sandbox, Chalkline"
+        ? "Chalkline | Sandbox"
         : route.name === "practice"
-          ? `${route.area === "modeling" ? "Data modeling" : "Interviews"}, Chalkline`
-          : "Chalkline: learn data step by step";
+          ? `Chalkline | ${practiceTitles[route.area]}`
+          : route.name === "system"
+            ? "Chalkline | System Design"
+            : route.name === "profile"
+              ? "Chalkline | Your profile"
+              : "Chalkline | Learn data step by step";
   }, [route]);
 
   // A new screen starts at its top. The body is a statement: newer browsers return a
@@ -90,14 +141,16 @@ export function Shell() {
     window.scrollTo(0, 0);
   }, [JSON.stringify(route)]);
 
-  if (route.name === "sandbox") {
-    return (
-      <Suspense fallback={<main className="ui page" aria-busy="true" />}>
-        <Stepper />
-      </Suspense>
-    );
-  }
+  const shell = {
+    route,
+    name: signedIn ? session.name : null,
+    author: signedIn && Boolean(session.author),
+    onSignIn: () => setAsked(true),
+    onSignOut: leave,
+  };
   const unit = route.name === "unit" ? unitById(route.unit) : undefined;
+  const hasInlineInterviewRewards =
+    route.name === "practice" && route.area === "interviews" && Boolean(route.item);
   const locked = !signedIn && unit !== undefined && needsSignIn(unit.course);
   // A locked lesson shows the sign-in box on its own; asked from the bar, it opens over the
   // page you are on, and closing it goes back to that page (redesigned 2026-11-13).
@@ -105,13 +158,7 @@ export function Shell() {
     // Nothing shows while the server is asked whether a session exists.
     if (session.state === "checking") return null;
     return (
-      <div className="learn">
-        <LearnBar
-          route={route}
-          signedIn={false}
-          onSignIn={() => setAsked(true)}
-          onSignOut={leave}
-        />
+      <AppShell {...shell}>
         {/* The lesson's course behind, the sign-in box over it, as from the bar; closing it
             stays on the course (2026-11-13). */}
         <CoursePage courseId={unit.course} tab="outline" progress={progress} signedIn={false} />
@@ -121,20 +168,28 @@ export function Shell() {
           reason="Sign in to open the Intermediate and Advanced lessons."
           onCancel={() => window.location.assign(courseHref(unit.course))}
         />
-      </div>
+      </AppShell>
     );
   }
   return (
-    <div className="learn">
-      <LearnBar
-        route={route}
-        signedIn={signedIn}
-        homeLanding={route.name === "home" && !signedIn}
-        onSignIn={() => setAsked(true)}
-        onSignOut={leave}
-      />
+    <AppShell {...shell}>
+      {!hasInlineInterviewRewards && <EarnedToast />}
       {/* Keyed by screen; a lesson's steps share one key, so its Stepper is kept between them. */}
-      <ScreenError key={route.name === "unit" ? `unit:${route.unit}` : JSON.stringify(route)}>
+      <ScreenError
+        key={
+          route.name === "unit"
+            ? `unit:${route.unit}`
+            : route.name === "author"
+              ? "author"
+              : JSON.stringify(route)
+        }
+      >
+        {route.name === "sandbox" && (
+          <Suspense fallback={<main className="ui page" aria-busy="true" />}>
+            <Stepper />
+          </Suspense>
+        )}
+        {route.name === "author" && <AuthorWorkspace language={route.language ?? "sql"} />}
         {route.name === "home" && (
           <Home
             progress={progress}
@@ -144,9 +199,22 @@ export function Shell() {
           />
         )}
         {route.name === "practice" &&
-          (route.area === "interviews" ? (
+          (route.area === "data-engineer" ? (
             <Suspense fallback={<main className="ui page" aria-busy="true" />}>
-              <InterviewPage caseId={route.item} />
+              <DeTrackPage itemId={route.item} />
+            </Suspense>
+          ) : route.area === "interview-reports" ? (
+            <Suspense fallback={<main className="ui page" aria-busy="true" />}>
+              <InterviewReports />
+            </Suspense>
+          ) : route.area === "interviews" ? (
+            <Suspense fallback={<main className="ui page" aria-busy="true" />}>
+              <InterviewPage
+                caseId={route.item}
+                initialEngine={route.engine}
+                topicContext={route.topic}
+                notificationUser={signedIn ? session.name : null}
+              />
             </Suspense>
           ) : route.item ? (
             <Suspense fallback={<main className="ui page" aria-busy="true" />}>
@@ -155,6 +223,22 @@ export function Shell() {
           ) : (
             <PracticePage area={route.area} />
           ))}
+        {route.name === "system" && (
+          <SystemPage
+            section={route.section}
+            item={route.item}
+            sub={route.sub}
+            tab={route.tab}
+            q={route.q}
+          />
+        )}
+        {route.name === "profile" && (
+          <ProfilePage
+            progress={progress}
+            name={signedIn ? session.name : null}
+            onSignIn={() => setAsked(true)}
+          />
+        )}
         {route.name === "pricing" && (
           <Suspense fallback={<main className="ui page" aria-busy="true" />}>
             <PricingPage />
@@ -188,6 +272,6 @@ export function Shell() {
       {asked && !signedIn && session.state !== "checking" && (
         <SignIn onSignIn={enter} googleFailed={googleFailed} onCancel={() => setAsked(false)} />
       )}
-    </div>
+    </AppShell>
   );
 }

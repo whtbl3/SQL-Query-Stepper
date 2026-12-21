@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "sql-advanced-weighted-percentiles-q1",
+      "type": "multiple_choice",
+      "prompt": "Vì sao hạng 4 có giá trị 2?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vì bảng có ba dòng."
+        },
+        {
+          "id": "b",
+          "text": "Vì 4 gần 2 hơn 5."
+        },
+        {
+          "id": "c",
+          "text": "Tần suất tích lũy của mức 1 là 1 và của mức 2 là 4."
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      },
+      "hints": [
+        "Viết hai mút vị trí của mức 2 trên dãy đã mở rộng."
+      ]
+    }
+  ]
+}

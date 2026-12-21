@@ -99,7 +99,7 @@ Khóa Advanced tự tạo bảng trong phần setup của từng bài (kể cả
 
 ---
 
-## KHÓA 3 · ADVANCED (50 bài, nội dung mới)
+## KHÓA 3 · ADVANCED (50 mục nền tảng và 13 bài áp dụng)
 
 ### 1. Thiết kế & tạo bảng *(Ch2)*
 01 🆕 Từ yêu cầu đến schema: tách bảng, tránh lặp dữ liệu · 02 🆕 CREATE TABLE và kiểu dữ liệu · 03 🆕 PRIMARY KEY, FOREIGN KEY và quan hệ · 04 🆕 ALTER TABLE, DROP TABLE an toàn · 05 🆕 Quiz: Thiết kế bảng · 06 🆕 Thực hành: Thiết kế dữ liệu cửa hàng.
@@ -130,6 +130,13 @@ Khóa Advanced tự tạo bảng trong phần setup của từng bài (kể cả
 ## Ghi chú triển khai theo bài
 
 *Dành cho tác giả, không hiển thị cho người học. Mã bài: B = Basic, I = Intermediate, A = Advanced. Với bài ✅, rà bài có sẵn theo ghi chú; chỉ sửa khi bài chưa đáp ứng.*
+
+### Hai chương áp dụng SQL Advanced
+
+- **51–57. Phân tích hành vi và khách hàng**. Sessionization, lịch báo cáo và người dùng hoạt động, cohort retention, churn và LTV, RFM, funnel theo thứ tự, attribution và thí nghiệm.
+- **58–63. Khoảng, trạng thái và đồ thị**. Khoảng thời gian, FIFO, duyệt đồ thị, trung vị và percentile có tần suất, lịch sử trạng thái và truy hồi.
+
+Các bài này theo content contract PostgreSQL 16. Danh sách kiến thức tiền đề và đối chiếu với kho bài luyện nằm trong [kiểm kê lộ trình SQL](content-handoff/SQL_CURRICULUM_AUDIT.md).
 
 ### Basic
 - **B05** Alias dùng được trong ORDER BY. Ở WHERE luôn viết lại biểu thức (MySQL, PostgreSQL báo lỗi). Ở GROUP BY/HAVING hành vi khác nhau giữa các hệ, nên cũng viết lại biểu thức. Môi trường học chấp nhận cả ba chỗ; giải thích kỹ ở B44.

@@ -1,26 +1,53 @@
-/** The Chalkline brand (logo): a small green board with one chalk line drawn across it,
- *  rising like a plotted series; the wordmark is "chalkline" in Geist 800, which the app
- *  already loads. Colours come from CSS (.brand-board, .brand-line, .brand-word); `onDark`
- *  swaps them for a dark ground. The same mark is in public/favicon.svg. */
+/** The Chalkline brand (logo): the letters L and C drawn as a chart on a green board. The
+ *  L is the chart's axes, in chalk white; the C is a donut chart in yellow chalk, with a pink
+ *  slice in its opening. The wordmark is "chalkline" in Geist 800, which the app already
+ *  loads. Colours come from CSS (.brand-board, .brand-rim, .brand-axis, .brand-ring,
+ *  .brand-slice, .brand-word); the board keeps its green on dark grounds and the rim
+ *  outlines it. (The favicon that carried it was removed on 2026-12-02.) */
 
 /** The mark alone (decorative: the link or heading around it names it). */
 export function BrandMark({ size = 24 }: { size?: number }) {
   return (
     <svg className="brand-mark" viewBox="0 0 48 48" width={size} height={size} aria-hidden="true">
-      <rect className="brand-board" width="48" height="48" rx="10" />
-      <path
-        className="brand-line"
-        d="M11 33 20 24 27 29 37 15"
+      <rect className="brand-board" width="48" height="48" rx="11" />
+      <rect
+        className="brand-rim"
+        x="1.25"
+        y="1.25"
+        width="45.5"
+        height="45.5"
+        rx="10"
         fill="none"
-        strokeWidth="4.6"
+        strokeWidth="1.5"
+      />
+      {/* L: the axes. */}
+      <path
+        className="brand-axis"
+        d="M11 9V38H39"
+        fill="none"
+        strokeWidth="4.2"
         strokeLinecap="round"
         strokeLinejoin="round"
+      />
+      {/* C: a donut chart open to the right, one slice filling part of the opening. */}
+      <path
+        className="brand-ring"
+        d="M33.01 16.99A8.5 8.5 0 1 0 33.01 29.01"
+        fill="none"
+        strokeWidth="5"
+      />
+      <path
+        className="brand-slice"
+        d="M35.21 25.2A8.5 8.5 0 0 0 34.36 18.75"
+        fill="none"
+        strokeWidth="5"
       />
     </svg>
   );
 }
 
-/** The mark and the wordmark side by side. */
+/** The wordmark alone: since 2026-12-02 the bar shows the name, not the mark (the mark stays
+ *  as the old favicon). */
 export function BrandLockup({
   height = 28,
   onDark = false,
@@ -34,7 +61,6 @@ export function BrandLockup({
       style={{ fontSize: height * 0.82 }}
       aria-hidden="true"
     >
-      <BrandMark size={height} />
       <span className="brand-word">chalkline</span>
     </span>
   );

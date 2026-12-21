@@ -16,6 +16,10 @@ runtime_target: CPython 3.12
 
 # ABC và Protocol
 
+## Điều bạn cần làm được
+
+Bạn cần chọn kiểm soát kế thừa bằng ABC hay mô tả cấu trúc bằng Protocol và biết giới hạn của kiểm tra runtime.
+
 ## Một method cùng tên đã là một hợp đồng chưa?
 
 Hai class có thể cùng định nghĩa `format(text)`. Để thay thế được cho nhau, chúng còn phải thống nhất về argument, value trả về và cách xử lý lỗi. Ta gọi tập yêu cầu ấy là một **interface**. Python có nhiều cách diễn đạt interface; hai cách đáng học là `ABC` và `Protocol`.
@@ -75,6 +79,12 @@ hello
 ## Interface nằm ở nơi sử dụng
 
 Bắt đầu từ `render`: function này cần object có `format(text)` trả về string. Nó không cần biết object được tạo thế nào, lưu state gì hay kế thừa từ đâu. Vì thế interface tốt nên mô tả đúng nhu cầu của nơi sử dụng. Nếu thêm `save`, `reset` và `describe` chỉ vì một formatter cụ thể có các method ấy, ta buộc những implementation khác gánh trách nhiệm mà `render` không dùng.
+
+Interface được xác định từ phần caller cần dùng. Report không cần toàn bộ API mà một formatter tình cờ cung cấp.
+
+![Caller cần formatter.format(total) trả str; nhiều class không cùng cha có thể giữ cùng giao diện.](/images/lessons/python-interfaces.svg)
+
+ABC có thể yêu cầu một họ class hoàn thiện các abstract methods; Protocol mô tả cấu trúc để các implementation không cùng cây kế thừa vẫn được kiểm tra tĩnh. Cả hai không tự chứng minh việc trả đúng tổng, giữ đúng ý nghĩa text hoặc xử lý lỗi theo contract.
 
 Type annotation giúp người đọc và type checker biết ý định, nhưng nó không thay thế kiểm tra behavior. Một class có signature đúng vẫn có thể trả string sai nội dung hoặc phát sinh exception trái với hợp đồng. Tests nên dùng cùng một bộ tình huống cho các implementation: input rỗng, chữ hoa và chữ thường, và dữ liệu không hợp lệ nếu interface có quy định. ABC và Protocol mô tả hình dạng; ý nghĩa của kết quả vẫn phải được viết và thử.
 
@@ -160,6 +170,20 @@ Một `UpperFormatter` kế thừa ABC và một `LowerFormatter` chỉ phù h�
 ## Trường hợp biên và giới hạn
 
 Một implementation có `format` nhưng return `None` vẫn có thể qua một kiểm tra hiện diện method; caller ghép string sẽ lỗi về sau. Một Protocol quá rộng buộc class cung cấp method consumer không dùng và khiến interface khó đáp ứng. ABC có ích khi muốn chia code chung hoặc chặn class con chưa đủ method; Protocol hợp khi class độc lập chỉ cần cùng khả năng. `@runtime_checkable` không biến Protocol thành bộ kiểm chứng data hay behavior. Với input không hợp lệ, exception và return contract phải được ghi riêng, rồi kiểm tra bằng test.
+
+## Khi implementation không thuộc quyền kiểm soát của bạn
+
+Một thư viện bên ngoài có object cung cấp read(size) đúng nhu cầu. Nếu API của bạn yêu cầu kế thừa một base class riêng, người dùng có thể phải viết adapter chỉ để thỏa quan hệ danh nghĩa. Protocol cho phép mô tả hành vi cần dùng mà không bắt implementation sửa cây kế thừa.
+
+ABC hữu ích khi bạn muốn một họ class có các điểm mở rộng rõ và muốn ngăn tạo instance khi còn abstract methods. Protocol hữu ích khi caller chỉ cần một cấu trúc giao diện, kể cả object đã tồn tại từ trước.
+
+### Static contract và runtime behavior khác nhau
+
+Type checker có thể kiểm tra method và signature theo annotation, nhưng annotation không tự xác thực input lúc chương trình chạy. Một Protocol được đánh dấu runtime_checkable hỗ trợ một số kiểm tra runtime về hiện diện attribute, không chứng minh method có đúng toàn bộ type và ý nghĩa bạn cần.
+
+Hai implementation có cùng signature vẫn có thể khác về side effect, lỗi hoặc cách xử lý dữ liệu rỗng. Vì vậy, hãy có các ví dụ contract chung cho mọi implementation: cùng đầu vào, cùng loại đầu ra, cùng quy tắc thất bại.
+
+Đừng tạo một interface lớn chỉ vì object hiện tại có nhiều methods. Interface nhỏ theo nhu cầu caller làm việc thay implementation dễ hơn và giúp mỗi dependency có trách nhiệm rõ hơn.
 
 ## Tóm tắt
 

@@ -82,11 +82,74 @@ YAML không được dùng anchor/alias (`&`, `*`). JSON và YAML không đượ
   - Nếu có marker quiz thì nó phải đứng **sau toàn bộ** lý thuyết.
   - Một tiêu đề bắt đầu bằng “Kiểm tra…” đặt ngay trước marker quiz sẽ là chỗ cắt: phần từ đó trở đi không hiện ở bước Bài học.
 
-Nên viết theo khung của Bài 03–11:
-1. Mở đầu nối với bài trước.
-2. Các mục `## 1. …`, `## 2. …`, mỗi mục có ví dụ `sql runnable` và một đoạn đọc kết quả.
-3. `## Kết luận` với vài gạch đầu dòng.
-4. `## Nguồn tham khảo` nếu cần.
+### Viết lời giảng, không chỉ tóm tắt cú pháp
+
+Áp dụng cho cả SQL và Python. Mỗi bài cần dẫn người đọc từ một vấn đề cụ thể đến
+khả năng tự giải thích và thay đổi giải pháp. Không tăng số chữ bằng cách lặp lại định nghĩa.
+
+1. Mở đầu bằng việc người học cần làm và kiến thức trước đó chưa giải quyết được điều gì.
+2. Nêu việc cần **làm được** sau bài: dự đoán dòng bị loại, theo dõi state, chọn chính sách
+   đồng hạng... Tránh mục tiêu chỉ là “biết về” một danh sách từ khóa.
+3. Dạy mô hình và cú pháp tối thiểu trước khi ghép nhiều kỹ thuật. Với SQL, nói rõ một dòng
+   đại diện cho gì; với Python, nói rõ type, tham chiếu và state ở thời điểm đang xét.
+4. Giải một ví dụ đủ dữ liệu, lần theo các bước và đối chiếu output. Giải thích **vì sao**
+   chọn cách làm, không chỉ đọc lại từng dòng source bằng lời.
+5. Thay một điều kiện để làm lộ giới hạn: NULL, input rỗng, dữ liệu trùng, đồng hạng,
+   mutable state, exception hoặc dừng sớm. Cho người đọc cơ hội dự đoán rồi giải thích kết quả.
+6. Kết thúc bằng quy tắc lựa chọn và giới hạn: khi nào dùng, khi nào đổi cách, caller hoặc
+   báo cáo được phép dựa vào lời hứa nào. Đặt phần này trước quiz markers.
+
+Một câu hỏi tự giải thích trong lời giảng có thể có lời giải ngay sau nó. Nó không thay thế
+Quiz hoặc Practice có chấm điểm và không làm thay đổi đáp án của các hoạt động đó.
+
+Đặt ví dụ cạnh ý nó giải thích. Với SQL, nêu tên bảng và cột, lấy vài dòng nguồn
+rồi chỉ ra kết quả cần nhìn. Có thể dùng lại chính các dòng đó khi thử một điều
+kiện khác. Nếu hai mục đang minh họa cùng một hành vi, gộp lời giải vào nơi người
+đọc gặp hành vi đó lần đầu. Khi vẽ phép nối, ghi rõ cột khóa và chỉ nối các dòng
+thật sự khớp. Đặt hình cạnh đoạn giới thiệu dữ liệu mà hình sử dụng.
+
+Đợt sửa tiếng Việt 2026-11-28 mở rộng 18 bài SQL Basic, 18 bài Intermediate và 63 bài
+Python, đồng thời bổ sung 31 bài lý thuyết Advanced trong `content/sql/advanced/`.
+Hai pilot vẫn là fixture của hệ nội dung. Bản tiếng Anh chưa được viết lại trong đợt này.
+
+Advanced giữ các ID `advanced-NN` qua `replaces_legacy_id`, thứ tự và hoạt động chương cũ.
+Các bài mới chỉ có bước đọc, chưa có quiz/bài tập mới. Bảng `demo_` trong ví dụ độc lập với
+dataset dùng chung; ví dụ ghi dữ liệu không gắn `sql runnable`. Khi thử các bài tạo bảng tạm
+ở PostgreSQL riêng, mở phiên mới cho mỗi bài để tránh trùng tên với bảng tạm của bài trước.
+
+Thời lượng là ước lượng biên tập, không phải số đo thực nghiệm của học viên. Không dùng
+thời lượng hiển thị hoặc số chữ như bằng chứng bài đã dạy đủ sâu.
+
+### Hình minh họa trong lời giảng
+
+Các sơ đồ vector nằm ở `frontend/public/images/lessons/`, nguồn biên soạn là
+`scripts/build_lesson_diagrams.py`. Tạo lại bằng:
+
+```bash
+backend/.venv/bin/python scripts/build_lesson_diagrams.py
+```
+
+Đợt đầu có 23 hình đặt ở 36 bài thuộc cả sáu khóa. Mỗi hình có lời dẫn và đoạn giải thích
+ngay cạnh hình; phần văn bản, code và hoạt động hiện có được giữ. Ví dụ chèn:
+
+```markdown
+![Hai outer lists cùng tham chiếu một inner list.](/images/lessons/python-copying.svg)
+```
+
+- Chọn hình cho cơ chế cần theo dõi: cặp dòng JOIN, cấp nhóm, frame, tham chiếu object,
+  cursor hay vòng đời task. Không thêm hình chỉ để chia nhỏ một trang dài.
+- Bản VI và EN của bài SQL dùng chung SVG. Trong hình dùng từ khóa, tên cột, giá trị
+  mẫu và ký hiệu. Viết lời dẫn và alt text theo ngôn ngữ của bài.
+- Dùng chuyển động ngắn để theo dấu dữ liệu hoặc trạng thái qua các bước. Mũi tên,
+  đường nối và kết quả vẫn đọc được khi bật chế độ giảm chuyển động.
+- Nếu dùng dữ liệu minh họa độc lập, nói rõ; không trình bày như output thật của dataset.
+- Dùng cặp dòng thật để minh họa JOIN; vòng tròn tập hợp không thể hiện đủ việc nhân dòng.
+- Phân biệt timeline khái niệm với benchmark, mô hình khóa index với storage thật,
+  cancellation với rollback, frame với partition và dòng bản ghi với ngày lịch.
+- Alt text nêu ý nghĩa của hình, không chỉ ghi “hình minh họa”. Kết luận quan trọng vẫn
+  được giải thích bằng chữ để bài đọc được khi không tải ảnh.
+- SVG dùng chữ, bảng và mũi tên, không nhúng script, font ngoài hoặc ảnh từ website khác.
+  Giữ hình gọn, kiểm tra tiếng Việt và chữ không tràn khung sau khi tạo lại.
 
 Ví dụ phải chạy được trên dữ liệu thật (xem `DATASET.md`) và chỉ dùng SQL đã học.
 

@@ -430,5 +430,30 @@
       "Includes a product/goods dimension for category-level analysis",
       "Captures transportation mode for modal analysis"
     ]
+  },
+  "fair": {
+    "columns": [
+      ["weight_kg", "shipping_cost", "actual_transit_days"],
+      ["facility_name", "region"],
+      ["carrier_name"],
+      ["month", "quarter", "year"]
+    ],
+    "relationships": [0, 1, 2],
+    "concepts": {
+      "bq1": ["fact_shipments.is_on_time", "dim_carriers.carrier_name", "dim_dates.month"],
+      "bq2": ["fact_shipments.actual_transit_days", "fact_shipments.transport_mode"],
+      "bq3": [
+        "fact_shipments.weight_kg",
+        "fact_shipments.shipment_value",
+        "dim_facilities.facility_name"
+      ],
+      "bq4": [
+        "fact_shipments.shipping_cost",
+        "fact_shipments.weight_kg",
+        "dim_carriers.carrier_name"
+      ],
+      "bq5": ["fact_shipments.is_on_time", "dim_facilities.region"]
+    },
+    "linked": true
   }
 }

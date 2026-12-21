@@ -407,5 +407,22 @@
       "Includes visit_type as a degenerate dimension on the fact table",
       "Includes insurance or payer information on the patient dimension"
     ]
+  },
+  "fair": {
+    "columns": [
+      ["charge_amount", "duration_minutes"],
+      ["name", "date_of_birth"],
+      ["name", "specialty"],
+      ["department_name", "campus"]
+    ],
+    "relationships": [0, 1, 2],
+    "concepts": {
+      "bq1": ["fact_visits.charge_amount", "dim_departments.department_name", "dim_dates.quarter"],
+      "bq2": ["fact_visits.duration_minutes", "fact_visits.visit_type"],
+      "bq3": ["dim_physicians.physician_id", "dim_dates.month"],
+      "bq4": ["dim_departments.campus", "dim_dates.day_of_week"],
+      "bq5": ["dim_patients.patient_id", "dim_dates.full_date"]
+    },
+    "linked": true
   }
 }

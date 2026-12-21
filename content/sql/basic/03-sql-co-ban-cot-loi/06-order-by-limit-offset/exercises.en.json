@@ -13,8 +13,10 @@
       ],
       "starter_code": "SELECT customer_id, name\nFROM customers\nORDER BY name DESC;",
       "hints": [
-        "The ORDER BY clause decides the row order; the starter query sorts by name descending.",
-        "Change the sort column to customer_id and use ASC (ascending)."
+        "Decide what one output row represents. Check that the result shows customer_id, name once at that level.",
+        "Preview a few rows of customers. Trace one row that should contribute and one boundary row.",
+        "The ORDER BY clause decides the row order; the starter query sorts by name descending. Change the sort column to customer_id and use ASC (ascending).",
+        "SELECT customer_id, name FROM customers ORDER BY ..."
       ],
       "validation": {
         "mode": "result"
@@ -32,8 +34,10 @@
       ],
       "starter_code": "SELECT product_id, unit_price\nFROM products;",
       "hints": [
-        "Sort first, then cap the number of rows with LIMIT.",
-        "ORDER BY unit_price DESC, product_id ASC, then LIMIT 5."
+        "Decide what one output row represents. Check that the result shows product_id, unit_price once at that level.",
+        "Preview a few rows of products. Trace one row that should contribute and one boundary row.",
+        "Sort first, then cap the number of rows with LIMIT. ORDER BY unit_price DESC, product_id ASC, then LIMIT 5.",
+        "SELECT product_id, unit_price FROM products ORDER BY ... LIMIT ..."
       ],
       "validation": {
         "mode": "result"
@@ -51,8 +55,10 @@
       ],
       "starter_code": "SELECT product_id, unit_price\nFROM products;",
       "hints": [
-        "WHERE filters rows; ORDER BY sorts them. WHERE always comes before ORDER BY.",
-        "WHERE unit_price >= 40 ORDER BY unit_price ASC, product_id ASC."
+        "Decide what one output row represents. Check that the result shows product_id, unit_price once at that level.",
+        "Preview a few rows of products. Trace one row that should contribute and one boundary row.",
+        "WHERE filters rows; ORDER BY sorts them. WHERE always comes before ORDER BY. WHERE unit_price >= 40 ORDER BY unit_price ASC, product_id ASC.",
+        "SELECT product_id, unit_price FROM products WHERE ... ORDER BY ..."
       ],
       "validation": {
         "mode": "result"
@@ -70,8 +76,10 @@
       ],
       "starter_code": "SELECT customer_id, name\nFROM customers;",
       "hints": [
-        "Page 2 means skip the first 5 rows, then take the next 5.",
-        "After ORDER BY, add LIMIT 5 and OFFSET 5."
+        "Decide what one output row represents. Check that the result shows customer_id, name once at that level.",
+        "Preview a few rows of customers. Trace one row that should contribute and one boundary row.",
+        "Page 2 means skip the first 5 rows, then take the next 5. After ORDER BY, add LIMIT 5 and OFFSET 5.",
+        "SELECT customer_id, name FROM customers ORDER BY ... LIMIT ..."
       ],
       "validation": {
         "mode": "result"
@@ -89,8 +97,10 @@
       ],
       "starter_code": "SELECT customer_id, name, email\nFROM customers;",
       "hints": [
-        "By default, PostgreSQL puts NULL last when sorting ascending.",
-        "ORDER BY email ASC NULLS FIRST, customer_id ASC."
+        "Decide what one output row represents. Check that the result shows customer_id, name, email once at that level.",
+        "Preview a few rows of customers. Trace one row that should contribute and one boundary row.",
+        "By default, PostgreSQL puts NULL last when sorting ascending. ORDER BY email ASC NULLS FIRST, customer_id ASC.",
+        "SELECT customer_id, name, email FROM customers ORDER BY ..."
       ],
       "validation": {
         "mode": "result"

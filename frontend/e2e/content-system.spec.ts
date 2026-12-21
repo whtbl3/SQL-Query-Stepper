@@ -79,3 +79,35 @@ test("Learning, Practice Data Modeling, Interviews and Sandbox keep their routes
     await expect(page.getByText("Something went wrong", { exact: true })).toHaveCount(0);
   }
 });
+
+test("overview pages keep the sidebar and detail pages share an edge menu", async ({ page }) => {
+  for (const route of [
+    "/#/system/roadmap",
+    "/#/system/pattern/library",
+    "/#/practice/modeling",
+    "/#/practice/interviews",
+  ]) {
+    await page.goto(route);
+    await expect(page.locator(".app-shell > .side-nav")).toBeVisible();
+    await expect(page.getByRole("button", { name: "Menu", exact: true })).toHaveCount(0);
+  }
+  for (const route of [
+    "/#/practice/modeling/ecommerce-star",
+    "/#/practice/interviews/pyi-two-sum",
+    "/sandbox",
+    "/#/system/roadmap/foundations",
+    "/#/system/roadmap/foundations/sql-for-de",
+  ]) {
+    await page.goto(route);
+    const menu = page.getByRole("button", { name: "Menu", exact: true });
+    await expect(menu).toHaveClass(/workspace-menu-tab/);
+    expect(await menu.evaluate((button) => button.getBoundingClientRect().left)).toBe(0);
+    await menu.click();
+    const drawer = page.getByRole("dialog", { name: "Main navigation" });
+    const close = drawer.getByRole("button", { name: /^(Thu gọn|Collapse) menu$/ });
+    await expect(close).toHaveText("");
+    await close.click();
+    await expect(drawer).toBeHidden();
+    await expect(menu).toBeFocused();
+  }
+});

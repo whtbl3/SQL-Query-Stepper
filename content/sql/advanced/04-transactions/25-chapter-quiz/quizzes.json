@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "sql-advanced-chapter-quiz-25-q1",
+      "type": "multiple_choice",
+      "prompt": "Trong cùng giao dịch, bạn đã trừ tiền ở tài khoản nguồn nhưng lệnh cộng tiền cập nhật 0 dòng vì tài khoản đích chưa tồn tại. Bạn làm gì tiếp theo để giữ số dư ban đầu?",
+      "options": [
+        {
+          "id": "a",
+          "text": "COMMIT vì PostgreSQL không báo lỗi cho lần UPDATE 0 dòng."
+        },
+        {
+          "id": "b",
+          "text": "Tạo SAVEPOINT mới rồi COMMIT ngay."
+        },
+        {
+          "id": "c",
+          "text": "ROLLBACK cả giao dịch."
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    },
+    {
+      "id": "sql-advanced-chapter-quiz-25-q2",
+      "type": "multiple_choice",
+      "prompt": "Giao dịch A dùng READ COMMITTED. Lần đọc đầu thấy số dư 100. Giao dịch B đổi số dư thành 80 và commit trước khi câu SELECT thứ hai của A bắt đầu. A có thể đọc số nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "80, vì câu SELECT thứ hai có ảnh chụp dữ liệu mới."
+        },
+        {
+          "id": "b",
+          "text": "Chỉ 100 cho đến khi A commit."
+        },
+        {
+          "id": "c",
+          "text": "180, vì PostgreSQL cộng hai giá trị đã thấy."
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    }
+  ]
+}

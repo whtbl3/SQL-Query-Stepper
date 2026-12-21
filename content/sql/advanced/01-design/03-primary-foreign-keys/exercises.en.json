@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "exercises": [
+    {
+      "id": "sql-advanced-primary-foreign-keys-ex1",
+      "type": "sql_read_only",
+      "title": "Find missing references",
+      "instructions": "Return `order_id` for orders with a supplied customer ID and no matching customer. Ignore guest orders whose ID is NULL. Sort ascending.",
+      "difficulty": "medium",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [],
+      "starter_code": "WITH customers(customer_id) AS (\n    VALUES (5), \n           (6)\n), orders(order_id,customer_id) AS (VALUES (101,5),(102,9),(103,NULL),(104,6),(105,3))\nSELECT o.order_id FROM (VALUES (101,5),(102,9),(103,NULL),(104,6),(105,3)) AS o(order_id,customer_id) ORDER BY o.order_id;",
+      "validation": {
+        "mode": "result"
+      },
+      "hints": [
+        "Start from orders. Each output row must have a supplied customer ID that does not match a profile.",
+        "A null customer ID denotes an anonymous order. Compare the remaining IDs with the customer set.",
+        "Keep a non-null predicate outside and use NOT EXISTS correlated to the current order’s customer ID.",
+        "SELECT o.order_id FROM ... o WHERE ... AND NOT EXISTS (SELECT 1 FROM customers c WHERE ...) ORDER BY ..."
+      ]
+    }
+  ]
+}

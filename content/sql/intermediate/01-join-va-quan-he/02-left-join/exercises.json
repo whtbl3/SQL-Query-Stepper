@@ -14,7 +14,10 @@
       ],
       "starter_code": "SELECT order_id, customer_id\nFROM orders\nWHERE order_id IN (1, 7)\nORDER BY order_id;",
       "hints": [
-        "Đặt orders bên trái LEFT JOIN."
+        "Xác định mỗi dòng kết quả đại diện điều gì. Kiểm tra order_id, customer_name được tính đúng ở cấp đó.",
+        "Xem khóa ở hai phía trước khi thêm cột cuối. Kiểm tra một dòng khớp và một dòng không khớp hoặc bị lặp.",
+        "Đặt orders bên trái LEFT JOIN.",
+        "SELECT order_id, ... AS customer_name FROM orders LEFT JOIN ... ON ... WHERE ... ORDER BY ..."
       ],
       "validation": {
         "mode": "result"
@@ -33,7 +36,10 @@
       ],
       "starter_code": "SELECT customer_id\nFROM customers\nWHERE customer_id BETWEEN 1 AND 5\nORDER BY customer_id;",
       "hints": [
-        "COUNT khóa đơn không NULL, không dùng COUNT(*)."
+        "Mỗi dòng đầu ra là một nhóm theo c.customer_id. Xác định dòng nguồn nào cần góp vào nhóm.",
+        "Xem khóa ở hai phía trước khi thêm cột cuối. Kiểm tra một dòng khớp và một dòng không khớp hoặc bị lặp.",
+        "COUNT khóa đơn không NULL, không dùng COUNT(*).",
+        "SELECT customer_id, ... AS order_count FROM customers LEFT JOIN ... ON ... WHERE ... GROUP BY ... ORDER BY ..."
       ],
       "validation": {
         "mode": "result"

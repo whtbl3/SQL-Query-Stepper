@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "sql-advanced-calendar-metrics-q1",
+      "type": "multiple_choice",
+      "prompt": "Ở ngày 3, vì sao không dùng 1 + 0 + 2 để tính active_3d?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vì ngày 2 phải loại khỏi lịch."
+        },
+        {
+          "id": "b",
+          "text": "Vì mọi người chỉ được tính vào ngày đầu hoạt động."
+        },
+        {
+          "id": "c",
+          "text": "A được tính cả ngày 1 lẫn ngày 3, nhưng trong cửa sổ chỉ được tính một lần."
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      },
+      "hints": [
+        "Viết tập người của ngày 1 và ngày 3 rồi gộp hai tập."
+      ]
+    }
+  ]
+}

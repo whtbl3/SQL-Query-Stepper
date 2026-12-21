@@ -340,5 +340,17 @@
       "Includes status on orders (open, preparing, served, paid)",
       "Includes line_total or subtotal on order_items computed from quantity * price"
     ]
+  },
+  "fair": {
+    "columns": [["name", "price", "category"], ["name"], ["table_number"], ["quantity"]],
+    "relationships": [0, 1, 2],
+    "concepts": {
+      "bq1": ["order_items.quantity", "menu_items.price", "orders.created_at"],
+      "bq2": ["order_items.quantity", "menu_items.price", "orders.server_id"],
+      "bq3": ["orders.created_at"],
+      "bq4": ["order_items.modifications"],
+      "bq5": ["menu_items.category", "menu_items.price", "order_items.quantity"]
+    },
+    "linked": true
   }
 }

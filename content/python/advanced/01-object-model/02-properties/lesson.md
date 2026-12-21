@@ -18,6 +18,10 @@ runtime_target: CPython 3.12
 
 Một chương trình quản lý stock có thể bắt đầu bằng `item.quantity = 2`. Sau đó một phần code khác gán `item.quantity = -4`. Python cho phép gán như vậy nếu `quantity` chỉ là instance attribute thông thường, nhưng số lượng âm làm những phép tính sau khó hiểu. Bạn có thể nhớ kiểm tra ở từng nơi gán. Cách ấy dễ sót khi class được dùng ở nhiều module. Ta muốn giữ cú pháp attribute đơn giản, đồng thời buộc mọi phép gán đi qua cùng một quy tắc.
 
+## Điều bạn cần làm được
+
+Bạn cần giữ invariant của object qua mọi đường công khai và đánh giá tính tương thích khi chuyển attribute thường thành property.
+
 ## Attribute có thể mang theo một quy tắc
 
 Một instance attribute thông thường cho phép code bên ngoài đọc và gán trực tiếp. Điều đó đơn giản và thường là đủ. Nhưng nếu một value phải luôn thỏa một điều kiện, mọi lần gán đều cần đi qua cùng một bước kiểm tra. `property` đặt bước ấy phía sau cú pháp attribute quen thuộc.
@@ -226,6 +230,20 @@ print(Box().quantity)
 ## Trường hợp biên và giới hạn
 
 Nếu quantity bằng `0`, setter ở ví dụ chấp nhận vì điều kiện chỉ từ chối số âm. Nếu `None` hoặc string đi vào, phép so sánh `value < 0` sẽ raise `TypeError`; một contract yêu cầu `int` nên kiểm tra type rõ ràng trước khi so sánh. `float('nan')` là trường hợp tinh tế: so sánh với `0` không báo âm, vì thế nếu domain đòi số hữu hạn, quy tắc kiểm tra phải chặt hơn. Với property tính toán tốn kém, mỗi lần đọc có thể làm lại công việc; hãy cân nhắc tên method nếu operation không hề rẻ hoặc có side effect. Property không ngăn code cố tình sửa `_quantity` trực tiếp và không thay thế một thiết kế immutable hoàn chỉnh.
+
+## Một quy tắc cần đúng sau cả khi khởi tạo lẫn cập nhật
+
+Giả sử giá không được âm. Nếu __init__ ghi thẳng _price còn setter kiểm tra value, object có thể được tạo với giá âm nhưng không được cập nhật sang giá âm. Hai lối vào đang áp dụng hai contract khác nhau.
+
+Hãy cho constructor đi qua cùng bước validation hoặc gọi cùng một helper kiểm tra thuần. Với setter, xác thực trước khi ghi state mới để khi exception xảy ra, object vẫn giữ value hợp lệ cũ.
+
+### Computed property không phải cache tự động
+
+Một property total tính từ các dòng hàng sẽ được tính mỗi lần đọc trừ khi bạn chủ động cache. Nếu lưu cả total và các dòng hàng rồi cho sửa cả hai độc lập, bạn phải giải quyết việc đồng bộ. Giá trị dẫn xuất thường nên được tính từ một nguồn sự thật, hoặc có một cơ chế cập nhật/cache rõ ràng.
+
+Chuyển public attribute thành property giúp giữ cú pháp obj.price, nhưng có thể thay đổi hành vi: phép gán trước đây thành công nay raise; đọc trước đây rẻ nay tốn thời gian. Vì vậy, tương thích cú pháp chưa đủ để kết luận tương thích giao diện.
+
+Khi chọn property, hãy nêu rõ đọc có side effect không, ghi thất bại để lại state nào và caller có quyền phụ thuộc vào chi phí truy cập hay không. Những lời hứa đó quan trọng khi object được dùng ở nhiều module.
 
 ## Ghi nhớ
 

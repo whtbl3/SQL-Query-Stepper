@@ -61,6 +61,12 @@ Two colourways, set once per page from the reader's own theme choice and stated 
 - **A sequence as Steps:** numbered circles joined by a hairline that turns the success colour once a step is done, the current step ringed in the accent and named in 700.
 - **Feedback as a Band:** a soft wash of the success or error colour at low strength under a short head in that colour, the explanation in ink below it.
 
+## SQL lesson diagrams
+
+- Inherit the lesson's active surface, line and typography tokens. Give the primary component a subtle lift and use spacing and quiet borders to show nesting.
+- Localize reading labels alongside the lesson. Keep SQL keywords and schema identifiers as authored.
+- Choose the shape that explains the concept. Architecture shows component boundaries and direction, query walkthroughs show intermediate results, and table concepts show rows, columns or states.
+
 ## Controls
 
 - The primary button is a filled accent pill-cornered rectangle (10px) with accent ink, 600; the secondary is transparent with a 1px paper-3 ring; a quiet text action has no ring.

@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "exercises": [
+    {
+      "id": "sql-advanced-recursive-cte-ex1",
+      "type": "multiple_choice",
+      "title": "Chặn lượt sinh vượt ngưỡng",
+      "prompt": "Chalkline Store lập lịch kiểm kê ở phút 2, rồi cứ thêm 3 phút. Phiên đóng ở phút 10. Mỗi dòng là một lượt kiểm kê trong phiên. Với anchor SELECT 2, bước lặp SELECT minute_no + 3 FROM checks, chọn điều kiện giữ mọi lượt không quá phút 10. Đối chiếu cả dòng hiện tại lẫn dòng được sinh.",
+      "difficulty": "medium",
+      "options": [
+        {
+          "id": "a",
+          "text": "WHERE minute_no + 3 <= 10"
+        },
+        {
+          "id": "b",
+          "text": "WHERE minute_no < 10"
+        },
+        {
+          "id": "c",
+          "text": "WHERE minute_no + 3 = 10"
+        },
+        {
+          "id": "d",
+          "text": "WHERE minute_no + 3 < 8"
+        }
+      ],
+      "hints": [
+        "Viết hai cột: phút đang nằm trong working table và phút nếu cộng thêm 3.",
+        "Khi dòng hiện tại là 8, so cả 8 lẫn 11 với mốc 10. Điều kiện nào đang kiểm tra lần sinh?",
+        "Cho qua từng lượt miễn thời điểm vừa đề xuất vẫn nằm trong phiên. Khi điều kiện sai, working table mới rỗng."
+      ]
+    }
+  ]
+}

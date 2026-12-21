@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "sql-advanced-grouping-sets-q1",
+      "type": "multiple_choice",
+      "prompt": "When is GROUPING(region) equal to 1?",
+      "options": [
+        {
+          "id": "a",
+          "text": "When the current grouping set omits region"
+        },
+        {
+          "id": "b",
+          "text": "Whenever the source region is NULL"
+        },
+        {
+          "id": "c",
+          "text": "Only when there is exactly one region"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Checking your answer…"
+      }
+    }
+  ]
+}

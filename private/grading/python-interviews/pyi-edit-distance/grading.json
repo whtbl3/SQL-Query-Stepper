@@ -1,0 +1,52 @@
+{
+  "schema_version": 1,
+  "lesson_id": "pyi-edit-distance",
+  "exercises": {
+    "pyi-edit-distance": {
+      "mode": "stdout",
+      "reference_file": "reference_solution.py",
+      "cases": [
+        {
+          "stdin": "[\"horse\", \"ros\"]\n",
+          "expected_stdout": "3\n"
+        },
+        {
+          "stdin": "[\"intention\", \"execution\"]\n",
+          "expected_stdout": "5\n"
+        },
+        {
+          "stdin": "[\"\", \"abc\"]\n",
+          "expected_stdout": "3\n"
+        },
+        {
+          "stdin": "[\"same\", \"same\"]\n",
+          "expected_stdout": "0\n"
+        },
+        {
+          "stdin": "[\"order_id\", \"orderid\"]\n",
+          "expected_stdout": "1\n"
+        },
+        {
+          "stdin": "[\"aaaa\", \"aa\"]\n",
+          "expected_stdout": "2\n"
+        },
+        {
+          "stdin": "[\"bb_a_bab__ab_aaa_b__b_aab_a_bbaa_abbbaaaabbaba__bb_baab____bb_ba_abb_a_abab_baaabb___aaba_aaa_abbaaaaaaaba_b_bb___b__b_aa__bbaab_b____b_a___bbbab_b__aba__bba_b__a__bbbbbbaaa_ab_ab_ab_aa__ab__bba_abbb_a_aaaa___bbbbbaaaa_b__baabbbaa_a__a__bababaab_bbba\", \"aab___baaababba_abbaa__abaa__bbbb_aa_b_baaaa_aaa_b_ab_a_bb_ba_aba__a__aa_ababbbbaa_a_ba_babb_abaa___ab__bb_b_bbbaa_aa__a__ab_baa_b_a_b_a_a___b_baab_bababa___babab__ba_ba__aaabbbabbbbbab_abab_aab___a_aab__a_ababaabbaaa_aaaba_bb________baba__\"]\n",
+          "expected_stdout": "113\n"
+        }
+      ],
+      "comparison": {
+        "normalize_crlf": true,
+        "ignore_final_newline": false,
+        "trim_spaces": true
+      },
+      "explanation": {
+        "summary": "Each cell depends on the cell to the left, above and diagonally above-left, so one previous row is enough. The first row and column are the costs of building from or to the empty string."
+      },
+      "explanation_en": {
+        "summary": "Each cell depends on the cell to the left, above and diagonally above-left, so one previous row is enough. The first row and column are the costs of building from or to the empty string."
+      }
+    }
+  },
+  "quizzes": {}
+}

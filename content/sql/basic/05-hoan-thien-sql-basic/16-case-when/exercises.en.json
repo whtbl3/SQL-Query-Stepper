@@ -13,7 +13,10 @@
       ],
       "starter_code": "SELECT product_id, unit_price\nFROM products\nWHERE product_id <= 5\nORDER BY product_id;",
       "hints": [
-        "Use CASE WHEN unit_price >= 50 THEN ... ELSE ... END."
+        "Decide what one output row represents. Check that the result shows product_id, unit_price, price_group once at that level.",
+        "Preview a few rows of products. Trace one row that should contribute and one boundary row.",
+        "Use CASE WHEN unit_price >= 50 THEN ... ELSE ... END.",
+        "SELECT product_id, unit_price, ... AS price_group FROM products WHERE ... ORDER BY ..."
       ],
       "validation": {
         "mode": "result"
@@ -31,7 +34,10 @@
       ],
       "starter_code": "SELECT customer_id, email\nFROM customers\nWHERE customer_id BETWEEN 1 AND 5\nORDER BY customer_id;",
       "hints": [
-        "Use CASE WHEN email IS NULL; the answer needs only two columns."
+        "Decide what one output row represents. Check that the result shows customer_id, email_status once at that level.",
+        "Preview a few rows of customers. Trace one row that should contribute and one boundary row.",
+        "Use CASE WHEN email IS NULL; the answer needs only two columns.",
+        "SELECT customer_id, ... AS email_status FROM customers WHERE ... ORDER BY ..."
       ],
       "validation": {
         "mode": "result"

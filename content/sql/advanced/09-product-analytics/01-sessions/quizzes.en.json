@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "sql-advanced-sessions-q1",
+      "type": "multiple_choice",
+      "prompt": "If the only change is to > 30 minutes, how many sessions does A have?",
+      "options": [
+        {
+          "id": "a",
+          "text": "1 session."
+        },
+        {
+          "id": "b",
+          "text": "2 sessions."
+        },
+        {
+          "id": "c",
+          "text": "3 sessions."
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Checking your answer…"
+      },
+      "hints": [
+        "Focus on the gap from 09:05 to 09:35."
+      ]
+    }
+  ]
+}

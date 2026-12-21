@@ -1,0 +1,16 @@
+{
+ "name": "smallest_distinct_subsequence",
+ "params": [
+  "text"
+ ],
+ "results": [
+  "'abc'",
+  "'acdb'",
+  "'a'",
+  "''",
+  "'abc'",
+  "'eacb'",
+  "'bac'",
+  "'letcodai'"
+ ]
+}

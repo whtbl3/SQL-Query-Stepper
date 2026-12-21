@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "sql-advanced-create-view-q1",
+      "type": "multiple_choice",
+      "prompt": "Đơn đặt chuyển sang paid sau khi đã tạo view đơn thanh toán. Lần đọc view tiếp theo thấy gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Đơn chỉ xuất hiện nếu CREATE VIEW lại"
+        },
+        {
+          "id": "b",
+          "text": "View bị chuyển thành bảng tạm"
+        },
+        {
+          "id": "c",
+          "text": "Đơn xuất hiện vì truy vấn view đọc dữ liệu đang thấy"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    }
+  ]
+}

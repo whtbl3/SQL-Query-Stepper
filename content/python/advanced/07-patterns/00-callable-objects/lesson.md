@@ -16,6 +16,10 @@ runtime_target: CPython 3.12
 
 # Callable objects
 
+## Điều bạn cần làm được
+
+Bạn cần chọn callable object khi hành vi cần state hoặc cấu hình riêng và phân biệt state giữa các lần gọi với state giữa các instance.
+
 ## Function không phải thứ duy nhất gọi được
 
 Ta đã quen với `function(argument)`. Trong Python, một instance cũng có thể dùng cú pháp ấy nếu class của nó định nghĩa special method `__call__`. Khi đó instance là một **callable object**.
@@ -176,6 +180,33 @@ Nếu mỗi numberer cần đếm riêng, đặt `self.count = 0` trong `__init_
 ## Trường hợp biên và giới hạn
 
 Một callable object có thể nhận input rỗng nếu `__call__` cho phép, nhưng có thể trả kết quả như chỉ có prefix; hãy định nghĩa rule ấy. `callable(obj)` không chứng minh callback return đúng type, không raise lỗi, hoặc không có side effect. State của instance có thể bị chia sẻ nếu cùng một callable object được truyền vào nhiều nơi; hai caller khi ấy cùng tăng một counter. Nếu cần behavior thuần và không có state, một function thường đơn giản hơn. Nếu cần reset, thêm method `reset()` rõ ràng thay vì mong tạo lại object ở một nơi khó thấy.
+
+## Một operation mang theo cấu hình
+
+```python
+class Multiplier:
+    def __init__(self, factor):
+        self.factor = factor
+        self.calls = 0
+
+    def __call__(self, value):
+        self.calls += 1
+        return value * self.factor
+
+double = Multiplier(2)
+print(double(3), double(4))
+print(double.calls)
+```
+
+Output là `6 8` rồi `2`. Cú pháp lời gọi giống function, nhưng object còn giữ factor và số lần đã gọi. Một instance Multiplier khác có counter riêng.
+
+### State làm contract phức tạp hơn
+
+Nếu caller dùng cùng instance qua nhiều tác vụ, calls là state được chia sẻ. Với thread hoặc những cập nhật tách qua await, bạn phải xét cách bảo vệ hay tránh state dùng chung. Callable không có nghĩa function thuần.
+
+Nếu chỉ cần một phép nhân cố định không cần quan sát state, closure hoặc function thường có thể đủ. Callable object phù hợp khi cấu hình, reset, thống kê hoặc các operation liên quan cần một nơi rõ ràng.
+
+Khi đưa callable vào một interface, mô tả cả signature và hành vi: một lần gọi có thể được lặp an toàn không, có sửa state không, khi raise thì counter đã tăng hay chưa? Cú pháp obj(...) không nên che những lời hứa caller cần biết.
 
 ## Tóm tắt
 

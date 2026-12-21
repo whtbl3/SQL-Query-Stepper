@@ -266,5 +266,16 @@
       "Employees table includes hire_date for tenure calculations",
       "Employees table includes salary for compensation analysis"
     ]
+  },
+  "fair": {
+    "columns": [["name", "title", "manager_id", "department_id"], ["name", "head_id"]],
+    "relationships": [0, 1, 2],
+    "concepts": {
+      "bq1": ["employees.manager_id", "employees.employee_id"],
+      "bq2": ["employees.manager_id"],
+      "bq3": ["employees.department_id", "departments.department_id"],
+      "bq4": ["departments.head_id", "employees.department_id"]
+    },
+    "linked": true
   }
 }

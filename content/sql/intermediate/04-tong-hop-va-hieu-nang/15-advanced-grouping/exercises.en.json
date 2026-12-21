@@ -13,7 +13,10 @@
       ],
       "starter_code": "SELECT status\nFROM orders\nORDER BY status;",
       "hints": [
-        "GROUP BY status and COUNT(*)."
+        "One output row represents a group defined by status. Decide what each group must contain.",
+        "Preview a few rows of orders. Trace one row that should contribute and one boundary row.",
+        "GROUP BY status and COUNT(*).",
+        "SELECT status, ... AS order_count FROM orders GROUP BY ... ORDER BY ..."
       ],
       "validation": {
         "mode": "result"
@@ -31,7 +34,10 @@
       ],
       "starter_code": "SELECT status, COUNT(*) AS order_count\nFROM orders\nGROUP BY status;",
       "hints": [
-        "Use HAVING on COUNT(*) after GROUP BY."
+        "One output row represents a group defined by status. Decide what each group must contain.",
+        "Preview a few rows of orders. Trace one row that should contribute and one boundary row.",
+        "Use HAVING on COUNT(*) after GROUP BY.",
+        "SELECT status, ... AS order_count FROM orders GROUP BY ... HAVING ... ORDER BY ..."
       ],
       "validation": {
         "mode": "result"

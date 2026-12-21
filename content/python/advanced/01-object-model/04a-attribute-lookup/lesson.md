@@ -20,6 +20,10 @@ Bạn đã đọc `item.name` và gọi `item.summary()`. Dấu chấm có vẻ 
 
 Hãy nghĩ tới object quản lý các flag như `flag_dark` và `flag_beta`. Tên flag có thể xuất hiện sau khi chương trình chạy, nên bạn không thể khai báo sẵn từng property. Nếu lấy value bằng dấu chấm, object cần biết cách tìm flag đã lưu, trả value dự phòng khi chưa có, và ghi flag mới. Ba đường này không giống nhau. Trước khi viết hook, ta phải thấy đường tìm attribute mặc định của Python hoạt động ra sao; nếu không, một hook quá rộng sẽ làm cả attribute nội bộ biến mất.
 
+## Điều bạn cần làm được
+
+Bạn cần lần theo thứ tự lookup và phân biệt thiếu attribute thực sự với lỗi xảy ra bên trong một property hoặc hook.
+
 ## Mô hình cho một lần đọc attribute
 
 **Attribute lookup** là quá trình Python tìm value cho `obj.name`. Mô hình rút gọn dưới đây đặt hook ở đúng chỗ; data descriptor như property có ưu tiên riêng mà ta sẽ thấy ở bài sau:
@@ -235,6 +239,20 @@ Một name bắt đầu bằng `_` như `_flags` cũng đi qua hook; nó không 
 Hãy dự đoán bốn lần đọc: `first.color`, `second.color`, `Label.color` và `label.short`. Mỗi lần dừng ở bước nào của lookup? Nếu bạn nêu được đường đi khác nhau mà không gộp tất cả vào “Python tìm attribute”, bạn sẽ dễ xử lý bài descriptor kế tiếp.
 
 Trong ví dụ đầu, `first.color` dừng ở instance, còn `second.color` và `Label.color` lấy class attribute. Trong ví dụ `Label` được định nghĩa lại, `label.short` không có sẵn nên lookup chuyển tới `__getattr__` và tính `"Pyt"`. Hai đoạn code dùng hai định nghĩa `Label` riêng, không chạy liền như một chương trình.
+
+## Một AttributeError bên trong property có thể gây hiểu nhầm
+
+Giả sử property profile đọc self._record.name, nhưng _record không có name. Việc đọc obj.profile có thể raise AttributeError từ bên trong getter. Nếu __getattr__ luôn trả một giá trị mặc định cho mọi name, lỗi thiết kế này có thể bị che như thể profile chỉ đơn giản là thiếu.
+
+Vì vậy, __getattr__ nên giới hạn rõ những attribute động mà nó hỗ trợ và raise AttributeError cho các name khác. Không nên biến mọi lỗi lookup thành None, vì caller khó phân biệt một field thực sự không có với một bug trong code tính field.
+
+### Đọc và ghi không đi qua cùng hook
+
+__getattribute__ can thiệp các lần đọc thông thường; __setattr__ can thiệp phép gán. Bên trong chúng, dùng object.__getattribute__ hoặc object.__setattr__ khi cần truy cập nền tảng để tránh tự gọi lại vô hạn.
+
+Với data descriptor, instance dict không luôn thắng khi đọc attribute cùng tên. Với non-data descriptor, instance attribute có thể che nó. Đây là lý do property có thể kiểm soát truy cập ngay cả khi người học quen mô hình đơn giản “tìm instance trước rồi class”.
+
+Chỉ viết hook khi cần hành vi bao quát mà property hoặc method riêng không diễn đạt tốt. Một hook tác động nhiều name là một thay đổi rộng đối với khả năng debug và dự đoán hành vi của cả object.
 
 ## Ghi nhớ
 

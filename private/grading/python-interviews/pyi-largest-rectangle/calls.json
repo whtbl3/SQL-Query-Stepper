@@ -1,0 +1,16 @@
+{
+ "name": "largest_rectangle",
+ "params": [
+  "heights"
+ ],
+ "results": [
+  "10",
+  "4",
+  "0",
+  "0",
+  "12",
+  "9",
+  "12",
+  "6120"
+ ]
+}

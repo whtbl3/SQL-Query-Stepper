@@ -16,6 +16,10 @@ runtime_target: CPython 3.12
 
 # Nối, lấy một phần và chia lô với itertools
 
+## Điều bạn cần làm được
+
+Bạn cần ghép các iterator theo cách tiêu thụ có chủ ý và phân biệt chia lô đầu vào với giới hạn concurrency của tác vụ.
+
 ## Làm việc với iterator mà không gom hết dữ liệu
 
 `itertools` cung cấp những công cụ nhỏ để kết hợp iterables. Chúng thường tạo iterator mới, nên ta có thể ghép các bước xử lý mà chưa dựng một list chứa toàn bộ kết quả. Ba công cụ dễ đọc đầu tiên là `chain`, `islice` và `batched`.
@@ -134,6 +138,26 @@ Nếu operation downstream đòi đúng hai element, hãy xử lý lô cuối ri
 `chain([], [])` cho nguồn rỗng; `islice(source, 0)` cũng không cho value. `batched([], 2)` không tạo batch. Với nguồn vô hạn, `islice(source, n)` là ranh giới hữu hạn trước khi `list()`; nếu `list()` trực tiếp trên nguồn vô hạn, chương trình không tới điểm dừng và memory tăng. `chain` đọc nguồn đầu cho tới khi hết rồi mới sang nguồn sau; nếu nguồn đầu vô hạn, nguồn sau không được chạm tới. `batched` giới hạn số record trong một nhóm nhưng không tự tạo concurrency hay tự xử lý lỗi record.
 
 Khi một pipeline có nhiều lớp iterator, hãy ghi chú rõ bước nào đang tiêu thụ source. Nếu một đồng nghiệp dùng lại cùng source ở nơi khác, kết quả sẽ phụ thuộc vào phần đã bị lấy trước đó. Truyền một factory tạo iterator mới khi mỗi consumer cần lượt duyệt độc lập sẽ làm contract rõ hơn.
+
+## Chia lô có một lô cuối chưa đầy
+
+```python
+from itertools import batched, islice
+
+source = iter(range(7))
+print(list(islice(source, 2)))
+print(list(batched(source, 3)))
+```
+
+Trong Python 3.12, output là `[0, 1]` rồi `[(2, 3, 4), (5, 6)]`. islice đã tiêu thụ hai phần tử; batched tiếp tục từ vị trí hiện tại. Lô cuối có hai phần tử vẫn được trả về.
+
+### Batch size không tự điều phối công việc
+
+batched chỉ nhóm các value. Nó không chạy thread, không tạo task và không giới hạn số request đang thực thi nếu bạn lấy mọi lô rồi tạo task cho tất cả cùng lúc. Giới hạn concurrency phải được thiết kế ở nơi lên lịch và chờ công việc.
+
+islice bỏ qua các vị trí bằng cách tiêu thụ nguồn, không nhảy miễn phí trên mọi loại iterator. Với nguồn tốn chi phí để sinh từng phần tử, những phần bị bỏ qua vẫn có thể phải được tạo.
+
+Khi dùng chain, hãy nhớ nguồn sau chỉ được đọc khi nguồn trước cạn. Nếu nguồn đầu vô hạn, nguồn sau không bao giờ được tiêu thụ. Những công cụ này tạo cách ghép luồng rõ ràng, nhưng bạn vẫn phải hiểu vị trí, độ dài và khả năng kết thúc của từng nguồn.
 
 ## Tóm tắt
 

@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "sql-advanced-grouping-sets-q1",
+      "type": "multiple_choice",
+      "prompt": "Khi nào GROUPING(region) trả 1?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Khi bộ nhóm đang xét bỏ chiều region"
+        },
+        {
+          "id": "b",
+          "text": "Mỗi khi dữ liệu nguồn có region NULL"
+        },
+        {
+          "id": "c",
+          "text": "Chỉ khi kết quả chứa đúng một khu vực"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    }
+  ]
+}

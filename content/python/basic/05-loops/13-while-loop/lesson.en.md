@@ -4,11 +4,36 @@ title: "Looping on a Condition with while"
 description: "Trace the condition, the changing value, and the stopping point."
 ---
 
-# Looping on a Condition with while
+# Looping on a condition with while
 
-A `for` loop fits when there is a source of elements to traverse. A `while` loop repeats **while a condition remains true**. To read it, first find the condition and the statement that can change it.
+In the `for` lesson, you kept a running total and updated it after taking each item from a list. Keep that habit of tracking the value before and after each pass, but consider a different question. A packing desk has three orders left. It packs one order per pass. The controller only receives the number remaining, so it has to check that number to decide whether another pass should run.
 
-## Follow the condition
+The example starts with `remaining = 3`. Each pass prints the queue size **before** packing an order. When the queue is empty, it prints `finished` once. Predict what happens if the desk starts with an empty queue.
+
+## The while condition
+
+`remaining` is the **state** we carry between passes: it tells us how many orders still need packing. We can ask whether any work remains with `remaining > 0`. Try the check separately to see what it returns at the stopping point.
+
+```python
+print(3 > 0)
+print(0 > 0)
+```
+
+```text
+True
+False
+```
+
+`while` uses the answer to decide whether to run the indented block below it. Python checks the condition **before the first pass**. When it reaches the end of the body, it goes back and checks again with the current value. The body therefore has two jobs in order: report the queue size, then reduce it by one to account for the work just done.
+
+| Check | `remaining` at the start | `remaining > 0` | Printed in the body | `remaining` after the body |
+| ---: | ---: | --- | ---: | ---: |
+| 1 | 3 | `True` | 3 | 2 |
+| 2 | 2 | `True` | 2 | 1 |
+| 3 | 1 | `True` | 1 | 0 |
+| 4 | 0 | `False` | — | — |
+
+Read the third row, then the fourth. Zero appears **after** the last order is packed, so it is the input to the next check. The fourth check has no packing pass. Put `print("finished")` outside the body so it runs only after the loop ends.
 
 ```python
 remaining = 3
@@ -25,104 +50,58 @@ print("finished")
 finished
 ```
 
-Python checks `remaining > 0` before every pass. With 3, the condition is true and the body runs. After subtraction, the value is 2 and Python checks again. Once `remaining` reaches 0, the condition is false; the body does not run again, and execution continues with `print("finished")`.
+With an input of 0, the first check fails and the body runs zero times, leaving only `finished`. With an input of 1, the body prints `1` once before `finished`. The same statements handle both cases.
 
-The first check may already be false. If `remaining` starts at 0, the program prints only `"finished"`. A `while` loop does not promise to run its body even once.
+## Off-by-one and progress toward the stop
 
-## The condition is reevaluated
-
-`while remaining > 0:` does not fix a number of passes in advance. Before every pass, Python evaluates the expression using current state. If the first check is false, the body does not run. A statement in the body is not guaranteed even one execution.
-
-Make three columns: value before a check, condition result, and value after the body. Starting at 3 gives 3 true then 2, 2 true then 1, 1 true then 0, and finally 0 false with no body result. There are four condition checks and only three passes. Counting them separately clarifies when the line after the loop is reached.
-
-## What makes it stop?
-
-In the example, `remaining = remaining - 1` moves the condition toward `False`. Remove that line and `remaining` stays 3: the loop prints 3 indefinitely and never reaches the final statement. When reading a `while` loop, identify **which state changes on each pass** and **which value will make the condition false**.
-
-Not every `while` loop counts down. Its condition may depend on input or another operation. The reading pattern is still the same: check, run the body if true, update state, then check again. The next lesson introduces two ways to direct a loop from inside its body.
-
-A finite `while` loop needs progress: some change must eventually make its condition false. Place the decrement outside the block by mistake and the loop keeps seeing the same value 3. Decrement twice per pass and you may skip a value you intended to process. Before execution, identify the state that changes, its direction, and the stopping value. If state comes from outside input, consider an input that never meets the stopping condition.
-
-The boundary determines the number of passes. Starting at 3 and subtracting 1 each time, `remaining > 0` prints 3, 2, 1; `remaining >= 0` prints 0 as well and stops at -1. The `=` adds a pass. **Check:** starting at 0 with `> 0` gives zero passes because the first check is false. Starting at 1 gives one pass, printing 1 before decreasing to 0. Starting at -1 also gives zero passes. Each answer follows from checking before the body.
-
-When a condition depends on several names, check progress on every path. If `remaining` decreases only in one branch and another branch leaves it unchanged, the loop may get stuck there. A table of state before and after each pass reveals the first pass without progress. If a loop intentionally waits for outside input, state which event can change its condition so the waiting behavior is clear.
-## Variation: the condition is false at the start
-
-`while` tests before running the body; it does not promise even one iteration:
+Someone might write `>= 0` to allow zero as an input. Accepting a value as **input** and permitting **another packing pass** at that value are two decisions. Try the incorrect condition with an input of 1 to see where the extra pass comes from.
 
 ```python
-remaining = 0
-while remaining > 0:
+remaining = 1
+while remaining >= 0:
     print(remaining)
     remaining -= 1
 print("finished")
 ```
 
 ```text
+1
+0
 finished
 ```
 
-At `0`, Python skips the entire block and goes to the final line. If a program must do one step before deciding whether to repeat, put that step before `while` or design the condition accordingly.
+After printing `1`, the state is correctly zero. The next check is wrong: `0 >= 0` is still true. With `remaining > 0`, the correct two lines are `1` and `finished`. If you use `remaining -= 2` with three orders while assuming each pass packs one, the program prints `3` then `1`, skipping `2`. The amount to subtract comes from the amount of work a pass does.
 
-## Three stopping mistakes
+The body can also fail to move the condition toward the stop. Put the decrement outside the loop and the value stays at 3 after the first pass. The second check still sees 3 and the cycle continues. When reviewing the code, try tracing the first two rows of the table. If they begin with the same state and nothing outside the loop will change it, look for the update before running it.
 
-**Using `>=` instead of `>`.** One `=` adds another iteration:
+The example assumes a nonnegative integer. When reading with `input()`, convert the string `"3"` with `int()` before the first check. Comparing `"3" > 0` raises `TypeError` in the condition itself, so conversion inside the body would come too late.
 
-```python
-remaining = 2
-while remaining >= 0:
-    print(remaining)
-    remaining -= 1
-```
+## Carry another value through each pass
 
-```text
-2
-1
-0
-```
+The controller still gets three orders, but it can now pack **up to two** per pass. It must report how many passes it ran. We keep `remaining` to answer the stopping question and add `rounds` to count completed passes. If exactly one order remains, the last pass packs one. The `if` chooses the amount, then both paths reach the two updates in the same place.
 
-If only positive values should be processed, use `remaining > 0`. Test the exact boundary `0`: it belongs to the wrong version's last iteration but not the intended one.
-
-**Updating state too much in one iteration.** The loop stops but skips a value:
+| Before the pass | `packed` in the pass | `remaining` after the pass | `rounds` after the pass |
+| ---: | ---: | ---: | ---: |
+| 3 | 2 | 1 | 1 |
+| 1 | 1 | 0 | 2 |
 
 ```python
 remaining = 3
+rounds = 0
 while remaining > 0:
-    print(remaining)
-    remaining -= 2
+    if remaining >= 2:
+        packed = 2
+    else:
+        packed = 1
+    remaining -= packed
+    rounds += 1
+print(rounds, remaining)
 ```
 
 ```text
-3
-1
+2 0
 ```
 
-To visit `3`, `2`, and `1`, use `remaining -= 1`. A before-and-after state table exposes the skipped `2`. Updating in the wrong direction is worse: state may move away from the stopping point and never finish.
+For four orders, trace the same two values and predict the answer before running the program. The counter `rounds` always increases by the same amount, while `remaining` can decrease by different amounts. A known number of passes fits a `for` loop; here the state after each pass determines when the loop is done.
 
-**Using input text as a number.** Comparison with an integer does not convert a string automatically:
-
-```python
-remaining = "3"
-while remaining > 0:
-    remaining -= 1
-```
-
-```text
-TypeError: '>' not supported between instances of 'str' and 'int'
-```
-
-Convert with `int(remaining)` before entering the loop and handle nonnumeric input if needed. Do not place conversion too late inside the body: the condition is tested **before** the first iteration.
-
-## A variation with more than one state value
-
-If a condition depends on two names, every continuing path must make progress toward a stopping condition. For example, a loop checking both `remaining > 0` and `enabled` stops when either becomes false. Before running it, write down the initial values, values after each body run, and the condition at the next check. An update after `continue` can be skipped, leaving the same state forever; the next lesson examines that directly.
-
-## Summary
-
-- `while` tests its condition before **every** iteration, including the first.
-- State must move toward a value that makes the condition false for a finite loop.
-- `>` and `>=` differ at the zero boundary.
-- Track state before and after each iteration to catch skips or endless repetition.
-- Convert input text to a number before using it in a numeric condition.
-
-The next lesson gives you `break` and `continue` to exit a loop or skip the rest of one iteration.
+In Practice, return to one order per pass, print the remaining count down to 1, then print `Go`. Check what your table predicts for input 0 before writing. The next lesson adds a decision this desk has not needed: even when the loop would continue, a value just read may tell it to skip this pass or stop immediately.

@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "sql-advanced-rfm-q1",
+      "type": "multiple_choice",
+      "prompt": "Two customers share frequency and monetary value. A bought three days ago and C sixty days ago. Who qualifies?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Only A."
+        },
+        {
+          "id": "b",
+          "text": "Both."
+        },
+        {
+          "id": "c",
+          "text": "Only C."
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Checking your answer…"
+      },
+      "hints": [
+        "The rule uses more than 30 days in addition to the F and M requirements."
+      ]
+    }
+  ]
+}

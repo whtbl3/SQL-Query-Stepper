@@ -7,26 +7,26 @@ test("Practice is an app page: open it from the nav, filter, search and open an 
 }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
-  await page.locator(".practice-nav summary").click();
-  await page
-    .getByRole("link", { name: /Data modeling/ })
-    .first()
-    .click();
+  const practiceNav = page.getByRole("navigation", { name: "Practice", exact: true });
+  await practiceNav.getByRole("link", { name: "Data modeling", exact: true }).click();
   await expect(page).toHaveURL(/#\/practice\/modeling$/);
-  await expect(page).toHaveTitle("Data modeling, Chalkline");
-  await expect(page.locator(".practice-nav")).not.toHaveAttribute("open", "");
+  await expect(page).toHaveTitle("Chalkline | Data modeling");
+  await expect(practiceNav.getByRole("link", { name: "Data modeling" })).toHaveAttribute(
+    "aria-current",
+    "page",
+  );
   await expect(page.getByRole("link", { name: "Chalkline, home" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Sign in" })).toBeVisible();
   const cards = page.locator(".practice-card");
-  await expect(cards).toHaveCount(43);
-  await expect(page.locator(".practice-count")).toHaveText("43 exercises");
+  await expect(cards).toHaveCount(66);
+  await expect(page.locator(".practice-count")).toHaveText("66 exercises");
   await page.getByRole("button", { name: /All levels/ }).click();
   await page.getByRole("radio", { name: "Hard" }).click({ force: true });
-  await expect(cards).toHaveCount(15);
+  await expect(cards).toHaveCount(20);
   await page.locator(".filter-trigger", { hasText: "Hard" }).click();
   await page.getByRole("button", { name: "Reset" }).click();
   await page.keyboard.press("Escape");
-  await expect(cards).toHaveCount(43);
+  await expect(cards).toHaveCount(66);
   // Cards read in English by default (2026-11-13); the search still finds the Vietnamese.
   await page.getByPlaceholder("Search exercises or topics…").fill("thương mại điện tử");
   await expect(cards.first()).toContainText("E-Commerce Star Schema");
@@ -87,7 +87,7 @@ test("Practice is an app page: open it from the nav, filter, search and open an 
   await expect(facts).toContainText("Missing");
   await expect(facts).toContainText("quantity");
   // The report reads in the brief's language and follows the switch without a new check.
-  const lang = page.getByRole("group", { name: "Language of the brief" });
+  const lang = page.getByRole("group", { name: "Content language" });
   await lang.getByRole("button", { name: "EN" }).click();
   await expect(facts).toContainText("Central fact table recording order line items");
   await lang.getByRole("button", { name: "VI" }).click();
@@ -110,14 +110,63 @@ test("a modeling exercise that does not exist says it was not found", async ({ p
   await expect(page.getByRole("link", { name: "Back to the exercise library" })).toBeVisible();
 });
 
-test("Interviews: a tag-grouped library, real SQL, a kept draft and a passed mark", async ({
+test("Interviews: a filterable library, real SQL, a kept draft and a passed mark", async ({
   page,
 }) => {
   // A pass is progress, kept only for someone signed in (2026-11-13).
   await page.request.post("/api/session", { data: { name: "admin", password: "admin" } });
+  await page.addInitScript(() => {
+    localStorage.setItem("chalkline.interviews.sql.paid-revenue", "SELECT 1");
+  });
   await page.goto("/#/practice/interviews");
-  const rows = page.locator(".iv-rows li");
-  await expect(rows).toHaveCount(16);
+  const library = await (await page.request.get("/api/interviews")).json();
+  const topics = library.cases.map((entry: {topic: string}) => entry.topic);
+  const total = topics.length;
+  const rows = page.locator(".iv-rows tr");
+  const paging = page.getByRole("navigation", { name: "Change result page", exact: true });
+  const range = page.locator(".iv-pagination-footer output");
+  const status = page.getByRole("group", { name: "Status", exact: true });
+  await expect(status.getByRole("button", { name: "All", exact: true })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await expect(status.getByRole("button", { name: `To do ${total - 1}`, exact: true })).toBeVisible();
+  await expect(paging).toBeInViewport();
+  const perPage = await rows.count();
+  expect(perPage).toBeGreaterThan(0);
+  expect(perPage).toBeLessThan(15);
+  await expect(range).toHaveText(`1–${perPage} / ${total} problems`);
+  await expect(paging.getByRole("button", { name: "Previous page" })).toBeDisabled();
+  const lastPage = Math.ceil(total / perPage);
+  const lastPageOffset = (lastPage - 1) * perPage;
+  await paging.getByRole("button", { name: `Page ${lastPage}`, exact: true }).click();
+  await expect(
+    paging.getByRole("button", { name: `Page ${lastPage}`, exact: true }),
+  ).toHaveAttribute("aria-current", "page");
+  await expect(rows).toHaveCount(total - lastPageOffset);
+  await expect(range).toHaveText(`${lastPageOffset + 1}–${total} / ${total} problems`);
+  await expect(paging.getByRole("button", { name: "Next page" })).toBeDisabled();
+  await status.getByRole("button", { name: "In progress 1", exact: true }).click();
+  await expect(rows).toHaveCount(1);
+  await expect(rows.first()).toHaveAttribute("data-status", "started");
+  await expect(rows.getByRole("link")).toHaveAttribute("href", /paid-revenue$/);
+  await status.getByRole("button", { name: `To do ${total - 1}`, exact: true }).click();
+  await expect(rows.locator(".iv-state[data-status='todo']")).toHaveCount(perPage);
+  await status.getByRole("button", { name: "All", exact: true }).click();
+  await page.getByRole("button", { name: "Topics", exact: true }).click();
+  const pageOverflow = await page.evaluate(
+    () => document.documentElement.scrollHeight - innerHeight,
+  );
+  expect(pageOverflow).toBeLessThanOrEqual(0);
+  await page.locator(".filter-options").getByText("Joins", { exact: true }).click();
+  await expect(rows).toHaveCount(topics.filter((topic: string) => topic === "Joins").length);
+  await expect(rows.first().locator(".iv-topic-cell")).toHaveText("Joins");
+  await expect(paging).toHaveCount(0);
+  await page.getByRole("button", { name: "Joins", exact: true }).click();
+  await page.getByRole("button", { name: "Reset", exact: true }).click();
+  await page.keyboard.press("Escape");
+  await expect(rows).toHaveCount(perPage);
+  await expect(range).toHaveText(`1–${perPage} / ${total} problems`);
   await page.getByRole("searchbox").fill("salary");
   await expect(rows).toHaveCount(3);
   await page.getByRole("searchbox").fill("");
@@ -135,16 +184,29 @@ test("Interviews: a tag-grouped library, real SQL, a kept draft and a passed mar
   await expect(page.locator(".iv-language")).toHaveCount(0);
   await page.reload();
   await expect(editor).toHaveText(sql);
-  // Run checks the example case, as LeetCode's Run; the whole result is one click away.
+  // Run checks the example case, as LeetCode's Run; the case shows your output, and its
+  // head opens the query's steps instead of a second copy of the result (2026-12-02).
   await page.getByRole("button", { name: "Run SQL", exact: true }).click();
   await expect(page.locator(".iv-cases .result-count")).toHaveText("1/1 passed");
-  await page.getByRole("button", { name: "Your result", exact: true }).click();
-  await expect(page.locator('.iv-unit [data-result-side="actual"] tbody tr')).toHaveCount(1);
+  await expect(page.getByRole("button", { name: "Your result", exact: true })).toHaveCount(0);
+  await page.locator(".iv-cases").getByRole("button", { name: "View steps", exact: true }).click();
+  await expect(page.getByRole("dialog")).toContainText("Query steps");
+  await page.keyboard.press("Escape");
+  // The engine's own plan, a tree of named steps (2026-12-02).
+  await page.locator(".iv-cases").getByRole("button", { name: "Query plan", exact: true }).click();
+  await expect(page.locator(".iv-plan-node").first()).toBeVisible();
+  await page.keyboard.press("Escape");
   await page
     .getByRole("link", { name: /Library/ })
     .first()
     .click();
-  await expect(page.locator(".iv-rows [aria-label='Sample checks passed']")).toHaveCount(1);
+  await page.getByRole("searchbox").fill("Second distinct pay level");
+  await expect(page.locator(".iv-rows tr[data-status='solved']")).toHaveCount(1);
+  await page.getByRole("searchbox").fill("");
+  await status.getByRole("button", { name: "Solved 1", exact: true }).click();
+  await expect(rows).toHaveCount(1);
+  await rows.getByRole("link").click();
+  await expect(page).toHaveURL(/\/second-salary$/);
 });
 
 test("Interview: a missing problem and the small-screen layout", async ({ page }) => {
@@ -153,6 +215,24 @@ test("Interview: a missing problem and the small-screen layout", async ({ page }
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/#/practice/interviews/second-salary");
   await expect(page.locator(".iv-unit .cm-content")).toBeVisible();
+  const menu = page.getByRole("button", { name: "Menu", exact: true });
+  await expect(menu).toBeVisible();
+  expect(await menu.evaluate((button) => button.getBoundingClientRect().left)).toBe(0);
+  const language = page.getByRole("group", { name: "Content language" });
+  const navigation = page.getByRole("dialog", { name: "Main navigation" });
+  for (const [code, closeName] of [
+    ["VI", "Thu gọn menu"],
+    ["EN", "Collapse menu"],
+  ]) {
+    await language.getByRole("button", { name: code, exact: true }).click();
+    await menu.click();
+    const close = navigation.getByRole("button", { name: closeName, exact: true });
+    await expect(close).toHaveText("");
+    await expect(close.locator("svg")).toBeVisible();
+    await close.click();
+    await expect(navigation).toBeHidden();
+    await expect(menu).toBeFocused();
+  }
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(391);
 });
 

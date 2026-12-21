@@ -48,6 +48,10 @@ print(second)
 
 Lần này `second = ...` chỉ đổi object mà `second` tham chiếu. `first` vẫn giữ list cũ. Vì vậy, **rebinding** một name và **mutating** một object là hai việc khác nhau.
 
+## Điều bạn cần làm được
+
+Bạn cần dự đoán một thay đổi tác động đến name nào và phân biệt gán cùng list, shallow copy và sửa object lồng bên trong.
+
 ## Hai name không tạo hai list
 
 Hai ví dụ phía trên chỉ khác một hành động: `second.append("green")` sửa object chung, còn `second = ["yellow"]` gắn lại một name. Hãy vẽ hai mũi tên từ `first` và `second` tới cùng list ở ví dụ đầu. Ở ví dụ sau, chỉ mũi tên `second` chuyển sang list mới. Bản vẽ này giải thích vì sao hai dòng `print()` đầu giống nhau nhưng hai dòng `print()` sau khác nhau.
@@ -76,6 +80,12 @@ print(copy)
 ## Copy một tầng hoạt động ra sao?
 
 `original.copy()`, `list(original)` và `original[:]` là ba cách tạo outer list mới. Chúng đều chỉ đi một tầng. Vì vậy, hãy phân biệt `copied[0] = [9]` với `copied[0].append(9)`: lệnh đầu thay vị trí 0 của outer list mới; lệnh sau sửa inner list đang được chia sẻ. Một dấu ngoặc `[]` và một dấu chấm method dẫn tới hai kiểu thay đổi khác nhau.
+
+Với list lồng, chỉ vẽ một ô cho mỗi name là chưa đủ. Hình dùng original = [["pen"]] để phân biệt lớp ngoài và lớp bên trong.
+
+![Hai outer lists khác nhau cùng trỏ một inner list; append vào inner list xuất hiện qua cả hai name.](/images/lessons/python-copying.svg)
+
+Hai khung trên là hai list ngoài độc lập, nhưng hai mũi tên cùng tới một list con. draft.append(...) sửa lớp ngoài của bản nháp; draft[0].append(...) đi theo mũi tên rồi sửa list con chung. Đó là lý do hai lệnh đều có append nhưng phạm vi ảnh hưởng khác nhau.
 
 Hình dung `rows = [[1, 2], [3, 4]]` rồi `copied = rows.copy()`. `copied` và `rows` là hai outer lists khác nhau. Nhưng `copied[0]` và `rows[0]` vẫn là cùng inner list. `copied.append([5, 6])` chỉ thêm vào outer list mới; còn `copied[0].append(9)` sửa inner list mà cả hai outer lists cùng giữ. Hãy vẽ hai tầng mũi tên nếu một kết quả làm bạn ngạc nhiên.
 
@@ -146,6 +156,31 @@ Sửa thành `copied = original.copy()`. Sau đó `copied` mới là list. Đây
 ## Trường hợp biên
 
 Copy list rỗng vẫn tạo list rỗng mới: nội dung bằng nhau nhưng identity khác nhau. Với element immutable như string, việc “chia sẻ element” trong shallow copy thường không gây vấn đề vì bạn không sửa string tại chỗ. Với inner list, mutation mới làm cả hai outer lists cùng thấy thay đổi. Nếu không chắc một operation sửa object hay gán lại name, nhìn phần bên trái dấu `=` và object nhận method call.
+
+## Tạo bản nháp mà không sửa bản gốc
+
+```python
+original = ["pen", "book"]
+draft = original.copy()
+draft.append("bag")
+print(original)
+print(draft)
+```
+
+Hai output là `['pen', 'book']` và `['pen', 'book', 'bag']`. Hai list ngoài độc lập nên thêm một phần tử vào draft không thay original. Nếu viết draft = original, cả hai name cùng thấy bag.
+
+### Bản sao một lớp vẫn có thể chia sẻ phần bên trong
+
+```python
+original = [["pen"]]
+draft = original.copy()
+draft[0].append("book")
+print(original)
+```
+
+Output là `[['pen', 'book']]`. copy tạo list ngoài mới, nhưng ô đầu của hai list vẫn tham chiếu cùng list con. Sửa list con vì thế được nhìn thấy từ cả hai phía.
+
+Trước khi chọn cách sao chép, hãy xác định bạn định thêm bớt phần tử của list ngoài hay sửa object bên trong. Đừng mặc định .copy() tạo một thế giới dữ liệu hoàn toàn độc lập. Ở Basic, vẽ hai lớp mũi tên là đủ để dự đoán các ví dụ này; Advanced sẽ mở rộng sang deep copy và những object có quy tắc sao chép phức tạp hơn.
 
 ## Tóm tắt
 

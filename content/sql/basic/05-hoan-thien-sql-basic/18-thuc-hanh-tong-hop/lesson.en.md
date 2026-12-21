@@ -61,7 +61,7 @@ This is the value **at list price**, neither revenue nor cost. An arithmetically
 
 ## 4. Do not confuse NULL with no rows
 
-A customer with no email has `email IS NULL`, but it is still a customer record. A query that returns no rows does not mean the data is broken: perhaps no record meets the condition.
+Use `IS NULL` to find customers with a missing email address. Each result row still represents a customer.
 
 ```sql runnable
 SELECT customer_id, name, email
@@ -75,7 +75,15 @@ ORDER BY customer_id;
 | 1 | Alex Rivers | NULL |
 | 2 | Alex Rivers | NULL |
 
-Remember to use `IS NULL` rather than `= NULL`.
+Customers 1 and 2 appear in the result, and both `email` cells are `NULL`. Now look up customer ID 999 in the same table.
+
+```sql runnable
+SELECT customer_id, name, email
+FROM customers
+WHERE customer_id = 999;
+```
+
+This returns **0 rows** because Chalkline Store has no customer with ID 999. The result itself is empty. In the previous result, two rows were present and only their `email` values were missing.
 
 ## 5. A process for solving an SQL exercise
 
@@ -88,9 +96,63 @@ Remember to use `IS NULL` rather than `= NULL`.
 
 Do not try to put everything you have learned into one query. Use the tools the question actually needs.
 
+## A report needs more than a correct formula
+
+The manager wants the total list-price value of stock at each price. Show only prices with at least two in-stock products and rank by inventory value, descending. Write down the output grain first: one row per price. That gives us four decisions: read `products`, keep rows with positive stock, group by `unit_price`, and add the inventory values of the products in each group.
+
+Use the diagram to place those decisions. We check stock while we still have individual products, but the two-product threshold only has an answer once the groups exist.
+
+![In-stock products go into price groups and contribute to inventory value.](/images/lessons/sql-inventory-flow.svg)
+
+Check the 50.00 price group by hand first. Its last product has no stock. If we omit `WHERE stock_quantity > 0`, that row changes the product count from five to six while leaving the total value unchanged. Looking only at the money column would miss the error.
+
+```sql runnable
+SELECT product_id, unit_price, stock_quantity,
+       unit_price * stock_quantity AS inventory_value
+FROM products
+WHERE unit_price = 50
+ORDER BY product_id;
+```
+
+| product_id | unit_price | stock_quantity | inventory_value |
+| ---: | ---: | ---: | ---: |
+| 4 | 50.00 | 104 | 5200.00 |
+| 9 | 50.00 | 109 | 5450.00 |
+| 14 | 50.00 | 114 | 5700.00 |
+| 19 | 50.00 | 119 | 5950.00 |
+| 24 | 50.00 | 124 | 6200.00 |
+| 29 | 50.00 | 0 | 0.00 |
+
+Add the first five values to get 28,500. To build the report for the full table, replace `WHERE unit_price = 50` with `WHERE stock_quantity > 0`, then group the remaining products by `unit_price`. Product 29 stops at `WHERE`, so the 50.00 group will have five products and still total 28,500.
+
+```sql runnable
+SELECT unit_price,
+       COUNT(*) AS product_count,
+       SUM(unit_price * stock_quantity) AS inventory_value
+FROM products
+WHERE stock_quantity > 0
+GROUP BY unit_price
+HAVING COUNT(*) >= 2
+ORDER BY inventory_value DESC, unit_price;
+```
+
+| unit_price | product_count | inventory_value |
+| ---: | ---: | ---: |
+| 50.00 | 5 | 28500.00 |
+| 40.00 | 6 | 27720.00 |
+| 30.00 | 6 | 20610.00 |
+| 20.00 | 5 | 11600.00 |
+| 10.00 | 5 | 5750.00 |
+
+The 40.00 group has six products and totals `27720.00`, so it comes after the 50.00 group, which has five products and totals `28500.00`. The report sorts by total value first and uses `unit_price` to break ties between equal totals.
+
+Product 1 costs 75 and has 101 units in stock. It is the only product at that price, so its group stops at `HAVING COUNT(*) >= 2`. If the manager asks for “at least two **units** in stock,” predict what happens to the 75.00 group, then change just that clause to `HAVING SUM(stock_quantity) >= 2`. The group appears with `product_count = 1` and `inventory_value = 7575.00` because its 101 units pass the new threshold.
+
 ## 6. Getting ready for SQL Intermediate
 
 In Basic we came to understand relationships between tables and primary and foreign keys. Intermediate turns those relationships into JOINs: matching customers with orders and orders with their product lines, and seeing why a JOIN can increase the number of rows.
+
+For a report of every customer’s order count, predict the row for customer 26 in Chalkline Store. ID 26 exists in `customers` and has no orders in `orders`. Grouping `orders` directly would leave that customer out. In the `LEFT JOIN` lesson, we will start from `customers`, match orders on `customer_id`, and trace how customer 26 appears with an order count of zero.
 
 ## Summary
 

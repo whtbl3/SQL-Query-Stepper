@@ -140,4 +140,4 @@ CSV does not type its columns. `"08"` might mean numeric score 8 or an identifie
 - Distinguish no records, missing columns, and unconvertible scores.
 - Keep row and column context in errors so people can repair the data.
 
-The next lesson reads JSON, where nested structure and types are represented differently from CSV.
+Lee, Ann and Maya have the same two columns, so CSV fits the two records. If the team sends one configuration with an entire list of scores inside, we need a way to represent a record whose value is a list. The JSON lesson reads that shape and carries forward the validation step before calculation.

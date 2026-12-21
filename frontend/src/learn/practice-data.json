@@ -532,6 +532,351 @@
       "summary": "Data Vault cho mạng trao đổi thông tin y tế: hợp nhất định danh bệnh nhân giữa bốn bệnh viện mà vẫn giữ nguồn gốc dữ liệu.",
       "summary_en": "A Data Vault for a health information exchange: resolve patient identities across four hospitals while keeping data lineage.",
       "points": []
+    },
+    {
+      "slug": "dim-flight-legs",
+      "title": "Chặng bay và sân bay đóng nhiều vai",
+      "title_en": "Flight Legs with Role-Playing Airports",
+      "level": "Easy",
+      "topic": "Dimensional",
+      "tags": ["star-schema", "role-playing-dimension", "airlines"],
+      "summary": "Star schema cho vận hành bay: fact theo từng chặng bay thực tế, một dimension sân bay dùng cho cả nơi đi lẫn nơi đến.",
+      "summary_en": "A flight-operations star: one fact per operated leg, one airport dimension used for both departure and arrival.",
+      "points": [
+        "Phân biệt chuyến bay theo lịch với chặng bay thực tế",
+        "Dùng một dimension cho hai vai (đi, đến)",
+        "Giữ cả chặng bị hủy trong fact"
+      ]
+    },
+    {
+      "slug": "dim-school-attendance",
+      "title": "Điểm danh trong mạng lưới trường học",
+      "title_en": "Attendance Across a School Network",
+      "level": "Easy",
+      "topic": "Dimensional",
+      "tags": ["factless-fact", "snowflake", "education"],
+      "summary": "Factless fact cho điểm danh: mỗi học sinh ở mỗi buổi học một dòng, so với danh sách ghi danh có ngày hiệu lực.",
+      "summary_en": "A factless fact for attendance: one row per learner and class meeting, checked against dated enrollments.",
+      "points": [
+        "Fact không có measure (factless)",
+        "Biết ai lẽ ra phải có mặt từ ghi danh có ngày",
+        "So sánh dimension trường phẳng với snowflake"
+      ]
+    },
+    {
+      "slug": "norm-clinic-appointments",
+      "title": "Lịch hẹn phòng khám theo 3NF",
+      "title_en": "Clinic Appointments in 3NF",
+      "level": "Easy",
+      "topic": "Normalization",
+      "tags": ["3nf", "transitive-dependency", "healthcare"],
+      "summary": "Tách một bảng lịch hẹn chép lại thông tin bệnh nhân và phòng khám thành các bảng 3NF.",
+      "summary_en": "Split an appointments table that repeats patient and clinic details into 3NF tables.",
+      "points": [
+        "Nhận ra phụ thuộc bắc cầu",
+        "Mỗi sự thật được lưu ở đúng một nơi",
+        "Sửa thông tin bệnh nhân không đụng tới lịch hẹn"
+      ]
+    },
+    {
+      "slug": "norm-rental-leases",
+      "title": "Sổ cho thuê nhà có cột lặp",
+      "title_en": "A Rental Register with Repeating Columns",
+      "level": "Easy",
+      "topic": "Normalization",
+      "tags": ["1nf", "repeating-groups", "real-estate"],
+      "summary": "Đưa bảng hợp đồng thuê có tenant1, tenant2, tenant3 và danh sách số điện thoại phân cách bằng dấu phẩy về 1NF.",
+      "summary_en": "Bring a lease table with tenant1, tenant2, tenant3 columns and comma-separated phone lists into 1NF.",
+      "points": [
+        "Bỏ nhóm cột lặp",
+        "Mỗi ô một giá trị",
+        "Bảng nối người thuê – hợp đồng có ngày hiệu lực"
+      ]
+    },
+    {
+      "slug": "rel-marketplace-offers",
+      "title": "Nhiều người bán cùng một sản phẩm",
+      "title_en": "Many Sellers, One Product",
+      "level": "Easy",
+      "topic": "Relationships",
+      "tags": ["associative-entity", "many-to-many", "marketplace"],
+      "summary": "Tách danh tính sản phẩm khỏi lời chào bán của từng người bán: giá, tồn kho và mã riêng nằm trên offer.",
+      "summary_en": "Separate a product's identity from each seller's offer: price, stock and seller codes live on the offer.",
+      "points": [
+        "Thực thể kết hợp (associative entity) có thuộc tính riêng",
+        "Một sản phẩm, nhiều offer",
+        "Lịch sử giá theo offer"
+      ]
+    },
+    {
+      "slug": "scd-directory-corrections",
+      "title": "Danh bạ nhân viên: sửa là thay ngay",
+      "title_en": "Employee Directory: Corrections Overwrite",
+      "level": "Easy",
+      "topic": "Temporal",
+      "tags": ["scd-type-1", "audit", "hr"],
+      "summary": "SCD loại 1 cho danh bạ: lỗi chính tả và liên lạc được ghi đè ngay, còn ai sửa gì được ghi vào một bảng audit riêng.",
+      "summary_en": "SCD type 1 for a directory: typos and contacts are overwritten at once, while who changed what goes to a separate audit table.",
+      "points": [
+        "Khi nào ghi đè là đúng (SCD Type 1)",
+        "Tách audit vận hành khỏi dữ liệu nghiệp vụ",
+        "Một dòng hiện tại cho mỗi nhân viên"
+      ]
+    },
+    {
+      "slug": "evolve-session-region",
+      "title": "Thêm vùng ghép trận vào sự kiện game",
+      "title_en": "Adding a Matchmaking Region to Game Events",
+      "level": "Easy",
+      "topic": "Schema Evolution",
+      "tags": ["additive-change", "schema-version", "gaming"],
+      "summary": "Thêm một trường tùy chọn vào sự kiện phiên chơi mà client cũ vẫn chạy và báo cáo lịch sử vẫn đúng.",
+      "summary_en": "Add an optional field to game-session events while old clients keep working and historical reports stay correct.",
+      "points": [
+        "Thay đổi chỉ thêm (additive), tương thích ngược",
+        "Phân biệt 'không biết' với 'không có'",
+        "Ghi phiên bản schema trên từng sự kiện"
+      ]
+    },
+    {
+      "slug": "dim-inventory-snapshots",
+      "title": "Tồn kho: ảnh chụp hằng ngày và các lần biến động",
+      "title_en": "Inventory: Daily Snapshots and Movements",
+      "level": "Medium",
+      "topic": "Dimensional",
+      "tags": ["periodic-snapshot", "transaction-fact", "inventory"],
+      "summary": "Hai fact bổ sung nhau: fact biến động kho theo từng sự kiện và fact ảnh chụp tồn kho theo ngày (semi-additive).",
+      "summary_en": "Two complementary facts: one per stock movement and a daily stock snapshot (semi-additive).",
+      "points": [
+        "Transaction fact và periodic snapshot fact",
+        "Measure bán cộng (semi-additive) theo thời gian",
+        "Đối chiếu tồn kho với biến động"
+      ]
+    },
+    {
+      "slug": "norm-training-bcnf",
+      "title": "Phân công giảng dạy và BCNF",
+      "title_en": "Training Assignments and BCNF",
+      "level": "Medium",
+      "topic": "Normalization",
+      "tags": ["bcnf", "functional-dependency", "education"],
+      "summary": "Một bảng 3NF vẫn còn bất thường vì 'mỗi giảng viên dạy một môn': phân tích phụ thuộc hàm và tách về BCNF.",
+      "summary_en": "A 3NF table that still has anomalies because 'each instructor teaches one subject': analyse the dependencies and decompose to BCNF.",
+      "points": [
+        "Tìm mọi phụ thuộc hàm",
+        "3NF khác BCNF ở đâu",
+        "Đánh đổi: ràng buộc nào mất khi tách"
+      ]
+    },
+    {
+      "slug": "rel-joint-accounts",
+      "title": "Tài khoản đồng sở hữu theo thời gian",
+      "title_en": "Joint Account Ownership over Time",
+      "level": "Medium",
+      "topic": "Relationships",
+      "tags": ["bridge-table", "effective-dating", "banking"],
+      "summary": "Bảng cầu nối người – tài khoản có ngày hiệu lực, để phân tích số dư theo chủ sở hữu mà không nhân đôi tổng.",
+      "summary_en": "A person–account bridge with validity dates, so balances can be analysed by holder without doubling totals.",
+      "points": [
+        "Quan hệ nhiều–nhiều có thời gian",
+        "Tránh đếm trùng qua bảng cầu nối",
+        "Tỷ lệ sở hữu"
+      ]
+    },
+    {
+      "slug": "rel-care-teams",
+      "title": "Nhóm chăm sóc trong một đợt điều trị",
+      "title_en": "Care Teams within an Encounter",
+      "level": "Medium",
+      "topic": "Relationships",
+      "tags": ["association-entity", "roles", "healthcare"],
+      "summary": "Nhiều bác sĩ, điều dưỡng với các vai trò khác nhau trong một đợt nằm viện, và vai trò thay đổi trong lúc điều trị.",
+      "summary_en": "Several clinicians in different roles during one hospital stay, with roles changing during the stay.",
+      "points": [
+        "Bảng kết hợp có vai trò",
+        "Khoảng tham gia trong một đợt điều trị",
+        "Danh mục vai trò"
+      ]
+    },
+    {
+      "slug": "rel-moderation-targets",
+      "title": "Báo cáo vi phạm nhắm vào nhiều loại đối tượng",
+      "title_en": "Moderation Cases with Many Target Types",
+      "level": "Medium",
+      "topic": "Relationships",
+      "tags": ["polymorphic", "supertype", "gaming"],
+      "summary": "Một vụ kiểm duyệt có thể nhắm vào người chơi, guild hoặc trận đấu: dùng supertype chung để khóa ngoại vẫn được kiểm tra.",
+      "summary_en": "A moderation case may target a player, a guild or a match: use a shared supertype so foreign keys are still enforced.",
+      "points": [
+        "Liên kết đa hình có kiểm tra khóa ngoại",
+        "Supertype/subtype",
+        "Giữ danh tính tối thiểu khi đối tượng bị xóa"
+      ]
+    },
+    {
+      "slug": "rel-royalty-splits",
+      "title": "Chia tiền bản quyền theo hợp đồng thay đổi",
+      "title_en": "Royalty Splits under Changing Contracts",
+      "level": "Hard",
+      "topic": "Relationships",
+      "tags": ["weighted-bridge", "versioning", "streaming"],
+      "summary": "Bridge có trọng số và phiên bản: mỗi lượt nghe được chia cho các chủ quyền theo tỷ lệ của hợp đồng đang hiệu lực lúc nghe.",
+      "summary_en": "A versioned weighted bridge: each play is split among rights holders by the shares of the contract in force when it was played.",
+      "points": [
+        "Bridge có trọng số",
+        "Phiên bản tỷ lệ có ngày hiệu lực",
+        "Fact nguyên tử không bị nhân đôi"
+      ]
+    },
+    {
+      "slug": "rel-codeshare-flights",
+      "title": "Chuyến bay liên danh không bị đếm trùng",
+      "title_en": "Codeshares Without Double Counting",
+      "level": "Medium",
+      "topic": "Relationships",
+      "tags": ["alias", "effective-dating", "airlines"],
+      "summary": "Một chuyến khai thác thực, nhiều số hiệu bán vé: tách dịch vụ khai thác khỏi các số hiệu marketing có ngày hiệu lực.",
+      "summary_en": "One operated flight, many sold flight numbers: separate the operating service from dated marketing aliases.",
+      "points": [
+        "Thực thể chính và các alias",
+        "Đếm chuyến bay và hành khách đúng một lần",
+        "Thỏa thuận có ngày hiệu lực"
+      ]
+    },
+    {
+      "slug": "rel-listing-agents",
+      "title": "Môi giới đại diện cho tin đăng bất động sản",
+      "title_en": "Agents Representing Property Listings",
+      "level": "Medium",
+      "topic": "Relationships",
+      "tags": ["roles", "effective-dating", "real-estate"],
+      "summary": "Môi giới tham gia và rời một tin đăng với các vai trò khác nhau; bất động sản, tin đăng và lần đăng lại là ba danh tính riêng.",
+      "summary_en": "Agents join and leave a listing in different roles; the property, the listing and a relisting are separate identities.",
+      "points": [
+        "Bất động sản khác tin đăng",
+        "Vai trò có ngày hiệu lực",
+        "Đăng lại là một tin mới"
+      ]
+    },
+    {
+      "slug": "denorm-subscription-months",
+      "title": "Bảng rộng theo tháng thuê bao cho dashboard",
+      "title_en": "A Subscription-Month Table for Dashboards",
+      "level": "Medium",
+      "topic": "Denormalization",
+      "tags": ["obt", "serving-table", "saas-billing"],
+      "summary": "Một bảng rộng (OBT) mỗi dòng một thuê bao trong một tháng, dựng lại được từ các bảng gốc, với MRR được định nghĩa rõ.",
+      "summary_en": "A wide table (OBT) with one row per subscription per month, rebuildable from the core tables, with clearly defined MRR.",
+      "points": [
+        "Bảng phục vụ (serving) dựng lại được",
+        "Grain thuê bao × tháng",
+        "Định nghĩa MRR, mới, mở rộng, rời bỏ"
+      ]
+    },
+    {
+      "slug": "denorm-dispatch-board",
+      "title": "Bảng điều phối hiện tại và KPI theo giờ",
+      "title_en": "A Live Dispatch Board and Hourly KPIs",
+      "level": "Medium",
+      "topic": "Denormalization",
+      "tags": ["current-state", "aggregate-table", "logistics"],
+      "summary": "Hai bảng đọc nhanh với hai grain khác nhau: trạng thái hiện tại mỗi đơn, và chỉ số mỗi kho theo từng giờ.",
+      "summary_en": "Two fast read tables with two different grains: the current state per order, and per-depot metrics per hour.",
+      "points": [
+        "Không trộn grain trong một bảng",
+        "Bảng trạng thái hiện tại cập nhật tại chỗ",
+        "Bảng tổng hợp theo giờ chỉ thêm"
+      ]
+    },
+    {
+      "slug": "scd-driver-versions",
+      "title": "Tài xế đổi thành phố và hạng dịch vụ",
+      "title_en": "Drivers Changing City and Service Tier",
+      "level": "Medium",
+      "topic": "Temporal",
+      "tags": ["scd-type-2", "surrogate-key", "ride-sharing"],
+      "summary": "SCD loại 2 cho tài xế: mỗi chuyến gắn với phiên bản tài xế đang hiệu lực lúc chạy, nhưng vẫn xem được theo tài xế hiện tại.",
+      "summary_en": "SCD type 2 for drivers: each trip binds to the driver version in force when it ran, while current-driver views still work.",
+      "points": [
+        "Surrogate key theo phiên bản",
+        "Fact trỏ vào phiên bản đúng thời điểm",
+        "Khóa nghiệp vụ để xem theo hiện tại"
+      ]
+    },
+    {
+      "slug": "scd-customer-segments-type6",
+      "title": "Phân khúc khách hàng theo SCD loại 6",
+      "title_en": "Customer Segments with SCD Type 6",
+      "level": "Hard",
+      "topic": "Temporal",
+      "tags": ["scd-type-6", "hybrid-scd", "banking"],
+      "summary": "Mỗi giao dịch gắn với phân khúc lúc giao dịch, đồng thời mọi phiên bản mang cột phân khúc hiện tại được đồng bộ.",
+      "summary_en": "Each transaction binds to its segment at the time, while every version carries a synchronized current-segment column.",
+      "points": [
+        "Loại 6 = 1 + 2 + 3",
+        "Cột lịch sử và cột hiện tại trên cùng dòng",
+        "Cập nhật đồng bộ khi phân khúc đổi"
+      ]
+    },
+    {
+      "slug": "scd-bitemporal-coverage",
+      "title": "Quyền lợi bảo hiểm theo hai trục thời gian",
+      "title_en": "Insurance Coverage on Two Time Axes",
+      "level": "Hard",
+      "topic": "Temporal",
+      "tags": ["bitemporal", "valid-time", "transaction-time"],
+      "summary": "Tách thời gian hiệu lực nghiệp vụ khỏi thời gian hệ thống ghi nhận, để trả lời cả 'thực ra có được bảo hiểm không' và 'lúc xử lý hệ thống tin gì'.",
+      "summary_en": "Separate business-valid time from system-recorded time, to answer both 'was the member really covered' and 'what did the system believe when it processed the claim'.",
+      "points": [
+        "Valid time và transaction time",
+        "Sửa hồi tố không mất điều đã biết trước đó",
+        "Truy vấn 'as of' trên hai trục"
+      ]
+    },
+    {
+      "slug": "evolve-account-addresses",
+      "title": "Từ một địa chỉ sang nhiều địa chỉ, không làm gãy ai",
+      "title_en": "From One Address to Many, Breaking Nobody",
+      "level": "Medium",
+      "topic": "Schema Evolution",
+      "tags": ["expand-contract", "migration", "compatibility-view"],
+      "summary": "Chuyển địa chỉ nhúng trong bảng tài khoản thành bảng địa chỉ có vai trò, theo mô hình expand–contract với view tương thích.",
+      "summary_en": "Move an address embedded in the accounts table into a typed addresses table, using expand–contract with a compatibility view.",
+      "points": [
+        "Expand, migrate, contract",
+        "View tương thích cho client cũ",
+        "Theo dõi trạng thái di chuyển"
+      ]
+    },
+    {
+      "slug": "vault-shipment-assignments",
+      "title": "Vault cho lô hàng đổi hãng vận chuyển",
+      "title_en": "A Vault for Shipments that Change Carrier",
+      "level": "Hard",
+      "topic": "Data Vault",
+      "tags": ["link", "effectivity-satellite", "logistics"],
+      "summary": "Link ghi danh tính quan hệ lô hàng – hãng – chặng; effectivity satellite ghi khi nào quan hệ đó có hiệu lực.",
+      "summary_en": "A link records the shipment–carrier–leg relationship's identity; an effectivity satellite records when it was in force.",
+      "points": [
+        "Link là danh tính, không phải thời gian",
+        "Effectivity satellite",
+        "Đổi tuyến không xóa lịch sử"
+      ]
+    },
+    {
+      "slug": "vault-second-billing-provider",
+      "title": "Thêm nhà cung cấp thanh toán thứ hai vào vault",
+      "title_en": "Adding a Second Billing Provider to the Vault",
+      "level": "Hard",
+      "topic": "Data Vault",
+      "tags": ["new-source", "same-as-link", "saas-billing"],
+      "summary": "Đưa một nguồn thanh toán mới vào Data Vault bằng satellite riêng và link đối chiếu định danh, trong khi mart thuê bao không đổi.",
+      "summary_en": "Bring a new billing source into the Data Vault with its own satellite and an identity link, while the subscription mart stays the same.",
+      "points": [
+        "Satellite theo nguồn",
+        "Same-as link cho định danh nhà cung cấp",
+        "Mart ổn định khi thêm nguồn"
+      ]
     }
   ],
   "interviews": []

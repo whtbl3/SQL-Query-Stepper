@@ -18,6 +18,10 @@ runtime_target: CPython 3.12
 
 Ở bài trước, bạn đã thấy `asyncio` phù hợp khi chương trình có nhiều thao tác I/O với API async. Bây giờ hãy thu nhỏ bức tranh ấy. Giả sử một function cần chờ kết quả của một thao tác trước khi ghép nhãn để in. Nếu bạn gọi nó như function thường rồi lập tức dùng kết quả, bạn có thể nhận một **coroutine object** thay vì string. Chương trình chưa làm công việc bạn tưởng nó đã làm.
 
+## Điều bạn cần làm được
+
+Bạn cần dự đoán code đã chạy tới đâu ở mỗi await và phân biệt tạo coroutine, chạy tuần tự và lên lịch nhiều task.
+
 ## Function async tạo ra gì?
 
 Một **coroutine function** là function khai báo bằng `async def`. Gọi nó tạo một **coroutine object**: một công việc có thể được chạy sau này. Lời gọi tự nó chưa thực thi thân function theo cách một function thường làm. Để chạy và nhận kết quả, một coroutine khác dùng **`await`**. Ở ranh giới ngoài cùng của script, `asyncio.run()` tạo và quản lý **event loop**, chạy coroutine chính, rồi đóng loop khi xong.
@@ -213,6 +217,24 @@ done
 `asyncio.sleep(0)` không có I/O thật, nên không chứng minh chương trình xử lý network nhanh hơn. Một coroutine có thể `return None`; một coroutine cũng có thể raise exception và làm nơi `await` nhận lỗi ấy. Nếu code bên trong dùng `time.sleep()` hoặc một function blocking dài, event loop bị giữ lại cho tới khi lời gọi xong. Nếu coroutine chạy một phép tính Python dài giữa hai điểm `await`, các task khác cũng phải chờ. `asyncio` hữu ích khi thư viện cung cấp operation async thật và phần lớn thời gian nằm ở chờ I/O.
 
 Đừng tạo coroutine object rồi bỏ quên nó. Ngoài việc công việc không chạy, CPython có thể cảnh báo coroutine was never awaited khi object bị thu hồi. Cũng đừng gọi `asyncio.run()` từ trong một loop đã chạy; bên trong coroutine, dùng `await`, còn framework có loop riêng sẽ quy định cách khởi động. Khi đọc code, gạch dưới các điểm `await`: đó là chỗ việc khác có cơ hội tiến triển, đồng thời là chỗ shared state có thể bị thay đổi bởi task khác trước khi code của bạn tiếp tục.
+
+## So sánh hai lời chờ tuần tự với hai công việc đã được lên lịch
+
+Hãy hình dung A và B đều cần chờ một dịch vụ I/O. `await fetch("A")` rồi `await fetch("B")` chỉ bắt đầu B sau khi A hoàn thành. Viết async không tự khiến hai việc cùng tiến triển.
+
+Đọc timeline từ trái sang phải. Chiều dài các thanh chỉ giải thích mô hình lịch chạy, không phải một số đo tốc độ của code trong bài.
+
+![await A rồi B chạy tuần tự; tạo hai task trước cho phép chúng cùng tiến triển trong lúc chờ I/O.](/images/lessons/python-async-timeline.svg)
+
+Ở phần A, chưa có công việc B được lên lịch trong khi A đang chờ. Ở phần B, cả hai đã tồn tại như task nên event loop có thể chuyển sang việc khác tại những điểm suspend phù hợp. Từ khóa async không tự tạo concurrency nếu chương trình vẫn chờ xong từng việc trước khi tạo việc tiếp theo.
+
+Ngược lại, tạo task cho A và B trước khi chờ kết quả cho phép cả hai được event loop điều phối. Bài TaskGroup tiếp theo sẽ cung cấp một phạm vi quản lý vòng đời các task ấy. Không cần đo bằng một sleep cực ngắn để hiểu sự khác biệt; hãy theo thứ tự các instruction và thời điểm công việc được lên lịch.
+
+### await không luôn nhường một lượt cho việc khác
+
+await đánh giá một awaitable. Nếu awaitable đã có kết quả hoặc hoàn tất mà không suspend, coroutine hiện tại có thể tiếp tục ngay. Vì vậy, đừng dùng sự có mặt của từ khóa await như bằng chứng mọi đoạn code đều đã cho task khác cơ hội chạy.
+
+Một function blocking gọi bên trong coroutine vẫn giữ event loop trong thời gian nó chạy. Tương tự, một phép tính CPU dài không trở nên song song chỉ vì được đặt trong async def. Hãy chọn async khi luồng công việc và thư viện I/O hỗ trợ nó; chọn thread hoặc process theo loại công việc khi cần, thay vì chuyển mọi function sang async như một bước tối ưu mặc định.
 
 ## Ghi nhớ
 

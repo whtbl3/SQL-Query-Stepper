@@ -1,0 +1,93 @@
+id: qa-longest-trip
+difficulty: Medium
+minutes: 20
+topic: Window functions
+tables:
+- trips
+ordered: false
+title:
+  vi: Chuyến dài nhất của mỗi xe
+  en: Chuyến dài nhất của mỗi xe
+prompt:
+  vi: Trả về mọi chuyến có quãng đường lớn nhất của từng xe. Giữ đồng hạng và bỏ quãng đường chưa biết.
+  en: Trả về mọi chuyến có quãng đường lớn nhất của từng xe. Giữ đồng hạng và bỏ quãng đường chưa biết.
+brief:
+  vi:
+    goal:
+    - Trả về mọi chuyến có quãng đường lớn nhất của từng xe. Giữ đồng hạng và bỏ quãng đường chưa biết.
+    returns: &id001
+    - column: vehicle_id
+      description: Mã xe
+    - column: trip_id
+      description: Mã chuyến
+    - column: km
+      description: Quãng đường
+    rules:
+    - Thứ tự dòng có thể tùy ý. Tên và thứ tự cột phải đúng như mô tả.
+  en:
+    goal:
+    - Trả về mọi chuyến có quãng đường lớn nhất của từng xe. Giữ đồng hạng và bỏ quãng đường chưa biết.
+    returns: *id001
+    rules:
+    - Any row order. Thứ tự dòng có thể tùy ý. Tên và thứ tự cột phải đúng như mô tả.
+data:
+  trips:
+    columns: &id004
+    - - vehicle_id
+      - INTEGER
+    - - trip_id
+      - INTEGER
+    - - day
+      - DATE
+    - - km
+      - INTEGER
+    rows:
+    - - 1
+      - 10
+      - '2025-01-01'
+      - 8
+    - - 1
+      - 11
+      - '2025-01-01'
+      - 12
+    - - 1
+      - 12
+      - '2025-01-02'
+      - 12
+    - - 2
+      - 20
+      - '2025-01-01'
+      - 4
+solution: |-
+  SELECT vehicle_id, trip_id, km FROM trips t
+  WHERE km = (SELECT MAX(t2.km) FROM trips t2 WHERE t2.vehicle_id = t.vehicle_id)
+hints:
+  vi: &id002
+  - Nếu độ dài được đo bằng quãng đường, lấy MAX(distance) theo vehicle_id.
+  en: *id002
+explanation:
+  vi: &id003
+  - Nếu độ dài được đo bằng quãng đường, lấy MAX(distance) theo vehicle_id. Để lấy cả mã chuyến và giữ các chuyến
+    đồng hạng, xếp hạng các chuyến theo quãng đường giảm dần trong từng xe, rồi giữ hạng đầu. Bỏ quãng đường chưa
+    biết trước khi xếp hạng.
+  - Một xe có ba chuyến dài 8, 12, 12 km sẽ trả về hai chuyến 12 km. Nếu cần đúng một chuyến, chốt quy tắc phá hòa,
+    chẳng hạn chuyến kết thúc sớm nhất.
+  en: *id003
+tests:
+- name: missing distance
+  data:
+    trips:
+      columns: *id004
+      rows:
+      - - 2
+        - 6
+        - '2026-01-01'
+        - null
+      - - 2
+        - 7
+        - '2026-01-02'
+        - 2
+      - - 3
+        - 8
+        - '2026-01-01'
+        - null

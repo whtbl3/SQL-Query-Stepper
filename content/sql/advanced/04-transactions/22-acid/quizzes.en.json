@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "sql-advanced-acid-q1",
+      "type": "multiple_choice",
+      "prompt": "After debiting A, the credit affects zero rows because B is missing. What should the application do?",
+      "options": [
+        {
+          "id": "a",
+          "text": "COMMIT and treat B as automatically created"
+        },
+        {
+          "id": "b",
+          "text": "ROLLBACK and report that the transfer did not complete"
+        },
+        {
+          "id": "c",
+          "text": "COMMIT because PostgreSQL did not raise an error"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Checking your answer…"
+      }
+    }
+  ]
+}

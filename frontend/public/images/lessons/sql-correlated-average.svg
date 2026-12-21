@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="208" viewBox="0 40 640 208" role="img" aria-labelledby="title description">
+<title id="title">p.category_id → AVG(s.unit_price)</title>
+<desc id="description">Product 103 uses category 10 and receives 40. Product 202 uses category 20 and receives 20.</desc>
+<defs><marker id="arrow" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0 0 L9 4.5 L0 9" fill="var(--diagram-kept)"/></marker></defs>
+<style>text{font-family:system-ui,-apple-system,Segoe UI,sans-serif;fill:var(--diagram-ink);font-size:21px}.mono{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:19px;font-variant-numeric:tabular-nums}:root{--diagram-ink:#292519;--diagram-muted:#5d5642;--diagram-kept:#236548;--diagram-related:#635080;--diagram-removed:#924940;--diagram-line:#e0d6bd;--diagram-surface:#fcf9f0;--diagram-header:#efe8d6;--diagram-kept-surface:#e6eadc;--diagram-related-surface:#ede7f1;--diagram-removed-surface:#f5e6df;--diagram-overlap:#b3c9b6;--diagram-outline:#637d70;}@media (prefers-color-scheme:dark){:root{--diagram-ink:#ecf2f1;--diagram-muted:#a2b9bc;--diagram-kept:#a7d5bf;--diagram-related:#c9b7e7;--diagram-removed:#e9a6a7;--diagram-line:#3b5f69;--diagram-surface:#264149;--diagram-header:#2e4c55;--diagram-kept-surface:#304c46;--diagram-related-surface:#3d4358;--diagram-removed-surface:#4e4046;--diagram-overlap:#638779;--diagram-outline:#91b3ad;}}</style>
+<text id="label-1" x="32" y="68" class="mono" style="font-size:17px;fill:var(--diagram-kept);font-weight:650">p.product_id</text>
+<text id="label-2" x="222" y="68" class="mono" style="font-size:17px;fill:var(--diagram-kept);font-weight:650">s.category_id = p.category_id</text>
+<rect x="23" y="85" width="134" height="65" rx="12" fill="var(--diagram-kept-surface)" stroke="var(--diagram-line)" stroke-width="1.5"/>
+<text id="label-3" x="39" y="124" class="mono" style="font-size:20px;fill:var(--diagram-kept);font-weight:650">103</text>
+<path d="M165 118 L209 118" fill="none" stroke="var(--diagram-kept)" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="218" y="85" width="278" height="65" rx="12" fill="var(--diagram-kept-surface)" stroke="var(--diagram-line)" stroke-width="1.5"/>
+<text id="label-4" x="233" y="111" class="mono" style="font-size:18px;fill:var(--diagram-kept);font-weight:650">category_id = 10</text>
+<text id="label-5" x="233" y="137" class="mono" style="font-size:18px;fill:var(--diagram-ink);font-weight:400">(20 + 40 + 60) / 3</text>
+<path d="M503 118 L544 118" fill="none" stroke="var(--diagram-kept)" stroke-width="2" marker-end="url(#arrow)"/>
+<text id="label-6" x="557" y="124" class="mono" style="font-size:22px;fill:var(--diagram-kept);font-weight:650">40</text>
+<rect x="23" y="164" width="134" height="65" rx="12" fill="var(--diagram-related-surface)" stroke="var(--diagram-line)" stroke-width="1.5"/>
+<text id="label-7" x="39" y="203" class="mono" style="font-size:20px;fill:var(--diagram-related);font-weight:650">202</text>
+<path d="M165 197 L209 197" fill="none" stroke="var(--diagram-kept)" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="218" y="164" width="278" height="65" rx="12" fill="var(--diagram-related-surface)" stroke="var(--diagram-line)" stroke-width="1.5"/>
+<text id="label-8" x="233" y="190" class="mono" style="font-size:18px;fill:var(--diagram-related);font-weight:650">category_id = 20</text>
+<text id="label-9" x="233" y="216" class="mono" style="font-size:18px;fill:var(--diagram-ink);font-weight:400">(15 + 25) / 2</text>
+<path d="M503 197 L544 197" fill="none" stroke="var(--diagram-kept)" stroke-width="2" marker-end="url(#arrow)"/>
+<text id="label-10" x="557" y="203" class="mono" style="font-size:22px;fill:var(--diagram-related);font-weight:650">20</text>
+</svg>

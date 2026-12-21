@@ -14,7 +14,10 @@
       ],
       "starter_code": "SELECT order_id, line_number, product_id, line_total\nFROM order_items\nWHERE order_id IN (1, 2)\nORDER BY order_id, line_number;",
       "hints": [
-        "Ghép order_items với products theo product_id."
+        "Xác định mỗi dòng kết quả đại diện điều gì. Kiểm tra order_id, line_number, product_name, line_total được tính đúng ở cấp đó.",
+        "Xem khóa ở hai phía trước khi thêm cột cuối. Kiểm tra một dòng khớp và một dòng không khớp hoặc bị lặp.",
+        "Ghép order_items với products theo product_id.",
+        "SELECT order_id, line_number, ... AS product_name, line_total FROM order_items JOIN ... ON ... WHERE ... ORDER BY ..."
       ],
       "validation": {
         "mode": "result"
@@ -33,7 +36,10 @@
       ],
       "starter_code": "SELECT order_id\nFROM orders\nWHERE order_id IN (1, 2);",
       "hints": [
-        "COUNT(*) đếm dòng sau JOIN; COUNT(DISTINCT order_id) đếm đơn."
+        "Hãy xác định tập dòng nguồn của báo cáo trước. Phép tổng hợp trả một dòng cho toàn bộ tập đó.",
+        "Xem khóa ở hai phía trước khi thêm cột cuối. Kiểm tra một dòng khớp và một dòng không khớp hoặc bị lặp.",
+        "COUNT(*) đếm dòng sau JOIN; COUNT(DISTINCT order_id) đếm đơn.",
+        "SELECT ... AS item_rows, ... AS distinct_orders FROM orders JOIN ... ON ... WHERE ..."
       ],
       "validation": {
         "mode": "result"

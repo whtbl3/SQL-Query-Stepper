@@ -13,8 +13,10 @@
       ],
       "starter_code": "SELECT customer_id\nFROM customers;",
       "hints": [
-        "COUNT(*) counts rows.",
-        "COUNT(*) AS total_customers, and drop the customer_id column from SELECT."
+        "First define the input rows for the summary. The aggregate returns a single row for that set.",
+        "Preview a few rows of customers. Trace one row that should contribute and one boundary row.",
+        "COUNT(*) counts rows. COUNT(*) AS total_customers, and drop the customer_id column from SELECT.",
+        "SELECT ... AS total_customers FROM customers"
       ],
       "validation": {
         "mode": "result"
@@ -32,8 +34,10 @@
       ],
       "starter_code": "SELECT customer_id, email\nFROM customers;",
       "hints": [
-        "COUNT(*) counts every row; COUNT(column) only counts values that are not NULL.",
-        "COUNT(*) AS total_customers, COUNT(email) AS ..."
+        "First define the input rows for the summary. The aggregate returns a single row for that set.",
+        "Preview a few rows of customers. Trace one row that should contribute and one boundary row.",
+        "COUNT(*) counts every row; COUNT(column) only counts values that are not NULL. COUNT(*) AS total_customers, COUNT(email) AS ...",
+        "SELECT ... AS total_customers, ... AS customers_with_email FROM customers"
       ],
       "validation": {
         "mode": "result"
@@ -51,8 +55,10 @@
       ],
       "starter_code": "SELECT product_id, unit_price\nFROM products;",
       "hints": [
-        "Use MIN, MAX and AVG on the unit_price column.",
-        "Rounding: ROUND(AVG(unit_price), 2) AS average_price."
+        "First define the input rows for the summary. The aggregate returns a single row for that set.",
+        "Preview a few rows of products. Trace one row that should contribute and one boundary row.",
+        "Use MIN, MAX and AVG on the unit_price column. Rounding: ROUND(AVG(unit_price), 2) AS average_price.",
+        "SELECT ... AS lowest_price, ... AS highest_price, ... AS average_price FROM products"
       ],
       "validation": {
         "mode": "result"
@@ -70,8 +76,10 @@
       ],
       "starter_code": "SELECT product_id, unit_price\nFROM products;",
       "hints": [
-        "WHERE filters the rows first, then COUNT counts the rows that remain.",
-        "SELECT COUNT(*) AS product_count FROM products WHERE ..."
+        "First define the input rows for the summary. The aggregate returns a single row for that set.",
+        "Preview a few rows of products. Trace one row that should contribute and one boundary row.",
+        "WHERE filters the rows first, then COUNT counts the rows that remain. SELECT COUNT(*) AS product_count FROM products WHERE ...",
+        "SELECT ... AS product_count FROM products WHERE ..."
       ],
       "validation": {
         "mode": "result"
@@ -89,8 +97,10 @@
       ],
       "starter_code": "SELECT order_id, customer_id\nFROM orders;",
       "hints": [
-        "A condition on NULL uses IS NULL.",
-        "SELECT COUNT(*) AS guest_order_count FROM orders WHERE customer_id IS NULL."
+        "First define the input rows for the summary. The aggregate returns a single row for that set.",
+        "Preview a few rows of orders. Trace one row that should contribute and one boundary row.",
+        "A condition on NULL uses IS NULL. SELECT COUNT(*) AS guest_order_count FROM orders WHERE customer_id IS NULL.",
+        "SELECT ... AS guest_order_count FROM orders WHERE ..."
       ],
       "validation": {
         "mode": "result"

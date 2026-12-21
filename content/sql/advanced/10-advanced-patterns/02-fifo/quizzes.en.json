@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "sql-advanced-fifo-q1",
+      "type": "multiple_choice",
+      "prompt": "How many units does S2 draw from L1 and L2?",
+      "options": [
+        {
+          "id": "a",
+          "text": "3 from L1 and 1 from L2."
+        },
+        {
+          "id": "b",
+          "text": "1 from L1 and 3 from L2."
+        },
+        {
+          "id": "c",
+          "text": "0 from L1 and 4 from L2."
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Checking your answer…"
+      },
+      "hints": [
+        "S1 already consumed two of L1’s three units."
+      ]
+    }
+  ]
+}

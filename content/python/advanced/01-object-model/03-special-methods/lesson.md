@@ -18,6 +18,10 @@ runtime_target: CPython 3.12
 
 Bạn tạo hai `Item` cho cùng một mã sách rồi in chúng để kiểm tra. Nếu chưa định nghĩa cách biểu diễn, output mặc định cho biết type và identity nhưng ít giúp tìm mã sách. Bạn cũng muốn so hai mã bằng `==`; nếu chỉ dựa vào identity, hai instance được tạo riêng sẽ không bằng nhau dù dữ liệu mang cùng ý nghĩa. Python cần class nói rõ cách hiển thị và cách so sánh.
 
+## Điều bạn cần làm được
+
+Bạn cần thiết kế object tuân theo kỳ vọng của các operation chuẩn, đặc biệt khi định nghĩa equality và hashing.
+
 ## Những operation quen thuộc đi đâu khi gặp object mới?
 
 `print(obj)`, `repr(obj)` và `a == b` trông như những operation chung của Python. Khi object thuộc class do bạn viết, Python tìm các **special methods** tương ứng trên class để biết phải làm gì. Vì thế việc định nghĩa special method không phải đặt một tên tùy ý: ta đang nối class của mình với cú pháp và built-in functions của ngôn ngữ.
@@ -222,6 +226,32 @@ print(prices[code])
 ## Trường hợp biên và giới hạn
 
 `repr` và `str` vẫn phải trả string khi code rỗng; một biểu diễn `Item('')` giúp bạn nhìn thấy cái rỗng thay vì mất dấu value. `__eq__` cần xử lý object khác type mà không dựa vào attribute chưa chắc tồn tại. Hai object không bằng nhau có thể có cùng hash; điều cấm là hai object bằng nhau mà hash khác nhau. Với object mutable, đừng lấy field có thể đổi làm hash khi object đang ở trong set hoặc dict. `__repr__` cũng không nên in thông tin bí mật chỉ vì nó giúp debug; log và exception có thể làm representation xuất hiện ở nơi rộng hơn bạn nghĩ.
+
+## Trả NotImplemented để Python có cơ hội thử phía còn lại
+
+```python
+class Code:
+    def __init__(self, value):
+        self.value = value
+
+    def __eq__(self, other):
+        if not isinstance(other, Code):
+            return NotImplemented
+        return self.value == other.value
+
+    __hash__ = None
+
+print(Code("A") == Code("A"))
+print(Code("A") == "A")
+```
+
+Output là True rồi False. NotImplemented là một tín hiệu cho cơ chế operator dispatch, không phải exception NotImplementedError. Khi cả hai phía không cung cấp so sánh bằng phù hợp, phép == có quy tắc dự phòng riêng.
+
+### Chưa có hash là một lựa chọn hợp lệ
+
+Code trong ví dụ có value mutable, nên chủ động không cho dùng làm hash key. Thêm __hash__ dựa trên value rồi cho value đổi có thể phá giả định của dict/set. Không cần làm mọi object hashable.
+
+Special methods nên giữ đúng ý nghĩa mà caller trông đợi từ operation: repr phục vụ nhận diện/debug, equality so value theo domain, len trả số nguyên không âm. Cài đặt một method cho có tên nhưng trả type hoặc side effect bất ngờ sẽ khiến object khó thay thế trong code Python thông thường.
 
 ## Ghi nhớ
 

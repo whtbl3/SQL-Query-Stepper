@@ -95,7 +95,11 @@ def test_a_google_sign_in_opens_a_lasting_personal_session(client, monkeypatch):
     cookies = r.headers.get_list("set-cookie")
     session = next(c for c in cookies if c.startswith(auth.COOKIE + "="))
     assert "Max-Age=2592000" in session and "HttpOnly" in session and "Secure" in session
-    assert client.get("/api/session").json() == {"name": "Lan Learner", "personal": True}
+    assert client.get("/api/session").json() == {
+        "name": "Lan Learner",
+        "personal": True,
+        "author": False,
+    }
 
 
 def test_the_same_google_account_is_one_learner(client, monkeypatch):

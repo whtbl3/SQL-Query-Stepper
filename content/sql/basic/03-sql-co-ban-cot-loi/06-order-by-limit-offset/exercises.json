@@ -13,8 +13,10 @@
       ],
       "starter_code": "SELECT customer_id, name\nFROM customers\nORDER BY name DESC;",
       "hints": [
-        "Mệnh đề ORDER BY quyết định thứ tự dòng; câu mẫu đang sắp theo name giảm dần.",
-        "Đổi cột sắp xếp thành customer_id và dùng ASC (tăng dần)."
+        "Xác định mỗi dòng kết quả đại diện điều gì. Kiểm tra customer_id, name được tính đúng ở cấp đó.",
+        "Đọc trước vài dòng từ customers. Kiểm tra dữ liệu nào đi tới kết quả.",
+        "Mệnh đề ORDER BY quyết định thứ tự dòng; câu mẫu đang sắp theo name giảm dần. Đổi cột sắp xếp thành customer_id và dùng ASC (tăng dần).",
+        "SELECT customer_id, name FROM customers ORDER BY ..."
       ],
       "validation": {
         "mode": "result"
@@ -32,8 +34,10 @@
       ],
       "starter_code": "SELECT product_id, unit_price\nFROM products;",
       "hints": [
-        "Sắp xếp trước, rồi mới giới hạn số dòng bằng LIMIT.",
-        "ORDER BY unit_price DESC, product_id ASC rồi LIMIT 5."
+        "Xác định mỗi dòng kết quả đại diện điều gì. Kiểm tra product_id, unit_price được tính đúng ở cấp đó.",
+        "Đọc trước vài dòng từ products. Kiểm tra dữ liệu nào đi tới kết quả.",
+        "Sắp xếp trước, rồi mới giới hạn số dòng bằng LIMIT. ORDER BY unit_price DESC, product_id ASC rồi LIMIT 5.",
+        "SELECT product_id, unit_price FROM products ORDER BY ... LIMIT ..."
       ],
       "validation": {
         "mode": "result"
@@ -51,8 +55,10 @@
       ],
       "starter_code": "SELECT product_id, unit_price\nFROM products;",
       "hints": [
-        "WHERE lọc dòng; ORDER BY sắp xếp. WHERE luôn đứng trước ORDER BY.",
-        "WHERE unit_price >= 40 ORDER BY unit_price ASC, product_id ASC."
+        "Xác định mỗi dòng kết quả đại diện điều gì. Kiểm tra product_id, unit_price được tính đúng ở cấp đó.",
+        "Đọc trước vài dòng từ products. Thử một dòng thỏa điều kiện và một dòng ngay ngoài điều kiện.",
+        "WHERE lọc dòng; ORDER BY sắp xếp. WHERE luôn đứng trước ORDER BY. WHERE unit_price >= 40 ORDER BY unit_price ASC, product_id ASC.",
+        "SELECT product_id, unit_price FROM products WHERE ... ORDER BY ..."
       ],
       "validation": {
         "mode": "result"
@@ -70,8 +76,10 @@
       ],
       "starter_code": "SELECT customer_id, name\nFROM customers;",
       "hints": [
-        "Trang 2 nghĩa là bỏ qua 5 dòng đầu, rồi lấy 5 dòng tiếp theo.",
-        "Sau ORDER BY thêm LIMIT 5 và OFFSET 5."
+        "Xác định mỗi dòng kết quả đại diện điều gì. Kiểm tra customer_id, name được tính đúng ở cấp đó.",
+        "Đọc trước vài dòng từ customers. Kiểm tra dữ liệu nào đi tới kết quả.",
+        "Trang 2 nghĩa là bỏ qua 5 dòng đầu, rồi lấy 5 dòng tiếp theo. Sau ORDER BY thêm LIMIT 5 và OFFSET 5.",
+        "SELECT customer_id, name FROM customers ORDER BY ... LIMIT ..."
       ],
       "validation": {
         "mode": "result"
@@ -89,8 +97,10 @@
       ],
       "starter_code": "SELECT customer_id, name, email\nFROM customers;",
       "hints": [
-        "Mặc định, khi sắp tăng dần PostgreSQL xếp NULL ở cuối.",
-        "ORDER BY email ASC NULLS FIRST, customer_id ASC."
+        "Xác định mỗi dòng kết quả đại diện điều gì. Kiểm tra customer_id, name, email được tính đúng ở cấp đó.",
+        "Đọc trước vài dòng từ customers. Kiểm tra dữ liệu nào đi tới kết quả.",
+        "Mặc định, khi sắp tăng dần PostgreSQL xếp NULL ở cuối. ORDER BY email ASC NULLS FIRST, customer_id ASC.",
+        "SELECT customer_id, name, email FROM customers ORDER BY ..."
       ],
       "validation": {
         "mode": "result"

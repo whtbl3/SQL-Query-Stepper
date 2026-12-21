@@ -11,9 +11,13 @@ import sys
 from pathlib import Path
 
 APP = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(APP / "backend"))
+from sqlstepper.interview_briefs import brief_problems
+
 BRIEFS = APP / "datasets/interview_cases/briefs.json"
 SOURCES = [
     APP / "datasets/interview_cases/catalog.json",
+    APP / "datasets/interview_cases/originals.json",
     APP / ".local/interview-sources/cases.json",
     APP / ".local/interview-sources/practice.json",
 ]
@@ -37,6 +41,8 @@ def main(argv):
         for name in argv[1:]:
             data["briefs"].update(json.loads(Path(name).read_text(encoding="utf-8")))
         BRIEFS.write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    expected_path = APP / ".local/interview-pg/expected.json"
+    outputs = json.loads(expected_path.read_text())["cases"] if expected_path.exists() else {}
     problems, missing = [], []
     known = {case["id"] for case in cases()}
     for case in cases():
@@ -44,14 +50,8 @@ def main(argv):
         if not brief:
             missing.append(case["id"])
             continue
-        columns = [column for column, _ in brief["returns"]]
-        if columns != case["expected"]["columns"]:
-            problems.append(f"{case['id']}: returns {columns} != {case['expected']['columns']}")
-        if not brief["goal"] or not all(text for _, text in brief["returns"]):
-            problems.append(f"{case['id']}: empty goal or column text")
-        order_words = ("sort", "order")
-        if not any(word in rule.lower() for rule in brief["rules"] for word in order_words):
-            problems.append(f"{case['id']}: no rule about row order")
+        expected = case.get("expected") or outputs.get(case["id"], {}).get("sample", {})
+        problems.extend(brief_problems(case, brief, expected))
     problems += [f"{key}: no such problem" for key in data["briefs"] if key not in known]
     print(f"{len(known) - len(missing)}/{len(known)} problems have a brief")
     if missing:

@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="390" viewBox="0 40 640 390" role="img" aria-labelledby="title description">
+<title id="title">JOIN: 2 × 3 = 6</title>
+<desc id="description">40, 60 → (40,40,40,60,60,60); SUM = 300 ≠ 100.</desc>
+<defs><marker id="arrow" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0 0 L9 4.5 L0 9" fill="var(--diagram-kept)"/></marker></defs>
+<style>text{font-family:system-ui,-apple-system,Segoe UI,sans-serif;fill:var(--diagram-ink);font-size:21px}.mono{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:19px;font-variant-numeric:tabular-nums}:root{--diagram-ink:#292519;--diagram-muted:#5d5642;--diagram-kept:#236548;--diagram-related:#635080;--diagram-removed:#924940;--diagram-line:#e0d6bd;--diagram-surface:#fcf9f0;--diagram-header:#efe8d6;--diagram-kept-surface:#e6eadc;--diagram-related-surface:#ede7f1;--diagram-removed-surface:#f5e6df;--diagram-overlap:#b3c9b6;--diagram-outline:#637d70;}@media (prefers-color-scheme:dark){:root{--diagram-ink:#ecf2f1;--diagram-muted:#a2b9bc;--diagram-kept:#a7d5bf;--diagram-related:#c9b7e7;--diagram-removed:#e9a6a7;--diagram-line:#3b5f69;--diagram-surface:#264149;--diagram-header:#2e4c55;--diagram-kept-surface:#304c46;--diagram-related-surface:#3d4358;--diagram-removed-surface:#4e4046;--diagram-overlap:#638779;--diagram-outline:#91b3ad;}}</style>
+<text id="label-1" x="28" y="72" style="font-size:24px;fill:var(--diagram-muted);font-weight:650">JOIN: 2 × 3 = 6</text>
+<text id="label-2" x="28" y="120" class="mono" style="font-size:20px;fill:var(--diagram-kept);font-weight:700">item_amount</text>
+<text id="label-3" x="248" y="120" class="mono" style="font-size:20px;fill:var(--diagram-kept);font-weight:700">payment_id</text>
+<text id="label-4" x="452" y="120" class="mono" style="font-size:20px;fill:var(--diagram-kept);font-weight:700">item_amount</text>
+<style>.sql-trace {opacity:0;stroke-dasharray:16 100;stroke-linecap:round}@media (prefers-reduced-motion: no-preference) {.sql-trace {animation:sql-flow 1s ease-out}@keyframes sql-flow {0% {stroke-dashoffset:16;opacity:0}15% {opacity:1}80% {opacity:1}100% {stroke-dashoffset:-100;opacity:0}}}</style>
+<path d="M153 176 C198 176 198 156 244 156" fill="none" stroke="var(--diagram-kept)" stroke-width="2"/><path class="sql-trace" d="M153 176 C198 176 198 156 244 156" pathLength="100" fill="none" stroke="var(--diagram-kept)" stroke-width="6" style="animation-delay:0.0s"/><path d="M237 151 L244 156 L237 161" fill="none" stroke="var(--diagram-kept)" stroke-width="2"/>
+<path d="M153 176 C198 176 198 196 244 196" fill="none" stroke="var(--diagram-kept)" stroke-width="2"/><path class="sql-trace" d="M153 176 C198 176 198 196 244 196" pathLength="100" fill="none" stroke="var(--diagram-kept)" stroke-width="6" style="animation-delay:0.14s"/><path d="M237 191 L244 196 L237 201" fill="none" stroke="var(--diagram-kept)" stroke-width="2"/>
+<path d="M153 176 C198 176 198 236 244 236" fill="none" stroke="var(--diagram-kept)" stroke-width="2"/><path class="sql-trace" d="M153 176 C198 176 198 236 244 236" pathLength="100" fill="none" stroke="var(--diagram-kept)" stroke-width="6" style="animation-delay:0.28s"/><path d="M237 231 L244 236 L237 241" fill="none" stroke="var(--diagram-kept)" stroke-width="2"/>
+<path d="M153 294 C198 294 198 276 244 276" fill="none" stroke="var(--diagram-related)" stroke-width="2"/><path class="sql-trace" d="M153 294 C198 294 198 276 244 276" pathLength="100" fill="none" stroke="var(--diagram-related)" stroke-width="6" style="animation-delay:0.42000000000000004s"/><path d="M237 271 L244 276 L237 281" fill="none" stroke="var(--diagram-related)" stroke-width="2"/>
+<path d="M153 294 C198 294 198 316 244 316" fill="none" stroke="var(--diagram-related)" stroke-width="2"/><path class="sql-trace" d="M153 294 C198 294 198 316 244 316" pathLength="100" fill="none" stroke="var(--diagram-related)" stroke-width="6" style="animation-delay:0.56s"/><path d="M237 311 L244 316 L237 321" fill="none" stroke="var(--diagram-related)" stroke-width="2"/>
+<path d="M153 294 C198 294 198 356 244 356" fill="none" stroke="var(--diagram-related)" stroke-width="2"/><path class="sql-trace" d="M153 294 C198 294 198 356 244 356" pathLength="100" fill="none" stroke="var(--diagram-related)" stroke-width="6" style="animation-delay:0.7000000000000001s"/><path d="M237 351 L244 356 L237 361" fill="none" stroke="var(--diagram-related)" stroke-width="2"/>
+<path d="M372 156 C410 156 410 156 448 156" fill="none" stroke="var(--diagram-kept)" stroke-width="2"/><path class="sql-trace" d="M372 156 C410 156 410 156 448 156" pathLength="100" fill="none" stroke="var(--diagram-kept)" stroke-width="6" style="animation-delay:1.03s"/><path d="M441 151 L448 156 L441 161" fill="none" stroke="var(--diagram-kept)" stroke-width="2"/>
+<path d="M372 196 C410 196 410 196 448 196" fill="none" stroke="var(--diagram-kept)" stroke-width="2"/><path class="sql-trace" d="M372 196 C410 196 410 196 448 196" pathLength="100" fill="none" stroke="var(--diagram-kept)" stroke-width="6" style="animation-delay:1.17s"/><path d="M441 191 L448 196 L441 201" fill="none" stroke="var(--diagram-kept)" stroke-width="2"/>
+<path d="M372 236 C410 236 410 236 448 236" fill="none" stroke="var(--diagram-kept)" stroke-width="2"/><path class="sql-trace" d="M372 236 C410 236 410 236 448 236" pathLength="100" fill="none" stroke="var(--diagram-kept)" stroke-width="6" style="animation-delay:1.31s"/><path d="M441 231 L448 236 L441 241" fill="none" stroke="var(--diagram-kept)" stroke-width="2"/>
+<path d="M372 276 C410 276 410 276 448 276" fill="none" stroke="var(--diagram-related)" stroke-width="2"/><path class="sql-trace" d="M372 276 C410 276 410 276 448 276" pathLength="100" fill="none" stroke="var(--diagram-related)" stroke-width="6" style="animation-delay:1.4500000000000002s"/><path d="M441 271 L448 276 L441 281" fill="none" stroke="var(--diagram-related)" stroke-width="2"/>
+<path d="M372 316 C410 316 410 316 448 316" fill="none" stroke="var(--diagram-related)" stroke-width="2"/><path class="sql-trace" d="M372 316 C410 316 410 316 448 316" pathLength="100" fill="none" stroke="var(--diagram-related)" stroke-width="6" style="animation-delay:1.59s"/><path d="M441 311 L448 316 L441 321" fill="none" stroke="var(--diagram-related)" stroke-width="2"/>
+<path d="M372 356 C410 356 410 356 448 356" fill="none" stroke="var(--diagram-related)" stroke-width="2"/><path class="sql-trace" d="M372 356 C410 356 410 356 448 356" pathLength="100" fill="none" stroke="var(--diagram-related)" stroke-width="6" style="animation-delay:1.73s"/><path d="M441 351 L448 356 L441 361" fill="none" stroke="var(--diagram-related)" stroke-width="2"/>
+<rect x="28" y="155" width="125" height="42" rx="12" fill="var(--diagram-surface)" stroke="var(--diagram-line)" stroke-width="1.5"/>
+<text id="label-5" x="48" y="184" class="mono" style="font-size:24px;fill:var(--diagram-kept);font-weight:650">40</text>
+<rect x="28" y="273" width="125" height="42" rx="12" fill="var(--diagram-surface)" stroke="var(--diagram-line)" stroke-width="1.5"/>
+<text id="label-6" x="48" y="302" class="mono" style="font-size:24px;fill:var(--diagram-related);font-weight:650">60</text>
+<rect x="248" y="139" width="124" height="34" rx="6" fill="var(--diagram-kept-surface)" stroke="var(--diagram-line)" stroke-width="1.5"/>
+<text id="label-7" x="266" y="163" class="mono" style="font-size:20px;fill:var(--diagram-ink);font-weight:400">1</text>
+<rect x="452" y="139" width="160" height="34" rx="6" fill="var(--diagram-kept-surface)" stroke="var(--diagram-line)" stroke-width="1.5"/>
+<text id="label-8" x="468" y="163" class="mono" style="font-size:20px;fill:var(--diagram-ink);font-weight:400">40</text>
+<rect x="248" y="179" width="124" height="34" rx="6" fill="var(--diagram-kept-surface)" stroke="var(--diagram-line)" stroke-width="1.5"/>
+<text id="label-9" x="266" y="203" class="mono" style="font-size:20px;fill:var(--diagram-ink);font-weight:400">2</text>
+<rect x="452" y="179" width="160" height="34" rx="6" fill="var(--diagram-kept-surface)" stroke="var(--diagram-line)" stroke-width="1.5"/>
+<text id="label-10" x="468" y="203" class="mono" style="font-size:20px;fill:var(--diagram-ink);font-weight:400">40</text>
+<rect x="248" y="219" width="124" height="34" rx="6" fill="var(--diagram-kept-surface)" stroke="var(--diagram-line)" stroke-width="1.5"/>
+<text id="label-11" x="266" y="243" class="mono" style="font-size:20px;fill:var(--diagram-ink);font-weight:400">3</text>
+<rect x="452" y="219" width="160" height="34" rx="6" fill="var(--diagram-kept-surface)" stroke="var(--diagram-line)" stroke-width="1.5"/>
+<text id="label-12" x="468" y="243" class="mono" style="font-size:20px;fill:var(--diagram-ink);font-weight:400">40</text>
+<rect x="248" y="259" width="124" height="34" rx="6" fill="var(--diagram-related-surface)" stroke="var(--diagram-line)" stroke-width="1.5"/>
+<text id="label-13" x="266" y="283" class="mono" style="font-size:20px;fill:var(--diagram-ink);font-weight:400">1</text>
+<rect x="452" y="259" width="160" height="34" rx="6" fill="var(--diagram-related-surface)" stroke="var(--diagram-line)" stroke-width="1.5"/>
+<text id="label-14" x="468" y="283" class="mono" style="font-size:20px;fill:var(--diagram-ink);font-weight:400">60</text>
+<rect x="248" y="299" width="124" height="34" rx="6" fill="var(--diagram-related-surface)" stroke="var(--diagram-line)" stroke-width="1.5"/>
+<text id="label-15" x="266" y="323" class="mono" style="font-size:20px;fill:var(--diagram-ink);font-weight:400">2</text>
+<rect x="452" y="299" width="160" height="34" rx="6" fill="var(--diagram-related-surface)" stroke="var(--diagram-line)" stroke-width="1.5"/>
+<text id="label-16" x="468" y="323" class="mono" style="font-size:20px;fill:var(--diagram-ink);font-weight:400">60</text>
+<rect x="248" y="339" width="124" height="34" rx="6" fill="var(--diagram-related-surface)" stroke="var(--diagram-line)" stroke-width="1.5"/>
+<text id="label-17" x="266" y="363" class="mono" style="font-size:20px;fill:var(--diagram-ink);font-weight:400">3</text>
+<rect x="452" y="339" width="160" height="34" rx="6" fill="var(--diagram-related-surface)" stroke="var(--diagram-line)" stroke-width="1.5"/>
+<text id="label-18" x="468" y="363" class="mono" style="font-size:20px;fill:var(--diagram-ink);font-weight:400">60</text>
+<text id="label-19" x="28" y="406" class="mono" style="font-size:21px;fill:var(--diagram-kept);font-weight:650">SUM = 100</text>
+<text id="label-20" x="452" y="406" class="mono" style="font-size:21px;fill:var(--diagram-removed);font-weight:650">SUM = 300</text>
+</svg>

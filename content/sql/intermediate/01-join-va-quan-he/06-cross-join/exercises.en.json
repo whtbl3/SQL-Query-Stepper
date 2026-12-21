@@ -14,7 +14,10 @@
       ],
       "starter_code": "SELECT store_id\nFROM stores\nWHERE store_id IN (1,2)\nORDER BY store_id;",
       "hints": [
-        "CROSS JOIN makes the Cartesian product; WHERE limits the two sets."
+        "Decide what one output row represents. Check that the result shows store_id, product_id once at that level.",
+        "Inspect keys on both sides before adding the final columns. Check one match and one absence or repeat.",
+        "CROSS JOIN makes the Cartesian product; WHERE limits the two sets.",
+        "SELECT store_id, product_id FROM stores CROSS JOIN ... WHERE ... ORDER BY ..."
       ],
       "validation": {
         "mode": "result"
@@ -33,7 +36,10 @@
       ],
       "starter_code": "SELECT COUNT(*) AS store_count\nFROM stores;",
       "hints": [
-        "Use COUNT(*) on a CROSS JOIN."
+        "First define the input rows for the summary. The aggregate returns a single row for that set.",
+        "Inspect keys on both sides before adding the final columns. Check one match and one absence or repeat.",
+        "Use COUNT(*) on a CROSS JOIN.",
+        "SELECT ... AS combination_count FROM stores CROSS JOIN ..."
       ],
       "validation": {
         "mode": "result"

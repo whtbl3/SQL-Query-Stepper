@@ -6,6 +6,9 @@
 :root[data-theme="dark"] .unit-stepper,
 :root[data-theme="dark"] .exercise-work,
 :root[data-theme="dark"] .iv-work,
+:root[data-theme="dark"] .studio-source,
+:root[data-theme="dark"] .studio-learner-sql,
+:root[data-theme="dark"] .studio-testing,
 :root[data-theme="dark"] .editor-pane {
   --landing-muted: color-mix(in srgb, var(--color-mint-chalk) 62%, var(--color-chalk-white));
   --sandbox-shell: color-mix(in srgb, var(--color-board-green) 74%, black);
@@ -53,6 +56,9 @@
 :root[data-theme="dark"] .unit-stepper,
 :root[data-theme="dark"] .exercise-work,
 :root[data-theme="dark"] .iv-work,
+:root[data-theme="dark"] .studio-source,
+:root[data-theme="dark"] .studio-learner-sql,
+:root[data-theme="dark"] .studio-testing,
 :root[data-theme="dark"] .editor-pane {
   --color-bg: var(--bg);
   --color-surface: var(--panel);

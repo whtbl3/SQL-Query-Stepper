@@ -20,6 +20,10 @@ Một danh sách giá được nhập dưới dạng text. Phần lớn dòng nh
 
 Một operation đôi khi không thể hoàn thành. Python báo tình huống đó bằng một **exception**. Nếu exception không được xử lý, chương trình dừng và hiển thị **traceback**: đường đi của các lời gọi dẫn tới lỗi, cùng type và message của exception.
 
+## Điều bạn cần làm được
+
+Bạn cần bắt đúng lỗi ở ranh giới có thể xử lý được, giữ traceback cho lỗi ngoài dự kiến và tránh biến dữ liệu sai thành kết quả thành công.
+
 ## Mô hình luồng chạy và cú pháp
 
 **Exception** là object báo operation không thể hoàn thành theo đường bình thường. `raise` tạo hoặc chuyển tiếp exception; `except` chọn cách xử lý một type cụ thể. Dạng thường dùng là `try: operation`, `except ValueError: handle`, rồi `else: success`. `finally` là phần dọn dẹp chạy khi rời cấu trúc, bất kể thành công hay lỗi. Không phải bài nào cũng cần đủ bốn nhánh.
@@ -177,6 +181,35 @@ invalid rate
 Một exception chưa bị bắt đi lên qua các lời gọi function. Điều này hữu ích khi helper không biết đủ context để viết message cho người dùng: caller biết tên file hoặc số dòng có thể bắt và bổ sung thông tin. `finally` phù hợp để giải phóng tài nguyên, nhưng nó không biến một kết quả lỗi thành kết quả thành công. Ở bài tiếp theo, `with` giúp quản lý file mà không phải tự viết nhiều đoạn dọn dẹp.
 
 Nếu `text` là `None` thay vì string, `int(None)` raise `TypeError`, không phải `ValueError`. Chỉ bắt `ValueError` sẽ để traceback xuất hiện, giúp bạn thấy input sai type. Một chương trình muốn chấp nhận `None` phải có quy tắc riêng. Với một file rất lớn, bắt và ghi nhận lỗi từng record giữ được các record hợp lệ khác; bắt toàn bộ file một lần có thể làm dừng sớm. Chọn phạm vi `try` theo đơn vị data bạn muốn xử lý hoặc bỏ qua.
+
+## Lỗi ở một dòng dữ liệu nên được diễn giải thế nào?
+
+Không phải mọi ValueError đều bắt nguồn từ cùng bước. Hãy phân loại lỗi theo ranh giới dữ liệu đang đi qua.
+
+![3 được nhận, three sai định dạng ở int, -3 sai miền sau khi chuyển kiểu thành công.](/images/lessons/python-exceptions.svg)
+
+Với "three", chưa có quantity dạng số để kiểm tra. Với "-3", parser đã làm xong nhiệm vụ nhưng domain không nhận số âm. Thông báo lỗi nên giúp caller biết phải sửa cách viết value hay sửa value đã nhập; bắt Exception rồi trả 0 che mất cả hai thông tin đó.
+
+```python
+def parse_quantity(text):
+    try:
+        quantity = int(text)
+    except ValueError as exc:
+        raise ValueError("quantity must be an integer") from exc
+    if quantity < 0:
+        raise ValueError("quantity must be non-negative")
+    return quantity
+
+print(parse_quantity("3"))
+```
+
+Output là `3`. Text "three" sai ở bước chuyển kiểu; text "-3" chuyển được nhưng vi phạm miền giá trị. Cả hai được báo rõ thay vì trả 0 và làm báo cáo trông như dữ liệu hợp lệ.
+
+### Đặt try đủ hẹp để hiểu lỗi nào được bắt
+
+Nếu bọc cả đọc file, parse, tính toán và ghi kết quả trong `except Exception: return 0`, một lỗi lập trình ở bước tính cũng bị che thành số 0. Hãy chỉ bắt những exception bạn biết cách chuyển thành hành vi có ý nghĩa: yêu cầu nhập lại, thêm ngữ cảnh rồi raise, hoặc dừng tác vụ với thông báo rõ ràng.
+
+`raise ... from exc` giữ mối liên hệ với lỗi gốc. finally phục vụ cleanup, không chứng minh thao tác đã thành công. Khi đọc traceback, tìm dòng trong code của mình gây thao tác lỗi, rồi theo chuỗi lời gọi để hiểu dữ liệu nào dẫn đến đó; đừng chỉ nhìn tên exception cuối cùng.
 
 ## Ghi nhớ
 

@@ -13,7 +13,10 @@
       ],
       "starter_code": "SELECT product_id, unit_price\nFROM products\nWHERE product_id BETWEEN 1 AND 5\nORDER BY product_id;",
       "hints": [
-        "Sử dụng SUM OVER với ROWS frame bắt đầu từ đầu."
+        "Xác định mỗi dòng kết quả đại diện điều gì. Kiểm tra product_id, unit_price, running_total được tính đúng ở cấp đó.",
+        "Đánh dấu dòng đầu và cuối trong mỗi nhóm dữ liệu trước khi điền biểu thức cửa sổ.",
+        "Sử dụng SUM OVER với ROWS frame bắt đầu từ đầu.",
+        "SELECT product_id, unit_price, ... AS running_total FROM products WHERE ... ORDER BY ..."
       ],
       "validation": {
         "mode": "result"
@@ -31,7 +34,10 @@
       ],
       "starter_code": "SELECT product_id, unit_price\nFROM products\nWHERE product_id BETWEEN 1 AND 5\nORDER BY product_id;",
       "hints": [
-        "AVG OVER với ROWS BETWEEN 2 PRECEDING AND CURRENT ROW."
+        "Xác định mỗi dòng kết quả đại diện điều gì. Kiểm tra product_id, moving_avg được tính đúng ở cấp đó.",
+        "Đánh dấu dòng đầu và cuối trong mỗi nhóm dữ liệu trước khi điền biểu thức cửa sổ.",
+        "AVG OVER với ROWS BETWEEN 2 PRECEDING AND CURRENT ROW.",
+        "SELECT product_id, ... AS moving_avg FROM products WHERE ... ORDER BY ..."
       ],
       "validation": {
         "mode": "result"

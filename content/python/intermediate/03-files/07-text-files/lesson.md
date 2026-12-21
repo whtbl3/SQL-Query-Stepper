@@ -18,6 +18,10 @@ runtime_target: CPython 3.12
 
 Values trong memory biến mất khi chương trình kết thúc. File cho phép data tồn tại ngoài lần chạy ấy. Python không xem filename là nội dung file: `open()` tạo một **file object** để chương trình đọc hoặc ghi qua object đó.
 
+## Điều bạn cần làm được
+
+Bạn cần chọn mode đọc ghi có chủ ý, quản lý vòng đời file bằng with và phân biệt dòng rỗng với dấu hiệu hết file.
+
 ## Giới hạn thời gian file được mở
 
 Đường dẫn tương đối được hiểu dựa trên working directory của process, không nhất thiết dựa trên thư mục chứa file `.py`. Vì vậy cùng một script chạy từ hai thư mục có thể tìm `names.txt` ở hai nơi khác nhau. Nếu file “có trên đĩa” nhưng `open()` vẫn không thấy, hãy kiểm tra working directory và đường dẫn thực được ghép, rồi quyết định chương trình muốn nhận đường dẫn từ caller hay tự xác định vị trí của tài nguyên.
@@ -143,6 +147,26 @@ Code không báo lỗi nhưng `original` đã mất. Nếu chỉ đọc, dùng m
 ## Trường hợp biên và giới hạn
 
 File rỗng làm `read()` trả `""`; đây khác `FileNotFoundError`. `strip()` bỏ cả khoảng trắng đầu/cuối, có thể xóa dữ liệu có ý nghĩa; chỉ dùng khi thật sự muốn loại whitespace ấy. Đường dẫn tương đối dựa vào working directory. Với text không phải UTF-8, đọc bằng `encoding="utf-8"` có thể báo `UnicodeDecodeError`; bạn cần biết encoding nguồn, không chỉ đổi tùy tiện để lỗi biến mất. `with` đóng file kể cả khi thân block raise exception, nhưng không bảo đảm operation ghi đã hợp lệ về mặt business.
+
+## Đọc đến hết mà không làm mất dòng trống
+
+```python
+from io import StringIO
+
+with StringIO("first\n\nthird\n") as source:
+    for line in source:
+        print(repr(line))
+```
+
+Output biểu diễn ba string: `'first\n'`, `'\n'`, `'third\n'`. Dòng trống vẫn có ký tự xuống dòng. Với readline(), chỉ string rỗng `''` mới báo hết file; một dòng chỉ có newline không phải EOF.
+
+### strip có thể xóa nhiều hơn phần xuống dòng
+
+strip bỏ khoảng trắng ở cả hai đầu, gồm cả khoảng trắng có thể là dữ liệu. Nếu chỉ muốn bỏ newline, hãy chọn thao tác phù hợp như rstrip("\n") rồi quyết định riêng việc xử lý khoảng trắng. Không dùng một phép chuẩn hóa cho mọi loại file.
+
+Mode w có thể làm mất nội dung cũ ngay khi mở thành công, trước khi bạn ghi xong bản mới. Mode a nối thêm; mode r đọc. Với file thật, chỉ rõ encoding khi định dạng yêu cầu UTF-8 và dùng with để đóng file kể cả khi parse bị lỗi.
+
+Ví dụ dùng StringIO để bạn thử ngay mà không tạo file trên máy; file text thật cũng được duyệt theo từng dòng theo cùng ý tưởng. File quá lớn không cần được read toàn bộ chỉ để tính một tổng có thể cập nhật dần.
 
 ## Tóm tắt
 

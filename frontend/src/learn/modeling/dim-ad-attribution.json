@@ -478,5 +478,36 @@
       "Includes attributed revenue alongside spend for ROAS calculation",
       "Campaigns include daily_budget for utilization analysis"
     ]
+  },
+  "fair": {
+    "columns": [
+      ["impressions", "clicks", "conversions", "spend"],
+      ["campaign_name"],
+      ["channel_name"],
+      ["advertiser_name"],
+      ["month", "quarter", "year"]
+    ],
+    "relationships": [0, 1, 2, 3],
+    "concepts": {
+      "bq1": [
+        "fact_ad_performance.spend",
+        "fact_ad_performance.revenue",
+        "dim_campaigns.campaign_name",
+        "dim_channels.channel_name"
+      ],
+      "bq2": [
+        "fact_ad_performance.impressions",
+        "fact_ad_performance.clicks",
+        "dim_audiences.segment_name"
+      ],
+      "bq3": ["fact_ad_performance.spend", "fact_ad_performance.conversions", "dim_dates.month"],
+      "bq4": [
+        "fact_ad_performance.clicks",
+        "fact_ad_performance.conversions",
+        "dim_campaigns.campaign_name"
+      ],
+      "bq5": ["fact_ad_performance.spend", "dim_campaigns.daily_budget"]
+    },
+    "linked": true
   }
 }

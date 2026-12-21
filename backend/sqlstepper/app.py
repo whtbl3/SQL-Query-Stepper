@@ -16,9 +16,11 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from sqlstepper import auth, google_auth, interview_api, sandboxes
+from sqlstepper import auth, authoring, google_auth, interview_api, sandboxes
+from sqlstepper.authoring_api import router as authoring_router
 from sqlstepper.check import check_answer
 from sqlstepper.csvfile import CsvError, parse_csv
+from sqlstepper.de_track_api import router as de_track_router
 from sqlstepper.engine import Engine, ParsedTable, TableError
 from sqlstepper.exercise_api import router as exercise_router
 from sqlstepper.i18n import speaking
@@ -29,9 +31,12 @@ from sqlstepper.pg_dataset import dataset_engine
 from sqlstepper.pg_runner import RunnerError
 from sqlstepper.premium_api import router as premium_router
 from sqlstepper.python_api import router as python_router
+from sqlstepper.python_authoring import router as python_authoring_router
 from sqlstepper.quiz_api import router as quiz_router
+from sqlstepper.rewards_api import router as rewards_router
 from sqlstepper.sources import tables_used
 from sqlstepper.steps import StepError, build_steps
+from sqlstepper.system_design_api import router as system_router
 
 # The built frontend this server serves; the browser tests point it at their own build.
 FRONTEND_DIST = Path(
@@ -46,8 +51,13 @@ app.include_router(quiz_router)
 app.include_router(python_router)
 app.include_router(exercise_router)
 app.include_router(interview_router)
+app.include_router(authoring_router)
+app.include_router(python_authoring_router)
 app.include_router(google_auth.router)
 app.include_router(premium_router)
+app.include_router(rewards_router)
+app.include_router(de_track_router)
+app.include_router(system_router)
 # A fixed engine for every Sandbox request (tests set one); None in the app, where each
 # browser has its own Sandbox (sandboxes.py).
 engine: Engine | None = None
@@ -329,11 +339,13 @@ def check(body: CheckIn, request: Request):
 def sign_in(body: SessionIn):
     if not auth.check(body.name, body.password):
         return JSONResponse({"error": "Wrong name or password", "kind": "auth"}, status_code=401)
-    response = JSONResponse({"name": body.name, "personal": False})
-    # No max-age: the cookie lasts as long as the browser session.
-    response.set_cookie(
-        auth.COOKIE, auth.open_session(body.name), httponly=True, samesite="lax", path="/"
+    token = auth.open_session(body.name)
+    account = auth.account_of(token)
+    response = JSONResponse(
+        {"name": body.name, "personal": False, "author": authoring.is_author(account)}
     )
+    # No max-age: the cookie lasts as long as the browser session.
+    response.set_cookie(auth.COOKIE, token, httponly=True, samesite="lax", path="/")
     response.set_cookie(auth.HINT, body.name, samesite="lax", path="/")
     return response
 
@@ -345,7 +357,11 @@ def session(request: Request):
         response = JSONResponse({"error": "Not signed in", "kind": "auth"}, status_code=401)
         response.delete_cookie(auth.HINT, path="/")
         return response
-    return {"name": account.name, "personal": account.personal}
+    return {
+        "name": account.name,
+        "personal": account.personal,
+        "author": authoring.is_author(account),
+    }
 
 
 def _personal(request: Request) -> auth.Account | JSONResponse:

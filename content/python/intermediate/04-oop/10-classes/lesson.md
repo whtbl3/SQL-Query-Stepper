@@ -20,6 +20,10 @@ runtime_target: CPython 3.12
 
 Bài này tập trung vào ranh giới giữa class, instance và name tham chiếu instance. Ta chưa cần method hay inheritance. Nếu nắm được ranh giới ấy, bạn sẽ hiểu vì sao hai object cùng type vẫn có state khác nhau và vì sao `second = first` không tạo cuốn sách thứ hai.
 
+## Điều bạn cần làm được
+
+Bạn cần quyết định state nào thuộc một instance và phân biệt tạo instance mới với thêm một name tham chiếu instance đang có.
+
 ## Hình dung class và instance
 
 Python đã có các type như `str`, `list`, `dict`. `class Book:` tạo một type mới có name `Book`. Gọi `Book()` tạo một object thuộc type đó. **Attribute** là value bạn đọc hoặc gán qua dấu chấm, ví dụ `first.title`. **Identity** trả lời hai name có trỏ tới đúng cùng một object hay không; toán tử `is` dùng để hỏi điều đó.
@@ -154,6 +158,32 @@ Sửa bằng cách gán `book.title = "The Last Map"` trước khi đọc. Về 
 `Book()` hiện tạo instance không có title. **Invariant** là điều bạn muốn luôn đúng với một instance hợp lệ, chẳng hạn “mọi Book đều có title”. Class rỗng chưa bảo vệ invariant ấy. Nó cũng chưa định nghĩa cách so sánh value: hai instance riêng có cùng title không tự động được coi là bằng nhau. `is` vẫn `False`; với class trống, `==` cũng không so nội dung. Phần equality ở bài sau sẽ cho bạn chọn quy tắc này.
 
 Không phải dữ liệu nào cũng cần class. Nếu chỉ có vài value tạm và không có behavior đi kèm, dict có thể đủ. Class có ích khi nhiều object độc lập phải đi theo cùng cấu trúc và các operation sẽ gắn với state đó. `None` không phải instance của `Book`; đọc `None.title` báo lỗi. Vì vậy khi một function có thể trả `None`, caller phải kiểm tra trước khi truy cập attribute.
+
+## Có cần class cho dữ liệu này không?
+
+Hai cuốn sách đều có title, nhưng mỗi cuốn cần giữ title riêng. Class tạo một type chung; mỗi lần gọi Book() tạo một instance để giữ state của một cuốn.
+
+```python
+class Book:
+    pass
+
+first = Book()
+first.title = "The Last Map"
+second = Book()
+second.title = "Quiet River"
+alias = first
+alias.title = "New Map"
+print(first.title)
+print(second.title)
+```
+
+Output là `New Map` rồi `Quiet River`. alias không phải cuốn sách thứ ba. Nó chỉ tạo đường tham chiếu thứ hai tới first; second vẫn độc lập.
+
+### Class không tự bảo vệ mọi thuộc tính
+
+Trong class trống này, bạn có thể quên gán title hoặc viết nhầm tittle mà Python vẫn cho tạo attribute mới. Vì vậy, riêng việc dùng class chưa tạo một contract dữ liệu đầy đủ. Các bài __init__, methods và property sẽ lần lượt đưa quy tắc vào đúng nơi.
+
+Nếu chỉ truyền một ít dữ liệu không có hành vi hay vòng đời riêng, dict có thể đã đủ. Class có ích khi một type và các operation liên quan giúp diễn đạt domain rõ hơn. Đừng chuyển mọi dict thành class chỉ để source trông có vẻ hướng đối tượng.
 
 ## Tóm tắt
 

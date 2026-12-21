@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "dataset_id": "sales_orders_v1",
+  "dataset_revision": 1,
+  "purpose": "Generated grid and anti-join on the existing seed.",
+  "exercises": {
+    "sql-intermediate-09-ex-04": {
+      "lesson_id": "sql-intermediate-cte",
+      "reference_sql": "WITH methods(method) AS (\n    VALUES ('card'), ('cash')\n), calendar(reconciliation_day, start_utc, end_utc) AS (\n    VALUES (DATE '2024-01-14', TIMESTAMPTZ '2024-01-14 00:00+00', TIMESTAMPTZ '2024-01-15 00:00+00'),\n           (DATE '2024-01-15', TIMESTAMPTZ '2024-01-15 00:00+00', TIMESTAMPTZ '2024-01-16 00:00+00'),\n           (DATE '2024-01-16', TIMESTAMPTZ '2024-01-16 00:00+00', TIMESTAMPTZ '2024-01-17 00:00+00')\n)\nSELECT c.reconciliation_day, m.method\nFROM calendar AS c CROSS JOIN methods AS m\nWHERE NOT EXISTS (\n    SELECT 1\n    FROM payments AS p\n    WHERE p.method = m.method\n      AND p.type = 'charge'\n      AND p.status = 'succeeded'\n      AND p.processed_at >= c.start_utc\n      AND p.processed_at < c.end_utc\n)\nORDER BY c.reconciliation_day, m.method;",
+      "expected_columns": [
+        "reconciliation_day",
+        "method"
+      ],
+      "order_sensitive": true,
+      "expected_output": {
+        "mode": "execute_reference_sql",
+        "dataset_id": "sales_orders_v1",
+        "dataset_revision": 1,
+        "verify_seed_checksum_before_grading": true,
+        "columns": [
+          "reconciliation_day",
+          "method"
+        ],
+        "compare_rows": "ordered"
+      },
+      "note": "Build the UTC day and method grid, then use both keys and the half-open timestamp window in the existence test."
+    }
+  }
+}

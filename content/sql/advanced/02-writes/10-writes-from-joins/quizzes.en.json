@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "sql-advanced-writes-from-joins-q1",
+      "type": "multiple_choice",
+      "prompt": "The source has two different prices for the same ID. What should happen before updating?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Remove the key on the target table"
+        },
+        {
+          "id": "b",
+          "text": "Select one using an explicit rule or reject the input"
+        },
+        {
+          "id": "c",
+          "text": "Rely on whichever joined row happens to appear first"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Checking your answer…"
+      }
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "sql-advanced-attribution-experiments-q1",
+      "type": "multiple_choice",
+      "prompt": "A 90-unit order has X, X and Y before purchase. Under an equal channel split, how much goes to X?",
+      "options": [
+        {
+          "id": "a",
+          "text": "45."
+        },
+        {
+          "id": "b",
+          "text": "60."
+        },
+        {
+          "id": "c",
+          "text": "90."
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Checking your answer…"
+      },
+      "hints": [
+        "Count distinct channels before dividing 90."
+      ]
+    }
+  ]
+}

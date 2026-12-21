@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "sql-advanced-chapter-quiz-39-q1",
+      "type": "multiple_choice",
+      "prompt": "Two schemas both have a table named orders. You need the columns for the one in sales from information_schema.columns. Which filter selects the right table?",
+      "options": [
+        {
+          "id": "a",
+          "text": "table_name = 'orders'"
+        },
+        {
+          "id": "b",
+          "text": "table_schema = 'sales' AND table_name = 'orders'"
+        },
+        {
+          "id": "c",
+          "text": "column_name = 'orders'"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Checking your answer…"
+      }
+    },
+    {
+      "id": "sql-advanced-chapter-quiz-39-q2",
+      "type": "multiple_choice",
+      "prompt": "An application lets users choose a sort column from an allowlist and supply a customer ID to filter by. How should the query receive those two inputs?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Pass the column name as an ORDER BY value parameter and concatenate the customer ID into the SQL."
+        },
+        {
+          "id": "b",
+          "text": "Concatenate both inputs directly into the query text."
+        },
+        {
+          "id": "c",
+          "text": "Select the column identifier from the predefined list and bind the customer ID as a value parameter."
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Checking your answer…"
+      }
+    }
+  ]
+}

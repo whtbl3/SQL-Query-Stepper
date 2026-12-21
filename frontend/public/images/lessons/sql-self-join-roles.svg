@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 270"><style>
+svg{--ground:#fcf9f0;--panel:#efe8d6;--border:#e0d6bd;--ink:#292519;--muted:#5d5642;--kept:#e6eadc;--accent:#236548}
+@media(prefers-color-scheme:dark){svg{--ground:#264149;--panel:#2e4c55;--border:#3b5f69;--ink:#ecf2f1;--muted:#a2b9bc;--kept:#304c46;--accent:#a7d5bf}}
+text{font:500 19px system-ui,sans-serif;fill:var(--ink)}.code{font:600 18px ui-monospace,monospace}.dim{fill:var(--muted)}.head{font-size:20px;font-weight:650}
+.ground{fill:var(--ground);stroke:var(--border)}.panel{fill:var(--panel);stroke:var(--border)}
+.kept{fill:var(--kept);stroke:var(--accent)}.line{fill:none;stroke:var(--accent);stroke-width:1.8}
+.dash{stroke-dasharray:4 3}.thin{stroke:var(--border);stroke-width:1;fill:none}
+</style>
+<text x="18" y="28" class="code" text-anchor="start">employees e</text>
+<text x="350" y="28" class="code" text-anchor="start">employees m</text>
+<text x="18" y="57" class="code dim" text-anchor="start">ID → manager_id</text>
+<text x="350" y="57" class="code dim" text-anchor="start">employee_id</text>
+<rect x="18" y="68" width="158" height="33" rx="6" class="ground"/><text x="97.0" y="90.5" class="code" text-anchor="middle">1 → NULL</text>
+<rect x="350" y="68" width="150" height="33" rx="6" class="ground"/><text x="425.0" y="90.5" class="code" text-anchor="middle">1</text>
+<rect x="18" y="106" width="158" height="33" rx="6" class="ground"/><text x="97.0" y="128.5" class="code" text-anchor="middle">2 → NULL</text>
+<rect x="350" y="106" width="150" height="33" rx="6" class="ground"/><text x="425.0" y="128.5" class="code" text-anchor="middle">2</text>
+<rect x="18" y="144" width="158" height="33" rx="6" class="ground"/><text x="97.0" y="166.5" class="code" text-anchor="middle">3 → 2</text>
+<rect x="350" y="144" width="150" height="33" rx="6" class="kept"/><text x="425.0" y="166.5" class="code" text-anchor="middle">3</text>
+<path d="M176 160.5 C260 160.5 265 122.5 350 122.5" class="line"/>
+<rect x="18" y="182" width="158" height="33" rx="6" class="kept"/><text x="97.0" y="204.5" class="code" text-anchor="middle">4 → 3</text>
+<rect x="350" y="182" width="150" height="33" rx="6" class="ground"/><text x="425.0" y="204.5" class="code" text-anchor="middle">4</text>
+<path d="M176 198.5 C260 198.5 265 160.5 350 160.5" class="line"/>
+<rect x="18" y="220" width="158" height="33" rx="6" class="ground"/><text x="97.0" y="242.5" class="code" text-anchor="middle">5 → 1</text>
+<rect x="350" y="220" width="150" height="33" rx="6" class="ground"/><text x="425.0" y="242.5" class="code" text-anchor="middle">5</text>
+<path d="M176 236.5 C260 236.5 265 84.5 350 84.5" class="line"/>
+</svg>

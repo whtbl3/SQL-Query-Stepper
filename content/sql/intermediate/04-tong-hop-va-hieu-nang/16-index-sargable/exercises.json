@@ -13,7 +13,10 @@
       ],
       "starter_code": "SELECT product_id, unit_price\nFROM products\nORDER BY product_id;",
       "hints": [
-        "Dùng điều kiện trực tiếp unit_price > 50."
+        "Xác định mỗi dòng kết quả đại diện điều gì. Kiểm tra product_id, unit_price được tính đúng ở cấp đó.",
+        "Đọc trước vài dòng từ products. Thử một dòng thỏa điều kiện và một dòng ngay ngoài điều kiện.",
+        "Dùng điều kiện trực tiếp unit_price > 50.",
+        "SELECT product_id, unit_price FROM products WHERE ... ORDER BY ..."
       ],
       "validation": {
         "mode": "result"
@@ -31,7 +34,10 @@
       ],
       "starter_code": "SELECT order_id, ordered_at\nFROM orders\nORDER BY ordered_at, order_id;",
       "hints": [
-        "Dùng khoảng nửa mở và mốc UTC rõ ràng."
+        "Xác định mỗi dòng kết quả đại diện điều gì. Kiểm tra order_id, ordered_at được tính đúng ở cấp đó.",
+        "Đọc trước vài dòng từ orders. Thử một dòng thỏa điều kiện và một dòng ngay ngoài điều kiện.",
+        "Dùng khoảng nửa mở và mốc UTC rõ ràng.",
+        "SELECT order_id, ordered_at FROM orders WHERE ... ORDER BY ..."
       ],
       "validation": {
         "mode": "result"

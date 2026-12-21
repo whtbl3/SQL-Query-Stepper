@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "exercises": [
+    {
+      "id": "sql-advanced-cohort-retention-ex1",
+      "type": "sql_read_only",
+      "title": "Retention theo tháng có đơn hoàn tất đầu tiên",
+      "instructions": "Dùng bảng orders của Chalkline Store. Chỉ tính đơn status = completed và có customer_id. Tháng tính theo ordered_at quy đổi UTC. Mỗi khách thuộc tháng của đơn đủ điều kiện đầu tiên. Khách xuất hiện một lần ở mỗi tháng có ít nhất một đơn đủ điều kiện, dù có nhiều đơn trong tháng.\n\nTrả về một dòng cho mỗi cặp cohort và offset có hoạt động. Các cột theo thứ tự: cohort_month (kiểu DATE, ngày đầu tháng), month_offset (số tháng từ cohort), active_customers (số khách hoạt động), cohort_size (số khách của cohort), retention_pct (tỷ lệ phần trăm, làm tròn một chữ số). Sắp xếp theo cohort_month, month_offset. Bỏ những offset không có khách hoạt động.",
+      "difficulty": "hard",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [
+        "orders"
+      ],
+      "starter_code": "SELECT customer_id, ordered_at, status\nFROM orders\nORDER BY ordered_at, order_id\nLIMIT 10;",
+      "hints": [
+        "Đọc lại grain của bảng orders: một khách có thể có nhiều đơn trong cùng tháng. Khi nào các đơn của một khách chỉ nên đóng góp một dòng?",
+        "Lọc trạng thái và mã khách trước khi chốt nhóm. Đưa ordered_at về UTC trước khi lấy đầu tháng để đơn quanh ngày đổi tháng được xếp đúng.",
+        "Từ các tháng có đơn hợp lệ, tìm tháng đầu tiên cho mỗi khách. Đếm từ bảng có một dòng mỗi khách để lấy mẫu số của từng cohort.",
+        "Tính offset bằng chênh lệch năm nhân 12 cộng chênh lệch tháng. Ghép số đếm theo cohort vào tử số rồi dùng ROUND(100.0 * active_customers / cohort_size, 1)."
+      ],
+      "validation": {
+        "mode": "result"
+      }
+    }
+  ]
+}

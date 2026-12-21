@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "sql-advanced-attribution-experiments-q1",
+      "type": "multiple_choice",
+      "prompt": "Đơn 90 có X, X và Y trước lúc mua. Với linear attribution chia đều theo kênh, X được bao nhiêu?",
+      "options": [
+        {
+          "id": "a",
+          "text": "45."
+        },
+        {
+          "id": "b",
+          "text": "60."
+        },
+        {
+          "id": "c",
+          "text": "90."
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      },
+      "hints": [
+        "Đếm số kênh khác nhau trước khi chia 90."
+      ]
+    }
+  ]
+}

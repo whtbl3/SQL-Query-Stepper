@@ -13,7 +13,10 @@
       ],
       "starter_code": "SELECT product_id, name, unit_price\nFROM products\nORDER BY product_id;",
       "hints": [
-        "Keep the SELECT; add the condition unit_price >= 50."
+        "Decide what one output row represents. Check that the result shows product_id, name, unit_price once at that level.",
+        "Preview a few rows of products. Trace one row that should contribute and one boundary row.",
+        "Keep the SELECT; add the condition unit_price >= 50.",
+        "SELECT product_id, name, unit_price FROM products WHERE ... ORDER BY ..."
       ],
       "validation": {
         "mode": "result"
@@ -32,7 +35,10 @@
       ],
       "starter_code": "SELECT order_id, customer_id\nFROM orders\nWHERE order_id BETWEEN 1 AND 3\nORDER BY order_id;",
       "hints": [
-        "Make the JOIN correct before analysing performance."
+        "Decide what one output row represents. Check that the result shows order_id, customer_name once at that level.",
+        "Inspect keys on both sides before adding the final columns. Check one match and one absence or repeat.",
+        "Make the JOIN correct before analysing performance.",
+        "SELECT order_id, ... AS customer_name FROM orders JOIN ... ON ... WHERE ... ORDER BY ..."
       ],
       "validation": {
         "mode": "result"

@@ -1,0 +1,87 @@
+id: qa-first-time-booker
+difficulty: Medium
+minutes: 20
+topic: Aggregation
+tables:
+- bookings
+ordered: false
+title:
+  vi: Khách mới của từng khu nghỉ dưỡng
+  en: Khách mới của từng khu nghỉ dưỡng
+prompt:
+  vi: Theo từng resort, đếm khách có lần đặt đầu tiên tại chính resort đó trong tháng 6/2025. Dữ liệu chỉ gồm lượt
+    đặt hợp lệ. Chỉ trả resort có khách mới.
+  en: Theo từng resort, đếm khách có lần đặt đầu tiên tại chính resort đó trong tháng 6/2025. Dữ liệu chỉ gồm lượt
+    đặt hợp lệ. Chỉ trả resort có khách mới.
+brief:
+  vi:
+    goal:
+    - Theo từng resort, đếm khách có lần đặt đầu tiên tại chính resort đó trong tháng 6/2025. Dữ liệu chỉ gồm lượt
+      đặt hợp lệ. Chỉ trả resort có khách mới.
+    returns: &id001
+    - column: resort_id
+      description: Khu nghỉ dưỡng
+    - column: new_guests
+      description: Số khách mới
+    rules:
+    - Thứ tự dòng có thể tùy ý. Tên và thứ tự cột phải đúng như mô tả.
+  en:
+    goal:
+    - Theo từng resort, đếm khách có lần đặt đầu tiên tại chính resort đó trong tháng 6/2025. Dữ liệu chỉ gồm lượt
+      đặt hợp lệ. Chỉ trả resort có khách mới.
+    returns: *id001
+    rules:
+    - Any row order. Thứ tự dòng có thể tùy ý. Tên và thứ tự cột phải đúng như mô tả.
+data:
+  bookings:
+    columns: &id004
+    - - resort_id
+      - INTEGER
+    - - guest_id
+      - INTEGER
+    - - booked_on
+      - DATE
+    rows:
+    - - 1
+      - 3
+      - '2025-05-31'
+    - - 1
+      - 3
+      - '2025-06-04'
+    - - 2
+      - 3
+      - '2025-06-01'
+    - - 2
+      - 4
+      - '2025-06-30'
+    - - 2
+      - 4
+      - '2025-06-30'
+solution: |-
+  WITH firsts AS (
+   SELECT resort_id, guest_id, MIN(booked_on) AS first_day FROM bookings GROUP BY resort_id, guest_id
+  ) SELECT resort_id, COUNT(*) AS new_guests FROM firsts
+  WHERE first_day >= '2025-06-01' AND first_day < '2025-07-01' GROUP BY resort_id
+hints:
+  vi: &id002
+  - Chốt phạm vi của “lần đầu”.
+  en: *id002
+explanation:
+  vi: &id003
+  - Chốt phạm vi của “lần đầu”. Nếu xét riêng từng khu nghỉ dưỡng, lấy ngày đặt hợp lệ sớm nhất theo cặp khách,
+    khu nghỉ dưỡng trên toàn bộ lịch sử. Sau đó mới lọc những lần đầu rơi vào kỳ báo cáo và đếm khách theo khu.
+  - Nếu lọc dữ liệu tháng 6 trước rồi mới tìm lần đầu, khách đã đặt tháng 5 sẽ bị đếm nhầm. Nếu chỉ xét lần đầu
+    trên toàn nền tảng, phân nhóm theo khách và giữ thông tin khu nghỉ dưỡng của lượt đặt đầu tiên.
+  en: *id003
+tests:
+- name: no first booking in June
+  data:
+    bookings:
+      columns: *id004
+      rows:
+      - - 1
+        - 1
+        - '2025-07-01'
+      - - 2
+        - 2
+        - '2025-05-02'

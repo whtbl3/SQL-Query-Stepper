@@ -1,0 +1,102 @@
+id: qa-resort-peak-season
+difficulty: Medium
+minutes: 20
+topic: Aggregation
+tables:
+- inventory
+ordered: false
+title:
+  vi: Mùa có công suất phòng cao nhất
+  en: Mùa có công suất phòng cao nhất
+prompt:
+  vi: Mỗi dòng thể hiện một ngày của resort, với số đêm phòng đã dùng và có thể bán. Gộp theo mùa rồi lấy mùa có
+    tỷ lệ sử dụng cao nhất của mỗi resort. Bỏ mùa có tổng sức chứa bằng 0 và giữ đồng hạng.
+  en: Mỗi dòng thể hiện một ngày của resort, với số đêm phòng đã dùng và có thể bán. Gộp theo mùa rồi lấy mùa có
+    tỷ lệ sử dụng cao nhất của mỗi resort. Bỏ mùa có tổng sức chứa bằng 0 và giữ đồng hạng.
+brief:
+  vi:
+    goal:
+    - Mỗi dòng thể hiện một ngày của resort, với số đêm phòng đã dùng và có thể bán. Gộp theo mùa rồi lấy mùa có
+      tỷ lệ sử dụng cao nhất của mỗi resort. Bỏ mùa có tổng sức chứa bằng 0 và giữ đồng hạng.
+    returns: &id001
+    - column: resort_id
+      description: Khu nghỉ dưỡng
+    - column: season
+      description: Mùa cao điểm
+    rules:
+    - Thứ tự dòng có thể tùy ý. Tên và thứ tự cột phải đúng như mô tả.
+  en:
+    goal:
+    - Mỗi dòng thể hiện một ngày của resort, với số đêm phòng đã dùng và có thể bán. Gộp theo mùa rồi lấy mùa có
+      tỷ lệ sử dụng cao nhất của mỗi resort. Bỏ mùa có tổng sức chứa bằng 0 và giữ đồng hạng.
+    returns: *id001
+    rules:
+    - Any row order. Thứ tự dòng có thể tùy ý. Tên và thứ tự cột phải đúng như mô tả.
+data:
+  inventory:
+    columns: &id004
+    - - resort_id
+      - INTEGER
+    - - season
+      - VARCHAR
+    - - occupied
+      - INTEGER
+    - - capacity
+      - INTEGER
+    rows:
+    - - 1
+      - dry
+      - 2
+      - 2
+    - - 1
+      - dry
+      - 0
+      - 8
+    - - 1
+      - wet
+      - 3
+      - 5
+    - - 2
+      - dry
+      - 0
+      - 0
+    - - 2
+      - wet
+      - 1
+      - 2
+solution: |-
+  WITH rates AS (
+   SELECT resort_id, season, 1.0 * SUM(occupied) / SUM(capacity) AS rate
+   FROM inventory GROUP BY resort_id, season HAVING SUM(capacity) > 0
+  ), ranked AS (
+   SELECT resort_id, season, DENSE_RANK() OVER (PARTITION BY resort_id ORDER BY rate DESC) AS pos FROM rates
+  ) SELECT resort_id, season FROM ranked WHERE pos = 1
+hints:
+  vi: &id002
+  - Nếu mục tiêu là bố trí nhân sự phục vụ khách đang lưu trú, hãy đếm số đêm phòng thực sự có khách.
+  en: *id002
+explanation:
+  vi: &id003
+  - Nếu mục tiêu là bố trí nhân sự phục vụ khách đang lưu trú, hãy đếm số đêm phòng thực sự có khách. Phân bổ mỗi
+    lượt ở vào các ngày từ ngày nhận phòng đến trước ngày trả phòng, rồi gộp theo mùa địa phương.
+  - Một lượt ở từ 31/5 đến 2/6 đóng góp một đêm cho tháng 5 và một đêm cho tháng 6. Nếu so mức sử dụng giữa các
+    mùa có độ dài khác nhau, chia số đêm phòng có khách cho tổng số đêm phòng có thể bán.
+  en: *id003
+tests:
+- name: two peak seasons
+  data:
+    inventory:
+      columns: *id004
+      rows:
+      - - 1
+        - muaxuan
+        - 2
+        - 4
+      - - 1
+        - muahe
+        - 3
+        - 6
+      - - 2
+        - muathu
+        - 0
+        - 0

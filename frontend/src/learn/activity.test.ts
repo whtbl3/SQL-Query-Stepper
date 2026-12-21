@@ -3,16 +3,17 @@ import { dayOf, recordDays, streakOf, xpOf } from "./activity";
 import { emptyProgress } from "./progress";
 
 describe("activity (spec 043)", () => {
-  it("earns 10 XP a lesson step, 30 a chapter quiz or practice; exercises and skips none", () => {
+  it("earns 10 XP a lesson step; exercises and skips none; a removed unit none", () => {
+    // Chapter quiz and practice units were removed from SQL, so only lesson steps earn XP here.
     const progress = {
       ...emptyProgress(),
-      done: ["basic-09/learn", "basic-09/quiz", "basic-09/practice", "advanced-05/quiz"],
+      done: ["basic-09/learn", "basic-09/quiz", "basic-09/practice"],
       skipped: ["basic-05/quiz"],
     };
-    expect(xpOf(progress)).toBe(10 + 10 + 10 + 30);
+    expect(xpOf(progress)).toBe(10 + 10 + 10);
     // A solved exercise is part of its practice step, not more XP.
-    expect(xpOf({ ...progress, done: [...progress.done, "basic-09/practice-1"] })).toBe(60);
-    expect(xpOf({ ...emptyProgress(), done: ["advanced-48/practice"] })).toBe(30);
+    expect(xpOf({ ...progress, done: [...progress.done, "basic-09/practice-1"] })).toBe(30);
+    expect(xpOf({ ...emptyProgress(), done: ["advanced-48/practice"] })).toBe(0);
     expect(xpOf(emptyProgress())).toBe(0);
   });
 

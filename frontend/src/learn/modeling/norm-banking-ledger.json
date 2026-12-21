@@ -422,5 +422,22 @@
       "Design supports immutable entries with reversal transactions for corrections",
       "Transactions include a total amount for quick reporting"
     ]
+  },
+  "fair": {
+    "columns": [
+      ["name", "email"],
+      ["account_type"],
+      ["description", "created_at"],
+      ["amount", "entry_type"]
+    ],
+    "relationships": [0, 1, 2],
+    "concepts": {
+      "bq1": ["journal_entries.amount", "journal_entries.entry_type", "journal_entries.account_id"],
+      "bq2": ["transactions.created_at", "accounts.account_type", "journal_entries.amount"],
+      "bq3": ["customers.customer_id", "accounts.account_id", "journal_entries.amount"],
+      "bq4": ["transactions.amount", "transactions.created_at"],
+      "bq5": ["journal_entries.entry_type", "journal_entries.amount"]
+    },
+    "linked": true
   }
 }

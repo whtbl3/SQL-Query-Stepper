@@ -516,5 +516,31 @@
       "Fact table stores the exchange rate used at time of conversion for audit trail",
       "Accounts include account_type for financial statement classification (BS vs. IS)"
     ]
+  },
+  "fair": {
+    "columns": [
+      ["amount_local", "amount_reporting"],
+      ["account_name", "account_category"],
+      ["currency_code", "currency_name"],
+      ["entity_name"],
+      ["rate", "rate_type"]
+    ],
+    "relationships": [0, 1, 2, 3],
+    "concepts": {
+      "bq1": [
+        "fact_transactions.amount_local",
+        "fact_transactions.amount_reporting",
+        "dim_entities.entity_name"
+      ],
+      "bq2": [
+        "exchange_rates.rate",
+        "fact_transactions.amount_local",
+        "dim_currencies.currency_code"
+      ],
+      "bq3": ["fact_transactions.amount_reporting", "dim_accounts.account_category"],
+      "bq4": ["fact_transactions.amount_reporting", "dim_accounts.account_type", "dim_dates.month"],
+      "bq5": ["fact_transactions.amount_local", "exchange_rates.rate", "dim_dates.year"]
+    },
+    "linked": true
   }
 }

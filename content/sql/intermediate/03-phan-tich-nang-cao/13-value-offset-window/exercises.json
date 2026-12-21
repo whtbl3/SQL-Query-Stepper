@@ -13,7 +13,10 @@
       ],
       "starter_code": "SELECT product_id, unit_price\nFROM products\nWHERE product_id BETWEEN 1 AND 5\nORDER BY product_id;",
       "hints": [
-        "LAG nhìn dòng trước theo thứ tự trong OVER."
+        "Xác định mỗi dòng kết quả đại diện điều gì. Kiểm tra product_id, unit_price, previous_price được tính đúng ở cấp đó.",
+        "Đánh dấu dòng đầu và cuối trong mỗi nhóm dữ liệu trước khi điền biểu thức cửa sổ.",
+        "LAG nhìn dòng trước theo thứ tự trong OVER.",
+        "SELECT product_id, unit_price, ... AS previous_price FROM products WHERE ... ORDER BY ..."
       ],
       "validation": {
         "mode": "result"
@@ -31,7 +34,10 @@
       ],
       "starter_code": "SELECT product_id, unit_price\nFROM products\nWHERE product_id BETWEEN 1 AND 5\nORDER BY product_id;",
       "hints": [
-        "LEAD nhìn dòng sau; cuối partition trả NULL."
+        "Xác định mỗi dòng kết quả đại diện điều gì. Kiểm tra product_id, unit_price, next_price được tính đúng ở cấp đó.",
+        "Đánh dấu dòng đầu và cuối trong mỗi nhóm dữ liệu trước khi điền biểu thức cửa sổ.",
+        "LEAD nhìn dòng sau; cuối partition trả NULL.",
+        "SELECT product_id, unit_price, ... AS next_price FROM products WHERE ... ORDER BY ..."
       ],
       "validation": {
         "mode": "result"

@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="337" viewBox="0 40 640 337" role="img" aria-labelledby="title description">
+<title id="title">fact_order_lines → dim_date / dim_product</title>
+<desc id="description">One row per sold line. The date supplies month and the product supplies category.</desc>
+<defs><marker id="arrow" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0 0 L9 4.5 L0 9" fill="var(--diagram-kept)"/></marker></defs>
+<style>text{font-family:system-ui,-apple-system,Segoe UI,sans-serif;fill:var(--diagram-ink);font-size:21px}.mono{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:19px;font-variant-numeric:tabular-nums}:root{--diagram-ink:#292519;--diagram-muted:#5d5642;--diagram-kept:#236548;--diagram-related:#635080;--diagram-removed:#924940;--diagram-line:#e0d6bd;--diagram-surface:#fcf9f0;--diagram-header:#efe8d6;--diagram-kept-surface:#e6eadc;--diagram-related-surface:#ede7f1;--diagram-removed-surface:#f5e6df;--diagram-overlap:#b3c9b6;--diagram-outline:#637d70;}@media (prefers-color-scheme:dark){:root{--diagram-ink:#ecf2f1;--diagram-muted:#a2b9bc;--diagram-kept:#a7d5bf;--diagram-related:#c9b7e7;--diagram-removed:#e9a6a7;--diagram-line:#3b5f69;--diagram-surface:#264149;--diagram-header:#2e4c55;--diagram-kept-surface:#304c46;--diagram-related-surface:#3d4358;--diagram-removed-surface:#4e4046;--diagram-overlap:#638779;--diagram-outline:#91b3ad;}}</style>
+<rect x="157" y="60" width="326" height="129" rx="12" fill="var(--diagram-surface)" stroke="var(--diagram-line)" stroke-width="1.5"/>
+<rect x="157" y="60" width="326" height="37" rx="8" fill="var(--diagram-header)" stroke="none" stroke-width="1.5"/>
+<text id="label-1" x="172" y="85" class="mono" style="font-size:19px;fill:var(--diagram-kept);font-weight:650">fact_order_lines</text>
+<text id="label-2" x="172" y="120" class="mono" style="font-size:17px;fill:var(--diagram-ink);font-weight:400">PK  (order_id, line_no)</text>
+<text id="label-3" x="172" y="146" class="mono" style="font-size:17px;fill:var(--diagram-ink);font-weight:400">FK  sale_date, product_id</text>
+<text id="label-4" x="172" y="172" class="mono" style="font-size:17px;fill:var(--diagram-ink);font-weight:400">    qty, line_amount</text>
+<rect x="24" y="262" width="258" height="103" rx="12" fill="var(--diagram-surface)" stroke="var(--diagram-line)" stroke-width="1.5"/>
+<rect x="24" y="262" width="258" height="37" rx="8" fill="var(--diagram-header)" stroke="none" stroke-width="1.5"/>
+<text id="label-5" x="39" y="287" class="mono" style="font-size:19px;fill:var(--diagram-kept);font-weight:650">dim_date</text>
+<text id="label-6" x="39" y="322" class="mono" style="font-size:17px;fill:var(--diagram-ink);font-weight:400">PK  sale_date</text>
+<text id="label-7" x="39" y="348" class="mono" style="font-size:17px;fill:var(--diagram-ink);font-weight:400">    sale_month</text>
+<rect x="358" y="262" width="258" height="103" rx="12" fill="var(--diagram-surface)" stroke="var(--diagram-line)" stroke-width="1.5"/>
+<rect x="358" y="262" width="258" height="37" rx="8" fill="var(--diagram-header)" stroke="none" stroke-width="1.5"/>
+<text id="label-8" x="373" y="287" class="mono" style="font-size:19px;fill:var(--diagram-kept);font-weight:650">dim_product</text>
+<text id="label-9" x="373" y="322" class="mono" style="font-size:17px;fill:var(--diagram-ink);font-weight:400">PK  product_id</text>
+<text id="label-10" x="373" y="348" class="mono" style="font-size:17px;fill:var(--diagram-ink);font-weight:400">    category_name</text>
+<path d="M230 192 L152 258" fill="none" stroke="var(--diagram-kept)" stroke-width="2" marker-end="url(#arrow)"/>
+<path d="M407 192 L488 258" fill="none" stroke="var(--diagram-kept)" stroke-width="2" marker-end="url(#arrow)"/>
+<text id="label-11" x="29" y="234" class="mono" style="font-size:15px;fill:var(--diagram-muted);font-weight:400">sale_date</text>
+<text id="label-12" x="499" y="234" class="mono" style="font-size:15px;fill:var(--diagram-muted);font-weight:400">product_id</text>
+</svg>

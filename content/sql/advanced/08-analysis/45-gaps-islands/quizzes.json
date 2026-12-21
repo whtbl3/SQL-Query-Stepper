@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "sql-advanced-gaps-islands-q1",
+      "type": "multiple_choice",
+      "prompt": "Vì sao loại ngày trùng trước ROW_NUMBER khi đo chuỗi theo ngày?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Để hai bản ghi cùng ngày chỉ chiếm một vị trí"
+        },
+        {
+          "id": "b",
+          "text": "Để mọi khoảng trống trở thành ngày liền nhau"
+        },
+        {
+          "id": "c",
+          "text": "Để báo cáo đếm tổng số sự kiện"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    }
+  ]
+}

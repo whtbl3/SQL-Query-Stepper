@@ -2,7 +2,7 @@ import { type ReactNode, useId, useMemo, useRef, useState } from "react";
 import { KindIcon } from "../KindIcon";
 import { type ColumnKind, columnKind } from "../format";
 import type { Cell, ExpectedOutput, QueryResult } from "./adapters";
-import { type RowDifference, compareResults } from "./resultComparison";
+import { type RowDifference, cellText, compareResults } from "./resultComparison";
 
 const ROW_LABEL: Record<RowDifference, string> = {
   same: "",
@@ -153,7 +153,7 @@ function ResultPane({
                             : undefined
                     }
                   >
-                    {cell === null ? <span className="null">NULL</span> : String(cell)}
+                    {cell === null ? <span className="null">NULL</span> : cellText(cell)}
                   </td>
                 ))}
                 {showDifferences && (

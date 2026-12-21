@@ -1,0 +1,1090 @@
+{
+ "schema_version": 1,
+ "cases": {
+  "dl-sql-histogram-tweets": {
+   "title": "Biểu đồ phân bố số tweet"
+  },
+  "dl-matching-skills": {
+   "title": "Kỹ năng Data Science"
+  },
+  "dl-sql-page-with-no-likes": {
+   "title": "Trang không có lượt thích"
+  },
+  "dl-tesla-unfinished-parts": {
+   "title": "Bộ phận chưa hoàn thành"
+  },
+  "dl-laptop-mobile-viewership": {
+   "title": "Lượt xem: laptop và di động"
+  },
+  "dl-sql-average-post-hiatus-1": {
+   "title": "Khoảng nghỉ giữa các bài đăng (Phần 1)"
+  },
+  "dl-teams-power-users": {
+   "title": "Người dùng Teams tích cực nhất"
+  },
+  "dl-duplicate-job-listings": {
+   "title": "Tin tuyển dụng trùng lặp"
+  },
+  "dl-completed-trades": {
+   "title": "Thành phố có giao dịch hoàn tất"
+  },
+  "dl-sql-avg-review-ratings": {
+   "title": "Điểm đánh giá trung bình"
+  },
+  "dl-sql-well-paid-employees": {
+   "title": "Nhân viên lương cao hơn quản lý"
+  },
+  "dl-final-account-balance": {
+   "title": "Số dư cuối cùng của tài khoản"
+  },
+  "dl-click-through-rate": {
+   "title": "Tỷ lệ nhấp chuột của ứng dụng (CTR)"
+  },
+  "dl-second-day-confirmation": {
+   "title": "Xác nhận vào ngày thứ hai"
+  },
+  "dl-sql-ibm-db2-product-analytics": {
+   "title": "Phân tích sản phẩm IBM db2"
+  },
+  "dl-cards-issued-difference": {
+   "title": "Chênh lệch số thẻ phát hành"
+  },
+  "dl-alibaba-compressed-mean": {
+   "title": "Trung bình từ dữ liệu nén"
+  },
+  "dl-top-profitable-drugs": {
+   "title": "Phân tích hiệu thuốc (Phần 1)"
+  },
+  "dl-non-profitable-drugs": {
+   "title": "Phân tích hiệu thuốc (Phần 2)"
+  },
+  "dl-total-drugs-sales": {
+   "title": "Phân tích hiệu thuốc (Phần 3)"
+  },
+  "dl-frequent-callers": {
+   "title": "Phân tích hỗ trợ bệnh nhân (Phần 1)"
+  },
+  "dl-sql-third-transaction": {
+   "title": "Giao dịch thứ ba của người dùng"
+  },
+  "dl-sql-second-highest-salary": {
+   "title": "Mức lương cao thứ hai"
+  },
+  "dl-time-spent-snaps": {
+   "title": "Gửi và mở snap"
+  },
+  "dl-rolling-average-tweets": {
+   "title": "Trung bình trượt số tweet"
+  },
+  "dl-sql-highest-grossing": {
+   "title": "Sản phẩm có doanh thu cao nhất"
+  },
+  "dl-sql-top-three-salaries": {
+   "title": "Ba mức lương cao nhất"
+  },
+  "dl-signup-confirmation-rate": {
+   "title": "Tỷ lệ kích hoạt sau đăng ký"
+  },
+  "dl-spotify-streaming-history": {
+   "title": "Lịch sử nghe nhạc Spotify"
+  },
+  "dl-supercloud-customer": {
+   "title": "Khách hàng Supercloud"
+  },
+  "dl-odd-even-measurements": {
+   "title": "Số đo ở vị trí lẻ và chẵn"
+  },
+  "dl-sql-swapped-food-delivery": {
+   "title": "Đơn giao đồ ăn bị hoán đổi"
+  },
+  "dl-sql-bloomberg-stock-min-max-1": {
+   "title": "Cổ phiếu FAANG: cao nhất và thấp nhất (Phần 1)"
+  },
+  "dl-best-selling-products": {
+   "title": "Sản phẩm bán chạy nhất"
+  },
+  "dl-amazon-shopping-spree": {
+   "title": "Chuỗi ngày mua sắm của người dùng"
+  },
+  "dl-histogram-users-purchases": {
+   "title": "Biểu đồ phân bố người dùng và lượt mua"
+  },
+  "dl-alibaba-compressed-mode": {
+   "title": "Yếu vị từ dữ liệu nén"
+  },
+  "dl-card-launch-success": {
+   "title": "Thành công khi ra mắt thẻ"
+  },
+  "dl-international-call-percentage": {
+   "title": "Tỷ lệ cuộc gọi quốc tế"
+  },
+  "dl-uncategorized-calls-percentage": {
+   "title": "Phân tích hỗ trợ bệnh nhân (Phần 2)"
+  },
+  "dl-user-retention": {
+   "title": "Giữ chân người dùng hoạt động"
+  },
+  "dl-yoy-growth-rate": {
+   "title": "Tốc độ tăng trưởng theo năm"
+  },
+  "dl-prime-warehouse-storage": {
+   "title": "Tối đa hoá hàng Prime trong kho"
+  },
+  "dl-median-search-freq": {
+   "title": "Trung vị tần suất tìm kiếm Google"
+  },
+  "dl-updated-status": {
+   "title": "Trạng thái nhà quảng cáo"
+  },
+  "dl-consecutive-filing-years": {
+   "title": "Số năm khai thuế liên tiếp"
+  },
+  "dl-marketing-touch-streak": {
+   "title": "Chuỗi tuần tương tác marketing"
+  },
+  "dl-pizzas-topping-cost": {
+   "title": "Pizza 3 topping"
+  },
+  "dl-patient-call-history": {
+   "title": "Phân tích hỗ trợ bệnh nhân (Phần 3)"
+  },
+  "dl-long-calls-growth": {
+   "title": "Phân tích hỗ trợ bệnh nhân (Phần 4)"
+  },
+  "dl-repeated-payments": {
+   "title": "Thanh toán bị lặp"
+  },
+  "dl-reactivated-users": {
+   "title": "Người dùng quay lại"
+  },
+  "dl-senior-managers-reportees": {
+   "title": "Quản lý cấp cao"
+  },
+  "dl-total-utilization-time": {
+   "title": "Thời gian vận hành máy chủ"
+  },
+  "sp-agg-01": {
+   "title": "Báo cáo thu chi theo tháng",
+   "pattern": "GROUP BY + SUM có điều kiện, rồi tổng luỹ kế trên các nhóm"
+  },
+  "sp-agg-02": {
+   "title": "Nhà cung cấp hay giao trễ",
+   "pattern": "GROUP BY + HAVING trên hai hàm tổng hợp"
+  },
+  "sp-agg-03": {
+   "title": "Số sách và thống kê giá theo thể loại",
+   "pattern": "LEFT JOIN + hàm tổng hợp + COALESCE (nhóm không có dòng)"
+  },
+  "sp-agg-04": {
+   "title": "Bàn thắng và thẻ phạt của mỗi đội",
+   "pattern": "Tổng hợp qua hai phép nối một-nhiều (bẫy nhân dòng)"
+  },
+  "sp-agg-05": {
+   "title": "Sản phẩm đắt hơn mức trung bình danh mục",
+   "pattern": "Tổng hợp dưới dạng cửa sổ (AVG OVER PARTITION), rồi lọc"
+  },
+  "sp-agg-06": {
+   "title": "Hạng chi tiêu của khách hàng",
+   "pattern": "CASE trên kết quả tổng hợp"
+  },
+  "sp-agg-07": {
+   "title": "Tóm tắt các vấn đề cần xử lý",
+   "pattern": "UNION ALL các số đếm từ nhiều bảng + tỷ lệ trên tổng"
+  },
+  "sp-agg-08": {
+   "title": "COUNT và AVG với đánh giá NULL",
+   "pattern": "COUNT(*) so với COUNT(col), AVG bỏ qua NULL so với COALESCE"
+  },
+  "sp-agg-09": {
+   "title": "Báo cáo doanh số có tổng phụ: vùng > tỉnh > cửa hàng",
+   "pattern": "GROUP BY ROLLUP + GROUPING() để gắn nhãn dòng tổng phụ và xếp chúng sau các dòng chi tiết"
+  },
+  "sp-agg-10": {
+   "title": "Đơn hàng khớp chính xác một combo",
+   "pattern": "Chia quan hệ chính xác: JOIN theo món, rồi HAVING số khớp = cỡ tập món của đơn = cỡ tập món của combo"
+  },
+  "sp-antijoin-01": {
+   "title": "Khách hàng chưa có đơn hoàn tất",
+   "pattern": "Anti-join (NOT EXISTS thay cho NOT IN khi có NULL)"
+  },
+  "sp-antijoin-02": {
+   "title": "Khách đã mua mọi sản phẩm Electronics",
+   "pattern": "Chia quan hệ (HAVING COUNT DISTINCT = tổng)"
+  },
+  "sp-antijoin-03": {
+   "title": "Khách hàng đã ngừng mua",
+   "pattern": "EXISTS và NOT EXISTS trên cùng một bảng"
+  },
+  "sp-antijoin-04": {
+   "title": "Cặp cửa hàng–tháng không có giao dịch bán nào",
+   "pattern": "Anti-join với lưới được sinh ra: cửa hàng CROSS JOIN tháng + NOT EXISTS (có giao dịch bán trong ô đó)"
+  },
+  "sp-antijoin-05": {
+   "title": "Lead nhận bản tin chưa thành khách (NOT EXISTS và EXCEPT)",
+   "pattern": "Anti-join giữ nguyên cả dòng, bản trùng và khoá NULL: NOT EXISTS, không dùng EXCEPT"
+  },
+  "sp-churn-01": {
+   "title": "Trạng thái khách hàng tại ngày chốt",
+   "pattern": "Churn: LEFT JOIN với bộ lọc trong ON + MAX(date) + CASE theo số ngày không hoạt động"
+  },
+  "sp-churn-02": {
+   "title": "Tỷ lệ rời bỏ hàng tháng của dịch vụ thuê bao",
+   "pattern": "Churn: trục tháng (generate_series) + điều kiện khoảng \"đang hoạt động vào ngày d\" + COUNT FILTER"
+  },
+  "sp-churn-03": {
+   "title": "Khách quay lại sau từ 2 tháng im lặng",
+   "pattern": "Churn: các tháng hoạt động khác nhau -> số thứ tự tháng (năm*12+tháng) -> LAG -> lọc theo khoảng cách"
+  },
+  "sp-churn-04": {
+   "title": "new / retained / resurrected / churned theo người dùng và tháng",
+   "pattern": "Churn: trục lịch (người dùng x mọi tháng) + LAG(cờ hoạt động) + CASE"
+  },
+  "sp-churn-05": {
+   "title": "Kế toán tăng trưởng và quick ratio",
+   "pattern": "Churn: trục theo từng người dùng từ tháng đầu (lịch sử trước kỳ báo cáo) + trạng thái + COUNT FILTER hàng tháng"
+  },
+  "sp-churn-06": {
+   "title": "Tỷ lệ giữ chân doanh thu ròng và gộp (NRR / GRR)",
+   "pattern": "Churn: MRR theo từng khách-tháng (cộng các dòng chi tiết trước) + LEFT JOIN gốc với đích + tách bằng CASE"
+  },
+  "sp-cohort-01": {
+   "title": "Giữ chân theo cohort hàng tháng",
+   "pattern": "Cohort: MIN() OVER + độ lệch tháng + FIRST_VALUE"
+  },
+  "sp-cohort-02": {
+   "title": "Chấm điểm RFM",
+   "pattern": "RFM: GROUP BY + ngày chốt cố định + NTILE"
+  },
+  "sp-cohort-03": {
+   "title": "Giữ chân theo tháng đăng ký",
+   "pattern": "Cohort / giữ chân với bảng người dùng riêng"
+  },
+  "sp-cohort-04": {
+   "title": "Tỷ lệ mua lại trong 30 ngày",
+   "pattern": "Chỉ số cohort với ROW_NUMBER (đơn thứ 1 và thứ 2 của mỗi khách)"
+  },
+  "sp-cohort-05": {
+   "title": "Nhãn phân khúc RFM",
+   "pattern": "RFM: điểm NTILE + nhãn CASE (nhánh cụ thể đặt trước)"
+  },
+  "sp-cohort-06": {
+   "title": "RFM với ngưỡng cố định",
+   "pattern": "RFM: LEFT JOIN từ customers + ngưỡng CASE thay cho NTILE"
+  },
+  "sp-cohort-07": {
+   "title": "Tỷ trọng doanh thu theo phân khúc RFM",
+   "pattern": "RFM: nhãn CASE + LEFT JOIN danh sách phân khúc cố định + SUM(SUM()) OVER"
+  },
+  "sp-cohort-08": {
+   "title": "Chuyển dịch phân khúc RFM giữa hai thời điểm",
+   "pattern": "RFM: CROSS JOIN các ngày snapshot + LEFT JOIN + tổng hợp có điều kiện"
+  },
+  "sp-dp-01": {
+   "title": "Nước mưa đọng giữa các bậc ruộng",
+   "pattern": "DP với cửa sổ: water(i) = LEAST(độ cao lớn nhất bên trái, độ cao lớn nhất bên phải) - height(i)"
+  },
+  "sp-dp-02": {
+   "title": "Đoạn ngày liên tiếp lãi nhất (mảng con lớn nhất)",
+   "pattern": "DP / Kadane trong SQL: tổng tiền tố, tốt nhất = max theo j của (prefix_j - tiền tố nhỏ nhất trước đó)"
+  },
+  "sp-dp-03": {
+   "title": "Ngày khuyến mãi tốt nhất, không bao giờ hai ngày liền (house robber)",
+   "pattern": "DP với CTE đệ quy: duyệt các dòng theo thứ tự, mang theo (tốt nhất đến nay, tốt nhất lùi một bước)"
+  },
+  "sp-dp-04": {
+   "title": "Ít voucher nhất để trả đúng một số tiền (đổi tiền xu)",
+   "pattern": "DP dạng BFS với CTE đệ quy: trạng thái (số tiền đạt được, số voucher đã dùng), UNION loại trùng, MIN ở cuối"
+  },
+  "sp-dp-05": {
+   "title": "Xếp hàng giá trị nhất (cái túi 0/1)",
+   "pattern": "DP / tìm kiếm với CTE đệ quy: mỗi món một bước, rẽ nhánh lấy / bỏ, cắt theo sức chứa"
+  },
+  "sp-fifo-01": {
+   "title": "Giá trị tồn kho theo FIFO",
+   "pattern": "FIFO: SUM(qty) luỹ kế của các lô (cũ nhất trước) - tổng đã bán -> phần còn lại của mỗi lô"
+  },
+  "sp-fifo-02": {
+   "title": "Áp thanh toán vào hoá đơn cũ nhất trước",
+   "pattern": "FIFO: SUM(amount) luỹ kế của hoá đơn theo khách so với tổng đã trả -> phần đã trả của mỗi hoá đơn"
+  },
+  "sp-fifo-03": {
+   "title": "Giá vốn hàng bán của từng đơn theo FIFO",
+   "pattern": "FIFO: mỗi đơn bán và mỗi lô là một khoảng vị trí đơn vị (SUM luỹ kế) -> nối các khoảng chồng lấn"
+  },
+  "sp-funnel-01": {
+   "title": "Phễu onboarding 4 bước nghiêm ngặt",
+   "pattern": "Cờ theo người dùng (BOOL_OR) rồi đếm có điều kiện"
+  },
+  "sp-funnel-02": {
+   "title": "Đường đi 3 trang phổ biến nhất",
+   "pattern": "LEAD để tạo n-gram trên các sự kiện có thứ tự"
+  },
+  "sp-gaps-01": {
+   "title": "Số ngày giữa các lần mua của từng khách",
+   "pattern": "Gaps: các ngày mua DISTINCT -> LAG -> MIN / AVG / MAX theo khách"
+  },
+  "sp-gaps-02": {
+   "title": "Khoảng im lặng dài nhất, kể cả khoảng còn đang mở",
+   "pattern": "Gaps: LEAD(date, 1, ngày chốt) + ROW_NUMBER lấy top-1 theo khách"
+  },
+  "sp-gaps-03": {
+   "title": "Phân bố các khoảng cách theo nhóm",
+   "pattern": "Gaps: khoảng cách LAG + bảng nhóm (VALUES) nối theo khoảng LEFT JOIN + tỷ lệ trên tổng"
+  },
+  "sp-gaps-04": {
+   "title": "Vắng mặt lâu bất thường so với nhịp của chính khách",
+   "pattern": "Gaps: khoảng cách LAG -> PERCENTILE_CONT(0.5) WITHIN GROUP theo khách -> so với số ngày kể từ lần cuối"
+  },
+  "sp-gaps-05": {
+   "title": "Thời gian đến lần mua thứ hai theo kênh thu hút",
+   "pattern": "Gaps: ROW_NUMBER trên các ngày khác nhau -> ngày thứ 1/2 của mỗi khách -> AVG và PERCENTILE_CONT theo nhóm"
+  },
+  "sp-graph-01": {
+   "title": "\"Những người bạn có thể biết\" (bạn của bạn)",
+   "pattern": "Đồ thị: cạnh vô hướng -> hai chiều bằng UNION -> self-join 2 bước -> loại chính mình và bạn trực tiếp"
+  },
+  "sp-graph-02": {
+   "title": "Ít trạm nhất từ Ben Thanh (BFS)",
+   "pattern": "Đồ thị: CTE đệ quy đi theo các cạnh + mảng đường đi để chặn vòng lặp + MIN(hops) theo nút"
+  },
+  "sp-graph-03": {
+   "title": "Nhóm tài khoản liên kết (thành phần liên thông)",
+   "pattern": "Đồ thị: truy cập đệ quy với UNION (loại trùng để chặn vòng lặp) -> id thành phần = MIN(id đến được)"
+  },
+  "sp-graph-04": {
+   "title": "Tài khoản trên vòng chuyển tiền tuần hoàn (phát hiện chu trình)",
+   "pattern": "Đồ thị: duyệt đệ quy từ mọi nút trên cạnh có hướng, mảng đường đi, dừng khi quay lại điểm xuất phát"
+  },
+  "sp-graph-05": {
+   "title": "Thứ tự học các môn có môn tiên quyết (cấp topo)",
+   "pattern": "Đồ thị: đường đi dài nhất đệ quy từ các gốc của DAG -> MAX(độ sâu) theo nút"
+  },
+  "sp-intervals-01": {
+   "title": "Phòng khách sạn bị đặt trùng",
+   "pattern": "Khoảng thời gian: self-join với điều kiện chồng lấn a.start < b.end AND b.start < a.end, a.id < b.id"
+  },
+  "sp-intervals-02": {
+   "title": "Phân bổ giá trị hợp đồng qua các năm lịch",
+   "pattern": "Khoảng thời gian: LATERAL generate_series các năm + cắt bằng GREATEST / LEAST + tỷ lệ số ngày"
+  },
+  "sp-intervals-03": {
+   "title": "Gộp các đợt sự cố chồng lấn hoặc liền kề",
+   "pattern": "Khoảng thời gian: MAX(end) luỹ kế trên các dòng trước -> cờ nhóm mới -> SUM(cờ) làm id nhóm"
+  },
+  "sp-intervals-04": {
+   "title": "Số người xem lớp học trực tiếp đồng thời cao nhất",
+   "pattern": "Khoảng thời gian: sự kiện (+1 vào, -1 rời) -> thay đổi ròng theo mốc thời gian -> SUM luỹ kế -> max và thời điểm"
+  },
+  "sp-islands-01": {
+   "title": "Chuỗi tháng đặt hàng dài nhất",
+   "pattern": "Gaps & Islands (giá trị - ROW_NUMBER)"
+  },
+  "sp-islands-02": {
+   "title": "Chuỗi ngày đăng nhập dài nhất",
+   "pattern": "Gaps & Islands (giá trị - ROW_NUMBER)"
+  },
+  "sp-islands-03": {
+   "title": "Tìm số hoá đơn bị thiếu",
+   "pattern": "Gaps & Islands (LEAD)"
+  },
+  "sp-islands-04": {
+   "title": "Chuỗi hoạt động hiện tại",
+   "pattern": "Gaps & Islands (chọn đảo kết thúc ở ngày muộn nhất)"
+  },
+  "sp-islands-05": {
+   "title": "Các khối ngày làm việc liên tiếp",
+   "pattern": "Gaps & Islands (giá trị - ROW_NUMBER)"
+  },
+  "sp-ltv-01": {
+   "title": "LTV = AOV x tần suất mua x tuổi thọ, theo kênh",
+   "pattern": "LTV: tỷ số của các tổng (không phải trung bình của các tỷ số) + LEFT JOIN từ danh sách kênh + NULLIF"
+  },
+  "sp-ltv-02": {
+   "title": "Giá trị 90 ngày đầu, chỉ với khách đủ chín",
+   "pattern": "LTV: MIN(date) OVER theo khách + cửa sổ [đầu, đầu + 89] + lọc \"cửa sổ đầy đủ\""
+  },
+  "sp-ltv-03": {
+   "title": "Bao nhiêu doanh thu trọn đời đến trong tháng đầu",
+   "pattern": "LTV: tháng cohort + FILTER theo tháng cohort; tỷ số của các tổng và trung bình của các tỷ số"
+  },
+  "sp-ltv-04": {
+   "title": "LTV luỹ kế trên mỗi khách theo tuổi cohort",
+   "pattern": "LTV: trục cohort (cohort x mọi tháng đến cuối báo cáo) + LEFT JOIN doanh thu + SUM luỹ kế / quy mô cohort"
+  },
+  "sp-median-01": {
+   "title": "Giá trung bình và trung vị theo danh mục",
+   "pattern": "Trung vị: AVG + PERCENTILE_CONT + PERCENTILE_DISC trong một GROUP BY, CASE trên tỷ số của chúng"
+  },
+  "sp-median-02": {
+   "title": "Lương trung vị theo phòng ban, không dùng hàm PERCENTILE",
+   "pattern": "Trung vị: ROW_NUMBER + COUNT OVER -> giữ 1 hoặc 2 dòng giữa -> AVG"
+  },
+  "sp-median-03": {
+   "title": "Cỡ giỏ hàng trung vị từ bảng tần suất",
+   "pattern": "Trung vị: SUM(freq) OVER luỹ kế -> mỗi giá trị chiếm các vị trí (cum - freq + 1 .. cum) -> chọn vị trí giữa"
+  },
+  "sp-median-04": {
+   "title": "Trung vị trượt 5 dòng có tâm và trung bình trượt",
+   "pattern": "Trung vị: PERCENTILE_CONT không phải hàm cửa sổ -> ROW_NUMBER + LATERAL trên 5 dòng lân cận"
+  },
+  "sp-misc-01": {
+   "title": "Tổng luỹ kế và trung bình trượt 3 ngày",
+   "pattern": "Khung cửa sổ (ROWS BETWEEN)"
+  },
+  "sp-misc-02": {
+   "title": "Tỷ trọng sản phẩm trong danh mục",
+   "pattern": "GROUP BY + cửa sổ hai tầng: SUM(SUM()) OVER"
+  },
+  "sp-misc-03": {
+   "title": "Tăng trưởng theo tháng so với tháng trước",
+   "pattern": "Hàm cửa sổ LAG"
+  },
+  "sp-misc-04": {
+   "title": "Lương trung vị theo phòng ban",
+   "pattern": "Hàm tổng hợp có thứ tự (PERCENTILE_CONT) hoặc đếm dòng bằng cửa sổ"
+  },
+  "sp-misc-05": {
+   "title": "Doanh thu theo ngày kể cả ngày trống",
+   "pattern": "Sinh lịch (generate_series) + LEFT JOIN"
+  },
+  "sp-misc-06": {
+   "title": "Tăng trưởng theo năm cho từng quý",
+   "pattern": "Self join trên khoá đã dịch (không dùng LAG)"
+  },
+  "sp-misc-07": {
+   "title": "Mức giá có hiệu lực vào ngày đặt hàng (as-of join)",
+   "pattern": "As-of join: LEFT JOIN LATERAL (... valid_from <= order_date ORDER BY valid_from DESC LIMIT 1)"
+  },
+  "sp-misc-08": {
+   "title": "Chuyển trạng thái không hợp lệ của máy trạng thái đơn hàng",
+   "pattern": "Máy trạng thái: LAG(status) -> cặp (from, to) -> NOT EXISTS trong bảng chuyển tiếp được phép (an toàn với NULL)"
+  },
+  "sp-pivot-01": {
+   "title": "Pivot doanh thu theo quý",
+   "pattern": "Pivot bằng tổng hợp có điều kiện (FILTER / CASE)"
+  },
+  "sp-pivot-02": {
+   "title": "Số đơn theo trạng thái của mỗi khách",
+   "pattern": "Pivot bằng tổng hợp có điều kiện (COUNT FILTER)"
+  },
+  "sp-pivot-03": {
+   "title": "Unpivot điểm số thành các dòng",
+   "pattern": "Unpivot cột thành dòng (LATERAL VALUES / UNION ALL)"
+  },
+  "sp-recursive-01": {
+   "title": "Tổng ngân sách theo đơn vị tổ chức",
+   "pattern": "CTE đệ quy (các hậu duệ của mọi nút)"
+  },
+  "sp-recursive-02": {
+   "title": "Đường báo cáo và độ sâu",
+   "pattern": "CTE đệ quy (mang đường đi xuống cây)"
+  },
+  "sp-rfm-01": {
+   "title": "Chỉ số R, F, M thô cho một chuỗi tạp hoá",
+   "pattern": "RFM: một GROUP BY customer_id + ngày chốt cho trước"
+  },
+  "sp-rfm-02": {
+   "title": "Hạng thành viên Diamond / Gold / Standard",
+   "pattern": "RFM: cửa sổ thời gian + hoàn tiền đã tổng hợp trước + CASE với điều kiện AND"
+  },
+  "sp-rfm-03": {
+   "title": "Chấm điểm từ bảng ngưỡng",
+   "pattern": "RFM: LEFT JOIN không bằng nhau trên bảng khoảng (min <= value <= max, max NULL = không cận)"
+  },
+  "sp-rfm-04": {
+   "title": "Bao nhiêu phần trăm khách mang lại 80% doanh thu",
+   "pattern": "Pareto: SUM() OVER (ORDER BY ... EXCLUDE GROUP) + tổng hợp có điều kiện về một dòng"
+  },
+  "sp-rfm-05": {
+   "title": "Điểm ngũ phân vị với giá trị bằng nhau cùng điểm",
+   "pattern": "RFM: CUME_DIST (hoặc COUNT trên khung RANGE mặc định) thay cho NTILE"
+  },
+  "sp-rfm-06": {
+   "title": "Từ mã RFM đến phân khúc qua bảng quy tắc",
+   "pattern": "RFM: khớp regex với bảng quy tắc + chọn quy tắc tốt nhất (LATERAL ... LIMIT 1 / DISTINCT ON)"
+  },
+  "sp-selfjoin-01": {
+   "title": "Nhân viên lương cao hơn quản lý",
+   "pattern": "Self join"
+  },
+  "sp-selfjoin-02": {
+   "title": "Cặp sản phẩm cùng giá",
+   "pattern": "Self join (ghép mỗi dòng một lần với a.id < b.id)"
+  },
+  "sp-selfjoin-03": {
+   "title": "Ấm hơn ngày hôm trước",
+   "pattern": "Self join trên phép tính ngày"
+  },
+  "sp-sessions-01": {
+   "title": "Chia phiên các sự kiện theo khoảng không hoạt động",
+   "pattern": "Cờ khoảng cách LAG, SUM luỹ kế làm id phiên"
+  },
+  "sp-subquery-01": {
+   "title": "Nhân viên trên mức lương trung bình công ty",
+   "pattern": "Truy vấn con vô hướng trong WHERE"
+  },
+  "sp-subquery-02": {
+   "title": "Số lượng bán theo sản phẩm và tỷ trọng trên tổng",
+   "pattern": "Truy vấn con vô hướng tương quan trong SELECT"
+  },
+  "sp-subquery-03": {
+   "title": "Khách đã mua đồ điện tử",
+   "pattern": "Semi-join với IN / EXISTS (không sinh bản trùng từ phép nối)"
+  },
+  "sp-subquery-04": {
+   "title": "Số đơn trung bình trên mỗi khách",
+   "pattern": "Bảng dẫn xuất (truy vấn con trong FROM): tổng hợp của một tổng hợp"
+  },
+  "sp-subquery-05": {
+   "title": "Đắt hơn mọi sản phẩm Budget",
+   "pattern": "> ALL (truy vấn con), và ALL hoạt động thế nào với tập rỗng và NULL"
+  },
+  "sp-subquery-06": {
+   "title": "Mức lương cao thứ ba mỗi phòng ban, không dùng cửa sổ",
+   "pattern": "Truy vấn con COUNT(DISTINCT) tương quan (bài kinh điển Nth-highest)"
+  },
+  "sp-subquery-07": {
+   "title": "Mức lương cao thứ hai, hoặc NULL",
+   "pattern": "Truy vấn con vô hướng trả về NULL khi kết quả rỗng"
+  },
+  "sp-subquery-08": {
+   "title": "Top 2 đơn của mỗi khách với LATERAL",
+   "pattern": "LEFT JOIN LATERAL (truy vấn con nhìn thấy dòng ngoài) + LIMIT"
+  },
+  "sp-subquery-09": {
+   "title": "Danh mục trên doanh thu trung bình của các danh mục",
+   "pattern": "HAVING với truy vấn con trên bảng dẫn xuất"
+  },
+  "sp-subquery-10": {
+   "title": "Tổng luỹ kế không dùng hàm cửa sổ",
+   "pattern": "Truy vấn con tương quan với bất đẳng thức (x.id <= t.id)"
+  },
+  "sp-subquery-11": {
+   "title": "Đặt hàng tháng 1 và tháng 2 nhưng không tháng 3",
+   "pattern": "Nhiều điều kiện EXISTS / NOT EXISTS trên cùng một bảng"
+  },
+  "sp-subquery-12": {
+   "title": "Đơn lớn hơn gấp đôi mức trung bình trước đó của khách",
+   "pattern": "Truy vấn con tương quan trên các dòng trước của khách (so sánh dòng)"
+  },
+  "sp-topn-01": {
+   "title": "Mức lương cao thứ hai mỗi phòng ban",
+   "pattern": "Top-N theo nhóm + xử lý bằng nhau (DENSE_RANK)"
+  },
+  "sp-topn-02": {
+   "title": "Email mới nhất của mỗi khách",
+   "pattern": "Dòng mới nhất theo nhóm (ROW_NUMBER)"
+  },
+  "sp-topn-03": {
+   "title": "Top 2 hạng lương mỗi phòng ban (RANK)",
+   "pattern": "Top-N theo nhóm + xử lý bằng nhau (RANK)"
+  },
+  "sp-topn-04": {
+   "title": "Người lương cao nhất mỗi phòng ban, không dùng hàm cửa sổ",
+   "pattern": "Top-1 theo nhóm không dùng hàm cửa sổ (NOT EXISTS / truy vấn con tương quan)"
+  },
+  "sp-topn-05": {
+   "title": "Snapshot số dư mới nhất có phá hoà",
+   "pattern": "Dòng mới nhất theo nhóm với cách phá hoà xác định (ROW_NUMBER)"
+  },
+  "sp-window-01": {
+   "title": "ROW_NUMBER, RANK và DENSE_RANK",
+   "pattern": "Các hàm xếp hạng đặt cạnh nhau"
+  },
+  "sp-window-02": {
+   "title": "Mỗi nhân viên cạnh mức trung bình của phòng ban",
+   "pattern": "Tổng hợp dưới dạng cửa sổ: AVG/COUNT OVER (PARTITION BY)"
+  },
+  "sp-window-03": {
+   "title": "Số dư luỹ kế với giao dịch cùng ngày",
+   "pattern": "SUM luỹ kế, và khung RANGE mặc định khi có giá trị bằng nhau"
+  },
+  "sp-window-04": {
+   "title": "Đơn trước và đơn sau của mỗi khách",
+   "pattern": "LAG / LEAD với PARTITION BY"
+  },
+  "sp-window-05": {
+   "title": "Người lương cao nhất và thấp nhất trên mọi dòng",
+   "pattern": "FIRST_VALUE / LAST_VALUE và bẫy khung cửa sổ"
+  },
+  "sp-window-06": {
+   "title": "Tứ phân vị chi tiêu và percent rank",
+   "pattern": "NTILE và PERCENT_RANK"
+  },
+  "sp-window-07": {
+   "title": "Doanh thu trượt 7 ngày khi thiếu ngày",
+   "pattern": "Khung RANGE với độ lệch INTERVAL (ROWS và RANGE)"
+  },
+  "sp-window-08": {
+   "title": "Top 2 sản phẩm mỗi tháng",
+   "pattern": "Cửa sổ trên kết quả GROUP BY, rồi lọc ở truy vấn ngoài"
+  },
+  "sp-window-09": {
+   "title": "Phát hiện thay đổi giá",
+   "pattern": "LAG + IS DISTINCT FROM để chỉ giữ các dòng có thay đổi"
+  },
+  "sp-window-10": {
+   "title": "Số khách khác nhau luỹ kế",
+   "pattern": "Đếm khác nhau luỹ kế = cờ lần xuất hiện đầu + SUM luỹ kế"
+  },
+  "sp-window-11": {
+   "title": "Sản phẩm tạo nên 80% doanh thu",
+   "pattern": "SUM luỹ kế / tổng SUM OVER () (phân tích Pareto)"
+  },
+  "sp-window-12": {
+   "title": "Các tháng phá kỷ lục",
+   "pattern": "Khung tuỳ chỉnh loại trừ dòng hiện tại (MAX ... 1 PRECEDING)"
+  },
+  "sp-window-13": {
+   "title": "Giá mở và đóng cửa của tháng cạnh mỗi ngày giao dịch",
+   "pattern": "FIRST_VALUE / LAST_VALUE với khung đầy đủ (ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING)"
+  },
+  "sp-window-14": {
+   "title": "Doanh thu trượt 3 tháng, ROWS và RANGE",
+   "pattern": "ROWS BETWEEN 2 PRECEDING so với RANGE BETWEEN INTERVAL '2 months' PRECEDING trên một ngày"
+  },
+  "sp-window-15": {
+   "title": "Mức sụt giảm tối đa của một quỹ",
+   "pattern": "MAX() OVER (ORDER BY date) luỹ kế làm đỉnh đến nay + MAX(date) FILTER (...) OVER cho ngày của đỉnh"
+  },
+  "sp-window-16": {
+   "title": "Giá trung bình theo thời gian (TWAP) của một phiên",
+   "pattern": "LEAD(ts, 1, kết thúc phiên) -> thời lượng của mỗi mức giá -> SUM(price * giây) / SUM(giây)"
+  },
+  "cl-receipt-duplicates": {
+   "pattern": "GROUP BY khoá nghiệp vụ + HAVING COUNT(*) > 1"
+  },
+  "cl-orphan-payments": {
+   "pattern": "Anti-join bằng LEFT JOIN, khoá NULL tách riêng khỏi khoá hỏng"
+  },
+  "cl-shipment-checks": {
+   "pattern": "Mỗi quy tắc một SELECT, UNION ALL, để một dòng có thể vi phạm nhiều quy tắc"
+  },
+  "cl-import-completeness": {
+   "pattern": "SUM có điều kiện theo ngày; văn bản trống tính là thiếu"
+  },
+  "cl-email-duplicates": {
+   "pattern": "Chuẩn hoá (LOWER + TRIM) trước khi GROUP BY"
+  },
+  "cl-property-scores": {
+   "pattern": "Lọc ngày nửa mở, AVG và COUNT(cột) bỏ qua NULL"
+  },
+  "cl-dau-wau-mau": {
+   "pattern": "COUNT(DISTINCT) với CASE trên các cửa sổ ngày lồng nhau"
+  },
+  "cl-ticket-state-pivot": {
+   "pattern": "Pivot một danh sách giá trị cố định bằng COUNT có điều kiện"
+  },
+  "cl-wallet-closing": {
+   "pattern": "Tổng hợp các biến động trước, LEFT JOIN, COALESCE về 0"
+  },
+  "cl-reorder-alert": {
+   "pattern": "Tổng hợp trước bảng con để tránh nhân dòng, rồi so sánh"
+  },
+  "cl-business-days": {
+   "pattern": "Nối theo khoảng với bảng lịch + COUNT số dòng khớp"
+  },
+  "cl-missing-clinic-days": {
+   "pattern": "CROSS JOIN lưới kỳ vọng, NOT EXISTS các dòng thực tế"
+  },
+  "cl-route-revenue-share": {
+   "pattern": "GROUP BY, rồi SUM(SUM()) OVER cho tổng theo phân vùng và tổng toàn bộ"
+  },
+  "cl-lab-results-month": {
+   "pattern": "Khoảng timestamp nửa mở [bắt đầu, bắt đầu kế tiếp)"
+  },
+  "cl-contact-fallback": {
+   "pattern": "COALESCE trên NULLIF(TRIM(x), '') theo thứ tự ưu tiên"
+  },
+  "cl-milestone-order": {
+   "pattern": "CASE trên các so sánh giữa nhiều cột, NULL nghĩa là 'chưa tới'"
+  },
+  "cl-ordered-funnel": {
+   "pattern": "ROW_NUMBER làm thứ tự sự kiện, mỗi giai đoạn sau giai đoạn trước"
+  },
+  "cl-onboarding-time": {
+   "pattern": "Ghép mỗi start với lần hoàn tất đầu tiên sau đó (MIN trong phép nối tương quan)"
+  },
+  "cl-workspace-activation": {
+   "pattern": "COUNT(DISTINCT action) = 3 trong cửa sổ 7 ngày riêng của mỗi workspace"
+  },
+  "cl-freight-mom": {
+   "pattern": "LEFT JOIN trục tháng, COALESCE về 0, rồi LAG"
+  },
+  "cl-local-day-rides": {
+   "pattern": "Nối theo khoảng các thời điểm UTC với cửa sổ ngày địa phương của mỗi thành phố"
+  },
+  "cl-third-business-day": {
+   "pattern": "Đánh số các ngày làm việc, rồi tra vị trí + 3"
+  },
+  "cl-last-touch": {
+   "pattern": "Sự kiện trước gần nhất trong một cửa sổ: ROW_NUMBER trên phép nối theo khoảng"
+  },
+  "cl-linear-attribution": {
+   "pattern": "Các chiến dịch khác nhau theo lần đặt chỗ, doanh thu / COUNT, phần không khớp là một nhóm riêng"
+  },
+  "cl-ab-conversion": {
+   "pattern": "Lần tiếp xúc đầu tiên theo người dùng, rồi EXISTS một giao dịch mua trong cửa sổ theo dõi"
+  },
+  "cl-ab-revenue-stats": {
+   "pattern": "Tổng hợp theo từng người dùng trước (kể cả số 0), rồi theo biến thể"
+  },
+  "cl-experiment-contamination": {
+   "pattern": "COUNT(DISTINCT variant) > 1 theo người tham gia, rồi tỷ lệ theo thử nghiệm"
+  },
+  "cl-first-overdraft": {
+   "pattern": "SUM luỹ kế với khung ROWS + số dư đầu kỳ, dòng đầu tiên dưới 0"
+  },
+  "cl-stockout-stretches": {
+   "pattern": "Lần nhập mới nhất theo ngày, rồi đảo day_sequence − ROW_NUMBER"
+  },
+  "cl-balance-reconciliation": {
+   "pattern": "Tính lại từ các phần, so với tổng được báo cáo, giữ các báo cáo bị thiếu"
+  },
+  "cl-cdc-current-catalog": {
+   "pattern": "Thay đổi mới nhất theo khoá (phiên bản, rồi thứ tự đến), bỏ các tombstone"
+  },
+  "cl-org-closure": {
+   "pattern": "CTE đệ quy mang theo (tổ tiên, hậu duệ, khoảng cách)"
+  },
+  "cl-bom-explosion": {
+   "pattern": "Mở rộng đệ quy nhân số lượng, SUM ở các lá"
+  },
+  "cl-folder-cycles": {
+   "pattern": "Đi lên cha có giới hạn bằng đệ quy, quay lại điểm đầu = nằm trên vòng"
+  },
+  "cl-alert-clusters": {
+   "pattern": "Khoảng cách LAG > ngưỡng mở một nhóm, SUM luỹ kế đánh số chúng"
+  },
+  "cl-tier-history": {
+   "pattern": "Đánh số các lần chạy snapshot hoàn tất, đảo theo (thành viên, hạng), kết thúc ở lần chạy kế tiếp"
+  },
+  "cl-status-durations": {
+   "pattern": "LEAD cho điểm kết thúc của mỗi trạng thái, cắt theo cửa sổ báo cáo bằng GREATEST/LEAST"
+  },
+  "cl-p95-nearest-rank": {
+   "pattern": "ROW_NUMBER + COUNT OVER, chọn vị trí ceil(0.95 × n)"
+  },
+  "cl-category-pairs": {
+   "pattern": "DISTINCT (giỏ, danh mục), self-join với a.cat < b.cat, DENSE_RANK"
+  },
+  "cl-forward-fill": {
+   "pattern": "COUNT(value) luỹ kế làm id nhóm, rồi MAX(value) trên nhóm"
+  },
+  "cl-exponential-smoothing": {
+   "pattern": "Đánh số các dòng, rồi CTE đệ quy mang theo giá trị làm mượt trước đó"
+  },
+  "pyi-two-sum": {
+   "title": "Hai số có tổng bằng mục tiêu",
+   "pattern": "tra cứu hash map"
+  },
+  "pyi-contains-duplicate": {
+   "title": "Có giá trị nào lặp lại không?",
+   "pattern": "kiểm tra thuộc tập hợp (set)"
+  },
+  "pyi-valid-anagram": {
+   "title": "Hai từ có phải đảo chữ của nhau không?",
+   "pattern": "đếm ký tự"
+  },
+  "pyi-group-anagrams": {
+   "title": "Nhóm các từ đảo chữ",
+   "pattern": "hash map theo khoá"
+  },
+  "pyi-top-k-frequent": {
+   "title": "k giá trị xuất hiện nhiều nhất",
+   "pattern": "đếm + sắp xếp"
+  },
+  "pyi-product-except-self": {
+   "title": "Tích của mọi phần tử còn lại",
+   "pattern": "tích tiền tố và hậu tố"
+  },
+  "pyi-longest-consecutive": {
+   "title": "Chuỗi số liên tiếp dài nhất",
+   "pattern": "set + điểm bắt đầu chuỗi"
+  },
+  "pyi-majority-element": {
+   "title": "Giá trị chiếm đa số",
+   "pattern": "bỏ phiếu Boyer–Moore"
+  },
+  "pyi-valid-palindrome": {
+   "title": "Câu có phải là palindrome không?",
+   "pattern": "hai con trỏ từ hai đầu"
+  },
+  "pyi-move-zeroes": {
+   "title": "Dồn các số 0 về cuối",
+   "pattern": "con trỏ ghi"
+  },
+  "pyi-container-most-water": {
+   "title": "Bình chứa được nhiều nước nhất",
+   "pattern": "thu hẹp phía thấp hơn"
+  },
+  "pyi-three-sum": {
+   "title": "Ba số có tổng bằng 0",
+   "pattern": "sắp xếp + hai con trỏ"
+  },
+  "pyi-merge-sorted-lists": {
+   "title": "Gộp hai danh sách đã sắp xếp",
+   "pattern": "bước trộn (merge)"
+  },
+  "pyi-best-time-stock": {
+   "title": "Ngày mua và bán tốt nhất",
+   "pattern": "giá trị nhỏ nhất chạy dần"
+  },
+  "pyi-longest-unique-substring": {
+   "title": "Đoạn dài nhất không lặp ký tự",
+   "pattern": "cửa sổ với vị trí xuất hiện gần nhất"
+  },
+  "pyi-max-subarray": {
+   "title": "Tổng lớn nhất của một đoạn liên tiếp",
+   "pattern": "thuật toán Kadane"
+  },
+  "pyi-valid-parentheses": {
+   "title": "Ngoặc có cân bằng không?",
+   "pattern": "khớp bằng ngăn xếp (stack)"
+  },
+  "pyi-daily-temperatures": {
+   "title": "Số ngày chờ đến ngày ấm hơn",
+   "pattern": "ngăn xếp đơn điệu"
+  },
+  "pyi-eval-rpn": {
+   "title": "Tính biểu thức hậu tố",
+   "pattern": "ngăn xếp toán hạng"
+  },
+  "pyi-binary-search": {
+   "title": "Tìm một giá trị trong danh sách đã sắp xếp",
+   "pattern": "chia đôi khoảng tìm kiếm"
+  },
+  "pyi-search-rotated": {
+   "title": "Tìm trong danh sách sắp xếp đã bị xoay",
+   "pattern": "nửa nào đang được sắp xếp"
+  },
+  "pyi-fizzbuzz": {
+   "title": "FizzBuzz",
+   "pattern": "điều kiện theo đúng thứ tự"
+  },
+  "pyi-reverse-words": {
+   "title": "Đảo ngược các từ trong câu",
+   "pattern": "split và join"
+  },
+  "pyi-longest-common-prefix": {
+   "title": "Tiền tố chung dài nhất",
+   "pattern": "so sánh từng cột"
+  },
+  "pyi-roman-to-integer": {
+   "title": "Số La Mã sang số nguyên",
+   "pattern": "nhìn trước một ký hiệu"
+  },
+  "pyi-run-length-encoding": {
+   "title": "Nén các ký tự lặp",
+   "pattern": "gom các đoạn liên tiếp"
+  },
+  "pyi-climbing-stairs": {
+   "title": "Số cách leo cầu thang",
+   "pattern": "công thức truy hồi Fibonacci"
+  },
+  "pyi-house-robber": {
+   "title": "Tổng lớn nhất không lấy phần tử kề nhau",
+   "pattern": "lấy hoặc bỏ"
+  },
+  "pyi-coin-change": {
+   "title": "Ít đồng xu nhất cho một số tiền",
+   "pattern": "cái túi không giới hạn"
+  },
+  "pyi-longest-increasing-subsequence": {
+   "title": "Dãy con tăng dài nhất",
+   "pattern": "patience sorting với bisect"
+  },
+  "pyi-merge-intervals": {
+   "title": "Gộp các khoảng chồng lấn",
+   "pattern": "sắp xếp theo điểm bắt đầu"
+  },
+  "pyi-spiral-matrix": {
+   "title": "Đọc ma trận theo hình xoắn ốc",
+   "pattern": "thu hẹp dần biên"
+  },
+  "pyi-number-of-islands": {
+   "title": "Đếm số hòn đảo",
+   "pattern": "flood fill (loang)"
+  },
+  "pyi-permutations": {
+   "title": "Mọi hoán vị của một danh sách",
+   "pattern": "quay lui (backtracking)"
+  },
+  "pyi-flatten-nested": {
+   "title": "Làm phẳng danh sách lồng nhau",
+   "pattern": "đệ quy theo cấu trúc"
+  },
+  "pyi-kth-largest": {
+   "title": "Độ trễ lớn thứ k",
+   "pattern": "min-heap cỡ k"
+  },
+  "pyi-merge-k-sorted": {
+   "title": "Gộp k luồng đã sắp xếp",
+   "pattern": "heap chứa phần tử đầu của mỗi danh sách"
+  },
+  "pyi-running-median": {
+   "title": "Trung vị sau mỗi lần đọc",
+   "pattern": "hai heap (max-heap thấp, min-heap cao)"
+  },
+  "pyi-merge-cost": {
+   "title": "Cách rẻ nhất để gộp các kho lưu trữ",
+   "pattern": "tham lam: luôn gộp hai cái nhỏ nhất"
+  },
+  "pyi-partition-chain": {
+   "title": "Phân hoạch danh sách liên kết quanh một pivot",
+   "pattern": "hai chuỗi, rồi nối lại"
+  },
+  "pyi-chain-palindrome": {
+   "title": "Danh sách liên kết đọc xuôi ngược có giống nhau không?",
+   "pattern": "đi qua danh sách, so sánh từ hai đầu"
+  },
+  "pyi-cycle-entry": {
+   "title": "Chu trình bắt đầu ở đâu?",
+   "pattern": "rùa và thỏ của Floyd"
+  },
+  "pyi-add-digit-lists": {
+   "title": "Cộng hai số lưu dưới dạng danh sách chữ số",
+   "pattern": "nhớ qua từng chữ số"
+  },
+  "pyi-tree-levels": {
+   "title": "Giá trị của cây theo từng tầng",
+   "pattern": "BFS với hàng đợi, từng tầng một"
+  },
+  "pyi-balanced-tree": {
+   "title": "Cây có cân bằng chiều cao không?",
+   "pattern": "chiều cao hậu thứ tự, dừng sớm khi mất cân bằng"
+  },
+  "pyi-mirror-tree": {
+   "title": "Lật gương cây nhị phân",
+   "pattern": "hoán đổi hai con theo đệ quy"
+  },
+  "pyi-network-components": {
+   "title": "Các nhóm máy được kết nối",
+   "pattern": "DFS/BFS từ mỗi nút chưa thăm"
+  },
+  "pyi-warehouse-route": {
+   "title": "Đường ngắn nhất qua nhà kho",
+   "pattern": "BFS trên lưới"
+  },
+  "pyi-task-order": {
+   "title": "Thứ tự chạy các tác vụ phụ thuộc nhau",
+   "pattern": "sắp xếp topo Kahn với heap"
+  },
+  "pyi-merge-profiles": {
+   "title": "Gộp các hồ sơ có chung email",
+   "pattern": "union-find trên email"
+  },
+  "pyi-connection-replay": {
+   "title": "Hai nút này còn kết nối không?",
+   "pattern": "union-find với nén đường đi"
+  },
+  "pyi-reservation-removals": {
+   "title": "Ít đặt chỗ nhất phải huỷ",
+   "pattern": "tham lam theo thời điểm kết thúc sớm nhất"
+  },
+  "pyi-insert-maintenance": {
+   "title": "Chèn một khung giờ bảo trì",
+   "pattern": "một lượt duyệt: trước, chồng lấn, sau"
+  },
+  "pyi-target-runs": {
+   "title": "Các đoạn ngày có tổng bằng mục tiêu",
+   "pattern": "tổng tiền tố với bộ đếm các tổng trước đó"
+  },
+  "pyi-divisible-run": {
+   "title": "Đoạn có tổng chia hết",
+   "pattern": "tổng tiền tố theo modulo k, chỉ số đầu của mỗi số dư"
+  },
+  "pyi-rectangle-totals": {
+   "title": "Nhiều tổng hình chữ nhật trên một lưới",
+   "pattern": "tổng tiền tố 2D"
+  },
+  "pyi-balance-position": {
+   "title": "Điểm cân bằng của một danh sách",
+   "pattern": "tổng bên trái chạy dần so với tổng toàn bộ"
+  },
+  "pyi-circular-best-run": {
+   "title": "Đoạn tốt nhất trên danh sách vòng",
+   "pattern": "Kadane cho max và cho min"
+  },
+  "pyi-recolor-region": {
+   "title": "Đổi màu một vùng điểm ảnh",
+   "pattern": "flood fill (BFS/DFS)"
+  },
+  "pyi-missing-identifier": {
+   "title": "Mã định danh bị thiếu duy nhất",
+   "pattern": "XOR của chỉ số và giá trị"
+  },
+  "pyi-differing-bits": {
+   "title": "Có bao nhiêu bit khác nhau?",
+   "pattern": "XOR, rồi đếm các bit 1"
+  },
+  "pyi-swap-bit-pairs": {
+   "title": "Hoán đổi các bit kề nhau",
+   "pattern": "mặt nạ cho vị trí chẵn và lẻ"
+  },
+  "pyi-flatten-record": {
+   "title": "Làm phẳng một bản ghi lồng nhau",
+   "pattern": "duyệt đệ quy mang theo đường dẫn"
+  },
+  "pyi-gateway-logs": {
+   "title": "Tóm tắt log gateway theo giờ",
+   "pattern": "tách, kiểm tra hợp lệ, đếm trong dict lồng nhau"
+  },
+  "pyi-lru-replay": {
+   "title": "Phát lại một LRU cache",
+   "pattern": "OrderedDict (hoặc dict + danh sách liên kết đôi)"
+  },
+  "pyi-rate-limiter": {
+   "title": "Bộ giới hạn tốc độ cửa sổ trượt",
+   "pattern": "một deque các thời điểm được chấp nhận cho mỗi client"
+  },
+  "pyi-bloom-filter": {
+   "title": "Phát lại một Bloom filter",
+   "pattern": "k vị trí băm trong mảng bit"
+  },
+  "pyi-setting-at-time": {
+   "title": "Cài đặt nào đang có hiệu lực?",
+   "pattern": "các phiên bản đã sắp xếp theo từng khoá + tìm kiếm nhị phân"
+  },
+  "pyi-autocomplete": {
+   "title": "Gợi ý tự động hoàn thành",
+   "pattern": "trie (hoặc các từ đã sắp xếp + tìm kiếm nhị phân)"
+  },
+  "pyi-shard-ring": {
+   "title": "Định tuyến khoá trên vòng băm nhất quán",
+   "pattern": "các token đã sắp xếp + bisect, có vòng lại"
+  },
+  "pyi-expiring-credits": {
+   "title": "Dùng các khoản tín dụng sắp hết hạn",
+   "pattern": "min-heap theo hạn, chi tiêu nguyên tử"
+  },
+  "pyi-shortest-cover": {
+   "title": "Đoạn ngắn nhất chứa mọi chữ cái bắt buộc",
+   "pattern": "mở rộng phải, thu hẹp trái khi vẫn còn đủ"
+  },
+  "pyi-retained-water": {
+   "title": "Nước mưa giữa các bức tường",
+   "pattern": "hai con trỏ với giá trị lớn nhất chạy dần"
+  },
+  "pyi-largest-rectangle": {
+   "title": "Hình chữ nhật lớn nhất dưới biểu đồ cột",
+   "pattern": "ngăn xếp đơn điệu các chiều cao tăng dần"
+  },
+  "pyi-smallest-distinct-subsequence": {
+   "title": "Dãy con nhỏ nhất chứa mỗi chữ cái một lần",
+   "pattern": "ngăn xếp đơn điệu tham lam với vị trí cuối"
+  },
+  "pyi-edit-distance": {
+   "title": "Khoảng cách chỉnh sửa giữa các định danh",
+   "pattern": "DP trên các tiền tố, từng hàng một"
+  },
+  "pyi-integer-square-root": {
+   "title": "Hình vuông lớn nhất vừa khít",
+   "pattern": "tìm kiếm nhị phân trên đáp án"
+  },
+  "pyi-reading-bounds": {
+   "title": "Vị trí đầu và cuối của một giá trị đọc",
+   "pattern": "hai lần tìm kiếm nhị phân (cận dưới và cận trên)"
+  }
+ }
+}

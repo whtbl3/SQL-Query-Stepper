@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "exercises": [
+    {
+      "id": "sql-advanced-gaps-islands-ex1",
+      "type": "sql_read_only",
+      "title": "Find consecutive activity runs",
+      "instructions": "Return `customer_id`, `start_day`, `end_day`, and `active_days` for each streak. `day_no` is an integer day number and may repeat. Sort by `customer_id` and `start_day`.",
+      "difficulty": "hard",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [],
+      "starter_code": "WITH activity(customer_id,day_no) AS (\n    VALUES (1,1), \n           (1,2), \n           (1,2), \n           (1,4), \n           (1,5), \n           (2,2), \n           (2,3), \n           (2,5)\n)\nSELECT customer_id, MIN(day_no) AS start_day, MAX(day_no) AS end_day, COUNT(*) AS active_days FROM activity GROUP BY customer_id ORDER BY customer_id,start_day;",
+      "validation": {
+        "mode": "result"
+      },
+      "hints": [
+        "Find consecutive-day sequences separately for each customer. Each run needs its own group key.",
+        "Customer 1 repeats day 2. After deduplication, compare date-minus-rank for days 2 and 4.",
+        "Deduplicate user/day pairs and subtract the row number within each user. Group by the customer and difference.",
+        "days AS (SELECT DISTINCT ...), numbered AS (SELECT ..., day_no - ROW_NUMBER() OVER (...) AS run_key FROM days), then take MIN, MAX and COUNT per group."
+      ]
+    }
+  ]
+}

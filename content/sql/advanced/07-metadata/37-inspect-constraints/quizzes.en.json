@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "sql-advanced-inspect-constraints-q1",
+      "type": "multiple_choice",
+      "prompt": "How many key_column_usage rows describe PRIMARY KEY (order_id, line_number)?",
+      "options": [
+        {
+          "id": "a",
+          "text": "No rows"
+        },
+        {
+          "id": "b",
+          "text": "Two rows with different positions"
+        },
+        {
+          "id": "c",
+          "text": "One row containing both names"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Checking your answer…"
+      }
+    }
+  ]
+}

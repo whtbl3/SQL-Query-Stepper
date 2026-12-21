@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "sql-advanced-writes-from-joins-q1",
+      "type": "multiple_choice",
+      "prompt": "Nguồn có hai giá mới khác nhau cho cùng một mã. Nên làm gì trước khi cập nhật?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Xóa khóa ở bảng đích"
+        },
+        {
+          "id": "b",
+          "text": "Chọn một giá theo quy tắc rõ ràng hoặc từ chối dữ liệu"
+        },
+        {
+          "id": "c",
+          "text": "Dựa vào thứ tự ngẫu nhiên trong kết quả ghép"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    }
+  ]
+}

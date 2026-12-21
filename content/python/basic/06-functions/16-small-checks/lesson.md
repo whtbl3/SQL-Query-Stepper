@@ -18,6 +18,10 @@ runtime_target: CPython 3.12
 
 Một function chạy hết mà không báo lỗi vẫn có thể trả về kết quả sai. Để kiểm tra, ta chọn input mà mình **biết trước output đúng**, gọi function, rồi đối chiếu hai value. Bắt đầu bằng trường hợp nhỏ giúp ta thấy từng bước thay đổi state.
 
+## Điều bạn cần làm được
+
+Bạn cần chọn ví dụ kiểm tra có thể phát hiện lỗi ở ngưỡng và tính kết quả mong đợi độc lập với code đang kiểm tra.
+
 ## Đừng chỉ thử trường hợp thuận tiện
 
 Giả sử function phải cộng các number trong một list:
@@ -144,6 +148,30 @@ Nếu lỡ viết `score > 15`, ca 14 và 16 vẫn đúng; chỉ ca `15` bắt �
 ## Trường hợp biên
 
 `assert` bị bỏ qua nếu chạy Python với optimization `-O`, nên nó hợp cho test và kiểm tra giả định lúc phát triển, không thay một quy tắc validation bắt buộc ở input của chương trình. Một ca đúng không chứng minh mọi input đúng; nó chỉ cho bằng chứng ở trường hợp đó. Với function có nhiều nhánh, chọn ít nhất một case cho mỗi nhánh và các value sát ranh giới. Khi actual khác expected, lần theo state trước và sau từng lượt để tìm điểm lệch đầu tiên.
+
+## Một test đúng phải có khả năng làm code sai thất bại
+
+```python
+def shipping_fee(total):
+    if total >= 100:
+        return 0
+    return 10
+
+assert shipping_fee(99) == 10
+assert shipping_fee(100) == 0
+assert shipping_fee(101) == 0
+print("checks passed")
+```
+
+Ba assertion đi qua hai miền và đúng ranh giới. Nếu ai sửa >= thành >, case 100 sẽ thất bại. Chỉ thử 50 và 150 không bắt được lỗi ấy dù đã đi qua cả hai nhánh.
+
+### Expected phải đến từ quy tắc
+
+Đừng chạy function, thấy output là 10 rồi ghi expected = 10 chỉ để test xanh. Với mỗi case, hãy dùng quy tắc miễn phí từ 100 để tự xác định kết quả trước khi nhìn implementation.
+
+Một test tốt trả lời một nghi ngờ cụ thể: có sai dấu bằng không, có xử lý số lượng 0 không, có vô tình dùng state từ lần gọi trước không? Không cần hàng trăm giá trị ngẫu nhiên nếu ba giá trị có chủ đích đã phân biệt được lỗi đang xét.
+
+assert tiện cho các kiểm tra học tập và kiểm thử, nhưng có thể bị bỏ khi Python chạy ở chế độ tối ưu. Quy tắc xác thực đầu vào bắt buộc của chương trình thật cần được viết bằng điều kiện và cách báo lỗi phù hợp, không dựa riêng vào assert.
 
 ## Tóm tắt
 

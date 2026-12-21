@@ -11,14 +11,15 @@ test("Home, a Basic lesson and the sandbox open without signing in", async ({ pa
   await expect(page.getByRole("heading", { name: "Learn data. See how it works." })).toBeVisible();
   await expect(page.getByRole("button", { name: "Sign in" })).toBeVisible();
   // No activity card for nobody.
-  await expect(page.locator(".activity-card")).toHaveCount(0);
+  await expect(page.locator(".dash-tiles")).toHaveCount(0);
   await page.getByRole("button", { name: "Sign in" }).click();
   await page.getByLabel("Name").fill("admin");
   await page.getByLabel("Password").fill("admin");
   await page.locator(".sign-in-form").getByRole("button", { name: "Sign in" }).click();
   // Signed in for the first time: choose a course, without empty activity statistics.
   await expect(page.getByRole("heading", { name: "Pick a course to start" })).toBeVisible();
-  await expect(page.locator(".activity-card")).toHaveCount(0);
+  await expect(page.locator(".dash-tiles")).toHaveCount(0);
+  await page.locator(".avatar-menu summary").click();
   await page.getByRole("button", { name: "Sign out" }).click();
   await page.goto("/#/lesson/basic-10/learn");
   await expect(page.locator(".unit-head h1, main h1").first()).toBeVisible();
@@ -45,7 +46,7 @@ test("the Intermediate syllabus shows a lock on every lesson, Basic none", async
 });
 
 test("an Advanced lesson asks to sign in; a wrong password says so", async ({ page }) => {
-  await page.goto("/#/lesson/advanced-01/learn");
+  await page.goto("/#/lesson/advanced-02/learn");
   await expect(page.getByRole("heading", SIGN_IN)).toBeVisible();
   await expect(
     page.getByText("Sign in to open the Intermediate and Advanced lessons."),
@@ -67,6 +68,7 @@ test("admin / admin opens the Intermediate lesson; signing out locks it again", 
   await page.locator(".sign-in-form").getByRole("button", { name: "Sign in" }).click();
   await expect(page.getByRole("heading", SIGN_IN)).toHaveCount(0);
   await expect(page).toHaveURL(/#\/lesson\/sql-intermediate-self-join/);
+  await page.locator(".avatar-menu summary").click();
   await page.getByRole("button", { name: "Sign out" }).click();
   await expect(page.getByRole("heading", SIGN_IN)).toBeVisible();
   // Signed out, the server knows no session either.
@@ -91,7 +93,8 @@ test("the bar's Sign in opens the box over the page, and closing it goes back", 
   await page.getByLabel("Name").fill("admin");
   await page.getByLabel("Password").fill("admin");
   await page.locator(".sign-in-form").getByRole("button", { name: "Sign in" }).click();
-  await expect(page.getByRole("button", { name: "Sign out" })).toBeVisible();
+  // Signed in: the avatar menu stands where Sign in was (spec 065).
+  await expect(page.locator(".avatar-menu summary")).toBeVisible();
   await expect(page.locator(".lesson-row").first()).toBeVisible();
 });
 

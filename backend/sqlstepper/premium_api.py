@@ -138,4 +138,15 @@ def premium_modeling(slug: str, request: Request):
         raise HTTPException(404, "Exercise not found")
     if access.modeling_is_premium(slug):
         require_premium(request)
-    return JSONResponse(json.loads(path.read_text(encoding="utf-8")), headers=PRIVATE)
+    exercise = json.loads(path.read_text(encoding="utf-8"))
+    from sqlstepper import rewards
+
+    # The answer (the editorial, the reference schema, the alternatives) costs chalk, as an
+    # interview's does (spec 065); the draft is graded by `fair`, worked out at build time.
+    if not rewards.opened(viewer(request), rewards.modeling_item(slug), "solution"):
+        for key in ("editorial", "reference", "alternatives"):
+            exercise.pop(key, None)
+        for key in ("editorial", "alternatives"):
+            (exercise.get("en") or {}).pop(key, None)
+        exercise["solution_locked"] = True
+    return JSONResponse(exercise, headers=PRIVATE)

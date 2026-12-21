@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 570 197"><style>
+svg{--ground:#fcf9f0;--panel:#efe8d6;--border:#e0d6bd;--ink:#292519;--muted:#5d5642;--kept:#e6eadc;--accent:#236548}
+@media(prefers-color-scheme:dark){svg{--ground:#264149;--panel:#2e4c55;--border:#3b5f69;--ink:#ecf2f1;--muted:#a2b9bc;--kept:#304c46;--accent:#a7d5bf}}
+text{font:500 19px system-ui,sans-serif;fill:var(--ink)}.code{font:600 18px ui-monospace,monospace}.dim{fill:var(--muted)}.head{font-size:20px;font-weight:650}
+.ground{fill:var(--ground);stroke:var(--border)}.panel{fill:var(--panel);stroke:var(--border)}
+.kept{fill:var(--kept);stroke:var(--accent)}.line{fill:none;stroke:var(--accent);stroke-width:1.8}
+.dash{stroke-dasharray:4 3}.thin{stroke:var(--border);stroke-width:1;fill:none}
+</style>
+<text x="21" y="30" class="code" text-anchor="start">customer_id</text>
+<text x="205" y="30" class="code" text-anchor="start">order_id</text>
+<text x="345" y="30" class="code" text-anchor="start">EXISTS</text>
+<text x="492" y="30" class="code" text-anchor="middle">NOT EXISTS</text>
+<rect x="20" y="45" width="140" height="40" rx="6" class="ground"/><text x="90.0" y="71.0" class="code" text-anchor="middle">1</text>
+<rect x="168" y="45" width="142" height="40" rx="6" class="ground"/><text x="239.0" y="71.0" class="code" text-anchor="middle">101, 102</text>
+<rect x="323" y="45" width="98" height="40" rx="6" class="kept"/><text x="372.0" y="71.0" class="code" text-anchor="middle">✓</text>
+<rect x="432" y="45" width="116" height="40" rx="6" class="ground"/><text x="490.0" y="71.0" class="code" text-anchor="middle">—</text>
+<rect x="20" y="92" width="140" height="40" rx="6" class="ground"/><text x="90.0" y="118.0" class="code" text-anchor="middle">2</text>
+<rect x="168" y="92" width="142" height="40" rx="6" class="ground"/><text x="239.0" y="118.0" class="code" text-anchor="middle">∅</text>
+<rect x="323" y="92" width="98" height="40" rx="6" class="ground"/><text x="372.0" y="118.0" class="code" text-anchor="middle">—</text>
+<rect x="432" y="92" width="116" height="40" rx="6" class="kept"/><text x="490.0" y="118.0" class="code" text-anchor="middle">✓</text>
+<rect x="20" y="139" width="140" height="40" rx="6" class="ground"/><text x="90.0" y="165.0" class="code" text-anchor="middle">3</text>
+<rect x="168" y="139" width="142" height="40" rx="6" class="ground"/><text x="239.0" y="165.0" class="code" text-anchor="middle">∅</text>
+<rect x="323" y="139" width="98" height="40" rx="6" class="ground"/><text x="372.0" y="165.0" class="code" text-anchor="middle">—</text>
+<rect x="432" y="139" width="116" height="40" rx="6" class="kept"/><text x="490.0" y="165.0" class="code" text-anchor="middle">✓</text>
+</svg>

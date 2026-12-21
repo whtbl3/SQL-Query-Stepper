@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "sql-advanced-chapter-quiz-25-q1",
+      "type": "multiple_choice",
+      "prompt": "In one transaction, you debited the source account, but the credit updated zero rows because the destination is missing. What keeps the original balances intact?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Commit because PostgreSQL reported no error for the zero-row update."
+        },
+        {
+          "id": "b",
+          "text": "Create a new savepoint and commit immediately."
+        },
+        {
+          "id": "c",
+          "text": "Roll back the transaction."
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Checking your answer…"
+      }
+    },
+    {
+      "id": "sql-advanced-chapter-quiz-25-q2",
+      "type": "multiple_choice",
+      "prompt": "Transaction A uses READ COMMITTED. Its first read sees a balance of 100. Transaction B changes it to 80 and commits before A's second SELECT starts. What can A read now?",
+      "options": [
+        {
+          "id": "a",
+          "text": "80, because the second SELECT gets a new snapshot."
+        },
+        {
+          "id": "b",
+          "text": "Only 100 until A commits."
+        },
+        {
+          "id": "c",
+          "text": "180, because PostgreSQL adds the two observed values."
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Checking your answer…"
+      }
+    }
+  ]
+}

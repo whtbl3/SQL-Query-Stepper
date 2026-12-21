@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "sql-advanced-growth-value-q1",
+      "type": "multiple_choice",
+      "prompt": "Với doanh thu đầu kỳ 200 và cuối kỳ 130 từ khách cũ cộng 200 từ khách mới, NRR là bao nhiêu?",
+      "options": [
+        {
+          "id": "a",
+          "text": "65%."
+        },
+        {
+          "id": "b",
+          "text": "165%."
+        },
+        {
+          "id": "c",
+          "text": "50%."
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      },
+      "hints": [
+        "Viết danh sách thành viên của tháng đầu rồi tìm tiền cuối kỳ chỉ của họ."
+      ]
+    }
+  ]
+}

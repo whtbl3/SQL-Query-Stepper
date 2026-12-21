@@ -16,6 +16,10 @@ runtime_target: CPython 3.12
 
 # Tạo context manager với contextlib
 
+## Điều bạn cần làm được
+
+Bạn cần thiết kế vòng đời tài nguyên bao phủ cả thành công, exception và thoát sớm; phân biệt cleanup với hoàn tất nghiệp vụ thành công.
+
 ## Mở một thứ thì phải biết lúc nào đóng
 
 File, kết nối và một số tài nguyên khác có vòng đời: ta lấy chúng để làm việc rồi cần trả lại, kể cả khi code giữa chừng báo lỗi. `with` diễn đạt ranh giới ấy ngay trong cấu trúc chương trình. Khi đi vào khối, context manager chuẩn bị tài nguyên; khi rời khối, nó dọn dẹp.
@@ -175,6 +179,31 @@ Nếu context chỉ cần cleanup, dùng `finally` hoặc raise lại sau khi gh
 ## Trường hợp biên và ownership
 
 Nếu bước lấy resource raise trước `yield`, body `with` không chạy; việc dọn phần đã lấy dở vẫn do context manager chịu trách nhiệm. Nếu body chạy bình thường, `finally` vẫn dọn. Nếu body raise, `finally` dọn rồi lỗi tiếp tục ra ngoài trừ khi bạn chủ ý chặn. Context managers lồng nhau thoát theo thứ tự ngược lúc vào. Với file hoặc lock, không trả object sống ngắn ra ngoài rồi dùng sau `with`; hãy trả data đã xử lý hoặc cho caller dùng iterator trong vòng đời context còn mở.
+
+## Cleanup phải chạy kể cả khi phần sử dụng bị lỗi
+
+```python
+from contextlib import contextmanager
+
+@contextmanager
+def session():
+    print("open")
+    try:
+        yield "resource"
+    finally:
+        print("close")
+
+with session() as resource:
+    print(resource)
+```
+
+Output là `open`, `resource`, `close`. Với contextmanager, code trước yield chuẩn bị tài nguyên; value yield được gán cho biến sau as; finally dọn dẹp khi rời with, kể cả khi body raise.
+
+### Không nuốt lỗi chỉ để luôn cleanup
+
+finally đủ để làm cleanup mà vẫn cho exception truyền tiếp. Nếu bắt exception quanh yield rồi không raise lại, bạn có thể khiến caller tưởng body đã thành công. Việc cố ý suppress lỗi cần một contract rõ, không phải tác dụng phụ của một except rộng.
+
+Context manager đồng bộ cần yield đúng một lần. Nó cũng không tự tạo transaction: mở và đóng file không hoàn tác các bytes đã ghi trước một lỗi. Muốn “tất cả hoặc không gì cả” cần thêm cơ chế phù hợp như ghi file tạm rồi thay thế, hoặc transaction do database hỗ trợ. Vòng đời tài nguyên và tính nguyên tử là hai lời hứa khác nhau.
 
 ## Tóm tắt
 

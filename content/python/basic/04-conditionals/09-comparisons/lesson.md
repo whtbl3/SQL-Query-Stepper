@@ -44,6 +44,10 @@ True
 
 `score > 15` loại chính value `15`; `score >= 15` nhận nó. Khi viết một comparison, hãy thử value đúng ở ranh giới trước khi thử các value ở xa hơn. Cách này phát hiện lỗi dùng nhầm `>` và `>=` rất nhanh.
 
+## Điều bạn cần làm được
+
+Bạn cần đọc một phép so sánh như câu hỏi có kết quả Boolean và kiểm tra đúng các giá trị ngay sát ngưỡng.
+
 ## Equality và identity trả lời hai câu hỏi
 
 `==` so sánh value theo quy tắc của các object liên quan. Hai list riêng `['a']` và `['a']` có nội dung bằng nhau, nên `==` cho `True`. `is` hỏi hai expression có tham chiếu đúng **cùng một object** không. Hai list vừa tạo riêng không phải cùng object, nên `is` cho `False`. Khi so sánh data, dùng `==`; chỉ dùng `is` khi identity thật sự là điều cần hỏi. Với value đặc biệt `None`, cách viết quen thuộc là `value is None`.
@@ -113,6 +117,25 @@ Sửa bằng conversion nếu muốn so sánh số. String `"10"` bắt đầu b
 ## Trường hợp biên
 
 Để kiểm tra “ít nhất 15”, thử `14`, `15`, `16`; chính `15` phân biệt `>` với `>=`. `None` không có thứ tự số học với integer; nếu value có thể vắng mặt, kiểm tra `value is None` trước. Với list, `==` xét nội dung từng element, còn `is` xét hai name có cùng object không. Boolean `True` không phải string `"True"`; thêm dấu nháy đổi type và có thể khiến nhánh `if` xử lý khác ý. Chained comparison như `10 <= score < 20` cần kiểm tra cả hai boundary `10` và `20`.
+
+## Điều kiện miễn phí giao hàng
+
+```python
+total = 100
+free_shipping = total >= 100
+print(free_shipping)
+print(total == 100)
+```
+
+Hai dòng đều in True, nhưng hỏi hai điều khác nhau. Với total = 120, điều kiện đầu vẫn True còn điều kiện thứ hai False. >= mô tả một khoảng, == mô tả bằng đúng một giá trị.
+
+### Dùng ba giá trị để kiểm tra một ngưỡng
+
+Với quy tắc “từ 100 trở lên”, thử 99, 100 và 101. Nếu viết > 100, chỉ giá trị ở ranh giới cho thấy lỗi. Cách kiểm tra hai phía và đúng tại ngưỡng sẽ được dùng lại trong if, vòng lặp và unit tests.
+
+`=` là phép gán, `==` là phép so sánh. Với string, so sánh bằng còn phụ thuộc từng ký tự: "ready" khác "Ready" và khác "ready ". Nếu cần bỏ qua hoa thường hoặc khoảng trắng, đó là một bước chuẩn hóa có chủ ý trước khi so.
+
+Một Boolean nên được đặt tên theo điều nó khẳng định, chẳng hạn free_shipping hoặc is_valid. Khi đọc lại, bạn cần biết True đang xác nhận điều gì, thay vì chỉ thấy một name chung như result.
 
 ## Tóm tắt
 

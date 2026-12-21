@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "sql-advanced-alter-drop-q1",
+      "type": "multiple_choice",
+      "prompt": "What happens if an existing row still has a NULL email when you run SET NOT NULL?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Only new rows are checked"
+        },
+        {
+          "id": "b",
+          "text": "PostgreSQL rejects the change"
+        },
+        {
+          "id": "c",
+          "text": "PostgreSQL fills the value with an empty string"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Checking your answer…"
+      }
+    }
+  ]
+}

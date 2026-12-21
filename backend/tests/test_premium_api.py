@@ -97,8 +97,14 @@ def test_redeeming_a_code_opens_premium():
     redeemed = call("POST", "/api/premium/redeem", cookies=cookies, json={"code": code})
     assert redeemed.status_code == 200 and redeemed.json()["months"] == 1
     assert call("GET", "/api/premium", cookies=cookies).json()["premium"] is True
+    run = {"sql": "SELECT 1", "grade": False}
     assert (
-        call("GET", f"/api/interviews/{locked['id']}/solution", cookies=cookies).status_code == 200
+        call("POST", f"/api/interviews/{locked['id']}/run", cookies=cookies, json=run).status_code
+        == 200
+    )
+    # Premium opens the problem; its answer still costs chalk (spec 065).
+    assert (
+        call("GET", f"/api/interviews/{locked['id']}/solution", cookies=cookies).status_code == 402
     )
 
 
@@ -135,7 +141,8 @@ def test_premium_lessons_grade_only_with_premium():
 def test_the_switch_opens_everything(monkeypatch):
     locked, _free = a_locked_and_a_free_case()
     monkeypatch.setenv("CHALKLINE_PREMIUM", "off")
-    assert call("GET", f"/api/interviews/{locked['id']}/solution").status_code == 200
+    run = {"sql": "SELECT 1", "grade": False}
+    assert call("POST", f"/api/interviews/{locked['id']}/run", json=run).status_code == 200
 
 
 def test_premium_content_left_out_of_the_build_comes_from_the_api():

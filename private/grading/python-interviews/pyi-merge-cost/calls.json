@@ -1,0 +1,14 @@
+{
+ "name": "min_merge_cost",
+ "params": [
+  "sizes"
+ ],
+ "results": [
+  "29",
+  "0",
+  "0",
+  "40",
+  "9",
+  "80"
+ ]
+}

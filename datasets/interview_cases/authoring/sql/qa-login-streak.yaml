@@ -1,0 +1,82 @@
+id: qa-login-streak
+difficulty: Medium
+minutes: 20
+topic: Date and time
+tables:
+- logins
+ordered: false
+title:
+  vi: Các chuỗi ngày đăng nhập
+  en: Các chuỗi ngày đăng nhập
+prompt:
+  vi: Trả một dòng cho mỗi chuỗi ngày đăng nhập liên tiếp của từng người. Mỗi ngày chỉ tính một lần.
+  en: Trả một dòng cho mỗi chuỗi ngày đăng nhập liên tiếp của từng người. Mỗi ngày chỉ tính một lần.
+brief:
+  vi:
+    goal:
+    - Trả một dòng cho mỗi chuỗi ngày đăng nhập liên tiếp của từng người. Mỗi ngày chỉ tính một lần.
+    returns: &id001
+    - column: uid
+      description: Người dùng
+    - column: start_day
+      description: Ngày đầu
+    - column: end_day
+      description: Ngày cuối
+    - column: n_days
+      description: Số ngày
+    rules:
+    - Thứ tự dòng có thể tùy ý. Tên và thứ tự cột phải đúng như mô tả.
+  en:
+    goal:
+    - Trả một dòng cho mỗi chuỗi ngày đăng nhập liên tiếp của từng người. Mỗi ngày chỉ tính một lần.
+    returns: *id001
+    rules:
+    - Any row order. Thứ tự dòng có thể tùy ý. Tên và thứ tự cột phải đúng như mô tả.
+data:
+  logins:
+    columns: &id004
+    - - uid
+      - INTEGER
+    - - day
+      - DATE
+    rows:
+    - - 1
+      - '2025-01-01'
+    - - 1
+      - '2025-01-01'
+    - - 1
+      - '2025-01-02'
+    - - 1
+      - '2025-01-05'
+    - - 2
+      - '2025-01-02'
+solution: |-
+  WITH days AS (SELECT DISTINCT uid, day FROM logins),
+  islands AS (
+   SELECT uid, day, day - CAST(ROW_NUMBER() OVER (PARTITION BY uid ORDER BY day) AS INTEGER) AS grp FROM days
+  )
+  SELECT uid, MIN(day) AS start_day, MAX(day) AS end_day, COUNT(*) AS n_days FROM islands GROUP BY uid, grp
+hints:
+  vi: &id002
+  - Quy đổi thời điểm đăng nhập về ngày theo múi giờ nghiệp vụ và giữ một dòng cho mỗi cặp người dùng, ngày.
+  en: *id002
+explanation:
+  vi: &id003
+  - Quy đổi thời điểm đăng nhập về ngày theo múi giờ nghiệp vụ và giữ một dòng cho mỗi cặp người dùng, ngày. Đánh
+    số các ngày tăng dần. Trong một chuỗi liên tiếp, ngày và số thứ tự cùng tăng một đơn vị nên hiệu của chúng không
+    đổi.
+  - Ví dụ, đăng nhập ngày 1, 1, 2, 4 cho hai chuỗi dài 2 và 1. Ví dụ SQL dưới đây dùng PostgreSQL và giả sử login_day
+    đã là ngày nghiệp vụ.
+  en: *id003
+tests:
+- name: month boundary
+  data:
+    logins:
+      columns: *id004
+      rows:
+      - - 4
+        - '2024-02-28'
+      - - 4
+        - '2024-03-01'
+      - - 4
+        - '2024-02-29'

@@ -13,7 +13,10 @@
       ],
       "starter_code": "SELECT status\nFROM orders\nORDER BY status;",
       "hints": [
-        "GROUP BY status và COUNT(*)."
+        "Mỗi dòng đầu ra là một nhóm theo status. Xác định dòng nguồn nào cần góp vào nhóm.",
+        "Đọc trước vài dòng từ orders. Kiểm tra dữ liệu nào đi tới kết quả.",
+        "GROUP BY status và COUNT(*).",
+        "SELECT status, ... AS order_count FROM orders GROUP BY ... ORDER BY ..."
       ],
       "validation": {
         "mode": "result"
@@ -31,7 +34,10 @@
       ],
       "starter_code": "SELECT status, COUNT(*) AS order_count\nFROM orders\nGROUP BY status;",
       "hints": [
-        "Dùng HAVING trên COUNT(*) sau GROUP BY."
+        "Mỗi dòng đầu ra là một nhóm theo status. Xác định dòng nguồn nào cần góp vào nhóm.",
+        "Đọc trước vài dòng từ orders. Kiểm tra dữ liệu nào đi tới kết quả.",
+        "Dùng HAVING trên COUNT(*) sau GROUP BY.",
+        "SELECT status, ... AS order_count FROM orders GROUP BY ... HAVING ... ORDER BY ..."
       ],
       "validation": {
         "mode": "result"

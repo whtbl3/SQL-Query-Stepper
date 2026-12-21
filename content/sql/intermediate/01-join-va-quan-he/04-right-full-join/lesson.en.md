@@ -6,9 +6,21 @@ description: 'Lesson 04: Keeping the rows on the right or on both sides; telling
 
 # Lesson 04. RIGHT JOIN and FULL OUTER JOIN
 
-INNER JOIN keeps only matching rows; LEFT JOIN keeps the whole left side. To keep the right-hand table, use RIGHT JOIN. To keep **both sides**, use FULL OUTER JOIN.
+The manager wants the buyer's name beside every order, including orders placed by guests. The list also needs to show customers who have never ordered. Use the same Explorer sample from the INNER JOIN lesson to trace the unmatched rows on both sides.
 
-## 1. RIGHT JOIN — Keeping every row on the right
+## RIGHT JOIN and FULL OUTER JOIN on the Venn diagram
+
+Put `customers` on the left (A) and `orders` on the right (B). The `ON` condition compares customer IDs. Alex has orders 101 and 102, and John has order 104. Maya has never placed an order, and order 103 has no customer ID.
+
+![RIGHT JOIN retains order 103. FULL OUTER JOIN also retains Maya. The same three links are shown for both JOINs.](/images/lessons/sql-join-explorer.svg)
+
+RIGHT keeps the three matching pairs and order 103. The unmatched order is on the right, so RIGHT creates exactly one row for it and fills the customer columns with `NULL`. FULL keeps both order 103 and Maya. Maya's order columns receive `NULL`, as in the LEFT JOIN lesson. The same three links give four rows under RIGHT and five under FULL.
+
+## RIGHT JOIN
+
+### Keep guest orders when orders is on the right
+
+`RIGHT JOIN` is short for `RIGHT OUTER JOIN`. Try keeping orders 1 and 7 from Chalkline Store. As in the Explorer, `orders` is on the right.
 
 ```sql runnable
 SELECT o.order_id, o.customer_id, c.name AS customer_name
@@ -18,45 +30,65 @@ WHERE o.order_id IN (1, 7)
 ORDER BY o.order_id;
 ```
 
+Swap the tables and use `LEFT JOIN`. Keep the qualified `SELECT` columns, the join condition, and the filter.
+
+```sql runnable
+SELECT o.order_id, o.customer_id, c.name AS customer_name
+FROM orders AS o
+LEFT JOIN customers AS c ON c.customer_id = o.customer_id
+WHERE o.order_id IN (1, 7)
+ORDER BY o.order_id;
+```
+
 | order_id | customer_id | customer_name |
-|---:|---:|---|
+| ---: | ---: | --- |
 | 1 | 2 | Alex Rivers |
 | 7 | NULL | NULL |
 
-`orders` is on the right of the RIGHT JOIN, so order 7 still appears. We could swap the tables and write the equivalent `FROM orders o LEFT JOIN customers c`.
+Both statements preserve `orders`. Order 1 finds its customer record. Order 7 keeps its ID and gets a `NULL` customer name because there is no matching customer.
 
-## 2. FULL OUTER JOIN and its three cases
+## FULL OUTER JOIN
 
-To see rows found only on the left, matching rows, and rows found only on the right, we build two small sets of values right inside the SELECT:
+### Keep the unmatched rows on both sides
+
+Return to the same Explorer rows. `FULL OUTER JOIN` keeps each pair that satisfies `ON`, and adds one row for each unmatched row on either side. You can omit `OUTER` and write `FULL JOIN`. Before running the query, work through the three groups. Alex and John form three pairs. Maya is unmatched on the left, and order 103 is unmatched on the right.
 
 ```sql runnable
-SELECT a.id AS left_id, b.id AS right_id
-FROM (VALUES (1), (2)) AS a(id)
-FULL OUTER JOIN (VALUES (2), (3)) AS b(id)
-    ON a.id = b.id
-ORDER BY COALESCE(a.id, b.id);
+WITH customers(customer_id, name) AS (
+    VALUES (1, 'Alex'), (2, 'Maya'), (3, 'John')
+), orders(order_id, customer_id) AS (
+    VALUES (101, 1), (102, 1), (103, NULL), (104, 3)
+)
+SELECT c.customer_id, c.name, o.order_id
+FROM customers AS c
+FULL OUTER JOIN orders AS o
+  ON c.customer_id = o.customer_id
+ORDER BY c.customer_id NULLS LAST, o.order_id;
 ```
 
-| left_id | right_id |
-|---:|---:|
-| 1 | NULL |
-| 2 | 2 |
-| NULL | 3 |
+| customer_id | name | order_id |
+| ---: | --- | ---: |
+| 1 | Alex | 101 |
+| 1 | Alex | 102 |
+| 2 | Maya | NULL |
+| 3 | John | 104 |
+| NULL | NULL | 103 |
 
-1 appears only in A. 2 is on both sides. 3 is only in B. That is what FULL OUTER JOIN does.
+Maya's row carries a real customer ID and a `NULL` order ID. Order 103 carries a real order ID and `NULL` in both customer columns.
 
-## 3. Telling the four JOINs apart
+**Try to predict the result.** Add `(105, 2)` to `orders` so Maya has a matching order. Run FULL again, then switch to RIGHT. Both give the same five rows. The Maya–105 pair replaces Maya's unmatched row, and order 103 is still kept because it is on the right.
 
-| Kind | Rows kept |
-|---|---|
-| INNER | Pairs of rows that meet the condition |
-| LEFT | Matching pairs and unmatched left rows |
-| RIGHT | Matching pairs and unmatched right rows |
-| FULL | Matching pairs plus unmatched rows on both sides |
+## WHERE after an OUTER JOIN
 
-With data whose foreign keys are strictly enforced, some unmatched cases may never appear; that is not a fault of FULL JOIN.
+### Use keys to tell the unmatched rows apart
 
-## 4. Finding categories with no products attached directly
+Go back to the original sample, before adding order 105. Each real row has a key. In the FULL result, `c.customer_id IS NULL` identifies order 103 because the customer side was filled with `NULL`. `o.order_id IS NULL` identifies Maya because the order side was filled with `NULL`.
+
+Add `WHERE o.order_id = 103` before `ORDER BY` in the FULL query. The row for order 103 passes because it still has its actual ID, even though its customer columns are `NULL`. Maya's order ID is `NULL`, so the comparison gives `UNKNOWN`, and `WHERE` keeps only `TRUE`. The only row left is `(NULL, NULL, 103)`.
+
+### Find categories with no products attached directly
+
+Use LEFT JOIN to keep all `categories`, then look for rows with no product key.
 
 ```sql runnable
 SELECT c.category_id, c.name
@@ -66,12 +98,4 @@ WHERE p.product_id IS NULL
 ORDER BY c.category_id;
 ```
 
-Parent categories such as `Retail` or `Home` may have no products attached **directly**, even though their child categories do. Tell apart "no products directly" from "no products at any child level".
-
-## 5. Be careful filtering after an OUTER JOIN
-
-If you write `WHERE p.product_id = 1` after a FULL JOIN, the unmatched rows, which have `p.product_id=NULL`, are dropped. Keep conditions for **matching** in ON apart from conditions for **keeping the final result** in WHERE.
-
-## Summary
-
-RIGHT JOIN and FULL OUTER JOIN widen your choice of which rows are kept. Check what each NULL means and where your filter conditions sit, so you do not lose rows you wanted to see by accident.
+The query uses the category ID stored directly on each product. If a parent category appears in the result, its child categories may still have products.

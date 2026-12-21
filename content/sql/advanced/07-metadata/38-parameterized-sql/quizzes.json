@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "sql-advanced-parameterized-sql-q1",
+      "type": "multiple_choice",
+      "prompt": "Tham số $1 trong điều kiện WHERE phù hợp để truyền loại dữ liệu nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Tên bảng để thay vào FROM"
+        },
+        {
+          "id": "b",
+          "text": "Toàn bộ mệnh đề sắp xếp"
+        },
+        {
+          "id": "c",
+          "text": "Một giá trị trạng thái"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    }
+  ]
+}

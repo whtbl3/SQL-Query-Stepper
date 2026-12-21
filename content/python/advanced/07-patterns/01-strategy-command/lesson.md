@@ -16,6 +16,10 @@ runtime_target: CPython 3.12
 
 # Strategy và Command
 
+## Điều bạn cần làm được
+
+Bạn cần phân biệt thay thuật toán của một operation với biểu diễn một yêu cầu để thực hiện sau và không giả định Command tự cung cấp undo.
+
 ## Hai cách đưa hành vi vào object
 
 Một class không cần giữ mọi cách xử lý trong một chuỗi `if`. Nó có thể nhận một object khác để quyết định một phần hành vi. Cách tổ chức ấy gọi là **Strategy**: các strategy có cùng interface, nhưng mỗi object thực hiện một thuật toán khác nhau.
@@ -174,6 +178,20 @@ Strategy có thể chỉ là function khi interface gồm một phép biến đ�
 ## Trường hợp biên
 
 Text rỗng vẫn được `Upper.apply` chuyển thành string rỗng; caller cần biết đó là input hợp lệ hay phải từ chối. Command chưa gọi `execute` chưa gây tác dụng phụ. Một command đã chạy có thể được gọi lại nếu code không chặn. Khi queue lưu command lâu, resource mà strategy giữ phải còn hợp lệ lúc chạy. Tests nên kiểm tra cả lần đầu, lần lặp và cấu hình thay đổi trước lúc execute.
+
+## Cùng dùng object nhưng phục vụ hai loại thay đổi
+
+Một checkout có thể dùng chính sách giảm cố định hoặc giảm theo phần trăm. Đó là lựa chọn thuật toán cho cùng câu hỏi “tính số tiền sau giảm”, phù hợp với Strategy.
+
+Một hàng đợi công việc giữ yêu cầu xuất báo cáo ngày mai cần lưu việc gì sẽ làm, tham số nào và lúc nào thực thi. Đó là hướng Command: biến yêu cầu thành một đơn vị có thể chuyển, xếp lịch hoặc ghi nhận.
+
+### Một command chạy lại có thể tạo tác động hai lần
+
+Command gửi email không tự biết lần gọi trước đã gửi thành công chưa. Nếu retry, có thể gửi hai email. Muốn an toàn cần contract về idempotency, trạng thái xử lý hoặc quy tắc chấp nhận lặp.
+
+Undo cũng không tự có khi bọc một hành động trong class. Trừ tiền, gửi request và xóa file có các khả năng hoàn tác khác nhau. Có khi chỉ có thể thực hiện một hành động bù, không thể đưa thế giới bên ngoài về đúng trạng thái cũ.
+
+Khi chọn pattern, hãy bắt đầu từ thay đổi cần hỗ trợ: đổi công thức, lưu yêu cầu để chạy sau hay kiểm soát retry. Nếu chỉ có một operation đơn giản, function hoặc callable đã đủ. Pattern là cách đặt ranh giới trách nhiệm, không phải yêu cầu phải tăng số class.
 
 ## Tóm tắt
 

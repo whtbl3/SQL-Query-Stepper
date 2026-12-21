@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "sql-advanced-chapter-quiz-30-q1",
+      "type": "multiple_choice",
+      "prompt": "Ứng dụng thường tìm đơn bằng customer_id cố định và một khoảng created_at. Thứ tự cột nào đưa các đơn của một khách về cùng vùng trong chỉ mục B-tree để tiếp tục lọc theo ngày?",
+      "options": [
+        {
+          "id": "a",
+          "text": "(created_at, customer_id)"
+        },
+        {
+          "id": "b",
+          "text": "(customer_id, created_at)"
+        },
+        {
+          "id": "c",
+          "text": "Chỉ (created_at)."
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    },
+    {
+      "id": "sql-advanced-chapter-quiz-30-q2",
+      "type": "multiple_choice",
+      "prompt": "Kế hoạch EXPLAIN ANALYZE ước lượng 20 dòng nhưng ghi actual rows=2000 tại một nút. Trước khi kết luận do thiếu chỉ mục, bạn nên xem gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Chỉ số thứ tự của nút trong bản in."
+        },
+        {
+          "id": "b",
+          "text": "Chỉ khoảng cách giữa hai truy vấn trong tệp SQL."
+        },
+        {
+          "id": "c",
+          "text": "Điều kiện lọc, số vòng lặp và thống kê mà planner dùng để ước lượng."
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    }
+  ]
+}

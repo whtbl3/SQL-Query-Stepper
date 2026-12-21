@@ -18,6 +18,10 @@ runtime_target: CPython 3.12
 
 Bạn có một danh sách gồm nhiều nhóm tag. Trước khi sửa, bạn muốn tạo bản nháp để thử thêm tag mới; bản đang dùng phải đứng yên. Cách đầu tiên thường nghĩ tới là `draft = original`. Hai name xuất hiện, trông như hai danh sách. Nhưng sửa bản nháp xong, bạn thấy bản gốc cũng đổi. Vấn đề nằm ở **object nào** được sửa, không nằm ở việc bạn đã đặt bao nhiêu name.
 
+## Điều bạn cần làm được
+
+Bạn cần mô tả phần dữ liệu nào phải độc lập, phần nào được phép chia sẻ và chọn cách copy theo ranh giới ấy.
+
 ## Một phép gán tạo thêm điều gì?
 
 Khi gán `other = original`, Python tạo thêm một **name** trỏ tới cùng object. Nó không tự tạo một list mới. Nếu một trong hai name dùng method để sửa list, name còn lại cũng nhìn thấy thay đổi đó. Ngược lại, gán lại `other` sang một object khác không làm `original` đổi theo. Đó là khác biệt giữa **rebind một name** và **mutate một object**.
@@ -74,6 +78,12 @@ Bạn có thể dùng `is` để kiểm tra giả thuyết về identity. `origi
 ## Deep copy tạo các object lồng phù hợp
 
 `copy.deepcopy()` đi vào cấu trúc lồng nhau và tạo các bản sao cần thiết. Nó hữu ích khi bản sao phải độc lập với những thay đổi sâu bên trong.
+
+So ba lựa chọn trên cùng một mô hình list lồng. Hình chỉ mô tả dữ liệu thuần này; không suy ra mọi loại tài nguyên đều có thể deepcopy hợp lý.
+
+![Alias chia sẻ mọi lớp, shallow copy tách lớp ngoài, deep copy của dữ liệu thuần tách cả list con.](/images/lessons/python-deep-copy.svg)
+
+Cách copy cần được chọn từ operation sẽ thực hiện tiếp theo. Nếu chỉ thêm phần tử ở lớp ngoài, shallow copy có thể đủ. Nếu sẽ sửa list con mà cần giữ bản gốc, phải tạo sự độc lập ở lớp trong. Connection, file và service có vòng đời riêng cần quyết định khác với list/dict dữ liệu.
 
 ```python
 from copy import deepcopy
@@ -186,6 +196,28 @@ print(copied[0])
 ## Ranh giới của bài này
 
 List rỗng không có inner element để sửa; `.copy()` của nó vẫn tạo list rỗng mới. Với inner value immutable như string hoặc integer, chia sẻ reference thường không gây lỗi mutate vì bạn không thể sửa object đó tại chỗ. Khi cấu trúc rất lớn, deep copy có thể tốn memory và thời gian; đôi khi chỉ copy record sẽ thay đổi là đủ. `None` cũng có thể nằm trong list; đừng mặc định mọi element đều có `.copy()`. Trường hợp của bài thực hành là các inner list có cấu trúc đã biết, nên bạn có thể copy đúng tầng cần sửa.
+
+## Copy một cấu hình có dữ liệu lồng nhau
+
+```python
+from copy import deepcopy
+
+original = {"tags": ["new"], "limits": {"daily": 10}}
+draft = deepcopy(original)
+draft["tags"].append("reviewed")
+draft["limits"]["daily"] = 20
+print(original)
+```
+
+Output là `{'tags': ['new'], 'limits': {'daily': 10}}`. Cả list tags và dict limits của bản nháp đã độc lập trong ví dụ. Shallow copy dict ngoài sẽ không đủ cho hai phép sửa lồng này.
+
+### Độc lập hoàn toàn có luôn là yêu cầu đúng?
+
+Một cấu hình có thể chứa dữ liệu cần copy nhưng cũng giữ một service hoặc connection được chủ ý dùng chung. Deepcopy toàn object không phải thiết kế mặc định phù hợp cho tài nguyên như file hay kết nối. Hãy tách dữ liệu thuần khỏi dependency có vòng đời riêng, rồi copy đúng phần cần làm bản nháp.
+
+Deep copy còn theo dõi object đã gặp để xử lý chu trình và giữ các quan hệ chia sẻ nội bộ phù hợp. Nó không đơn giản là “gặp tham chiếu nào cũng tạo một object mới hoàn toàn”.
+
+Trước khi sửa một bug do chia sẻ state, hãy vẽ ít nhất hai cấp tham chiếu và liệt kê operation thực tế: gán lại field, append vào list hay sửa dict con. Cách copy đúng phải ngăn đúng loại thay đổi cần cách ly, thay vì chỉ làm một phép kiểm tra identity ở lớp ngoài pass.
 
 ## Ghi nhớ
 

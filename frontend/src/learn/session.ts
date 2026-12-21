@@ -6,7 +6,7 @@ import { setKeepsProgress, startSync, stopSync } from "./cloud";
 export type Session =
   | { state: "checking" }
   | { state: "out" }
-  | { state: "in"; name: string; personal?: boolean };
+  | { state: "in"; name: string; personal?: boolean; author?: boolean };
 
 function hintedName(): string | null {
   const found = document.cookie.split("; ").find((c) => c.startsWith("stepwise_user="));

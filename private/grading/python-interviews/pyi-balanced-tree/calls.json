@@ -1,0 +1,14 @@
+{
+ "name": "is_balanced",
+ "params": [
+  "tree"
+ ],
+ "results": [
+  "True",
+  "False",
+  "True",
+  "False",
+  "False",
+  "True"
+ ]
+}

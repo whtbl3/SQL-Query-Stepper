@@ -18,6 +18,10 @@ runtime_target: CPython 3.12
 
 Class rỗng cho phép tạo instance, nhưng người gọi phải tự thêm từng attribute. Nếu một attribute thiết yếu bị quên, lỗi chỉ lộ ra sau đó. `__init__` tập trung việc chuẩn bị state ban đầu vào một nơi. Một **instance method** dùng `self` để đọc hoặc thay đổi state của đúng instance nhận lời gọi.
 
+## Điều bạn cần làm được
+
+Bạn cần lần theo self để biết instance nào đổi state và thiết kế method trả value hoặc cập nhật state theo một contract rõ.
+
 ## Theo dõi một lời gọi
 
 Method có thể gọi method khác trên cùng instance qua `self`. Chẳng hạn `self.summary()` trong một method khác sẽ dùng đúng title và author của object hiện tại. Cách này tránh sao chép cùng quy tắc ghép string vào nhiều nơi. Tuy nhiên, nếu các method gọi vòng lại nhau mà không có điểm dừng, bạn tạo recursion không chủ ý; hãy đọc đường gọi như khi đọc các function thông thường.
@@ -169,6 +173,31 @@ Sửa lời gọi thành `book.summary()`. Nếu chủ động gọi qua class t
 ## Trường hợp biên và cách giữ state hợp lệ
 
 `Book("")` vẫn tạo object trong ví dụ đầu vì `__init__` chưa kiểm tra title rỗng. Nếu title bắt buộc có chữ, kiểm tra `if not title: raise ValueError(...)` trước khi gán. Với `None`, `f"{self.title}"` có thể biến nó thành string `"None"`, che đi dữ liệu sai; constructor nên xác định kiểu và giá trị chấp nhận. Method chỉ đọc state có thể return value, còn method thay đổi state nên nói rõ thay đổi đó và caller có cần result hay không. Một attribute gán từ bên ngoài sau khi tạo vẫn có thể phá quy tắc; property ở bài sau sẽ xử lý ranh giới ấy.
+
+## Một method hoạt động trên instance được gọi
+
+```python
+class Counter:
+    def __init__(self, start=0):
+        self.value = start
+
+    def add(self, amount):
+        self.value += amount
+        return self.value
+
+first = Counter()
+second = Counter(10)
+print(first.add(2))
+print(second.value)
+```
+
+Output là `2` và `10`. Ở first.add(2), self tham chiếu first. second có state riêng nên không đổi. Local name amount chỉ tồn tại trong lời gọi; self.value là attribute còn được instance giữ sau khi method kết thúc.
+
+### Quyết định trước điều gì xảy ra nếu cập nhật không hợp lệ
+
+Nếu counter không cho âm, hãy kiểm tra kết quả dự kiến trước khi ghi self.value. Sửa state rồi mới raise có thể để object ở trạng thái không hợp lệ dù caller đã nhận exception.
+
+Method add trong ví dụ vừa sửa state vừa trả số mới, và contract cần nói rõ điều đó. Một method khác có thể chỉ cập nhật rồi trả None. Điều quan trọng là caller biết có nên dùng return value hay đọc state, và gọi lần hai có tiếp tục thay đổi hay chỉ đọc dữ liệu. Tên method nên giúp thể hiện khác biệt này.
 
 ## Tóm tắt
 

@@ -1,4 +1,5 @@
 import { resolveContent } from "../content/index";
+import { unitById } from "./curriculum";
 
 /** One exercise of a file lesson's Practice, remembered as solved by the exercise's own ID,
  *  so adding, removing or reordering exercises never moves a learner's progress. */
@@ -174,6 +175,8 @@ export function moveExerciseKeys(keys: string[]): string[] {
     const m = /^([\w-]+)\/practice-(\d+)$/.exec(key);
     const lesson = m ? resolveContent(m[1]) : undefined;
     if (!m || !lesson) return [key];
+    // A guided lab has chapter progress and no file exercises to migrate.
+    if (unitById(m[1])?.kind === "practice" && !lesson.exercises.length) return [key];
     const order = POSITIONAL_ORDER[lesson.id] ?? lesson.exercises.map((e) => e.id);
     const id = order[Number(m[2]) - 1];
     return id && lesson.exercises.some((e) => e.id === id) ? [fileExerciseKey(m[1], id)] : [];

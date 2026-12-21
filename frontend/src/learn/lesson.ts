@@ -204,16 +204,16 @@ export async function loadContent(unitId: string): Promise<Content | undefined> 
 /** Whether a step of a unit has been written. */
 /** Units whose content is still on the old data, being rewritten (spec 048). */
 export function isLegacy(unitId: string): boolean {
-  return META[unitId]?.legacy === true;
+  return !resolveContent(unitId) && META[unitId]?.legacy === true;
 }
 
 export function hasContent(unit: Unit, step: StepId): boolean {
   const fileLesson = resolveContent(unit.id);
   if (fileLesson)
     return (
-      step === "learn" ||
+      (step === "learn" && unit.kind === "lesson") ||
       (step === "quiz" && fileLesson.quizzes.length > 0) ||
-      (step === "practice" && fileLesson.exercises.length > 0)
+      (step === "practice" && (unit.kind === "practice" || fileLesson.exercises.length > 0))
     );
   const meta = META[unit.id];
   if (!meta || meta.legacy) return false;

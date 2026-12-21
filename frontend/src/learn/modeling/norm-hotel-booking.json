@@ -408,5 +408,23 @@
       "Includes reservation status (confirmed, checked_in, checked_out, cancelled)",
       "Includes floor number on rooms for inventory management"
     ]
+  },
+  "fair": {
+    "columns": [
+      ["hotel_name", "city"],
+      ["type_name", "base_rate"],
+      [],
+      ["name", "email"],
+      ["check_in", "check_out"]
+    ],
+    "relationships": [0, 1, 2, 3],
+    "concepts": {
+      "bq1": ["reservations.check_in", "reservations.check_out", "rooms.hotel_id"],
+      "bq2": ["reservations.total_amount", "room_types.type_name"],
+      "bq3": ["reservations.total_amount", "rooms.room_id", "hotels.hotel_id"],
+      "bq4": ["guests.loyalty_tier", "hotels.hotel_name"],
+      "bq5": ["room_types.type_name", "hotels.city"]
+    },
+    "linked": true
   }
 }

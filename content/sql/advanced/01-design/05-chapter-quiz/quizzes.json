@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "sql-advanced-chapter-quiz-05-q1",
+      "type": "multiple_choice",
+      "prompt": "Đơn 101 có hai dòng hàng mang số 1 và 2. Đơn 102 cũng có dòng số 1. Khóa nào cho phép đúng cả ba dòng và chặn việc nhập lại dòng số 1 của đơn 101?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Khóa chính gồm (order_id, line_no)."
+        },
+        {
+          "id": "b",
+          "text": "Khóa chính chỉ gồm order_id."
+        },
+        {
+          "id": "c",
+          "text": "Khóa chính chỉ gồm line_no."
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    },
+    {
+      "id": "sql-advanced-chapter-quiz-05-q2",
+      "type": "multiple_choice",
+      "prompt": "Bạn muốn đặt NOT NULL cho cột email ở một bảng đã có vài dòng thiếu email. Việc nào cần làm trước nếu muốn giữ các hồ sơ đó?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Thêm DEFAULT để PostgreSQL tự điền cho mọi dòng đang thiếu."
+        },
+        {
+          "id": "b",
+          "text": "Điền email hợp lệ cho các dòng hiện có giá trị NULL."
+        },
+        {
+          "id": "c",
+          "text": "Đặt NOT NULL trước rồi sửa các dòng thiếu sau."
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    }
+  ]
+}

@@ -272,5 +272,20 @@
       "Audit entries include IP address of the actor",
       "Tracked tables include retention_days for automated cleanup policies"
     ]
+  },
+  "fair": {
+    "columns": [
+      ["table_name", "record_id", "operation", "old_value", "new_value", "actor_id", "changed_at"],
+      ["table_name", "sensitivity_level"]
+    ],
+    "relationships": [],
+    "concepts": {
+      "bq1": ["audit_log.table_name", "audit_log.record_id", "audit_log.changed_at"],
+      "bq2": ["audit_log.actor_id", "audit_log.changed_at"],
+      "bq3": ["audit_log.field_name", "audit_log.table_name"],
+      "bq4": ["audit_log.old_value", "audit_log.new_value", "audit_log.changed_at"],
+      "bq5": ["audit_log.table_name", "tracked_tables.sensitivity_level", "audit_log.changed_at"]
+    },
+    "linked": false
   }
 }

@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "sql-advanced-insert-q1",
+      "type": "multiple_choice",
+      "prompt": "RETURNING trong INSERT cho biết gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Các dòng bị từ chối"
+        },
+        {
+          "id": "b",
+          "text": "Các dòng câu lệnh vừa ghi"
+        },
+        {
+          "id": "c",
+          "text": "Toàn bộ lịch sử nhập bảng"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "sql-advanced-rfm-q1",
+      "type": "multiple_choice",
+      "prompt": "Hai khách cùng F và M. A mua cách 3 ngày, C mua cách 60 ngày. Ai vào chiến dịch trong bài?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Chỉ A."
+        },
+        {
+          "id": "b",
+          "text": "Cả hai."
+        },
+        {
+          "id": "c",
+          "text": "Chỉ C."
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      },
+      "hints": [
+        "Điều kiện về ngày là hơn 30 ngày, bên cạnh hai điều kiện F và M."
+      ]
+    }
+  ]
+}

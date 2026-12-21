@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "sql-advanced-recursive-state-q1",
+      "type": "multiple_choice",
+      "prompt": "If we take day 4, which day-3 state supplies its input?",
+      "options": [
+        {
+          "id": "a",
+          "text": "skip_value = 9."
+        },
+        {
+          "id": "b",
+          "text": "take_value = 8."
+        },
+        {
+          "id": "c",
+          "text": "Add both states together."
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Checking your answer…"
+      },
+      "hints": [
+        "Days 3 and 4 are adjacent and cannot both be taken."
+      ]
+    }
+  ]
+}

@@ -2024,6 +2024,2581 @@
           }
         ]
       }
+    },
+    {
+      "id": "pyi-kth-largest",
+      "title": "The k-th largest latency",
+      "topic": "Heaps",
+      "pattern": "min-heap of size k",
+      "difficulty": "Medium",
+      "minutes": 25,
+      "function": {
+        "name": "kth_largest",
+        "params": [
+          "values",
+          "k"
+        ],
+        "signature": "def kth_largest(values: list[int], k: int) -> int:"
+      },
+      "examples": [
+        {
+          "args": {
+            "values": "[120, 80, 300, 95, 210]",
+            "k": "2"
+          },
+          "expected": "210"
+        },
+        {
+          "args": {
+            "values": "[5, 5, 3]",
+            "k": "2"
+          },
+          "expected": "5"
+        },
+        {
+          "args": {
+            "values": "[7]",
+            "k": "1"
+          },
+          "expected": "7"
+        }
+      ],
+      "exercise": {
+        "id": "pyi-kth-largest",
+        "type": "python_code",
+        "title": "The k-th largest latency",
+        "instructions": "Given recorded latencies `values` and `k`, find the k-th largest value. Repeated\nvalues count separately: in `[5, 5, 3]` the 2nd largest is 5. `1 <= k <= len(values)`.\n\nReturn the k-th largest value. Aim for O(n log k) without sorting the whole list.",
+        "difficulty": "medium",
+        "starter_code": "def kth_largest(values: list[int], k: int) -> int:\n    # TODO\n    pass\n",
+        "hints": [
+          "Keep a min-heap of the k largest values seen so far (`heapq`).",
+          "When the heap grows past k, pop its smallest; at the end the heap's top is the answer."
+        ],
+        "validation": {
+          "mode": "stdout"
+        },
+        "stdin": "[[120, 80, 300, 95, 210], 2]\n",
+        "public_examples": [
+          {
+            "stdin": "[[120, 80, 300, 95, 210], 2]\n",
+            "stdout": "210\n"
+          }
+        ]
+      }
+    },
+    {
+      "id": "pyi-merge-k-sorted",
+      "title": "Merge k sorted streams",
+      "topic": "Heaps",
+      "pattern": "heap of each list's front",
+      "difficulty": "Medium",
+      "minutes": 25,
+      "function": {
+        "name": "merge_k_sorted",
+        "params": [
+          "lists"
+        ],
+        "signature": "def merge_k_sorted(lists: list[list[int]]) -> list[int]:"
+      },
+      "examples": [
+        {
+          "args": {
+            "lists": "[[1, 4, 9], [2, 3, 10], [4, 5]]"
+          },
+          "expected": "[1, 2, 3, 4, 4, 5, 9, 10]"
+        },
+        {
+          "args": {
+            "lists": "[[], [], []]"
+          },
+          "expected": "[]"
+        },
+        {
+          "args": {
+            "lists": "[[1, 1, 2], [1, 2, 2]]"
+          },
+          "expected": "[1, 1, 1, 2, 2, 2]"
+        }
+      ],
+      "exercise": {
+        "id": "pyi-merge-k-sorted",
+        "type": "python_code",
+        "title": "Merge k sorted streams",
+        "instructions": "`lists` holds several lists of event ids, each sorted ascending. Merge them into one\nascending list, keeping duplicates. Some lists may be empty.\n\nReturn the merged list, without concatenating everything and calling `sorted()`.",
+        "difficulty": "medium",
+        "starter_code": "def merge_k_sorted(lists: list[list[int]]) -> list[int]:\n    # TODO\n    pass\n",
+        "hints": [
+          "Put the first value of every non-empty list in a heap, with the list it came from.",
+          "Pop the smallest, then push the next value of the same list."
+        ],
+        "validation": {
+          "mode": "stdout"
+        },
+        "stdin": "[[[1, 4, 9], [2, 3, 10], [4, 5]]]\n",
+        "public_examples": [
+          {
+            "stdin": "[[[1, 4, 9], [2, 3, 10], [4, 5]]]\n",
+            "stdout": "[1, 2, 3, 4, 4, 5, 9, 10]\n"
+          }
+        ]
+      }
+    },
+    {
+      "id": "pyi-running-median",
+      "title": "Median after every reading",
+      "topic": "Heaps",
+      "pattern": "two heaps (low max-heap, high min-heap)",
+      "difficulty": "Hard",
+      "minutes": 35,
+      "function": {
+        "name": "running_medians",
+        "params": [
+          "values"
+        ],
+        "signature": "def running_medians(values: list[int]) -> list[float]:"
+      },
+      "examples": [
+        {
+          "args": {
+            "values": "[5, 15, 1, 3]"
+          },
+          "expected": "[5.0, 10.0, 5.0, 4.0]"
+        },
+        {
+          "args": {
+            "values": "[]"
+          },
+          "expected": "[]"
+        },
+        {
+          "args": {
+            "values": "[2, 2, 2, 2]"
+          },
+          "expected": "[2.0, 2.0, 2.0, 2.0]"
+        }
+      ],
+      "exercise": {
+        "id": "pyi-running-median",
+        "type": "python_code",
+        "title": "Median after every reading",
+        "instructions": "Readings arrive one by one in `values`. After each arrival, report the median of the\nreadings so far: the middle value for an odd count, the mean of the two middle values\nfor an even count.\n\nReturn the list of medians as numbers, one per reading (`[]` for no readings). Aim for O(log n) per reading.",
+        "difficulty": "hard",
+        "starter_code": "def running_medians(values: list[int]) -> list[float]:\n    # TODO\n    pass\n",
+        "hints": [
+          "Keep the smaller half in a max-heap (store negatives) and the larger half in a min-heap.",
+          "Rebalance so the low heap has the same size as the high heap, or one more."
+        ],
+        "validation": {
+          "mode": "stdout"
+        },
+        "stdin": "[[5, 15, 1, 3]]\n",
+        "public_examples": [
+          {
+            "stdin": "[[5, 15, 1, 3]]\n",
+            "stdout": "[5.0, 10.0, 5.0, 4.0]\n"
+          }
+        ]
+      }
+    },
+    {
+      "id": "pyi-merge-cost",
+      "title": "Cheapest way to combine archives",
+      "topic": "Heaps",
+      "pattern": "greedy: always combine the two smallest",
+      "difficulty": "Medium",
+      "minutes": 25,
+      "function": {
+        "name": "min_merge_cost",
+        "params": [
+          "sizes"
+        ],
+        "signature": "def min_merge_cost(sizes: list[int]) -> int:"
+      },
+      "examples": [
+        {
+          "args": {
+            "sizes": "[4, 3, 2, 6]"
+          },
+          "expected": "29"
+        },
+        {
+          "args": {
+            "sizes": "[]"
+          },
+          "expected": "0"
+        },
+        {
+          "args": {
+            "sizes": "[10]"
+          },
+          "expected": "0"
+        }
+      ],
+      "exercise": {
+        "id": "pyi-merge-cost",
+        "type": "python_code",
+        "title": "Cheapest way to combine archives",
+        "instructions": "Archives of sizes `sizes` must be combined into one, two at a time. Combining two\narchives costs the sum of their sizes and gives one archive of that size. Find the\nsmallest total cost. No archives, or one, costs 0.\n\nReturn the minimum total cost.",
+        "difficulty": "medium",
+        "starter_code": "def min_merge_cost(sizes: list[int]) -> int:\n    # TODO\n    pass\n",
+        "hints": [
+          "Small archives should be combined first: their sizes are paid again in every later step.",
+          "A min-heap gives the two smallest each time."
+        ],
+        "validation": {
+          "mode": "stdout"
+        },
+        "stdin": "[[4, 3, 2, 6]]\n",
+        "public_examples": [
+          {
+            "stdin": "[[4, 3, 2, 6]]\n",
+            "stdout": "29\n"
+          }
+        ]
+      }
+    },
+    {
+      "id": "pyi-partition-chain",
+      "title": "Partition a linked list around a pivot",
+      "topic": "Linked lists",
+      "pattern": "two chains, then join",
+      "difficulty": "Medium",
+      "minutes": 25,
+      "function": {
+        "name": "partition_chain",
+        "params": [
+          "nodes",
+          "head",
+          "pivot"
+        ],
+        "signature": "def partition_chain(nodes: list[dict], head: int, pivot: int) -> list[int]:"
+      },
+      "examples": [
+        {
+          "args": {
+            "nodes": "[{'value': 1, 'next': 5}, {'value': 2, 'next': -1}, {'value': 5, 'next': 1}, {'value': 2, 'next': 2}, {'value': 3, 'next': 3}, {'value': 4, 'next': 4}]",
+            "head": "0",
+            "pivot": "3"
+          },
+          "expected": "[1, 2, 2, 4, 3, 5]"
+        },
+        {
+          "args": {
+            "nodes": "[]",
+            "head": "-1",
+            "pivot": "0"
+          },
+          "expected": "[]"
+        },
+        {
+          "args": {
+            "nodes": "[{'value': 7, 'next': 1}, {'value': 8, 'next': 2}, {'value': 9, 'next': -1}]",
+            "head": "0",
+            "pivot": "1"
+          },
+          "expected": "[7, 8, 9]"
+        }
+      ],
+      "exercise": {
+        "id": "pyi-partition-chain",
+        "type": "python_code",
+        "title": "Partition a linked list around a pivot",
+        "instructions": "A linked list is given as `nodes`, a list of `{\"value\": v, \"next\": j}` dicts where `j` is the\nindex in `nodes` of the next node (`-1` ends the list), and `head`, the index of the first\nnode (`-1` for an empty list). The nodes are not stored in list order.\n\nRewire the list so that every node whose value is less than `pivot` comes before every\nnode whose value is `pivot` or more, keeping the original order inside each group.\n\nReturn the values of the rewired list, from its new head to its end.",
+        "difficulty": "medium",
+        "starter_code": "def partition_chain(nodes: list[dict], head: int, pivot: int) -> list[int]:\n    # TODO\n    pass\n",
+        "hints": [
+          "Walk the list once, appending each node to a 'before' chain or an 'after' chain.",
+          "Link the end of 'before' to the start of 'after'."
+        ],
+        "validation": {
+          "mode": "stdout"
+        },
+        "stdin": "[[{\"value\": 1, \"next\": 5}, {\"value\": 2, \"next\": -1}, {\"value\": 5, \"next\": 1}, {\"value\": 2, \"next\": 2}, {\"value\": 3, \"next\": 3}, {\"value\": 4, \"next\": 4}], 0, 3]\n",
+        "public_examples": [
+          {
+            "stdin": "[[{\"value\": 1, \"next\": 5}, {\"value\": 2, \"next\": -1}, {\"value\": 5, \"next\": 1}, {\"value\": 2, \"next\": 2}, {\"value\": 3, \"next\": 3}, {\"value\": 4, \"next\": 4}], 0, 3]\n",
+            "stdout": "[1, 2, 2, 4, 3, 5]\n"
+          }
+        ]
+      }
+    },
+    {
+      "id": "pyi-chain-palindrome",
+      "title": "Does the linked list read the same both ways?",
+      "topic": "Linked lists",
+      "pattern": "walk the list, compare from both ends",
+      "difficulty": "Easy",
+      "minutes": 15,
+      "function": {
+        "name": "is_palindrome_chain",
+        "params": [
+          "nodes",
+          "head"
+        ],
+        "signature": "def is_palindrome_chain(nodes: list[dict], head: int) -> bool:"
+      },
+      "examples": [
+        {
+          "args": {
+            "nodes": "[{'value': 2, 'next': 1}, {'value': 1, 'next': -1}, {'value': 1, 'next': 3}, {'value': 2, 'next': 0}]",
+            "head": "2"
+          },
+          "expected": "True"
+        },
+        {
+          "args": {
+            "nodes": "[{'value': 2, 'next': 1}, {'value': 3, 'next': -1}, {'value': 1, 'next': 0}]",
+            "head": "2"
+          },
+          "expected": "False"
+        },
+        {
+          "args": {
+            "nodes": "[]",
+            "head": "-1"
+          },
+          "expected": "True"
+        }
+      ],
+      "exercise": {
+        "id": "pyi-chain-palindrome",
+        "type": "python_code",
+        "title": "Does the linked list read the same both ways?",
+        "instructions": "A linked list is given as `nodes`, a list of `{\"value\": v, \"next\": j}` dicts where `j` is the\nindex in `nodes` of the next node (`-1` ends the list), and `head`, the index of the first\nnode (`-1` for an empty list). The nodes are not stored in list order.\n\nDecide whether the values read the same from the head to the end as from the end back\nto the head. An empty list counts as a palindrome.\n\nReturn `True` or `False`. Follow-up: do it with O(1) extra memory by reversing the second half, and restore it before returning.",
+        "difficulty": "easy",
+        "starter_code": "def is_palindrome_chain(nodes: list[dict], head: int) -> bool:\n    # TODO\n    pass\n",
+        "hints": [
+          "Collecting the values in a list and comparing it with its reverse is a fine first answer.",
+          "For O(1) memory: find the middle with a slow and a fast pointer, reverse the second half."
+        ],
+        "validation": {
+          "mode": "stdout"
+        },
+        "stdin": "[[{\"value\": 2, \"next\": 1}, {\"value\": 1, \"next\": -1}, {\"value\": 1, \"next\": 3}, {\"value\": 2, \"next\": 0}], 2]\n",
+        "public_examples": [
+          {
+            "stdin": "[[{\"value\": 2, \"next\": 1}, {\"value\": 1, \"next\": -1}, {\"value\": 1, \"next\": 3}, {\"value\": 2, \"next\": 0}], 2]\n",
+            "stdout": "true\n"
+          }
+        ]
+      }
+    },
+    {
+      "id": "pyi-cycle-entry",
+      "title": "Where does the cycle start?",
+      "topic": "Linked lists",
+      "pattern": "Floyd's tortoise and hare",
+      "difficulty": "Medium",
+      "minutes": 25,
+      "function": {
+        "name": "cycle_entry",
+        "params": [
+          "next_index",
+          "head"
+        ],
+        "signature": "def cycle_entry(next_index: list[int], head: int) -> int:"
+      },
+      "examples": [
+        {
+          "args": {
+            "next_index": "[1, 2, 3, 1]",
+            "head": "0"
+          },
+          "expected": "1"
+        },
+        {
+          "args": {
+            "next_index": "[1, 2, -1]",
+            "head": "0"
+          },
+          "expected": "-1"
+        },
+        {
+          "args": {
+            "next_index": "[0]",
+            "head": "0"
+          },
+          "expected": "0"
+        }
+      ],
+      "exercise": {
+        "id": "pyi-cycle-entry",
+        "type": "python_code",
+        "title": "Where does the cycle start?",
+        "instructions": "A linked structure is given as `next_index`: node `i` points to node `next_index[i]`,\nand `-1` means it points nowhere. Starting from `head`, follow the links. If the walk\nenters a cycle, find the first node of that cycle; nodes not reachable from `head`\ndo not matter.\n\nReturn the index of the node where the cycle starts, or -1 if the walk ends. Aim for O(1) extra memory.",
+        "difficulty": "medium",
+        "starter_code": "def cycle_entry(next_index: list[int], head: int) -> int:\n    # TODO\n    pass\n",
+        "hints": [
+          "A set of visited nodes works but uses O(n) memory.",
+          "Floyd: a slow and a fast pointer meet inside the cycle; then one pointer restarted at head, both moving one step, meet at the entry."
+        ],
+        "validation": {
+          "mode": "stdout"
+        },
+        "stdin": "[[1, 2, 3, 1], 0]\n",
+        "public_examples": [
+          {
+            "stdin": "[[1, 2, 3, 1], 0]\n",
+            "stdout": "1\n"
+          }
+        ]
+      }
+    },
+    {
+      "id": "pyi-add-digit-lists",
+      "title": "Add two numbers stored as digit lists",
+      "topic": "Linked lists",
+      "pattern": "carry through the digits",
+      "difficulty": "Medium",
+      "minutes": 25,
+      "function": {
+        "name": "add_digit_lists",
+        "params": [
+          "left",
+          "right"
+        ],
+        "signature": "def add_digit_lists(left: list[int], right: list[int]) -> list[int]:"
+      },
+      "examples": [
+        {
+          "args": {
+            "left": "[2, 4, 3]",
+            "right": "[5, 6, 4]"
+          },
+          "expected": "[7, 0, 8]"
+        },
+        {
+          "args": {
+            "left": "[0]",
+            "right": "[0]"
+          },
+          "expected": "[0]"
+        },
+        {
+          "args": {
+            "left": "[9, 9, 9]",
+            "right": "[1]"
+          },
+          "expected": "[0, 0, 0, 1]"
+        }
+      ],
+      "exercise": {
+        "id": "pyi-add-digit-lists",
+        "type": "python_code",
+        "title": "Add two numbers stored as digit lists",
+        "instructions": "Two non-negative integers are stored as lists of digits, least significant digit\nfirst: `[2, 4, 3]` is 342. Add them digit by digit, as you would by hand. `[0]` is\nzero; there are no extra trailing zeros.\n\nReturn the sum in the same form. Do not convert the whole lists to `int`.",
+        "difficulty": "medium",
+        "starter_code": "def add_digit_lists(left: list[int], right: list[int]) -> list[int]:\n    # TODO\n    pass\n",
+        "hints": [
+          "Walk both lists together; a missing digit counts as 0.",
+          "Keep the carry; a carry left at the end adds one more digit."
+        ],
+        "validation": {
+          "mode": "stdout"
+        },
+        "stdin": "[[2, 4, 3], [5, 6, 4]]\n",
+        "public_examples": [
+          {
+            "stdin": "[[2, 4, 3], [5, 6, 4]]\n",
+            "stdout": "[7, 0, 8]\n"
+          }
+        ]
+      }
+    },
+    {
+      "id": "pyi-tree-levels",
+      "title": "Tree values level by level",
+      "topic": "Trees",
+      "pattern": "BFS with a queue, one level at a time",
+      "difficulty": "Medium",
+      "minutes": 25,
+      "function": {
+        "name": "level_values",
+        "params": [
+          "tree"
+        ],
+        "signature": "def level_values(tree: list[int | None]) -> list[list[int]]:"
+      },
+      "examples": [
+        {
+          "args": {
+            "tree": "[3, 9, 20, None, None, 15, 7]"
+          },
+          "expected": "[[3], [9, 20], [15, 7]]"
+        },
+        {
+          "args": {
+            "tree": "[]"
+          },
+          "expected": "[]"
+        },
+        {
+          "args": {
+            "tree": "[1]"
+          },
+          "expected": "[[1]]"
+        }
+      ],
+      "exercise": {
+        "id": "pyi-tree-levels",
+        "type": "python_code",
+        "title": "Tree values level by level",
+        "instructions": "Trees are given in level order, as on LeetCode: `[3, 9, 20, None, None, 15, 7]` is a root 3\nwith children 9 and 20, where 20 has children 15 and 7. `None` marks a missing child, and a\nmissing node's children are not listed. `[]` is the empty tree.\n\nGroup the tree's values by depth: the root's level first, then its children's, and so\non, each level from left to right.\n\nReturn a list of levels, each a list of values (`[]` for an empty tree).",
+        "difficulty": "medium",
+        "starter_code": "def level_values(tree: list[int | None]) -> list[list[int]]:\n    # TODO\n    pass\n",
+        "hints": [
+          "First rebuild the tree from the level-order list (each non-None value takes the next two slots as its children).",
+          "Then a queue: process all nodes of one level before the next."
+        ],
+        "validation": {
+          "mode": "stdout"
+        },
+        "stdin": "[[3, 9, 20, null, null, 15, 7]]\n",
+        "public_examples": [
+          {
+            "stdin": "[[3, 9, 20, null, null, 15, 7]]\n",
+            "stdout": "[[3], [9, 20], [15, 7]]\n"
+          }
+        ]
+      }
+    },
+    {
+      "id": "pyi-balanced-tree",
+      "title": "Is the tree height-balanced?",
+      "topic": "Trees",
+      "pattern": "post-order heights, stop early on imbalance",
+      "difficulty": "Medium",
+      "minutes": 25,
+      "function": {
+        "name": "is_balanced",
+        "params": [
+          "tree"
+        ],
+        "signature": "def is_balanced(tree: list[int | None]) -> bool:"
+      },
+      "examples": [
+        {
+          "args": {
+            "tree": "[3, 9, 20, None, None, 15, 7]"
+          },
+          "expected": "True"
+        },
+        {
+          "args": {
+            "tree": "[1, 2, 2, 3, 3, None, None, 4, 4]"
+          },
+          "expected": "False"
+        },
+        {
+          "args": {
+            "tree": "[]"
+          },
+          "expected": "True"
+        }
+      ],
+      "exercise": {
+        "id": "pyi-balanced-tree",
+        "type": "python_code",
+        "title": "Is the tree height-balanced?",
+        "instructions": "Trees are given in level order, as on LeetCode: `[3, 9, 20, None, None, 15, 7]` is a root 3\nwith children 9 and 20, where 20 has children 15 and 7. `None` marks a missing child, and a\nmissing node's children are not listed. `[]` is the empty tree.\n\nA tree is height-balanced when, at every node, the heights of its left and right\nsubtrees differ by at most one. The empty tree is balanced.\n\nReturn `True` or `False`. Aim for O(n): compute each height once.",
+        "difficulty": "medium",
+        "starter_code": "def is_balanced(tree: list[int | None]) -> bool:\n    # TODO\n    pass\n",
+        "hints": [
+          "A helper that returns a subtree's height, or -1 when it is already unbalanced.",
+          "Checking the root only is not enough: an imbalance can hide deep inside."
+        ],
+        "validation": {
+          "mode": "stdout"
+        },
+        "stdin": "[[3, 9, 20, null, null, 15, 7]]\n",
+        "public_examples": [
+          {
+            "stdin": "[[3, 9, 20, null, null, 15, 7]]\n",
+            "stdout": "true\n"
+          }
+        ]
+      }
+    },
+    {
+      "id": "pyi-mirror-tree",
+      "title": "Mirror a binary tree",
+      "topic": "Trees",
+      "pattern": "swap children recursively",
+      "difficulty": "Easy",
+      "minutes": 15,
+      "function": {
+        "name": "mirror_tree",
+        "params": [
+          "tree"
+        ],
+        "signature": "def mirror_tree(tree: list[int | None]) -> list[int | None]:"
+      },
+      "examples": [
+        {
+          "args": {
+            "tree": "[4, 2, 7, 1, 3, 6, 9]"
+          },
+          "expected": "[4, 7, 2, 9, 6, 3, 1]"
+        },
+        {
+          "args": {
+            "tree": "[]"
+          },
+          "expected": "[]"
+        },
+        {
+          "args": {
+            "tree": "[1]"
+          },
+          "expected": "[1]"
+        }
+      ],
+      "exercise": {
+        "id": "pyi-mirror-tree",
+        "type": "python_code",
+        "title": "Mirror a binary tree",
+        "instructions": "Trees are given in level order, as on LeetCode: `[3, 9, 20, None, None, 15, 7]` is a root 3\nwith children 9 and 20, where 20 has children 15 and 7. `None` marks a missing child, and a\nmissing node's children are not listed. `[]` is the empty tree.\n\nMirror the tree: every node's left and right children swap places, all the way down.\n\nReturn the mirrored tree in the same level-order form, without trailing `None`s.",
+        "difficulty": "easy",
+        "starter_code": "def mirror_tree(tree: list[int | None]) -> list[int | None]:\n    # TODO\n    pass\n",
+        "hints": [
+          "Rebuild the tree, swap the two children of every node, then write it out in level order.",
+          "When writing level order, list `None` for a missing child of a present node only."
+        ],
+        "validation": {
+          "mode": "stdout"
+        },
+        "stdin": "[[4, 2, 7, 1, 3, 6, 9]]\n",
+        "public_examples": [
+          {
+            "stdin": "[[4, 2, 7, 1, 3, 6, 9]]\n",
+            "stdout": "[4, 7, 2, 9, 6, 3, 1]\n"
+          }
+        ]
+      }
+    },
+    {
+      "id": "pyi-network-components",
+      "title": "Groups of connected machines",
+      "topic": "Graphs",
+      "pattern": "DFS/BFS from each unvisited node",
+      "difficulty": "Medium",
+      "minutes": 25,
+      "function": {
+        "name": "network_components",
+        "params": [
+          "n",
+          "edges"
+        ],
+        "signature": "def network_components(n: int, edges: list[list[int]]) -> list[list[int]]:"
+      },
+      "examples": [
+        {
+          "args": {
+            "n": "5",
+            "edges": "[[0, 1], [1, 2], [3, 4]]"
+          },
+          "expected": "[[0, 1, 2], [3, 4]]"
+        },
+        {
+          "args": {
+            "n": "3",
+            "edges": "[]"
+          },
+          "expected": "[[0], [1], [2]]"
+        },
+        {
+          "args": {
+            "n": "0",
+            "edges": "[]"
+          },
+          "expected": "[]"
+        }
+      ],
+      "exercise": {
+        "id": "pyi-network-components",
+        "type": "python_code",
+        "title": "Groups of connected machines",
+        "instructions": "A network has machines `0 .. n-1` and undirected links `edges` (pairs `[a, b]`). Two\nmachines are in the same group when a path of links joins them. Links may repeat, and\na machine may link to itself.\n\nReturn the groups, each sorted ascending, and the groups ordered by their smallest machine. A machine with no links is a group of its own.",
+        "difficulty": "medium",
+        "starter_code": "def network_components(n: int, edges: list[list[int]]) -> list[list[int]]:\n    # TODO\n    pass\n",
+        "hints": [
+          "Build an adjacency list, then start a DFS or BFS from every machine not yet seen.",
+          "Visiting machines 0, 1, 2\u2026 in order gives the groups already ordered by their smallest member."
+        ],
+        "validation": {
+          "mode": "stdout"
+        },
+        "stdin": "[5, [[0, 1], [1, 2], [3, 4]]]\n",
+        "public_examples": [
+          {
+            "stdin": "[5, [[0, 1], [1, 2], [3, 4]]]\n",
+            "stdout": "[[0, 1, 2], [3, 4]]\n"
+          }
+        ]
+      }
+    },
+    {
+      "id": "pyi-warehouse-route",
+      "title": "Shortest route through a warehouse",
+      "topic": "Graphs",
+      "pattern": "BFS on a grid",
+      "difficulty": "Medium",
+      "minutes": 25,
+      "function": {
+        "name": "shortest_route",
+        "params": [
+          "grid",
+          "start",
+          "finish"
+        ],
+        "signature": "def shortest_route(grid: list[list[int]], start: list[int], finish: list[int]) -> int:"
+      },
+      "examples": [
+        {
+          "args": {
+            "grid": "[[0, 0, 0], [1, 1, 0], [0, 0, 0]]",
+            "start": "[0, 0]",
+            "finish": "[2, 0]"
+          },
+          "expected": "6"
+        },
+        {
+          "args": {
+            "grid": "[[0]]",
+            "start": "[0, 0]",
+            "finish": "[0, 0]"
+          },
+          "expected": "0"
+        },
+        {
+          "args": {
+            "grid": "[[0, 1], [1, 0]]",
+            "start": "[0, 0]",
+            "finish": "[1, 1]"
+          },
+          "expected": "-1"
+        }
+      ],
+      "exercise": {
+        "id": "pyi-warehouse-route",
+        "type": "python_code",
+        "title": "Shortest route through a warehouse",
+        "instructions": "A warehouse floor is a grid: `0` is free, `1` is a shelf. A robot at `start` (`[row,\ncol]`) moves up, down, left or right, one free cell per move, and must reach `finish`.\n\nReturn the fewest moves, or -1 if `finish` cannot be reached (or either end is a shelf).",
+        "difficulty": "medium",
+        "starter_code": "def shortest_route(grid: list[list[int]], start: list[int], finish: list[int]) -> int:\n    # TODO\n    pass\n",
+        "hints": [
+          "Breadth-first search from `start`: the first time a cell is reached is by a shortest path.",
+          "Mark cells as seen when you add them to the queue, not when you take them out."
+        ],
+        "validation": {
+          "mode": "stdout"
+        },
+        "stdin": "[[[0, 0, 0], [1, 1, 0], [0, 0, 0]], [0, 0], [2, 0]]\n",
+        "public_examples": [
+          {
+            "stdin": "[[[0, 0, 0], [1, 1, 0], [0, 0, 0]], [0, 0], [2, 0]]\n",
+            "stdout": "6\n"
+          }
+        ]
+      }
+    },
+    {
+      "id": "pyi-task-order",
+      "title": "An order to run dependent tasks",
+      "topic": "Graphs",
+      "pattern": "Kahn's topological sort with a heap",
+      "difficulty": "Medium",
+      "minutes": 25,
+      "function": {
+        "name": "execution_order",
+        "params": [
+          "tasks",
+          "dependencies"
+        ],
+        "signature": "def execution_order(tasks: list[str], dependencies: list[list[str]]) -> list[str]:"
+      },
+      "examples": [
+        {
+          "args": {
+            "tasks": "['build', 'test', 'deploy', 'lint']",
+            "dependencies": "[['build', 'test'], ['test', 'deploy'], ['lint', 'deploy']]"
+          },
+          "expected": "['build', 'lint', 'test', 'deploy']"
+        },
+        {
+          "args": {
+            "tasks": "['b', 'a', 'c']",
+            "dependencies": "[]"
+          },
+          "expected": "['a', 'b', 'c']"
+        },
+        {
+          "args": {
+            "tasks": "['a', 'b']",
+            "dependencies": "[['a', 'b'], ['b', 'a']]"
+          },
+          "expected": "[]"
+        }
+      ],
+      "exercise": {
+        "id": "pyi-task-order",
+        "type": "python_code",
+        "title": "An order to run dependent tasks",
+        "instructions": "`tasks` are named jobs; each pair `[a, b]` in `dependencies` means `a` must run before\n`b`. Find an order that runs every task after its prerequisites. When several tasks\nare ready, run the alphabetically smallest first. Pairs may repeat.\n\nReturn the task names in run order, or `[]` if a cycle makes it impossible.",
+        "difficulty": "medium",
+        "starter_code": "def execution_order(tasks: list[str], dependencies: list[list[str]]) -> list[str]:\n    # TODO\n    pass\n",
+        "hints": [
+          "Count each task's unmet prerequisites; tasks at 0 are ready.",
+          "Keep the ready tasks in a min-heap so the smallest name always runs next."
+        ],
+        "validation": {
+          "mode": "stdout"
+        },
+        "stdin": "[[\"build\", \"test\", \"deploy\", \"lint\"], [[\"build\", \"test\"], [\"test\", \"deploy\"], [\"lint\", \"deploy\"]]]\n",
+        "public_examples": [
+          {
+            "stdin": "[[\"build\", \"test\", \"deploy\", \"lint\"], [[\"build\", \"test\"], [\"test\", \"deploy\"], [\"lint\", \"deploy\"]]]\n",
+            "stdout": "[\"build\", \"lint\", \"test\", \"deploy\"]\n"
+          }
+        ]
+      }
+    },
+    {
+      "id": "pyi-merge-profiles",
+      "title": "Merge profiles that share an email",
+      "topic": "Graphs",
+      "pattern": "union-find over emails",
+      "difficulty": "Medium",
+      "minutes": 25,
+      "function": {
+        "name": "merge_profiles",
+        "params": [
+          "profiles"
+        ],
+        "signature": "def merge_profiles(profiles: list[dict]) -> list[dict]:"
+      },
+      "examples": [
+        {
+          "args": {
+            "profiles": "[{'id': 4, 'emails': ['an@x.vn', 'an@y.vn']}, {'id': 2, 'emails': ['an@y.vn']}, {'id': 9, 'emails': ['binh@x.vn']}]"
+          },
+          "expected": "[{'id': 2, 'emails': ['an@x.vn', 'an@y.vn']}, {'id': 9, 'emails': ['binh@x.vn']}]"
+        },
+        {
+          "args": {
+            "profiles": "[{'id': 1, 'emails': ['a']}, {'id': 2, 'emails': ['b']}, {'id': 3, 'emails': ['b', 'c']}, {'id': 0, 'emails': ['c', 'a']}]"
+          },
+          "expected": "[{'id': 0, 'emails': ['a', 'b', 'c']}]"
+        },
+        {
+          "args": {
+            "profiles": "[{'id': 5, 'emails': []}, {'id': 6, 'emails': []}]"
+          },
+          "expected": "[{'id': 5, 'emails': []}, {'id': 6, 'emails': []}]"
+        }
+      ],
+      "exercise": {
+        "id": "pyi-merge-profiles",
+        "type": "python_code",
+        "title": "Merge profiles that share an email",
+        "instructions": "Each profile is `{\"id\": int, \"emails\": [str, ...]}`. Two profiles belong to the same\nperson when they share an email, directly or through a chain of profiles. Merge each\nperson's profiles. A profile without emails stays on its own.\n\nReturn one `{\"id\": ..., \"emails\": [...]}` per person: the smallest id of the merged profiles and all their emails, unique and sorted. Order the result by id.",
+        "difficulty": "medium",
+        "starter_code": "def merge_profiles(profiles: list[dict]) -> list[dict]:\n    # TODO\n    pass\n",
+        "hints": [
+          "Union-find on profile positions: join a profile with the first profile that used each of its emails.",
+          "Then gather emails by the root of each profile."
+        ],
+        "validation": {
+          "mode": "stdout"
+        },
+        "stdin": "[[{\"id\": 4, \"emails\": [\"an@x.vn\", \"an@y.vn\"]}, {\"id\": 2, \"emails\": [\"an@y.vn\"]}, {\"id\": 9, \"emails\": [\"binh@x.vn\"]}]]\n",
+        "public_examples": [
+          {
+            "stdin": "[[{\"id\": 4, \"emails\": [\"an@x.vn\", \"an@y.vn\"]}, {\"id\": 2, \"emails\": [\"an@y.vn\"]}, {\"id\": 9, \"emails\": [\"binh@x.vn\"]}]]\n",
+            "stdout": "[{\"emails\": [\"an@x.vn\", \"an@y.vn\"], \"id\": 2}, {\"emails\": [\"binh@x.vn\"], \"id\": 9}]\n"
+          }
+        ]
+      }
+    },
+    {
+      "id": "pyi-connection-replay",
+      "title": "Are these two still connected?",
+      "topic": "Graphs",
+      "pattern": "union-find with path compression",
+      "difficulty": "Medium",
+      "minutes": 25,
+      "function": {
+        "name": "connection_answers",
+        "params": [
+          "n",
+          "operations"
+        ],
+        "signature": "def connection_answers(n: int, operations: list[list]) -> list[int]:"
+      },
+      "examples": [
+        {
+          "args": {
+            "n": "5",
+            "operations": "[['check', 0, 1], ['link', 0, 1], ['link', 1, 2], ['check', 0, 2], ['check', 3, 4], ['link', 3, 3], ['check', 3, 3]]"
+          },
+          "expected": "[0, 1, 0, 1]"
+        },
+        {
+          "args": {
+            "n": "2",
+            "operations": "[['link', 0, 1], ['link', 1, 0], ['check', 1, 0]]"
+          },
+          "expected": "[1]"
+        },
+        {
+          "args": {
+            "n": "3",
+            "operations": "[]"
+          },
+          "expected": "[]"
+        }
+      ],
+      "exercise": {
+        "id": "pyi-connection-replay",
+        "type": "python_code",
+        "title": "Are these two still connected?",
+        "instructions": "Nodes `0 .. n-1` start unconnected. `operations` arrive in order: `[\"link\", a, b]`\nconnects two nodes, `[\"check\", a, b]` asks whether they are connected (through any\nchain of links made so far). Links are never removed.\n\nReturn one answer per check, in order: `1` if connected, `0` if not. A node is connected to itself.",
+        "difficulty": "medium",
+        "starter_code": "def connection_answers(n: int, operations: list[list]) -> list[int]:\n    # TODO\n    pass\n",
+        "hints": [
+          "Union-find: `find` returns a node's root; `link` joins two roots.",
+          "Path compression (and union by size) make each operation almost O(1)."
+        ],
+        "validation": {
+          "mode": "stdout"
+        },
+        "stdin": "[5, [[\"check\", 0, 1], [\"link\", 0, 1], [\"link\", 1, 2], [\"check\", 0, 2], [\"check\", 3, 4], [\"link\", 3, 3], [\"check\", 3, 3]]]\n",
+        "public_examples": [
+          {
+            "stdin": "[5, [[\"check\", 0, 1], [\"link\", 0, 1], [\"link\", 1, 2], [\"check\", 0, 2], [\"check\", 3, 4], [\"link\", 3, 3], [\"check\", 3, 3]]]\n",
+            "stdout": "[0, 1, 0, 1]\n"
+          }
+        ]
+      }
+    },
+    {
+      "id": "pyi-reservation-removals",
+      "title": "Fewest reservations to cancel",
+      "topic": "Intervals",
+      "pattern": "greedy by earliest end",
+      "difficulty": "Medium",
+      "minutes": 25,
+      "function": {
+        "name": "min_removals",
+        "params": [
+          "reservations"
+        ],
+        "signature": "def min_removals(reservations: list[list[int]]) -> int:"
+      },
+      "examples": [
+        {
+          "args": {
+            "reservations": "[[1, 2], [2, 3], [3, 4], [1, 3]]"
+          },
+          "expected": "1"
+        },
+        {
+          "args": {
+            "reservations": "[[1, 2], [1, 2], [1, 2]]"
+          },
+          "expected": "2"
+        },
+        {
+          "args": {
+            "reservations": "[[1, 2], [2, 3]]"
+          },
+          "expected": "0"
+        }
+      ],
+      "exercise": {
+        "id": "pyi-reservation-removals",
+        "type": "python_code",
+        "title": "Fewest reservations to cancel",
+        "instructions": "Each reservation is `[start, end)`: it includes `start` and ends just before `end`, so\n`[1, 3]` and `[3, 5]` do not overlap. Cancel as few reservations as possible so that\nthe remaining ones never overlap.\n\nReturn the smallest number of reservations to cancel.",
+        "difficulty": "medium",
+        "starter_code": "def min_removals(reservations: list[list[int]]) -> int:\n    # TODO\n    pass\n",
+        "hints": [
+          "Keep as many as possible instead: that is the classic activity selection.",
+          "Sort by end; keep a reservation when it starts at or after the end of the last one kept."
+        ],
+        "validation": {
+          "mode": "stdout"
+        },
+        "stdin": "[[[1, 2], [2, 3], [3, 4], [1, 3]]]\n",
+        "public_examples": [
+          {
+            "stdin": "[[[1, 2], [2, 3], [3, 4], [1, 3]]]\n",
+            "stdout": "1\n"
+          }
+        ]
+      }
+    },
+    {
+      "id": "pyi-insert-maintenance",
+      "title": "Insert a maintenance window",
+      "topic": "Intervals",
+      "pattern": "one pass: before, overlapping, after",
+      "difficulty": "Medium",
+      "minutes": 25,
+      "function": {
+        "name": "insert_window",
+        "params": [
+          "schedule",
+          "window"
+        ],
+        "signature": "def insert_window(schedule: list[list[int]], window: list[int]) -> list[list[int]]:"
+      },
+      "examples": [
+        {
+          "args": {
+            "schedule": "[[1, 3], [6, 9]]",
+            "window": "[2, 5]"
+          },
+          "expected": "[[1, 5], [6, 9]]"
+        },
+        {
+          "args": {
+            "schedule": "[[1, 2], [3, 5], [6, 7], [8, 10], [12, 16]]",
+            "window": "[4, 8]"
+          },
+          "expected": "[[1, 2], [3, 10], [12, 16]]"
+        },
+        {
+          "args": {
+            "schedule": "[]",
+            "window": "[5, 7]"
+          },
+          "expected": "[[5, 7]]"
+        }
+      ],
+      "exercise": {
+        "id": "pyi-insert-maintenance",
+        "type": "python_code",
+        "title": "Insert a maintenance window",
+        "instructions": "`schedule` is a list of maintenance windows `[start, end]`, sorted by start and not\noverlapping or touching. Insert `window`, merging it with every window it overlaps or\ntouches (`[1, 3]` and `[3, 6]` merge into `[1, 6]`).\n\nReturn the new schedule, sorted and without overlaps. Aim for one pass, O(n).",
+        "difficulty": "medium",
+        "starter_code": "def insert_window(schedule: list[list[int]], window: list[int]) -> list[list[int]]:\n    # TODO\n    pass\n",
+        "hints": [
+          "Copy the windows that end before the new one starts.",
+          "Widen the new window with every window that touches it, then copy the rest."
+        ],
+        "validation": {
+          "mode": "stdout"
+        },
+        "stdin": "[[[1, 3], [6, 9]], [2, 5]]\n",
+        "public_examples": [
+          {
+            "stdin": "[[[1, 3], [6, 9]], [2, 5]]\n",
+            "stdout": "[[1, 5], [6, 9]]\n"
+          }
+        ]
+      }
+    },
+    {
+      "id": "pyi-target-runs",
+      "title": "Runs of days that add up to a target",
+      "topic": "Prefix sums",
+      "pattern": "prefix sums with a counter of earlier totals",
+      "difficulty": "Medium",
+      "minutes": 25,
+      "function": {
+        "name": "count_target_runs",
+        "params": [
+          "movements",
+          "target"
+        ],
+        "signature": "def count_target_runs(movements: list[int], target: int) -> int:"
+      },
+      "examples": [
+        {
+          "args": {
+            "movements": "[1, 1, 1]",
+            "target": "2"
+          },
+          "expected": "2"
+        },
+        {
+          "args": {
+            "movements": "[3, -1, 2, -2, 4]",
+            "target": "2"
+          },
+          "expected": "4"
+        },
+        {
+          "args": {
+            "movements": "[0, 0, 0]",
+            "target": "0"
+          },
+          "expected": "6"
+        }
+      ],
+      "exercise": {
+        "id": "pyi-target-runs",
+        "type": "python_code",
+        "title": "Runs of days that add up to a target",
+        "instructions": "`movements` are an account's signed daily changes. Count the runs of consecutive days\n(at least one day) whose changes add up exactly to `target`.\n\nReturn the number of such runs. Aim for O(n): values can be negative.",
+        "difficulty": "medium",
+        "starter_code": "def count_target_runs(movements: list[int], target: int) -> int:\n    # TODO\n    pass\n",
+        "hints": [
+          "A run i..j sums to target when prefix[j] \u2212 prefix[i\u22121] = target.",
+          "Walk once, counting how many earlier prefix totals equal `current \u2212 target`."
+        ],
+        "validation": {
+          "mode": "stdout"
+        },
+        "stdin": "[[1, 1, 1], 2]\n",
+        "public_examples": [
+          {
+            "stdin": "[[1, 1, 1], 2]\n",
+            "stdout": "2\n"
+          }
+        ]
+      }
+    },
+    {
+      "id": "pyi-divisible-run",
+      "title": "A run whose sum divides evenly",
+      "topic": "Prefix sums",
+      "pattern": "prefix sums modulo k, first index of each remainder",
+      "difficulty": "Medium",
+      "minutes": 25,
+      "function": {
+        "name": "has_divisible_run",
+        "params": [
+          "values",
+          "divisor"
+        ],
+        "signature": "def has_divisible_run(values: list[int], divisor: int) -> bool:"
+      },
+      "examples": [
+        {
+          "args": {
+            "values": "[23, 2, 4, 6, 7]",
+            "divisor": "6"
+          },
+          "expected": "True"
+        },
+        {
+          "args": {
+            "values": "[23, 2, 6, 4, 7]",
+            "divisor": "13"
+          },
+          "expected": "False"
+        },
+        {
+          "args": {
+            "values": "[5, 0]",
+            "divisor": "3"
+          },
+          "expected": "False"
+        }
+      ],
+      "exercise": {
+        "id": "pyi-divisible-run",
+        "type": "python_code",
+        "title": "A run whose sum divides evenly",
+        "instructions": "Decide whether `values` has a run of at least two consecutive values whose sum is a\nmultiple of `divisor` (`divisor` \u2265 1; 0 is a multiple of everything).\n\nReturn `True` or `False`. Aim for O(n).",
+        "difficulty": "medium",
+        "starter_code": "def has_divisible_run(values: list[int], divisor: int) -> bool:\n    # TODO\n    pass\n",
+        "hints": [
+          "Two prefix sums with the same remainder mod `divisor` enclose a run divisible by it.",
+          "Remember the first index of each remainder; the run must span at least two values."
+        ],
+        "validation": {
+          "mode": "stdout"
+        },
+        "stdin": "[[23, 2, 4, 6, 7], 6]\n",
+        "public_examples": [
+          {
+            "stdin": "[[23, 2, 4, 6, 7], 6]\n",
+            "stdout": "true\n"
+          }
+        ]
+      }
+    },
+    {
+      "id": "pyi-rectangle-totals",
+      "title": "Many rectangle sums over one grid",
+      "topic": "Prefix sums",
+      "pattern": "2D prefix sums",
+      "difficulty": "Medium",
+      "minutes": 25,
+      "function": {
+        "name": "rectangle_totals",
+        "params": [
+          "grid",
+          "queries"
+        ],
+        "signature": "def rectangle_totals(grid: list[list[int]], queries: list[list[int]]) -> list[int]:"
+      },
+      "examples": [
+        {
+          "args": {
+            "grid": "[[3, 0, 1], [5, 6, 3], [1, 2, 0]]",
+            "queries": "[[1, 1, 2, 2], [0, 0, 0, 0], [0, 0, 2, 2]]"
+          },
+          "expected": "[11, 3, 21]"
+        },
+        {
+          "args": {
+            "grid": "[[-1, -2], [3, 4]]",
+            "queries": "[[0, 0, 1, 1], [0, 1, 1, 1]]"
+          },
+          "expected": "[4, 2]"
+        },
+        {
+          "args": {
+            "grid": "[[7]]",
+            "queries": "[]"
+          },
+          "expected": "[]"
+        }
+      ],
+      "exercise": {
+        "id": "pyi-rectangle-totals",
+        "type": "python_code",
+        "title": "Many rectangle sums over one grid",
+        "instructions": "`grid` is a matrix of integers. Each query `[r1, c1, r2, c2]` asks for the sum of the\ncells from row `r1` to `r2` and column `c1` to `c2`, all inclusive. Answer every query.\n\nReturn the sums, one per query in order. Build something once so that each query is O(1).",
+        "difficulty": "medium",
+        "starter_code": "def rectangle_totals(grid: list[list[int]], queries: list[list[int]]) -> list[int]:\n    # TODO\n    pass\n",
+        "hints": [
+          "P[r][c] = sum of the rectangle from (0, 0) to (r\u22121, c\u22121), with an extra row and column of zeros.",
+          "A query is P[r2+1][c2+1] \u2212 P[r1][c2+1] \u2212 P[r2+1][c1] + P[r1][c1]."
+        ],
+        "validation": {
+          "mode": "stdout"
+        },
+        "stdin": "[[[3, 0, 1], [5, 6, 3], [1, 2, 0]], [[1, 1, 2, 2], [0, 0, 0, 0], [0, 0, 2, 2]]]\n",
+        "public_examples": [
+          {
+            "stdin": "[[[3, 0, 1], [5, 6, 3], [1, 2, 0]], [[1, 1, 2, 2], [0, 0, 0, 0], [0, 0, 2, 2]]]\n",
+            "stdout": "[11, 3, 21]\n"
+          }
+        ]
+      }
+    },
+    {
+      "id": "pyi-balance-position",
+      "title": "The balance point of a list",
+      "topic": "Prefix sums",
+      "pattern": "running left sum against the total",
+      "difficulty": "Easy",
+      "minutes": 15,
+      "function": {
+        "name": "balance_position",
+        "params": [
+          "values"
+        ],
+        "signature": "def balance_position(values: list[int]) -> int:"
+      },
+      "examples": [
+        {
+          "args": {
+            "values": "[1, 7, 3, 6, 5, 6]"
+          },
+          "expected": "3"
+        },
+        {
+          "args": {
+            "values": "[1, 2, 3]"
+          },
+          "expected": "-1"
+        },
+        {
+          "args": {
+            "values": "[2, 1, -1]"
+          },
+          "expected": "0"
+        }
+      ],
+      "exercise": {
+        "id": "pyi-balance-position",
+        "type": "python_code",
+        "title": "The balance point of a list",
+        "instructions": "Find the first position `i` where the sum of the values before `i` equals the sum of\nthe values after `i` (the value at `i` belongs to neither side; an empty side sums\nto 0).\n\nReturn that position (from 0), or -1 if there is none.",
+        "difficulty": "easy",
+        "starter_code": "def balance_position(values: list[int]) -> int:\n    # TODO\n    pass\n",
+        "hints": [
+          "The right side is `total \u2212 left \u2212 values[i]`.",
+          "Walk once, adding each value to `left` after checking its position."
+        ],
+        "validation": {
+          "mode": "stdout"
+        },
+        "stdin": "[[1, 7, 3, 6, 5, 6]]\n",
+        "public_examples": [
+          {
+            "stdin": "[[1, 7, 3, 6, 5, 6]]\n",
+            "stdout": "3\n"
+          }
+        ]
+      }
+    },
+    {
+      "id": "pyi-circular-best-run",
+      "title": "Best run on a circular list",
+      "topic": "Dynamic programming",
+      "pattern": "Kadane for the max and for the min",
+      "difficulty": "Medium",
+      "minutes": 25,
+      "function": {
+        "name": "best_circular_total",
+        "params": [
+          "values"
+        ],
+        "signature": "def best_circular_total(values: list[int]) -> int:"
+      },
+      "examples": [
+        {
+          "args": {
+            "values": "[1, -2, 3, -2]"
+          },
+          "expected": "3"
+        },
+        {
+          "args": {
+            "values": "[5, -3, 5]"
+          },
+          "expected": "10"
+        },
+        {
+          "args": {
+            "values": "[-3, -2, -3]"
+          },
+          "expected": "-2"
+        }
+      ],
+      "exercise": {
+        "id": "pyi-circular-best-run",
+        "type": "python_code",
+        "title": "Best run on a circular list",
+        "instructions": "`values` is circular: after the last value comes the first again. Find the largest sum\nof a non-empty run of consecutive values, using each position at most once (a run may\nwrap around the end).\n\nReturn the largest sum. Aim for O(n).",
+        "difficulty": "medium",
+        "starter_code": "def best_circular_total(values: list[int]) -> int:\n    # TODO\n    pass\n",
+        "hints": [
+          "A run that does not wrap is the usual maximum subarray (Kadane).",
+          "A run that wraps is the total minus a minimum subarray in the middle."
+        ],
+        "validation": {
+          "mode": "stdout"
+        },
+        "stdin": "[[1, -2, 3, -2]]\n",
+        "public_examples": [
+          {
+            "stdin": "[[1, -2, 3, -2]]\n",
+            "stdout": "3\n"
+          }
+        ]
+      }
+    },
+    {
+      "id": "pyi-recolor-region",
+      "title": "Recolor a region of pixels",
+      "topic": "Graphs",
+      "pattern": "flood fill (BFS/DFS)",
+      "difficulty": "Easy",
+      "minutes": 15,
+      "function": {
+        "name": "recolor_region",
+        "params": [
+          "grid",
+          "start",
+          "new_color"
+        ],
+        "signature": "def recolor_region(grid: list[list[int]], start: list[int], new_color: int) -> list[list[int]]:"
+      },
+      "examples": [
+        {
+          "args": {
+            "grid": "[[1, 1, 1], [1, 1, 0], [1, 0, 1]]",
+            "start": "[1, 1]",
+            "new_color": "2"
+          },
+          "expected": "[[2, 2, 2], [2, 2, 0], [2, 0, 1]]"
+        },
+        {
+          "args": {
+            "grid": "[[0, 0], [0, 0]]",
+            "start": "[0, 0]",
+            "new_color": "0"
+          },
+          "expected": "[[0, 0], [0, 0]]"
+        },
+        {
+          "args": {
+            "grid": "[[5]]",
+            "start": "[0, 0]",
+            "new_color": "9"
+          },
+          "expected": "[[9]]"
+        }
+      ],
+      "exercise": {
+        "id": "pyi-recolor-region",
+        "type": "python_code",
+        "title": "Recolor a region of pixels",
+        "instructions": "`grid` holds pixel colors. Starting from the pixel `start` (`[row, col]`), recolor it\nand every pixel connected to it up, down, left or right through pixels of the same\noriginal color, to `new_color`.\n\nReturn the grid after recoloring.",
+        "difficulty": "easy",
+        "starter_code": "def recolor_region(grid: list[list[int]], start: list[int], new_color: int) -> list[list[int]]:\n    # TODO\n    pass\n",
+        "hints": [
+          "Remember the start's original color, then visit neighbours that have it.",
+          "If `new_color` equals the original color, nothing changes (and a naive fill never stops)."
+        ],
+        "validation": {
+          "mode": "stdout"
+        },
+        "stdin": "[[[1, 1, 1], [1, 1, 0], [1, 0, 1]], [1, 1], 2]\n",
+        "public_examples": [
+          {
+            "stdin": "[[[1, 1, 1], [1, 1, 0], [1, 0, 1]], [1, 1], 2]\n",
+            "stdout": "[[2, 2, 2], [2, 2, 0], [2, 0, 1]]\n"
+          }
+        ]
+      }
+    },
+    {
+      "id": "pyi-missing-identifier",
+      "title": "The one missing identifier",
+      "topic": "Bit manipulation",
+      "pattern": "XOR of indexes and values",
+      "difficulty": "Easy",
+      "minutes": 15,
+      "function": {
+        "name": "missing_identifier",
+        "params": [
+          "ids"
+        ],
+        "signature": "def missing_identifier(ids: list[int]) -> int:"
+      },
+      "examples": [
+        {
+          "args": {
+            "ids": "[3, 0, 1]"
+          },
+          "expected": "2"
+        },
+        {
+          "args": {
+            "ids": "[0, 1]"
+          },
+          "expected": "2"
+        },
+        {
+          "args": {
+            "ids": "[1]"
+          },
+          "expected": "0"
+        }
+      ],
+      "exercise": {
+        "id": "pyi-missing-identifier",
+        "type": "python_code",
+        "title": "The one missing identifier",
+        "instructions": "`ids` holds `n` distinct numbers taken from `0 .. n`, so exactly one number of that\nrange is missing. Find it. The list is not sorted.\n\nReturn the missing number. Aim for O(n) time and O(1) extra memory.",
+        "difficulty": "easy",
+        "starter_code": "def missing_identifier(ids: list[int]) -> int:\n    # TODO\n    pass\n",
+        "hints": [
+          "x ^ x = 0 and x ^ 0 = x: XOR all of 0..n together with all the values.",
+          "Everything present cancels out; the missing number remains."
+        ],
+        "validation": {
+          "mode": "stdout"
+        },
+        "stdin": "[[3, 0, 1]]\n",
+        "public_examples": [
+          {
+            "stdin": "[[3, 0, 1]]\n",
+            "stdout": "2\n"
+          }
+        ]
+      }
+    },
+    {
+      "id": "pyi-differing-bits",
+      "title": "How many bits differ?",
+      "topic": "Bit manipulation",
+      "pattern": "XOR, then count the ones",
+      "difficulty": "Easy",
+      "minutes": 15,
+      "function": {
+        "name": "differing_bits",
+        "params": [
+          "left",
+          "right"
+        ],
+        "signature": "def differing_bits(left: int, right: int) -> int:"
+      },
+      "examples": [
+        {
+          "args": {
+            "left": "1",
+            "right": "4"
+          },
+          "expected": "2"
+        },
+        {
+          "args": {
+            "left": "3",
+            "right": "1"
+          },
+          "expected": "1"
+        },
+        {
+          "args": {
+            "left": "0",
+            "right": "0"
+          },
+          "expected": "0"
+        }
+      ],
+      "exercise": {
+        "id": "pyi-differing-bits",
+        "type": "python_code",
+        "title": "How many bits differ?",
+        "instructions": "Given two non-negative integers, count the bit positions where their binary forms\ndiffer.\n\nReturn the number of differing bits.",
+        "difficulty": "easy",
+        "starter_code": "def differing_bits(left: int, right: int) -> int:\n    # TODO\n    pass\n",
+        "hints": [
+          "`left ^ right` has a 1 exactly where they differ.",
+          "Count ones with `x & (x - 1)` (drops the lowest one) or `bin(x).count('1')`."
+        ],
+        "validation": {
+          "mode": "stdout"
+        },
+        "stdin": "[1, 4]\n",
+        "public_examples": [
+          {
+            "stdin": "[1, 4]\n",
+            "stdout": "2\n"
+          }
+        ]
+      }
+    },
+    {
+      "id": "pyi-swap-bit-pairs",
+      "title": "Swap neighbouring bits",
+      "topic": "Bit manipulation",
+      "pattern": "masks for even and odd positions",
+      "difficulty": "Easy",
+      "minutes": 15,
+      "function": {
+        "name": "swap_bit_pairs",
+        "params": [
+          "value"
+        ],
+        "signature": "def swap_bit_pairs(value: int) -> int:"
+      },
+      "examples": [
+        {
+          "args": {
+            "value": "2"
+          },
+          "expected": "1"
+        },
+        {
+          "args": {
+            "value": "1"
+          },
+          "expected": "2"
+        },
+        {
+          "args": {
+            "value": "0"
+          },
+          "expected": "0"
+        }
+      ],
+      "exercise": {
+        "id": "pyi-swap-bit-pairs",
+        "type": "python_code",
+        "title": "Swap neighbouring bits",
+        "instructions": "`value` is an unsigned 32-bit integer. Swap every pair of neighbouring bits: bit 0\nwith bit 1, bit 2 with bit 3, and so on up to bit 30 with bit 31.\n\nReturn the new integer. Try it with a constant number of operations, without a loop.",
+        "difficulty": "easy",
+        "starter_code": "def swap_bit_pairs(value: int) -> int:\n    # TODO\n    pass\n",
+        "hints": [
+          "`0xAAAAAAAA` keeps the odd positions, `0x55555555` the even ones.",
+          "Shift the odd bits right by one, the even bits left by one, and OR them."
+        ],
+        "validation": {
+          "mode": "stdout"
+        },
+        "stdin": "[2]\n",
+        "public_examples": [
+          {
+            "stdin": "[2]\n",
+            "stdout": "1\n"
+          }
+        ]
+      }
+    },
+    {
+      "id": "pyi-flatten-record",
+      "title": "Flatten a nested record",
+      "topic": "Strings & parsing",
+      "pattern": "recursive walk carrying the path",
+      "difficulty": "Easy",
+      "minutes": 15,
+      "function": {
+        "name": "flatten_record",
+        "params": [
+          "record"
+        ],
+        "signature": "def flatten_record(record: dict) -> dict:"
+      },
+      "examples": [
+        {
+          "args": {
+            "record": "{'user': {'name': 'An', 'tags': ['a', 'b']}, 'active': True}"
+          },
+          "expected": "{'user.name': 'An', 'user.tags.0': 'a', 'user.tags.1': 'b', 'active': True}"
+        },
+        {
+          "args": {
+            "record": "{}"
+          },
+          "expected": "{}"
+        },
+        {
+          "args": {
+            "record": "{'a': {}, 'b': [], 'c': None}"
+          },
+          "expected": "{'a': {}, 'b': [], 'c': None}"
+        }
+      ],
+      "exercise": {
+        "id": "pyi-flatten-record",
+        "type": "python_code",
+        "title": "Flatten a nested record",
+        "instructions": "Flatten a nested JSON-like `record` (dicts, lists, and plain values) into one dict.\nEach plain value's key is its path: dict keys and list positions joined with `.`, as\nin `\"user.tags.0\"`. An empty dict or list is kept as a value at its own path. Keys\nnever contain a `.`.\n\nReturn the flat dict (key order does not matter).",
+        "difficulty": "easy",
+        "starter_code": "def flatten_record(record: dict) -> dict:\n    # TODO\n    pass\n",
+        "hints": [
+          "A helper `walk(value, path)`: dicts and lists recurse with `path + '.' + key`.",
+          "The first level has no leading dot."
+        ],
+        "validation": {
+          "mode": "stdout"
+        },
+        "stdin": "[{\"user\": {\"name\": \"An\", \"tags\": [\"a\", \"b\"]}, \"active\": true}]\n",
+        "public_examples": [
+          {
+            "stdin": "[{\"user\": {\"name\": \"An\", \"tags\": [\"a\", \"b\"]}, \"active\": true}]\n",
+            "stdout": "{\"active\": true, \"user.name\": \"An\", \"user.tags.0\": \"a\", \"user.tags.1\": \"b\"}\n"
+          }
+        ]
+      }
+    },
+    {
+      "id": "pyi-gateway-logs",
+      "title": "Summarize gateway logs by hour",
+      "topic": "Strings & parsing",
+      "pattern": "split, validate, count in nested dicts",
+      "difficulty": "Easy",
+      "minutes": 15,
+      "function": {
+        "name": "summarize_logs",
+        "params": [
+          "lines"
+        ],
+        "signature": "def summarize_logs(lines: list[str]) -> dict:"
+      },
+      "examples": [
+        {
+          "args": {
+            "lines": "['2025-03-01T10:15:00Z|/api/orders|200', '2025-03-01T10:59:59Z|/api/orders|404', '2025-03-01T11:00:00Z|/api/pay|200', 'garbage', '2025-03-01T10:20:00Z|/api/orders|201']"
+          },
+          "expected": "{'hours': {'2025-03-01T10': {'2xx': 2, '4xx': 1}, '2025-03-01T11': {'2xx': 1}}, 'malformed': 1}"
+        },
+        {
+          "args": {
+            "lines": "[]"
+          },
+          "expected": "{'hours': {}, 'malformed': 0}"
+        },
+        {
+          "args": {
+            "lines": "['2025-02-30T10:00:00Z|/x|200', '2025-03-01T10:00:00Z|/x|99', '2025-03-01T10:00:00Z|/x|abc', '2025-03-01T10:00:00Z|/x', '2025-03-01T10:00:00Z|/x|200|extra']"
+          },
+          "expected": "{'hours': {}, 'malformed': 5}"
+        }
+      ],
+      "exercise": {
+        "id": "pyi-gateway-logs",
+        "type": "python_code",
+        "title": "Summarize gateway logs by hour",
+        "instructions": "Each line of `lines` should look like `2025-03-01T10:15:00Z|/api/orders|200`: a UTC\ntime, a route and an HTTP status. A line is malformed when it does not have exactly\nthree `|`-separated fields, the time is not a valid `YYYY-MM-DDTHH:MM:SSZ`, or the\nstatus is not a number from 100 to 599.\n\nReturn `{\"hours\": {...}, \"malformed\": n}` where `hours` maps each hour (`\"2025-03-01T10\"`) to a dict counting its statuses by class (`\"2xx\"`, `\"4xx\"`\u2026), with only the classes seen.",
+        "difficulty": "easy",
+        "starter_code": "def summarize_logs(lines: list[str]) -> dict:\n    # TODO\n    pass\n",
+        "hints": [
+          "`datetime.strptime(text, '%Y-%m-%dT%H:%M:%SZ')` rejects impossible dates such as Feb 30.",
+          "The hour key is the first 13 characters of a valid time."
+        ],
+        "validation": {
+          "mode": "stdout"
+        },
+        "stdin": "[[\"2025-03-01T10:15:00Z|/api/orders|200\", \"2025-03-01T10:59:59Z|/api/orders|404\", \"2025-03-01T11:00:00Z|/api/pay|200\", \"garbage\", \"2025-03-01T10:20:00Z|/api/orders|201\"]]\n",
+        "public_examples": [
+          {
+            "stdin": "[[\"2025-03-01T10:15:00Z|/api/orders|200\", \"2025-03-01T10:59:59Z|/api/orders|404\", \"2025-03-01T11:00:00Z|/api/pay|200\", \"garbage\", \"2025-03-01T10:20:00Z|/api/orders|201\"]]\n",
+            "stdout": "{\"hours\": {\"2025-03-01T10\": {\"2xx\": 2, \"4xx\": 1}, \"2025-03-01T11\": {\"2xx\": 1}}, \"malformed\": 1}\n"
+          }
+        ]
+      }
+    },
+    {
+      "id": "pyi-lru-replay",
+      "title": "Replay an LRU cache",
+      "topic": "Design",
+      "pattern": "OrderedDict (or dict + doubly linked list)",
+      "difficulty": "Medium",
+      "minutes": 25,
+      "function": {
+        "name": "replay_lru",
+        "params": [
+          "capacity",
+          "operations"
+        ],
+        "signature": "def replay_lru(capacity: int, operations: list[list]) -> list[int]:"
+      },
+      "examples": [
+        {
+          "args": {
+            "capacity": "2",
+            "operations": "[['put', 1, 1], ['put', 2, 2], ['get', 1], ['put', 3, 3], ['get', 2], ['put', 4, 4], ['get', 1], ['get', 3], ['get', 4]]"
+          },
+          "expected": "[1, -1, -1, 3, 4]"
+        },
+        {
+          "args": {
+            "capacity": "0",
+            "operations": "[['put', 1, 1], ['get', 1]]"
+          },
+          "expected": "[-1]"
+        },
+        {
+          "args": {
+            "capacity": "1",
+            "operations": "[['put', 1, 10], ['put', 1, 11], ['get', 1], ['put', 2, 20], ['get', 1], ['get', 2]]"
+          },
+          "expected": "[11, -1, 20]"
+        }
+      ],
+      "exercise": {
+        "id": "pyi-lru-replay",
+        "type": "python_code",
+        "title": "Replay an LRU cache",
+        "instructions": "Simulate a cache that holds at most `capacity` keys and, when full, evicts the least\nrecently used key. `operations` are `[\"put\", key, value]` or `[\"get\", key]`. Both a\nget that finds its key and a put touch the key (make it most recently used). Putting an\nexisting key updates its value.\n\nReturn the result of every get in order: the value, or -1 when the key is not cached.",
+        "difficulty": "medium",
+        "starter_code": "def replay_lru(capacity: int, operations: list[list]) -> list[int]:\n    # TODO\n    pass\n",
+        "hints": [
+          "`collections.OrderedDict` keeps keys in use order: `move_to_end` and `popitem(last=False)`.",
+          "With capacity 0 nothing is ever stored."
+        ],
+        "validation": {
+          "mode": "stdout"
+        },
+        "stdin": "[2, [[\"put\", 1, 1], [\"put\", 2, 2], [\"get\", 1], [\"put\", 3, 3], [\"get\", 2], [\"put\", 4, 4], [\"get\", 1], [\"get\", 3], [\"get\", 4]]]\n",
+        "public_examples": [
+          {
+            "stdin": "[2, [[\"put\", 1, 1], [\"put\", 2, 2], [\"get\", 1], [\"put\", 3, 3], [\"get\", 2], [\"put\", 4, 4], [\"get\", 1], [\"get\", 3], [\"get\", 4]]]\n",
+            "stdout": "[1, -1, -1, 3, 4]\n"
+          }
+        ]
+      }
+    },
+    {
+      "id": "pyi-rate-limiter",
+      "title": "A sliding-window rate limiter",
+      "topic": "Design",
+      "pattern": "a deque of accepted times per client",
+      "difficulty": "Medium",
+      "minutes": 25,
+      "function": {
+        "name": "rate_limit",
+        "params": [
+          "events",
+          "limit",
+          "window"
+        ],
+        "signature": "def rate_limit(events: list[dict], limit: int, window: int) -> list[int]:"
+      },
+      "examples": [
+        {
+          "args": {
+            "events": "[{'client': 'a', 't': 1}, {'client': 'a', 't': 2}, {'client': 'a', 't': 3}, {'client': 'b', 't': 3}, {'client': 'a', 't': 11}]",
+            "limit": "2",
+            "window": "10"
+          },
+          "expected": "[1, 1, 0, 1, 1]"
+        },
+        {
+          "args": {
+            "events": "[{'client': 'a', 't': 0}, {'client': 'a', 't': 10}]",
+            "limit": "1",
+            "window": "10"
+          },
+          "expected": "[1, 1]"
+        },
+        {
+          "args": {
+            "events": "[{'client': 'a', 't': 5}, {'client': 'a', 't': 5}, {'client': 'a', 't': 5}]",
+            "limit": "2",
+            "window": "1"
+          },
+          "expected": "[1, 1, 0]"
+        }
+      ],
+      "exercise": {
+        "id": "pyi-rate-limiter",
+        "type": "python_code",
+        "title": "A sliding-window rate limiter",
+        "instructions": "Requests `events` arrive in time order as `{\"client\": str, \"t\": seconds}`. A client may\nhave at most `limit` accepted requests in any window of `window` seconds: a request at\ntime `t` is accepted when fewer than `limit` of that client's accepted requests have a\ntime greater than `t - window`. Rejected requests use no capacity.\n\nReturn one flag per request, in order: `1` accepted, `0` rejected.",
+        "difficulty": "medium",
+        "starter_code": "def rate_limit(events: list[dict], limit: int, window: int) -> list[int]:\n    # TODO\n    pass\n",
+        "hints": [
+          "Keep, per client, a deque of the times of its accepted requests.",
+          "Before deciding, drop times that are `<= t - window`."
+        ],
+        "validation": {
+          "mode": "stdout"
+        },
+        "stdin": "[[{\"client\": \"a\", \"t\": 1}, {\"client\": \"a\", \"t\": 2}, {\"client\": \"a\", \"t\": 3}, {\"client\": \"b\", \"t\": 3}, {\"client\": \"a\", \"t\": 11}], 2, 10]\n",
+        "public_examples": [
+          {
+            "stdin": "[[{\"client\": \"a\", \"t\": 1}, {\"client\": \"a\", \"t\": 2}, {\"client\": \"a\", \"t\": 3}, {\"client\": \"b\", \"t\": 3}, {\"client\": \"a\", \"t\": 11}], 2, 10]\n",
+            "stdout": "[1, 1, 0, 1, 1]\n"
+          }
+        ]
+      }
+    },
+    {
+      "id": "pyi-bloom-filter",
+      "title": "Replay a Bloom filter",
+      "topic": "Design",
+      "pattern": "k hash positions in a bit array",
+      "difficulty": "Medium",
+      "minutes": 25,
+      "function": {
+        "name": "bloom_replay",
+        "params": [
+          "operations",
+          "bit_count",
+          "hashes"
+        ],
+        "signature": "def bloom_replay(operations: list[list], bit_count: int, hashes: list[list[int]]) -> list[int]:"
+      },
+      "examples": [
+        {
+          "args": {
+            "operations": "[['add', 3], ['check', 3], ['check', 4], ['add', 4], ['check', 4]]",
+            "bit_count": "16",
+            "hashes": "[[1, 0], [3, 5]]"
+          },
+          "expected": "[1, 0, 1]"
+        },
+        {
+          "args": {
+            "operations": "[['check', 1]]",
+            "bit_count": "8",
+            "hashes": "[[1, 1]]"
+          },
+          "expected": "[0]"
+        },
+        {
+          "args": {
+            "operations": "[['add', 1], ['check', 9]]",
+            "bit_count": "8",
+            "hashes": "[[1, 0]]"
+          },
+          "expected": "[1]"
+        }
+      ],
+      "exercise": {
+        "id": "pyi-bloom-filter",
+        "type": "python_code",
+        "title": "Replay a Bloom filter",
+        "instructions": "A Bloom filter is an array of `bit_count` bits, all 0 at first. Hash `j` maps a key `x`\nto position `(a_j * x + b_j) % bit_count`, with `[a_j, b_j]` taken from `hashes`.\n`[\"add\", x]` sets the bits at all of `x`'s positions; `[\"check\", x]` answers whether\nall of them are set. False positives are expected: that is how the structure works.\n\nReturn one answer per check, in order: `1` if every position is set, else `0`.",
+        "difficulty": "medium",
+        "starter_code": "def bloom_replay(operations: list[list], bit_count: int, hashes: list[list[int]]) -> list[int]:\n    # TODO\n    pass\n",
+        "hints": [
+          "One integer can be the bit array: set a bit with `bits |= 1 << p`, test with `bits >> p & 1`.",
+          "Never store the keys themselves."
+        ],
+        "validation": {
+          "mode": "stdout"
+        },
+        "stdin": "[[[\"add\", 3], [\"check\", 3], [\"check\", 4], [\"add\", 4], [\"check\", 4]], 16, [[1, 0], [3, 5]]]\n",
+        "public_examples": [
+          {
+            "stdin": "[[[\"add\", 3], [\"check\", 3], [\"check\", 4], [\"add\", 4], [\"check\", 4]], 16, [[1, 0], [3, 5]]]\n",
+            "stdout": "[1, 0, 1]\n"
+          }
+        ]
+      }
+    },
+    {
+      "id": "pyi-setting-at-time",
+      "title": "Which setting was in effect?",
+      "topic": "Design",
+      "pattern": "per-key sorted versions + binary search",
+      "difficulty": "Medium",
+      "minutes": 25,
+      "function": {
+        "name": "settings_at",
+        "params": [
+          "versions",
+          "queries"
+        ],
+        "signature": "def settings_at(versions: list[dict], queries: list[dict]) -> list[str | None]:"
+      },
+      "examples": [
+        {
+          "args": {
+            "versions": "[{'key': 'theme', 't': 5, 'value': 'light'}, {'key': 'theme', 't': 9, 'value': 'dark'}, {'key': 'lang', 't': 1, 'value': 'vi'}]",
+            "queries": "[{'key': 'theme', 't': 4}, {'key': 'theme', 't': 5}, {'key': 'theme', 't': 100}, {'key': 'lang', 't': 3}, {'key': 'tz', 't': 3}]"
+          },
+          "expected": "[None, 'light', 'dark', 'vi', None]"
+        },
+        {
+          "args": {
+            "versions": "[{'key': 'a', 't': 2, 'value': 'x'}, {'key': 'a', 't': 2, 'value': 'y'}]",
+            "queries": "[{'key': 'a', 't': 2}]"
+          },
+          "expected": "['y']"
+        },
+        {
+          "args": {
+            "versions": "[]",
+            "queries": "[{'key': 'a', 't': 1}]"
+          },
+          "expected": "[None]"
+        }
+      ],
+      "exercise": {
+        "id": "pyi-setting-at-time",
+        "type": "python_code",
+        "title": "Which setting was in effect?",
+        "instructions": "`versions` are configuration changes `{\"key\": str, \"t\": int, \"value\": str}`. A version\nis in effect from its time `t` on, until a later version of the same key. For each\nquery `{\"key\": str, \"t\": int}`, find the value in effect at time `t`. When two versions\nof a key have the same `t`, the one later in `versions` wins.\n\nReturn one value per query, in order, or `None` when no version of that key existed yet.",
+        "difficulty": "medium",
+        "starter_code": "def settings_at(versions: list[dict], queries: list[dict]) -> list[str | None]:\n    # TODO\n    pass\n",
+        "hints": [
+          "Group versions by key and sort each group by time (a stable sort keeps the later one last on ties).",
+          "`bisect_right` on the times finds the last version with time `<= t`."
+        ],
+        "validation": {
+          "mode": "stdout"
+        },
+        "stdin": "[[{\"key\": \"theme\", \"t\": 5, \"value\": \"light\"}, {\"key\": \"theme\", \"t\": 9, \"value\": \"dark\"}, {\"key\": \"lang\", \"t\": 1, \"value\": \"vi\"}], [{\"key\": \"theme\", \"t\": 4}, {\"key\": \"theme\", \"t\": 5}, {\"key\": \"theme\", \"t\": 100}, {\"key\": \"lang\", \"t\": 3}, {\"key\": \"tz\", \"t\": 3}]]\n",
+        "public_examples": [
+          {
+            "stdin": "[[{\"key\": \"theme\", \"t\": 5, \"value\": \"light\"}, {\"key\": \"theme\", \"t\": 9, \"value\": \"dark\"}, {\"key\": \"lang\", \"t\": 1, \"value\": \"vi\"}], [{\"key\": \"theme\", \"t\": 4}, {\"key\": \"theme\", \"t\": 5}, {\"key\": \"theme\", \"t\": 100}, {\"key\": \"lang\", \"t\": 3}, {\"key\": \"tz\", \"t\": 3}]]\n",
+            "stdout": "[null, \"light\", \"dark\", \"vi\", null]\n"
+          }
+        ]
+      }
+    },
+    {
+      "id": "pyi-autocomplete",
+      "title": "Autocomplete suggestions",
+      "topic": "Design",
+      "pattern": "trie (or sorted terms + binary search)",
+      "difficulty": "Medium",
+      "minutes": 25,
+      "function": {
+        "name": "suggest",
+        "params": [
+          "terms",
+          "prefixes",
+          "k"
+        ],
+        "signature": "def suggest(terms: list[dict], prefixes: list[str], k: int) -> list[list[str]]:"
+      },
+      "examples": [
+        {
+          "args": {
+            "terms": "[{'term': 'data', 'freq': 9}, {'term': 'database', 'freq': 12}, {'term': 'date', 'freq': 9}, {'term': 'dog', 'freq': 3}]",
+            "prefixes": "['da', 'dat', 'data', 'x', 'd']",
+            "k": "2"
+          },
+          "expected": "[['database', 'data'], ['database', 'data'], ['database', 'data'], [], ['database', 'data']]"
+        },
+        {
+          "args": {
+            "terms": "[{'term': 'b', 'freq': 1}, {'term': 'a', 'freq': 1}]",
+            "prefixes": "['']",
+            "k": "5"
+          },
+          "expected": "[['a', 'b']]"
+        },
+        {
+          "args": {
+            "terms": "[]",
+            "prefixes": "['a']",
+            "k": "3"
+          },
+          "expected": "[[]]"
+        }
+      ],
+      "exercise": {
+        "id": "pyi-autocomplete",
+        "type": "python_code",
+        "title": "Autocomplete suggestions",
+        "instructions": "`terms` are `{\"term\": str, \"freq\": int}` with distinct terms. For each prefix in\n`prefixes`, suggest up to `k` terms that start with it, most frequent first and\nalphabetically on ties. A term equal to the prefix counts; the empty prefix matches\nevery term.\n\nReturn one list of suggestions per prefix, in order (an empty list when nothing matches).",
+        "difficulty": "medium",
+        "starter_code": "def suggest(terms: list[dict], prefixes: list[str], k: int) -> list[list[str]]:\n    # TODO\n    pass\n",
+        "hints": [
+          "A trie node can keep the terms below it; or sort the terms and binary-search the prefix range.",
+          "Rank with the key `(-freq, term)`."
+        ],
+        "validation": {
+          "mode": "stdout"
+        },
+        "stdin": "[[{\"term\": \"data\", \"freq\": 9}, {\"term\": \"database\", \"freq\": 12}, {\"term\": \"date\", \"freq\": 9}, {\"term\": \"dog\", \"freq\": 3}], [\"da\", \"dat\", \"data\", \"x\", \"d\"], 2]\n",
+        "public_examples": [
+          {
+            "stdin": "[[{\"term\": \"data\", \"freq\": 9}, {\"term\": \"database\", \"freq\": 12}, {\"term\": \"date\", \"freq\": 9}, {\"term\": \"dog\", \"freq\": 3}], [\"da\", \"dat\", \"data\", \"x\", \"d\"], 2]\n",
+            "stdout": "[[\"database\", \"data\"], [\"database\", \"data\"], [\"database\", \"data\"], [], [\"database\", \"data\"]]\n"
+          }
+        ]
+      }
+    },
+    {
+      "id": "pyi-shard-ring",
+      "title": "Route keys on a consistent-hash ring",
+      "topic": "Design",
+      "pattern": "sorted tokens + bisect, with wraparound",
+      "difficulty": "Hard",
+      "minutes": 35,
+      "function": {
+        "name": "route_keys",
+        "params": [
+          "shards",
+          "events",
+          "ring_size"
+        ],
+        "signature": "def route_keys(shards: list[dict], events: list[dict], ring_size: int) -> list[str | None]:"
+      },
+      "examples": [
+        {
+          "args": {
+            "shards": "[{'name': 's1', 'tokens': [10, 60]}, {'name': 's2', 'tokens': [30]}]",
+            "events": "[{'op': 'route', 'key': 5}, {'op': 'route', 'key': 35}, {'op': 'route', 'key': 61}, {'op': 'join', 'name': 's3', 'tokens': [40]}, {'op': 'route', 'key': 35}, {'op': 'leave', 'name': 's1'}, {'op': 'route', 'key': 61}]",
+            "ring_size": "100"
+          },
+          "expected": "['s1', 's1', 's1', 's3', 's2']"
+        },
+        {
+          "args": {
+            "shards": "[]",
+            "events": "[{'op': 'route', 'key': 3}]",
+            "ring_size": "10"
+          },
+          "expected": "[None]"
+        },
+        {
+          "args": {
+            "shards": "[{'name': 'b', 'tokens': [5]}, {'name': 'a', 'tokens': [5]}]",
+            "events": "[{'op': 'route', 'key': 2}, {'op': 'leave', 'name': 'a'}, {'op': 'route', 'key': 15}]",
+            "ring_size": "10"
+          },
+          "expected": "['a', 'b']"
+        }
+      ],
+      "exercise": {
+        "id": "pyi-shard-ring",
+        "type": "python_code",
+        "title": "Route keys on a consistent-hash ring",
+        "instructions": "A ring has positions `0 .. ring_size-1`. Each shard owns some token positions:\n`shards` lists the starting ones as `{\"name\": str, \"tokens\": [int, ...]}`. Then\n`events` happen in order: `{\"op\": \"join\", \"name\", \"tokens\"}` adds a shard,\n`{\"op\": \"leave\", \"name\"}` removes one, `{\"op\": \"route\", \"key\": int}` asks which shard\nserves a key. A key sits at `key % ring_size` and is served by the shard owning the\nfirst token at or after that position, wrapping to the smallest token. When shards\nshare a token position, the alphabetically smallest name owns it.\n\nReturn the shard name for each route event, in order, or `None` when no shard is on the ring.",
+        "difficulty": "hard",
+        "starter_code": "def route_keys(shards: list[dict], events: list[dict], ring_size: int) -> list[str | None]:\n    # TODO\n    pass\n",
+        "hints": [
+          "Keep a sorted list of (token, name); `bisect_left` finds the first token at or after a position.",
+          "Rebuild or update the sorted list on join and leave; an index past the end wraps to 0."
+        ],
+        "validation": {
+          "mode": "stdout"
+        },
+        "stdin": "[[{\"name\": \"s1\", \"tokens\": [10, 60]}, {\"name\": \"s2\", \"tokens\": [30]}], [{\"op\": \"route\", \"key\": 5}, {\"op\": \"route\", \"key\": 35}, {\"op\": \"route\", \"key\": 61}, {\"op\": \"join\", \"name\": \"s3\", \"tokens\": [40]}, {\"op\": \"route\", \"key\": 35}, {\"op\": \"leave\", \"name\": \"s1\"}, {\"op\": \"route\", \"key\": 61}], 100]\n",
+        "public_examples": [
+          {
+            "stdin": "[[{\"name\": \"s1\", \"tokens\": [10, 60]}, {\"name\": \"s2\", \"tokens\": [30]}], [{\"op\": \"route\", \"key\": 5}, {\"op\": \"route\", \"key\": 35}, {\"op\": \"route\", \"key\": 61}, {\"op\": \"join\", \"name\": \"s3\", \"tokens\": [40]}, {\"op\": \"route\", \"key\": 35}, {\"op\": \"leave\", \"name\": \"s1\"}, {\"op\": \"route\", \"key\": 61}], 100]\n",
+            "stdout": "[\"s1\", \"s1\", \"s1\", \"s3\", \"s2\"]\n"
+          }
+        ]
+      }
+    },
+    {
+      "id": "pyi-expiring-credits",
+      "title": "Spend credits that expire",
+      "topic": "Design",
+      "pattern": "min-heap by expiry, atomic spend",
+      "difficulty": "Hard",
+      "minutes": 35,
+      "function": {
+        "name": "replay_credits",
+        "params": [
+          "events"
+        ],
+        "signature": "def replay_credits(events: list[dict]) -> list[int]:"
+      },
+      "examples": [
+        {
+          "args": {
+            "events": "[{'t': 0, 'op': 'grant', 'id': 1, 'amount': 10, 'expires': 5}, {'t': 1, 'op': 'grant', 'id': 2, 'amount': 5, 'expires': 3}, {'t': 2, 'op': 'use', 'amount': 7}, {'t': 2, 'op': 'balance'}, {'t': 3, 'op': 'balance'}, {'t': 4, 'op': 'use', 'amount': 9}, {'t': 5, 'op': 'balance'}]"
+          },
+          "expected": "[1, 8, 8, 0, 0]"
+        },
+        {
+          "args": {
+            "events": "[{'t': 0, 'op': 'use', 'amount': 1}, {'t': 0, 'op': 'balance'}]"
+          },
+          "expected": "[0, 0]"
+        },
+        {
+          "args": {
+            "events": "[{'t': 0, 'op': 'grant', 'id': 2, 'amount': 3, 'expires': 10}, {'t': 0, 'op': 'grant', 'id': 1, 'amount': 3, 'expires': 10}, {'t': 1, 'op': 'use', 'amount': 4}, {'t': 1, 'op': 'balance'}, {'t': 10, 'op': 'balance'}]"
+          },
+          "expected": "[1, 2, 0]"
+        }
+      ],
+      "exercise": {
+        "id": "pyi-expiring-credits",
+        "type": "python_code",
+        "title": "Spend credits that expire",
+        "instructions": "Replay `events` in order (times never decrease). `{\"t\", \"op\": \"grant\", \"id\", \"amount\",\n\"expires\"}` adds credits usable while `t < expires`. `{\"t\", \"op\": \"use\", \"amount\"}`\nspends credits, taking from the grant that expires soonest first (ties: smaller `id`);\nif the usable credits are fewer than `amount`, the use is rejected and nothing changes.\n`{\"t\", \"op\": \"balance\"}` asks for the usable credits at time `t`.\n\nReturn one result per use (`1` done, `0` rejected) and per balance (the amount), in event order.",
+        "difficulty": "hard",
+        "starter_code": "def replay_credits(events: list[dict]) -> list[int]:\n    # TODO\n    pass\n",
+        "hints": [
+          "A min-heap of [expires, id, remaining]; drop grants whose `expires <= t` before each event.",
+          "Check the usable total first, so a rejected use changes nothing."
+        ],
+        "validation": {
+          "mode": "stdout"
+        },
+        "stdin": "[[{\"t\": 0, \"op\": \"grant\", \"id\": 1, \"amount\": 10, \"expires\": 5}, {\"t\": 1, \"op\": \"grant\", \"id\": 2, \"amount\": 5, \"expires\": 3}, {\"t\": 2, \"op\": \"use\", \"amount\": 7}, {\"t\": 2, \"op\": \"balance\"}, {\"t\": 3, \"op\": \"balance\"}, {\"t\": 4, \"op\": \"use\", \"amount\": 9}, {\"t\": 5, \"op\": \"balance\"}]]\n",
+        "public_examples": [
+          {
+            "stdin": "[[{\"t\": 0, \"op\": \"grant\", \"id\": 1, \"amount\": 10, \"expires\": 5}, {\"t\": 1, \"op\": \"grant\", \"id\": 2, \"amount\": 5, \"expires\": 3}, {\"t\": 2, \"op\": \"use\", \"amount\": 7}, {\"t\": 2, \"op\": \"balance\"}, {\"t\": 3, \"op\": \"balance\"}, {\"t\": 4, \"op\": \"use\", \"amount\": 9}, {\"t\": 5, \"op\": \"balance\"}]]\n",
+            "stdout": "[1, 8, 8, 0, 0]\n"
+          }
+        ]
+      }
+    },
+    {
+      "id": "pyi-shortest-cover",
+      "title": "Shortest stretch containing every required letter",
+      "topic": "Sliding window",
+      "pattern": "expand right, shrink left while still covering",
+      "difficulty": "Hard",
+      "minutes": 35,
+      "function": {
+        "name": "shortest_cover",
+        "params": [
+          "text",
+          "required"
+        ],
+        "signature": "def shortest_cover(text: str, required: str) -> str:"
+      },
+      "examples": [
+        {
+          "args": {
+            "text": "'ADOBECODEBANC'",
+            "required": "'ABC'"
+          },
+          "expected": "'BANC'"
+        },
+        {
+          "args": {
+            "text": "'a'",
+            "required": "'aa'"
+          },
+          "expected": "''"
+        },
+        {
+          "args": {
+            "text": "'aa'",
+            "required": "'aa'"
+          },
+          "expected": "'aa'"
+        }
+      ],
+      "exercise": {
+        "id": "pyi-shortest-cover",
+        "type": "python_code",
+        "title": "Shortest stretch containing every required letter",
+        "instructions": "Find the shortest contiguous part of `text` that contains every character of\n`required`, counting repeats (`\"aab\"` needs two `a`s and one `b`). Letters are\ncase-sensitive. If several shortest parts exist, take the one that starts first.\n\nReturn that part, or `\"\"` when none exists or `required` is empty. Aim for O(len(text)).",
+        "difficulty": "hard",
+        "starter_code": "def shortest_cover(text: str, required: str) -> str:\n    # TODO\n    pass\n",
+        "hints": [
+          "Count what is still missing; move the right end until nothing is missing.",
+          "Then move the left end as far as possible while still covering, and record the window."
+        ],
+        "validation": {
+          "mode": "stdout"
+        },
+        "stdin": "[\"ADOBECODEBANC\", \"ABC\"]\n",
+        "public_examples": [
+          {
+            "stdin": "[\"ADOBECODEBANC\", \"ABC\"]\n",
+            "stdout": "\"BANC\"\n"
+          }
+        ]
+      }
+    },
+    {
+      "id": "pyi-retained-water",
+      "title": "Rain water between walls",
+      "topic": "Two pointers",
+      "pattern": "two pointers with running maxima",
+      "difficulty": "Hard",
+      "minutes": 35,
+      "function": {
+        "name": "trapped_water",
+        "params": [
+          "heights"
+        ],
+        "signature": "def trapped_water(heights: list[int]) -> int:"
+      },
+      "examples": [
+        {
+          "args": {
+            "heights": "[0, 1, 0, 2, 1, 0, 1, 3, 2, 1, 2, 1]"
+          },
+          "expected": "6"
+        },
+        {
+          "args": {
+            "heights": "[4, 2, 0, 3, 2, 5]"
+          },
+          "expected": "9"
+        },
+        {
+          "args": {
+            "heights": "[]"
+          },
+          "expected": "0"
+        }
+      ],
+      "exercise": {
+        "id": "pyi-retained-water",
+        "type": "python_code",
+        "title": "Rain water between walls",
+        "instructions": "`heights` describes an elevation profile of unit-width columns. After rain, water\nsettles above each column up to the lower of the highest walls on its left and right.\nCompute the total water held.\n\nReturn the total units of water. Aim for O(n) time and O(1) extra memory.",
+        "difficulty": "hard",
+        "starter_code": "def trapped_water(heights: list[int]) -> int:\n    # TODO\n    pass\n",
+        "hints": [
+          "Water above column i = min(highest left, highest right) \u2212 heights[i], when positive.",
+          "Two pointers: move the side with the lower running maximum; that side's water is known."
+        ],
+        "validation": {
+          "mode": "stdout"
+        },
+        "stdin": "[[0, 1, 0, 2, 1, 0, 1, 3, 2, 1, 2, 1]]\n",
+        "public_examples": [
+          {
+            "stdin": "[[0, 1, 0, 2, 1, 0, 1, 3, 2, 1, 2, 1]]\n",
+            "stdout": "6\n"
+          }
+        ]
+      }
+    },
+    {
+      "id": "pyi-largest-rectangle",
+      "title": "Largest rectangle under a histogram",
+      "topic": "Stacks",
+      "pattern": "monotonic stack of increasing heights",
+      "difficulty": "Hard",
+      "minutes": 35,
+      "function": {
+        "name": "largest_rectangle",
+        "params": [
+          "heights"
+        ],
+        "signature": "def largest_rectangle(heights: list[int]) -> int:"
+      },
+      "examples": [
+        {
+          "args": {
+            "heights": "[2, 1, 5, 6, 2, 3]"
+          },
+          "expected": "10"
+        },
+        {
+          "args": {
+            "heights": "[2, 4]"
+          },
+          "expected": "4"
+        },
+        {
+          "args": {
+            "heights": "[]"
+          },
+          "expected": "0"
+        }
+      ],
+      "exercise": {
+        "id": "pyi-largest-rectangle",
+        "type": "python_code",
+        "title": "Largest rectangle under a histogram",
+        "instructions": "`heights` are the bars of a histogram, each one unit wide. Find the area of the largest\nrectangle that fits under the bars (it spans adjacent bars and is as tall as the\nlowest of them).\n\nReturn the largest area (0 for no bars). Aim for O(n).",
+        "difficulty": "hard",
+        "starter_code": "def largest_rectangle(heights: list[int]) -> int:\n    # TODO\n    pass\n",
+        "hints": [
+          "For each bar, the widest rectangle of its height reaches the nearest lower bar on each side.",
+          "A stack of indexes with increasing heights finds those limits when a lower bar pops them."
+        ],
+        "validation": {
+          "mode": "stdout"
+        },
+        "stdin": "[[2, 1, 5, 6, 2, 3]]\n",
+        "public_examples": [
+          {
+            "stdin": "[[2, 1, 5, 6, 2, 3]]\n",
+            "stdout": "10\n"
+          }
+        ]
+      }
+    },
+    {
+      "id": "pyi-smallest-distinct-subsequence",
+      "title": "Smallest subsequence with each letter once",
+      "topic": "Stacks",
+      "pattern": "greedy monotonic stack with last positions",
+      "difficulty": "Hard",
+      "minutes": 35,
+      "function": {
+        "name": "smallest_distinct_subsequence",
+        "params": [
+          "text"
+        ],
+        "signature": "def smallest_distinct_subsequence(text: str) -> str:"
+      },
+      "examples": [
+        {
+          "args": {
+            "text": "'bcabc'"
+          },
+          "expected": "'abc'"
+        },
+        {
+          "args": {
+            "text": "'cbacdcbc'"
+          },
+          "expected": "'acdb'"
+        },
+        {
+          "args": {
+            "text": "'aaaa'"
+          },
+          "expected": "'a'"
+        }
+      ],
+      "exercise": {
+        "id": "pyi-smallest-distinct-subsequence",
+        "type": "python_code",
+        "title": "Smallest subsequence with each letter once",
+        "instructions": "`text` has lowercase letters. Choose a subsequence (letters kept in their order) that\ncontains every distinct letter of `text` exactly once and is alphabetically smallest\namong all such subsequences.\n\nReturn that subsequence.",
+        "difficulty": "hard",
+        "starter_code": "def smallest_distinct_subsequence(text: str) -> str:\n    # TODO\n    pass\n",
+        "hints": [
+          "Record each letter's last position.",
+          "Build the answer on a stack: pop a larger letter on top if it appears again later."
+        ],
+        "validation": {
+          "mode": "stdout"
+        },
+        "stdin": "[\"bcabc\"]\n",
+        "public_examples": [
+          {
+            "stdin": "[\"bcabc\"]\n",
+            "stdout": "\"abc\"\n"
+          }
+        ]
+      }
+    },
+    {
+      "id": "pyi-edit-distance",
+      "title": "Edit distance between identifiers",
+      "topic": "Dynamic programming",
+      "pattern": "DP over prefixes, one row at a time",
+      "difficulty": "Hard",
+      "minutes": 35,
+      "function": {
+        "name": "edit_distance",
+        "params": [
+          "left",
+          "right"
+        ],
+        "signature": "def edit_distance(left: str, right: str) -> int:"
+      },
+      "examples": [
+        {
+          "args": {
+            "left": "'horse'",
+            "right": "'ros'"
+          },
+          "expected": "3"
+        },
+        {
+          "args": {
+            "left": "'intention'",
+            "right": "'execution'"
+          },
+          "expected": "5"
+        },
+        {
+          "args": {
+            "left": "''",
+            "right": "'abc'"
+          },
+          "expected": "3"
+        }
+      ],
+      "exercise": {
+        "id": "pyi-edit-distance",
+        "type": "python_code",
+        "title": "Edit distance between identifiers",
+        "instructions": "Find the fewest single-character edits that turn `left` into `right`. An edit inserts\none character, deletes one, or replaces one.\n\nReturn the number of edits. Aim for O(len(left) \u00d7 len(right)) time and O(len(right)) memory.",
+        "difficulty": "hard",
+        "starter_code": "def edit_distance(left: str, right: str) -> int:\n    # TODO\n    pass\n",
+        "hints": [
+          "d[i][j] = edits between the first i characters of `left` and the first j of `right`.",
+          "If the characters match, d[i][j] = d[i-1][j-1]; else 1 + min of the three neighbours."
+        ],
+        "validation": {
+          "mode": "stdout"
+        },
+        "stdin": "[\"horse\", \"ros\"]\n",
+        "public_examples": [
+          {
+            "stdin": "[\"horse\", \"ros\"]\n",
+            "stdout": "3\n"
+          }
+        ]
+      }
+    },
+    {
+      "id": "pyi-integer-square-root",
+      "title": "Largest square that fits",
+      "topic": "Binary search",
+      "pattern": "binary search on the answer",
+      "difficulty": "Easy",
+      "minutes": 15,
+      "function": {
+        "name": "fitting_side",
+        "params": [
+          "area"
+        ],
+        "signature": "def fitting_side(area: int) -> int:"
+      },
+      "examples": [
+        {
+          "args": {
+            "area": "8"
+          },
+          "expected": "2"
+        },
+        {
+          "args": {
+            "area": "16"
+          },
+          "expected": "4"
+        },
+        {
+          "args": {
+            "area": "0"
+          },
+          "expected": "0"
+        }
+      ],
+      "exercise": {
+        "id": "pyi-integer-square-root",
+        "type": "python_code",
+        "title": "Largest square that fits",
+        "instructions": "Given a non-negative integer `area`, find the largest integer `side` with\n`side * side <= area`.\n\nReturn `side`. Do it without `math.isqrt`, `math.sqrt` or `** 0.5`; aim for O(log area).",
+        "difficulty": "easy",
+        "starter_code": "def fitting_side(area: int) -> int:\n    # TODO\n    pass\n",
+        "hints": [
+          "The answer lies between 0 and `area`; binary search on it.",
+          "Keep `low` as a side that fits and look for a bigger one."
+        ],
+        "validation": {
+          "mode": "stdout"
+        },
+        "stdin": "[8]\n",
+        "public_examples": [
+          {
+            "stdin": "[8]\n",
+            "stdout": "2\n"
+          }
+        ]
+      }
+    },
+    {
+      "id": "pyi-reading-bounds",
+      "title": "First and last position of a reading",
+      "topic": "Binary search",
+      "pattern": "two binary searches (lower and upper bound)",
+      "difficulty": "Medium",
+      "minutes": 25,
+      "function": {
+        "name": "reading_bounds",
+        "params": [
+          "readings",
+          "target"
+        ],
+        "signature": "def reading_bounds(readings: list[int], target: int) -> list[int]:"
+      },
+      "examples": [
+        {
+          "args": {
+            "readings": "[5, 7, 7, 8, 8, 10]",
+            "target": "8"
+          },
+          "expected": "[3, 4]"
+        },
+        {
+          "args": {
+            "readings": "[5, 7, 7, 8, 8, 10]",
+            "target": "6"
+          },
+          "expected": "[-1, -1]"
+        },
+        {
+          "args": {
+            "readings": "[]",
+            "target": "0"
+          },
+          "expected": "[-1, -1]"
+        }
+      ],
+      "exercise": {
+        "id": "pyi-reading-bounds",
+        "type": "python_code",
+        "title": "First and last position of a reading",
+        "instructions": "`readings` is sorted ascending and may repeat values. Find the first and last positions\nof `target` in it.\n\nReturn `[first, last]`, or `[-1, -1]` when the target is absent. Aim for O(log n).",
+        "difficulty": "medium",
+        "starter_code": "def reading_bounds(readings: list[int], target: int) -> list[int]:\n    # TODO\n    pass\n",
+        "hints": [
+          "Search for the first position whose value is >= target, then for the first > target.",
+          "`bisect_left` and `bisect_right` do exactly that; try writing one by hand."
+        ],
+        "validation": {
+          "mode": "stdout"
+        },
+        "stdin": "[[5, 7, 7, 8, 8, 10], 8]\n",
+        "public_examples": [
+          {
+            "stdin": "[[5, 7, 7, 8, 8, 10], 8]\n",
+            "stdout": "[3, 4]\n"
+          }
+        ]
+      }
     }
   ]
 }

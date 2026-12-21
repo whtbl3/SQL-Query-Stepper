@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "sql-advanced-gaps-islands-q1",
+      "type": "multiple_choice",
+      "prompt": "Why deduplicate dates before ROW_NUMBER when measuring daily streaks?",
+      "options": [
+        {
+          "id": "a",
+          "text": "So two records from the same day occupy one position"
+        },
+        {
+          "id": "b",
+          "text": "To make every gap consecutive"
+        },
+        {
+          "id": "c",
+          "text": "So the report counts all events"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Checking your answer…"
+      }
+    }
+  ]
+}

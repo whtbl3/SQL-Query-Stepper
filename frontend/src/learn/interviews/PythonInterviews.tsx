@@ -1,19 +1,29 @@
 import { type ReactNode, useCallback, useEffect, useState } from "react";
-import { PracticeStatusIcon } from "../../content/PracticeStatusIcon";
 import type { PythonSolution } from "../../content/adapters";
 import type { PythonExercise } from "../../content/contract";
+import { type ContentLang, useContentLang } from "../../content/lang";
+import { PageActions, PageTitleRow } from "../PageActions";
 import { PremiumGate } from "../premium/Premium";
 import "../../content/practice-editor.css";
 import { FilterSelect } from "../FilterSelect";
-import { PracticeHero } from "../PracticeHero";
 import { PASSED_KEY, PROGRESS_SYNCED, keepsProgress, progressChanged } from "../cloud";
 import { hrefOf } from "../router";
+import {
+  LIBRARY_WORDS,
+  LibraryIndex,
+  ProblemRow,
+  type Status,
+  countStatuses,
+  useLibraryFilters,
+} from "./LibraryIndex";
+import { NewProblemNotifications, orderNewProblems } from "./NewProblemNotifications";
 import {
   type FunctionExample,
   type FunctionResult,
   type FunctionSpec,
   PythonFunctionWorkspace,
 } from "./PythonFunctionWorkspace";
+import { TOPICS_VI } from "./topicsVi";
 import "./interviews.css";
 
 /** Interviews → Python: classic problems, LeetCode-shaped since 2026-11-27: the learner
@@ -23,9 +33,14 @@ import "./interviews.css";
 type Level = "Easy" | "Medium" | "Hard";
 export interface PythonProblem {
   id: string;
+  published_at?: string;
   title: string;
   topic: string;
   pattern: string;
+  /** Vietnamese title and pattern line (datasets/interview_cases/titles_vi.json). */
+  title_vi?: string;
+  description_vi?: string;
+  pattern_vi?: string;
   difficulty: Level;
   minutes: number;
   exercise: PythonExercise;
@@ -35,21 +50,16 @@ export interface PythonProblem {
   locked?: boolean;
 }
 
-export const isPythonProblem = (id: string) => id.startsWith("pyi-");
+/** Titles, pattern lines and topic names follow the content language (VI|EN). */
+const titleOf = (p: PythonProblem, lang: ContentLang) => (lang === "vi" && p.title_vi) || p.title;
+const topicOf = (topic: string, lang: ContentLang) =>
+  (lang === "vi" && (TOPICS_VI as Record<string, string>)[topic]) || topic;
 
-let request: Promise<PythonProblem[]> | null = null;
-function problems(): Promise<PythonProblem[]> {
-  request ??= fetch("/api/python-interviews", { credentials: "same-origin" })
-    .then(async (response) => {
-      if (!response.ok) throw new Error("Unable to load the Python problems.");
-      const value = (await response.json()) as { problems: PythonProblem[] };
-      return value.problems;
-    })
-    .catch((error) => {
-      request = null;
-      throw error;
-    });
-  return request;
+async function problems(): Promise<PythonProblem[]> {
+  const response = await fetch("/api/python-interviews", { credentials: "same-origin" });
+  if (!response.ok) throw new Error("Unable to load the Python problems.");
+  const value = (await response.json()) as { problems: PythonProblem[] };
+  return value.problems;
 }
 
 async function post<T>(url: string, body: unknown): Promise<T> {
@@ -121,8 +131,12 @@ function useProblems() {
 }
 
 function Loading({ error, retry }: { error: string; retry: () => void }) {
+  const [lang] = useContentLang();
   return (
     <main className="ui page iv-page">
+      <PageTitleRow>
+        <h1>{lang === "vi" ? "Phỏng vấn Python" : "Python interviews"}</h1>
+      </PageTitleRow>
       <div className="iv-loading">
         {error ? (
           <>
@@ -145,144 +159,141 @@ const fold = (text: string) =>
     .replace(/\p{Diacritic}/gu, "")
     .toLowerCase();
 
-/** The list of Python problems, grouped by topic, as the SQL library is. */
-export function PythonInterviewLibrary({ switcher }: { switcher: ReactNode }) {
+/** The Python problem library. */
+export function PythonInterviewLibrary({
+  switcher,
+  topicContext,
+  notificationUser,
+}: { switcher: ReactNode; topicContext?: string; notificationUser?: string | null }) {
   const { list, error, retry } = useProblems();
   const [passed] = usePasses();
-  const [query, setQuery] = useState("");
-  const [topic, setTopic] = useState<string | null>(null);
-  const [difficulty, setDifficulty] = useState<string | null>(null);
+  const [contentLang] = useContentLang();
+  const {
+    filters: { query, topic, difficulty, status },
+    updateFilters,
+    pageOffset,
+    setPageOffset,
+  } = useLibraryFilters(topicContext);
   if (!list) return <Loading error={error} retry={retry} />;
+  const statusOf = (p: { id: string }): Status =>
+    // A Python draft is not kept, so a problem is solved or not started (2026-12-02).
+    passed.includes(p.id) ? "solved" : "todo";
   const needle = fold(query.trim());
-  const shown = list.filter(
+  const { recent, newIds, ordered } = orderNewProblems(list);
+  const shown = ordered.filter(
     (p) =>
+      (!topic || p.topic === topic) &&
       (!difficulty || p.difficulty === difficulty) &&
-      fold([p.title, p.topic, p.pattern].join(" ")).includes(needle),
+      (!status || statusOf(p) === status) &&
+      fold(
+        [
+          p.title,
+          p.title_vi ?? "",
+          p.topic,
+          topicOf(p.topic, "vi"),
+          p.pattern,
+          p.pattern_vi ?? "",
+        ].join(" "),
+      ).includes(needle),
   );
   const topics = [...new Set(list.map((p) => p.topic))];
-  const groups = topics
-    .map((tag) => ({ tag, items: shown.filter((p) => p.topic === tag) }))
-    .filter((g) => g.items.length > 0 && (!topic || g.tag === topic));
-  const solved = (p: PythonProblem) => passed.includes(p.id);
+  const ui = contentLang;
+  const words = LIBRARY_WORDS[ui];
   return (
-    <main className="ui page practice iv-library" lang="en">
-      <PracticeHero
-        title="Python interviews."
-        accent="Explain your algorithm."
-        lead="Classic coding-interview problems in Python. Write the function, run it on the examples, then submit it to hidden tests that include edge cases and large inputs."
-        process={[
-          "Read the problem and its example",
-          "Write the function and run it",
-          "Submit it to the hidden tests",
-        ]}
-      >
-        {switcher}
-        <p className="iv-library-stats">
-          <span>
-            <strong>{list.length}</strong> problems
-          </span>
-          <span>
-            <strong>{topics.length}</strong> tags
-          </span>
-          <span>
-            <strong>{list.filter(solved).length}</strong> solved
-          </span>
-        </p>
-      </PracticeHero>
-      <div className="practice-catalog iv-library-body">
-        <section className="iv-catalog" aria-label="Problem library">
-          <div className="iv-filters">
-            <label className="iv-search">
-              <svg viewBox="0 0 20 20" width="16" height="16" fill="none" aria-hidden="true">
-                <circle cx="8.5" cy="8.5" r="5.5" stroke="currentColor" strokeWidth="1.5" />
-                <path d="m13 13 4 4" stroke="currentColor" strokeWidth="1.5" />
-              </svg>
-              <span className="visually-hidden">Search problems, tags or patterns…</span>
-              <input
-                type="search"
-                value={query}
-                placeholder="Search problems, tags or patterns…"
-                onChange={(event) => setQuery(event.target.value)}
-              />
-            </label>
-            <FilterSelect
-              locale="en"
-              label="Difficulty"
-              allLabel="All levels"
-              countWord="Difficulty"
-              options={(["Easy", "Medium", "Hard"] as const).map((id) => ({ id, label: id }))}
-              value={difficulty}
-              onChange={setDifficulty}
+    <LibraryIndex
+      lang={ui}
+      title={ui === "vi" ? "Phỏng vấn Python" : "Python interviews"}
+      switcher={switcher}
+      headerAction={
+        notificationUser && (
+          <NewProblemNotifications
+            key={notificationUser}
+            items={recent}
+            lang={ui}
+            user={notificationUser}
+            titleOf={titleOf}
+            topicOf={topicOf}
+            onTopic={(topic) => updateFilters({ topic, query: "", difficulty: null, status: null })}
+          />
+        )
+      }
+      items={shown}
+      pageOffset={pageOffset}
+      onPageOffsetChange={setPageOffset}
+      toolbar={
+        <>
+          <label className="iv-search">
+            <svg viewBox="0 0 20 20" width="16" height="16" fill="none" aria-hidden="true">
+              <circle cx="8.5" cy="8.5" r="5.5" stroke="currentColor" strokeWidth="1.5" />
+              <path d="m13 13 4 4" stroke="currentColor" strokeWidth="1.5" />
+            </svg>
+            <span className="visually-hidden">{words.search}</span>
+            <input
+              type="search"
+              value={query}
+              placeholder={words.search}
+              onChange={(event) => updateFilters({ query: event.target.value })}
             />
-          </div>
-          <nav className="iv-tags" aria-label="Tags">
-            <button type="button" aria-pressed={!topic} onClick={() => setTopic(null)}>
-              All <span>{shown.length}</span>
-            </button>
-            {topics.map((tag) => {
-              const count = shown.filter((p) => p.topic === tag).length;
-              return (
-                <button
-                  key={tag}
-                  type="button"
-                  aria-pressed={topic === tag}
-                  disabled={count === 0}
-                  onClick={() => setTopic(topic === tag ? null : tag)}
-                >
-                  {tag} <span>{count}</span>
-                </button>
-              );
-            })}
-          </nav>
-          {groups.map((group) => {
-            const headingId = `iv-py-${fold(group.tag).replace(/\W+/g, "-")}`;
-            return (
-              <section key={group.tag} className="iv-group" aria-labelledby={headingId}>
-                <header className="iv-group-head">
-                  <h2 id={headingId}>{group.tag}</h2>
-                  <span>
-                    {group.items.length} problems · {group.items.filter(solved).length}/
-                    {group.items.length} done
-                  </span>
-                </header>
-                <ol className="iv-rows">
-                  {group.items.map((p, index) => (
-                    <li key={p.id} data-passed={solved(p) || undefined}>
-                      <span className="iv-state" aria-label={solved(p) ? "Solved" : undefined}>
-                        {solved(p) ? <PracticeStatusIcon /> : <span className="iv-open" />}
-                      </span>
-                      <span className="iv-number">{String(index + 1).padStart(2, "0")}</span>
-                      <a
-                        className="iv-problem-title"
-                        href={hrefOf({ name: "practice", area: "interviews", item: p.id })}
-                      >
-                        {p.title}
-                      </a>
-                      <span className="iv-pattern">{p.pattern}</span>
-                      <span className={`exercise-tag level-${p.difficulty.toLowerCase()}`}>
-                        {p.difficulty}
-                      </span>
-                      <span className="iv-duration">
-                        {p.locked ? <span className="pm-lock">Premium</span> : `${p.minutes} min`}
-                      </span>
-                    </li>
-                  ))}
-                </ol>
-              </section>
-            );
+          </label>
+          <FilterSelect
+            fitViewport
+            locale={ui}
+            label={words.topics}
+            allLabel={words.topics}
+            countWord={words.topics}
+            options={topics.map((id) => ({ id, label: topicOf(id, ui) }))}
+            value={topic}
+            onChange={(topic) => updateFilters({ topic })}
+          />
+          <FilterSelect
+            fitViewport
+            locale={ui}
+            label={words.difficulty}
+            allLabel={words.difficulty}
+            countWord={words.difficulty}
+            options={(["Easy", "Medium", "Hard"] as const).map((id) => ({
+              id,
+              label: words.levels[id],
+              tag: `exercise-tag level-${id.toLowerCase()}`,
+            }))}
+            value={difficulty}
+            onChange={(difficulty) => updateFilters({ difficulty })}
+          />
+        </>
+      }
+      counts={countStatuses(list, statusOf)}
+      status={status}
+      onStatusChange={(status) => updateFilters({ status })}
+      tracksDrafts={false}
+      renderRow={(p) => (
+        <ProblemRow
+          key={p.id}
+          href={hrefOf({
+            name: "practice",
+            area: "interviews",
+            item: p.id,
+            topic: topic ?? undefined,
           })}
-          {groups.length === 0 && (
-            <p className="iv-empty">No matching problems. Try another search or filter.</p>
-          )}
-        </section>
-      </div>
-    </main>
+          title={titleOf(p, ui)}
+          topic={topicOf(p.topic, ui)}
+          difficulty={p.difficulty}
+          locked={p.locked}
+          isNew={newIds.has(p.id)}
+          status={statusOf(p)}
+          lang={ui}
+        />
+      )}
+    />
   );
 }
 
 /** One Python problem: the course's Python workspace, graded by the interview endpoints. */
-export function PythonInterviewProblem({ id }: { id: string }) {
+export function PythonInterviewProblem({
+  id,
+  topicContext,
+}: { id: string; topicContext?: string }) {
   const { list, error, retry } = useProblems();
+  const [contentLang] = useContentLang();
   const [passed, pass] = usePasses();
   const run = useCallback(
     (code: string) => post<FunctionResult>("/api/python-interviews/run", { id, code }),
@@ -299,11 +310,13 @@ export function PythonInterviewProblem({ id }: { id: string }) {
   if (!list) return <Loading error={error} retry={retry} />;
   const at = list.findIndex((p) => p.id === id);
   const problem = list[at];
-  const library = hrefOf({ name: "practice", area: "interviews" });
+  const library = hrefOf({ name: "practice", area: "interviews", topic: topicContext });
   if (!problem)
     return (
       <main className="ui page iv-page">
-        <h1>Problem not found.</h1>
+        <PageTitleRow>
+          <h1>Problem not found.</h1>
+        </PageTitleRow>
         <a href={library}>Library</a>
       </main>
     );
@@ -313,13 +326,20 @@ export function PythonInterviewProblem({ id }: { id: string }) {
         <nav className="crumbs" aria-label="Library">
           <a href={library}>Interviews</a>
           <span aria-hidden="true">/</span>
-          <span>{problem.topic}</span>
+          <span>{topicOf(problem.topic, contentLang)}</span>
         </nav>
-        <h1>{problem.title}</h1>
+        <PageTitleRow>
+          <h1>{titleOf(problem, contentLang)}</h1>
+        </PageTitleRow>
         <PremiumGate what="problem" />
       </main>
     );
-  const next = list[at + 1];
+  const sameTopic = topicContext === problem.topic ? topicContext : undefined;
+  const orderedProblems = sameTopic ? orderNewProblems(list).ordered : list;
+  const currentIndex = orderedProblems.findIndex((item) => item.id === problem.id);
+  const next = sameTopic
+    ? orderedProblems.slice(currentIndex + 1).find((item) => item.topic === sameTopic)
+    : list[at + 1];
   return (
     // The SQL problem's frame (InterviewWorkspace): the course's practice workbench, full width.
     <main className="unit step-practice file-lesson iv-unit" lang="en">
@@ -328,15 +348,21 @@ export function PythonInterviewProblem({ id }: { id: string }) {
           <nav className="crumbs" aria-label="Library">
             <a href={library}>Interviews</a>
             <span aria-hidden="true">/</span>
-            <span>Python · {problem.topic}</span>
+            <span>Python · {topicOf(problem.topic, contentLang)}</span>
           </nav>
-          <h1 id="unit-title">{problem.title}</h1>
+          <div className="workspace-title-row">
+            <PageActions placement="toolbar" />
+            <h1 id="unit-title">{titleOf(problem, contentLang)}</h1>
+          </div>
         </div>
-        <nav className="unit-back" aria-label="Library">
-          <a className="btn btn-quiet btn-small" href={library}>
-            ← Library
-          </a>
-        </nav>
+        <div className="shell-heading-end">
+          <nav className="unit-back" aria-label="Library">
+            <a className="btn btn-quiet btn-small" href={library}>
+              ← Library
+            </a>
+          </nav>
+          <PageActions placement="account" />
+        </div>
       </header>
       <div className="unit-body">
         <section className="unit-column ui" aria-labelledby="unit-title">
@@ -344,7 +370,14 @@ export function PythonInterviewProblem({ id }: { id: string }) {
             <div className="exercise-deck">
               <PythonFunctionWorkspace
                 key={problem.id}
-                exercise={problem.exercise}
+                item={problem.id}
+                exercise={{
+                  ...problem.exercise,
+                  title: titleOf(problem, contentLang),
+                  instructions:
+                    (contentLang === "vi" && problem.description_vi) ||
+                    problem.exercise.instructions,
+                }}
                 fn={problem.function}
                 examples={problem.examples}
                 solved={passed.includes(problem.id)}
@@ -361,6 +394,7 @@ export function PythonInterviewProblem({ id }: { id: string }) {
                             name: "practice",
                             area: "interviews",
                             item: next.id,
+                            topic: sameTopic,
                           }).slice(1);
                         },
                       }

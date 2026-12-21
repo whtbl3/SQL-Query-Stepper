@@ -509,5 +509,26 @@
       "Has separate satellites per vendor source",
       "Includes a satellite on hub_vendor for vendor attributes"
     ]
+  },
+  "fair": {
+    "columns": [
+      ["product_hash_key", "load_date"],
+      ["vendor_hash_key", "load_date"],
+      ["name", "price", "load_date", "record_source"],
+      ["load_date"]
+    ],
+    "relationships": [0, 1, 2],
+    "concepts": {
+      "bq1": [
+        "hub_product.product_hash_key",
+        "sat_product_vendor_a.name",
+        "sat_product_vendor_b.name"
+      ],
+      "bq2": ["sat_product_vendor_a.load_date", "sat_product_vendor_b.load_date"],
+      "bq3": ["link_product_vendor.product_hash_key", "sat_product_vendor_a.price"],
+      "bq4": ["link_product_category.product_hash_key", "hub_category.category_hash_key"],
+      "bq5": ["sat_product_vendor_a.load_date", "sat_product_vendor_a.hash_diff"]
+    },
+    "linked": true
   }
 }

@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "exercises": [
+    {
+      "id": "sql-advanced-calendar-metrics-ex1",
+      "type": "sql_read_only",
+      "title": "Preserve days with no activity",
+      "instructions": "For every date in calendar, return day, dau, and `active_2d`, the distinct users on that day or the preceding one. Sort by day ascending.",
+      "difficulty": "medium",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [],
+      "starter_code": "WITH calendar(day) AS (\n  VALUES (DATE '2026-05-01'), (DATE '2026-05-02'), (DATE '2026-05-03')\n), events(event_day, user_id) AS (\n  VALUES (DATE '2026-05-01', 'A'), (DATE '2026-05-01', 'A'),\n         (DATE '2026-05-03', 'B'), (DATE '2026-05-03', 'C')\n)\nSELECT * FROM calendar;",
+      "hints": [
+        "The report has one row for each requested date, so start from calendar instead of events.",
+        "Day 2 has no events. A still belongs to its window because A was active on day 1. Start by checking day 2.",
+        "Left join across the date range, then count distinct users twice, with a same-day FILTER on one count.",
+        "SELECT c.day, COUNT(DISTINCT ...) FILTER (WHERE ...) AS dau, COUNT(DISTINCT ...) AS active_2d FROM calendar c LEFT JOIN events e ON ... GROUP BY ..."
+      ],
+      "validation": {
+        "mode": "result"
+      }
+    }
+  ]
+}

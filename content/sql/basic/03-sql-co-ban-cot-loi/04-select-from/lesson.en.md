@@ -6,9 +6,7 @@ description: 'Lesson 04: SELECT and FROM — your first query, with examples on 
 
 # SELECT and FROM — Your first query
 
-We already know Chalkline Store keeps customer information in the `customers` table and product information in the `products` table. Now let's get some data out with SQL.
-
-Say you need to see customers' names and emails. You do not need every column of the table; you only ask PostgreSQL to return those two pieces of information. The first two keywords to learn are **SELECT** and **FROM**.
+In the previous chapter we opened customer 1’s record and found Alex Rivers with no email on file. The support team now wants a contact list so it can see which addresses are still missing. Each result row represents one account, including the accounts with a `NULL` email. First choose the table that stores those accounts, then choose the two pieces of information to display. Those decisions become `FROM` and `SELECT`.
 
 ## 1. What are SELECT and FROM for?
 
@@ -19,6 +17,12 @@ Here are a few customers in the `customers` table:
 | 1 | Alex Rivers | NULL |
 | 2 | Alex Rivers | NULL |
 | 4 | Customer 4 | customer4@example.test |
+
+The three records stay on their own rows. Pick out the two columns the list needs.
+
+![All three input rows remain. SELECT name, email projects the two shaded columns and leaves out customer_id.](/images/lessons/sql-column-projection.svg)
+
+The shaded columns are `name` and `email`. The source still has `customer_id`. Both Alex Rivers rows remain, and a missing email still reads NULL.
 
 To get the name and email, write:
 
@@ -33,7 +37,7 @@ Read the SQL line by line:
 - `FROM customers`: take the data from the `customers` table.
 - `;`: end the statement.
 
-The result has two columns:
+The result has two columns. From here on, the excerpts in this lesson are shown in source ID order so you can trace each record.
 
 | name | email |
 | --- | --- |
@@ -41,9 +45,7 @@ The result has two columns:
 | Alex Rivers | NULL |
 | Customer 4 | customer4@example.test |
 
-*The table above shows a few rows so they are easy to look at.*
-
-Notice that `customer_id` no longer appears? That is because we did not choose it in `SELECT`. **SELECT takes only the columns you ask for; the data in the table stays as it is.**
+`FROM customers` supplies the source records. This query reads one table and omits `WHERE`, so every row passes through. `SELECT name, email` picks two cells from each row, a step called **projection**. PostgreSQL treats this plain `SELECT` as `SELECT ALL` by default. Both `(Alex Rivers, NULL)` rows therefore remain even though their IDs are out of view.
 
 ## 2. How do you get more columns?
 
@@ -62,7 +64,20 @@ FROM customers;
 
 Every column you want to see goes after `SELECT`, separated by commas. You can take one column, two, or many.
 
-The order you list them in is also the order of the columns in the result. For example, `SELECT email, name` shows `email` before `name`.
+Return to the contact list and reverse the two columns. Predict how many rows the three sample records contribute to `SELECT email, name FROM customers`.
+
+```sql runnable
+SELECT email, name
+FROM customers;
+```
+
+| email | name |
+| --- | --- |
+| NULL | Alex Rivers |
+| NULL | Alex Rivers |
+| customer4@example.test | Customer 4 |
+
+The sample still contributes three rows. The order in `SELECT` puts `email` before `name`.
 
 ## 3. Changing the table with FROM
 
@@ -73,7 +88,7 @@ SELECT product_id, unit_price
 FROM products;
 ```
 
-A few rows of product data:
+Excerpt shown by product ID.
 
 | product_id | unit_price |
 | ---: | ---: |
@@ -101,7 +116,11 @@ SELECT *
 FROM stores;
 ```
 
-`*` means **every column** of the table. So the SQL above shows all the columns `stores` currently has.
+`*` expands to **every column** currently in the table. Here are the six headings and the row for store 1.
+
+| store_id | store_code | name | city | opened_on | is_active |
+| ---: | --- | --- | --- | --- | --- |
+| 1 | STORE-NY | North Store | New York | 2020-01-01 | true |
 
 That is handy for exploring data. But if you only need the store's ID and name, choose exactly those two columns:
 
@@ -109,6 +128,10 @@ That is handy for exploring data. But if you only need the store's ID and name, 
 SELECT store_id, name
 FROM stores;
 ```
+
+| store_id | name |
+| ---: | --- |
+| 1 | North Store |
 
 Naming the columns you need makes the query easier to understand and avoids fetching more information than you need.
 
@@ -121,7 +144,7 @@ SELECT customer_id, name AS customer_name
 FROM customers;
 ```
 
-A few rows of the result:
+Excerpt shown by customer ID.
 
 | customer_id | customer_name |
 | ---: | --- |
@@ -129,17 +152,13 @@ A few rows of the result:
 | 2 | Alex Rivers |
 | 4 | Customer 4 |
 
-The keyword `AS` gives the result column an **alias**. The column in the table is still `name`; we only change the name used for display.
+When you select a column directly and leave out the alias, PostgreSQL uses the source column name as the heading. The keyword `AS` assigns an **alias** to the result column. The two `Alex Rivers` values stay the same while the heading changes from `name` to `customer_name`.
 
 You can also write `unit_price AS listed_price` when you want the price column to appear as `listed_price`.
 
-## 6. Two things to remember when reading results
+## 6. What determines row order?
 
-**First, SELECT does not sort the data by itself.** If you see customer IDs going up, that order is not guaranteed. Later we will use `ORDER BY` when we need sorting.
-
-**Second, SELECT does not remove repeated values by itself.** In `customers`, two customers share the name `Alex Rivers`. So `SELECT name FROM customers;` may show that name twice. That is correct: each row is one customer record.
-
-We will learn to get values without repeats using `DISTINCT` in Lesson 07.
+When a query omits `ORDER BY`, PostgreSQL can return the rows in any order. The excerpts in this lesson are shown by ID so you can follow each source row. In Lesson 06 you will ask PostgreSQL to return results in a chosen order.
 
 ## 7. What if PostgreSQL says a column does not exist?
 
@@ -153,6 +172,21 @@ FROM customers;
 PostgreSQL reports an error because `customer_name` is not a column of the table. The real column is `name`. To display it as `customer_name`, write `name AS customer_name`.
 
 When you hit this error, check the columns in the Database Explorer and correct the name. You do not need to memorize every table's structure from the start.
+
+## 8. Turn a request into two choices
+
+The sales team asks for “product IDs and names.” Before reading the SQL, choose the source table, predict the two headings in order, and decide how the row count will change compared with the ID-and-price list.
+
+```sql runnable
+SELECT product_id, name
+FROM products;
+```
+
+Read `FROM products` to see that each row represents one product. The headings are `product_id` followed by `name`. Every product still contributes one row, so the count matches the ID-and-price list. The first two rows of the excerpt in ID order are `(1, Product 1)` and `(2, Product 2)`.
+
+### When two result rows look alike
+
+If two products share a name and the list shows only `name`, the default `ALL` keeps both rows. Keep `product_id` when you need to tell the products apart. Lesson 07 uses `DISTINCT` when the goal is to list each name once.
 
 ## Summary
 

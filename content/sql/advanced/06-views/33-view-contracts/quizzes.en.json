@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "sql-advanced-view-contracts-q1",
+      "type": "multiple_choice",
+      "prompt": "A view exposes only placed orders and uses CHECK OPTION. What happens when you insert a paid order through it?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The write is rejected"
+        },
+        {
+          "id": "b",
+          "text": "The order becomes placed"
+        },
+        {
+          "id": "c",
+          "text": "The view's predicate is removed"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Checking your answer…"
+      }
+    }
+  ]
+}

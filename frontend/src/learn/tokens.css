@@ -80,7 +80,6 @@
 
   --container: 1240px;
   --gutter: 48px;
-  --bar-h: 76px;
   --dur-micro: 120ms;
   --dur-short: 200ms;
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);

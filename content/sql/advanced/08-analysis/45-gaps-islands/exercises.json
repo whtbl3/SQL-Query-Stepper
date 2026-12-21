@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "exercises": [
+    {
+      "id": "sql-advanced-gaps-islands-ex1",
+      "type": "sql_read_only",
+      "title": "Tìm đoạn ngày hoạt động",
+      "instructions": "Trả `customer_id`, `start_day`, `end_day` và `active_days` của mỗi chuỗi ngày liên tiếp. `day_no` là số ngày nguyên và có thể trùng. Sắp theo `customer_id`, `start_day`.",
+      "difficulty": "hard",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [],
+      "starter_code": "WITH activity(customer_id,day_no) AS (\n    VALUES (1,1), \n           (1,2), \n           (1,2), \n           (1,4), \n           (1,5), \n           (2,2), \n           (2,3), \n           (2,5)\n)\nSELECT customer_id, MIN(day_no) AS start_day, MAX(day_no) AS end_day, COUNT(*) AS active_days FROM activity GROUP BY customer_id ORDER BY customer_id,start_day;",
+      "validation": {
+        "mode": "result"
+      },
+      "hints": [
+        "Tách các ngày liên tiếp riêng theo khách. Mỗi đoạn mới cần một khóa nhóm khác.",
+        "Khách 1 có ngày 2 lặp. Sau khi khử trùng, so hiệu ngày trừ thứ tự ở ngày 2 và ngày 4.",
+        "Dùng DISTINCT theo cặp khách/ngày rồi trừ ROW_NUMBER theo khách. Gom theo khách và hiệu.",
+        "days AS (SELECT DISTINCT ...), numbered AS (SELECT ..., day_no - ROW_NUMBER() OVER (...) AS run_key FROM days) rồi tính MIN, MAX và COUNT trong từng nhóm."
+      ]
+    }
+  ]
+}

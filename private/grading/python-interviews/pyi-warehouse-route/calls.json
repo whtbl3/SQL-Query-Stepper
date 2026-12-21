@@ -1,0 +1,16 @@
+{
+ "name": "shortest_route",
+ "params": [
+  "grid",
+  "start",
+  "finish"
+ ],
+ "results": [
+  "6",
+  "0",
+  "-1",
+  "-1",
+  "5",
+  "58"
+ ]
+}

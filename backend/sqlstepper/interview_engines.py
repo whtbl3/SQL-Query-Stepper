@@ -146,10 +146,8 @@ class DuckDB:
     def session(self):
         yield self
 
-    def run(self, tables, compiled):
-        """Fresh in-memory tables for each run; (columns, rows, truncated)."""
-        import threading
-
+    @staticmethod
+    def _loaded(tables):
         connection = duckdb.connect(
             config={
                 "enable_external_access": "false",
@@ -160,7 +158,6 @@ class DuckDB:
                 "autoinstall_known_extensions": "false",
             }
         )
-        timer = None
         try:
             for name, table in tables.items():
                 columns = ", ".join(f'"{key}" {kind}' for key, kind in table["columns"])
@@ -168,6 +165,29 @@ class DuckDB:
                 slots = ", ".join("?" for _ in table["columns"])
                 if table["rows"]:
                     connection.executemany(f'INSERT INTO "{name}" VALUES ({slots})', table["rows"])
+        except Exception:
+            connection.close()
+            raise
+        return connection
+
+    def explain(self, tables, compiled):
+        """DuckDB's plan for the query on these tables, as plan nodes (not run)."""
+        import json
+
+        connection = self._loaded(tables)
+        try:
+            found = connection.execute(f"EXPLAIN (FORMAT JSON) {compiled}").fetchall()
+            return [_duck_node(node) for node in json.loads(found[0][1])]
+        finally:
+            connection.close()
+
+    def run(self, tables, compiled):
+        """Fresh in-memory tables for each run; (columns, rows, truncated)."""
+        import threading
+
+        connection = self._loaded(tables)
+        timer = None
+        try:
             timer = threading.Timer(2, connection.interrupt)
             timer.start()
             cursor = connection.execute(compiled)
@@ -250,13 +270,13 @@ class Postgres:
         return tree.sql(dialect="postgres")
 
     @contextlib.contextmanager
-    def session(self):
+    def session(self, *, draft=False):
         try:
             connection = interview_pg.connect()
         except interview_pg.Unavailable as error:
             raise HTTPException(503, "PostgreSQL is not available right now") from error
         try:
-            yield _PgSession(connection)
+            yield _PgSession(connection, draft=draft)
         finally:
             connection.close()
 
@@ -275,15 +295,37 @@ class Postgres:
 
 
 class _PgSession:
-    def __init__(self, connection):
+    def __init__(self, connection, *, draft=False):
         self.connection = connection
+        self.draft = draft
 
     def run(self, tables, compiled):
-        columns, fetched = interview_pg.run(
-            self.connection, interview_pg.schema_of(tables), compiled, MAX_ROWS + 1
-        )
+        if self.draft:
+            columns, fetched = interview_pg.run_draft(
+                self.connection, tables, compiled, MAX_ROWS + 1
+            )
+        else:
+            columns, fetched = interview_pg.run(
+                self.connection, interview_pg.schema_of(tables), compiled, MAX_ROWS + 1
+            )
         rows, truncated = bounded(columns, fetched)
         return columns, rows, truncated
+
+    def explain(self, tables, compiled):
+        """PostgreSQL's plan, run with ANALYZE (rolled back, under the same time limit) so
+        each node carries the rows it really produced beside the planner's estimate."""
+        _, fetched = interview_pg.run(
+            self.connection,
+            interview_pg.schema_of(tables),
+            f"EXPLAIN (ANALYZE, COSTS, TIMING OFF, FORMAT JSON) {compiled}",
+            1,
+        )
+        document = fetched[0][0]
+        if isinstance(document, str):
+            import json
+
+            document = json.loads(document)
+        return [_pg_node(document[0]["Plan"])]
 
 
 def _pg_line(message, code):
@@ -339,7 +381,34 @@ class SQLite:
     def session(self):
         yield self
 
+    def explain(self, tables, compiled):
+        """SQLite's EXPLAIN QUERY PLAN rows, nested by their parent ids."""
+        connection = self._loaded(tables)
+        try:
+            found = connection.execute(f"EXPLAIN QUERY PLAN {compiled}").fetchall()
+        finally:
+            connection.close()
+        nodes = {0: {"children": []}}
+        for node_id, parent, _unused, detail in found:
+            node = _plan_node(detail, [], children=[])
+            nodes[node_id] = node
+            nodes.get(parent, nodes[0])["children"].append(node)
+        return nodes[0]["children"]
+
     def run(self, tables, compiled):
+        connection = self._loaded(tables)
+        try:
+            cursor = connection.execute(compiled)
+            if cursor.description is None:
+                raise HTTPException(400, "Run one read-only SELECT query")
+            columns = [item[0] for item in cursor.description]
+            rows, truncated = bounded(columns, cursor.fetchmany(MAX_ROWS + 1))
+            return columns, rows, truncated
+        finally:
+            connection.close()
+
+    @staticmethod
+    def _loaded(tables):
         import sqlite3
         import time
 
@@ -382,14 +451,10 @@ class SQLite:
             connection.set_authorizer(authorize)
             deadline = time.monotonic() + SQLITE_SECONDS
             connection.set_progress_handler(lambda: int(time.monotonic() > deadline), 5_000)
-            cursor = connection.execute(compiled)
-            if cursor.description is None:
-                raise HTTPException(400, "Run one read-only SELECT query")
-            columns = [item[0] for item in cursor.description]
-            rows, truncated = bounded(columns, cursor.fetchmany(MAX_ROWS + 1))
-            return columns, rows, truncated
-        finally:
+        except Exception:
             connection.close()
+            raise
+        return connection
 
     def error(self, error, code):
         import sqlite3
@@ -409,11 +474,11 @@ class SQLite:
         return HTTPException(400, {"message": message[:600], "line": line, "kind": "sqlite"})
 
 
-# --- pandas and PySpark (sqlframe over DuckDB), in the Python sandbox ------------------
+# --- pandas and PySpark (the real client over LakeSail's Sail), in the Python sandbox ----
 
 DF_SITE = interview_pg.ROOT / ".local/df-sandbox/site"
 DF_SITE_INSIDE = "/opt/chalkline-df"
-DF_LIMITS = dict(cpu=10, memory=2 * 1024**3, output=4 * 1024**2, wall=15.0)
+DF_LIMITS = dict(cpu=10, memory=2 * 1024**3, output=4 * 1024**2, wall=15.0, threads=96)
 
 
 class DataFrames:
@@ -479,6 +544,22 @@ class _DfSession:
 
     def prefetch(self, datasets, compiled):
         """Run every data set at once; later run() calls read the results."""
+        results = self._job(datasets, compiled)
+        for tables, found in zip(datasets, results, strict=True):
+            self.done[_key(tables)] = found
+
+    def explain(self, tables, compiled):
+        """Sail's physical plan for a PySpark answer, its indented lines as plan nodes."""
+        if self.engine.name != "pyspark":
+            raise HTTPException(400, "A query plan is shown for SQL engines and PySpark")
+        found = self._job([tables], compiled, explain=True)[0]
+        if "error" in found:
+            raise HTTPException(
+                400, {"message": found["error"], "line": found.get("line"), "kind": "python"}
+            )
+        return _sail_nodes(found["plan"])
+
+    def _job(self, datasets, compiled, explain=False):
         from pathlib import Path
 
         from sqlstepper import python_runner
@@ -491,11 +572,23 @@ class _DfSession:
             "site": site,
             "code": compiled,
             "datasets": datasets,
+            "explain": explain,
         }
         limits = python_runner.Limits(
             **DF_LIMITS,
             binds=((str(DF_SITE), DF_SITE_INSIDE),) if inside else (),
-            env=(("OPENBLAS_NUM_THREADS", "1"), ("OMP_NUM_THREADS", "1")),
+            env=(
+                ("OPENBLAS_NUM_THREADS", "1"),
+                ("OMP_NUM_THREADS", "1"),
+                # Sail on one partition: a plan a learner can read, and one core.
+                ("SAIL_EXECUTION__DEFAULT_PARALLELISM", "1"),
+                # 1 MiB thread stacks keep Sail's threads inside the 2 GiB address space.
+                ("SAIL_RUNTIME__STACK_SIZE", "1048576"),
+                ("RUST_LOG", "error"),
+                # glibc reserves 64 MiB of address space per thread's malloc arena otherwise.
+                ("MALLOC_ARENA_MAX", "2"),
+                ("TZ", "UTC"),  # no /etc/localtime inside the sandbox
+            ),
         )
         harness = (Path(__file__).parent / "df_harness.py").read_text(encoding="utf-8")
         ran = python_runner.run_python(harness, json.dumps(job, default=str), limits=limits)
@@ -514,9 +607,7 @@ class _DfSession:
                     "kind": "python",
                 },
             )
-        results = json.loads(ran.stdout.split(marker, 1)[1])
-        for tables, found in zip(datasets, results, strict=True):
-            self.done[_key(tables)] = found
+        return json.loads(ran.stdout.split(marker, 1)[1])
 
     def run(self, tables, compiled):
         key = _key(tables)
@@ -552,6 +643,91 @@ def entry_name(case):
 
 def _key(tables):
     return json.dumps(tables, sort_keys=True, default=str)
+
+
+# --- query plans (2026-12-02): every SQL engine's plan as the same small tree ---------------
+
+
+def _plan_node(name, detail, estimated=None, actual=None, cost=None, children=()):
+    return {
+        "name": str(name),
+        "detail": [str(item) for item in detail if item not in (None, "", [])][:8],
+        "estimated": estimated,
+        "actual": actual,
+        "cost": cost,
+        "children": list(children),
+    }
+
+
+def _short(value, limit=160):
+    text = ", ".join(map(str, value)) if isinstance(value, list) else str(value)
+    return text if len(text) <= limit else text[: limit - 1] + "…"
+
+
+PG_DETAIL = (
+    ("Relation Name", "Table"),
+    ("Alias", "As"),
+    ("Join Type", "Join"),
+    ("Hash Cond", "Hash on"),
+    ("Merge Cond", "Merge on"),
+    ("Join Filter", "Join filter"),
+    ("Index Name", "Index"),
+    ("Index Cond", "Index cond"),
+    ("Filter", "Filter"),
+    ("Rows Removed by Filter", "Removed by filter"),
+    ("Group Key", "Group by"),
+    ("Sort Key", "Sort by"),
+    ("Strategy", "Strategy"),
+    ("Subplan Name", "Subplan"),
+    ("CTE Name", "CTE"),
+)
+
+
+def _pg_node(plan):
+    detail = [f"{label}: {_short(plan[key])}" for key, label in PG_DETAIL if plan.get(key)]
+    return _plan_node(
+        plan["Node Type"],
+        detail,
+        estimated=plan.get("Plan Rows"),
+        actual=plan.get("Actual Rows"),
+        cost=plan.get("Total Cost"),
+        children=[_pg_node(child) for child in plan.get("Plans", ())],
+    )
+
+
+def _sail_nodes(text):
+    """Sail's explain() text: `== Physical Plan ==`, then one operator per line, a child two
+    spaces deeper than its parent. `Name: detail` becomes a node."""
+    roots, stack = [], []
+    for line in text.splitlines():
+        if not line.strip() or line.lstrip().startswith("=="):
+            continue
+        depth = (len(line) - len(line.lstrip())) // 2
+        name, _, detail = line.strip().partition(": ")
+        node = _plan_node(
+            name.removesuffix("Exec") or name, [_short(detail, 240)] if detail else []
+        )
+        while stack and stack[-1][0] >= depth:
+            stack.pop()
+        (stack[-1][1]["children"] if stack else roots).append(node)
+        stack.append((depth, node))
+    return roots
+
+
+def _duck_node(node):
+    info = node.get("extra_info") or {}
+    estimated = info.get("Estimated Cardinality")
+    detail = [
+        f"{key}: {_short(value)}".replace("memory.main.", "")
+        for key, value in info.items()
+        if key != "Estimated Cardinality" and value not in (None, "", [])
+    ]
+    return _plan_node(
+        node.get("name", "?").replace("_", " ").title(),
+        detail,
+        estimated=int(estimated) if str(estimated or "").isdigit() else None,
+        children=[_duck_node(child) for child in node.get("children", ())],
+    )
 
 
 ENGINES = {

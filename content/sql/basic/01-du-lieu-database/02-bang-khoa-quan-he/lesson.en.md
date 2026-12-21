@@ -3,195 +3,152 @@ schema_version: 1
 title: Tables, keys and relationships
 description: How records are identified, primary keys, foreign keys, one-to-many and many-to-many relationships.
 ---
+
 # Tables, keys and relationships
 
-In the previous lesson we saw how a relational database organizes information into tables. Each table holds records with the same structure, and many tables can be linked together to describe a whole system.
+In the previous lesson, we took customer ID 1 from order 8 and found the correct Alex Rivers account. If `customers` contained two rows with ID 1, the application would get two matches. If no row had ID 1, the lookup would stop halfway. Preventing those cases takes a rule in each place. The customer table must let one ID identify one row. The order table must check the ID it refers to.
 
-One important question remains, though: **how do we identify one record exactly, and how do we know which record in another table it relates to?**
+## How do we identify the right customer?
 
-To answer it, we will keep using Chalkline Store.
-
-## 1. What does a table really represent?
-
-Look at three records in Chalkline Store's `customers` table:
+One row in `customers` represents one account. We want to open the account for order 8 and update its email address. Read the excerpt and predict whether the name Alex Rivers on screen is enough to select the row to update.
 
 | customer_id | name | email |
-| --- | --- | --- |
+| ---: | --- | --- |
 | 1 | Alex Rivers | NULL |
 | 2 | Alex Rivers | NULL |
 | 4 | Customer 4 | customer4@example.test |
 
-Each *row* is one customer record; each *column* holds one attribute we want to keep. But in a database, a table is not simply a place to lay data out in tidy cells.
+The first two accounts have the same name. A person can also change their name while keeping the same account. Moving to a row's position does not solve the problem. Sorting by name or showing filtered results can change where it appears. Queries that omit sorting have no guaranteed result order either. When order 8 stores ID 1, the application needs a value that still identifies the same row the next time it reads the table.
 
-**A table should describe clearly the kind of information it is responsible for.** The `customers` table holds customer profiles; `products` holds products; `orders` records orders. That division tells us where each piece of information should be updated, and how the different kinds of data connect.
+A **primary key** (PK) is a constraint that uses a column or a combination of columns to identify each row. The value must be **unique** because two rows with the same ID would give the application two destinations for one lookup. The value must also be **present**. Allowing `NULL` in a primary key would let a row exist without the value the application needs to identify it. PostgreSQL checks both requirements on writes. Predict the outcome for these three hypothetical inputs before reading the last column. The table only judges the primary key, leaving other columns and constraints aside.
 
-One point that is easy to miss: the order of rows is **not guaranteed** when you query without asking for a sort. A record is not customer number 1 just because it happens to be on the first line of the screen. We need a more reliable way to identify a row than its position.
+| Supplied customer_id | name | Primary key check |
+| ---: | --- | --- |
+| 31 | Alex Rivers | Passes because ID 31 is unused |
+| 1 | Jordan Lee | Rejected because ID 1 already exists, even with a different name |
+| NULL | Jordan Lee | Rejected because the record lacks an identifier |
 
-That is why tables usually have **keys**.
+Chalkline Store uses numeric customer IDs. Issuing a new ID is a separate design choice. A text column can be a primary key if its values are assigned, present and able to identify distinct rows. Declaring a primary key constrains the values. It does not make a column generate numbers by itself.
 
-## 2. Primary key: how do we identify a record?
+## Why does an order need to reference the customer table?
 
-In the practice data, two customers share the name `Alex Rivers`. If a staff member needs to correct one person's details, the name alone is not enough to know which record to change.
+Return to order 8. We know why an ID in the customer table leads to one account. Then why is there also a column called `orders.customer_id`? Each `orders` row already has an `order_id` to identify the order. The customer ID has another job. It stores the value to take to the customer table when looking up the account. The table below keeps the four familiar orders. The last column is the lookup we did by hand. It is not stored in `orders`.
 
-This is an everyday problem: many people share a name, a person may change their name, and even contact details change. A database needs a more stable mark of identity.
+| order_id | customer_id | Account found |
+| ---: | ---: | --- |
+| 1 | 2 | Alex Rivers · ID 2 |
+| 7 | NULL | Guest order with no account ID |
+| 8 | 1 | Alex Rivers · ID 1 |
+| 9 | 1 | Alex Rivers · ID 1 |
 
-A **primary key** is a column, or a set of columns, used to identify each row in a table uniquely.
+A **foreign key** (FK) is a constraint that requires a reference to have a valid target. In Chalkline Store, when `orders.customer_id` has a value, PostgreSQL must find that ID in `customers.customer_id`. The shared column name helps the reader see the design. If the columns merely share a name and no FK is declared, PostgreSQL has no rule to enforce that relationship. A reference often targets a primary key or a suitable unique column or group of columns. Another design can use a foreign key that references its own table.
 
-In the `customers` table, `customer_id` is the primary key. Two records both have `name = 'Alex Rivers'`, but one has `customer_id = 1` and the other `customer_id = 2`.
+Suppose an import tool supplies ID 999. The question PostgreSQL has to check is whether account 999 exists. If the tool supplies `NULL`, it first matters whether the column may omit an ID. A guest order is valid in this design, so the column allows `NULL`. Maintaining valid references is called **referential integrity**.
 
-A primary key must meet two requirements: **no value repeats** between rows, and it **contains no `NULL`**. So for a given customer ID, the system finds at most one record in `customers`.
+| Supplied customer_id | PostgreSQL check in Chalkline Store |
+| ---: | --- |
+| 1 | Account 1 exists, so the reference is valid |
+| 999 | The account is missing, so the FK rejects the value |
+| NULL | With the default `MATCH SIMPLE`, the one-column foreign key skips the lookup. The column allows `NULL`, as in order 7 |
 
-### Picture a medical record number
+The column's design determines whether it accepts `NULL`. If every order must have a registered customer, add `NOT NULL` to this column. If a customer ID should occur only once on the order side, add a uniqueness constraint there. The foreign key itself checks the reference.
 
-A hospital may admit many patients with the same full name, even the same date of birth. Each patient is given a record number so the system finds the right medical history.
+When a target row is deleted or its key changes, PostgreSQL follows the action on the foreign key. If the options are omitted, PostgreSQL 16 uses `NO ACTION` for both `ON DELETE` and `ON UPDATE`. This action raises an error if the reference is still invalid when the constraint is checked.
 
-A primary key plays the same part: the name helps people recognize someone, while the identifier lets the system tell each record apart exactly. The comparison is about **identifying records**; it does not mean a record number by itself proves who a person is.
+Here is the foreign key declaration from the practice `orders` table. Find the action specified for a delete and the action specified for an update.
 
-### Must a primary key be a single column?
+```sql
+CONSTRAINT fk_orders_customer_id
+  FOREIGN KEY (customer_id) REFERENCES sales_orders_v1.customers (customer_id)
+  ON DELETE RESTRICT ON UPDATE NO ACTION NOT DEFERRABLE
+```
 
-No. A primary key can span **several columns** (a *composite primary key*).
+`ON DELETE RESTRICT` blocks deletion of an account that still has references. If you try to delete customer 1 while orders 8 and 9 still carry ID 1, PostgreSQL rejects the delete. For a change to an account ID, the sample uses `ON UPDATE NO ACTION`.
 
-Chalkline Store has an `order_items` table that stores each product line of an order. The two columns `order_id` and `line_number` together form its primary key:
+| Question | Primary key | Foreign key |
+| --- | --- | --- |
+| What is the value used for? | Identifying a row in its own table | Finding a referenced row |
+| May the same value occur on several rows? | No | Possibly, as with ID 1 in orders 8 and 9 |
+| May the value be NULL? | No | Possibly, as with order 7 if the column allows it |
+| Example in this lesson | `customers.customer_id` or `orders.order_id` | `orders.customer_id` |
+
+## How can one customer have several orders and one order have several lines?
+
+From an order, its customer ID can lead to zero or one account. The ID can be missing, as in order 7. When it is present, the foreign key requires a target and the ID in the customer table is unique. To read in the other direction, start with account 1 and look for order rows with `customer_id = 1`. The excerpt has two matches, 8 and 9. A **one-to-many** relationship describes what the design allows. A new account may have zero orders, and customer 1 could place another order tomorrow.
+
+To open order 8 and see what it contains, read its detail table. Define the **grain** before reading the diagram. Grain means *what one row represents*. In `orders`, each row is one order. In `order_items`, each row is one line in an order. Follow customer 1 to orders 8 and 9, then read the two values in each box in the last column.
+
+![Orders 8 and 9 both have customer_id 1. Each order leads to two order ID and line number pairs in order_items.](/images/lessons/sql-basic-customer-order-lines.svg)
+
+The two boxes in the middle show order IDs. Read the customer ID column for those same rows to see why the first arrow connects account 1 to both orders. The matching value at this step is the customer ID. The next step uses the order ID to find its lines.
+
+| customers.customer_id | orders.customer_id | orders.order_id | Key pairs in `order_items` |
+| ---: | ---: | ---: | --- |
+| 1 | 1 | 8 | `(8, 1)`, `(8, 2)` |
+| 1 | 1 | 9 | `(9, 1)`, `(9, 2)` |
+
+Boxes `(8, 1)` and `(8, 2)` both belong to order 8. They are separate lines because their line numbers differ. Line number 1 also occurs in order 9. To identify one row, combine the order ID with the line number. PostgreSQL allows at most one primary-key constraint per table, and it can cover several columns. The `order_items` table declares its **composite primary key** with `PRIMARY KEY (order_id, line_number)`. The pair must be unique. PostgreSQL applies `NOT NULL` to each column even if the key declaration does not spell it out.
+
+Suppose the four pairs in the diagram have been saved. Check just the primary-key rule for each proposed line.
+
+| order_id | line_number | Primary key check |
+| ---: | ---: | --- |
+| 8 | 3 | Passes because (8, 3) is a new pair |
+| 9 | 3 | Passes because (9, 3) is a new pair. Both orders can use line number 3 |
+| 8 | 1 | Rejected because (8, 1) already exists |
+| 9 | NULL | Rejected because `line_number` is part of the key and requires a value |
+
+Now ask about products. An order can include several products, and the same product can be sold in several orders. In the practice data, orders 1 and 21 both contain products 1 and 2. They show both directions. The query returns four rows, one per item line from the two orders. `OR` accepts either order ID. `ORDER BY` presents the rows by order ID and then by line number so they are easy to read together.
+
+```sql runnable
+SELECT order_id, line_number, product_id, quantity
+FROM order_items
+WHERE order_id = 1 OR order_id = 21
+ORDER BY order_id, line_number;
+```
 
 | order_id | line_number | product_id | quantity |
-| --- | --- | --- | --- |
+| ---: | ---: | ---: | ---: |
 | 1 | 1 | 1 | 2 |
 | 1 | 2 | 2 | 1 |
 | 21 | 1 | 1 | 1 |
 | 21 | 2 | 2 | 1 |
 
-Looking at `order_id`, order 1 has several lines, so `order_id` alone cannot identify each line. Looking at `line_number`, many orders have a line 1, so `line_number` alone is not enough either. But **the pair `(order_id, line_number)`** identifies exactly one line.
+Read across the first row. Product ID 1 takes you from line `(1, 1)` to one row in `products`. The quantity of 2 means that order 1 bought two units even though the purchase is recorded on one line. Reading down `product_id`, you can see product 1 in order 21 too. Each side can connect to several rows on the other side. This is a **many-to-many** relationship between orders and products. Each line links to an order through the foreign key `order_items.order_id → orders.order_id` and to a product through `order_items.product_id → products.product_id`. From the target tables, one order can have several lines and one product can appear on several lines.
 
-In PostgreSQL, a table has at most one primary key constraint, but that constraint may cover several columns.
+If each order stored only the string `'1,2'`, we could read both IDs but would lose a clear place for quantities and prices by product. PostgreSQL could not use an ordinary foreign key to check each member of the string either. Individual item lines let us store the quantity, sale price and discount at the transaction grain. A foreign key answers whether the product exists. Checking for sufficient stock needs a business rule of its own.
 
-## 3. Foreign key: how do we know whose order it is?
+## Why store the email and the purchase price in different places?
 
-Now consider another need. The shop keeps customers in `customers` and orders in `orders`. How do we know which order belongs to which customer?
+A combined table is convenient for **reading** a report. The problem appears if it becomes the main place to **write** data. Suppose customer 1 had an old email and the store copied it to every order row. These addresses are hypothetical. The practice data still has a `NULL` email for customer 1.
 
-Here are three order records in Chalkline Store:
+| order_id | customer_id | Email copied into the hypothetical orders table |
+| ---: | ---: | --- |
+| 8 | 1 | alex.old@example.test |
+| 9 | 1 | alex.old@example.test |
 
-| order_id | customer_id |
-| --- | --- |
+Customer 1 now asks to use `alex.new@example.test`. The employee has order 8 open and only updates that row. Predict what another employee will see when opening order 9. Here is the state after the incomplete update.
+
+| order_id | customer_id | Email read after the update |
+| ---: | ---: | --- |
+| 8 | 1 | alex.new@example.test |
+| 9 | 1 | alex.old@example.test |
+
+The store has a single account 1, yet the report gives two answers about the current email address. This is an **update anomaly**. Updating the address has become several operations, and any copy can be missed. To fix the design, keep the current address once in `customers` and put the `customer_id` reference on each order.
+
+| customers.customer_id | customers.email after the update |
+| ---: | --- |
+| 1 | alex.new@example.test |
+
+| orders.order_id | orders.customer_id |
+| ---: | ---: |
 | 8 | 1 |
 | 9 | 1 |
-| 1 | 2 |
 
-From the `customers` table we know IDs 1 and 2 are both named `Alex Rivers` but are two different profiles. Orders 8 and 9 belong to customer 1; order 1 belongs to customer 2.
+Opening order 8 or 9 now leads to the same account and the same new address. Organizing tables to reduce unnecessary duplication and avoid problems when inserting, updating or deleting data is part of **normalization**. The designer decides which table holds each value, and PostgreSQL enforces the constraints declared on those tables.
 
-The link here is `customer_id`. In `customers` it is the **primary key**. In `orders`, the `customer_id` column is declared as a **foreign key** that refers to `customers.customer_id`.
+In the practice data, line `(1, 1)` records a unit price of 60.00. Product 1 has a list price of 75.00. Which table would you use to find the unit price recorded at checkout, before the discount? `products` holds the list price, and `order_items` holds the unit price at checkout. A report about the purchase reads 60.00 from the item line.
 
-A foreign key is a column or set of columns declared to refer to the primary key, or to a suitably unique set of columns, in another table.
-
-### One way to picture it: the customer number on an order slip
-
-When the shop writes an order slip, it does not copy the customer's whole profile onto it. It writes the customer number, and uses that number to look the profile up when needed.
-
-A foreign key works like that reference number on the slip. Thanks to it, two tables can hold different kinds of information and still be related.
-
-### What if the customer ID does not exist?
-
-Suppose someone tries to record an order with `customer_id = 999` when there is no customer 999. When the foreign key is declared and checked, PostgreSQL rejects that reference to a missing value.
-
-This is part of **referential integrity**: making sure referring values match data in the table they refer to.
-
-But a column named `customer_id` **does not automatically become a foreign key**; the database system only applies this rule when a foreign key constraint has been declared.
-
-A foreign key may also allow `NULL` when the relationship is optional. In Chalkline Store, for example, order `7` has `customer_id = NULL` because it is a walk-in customer's order. That does not break the foreign key constraint in use. We will look at `NULL` more closely in the next lesson.
-
-## 4. One-to-many: one customer can have many orders
-
-In the `orders` table you have already seen `customer_id = 1` on two different orders. That makes sense: a customer can shop many times.
-
-This is a **one-to-many relationship**: one record in the first table can relate to many records in the second.
-
-Reading the data in both directions makes the structure clear. Starting from customer `1` in `customers`, we find orders `8` and `9`, since both have `customer_id = 1`. Starting from order `8`, we read `orders.customer_id` and look up the matching profile in `customers`. The `customer_id` value links the information, while each table's primary key makes sure we can pin down the record we want.
-
-| customers.customer_id (PK) | orders.order_id (PK) | orders.customer_id (FK) |
-| --- | --- | --- |
-| 1 | 8 | 1 |
-| 1 | 9 | 1 |
-| 2 | 1 | 2 |
-
-*The table above picks only three real orders from the practice data to illustrate the link; it is not the whole `orders` table.*
-
-Here, `customers.customer_id` is a primary key, so it cannot repeat within `customers`. But `orders.customer_id` is a foreign key that **can repeat**: many orders refer to the same customer.
-
-The foreign key constraint protects **referential integrity**: when `orders.customer_id` has a value, that value must match a `customer_id` that exists in `customers`. For a walk-in customer's order, the column can be `NULL`; that means no customer is referred to, not that it is the ID of some new customer. What happens when a referenced record is deleted or changed also depends on how the constraint is declared.
-
-In Chalkline Store, each order refers to at most one registered customer; because walk-in customers are allowed, some orders may have no `customer_id`.
-
-This is a key difference between primary and foreign keys: **a primary key uniquely identifies the records of its own table; a foreign key describes a reference between tables and need not be unique**.
-
-| Trait | Primary key | Foreign key |
-| --- | --- | --- |
-| Role | Tells each record in the table apart | Refers to a record in the linked table |
-| Repeated values | Not allowed within the table | Allowed, unless another constraint on the column forbids it |
-| `NULL` | Not allowed | May be allowed if the column has no `NOT NULL` constraint |
-| Example | `customers.customer_id` | `orders.customer_id` |
-
-The comparison describes the usual case. A foreign key column can still be declared `UNIQUE` when the business needs a one-to-one relationship; the point is that **the foreign key constraint itself does not require uniqueness**.
-
-## 5. Many-to-many: when both sides can have many records
-
-The relationship between orders and products is a little more involved.
-
-One order can contain many products. In turn, the same product can appear in many different orders. A customer might buy a keyboard and a mouse in one order; someone else might buy that same keyboard the next day.
-
-This is a **many-to-many relationship**.
-
-Why not just write `1,2,3` into a `product_ids` column on `orders`? It looks quick, but it causes trouble as soon as you need to know how many of each product an order bought, what price each was sold at, or which orders contain a given product. A string of several IDs also cannot carry a separate foreign key constraint for each product, the way the relational model normally stores data.
-
-Instead of cramming a list of products into one cell, we store **each order line as its own record**. In Chalkline Store, the table that does this is `order_items`.
-
-Look again at the four lines of orders 1 and 21:
-
-| order_id | line_number | product_id | quantity |
-| --- | --- | --- | --- |
-| 1 | 1 | 1 | 2 |
-| 1 | 2 | 2 | 1 |
-| 21 | 1 | 1 | 1 |
-| 21 | 2 | 2 | 1 |
-
-The `products` table stores the products `Product 1` (ID 1) and `Product 2` (ID 2). Both appear in both orders above. Each row of `order_items` records **which product belongs to which order**, with the line number and the quantity.
-
-In relational terms, `orders` has a one-to-many relationship with `order_items`, and so does `products`. Through this table we express the many-to-many relationship between orders and products.
-
-Such a linking table need not hold only two reference IDs. In Chalkline Store, `order_items` also has the selling price, the discount amount and the value of each line. That information belongs to **a particular transaction**, not to the product in general.
-
-That is why `order_items` is both the bridge between two tables and the place where important business data is recorded.
-
-## 6. Why not keep everything in one big table?
-
-Imagine a single table holding the customer's name, email, order ID, product name, quantity, selling price and payment status. When an order has several products, the customer and order details repeat across several rows.
-
-A combined table like that can be very useful for exporting reports or for analysis. But as the main store of transaction data, it can make updates complicated.
-
-Suppose customer `customer_id = 1` places 15 orders. If every order line copies the customer's email, then after that person changes their email address the system must change it in many places. If a few rows are missed, we end up with two versions of the email for the same customer, even though in business terms there is only one current customer profile.
-
-If the email is managed in one place, `customers.email`, we only update that profile. The orders still refer to `customers.customer_id`. This is a textbook case of **avoiding an update anomaly**. It does not mean every piece of information must live in exactly one place: the product's price at the time of purchase, for example, should be recorded with the order, so it does not change when the product's list price changes later.
-
-With customer information managed in `customers`, orders only need to refer to the customer ID. Splitting and organizing tables to limit needless duplication, and the anomalies it causes when data is added, changed or deleted, is part of **normalization**.
-
-We do not need the normal forms yet. What to remember is that table design is not only about making data easy to read; it also decides how the data is managed over time.
-
-Keys and relationships cannot enforce every business rule on their own either. An order referring to a product that exists **does not mean** that product is still in stock. That is a different rule, which needs its own design and handling.
-
-## 7. Explore the structure of Chalkline Store
-
-The four tables you just studied are all in Chalkline Store. The table below lists their columns, data types and key roles (PK, FK). Compare it with what you have learned:
-
-- `customers.customer_id` is a primary key that uniquely identifies each customer.
-- `orders.customer_id` is a foreign key pointing to `customers.customer_id`.
-- `order_items` has a two-column primary key and links `orders` with `products` (a many-to-many relationship).
+Read the schema below in the order we followed. Find the PK in `customers`, the FK in `orders` and both parts of the PK in `order_items`. If ID 1 appears on two orders, which column would you check before calling the rows duplicates? Then look back at order 7. To explain how an integer column can have a missing value, the next lesson separates type, permission to store `NULL` and the business rules for a value that is present.
 
 <!-- dc:schema tables="customers,orders,products,order_items" -->
-
-## Summary
-
-By splitting data into tables with clear responsibilities, we can manage different objects and events within one system.
-
-A **primary key** uniquely identifies a record. A **foreign key** describes a reference between tables and, when declared as a constraint, helps protect referential integrity.
-
-Through one-to-many and many-to-many relationships, we can represent a business without gathering all information into a single table. This is the foundation of one of SQL's most important abilities: **combining data from several tables** to answer questions no single table can answer fully.
-
-In the **Quiz** step at the end of the lesson, you will check the ideas you just learned. It is a separate step after the reading; you do not need to write SQL in this lesson.

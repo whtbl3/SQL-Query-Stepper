@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "sql-advanced-update-case-q1",
+      "type": "multiple_choice",
+      "prompt": "Giá đúng 100 sẽ qua công thức nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Nhân 1,10"
+        },
+        {
+          "id": "b",
+          "text": "Không đổi giá"
+        },
+        {
+          "id": "c",
+          "text": "Nhân 1,05"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    }
+  ]
+}

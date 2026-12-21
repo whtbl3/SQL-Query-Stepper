@@ -466,5 +466,30 @@
       "Satellites include hash_diff for change detection",
       "Link has an effectivity satellite tracking when the relationship is active"
     ]
+  },
+  "fair": {
+    "columns": [
+      ["customer_hash_key", "load_date", "record_source"],
+      ["name", "email", "load_date", "record_source"],
+      ["product_hash_key", "load_date"],
+      ["load_date", "record_source"]
+    ],
+    "relationships": [0, 1, 2],
+    "concepts": {
+      "bq1": [
+        "hub_customer.customer_hash_key",
+        "sat_customer_ecommerce.name",
+        "sat_customer_crm.name"
+      ],
+      "bq2": ["sat_customer_ecommerce.email", "sat_customer_crm.email"],
+      "bq3": [
+        "link_purchase.customer_hash_key",
+        "link_purchase.product_hash_key",
+        "link_purchase.record_source"
+      ],
+      "bq4": ["link_purchase.amount", "hub_customer.customer_hash_key"],
+      "bq5": ["sat_customer_ecommerce.load_date", "sat_customer_crm.load_date"]
+    },
+    "linked": true
   }
 }

@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "sql-advanced-inspect-constraints-q1",
+      "type": "multiple_choice",
+      "prompt": "Khóa chính (order_id, line_number) xuất hiện bao nhiêu dòng trong key_column_usage?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Không có dòng"
+        },
+        {
+          "id": "b",
+          "text": "Hai dòng có vị trí khác nhau"
+        },
+        {
+          "id": "c",
+          "text": "Một dòng chứa cả hai tên"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    }
+  ]
+}

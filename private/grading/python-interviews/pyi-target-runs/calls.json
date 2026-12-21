@@ -1,0 +1,15 @@
+{
+ "name": "count_target_runs",
+ "params": [
+  "movements",
+  "target"
+ ],
+ "results": [
+  "2",
+  "4",
+  "6",
+  "0",
+  "1",
+  "987"
+ ]
+}

@@ -1,0 +1,96 @@
+{
+  "schema_version": 1,
+  "purpose": "Server-only SQL references for the applied analysis lessons.",
+  "dataset_id": "sales_orders_v1",
+  "dataset_revision": 1,
+  "exercises": {
+    "sql-advanced-sessions-ex1": {
+      "lesson_id": "sql-advanced-sessions",
+      "reference_sql": "WITH events(user_id, event_min) AS (\n  VALUES ('A', 0), ('A', 19), ('A', 39), ('B', 10)\n), prev AS (\n  SELECT *, LAG(event_min) OVER (PARTITION BY user_id ORDER BY event_min) AS prior FROM events\n), numbered AS (\n  SELECT *, SUM(CASE WHEN prior IS NULL OR event_min - prior >= 20 THEN 1 ELSE 0 END)\n    OVER (PARTITION BY user_id ORDER BY event_min ROWS UNBOUNDED PRECEDING) AS session_no\n  FROM prev\n)\nSELECT user_id, session_no, COUNT(*) AS event_count\nFROM numbered GROUP BY user_id, session_no ORDER BY user_id, session_no;",
+      "expected_columns": [
+        "user_id",
+        "session_no",
+        "event_count"
+      ],
+      "order_sensitive": true,
+      "expected_output": {
+        "mode": "execute_reference_sql",
+        "dataset_id": "sales_orders_v1",
+        "dataset_revision": 1,
+        "verify_seed_checksum_before_grading": true,
+        "columns": [
+          "user_id",
+          "session_no",
+          "event_count"
+        ],
+        "compare_rows": "ordered"
+      }
+    },
+    "sql-advanced-calendar-metrics-ex1": {
+      "lesson_id": "sql-advanced-calendar-metrics",
+      "reference_sql": "WITH calendar(day) AS (\n  VALUES (DATE '2026-05-01'), (DATE '2026-05-02'), (DATE '2026-05-03')\n), events(event_day, user_id) AS (\n  VALUES (DATE '2026-05-01', 'A'), (DATE '2026-05-01', 'A'),\n         (DATE '2026-05-03', 'B'), (DATE '2026-05-03', 'C')\n)\nSELECT c.day, COUNT(DISTINCT e.user_id) FILTER (WHERE e.event_day = c.day) AS dau,\n       COUNT(DISTINCT e.user_id) AS active_2d\nFROM calendar c LEFT JOIN events e ON e.event_day BETWEEN c.day - 1 AND c.day\nGROUP BY c.day ORDER BY c.day;",
+      "expected_columns": [
+        "day",
+        "dau",
+        "active_2d"
+      ],
+      "order_sensitive": true,
+      "expected_output": {
+        "mode": "execute_reference_sql",
+        "dataset_id": "sales_orders_v1",
+        "dataset_revision": 1,
+        "verify_seed_checksum_before_grading": true,
+        "columns": [
+          "day",
+          "dau",
+          "active_2d"
+        ],
+        "compare_rows": "ordered"
+      }
+    },
+    "sql-advanced-ordered-funnel-ex1": {
+      "lesson_id": "sql-advanced-ordered-funnel",
+      "reference_sql": "WITH events(user_id, step, t) AS (\n  VALUES ('A', 'signup', 10), ('A', 'verify', 11), ('A', 'verify', 13),\n         ('B', 'verify', 8), ('B', 'signup', 9), ('C', 'signup', 15)\n), started AS (\n  SELECT user_id, MIN(t) AS started_at FROM events WHERE step = 'signup' GROUP BY user_id\n), checked AS (\n  SELECT s.user_id, MIN(e.t) AS checked_at FROM started s LEFT JOIN events e\n    ON e.user_id = s.user_id AND e.step = 'verify' AND e.t > s.started_at\n  GROUP BY s.user_id\n)\nSELECT COUNT(*) AS signups, COUNT(checked_at) AS verified FROM checked;",
+      "expected_columns": [
+        "signups",
+        "verified"
+      ],
+      "order_sensitive": true,
+      "expected_output": {
+        "mode": "execute_reference_sql",
+        "dataset_id": "sales_orders_v1",
+        "dataset_revision": 1,
+        "verify_seed_checksum_before_grading": true,
+        "columns": [
+          "signups",
+          "verified"
+        ],
+        "compare_rows": "ordered"
+      }
+    },
+    "sql-advanced-rfm-ex1": {
+      "lesson_id": "sql-advanced-rfm",
+      "reference_sql": "WITH orders(customer_id, order_day, amount) AS (\n  VALUES ('A', DATE '2026-05-01', 40), ('A', DATE '2026-05-10', 60),\n         ('A', DATE '2026-07-01', 999), ('B', DATE '2026-05-01', 90),\n         ('B', DATE '2026-06-29', 10), ('C', DATE '2026-05-02', 100)\n), scores AS (\n  SELECT customer_id, DATE '2026-07-01' - MAX(order_day) AS recency_days,\n         COUNT(*) AS frequency, SUM(amount) AS monetary\n  FROM orders WHERE order_day < DATE '2026-07-01' GROUP BY customer_id\n)\nSELECT customer_id, recency_days, frequency, monetary\nFROM scores WHERE frequency >= 2 AND recency_days > 30 ORDER BY customer_id;",
+      "expected_columns": [
+        "customer_id",
+        "recency_days",
+        "frequency",
+        "monetary"
+      ],
+      "order_sensitive": true,
+      "expected_output": {
+        "mode": "execute_reference_sql",
+        "dataset_id": "sales_orders_v1",
+        "dataset_revision": 1,
+        "verify_seed_checksum_before_grading": true,
+        "columns": [
+          "customer_id",
+          "recency_days",
+          "frequency",
+          "monetary"
+        ],
+        "compare_rows": "ordered"
+      }
+    }
+  }
+}

@@ -13,8 +13,10 @@
       ],
       "starter_code": "SELECT customer_id, name, email\nFROM customers;",
       "hints": [
-        "WHERE comes after FROM and before the semicolon.",
-        "Text goes in single quotes: WHERE name = '...'."
+        "Decide what one output row represents. Check that the result shows customer_id, name, email once at that level.",
+        "Preview a few rows of customers. Trace one row that should contribute and one boundary row.",
+        "WHERE comes after FROM and before the semicolon. Text goes in single quotes: WHERE name = '...'.",
+        "SELECT customer_id, name, email FROM customers WHERE ..."
       ],
       "validation": {
         "mode": "result"
@@ -32,8 +34,10 @@
       ],
       "starter_code": "SELECT product_id, unit_price\nFROM products;",
       "hints": [
-        "The “greater than” operator is >.",
-        "Numbers need no quotes: WHERE unit_price > ..."
+        "Decide what one output row represents. Check that the result shows product_id, unit_price once at that level.",
+        "Preview a few rows of products. Trace one row that should contribute and one boundary row.",
+        "The “greater than” operator is >. Numbers need no quotes: WHERE unit_price > ...",
+        "SELECT product_id, unit_price FROM products WHERE ..."
       ],
       "validation": {
         "mode": "result"
@@ -51,8 +55,10 @@
       ],
       "starter_code": "SELECT product_id, unit_price\nFROM products;",
       "hints": [
-        "You need two conditions that both hold: a lower bound and an upper bound.",
-        "The lower bound includes 20, so use >=; the upper bound excludes 50, so use <."
+        "Decide what one output row represents. Check that the result shows product_id, unit_price once at that level.",
+        "Preview a few rows of products. Trace one row that should contribute and one boundary row.",
+        "You need two conditions that both hold: a lower bound and an upper bound. The lower bound includes 20, so use >=; the upper bound excludes 50, so use <.",
+        "SELECT product_id, unit_price FROM products WHERE ..."
       ],
       "validation": {
         "mode": "result"
@@ -70,8 +76,10 @@
       ],
       "starter_code": "SELECT order_id, customer_id\nFROM orders;",
       "hints": [
-        "NULL means “no value”, so it is not compared with =.",
-        "Use IS NULL: WHERE customer_id IS NULL."
+        "Decide what one output row represents. Check that the result shows order_id, customer_id once at that level.",
+        "Preview a few rows of orders. Trace one row that should contribute and one boundary row.",
+        "NULL means “no value”, so it is not compared with =. Use IS NULL: WHERE customer_id IS NULL.",
+        "SELECT order_id, customer_id FROM orders WHERE ..."
       ],
       "validation": {
         "mode": "result"
@@ -89,8 +97,10 @@
       ],
       "starter_code": "SELECT order_id, customer_id\nFROM orders;",
       "hints": [
-        "The two customer conditions are joined with OR; the order_id condition is joined with AND.",
-        "Put the OR part in parentheses: WHERE (customer_id = 1 OR ...) AND ..."
+        "Decide what one output row represents. Check that the result shows order_id, customer_id once at that level.",
+        "Preview a few rows of orders. Trace one row that should contribute and one boundary row.",
+        "The two customer conditions are joined with OR; the order_id condition is joined with AND. Put the OR part in parentheses: WHERE (customer_id = 1 OR ...) AND ...",
+        "SELECT order_id, customer_id FROM orders WHERE ..."
       ],
       "validation": {
         "mode": "result"

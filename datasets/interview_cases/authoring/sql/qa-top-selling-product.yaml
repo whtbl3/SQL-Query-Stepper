@@ -1,0 +1,96 @@
+id: qa-top-selling-product
+difficulty: Medium
+minutes: 20
+topic: Aggregation
+tables:
+- sales
+ordered: false
+title:
+  vi: Sản phẩm dẫn đầu năm 2025
+  en: Sản phẩm dẫn đầu năm 2025
+prompt:
+  vi: Tìm mọi sản phẩm bán được nhiều đơn vị nhất trong năm 2025 theo ngày bán. Chỉ xét sản phẩm có giao dịch trong
+    năm, giữ các sản phẩm đồng hạng.
+  en: Tìm mọi sản phẩm bán được nhiều đơn vị nhất trong năm 2025 theo ngày bán. Chỉ xét sản phẩm có giao dịch trong
+    năm, giữ các sản phẩm đồng hạng.
+brief:
+  vi:
+    goal:
+    - Tìm mọi sản phẩm bán được nhiều đơn vị nhất trong năm 2025 theo ngày bán. Chỉ xét sản phẩm có giao dịch trong
+      năm, giữ các sản phẩm đồng hạng.
+    returns: &id001
+    - column: product_id
+      description: Mã sản phẩm
+    - column: units
+      description: Tổng số đơn vị bán
+    rules:
+    - Thứ tự dòng có thể tùy ý. Tên và thứ tự cột phải đúng như mô tả.
+  en:
+    goal:
+    - Tìm mọi sản phẩm bán được nhiều đơn vị nhất trong năm 2025 theo ngày bán. Chỉ xét sản phẩm có giao dịch trong
+      năm, giữ các sản phẩm đồng hạng.
+    returns: *id001
+    rules:
+    - Any row order. Thứ tự dòng có thể tùy ý. Tên và thứ tự cột phải đúng như mô tả.
+data:
+  sales:
+    columns: &id004
+    - - product_id
+      - INTEGER
+    - - sold_on
+      - DATE
+    - - qty
+      - INTEGER
+    rows:
+    - - 1
+      - '2025-01-01'
+      - 2
+    - - 1
+      - '2025-02-01'
+      - 3
+    - - 2
+      - '2025-12-31'
+      - 5
+    - - 3
+      - '2026-01-01'
+      - 12
+    - - 3
+      - '2025-01-10'
+      - 2
+solution: |-
+  WITH totals AS (
+   SELECT product_id, SUM(qty) AS units FROM sales
+   WHERE sold_on >= '2025-01-01' AND sold_on < '2026-01-01' GROUP BY product_id
+  ) SELECT product_id, units FROM totals WHERE units = (SELECT MAX(units) FROM totals)
+hints:
+  vi: &id002
+  - Thống nhất cách đo “bán chạy”.
+  en: *id002
+explanation:
+  vi: &id003
+  - Thống nhất cách đo “bán chạy”. Ví dụ dưới đây đo số đơn vị bán ra, với mỗi dòng orders chứa mã sản phẩm, số
+    lượng và ngày bán. Lọc theo khoảng thời gian từ đầu năm đến trước đầu năm kế tiếp. Cộng số lượng theo sản phẩm
+    trước khi nối với tên sản phẩm.
+  - Nếu hai sản phẩm cùng bán 500 đơn vị và đó là mức cao nhất, trả về cả hai. Nếu nghiệp vụ tính doanh thu thuần,
+    cần thay thước đo và thống nhất cách xử lý hàng trả lại.
+  en: *id003
+tests:
+- name: no sales in year
+  data:
+    sales:
+      columns: *id004
+      rows:
+      - - 1
+        - '2024-12-31'
+        - 4
+- name: single leader
+  data:
+    sales:
+      columns: *id004
+      rows:
+      - - 1
+        - '2025-04-03'
+        - 7
+      - - 2
+        - '2025-05-01'
+        - 5

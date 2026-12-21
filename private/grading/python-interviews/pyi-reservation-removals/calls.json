@@ -1,0 +1,14 @@
+{
+ "name": "min_removals",
+ "params": [
+  "reservations"
+ ],
+ "results": [
+  "1",
+  "2",
+  "0",
+  "0",
+  "1",
+  "308"
+ ]
+}

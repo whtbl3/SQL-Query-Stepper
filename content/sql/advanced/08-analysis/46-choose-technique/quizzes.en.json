@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "sql-advanced-choose-technique-q1",
+      "type": "multiple_choice",
+      "prompt": "After a LEFT JOIN, why does COUNT(o.order_id) give a customer with no orders zero?",
+      "options": [
+        {
+          "id": "a",
+          "text": "COUNT always skips the first row"
+        },
+        {
+          "id": "b",
+          "text": "The preserved row has NULL for order ID, which COUNT ignores"
+        },
+        {
+          "id": "c",
+          "text": "LEFT JOIN drops customers with no orders"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Checking your answer…"
+      }
+    }
+  ]
+}

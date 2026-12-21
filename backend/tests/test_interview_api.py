@@ -7,14 +7,14 @@ import httpx
 import pytest
 from fastapi import FastAPI, HTTPException
 
-from sqlstepper.interview_api import catalog, execute, router
+from sqlstepper.interview_api import CATALOG, ORIGINALS, catalog, execute, router
 
 app = FastAPI()
 app.include_router(router)
 
 
 class Client:
-    def request(self, method, path, **kwargs):
+    def request(self, method, path, cookies=None, **kwargs):
         async def call():
             async def heartbeat():
                 while True:
@@ -23,7 +23,9 @@ class Client:
             ticker = asyncio.create_task(heartbeat())
             try:
                 async with httpx.AsyncClient(
-                    transport=httpx.ASGITransport(app=app), base_url="http://test"
+                    transport=httpx.ASGITransport(app=app),
+                    base_url="http://test",
+                    cookies=cookies or {},
                 ) as client:
                     return await asyncio.wait_for(
                         client.request(method, path, **kwargs), timeout=10
@@ -34,14 +36,21 @@ class Client:
 
         return asyncio.run(call())
 
-    def get(self, path):
-        return self.request("GET", path)
+    def get(self, path, **kwargs):
+        return self.request("GET", path, **kwargs)
 
     def post(self, path, **kwargs):
         return self.request("POST", path, **kwargs)
 
 
 client = Client()
+
+
+def shared():
+    """The shared account opens answers without chalk (spec 065)."""
+    from sqlstepper import auth
+
+    return {auth.COOKIE: auth.open_session("admin")}
 
 
 @pytest.mark.parametrize("case", catalog()["cases"], ids=lambda case: case["id"])
@@ -80,10 +89,13 @@ def test_public_api_lists_cases_without_solutions_and_returns_real_results():
     response = client.get("/api/interviews")
     assert response.status_code == 200
     cases = response.json()["cases"]
-    assert len(cases) == 16
-    assert client.get("/api/interviews/count").json() == {"count": 16}
-    assert all("solution" not in case and "explanation" not in case for case in cases)
-    solution = client.get("/api/interviews/second-salary/solution").json()
+    # The catalogue and Chalkline's originals (the local copies are off in tests).
+    total = sum(len(json.loads(path.read_text())["cases"]) for path in (CATALOG, ORIGINALS))
+    assert len(cases) == total
+    assert client.get("/api/interviews/count").json() == {"count": total}
+    assert all(not {"solution", "solutions", "explanation"} & case.keys() for case in cases)
+    assert client.get("/api/interviews/second-salary/solution").status_code == 402
+    solution = client.get("/api/interviews/second-salary/solution", cookies=shared()).json()
     result = client.post(
         "/api/interviews/second-salary/run", json={"sql": solution["sql"], "grade": True}
     )
@@ -145,13 +157,14 @@ def test_local_study_cases_are_merged_only_when_present_and_enabled(tmp_path, mo
     local.write_text(json.dumps({"schema_version": 1, "cases": [case]}))
     monkeypatch.setattr(interview_api, "LOCAL_CASES", local)
     monkeypatch.setattr(interview_api, "LOCAL_PRACTICE", tmp_path / "absent.json")
-    assert all(item["id"] != "dl-sample" for item in catalog()["cases"])
+    public = catalog()["cases"]
+    assert all(item["id"] != "dl-sample" for item in public)
     monkeypatch.setenv("CHALKLINE_LOCAL_INTERVIEWS", "1")
     client = Client()
     listed = client.get("/api/interviews").json()["cases"]
-    assert len(listed) == 17
+    assert len(listed) == len(public) + 1
     assert "explanation_blocks" not in listed[-1] and "solution" not in listed[-1]
-    assert client.get("/api/interviews/dl-sample/solution").json()["blocks"]
+    assert client.get("/api/interviews/dl-sample/solution", cookies=shared()).json()["blocks"]
     # The case's own table shadows the catalogue's `orders`; PostgreSQL syntax and functions
     # outside the public allowlist are accepted for local copies only.
     result = execute("dl-sample", "SELECT TO_CHAR(placed, 'YYYY-MM') AS m FROM orders ORDER BY 1")

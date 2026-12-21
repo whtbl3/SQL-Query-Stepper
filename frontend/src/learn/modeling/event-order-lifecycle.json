@@ -480,5 +480,23 @@
       "Includes a returns table linked to specific order items",
       "Order events include actor_type and actor_id for traceability"
     ]
+  },
+  "fair": {
+    "columns": [
+      ["name", "email"],
+      ["order_number"],
+      ["quantity", "unit_price"],
+      ["event_type", "created_at"],
+      ["tracking_number"]
+    ],
+    "relationships": [0, 1, 2, 3],
+    "concepts": {
+      "bq1": ["order_events.event_type", "order_events.created_at"],
+      "bq2": ["order_events.event_type", "order_events.metadata"],
+      "bq3": ["shipments.order_id", "orders.order_id"],
+      "bq4": ["returns.order_item_id", "order_items.product_id"],
+      "bq5": ["order_events.event_type", "order_events.created_at"]
+    },
+    "linked": true
   }
 }

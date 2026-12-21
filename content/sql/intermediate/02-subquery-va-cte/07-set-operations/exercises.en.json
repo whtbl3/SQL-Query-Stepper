@@ -13,7 +13,10 @@
       ],
       "starter_code": "SELECT status\nFROM orders\nWHERE order_id IN (1,4)\nORDER BY status;",
       "hints": [
-        "Combine the two SELECTs with UNION."
+        "Decide what one output row represents. Check that the result shows status once at that level.",
+        "Preview a few rows of orders. Trace one row that should contribute and one boundary row.",
+        "Combine the two SELECTs with UNION.",
+        "SELECT status FROM orders WHERE ..."
       ],
       "validation": {
         "mode": "result"
@@ -31,7 +34,10 @@
       ],
       "starter_code": "SELECT status\nFROM orders\nWHERE order_id IN (1,4)\nORDER BY status;",
       "hints": [
-        "INTERSECT takes only what both share."
+        "Decide what one output row represents. Check that the result shows status once at that level.",
+        "Preview a few rows of orders. Trace one row that should contribute and one boundary row.",
+        "INTERSECT takes only what both share.",
+        "SELECT status FROM orders WHERE ..."
       ],
       "validation": {
         "mode": "result"

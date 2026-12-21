@@ -9,22 +9,36 @@ import { basicSetup } from "codemirror";
 import { useEffect, useRef } from "react";
 import "./sql-editor.css";
 
-// The SQL editor's look (SqlEditor), for Python (spec 061).
+// The SQL editor's palette, for Python (spec 061), with more kinds told apart (2026-12-02):
+// declarations and flow keywords, calls, attributes and classes each have their colour.
 const syntaxStyle = HighlightStyle.define([
   {
-    tag: [tags.keyword, tags.controlKeyword, tags.definitionKeyword],
+    tag: [tags.keyword, tags.definitionKeyword, tags.moduleKeyword, tags.operatorKeyword],
     color: "var(--syntax-keyword)",
+    fontWeight: "600",
+  },
+  {
+    tag: tags.controlKeyword,
+    color: "var(--py-control, var(--syntax-keyword))",
     fontWeight: "600",
   },
   { tag: [tags.string, tags.special(tags.string)], color: "var(--syntax-string)" },
   { tag: [tags.number, tags.bool, tags.null], color: "var(--syntax-number)" },
   { tag: [tags.operator, tags.punctuation], color: "var(--syntax-punct)" },
-  { tag: [tags.comment, tags.lineComment], color: "var(--muted)" },
+  { tag: [tags.comment, tags.lineComment], color: "var(--muted)", fontStyle: "italic" },
   {
-    tag: [tags.function(tags.variableName), tags.function(tags.definition(tags.variableName))],
-    color: "var(--syntax-fn)",
+    tag: [
+      tags.function(tags.variableName),
+      tags.function(tags.definition(tags.variableName)),
+      tags.function(tags.propertyName),
+    ],
+    color: "var(--py-call, var(--syntax-fn))",
   },
-  { tag: [tags.className, tags.definition(tags.className)], color: "var(--syntax-fn)" },
+  {
+    tag: [tags.propertyName, tags.className, tags.definition(tags.className)],
+    color: "var(--py-attribute, var(--syntax-fn))",
+  },
+  { tag: tags.meta, color: "var(--py-control, var(--syntax-keyword))" },
 ]);
 
 const editorTheme = EditorView.theme({

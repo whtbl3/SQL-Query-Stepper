@@ -1,8 +1,10 @@
-import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 
 export interface FilterOption {
   id: string;
   label: string;
+  /** A class the label wears, e.g. a level's coloured tag ("exercise-tag level-easy"). */
+  tag?: string;
 }
 
 /** Past this many options the panel gets a box to narrow the list. */
@@ -17,6 +19,7 @@ type Props = {
   countWord: string;
   hint?: string;
   locale?: "vi" | "en";
+  fitViewport?: boolean;
 } & (
   | { multiple: true; value: string[]; onChange: (next: string[]) => void }
   | { multiple?: false; value: string | null; onChange: (next: string | null) => void }
@@ -25,11 +28,13 @@ type Props = {
 /** A dropdown filter: one choice or several, a reset, and a box to narrow a long list. It
  *  closes on a click outside and on Escape, which hands the focus back to the trigger. */
 export function FilterSelect(props: Props) {
-  const { label, options, allLabel, countWord, hint } = props;
+  const { label, options, allLabel, countWord, hint, fitViewport } = props;
+  const vi = props.locale === "vi";
   const [open, setOpen] = useState(false);
   const [needle, setNeedle] = useState("");
   const root = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
   const panelId = useId();
   const chosen: string[] = props.multiple ? props.value : props.value ? [props.value] : [];
 
@@ -50,6 +55,35 @@ export function FilterSelect(props: Props) {
       document.removeEventListener("keydown", onKey);
     };
   }, [open]);
+
+  useLayoutEffect(() => {
+    const panel = panelRef.current;
+    const button = trigger.current;
+    if (!open || !fitViewport || !panel || !button) return;
+    const viewport = window.visualViewport;
+    const fit = () => {
+      const visibleTop = viewport?.offsetTop ?? 0;
+      const visibleBottom = visibleTop + (viewport?.height ?? window.innerHeight);
+      const anchor = button.getBoundingClientRect();
+      // Keep the 6px gap from the trigger and an 8px margin at the screen edge.
+      const below = visibleBottom - anchor.bottom - 14;
+      const above = anchor.top - visibleTop - 14;
+      panel.style.removeProperty("--filter-panel-max-height");
+      const opensAbove = panel.getBoundingClientRect().height > below && above > below;
+      panel.toggleAttribute("data-opens-above", opensAbove);
+      panel.style.setProperty(
+        "--filter-panel-max-height",
+        `${Math.max(0, opensAbove ? above : below)}px`,
+      );
+    };
+    fit();
+    window.addEventListener("resize", fit);
+    viewport?.addEventListener("resize", fit);
+    return () => {
+      window.removeEventListener("resize", fit);
+      viewport?.removeEventListener("resize", fit);
+    };
+  }, [open, fitViewport]);
 
   const shown = useMemo(() => {
     const q = needle.trim().toLowerCase();
@@ -102,11 +136,16 @@ export function FilterSelect(props: Props) {
         </svg>
       </button>
       {open && (
-        <div className="filter-panel" id={panelId}>
+        <div
+          className="filter-panel"
+          id={panelId}
+          ref={panelRef}
+          data-fit-viewport={fitViewport || undefined}
+        >
           <button
             type="button"
             className="filter-panel-head"
-            aria-label={`Close ${label.toLowerCase()}`}
+            aria-label={`${vi ? "Đóng" : "Close"} ${label.toLowerCase()}`}
             onClick={() => {
               setOpen(false);
               trigger.current?.focus();
@@ -129,8 +168,8 @@ export function FilterSelect(props: Props) {
               type="search"
               className="filter-find"
               value={needle}
-              placeholder={"Filter list…"}
-              aria-label={`Filter ${label.toLowerCase()}`}
+              placeholder={vi ? "Tìm trong danh sách…" : "Filter list…"}
+              aria-label={`${vi ? "Lọc" : "Filter"} ${label.toLowerCase()}`}
               onChange={(e) => setNeedle(e.target.value)}
             />
           )}
@@ -147,12 +186,14 @@ export function FilterSelect(props: Props) {
                       onChange={() => toggle(o.id)}
                     />
                     <span className="filter-box" aria-hidden="true" />
-                    <span>{o.label}</span>
+                    <span className={o.tag}>{o.label}</span>
                   </label>
                 </li>
               );
             })}
-            {shown.length === 0 && <li className="filter-none">"No matches"</li>}
+            {shown.length === 0 && (
+              <li className="filter-none">{vi ? "Không có kết quả" : "No matches"}</li>
+            )}
           </ul>
           <div className="filter-foot">
             {hint && <span className="filter-hint">{hint}</span>}
@@ -162,7 +203,7 @@ export function FilterSelect(props: Props) {
               onClick={reset}
               disabled={!chosen.length}
             >
-              Reset
+              {vi ? "Đặt lại" : "Reset"}
             </button>
           </div>
         </div>

@@ -18,6 +18,10 @@ runtime_target: CPython 3.12
 
 `input()` nhận data trong lúc chương trình đang chạy. **Command-line arguments** đi vào ngay khi chương trình được khởi động. Module `argparse` giúp khai báo những argument được chấp nhận, chuyển type và tạo message khi lời gọi không hợp lệ.
 
+## Điều bạn cần làm được
+
+Bạn cần tách parse argument khỏi xử lý chính và phân biệt lỗi sử dụng command line với lỗi dữ liệu của tác vụ.
+
 ## Khai báo giao diện trước khi dùng value
 
 Tên option là một phần của interface công khai. Một script đã được người khác gọi bằng `--output` sẽ làm họ hỏng workflow nếu bạn tự đổi tên thành `--out`. Default cũng là quyết định có thể quan sát: bỏ option có nghĩa chương trình chọn `"report.json"`. Khi thay default, hãy nghĩ tới file nào sẽ được ghi và liệu caller có đang dựa vào tên cũ không. Trong test CLI, kiểm tra cả lúc có option và lúc dùng default.
@@ -144,6 +148,30 @@ Nếu số lần lặp phải không âm, kiểm tra `if args.repeat < 0: parser
 `--repeat 0` có thể hợp lệ nếu nghĩa là in zero lời chào; `--repeat -1` nên bị từ chối nếu contract cấm âm. `--repeat many` không qua được `type=int`. Một positional argument chứa khoảng trắng cần được shell quote đúng để đến Python như một token; đây là bước của shell trước khi `argparse` parse. Khi test, `parse_args([...])` mô phỏng token đã tách, nên không thêm dấu quote của shell vào string. Giữ phần parse trong `main()` và phần xử lý trong function nhận data Python để test calculation mà không phải giả terminal.
 
 Nếu script có cả đường dẫn input lẫn output, hãy đặt tên argument nói rõ vai trò của từng đường dẫn. Trước khi ghi file, kiểm tra output sẽ được tạo mới hay ghi đè; `argparse` chỉ nhận token, không tự bảo vệ data trên đĩa. Một CLI dễ dùng cần nói rõ các quyết định ấy trong help và thông báo lỗi.
+
+## Một giao diện mỏng quanh phần xử lý có thể kiểm thử
+
+```python
+import argparse
+
+def build_parser():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--limit", type=int, default=10)
+    return parser
+
+args = build_parser().parse_args(["--limit", "3"])
+print(args.limit)
+```
+
+Output là `3`. Truyền list argument trực tiếp giúp thử parser mà không phụ thuộc command line của phiên chạy. Trong entry point thật, parse_args() không truyền list sẽ đọc argument của tiến trình.
+
+### Chuyển thành int chưa xác nhận miền hợp lệ
+
+`--limit -3` chuyển kiểu thành công nhưng có thể không hợp lệ. Hãy kiểm tra quy tắc dương sau parse hoặc khai báo một converter phù hợp. Ngược lại, `--limit three` thất bại ngay ở lớp cú pháp argument; phần đọc file và tạo báo cáo chưa nên chạy.
+
+Một function tổng hợp dữ liệu nên nhận các value đã parse, không tự đọc sys.argv. Nhờ vậy bạn kiểm thử phép tính bằng Python objects, còn parser có test riêng cho default, argument bắt buộc và lỗi nhập.
+
+Thông báo lỗi nên giúp người gọi biết sửa cách dùng hay sửa dữ liệu. Không biến lỗi file không tồn tại thành báo cáo rỗng thành công, vì hai tình huống có ý nghĩa vận hành khác nhau.
 
 ## Tóm tắt
 

@@ -13,8 +13,10 @@
       ],
       "starter_code": "SELECT customer_id, name\nFROM customers;",
       "hints": [
-        "IN takes a list of values in parentheses.",
-        "WHERE customer_id IN (1, 2, ...)."
+        "Decide what one output row represents. Check that the result shows customer_id, name once at that level.",
+        "Preview a few rows of customers. Trace one row that should contribute and one boundary row.",
+        "IN takes a list of values in parentheses. WHERE customer_id IN (1, 2, ...).",
+        "SELECT customer_id, name FROM customers WHERE ... ORDER BY ..."
       ],
       "validation": {
         "mode": "result"
@@ -32,8 +34,10 @@
       ],
       "starter_code": "SELECT customer_id, name\nFROM customers;",
       "hints": [
-        "NOT IN is the negation of IN.",
-        "WHERE customer_id NOT IN (1, 2)."
+        "Decide what one output row represents. Check that the result shows customer_id, name once at that level.",
+        "Preview a few rows of customers. Trace one row that should contribute and one boundary row.",
+        "NOT IN is the negation of IN. WHERE customer_id NOT IN (1, 2).",
+        "SELECT customer_id, name FROM customers WHERE ... ORDER BY ..."
       ],
       "validation": {
         "mode": "result"
@@ -51,8 +55,10 @@
       ],
       "starter_code": "SELECT product_id, unit_price\nFROM products;",
       "hints": [
-        "BETWEEN includes both ends.",
-        "WHERE unit_price BETWEEN 20 AND 50."
+        "Decide what one output row represents. Check that the result shows product_id, unit_price once at that level.",
+        "Preview a few rows of products. Trace one row that should contribute and one boundary row.",
+        "BETWEEN includes both ends. WHERE unit_price BETWEEN 20 AND 50.",
+        "SELECT product_id, unit_price FROM products WHERE ... ORDER BY ..."
       ],
       "validation": {
         "mode": "result"
@@ -70,8 +76,10 @@
       ],
       "starter_code": "SELECT customer_id, name\nFROM customers;",
       "hints": [
-        "% stands for any run of characters.",
-        "WHERE name LIKE 'Alex%' (upper and lower case are told apart)."
+        "Decide what one output row represents. Check that the result shows customer_id, name once at that level.",
+        "Preview a few rows of customers. Trace one row that should contribute and one boundary row.",
+        "% stands for any run of characters. WHERE name LIKE 'Alex%' (upper and lower case are told apart).",
+        "SELECT customer_id, name FROM customers WHERE ... ORDER BY ..."
       ],
       "validation": {
         "mode": "result"
@@ -89,8 +97,10 @@
       ],
       "starter_code": "SELECT customer_id, name\nFROM customers;",
       "hints": [
-        "ILIKE is like LIKE but ignores case.",
-        "Put % at both ends: ILIKE '%rivers%'."
+        "Decide what one output row represents. Check that the result shows customer_id, name once at that level.",
+        "Preview a few rows of customers. Trace one row that should contribute and one boundary row.",
+        "ILIKE is like LIKE but ignores case. Put % at both ends: ILIKE '%rivers%'.",
+        "SELECT customer_id, name FROM customers WHERE ... ORDER BY ..."
       ],
       "validation": {
         "mode": "result"
@@ -108,8 +118,10 @@
       ],
       "starter_code": "SELECT customer_id, name, email\nFROM customers;",
       "hints": [
-        "Both conditions must hold, so join them with AND.",
-        "WHERE customer_id IN (1, 2, 4) AND name LIKE 'Alex%'."
+        "Decide what one output row represents. Check that the result shows customer_id, name, email once at that level.",
+        "Preview a few rows of customers. Trace one row that should contribute and one boundary row.",
+        "Both conditions must hold, so join them with AND. WHERE customer_id IN (1, 2, 4) AND name LIKE 'Alex%'.",
+        "SELECT customer_id, name, email FROM customers WHERE ... ORDER BY ..."
       ],
       "validation": {
         "mode": "result"

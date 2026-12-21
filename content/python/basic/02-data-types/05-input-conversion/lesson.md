@@ -20,6 +20,10 @@ runtime_target: CPython 3.12
 
 Bạn có thể hỏi người dùng một số lượng rồi cộng thêm ba. Nếu chỉ nhìn màn hình, dòng `12` họ gõ trông giống number literal `12` trong code. Nhưng bàn phím gửi ký tự; `input()` giao lại text. Phép cộng ngay lúc ấy sẽ nối strings hoặc báo lỗi khi trộn với number. Bài này đặt một ranh giới rõ: **đọc text trước, chuyển type sau, rồi mới tính toán**.
 
+## Điều bạn cần làm được
+
+Bạn cần lần theo dữ liệu từ text đầu vào qua bước chuyển kiểu đến phép tính và nhận ra lỗi định dạng khác với giá trị ngoài miền cho phép.
+
 ## Đường đi của một dòng input
 
 Hãy hình dung mỗi bước tạo một object mới:
@@ -151,6 +155,26 @@ Chuyển thành công chỉ cho biết text có thể biểu diễn number; nó 
 ## Trường hợp biên
 
 Nếu không còn dòng nào trong input, `input()` không trả empty string; nó raise `EOFError`. Đó là một lỗi khác với việc người dùng nhấn Enter trên một dòng trống: trường hợp ấy `input()` trả `""`, rồi `int("")` mới gây `ValueError`. Text chỉ chứa spaces cũng không có chữ số để parse. Đọc traceback giúp bạn biết chương trình đã dừng ở `input()` hay `int()`.
+
+## Vì sao hai lần nhập số có thể tạo ra phép nối?
+
+Nếu người dùng nhập 12 và 3, input() trả hai string "12" và "3". Cộng trực tiếp hai string cho "123". Muốn tổng số học, cần chuyển kiểu trước phép cộng.
+
+```python
+first_text = "12"
+second_text = "3"
+first = int(first_text)
+second = int(second_text)
+print(first + second)
+```
+
+Output là `15`. Trong script tương tác, hai value text có thể đến từ input(); ở đây chúng được viết trực tiếp để bạn dễ chạy và đối chiếu.
+
+### Chuyển kiểu thành công chưa đủ
+
+int("-3") hợp lệ về định dạng, nhưng số lượng mua âm có thể không hợp lệ về nghiệp vụ. int("3.5") lại báo ValueError vì đây không phải cách viết integer mà int nhận từ string. Đừng khắc phục bằng cách chuyển float rồi cắt phần lẻ nếu yêu cầu không cho phép số lượng lẻ.
+
+Hãy tách ba bước khi đọc chương trình: nhận text, chuyển sang type cần dùng, kiểm tra miền giá trị. Các bài điều kiện và exceptions sẽ bổ sung cách báo lỗi thân thiện; ngay lúc này cần hiểu lỗi nằm ở ranh giới nào để không sửa sai phép tính phía sau.
 
 ## Điều cần nhớ
 

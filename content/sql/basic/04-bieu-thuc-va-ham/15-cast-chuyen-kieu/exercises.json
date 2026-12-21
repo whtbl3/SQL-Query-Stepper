@@ -13,7 +13,10 @@
       ],
       "starter_code": "SELECT product_id, stock_quantity\nFROM products\nWHERE product_id BETWEEN 1 AND 5\nORDER BY product_id;",
       "hints": [
-        "Để giữ phần lẻ, chuyển một toán hạng thành DECIMAL trước khi chia."
+        "Xác định mỗi dòng kết quả đại diện điều gì. Kiểm tra product_id, stock_quantity, half_stock được tính đúng ở cấp đó.",
+        "Đọc trước vài dòng từ products. Thử một dòng thỏa điều kiện và một dòng ngay ngoài điều kiện.",
+        "Để giữ phần lẻ, chuyển một toán hạng thành DECIMAL trước khi chia.",
+        "SELECT product_id, stock_quantity, ... AS half_stock FROM products WHERE ... ORDER BY ..."
       ],
       "validation": {
         "mode": "result"
@@ -31,7 +34,10 @@
       ],
       "starter_code": "SELECT product_id, unit_price\nFROM products\nWHERE product_id BETWEEN 1 AND 3\nORDER BY product_id;",
       "hints": [
-        "Thêm CAST(unit_price AS TEXT) vào SELECT và đặt bí danh price_text."
+        "Xác định mỗi dòng kết quả đại diện điều gì. Kiểm tra product_id, unit_price, price_text được tính đúng ở cấp đó.",
+        "Đọc trước vài dòng từ products. Thử một dòng thỏa điều kiện và một dòng ngay ngoài điều kiện.",
+        "Thêm CAST(unit_price AS TEXT) vào SELECT và đặt bí danh price_text.",
+        "SELECT product_id, unit_price, ... AS price_text FROM products WHERE ... ORDER BY ..."
       ],
       "validation": {
         "mode": "result"

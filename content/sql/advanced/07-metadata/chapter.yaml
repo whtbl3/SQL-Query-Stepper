@@ -1,0 +1,14 @@
+schema_version: 1
+id: sql-advanced-chapter-metadata
+title: Metadata và truy vấn an toàn
+description: Khám phá cấu trúc và truyền tham số.
+title_en: "Metadata and parameterized SQL"
+description_en: "Inspect the schema and pass data safely to queries."
+order: 7
+lessons:
+- 36-metadata
+- 37-inspect-constraints
+- 38-parameterized-sql
+- 39-chapter-quiz
+- 40-chapter-lab
+prerequisites: []

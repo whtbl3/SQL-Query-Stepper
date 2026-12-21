@@ -13,8 +13,10 @@
       ],
       "starter_code": "SELECT product_id, unit_price\nFROM products\nWHERE product_id <= 5\nORDER BY product_id;",
       "hints": [
-        "ABS takes the size regardless of a minus or plus sign.",
-        "Name the new column with AS price_difference."
+        "Decide what one output row represents. Check that the result shows product_id, unit_price, price_difference once at that level.",
+        "Preview a few rows of products. Trace one row that should contribute and one boundary row.",
+        "ABS takes the size regardless of a minus or plus sign. Name the new column with AS price_difference.",
+        "SELECT product_id, unit_price, ... AS price_difference FROM products WHERE ... ORDER BY ..."
       ],
       "validation": {
         "mode": "result"
@@ -32,8 +34,10 @@
       ],
       "starter_code": "SELECT product_id, unit_price\nFROM products\nWHERE product_id <= 5\nORDER BY product_id;",
       "hints": [
-        "Division uses /.",
-        "Use ROUND(expression, 2) and AS price_per_part."
+        "Decide what one output row represents. Check that the result shows product_id, unit_price, price_per_part once at that level.",
+        "Preview a few rows of products. Trace one row that should contribute and one boundary row.",
+        "Division uses /. Use ROUND(expression, 2) and AS price_per_part.",
+        "SELECT product_id, unit_price, ... AS price_per_part FROM products WHERE ... ORDER BY ..."
       ],
       "validation": {
         "mode": "result"
@@ -51,8 +55,10 @@
       ],
       "starter_code": "SELECT product_id, stock_quantity\nFROM products\nWHERE product_id <= 5\nORDER BY product_id;",
       "hints": [
-        "Divide by 12.0 to keep the decimal part.",
-        "Which function rounds up?"
+        "Decide what one output row represents. Check that the result shows product_id, stock_quantity, boxes_needed once at that level.",
+        "Preview a few rows of products. Trace one row that should contribute and one boundary row.",
+        "Divide by 12.0 to keep the decimal part. Which function rounds up?",
+        "SELECT product_id, stock_quantity, ... AS boxes_needed FROM products WHERE ... ORDER BY ..."
       ],
       "validation": {
         "mode": "result"

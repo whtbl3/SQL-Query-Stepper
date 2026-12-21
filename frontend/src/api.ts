@@ -213,6 +213,8 @@ export const SIGNED_OUT = "stepwise:signed-out";
 export interface SessionInfo {
   name: string;
   personal: boolean;
+  /** Allowed to author problems (spec 068): the admin account or an owner's email. */
+  author: boolean;
 }
 
 /** Signs in with the shared account; throws ApiError ("Wrong name or password") if wrong. */
@@ -243,8 +245,8 @@ export function signOut(): Promise<unknown> {
 export async function currentSession(): Promise<SessionInfo | null> {
   const response = await fetch("/api/session");
   if (!response.ok) return null;
-  const data = (await response.json()) as { name: string; personal?: boolean };
-  return { name: data.name, personal: Boolean(data.personal) };
+  const data = (await response.json()) as { name: string; personal?: boolean; author?: boolean };
+  return { name: data.name, personal: Boolean(data.personal), author: Boolean(data.author) };
 }
 
 const post = <T>(path: string, body: unknown) => request<T>("POST", path, body);

@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "lesson_id": "pyi-differing-bits",
+  "exercises": {
+    "pyi-differing-bits": {
+      "mode": "stdout",
+      "reference_file": "reference_solution.py",
+      "cases": [
+        {
+          "stdin": "[1, 4]\n",
+          "expected_stdout": "2\n"
+        },
+        {
+          "stdin": "[3, 1]\n",
+          "expected_stdout": "1\n"
+        },
+        {
+          "stdin": "[0, 0]\n",
+          "expected_stdout": "0\n"
+        },
+        {
+          "stdin": "[255, 0]\n",
+          "expected_stdout": "8\n"
+        },
+        {
+          "stdin": "[1099511627776, 1]\n",
+          "expected_stdout": "2\n"
+        },
+        {
+          "stdin": "[123456789, 987654321]\n",
+          "expected_stdout": "15\n"
+        }
+      ],
+      "comparison": {
+        "normalize_crlf": true,
+        "ignore_final_newline": false,
+        "trim_spaces": true
+      },
+      "explanation": {
+        "summary": "XOR marks the differing positions; counting its set bits is the Hamming distance. Brian Kernighan's trick loops once per set bit."
+      },
+      "explanation_en": {
+        "summary": "XOR marks the differing positions; counting its set bits is the Hamming distance. Brian Kernighan's trick loops once per set bit."
+      }
+    }
+  },
+  "quizzes": {}
+}

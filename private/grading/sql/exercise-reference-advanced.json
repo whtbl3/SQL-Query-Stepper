@@ -1,0 +1,150 @@
+{
+  "schema_version": 1,
+  "dataset_id": "sales_orders_v1",
+  "dataset_revision": 1,
+  "purpose": "Server-only references for SQL Advanced read-only practices.",
+  "exercises": {
+    "sql-advanced-primary-foreign-keys-ex1": {
+      "lesson_id": "sql-advanced-primary-foreign-keys",
+      "reference_sql": "WITH customers(customer_id) AS (\n    VALUES (5), \n           (6)\n)\nSELECT o.order_id FROM (VALUES (101,5),(102,9),(103,NULL),(104,6),(105,3)) AS o(order_id,customer_id) WHERE o.customer_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM customers AS c WHERE c.customer_id=o.customer_id) ORDER BY o.order_id;",
+      "expected_columns": [
+        "order_id"
+      ],
+      "order_sensitive": true,
+      "expected_output": {
+        "mode": "execute_reference_sql",
+        "dataset_id": "sales_orders_v1",
+        "dataset_revision": 1,
+        "verify_seed_checksum_before_grading": true,
+        "columns": [
+          "order_id"
+        ],
+        "compare_rows": "ordered"
+      }
+    },
+    "sql-advanced-update-ex1": {
+      "lesson_id": "sql-advanced-update",
+      "reference_sql": "WITH stock(product_id, price) AS (\n    VALUES (1,250), \n           (2,60), \n           (3,35)\n)\nSELECT product_id, CASE WHEN product_id=1 THEN price*0.90 ELSE price END AS new_price FROM stock ORDER BY product_id;",
+      "expected_columns": [
+        "product_id",
+        "new_price"
+      ],
+      "order_sensitive": true,
+      "expected_output": {
+        "mode": "execute_reference_sql",
+        "dataset_id": "sales_orders_v1",
+        "dataset_revision": 1,
+        "verify_seed_checksum_before_grading": true,
+        "columns": [
+          "product_id",
+          "new_price"
+        ],
+        "compare_rows": "ordered"
+      }
+    },
+    "sql-advanced-writes-from-joins-ex1": {
+      "lesson_id": "sql-advanced-writes-from-joins",
+      "reference_sql": "WITH prices(product_id,old_price) AS (\n    VALUES (1,15), \n           (2,20), \n           (3,30)\n)\nSELECT p.product_id, p.old_price, s.new_price FROM prices p JOIN (VALUES (1,12),(3,34),(4,45)) AS s(product_id,new_price) ON p.product_id=s.product_id ORDER BY p.product_id;",
+      "expected_columns": [
+        "product_id",
+        "old_price",
+        "new_price"
+      ],
+      "order_sensitive": true,
+      "expected_output": {
+        "mode": "execute_reference_sql",
+        "dataset_id": "sales_orders_v1",
+        "dataset_revision": 1,
+        "verify_seed_checksum_before_grading": true,
+        "columns": [
+          "product_id",
+          "old_price",
+          "new_price"
+        ],
+        "compare_rows": "ordered"
+      }
+    },
+    "sql-advanced-deduplication-ex1": {
+      "lesson_id": "sql-advanced-deduplication",
+      "reference_sql": "WITH contacts(contact_id,email,updated_at) AS (\n    VALUES (1,'a',DATE '2026-01-01'), \n           (2,'a',DATE '2026-01-03'), \n           (3,'b',DATE '2026-01-02'), \n           (4,'a',DATE '2026-01-03')\n)\nSELECT contact_id FROM (SELECT contact_id, ROW_NUMBER() OVER (PARTITION BY email ORDER BY updated_at DESC,contact_id DESC) AS rn FROM contacts) AS ranked WHERE rn=1 ORDER BY contact_id;",
+      "expected_columns": [
+        "contact_id"
+      ],
+      "order_sensitive": true,
+      "expected_output": {
+        "mode": "execute_reference_sql",
+        "dataset_id": "sales_orders_v1",
+        "dataset_revision": 1,
+        "verify_seed_checksum_before_grading": true,
+        "columns": [
+          "contact_id"
+        ],
+        "compare_rows": "ordered"
+      }
+    },
+    "sql-advanced-efficient-queries-ex1": {
+      "lesson_id": "sql-advanced-efficient-queries",
+      "reference_sql": "WITH customers(customer_id) AS (\n    VALUES (1), \n           (2), \n           (3), \n           (4)\n)\nSELECT c.customer_id FROM customers c WHERE EXISTS (SELECT 1 FROM (VALUES (1,'completed'),(1,'completed'),(2,'placed'),(4,'completed')) AS o(customer_id,status) WHERE o.customer_id=c.customer_id AND o.status='completed') ORDER BY c.customer_id;",
+      "expected_columns": [
+        "customer_id"
+      ],
+      "order_sensitive": true,
+      "expected_output": {
+        "mode": "execute_reference_sql",
+        "dataset_id": "sales_orders_v1",
+        "dataset_revision": 1,
+        "verify_seed_checksum_before_grading": true,
+        "columns": [
+          "customer_id"
+        ],
+        "compare_rows": "ordered"
+      }
+    },
+    "sql-advanced-gaps-islands-ex1": {
+      "lesson_id": "sql-advanced-gaps-islands",
+      "reference_sql": "WITH activity(customer_id,day_no) AS (\n    VALUES (1,1), \n           (1,2), \n           (1,2), \n           (1,4), \n           (1,5), \n           (2,2), \n           (2,3), \n           (2,5)\n)\nSELECT customer_id, MIN(day_no) AS start_day, MAX(day_no) AS end_day, COUNT(*) AS active_days FROM (SELECT customer_id, day_no, day_no-ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY day_no) AS run_key FROM (SELECT DISTINCT customer_id,day_no FROM activity) AS days) AS numbered GROUP BY customer_id,run_key ORDER BY customer_id,start_day;",
+      "expected_columns": [
+        "customer_id",
+        "start_day",
+        "end_day",
+        "active_days"
+      ],
+      "order_sensitive": true,
+      "expected_output": {
+        "mode": "execute_reference_sql",
+        "dataset_id": "sales_orders_v1",
+        "dataset_revision": 1,
+        "verify_seed_checksum_before_grading": true,
+        "columns": [
+          "customer_id",
+          "start_day",
+          "end_day",
+          "active_days"
+        ],
+        "compare_rows": "ordered"
+      }
+    },
+    "sql-advanced-choose-technique-ex1": {
+      "lesson_id": "sql-advanced-choose-technique",
+      "reference_sql": "WITH customers(customer_id) AS (\n    VALUES (1), \n           (2), \n           (3), \n           (4)\n)\nSELECT customer_id,order_count,DENSE_RANK() OVER (ORDER BY order_count DESC) AS order_rank FROM (SELECT c.customer_id,COUNT(o.order_id) AS order_count FROM customers c LEFT JOIN (VALUES (101,1),(102,1),(103,2),(104,4),(105,4)) AS o(order_id,customer_id) ON o.customer_id=c.customer_id GROUP BY c.customer_id) AS counts ORDER BY order_rank,customer_id;",
+      "expected_columns": [
+        "customer_id",
+        "order_count",
+        "order_rank"
+      ],
+      "order_sensitive": true,
+      "expected_output": {
+        "mode": "execute_reference_sql",
+        "dataset_id": "sales_orders_v1",
+        "dataset_revision": 1,
+        "verify_seed_checksum_before_grading": true,
+        "columns": [
+          "customer_id",
+          "order_count",
+          "order_rank"
+        ],
+        "compare_rows": "ordered"
+      }
+    }
+  }
+}

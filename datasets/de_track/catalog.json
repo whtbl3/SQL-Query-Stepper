@@ -1,0 +1,4223 @@
+{
+ "schema_version": 1,
+ "levels": [
+  "Junior",
+  "Middle",
+  "Senior"
+ ],
+ "items": [
+  {
+   "id": "de-child-join-fanout",
+   "kind": "mcq",
+   "level": "Junior",
+   "topic": "Join cardinality",
+   "title": {
+    "en": "Two child tables, one total",
+    "vi": "Hai bảng con, một tổng"
+   },
+   "prompt": {
+    "en": "A shipment has three parcel rows and two invoice rows. Joining both child tables to the shipment and then summing invoice amounts counts each invoice three times. Which change gives correct parcel and invoice totals?",
+    "vi": "Một lô hàng có ba dòng kiện hàng và hai dòng hóa đơn. Join cả hai bảng con vào lô hàng rồi cộng tiền hóa đơn thì mỗi hóa đơn bị đếm ba lần. Cách nào cho tổng kiện hàng và tổng hóa đơn đúng?"
+   },
+   "options": [
+    {
+     "en": "Add DISTINCT to the final totals",
+     "vi": "Thêm DISTINCT vào các tổng cuối"
+    },
+    {
+     "en": "Aggregate each child table to shipment_id first, then join",
+     "vi": "Gộp từng bảng con theo shipment_id trước, rồi mới join"
+    },
+    {
+     "en": "Make both joins inner joins",
+     "vi": "Đổi cả hai phép join thành inner join"
+    },
+    {
+     "en": "Sort the invoice rows before joining",
+     "vi": "Sắp xếp các dòng hóa đơn trước khi join"
+    }
+   ],
+   "multiple": false
+  },
+  {
+   "id": "de-columnar-projection",
+   "kind": "mcq",
+   "level": "Junior",
+   "topic": "File formats",
+   "title": {
+    "en": "Reading four columns of two hundred",
+    "vi": "Đọc bốn cột trong hai trăm cột"
+   },
+   "prompt": {
+    "en": "A dashboard reads 4 numeric columns from a 200-column table that is written once and never updated. Which storage format lets the reader skip the other 196 columns?",
+    "vi": "Một dashboard đọc 4 cột số từ một bảng 200 cột, ghi một lần và không bao giờ cập nhật. Định dạng lưu trữ nào cho phép bỏ qua 196 cột còn lại khi đọc?"
+   },
+   "options": [
+    {
+     "en": "One gzip-compressed JSON document per row",
+     "vi": "Mỗi dòng một tài liệu JSON nén gzip"
+    },
+    {
+     "en": "CSV with shorter column headers",
+     "vi": "CSV với tên cột ngắn hơn"
+    },
+    {
+     "en": "Parquet with sensibly sized row groups",
+     "vi": "Parquet với row group có kích thước hợp lý"
+    },
+    {
+     "en": "A text file sorted by row number",
+     "vi": "Một file text sắp theo số thứ tự dòng"
+    }
+   ],
+   "multiple": false
+  },
+  {
+   "id": "de-pruning-wrong-date",
+   "kind": "mcq",
+   "level": "Junior",
+   "topic": "Partitioning",
+   "title": {
+    "en": "Partitioned by one date, filtered by another",
+    "vi": "Partition theo ngày này, lọc theo ngày kia"
+   },
+   "prompt": {
+    "en": "A table is partitioned by ingest_day, but queries filter on event_day, and events can arrive up to a week late. Which statement is safe?",
+    "vi": "Một bảng được partition theo ingest_day nhưng các truy vấn lại lọc theo event_day, và sự kiện có thể đến trễ tới một tuần. Nhận định nào an toàn?"
+   },
+   "options": [
+    {
+     "en": "A filter on event_day always prunes ingest_day partitions",
+     "vi": "Lọc theo event_day luôn loại bớt được partition ingest_day"
+    },
+    {
+     "en": "Event day and ingest day are interchangeable",
+     "vi": "Ngày xảy ra và ngày nạp là như nhau"
+    },
+    {
+     "en": "Partitioning removes the need to think about late data",
+     "vi": "Đã partition thì không cần lo dữ liệu đến trễ"
+    },
+    {
+     "en": "Skipping ingest partitions needs a known arrival bound or an extra filter on ingest_day",
+     "vi": "Muốn bỏ qua partition ingest_day thì cần biết giới hạn độ trễ hoặc thêm điều kiện lọc trên ingest_day"
+    }
+   ],
+   "multiple": false
+  },
+  {
+   "id": "de-builtins-over-udf",
+   "kind": "mcq",
+   "level": "Junior",
+   "topic": "DataFrames",
+   "title": {
+    "en": "Built-in expressions or a Python UDF",
+    "vi": "Hàm có sẵn hay Python UDF"
+   },
+   "prompt": {
+    "en": "A per-row label can be written with when, coalesce and arithmetic. Why prefer those over a Python UDF?",
+    "vi": "Một nhãn cho từng dòng có thể viết bằng when, coalesce và phép tính. Vì sao nên dùng chúng thay vì một Python UDF?"
+   },
+   "options": [
+    {
+     "en": "The optimizer can see them, and no row has to cross into a Python process",
+     "vi": "Bộ tối ưu nhìn thấy được chúng, và không dòng nào phải chuyển sang tiến trình Python"
+    },
+    {
+     "en": "They deduplicate business keys automatically",
+     "vi": "Chúng tự loại trùng khóa nghiệp vụ"
+    },
+    {
+     "en": "They guarantee the whole pipeline has no shuffle",
+     "vi": "Chúng đảm bảo cả pipeline không shuffle"
+    },
+    {
+     "en": "They make all nulls compare equal",
+     "vi": "Chúng làm mọi giá trị null so sánh bằng nhau"
+    }
+   ],
+   "multiple": false
+  },
+  {
+   "id": "de-groupby-exchange",
+   "kind": "mcq",
+   "level": "Junior",
+   "topic": "Execution",
+   "title": {
+    "en": "Which step moves data between machines",
+    "vi": "Bước nào chuyển dữ liệu giữa các máy"
+   },
+   "prompt": {
+    "en": "A job filters out invalid rows, then groups by customer_code to sum charges. Which step normally redistributes rows by key across the cluster?",
+    "vi": "Một job lọc bỏ dòng không hợp lệ, rồi group by customer_code để cộng tiền. Bước nào thường phân phối lại các dòng theo khóa trên toàn cụm?"
+   },
+   "options": [
+    {
+     "en": "The row filter",
+     "vi": "Bước lọc dòng"
+    },
+    {
+     "en": "The groupBy aggregation",
+     "vi": "Bước groupBy gộp nhóm"
+    },
+    {
+     "en": "Renaming the output column",
+     "vi": "Đổi tên cột kết quả"
+    },
+    {
+     "en": "Selecting a subset of columns",
+     "vi": "Chọn một số cột"
+    }
+   ],
+   "multiple": false
+  },
+  {
+   "id": "de-left-join-filter",
+   "kind": "mcq",
+   "level": "Junior",
+   "topic": "Null semantics",
+   "title": {
+    "en": "Where the filter goes in a left join",
+    "vi": "Đặt điều kiện lọc ở đâu trong left join"
+   },
+   "prompt": {
+    "en": "A left join must keep every delivery and attach only active depots. Where should active = true go?",
+    "vi": "Một left join phải giữ mọi lần giao hàng và chỉ gắn các kho đang hoạt động. Nên đặt active = true ở đâu?"
+   },
+   "options": [
+    {
+     "en": "In a final WHERE on the depot columns",
+     "vi": "Trong WHERE cuối cùng, trên cột của kho"
+    },
+    {
+     "en": "Turn the join into an inner join",
+     "vi": "Đổi phép join thành inner join"
+    },
+    {
+     "en": "In the join condition, or in a subquery that filters depots first",
+     "vi": "Trong điều kiện join, hoặc trong subquery lọc kho trước"
+    },
+    {
+     "en": "Replace null depot_id values with a made-up key first",
+     "vi": "Thay depot_id null bằng một khóa bịa ra trước"
+    }
+   ],
+   "multiple": false
+  },
+  {
+   "id": "de-explode-outer",
+   "kind": "mcq",
+   "level": "Junior",
+   "topic": "Arrays",
+   "title": {
+    "en": "Keeping parents with no children",
+    "vi": "Giữ dòng cha không có con"
+   },
+   "prompt": {
+    "en": "When flattening an array column, parents whose array is empty or null must still appear. Which approach fits?",
+    "vi": "Khi làm phẳng một cột mảng, các dòng cha có mảng rỗng hoặc null vẫn phải xuất hiện. Cách nào phù hợp?"
+   },
+   "options": [
+    {
+     "en": "explode_outer, then decide what a null child means",
+     "vi": "explode_outer, rồi quy định ý nghĩa của dòng con null"
+    },
+    {
+     "en": "explode, then DISTINCT",
+     "vi": "explode, rồi DISTINCT"
+    },
+    {
+     "en": "Cross join with every known child id",
+     "vi": "Cross join với mọi id con đã biết"
+    },
+    {
+     "en": "dropDuplicates on parent_id before explode",
+     "vi": "dropDuplicates theo parent_id trước khi explode"
+    }
+   ],
+   "multiple": false
+  },
+  {
+   "id": "de-logical-interval",
+   "kind": "mcq",
+   "level": "Junior",
+   "topic": "Orchestration",
+   "title": {
+    "en": "Rerunning last month's day",
+    "vi": "Chạy lại một ngày của tháng trước"
+   },
+   "prompt": {
+    "en": "A daily task is rerun today for a date last month. Which way of choosing its input gives the same result as the original run?",
+    "vi": "Một task chạy hằng ngày được chạy lại hôm nay cho một ngày của tháng trước. Cách chọn dữ liệu đầu vào nào cho cùng kết quả với lần chạy gốc?"
+   },
+   "options": [
+    {
+     "en": "Take today's newest file",
+     "vi": "Lấy file mới nhất của hôm nay"
+    },
+    {
+     "en": "Pick files by the machine's current date",
+     "vi": "Chọn file theo ngày hiện tại của máy"
+    },
+    {
+     "en": "Read the partition with the most rows",
+     "vi": "Đọc partition có nhiều dòng nhất"
+    },
+    {
+     "en": "Read the data interval the run was assigned",
+     "vi": "Đọc đúng khoảng dữ liệu (data interval) được giao cho lần chạy đó"
+    }
+   ],
+   "multiple": false
+  },
+  {
+   "id": "de-batch-or-stream",
+   "kind": "mcq",
+   "level": "Junior",
+   "topic": "Batch versus streaming",
+   "title": {
+    "en": "A report read once a day",
+    "vi": "Báo cáo đọc mỗi ngày một lần"
+   },
+   "prompt": {
+    "en": "A billing report is read once a day, its source lands once a night, and no alert depends on it. What is the best starting design?",
+    "vi": "Một báo cáo thanh toán được đọc mỗi ngày một lần, dữ liệu nguồn về mỗi đêm một lần, và không có cảnh báo nào dựa vào nó. Thiết kế khởi đầu nào hợp lý nhất?"
+   },
+   "options": [
+    {
+     "en": "Continuous streaming, because it scales better",
+     "vi": "Streaming liên tục, vì dễ mở rộng hơn"
+    },
+    {
+     "en": "A scheduled batch with validation and safe reruns",
+     "vi": "Batch chạy theo lịch, có kiểm tra dữ liệu và chạy lại an toàn"
+    },
+    {
+     "en": "Drop the raw data to cut latency",
+     "vi": "Bỏ dữ liệu thô để giảm độ trễ"
+    },
+    {
+     "en": "One HTTP call per row from the dashboard",
+     "vi": "Mỗi dòng một lệnh gọi HTTP từ dashboard"
+    }
+   ],
+   "multiple": false
+  },
+  {
+   "id": "de-union-by-name",
+   "kind": "mcq",
+   "level": "Junior",
+   "topic": "Schema alignment",
+   "title": {
+    "en": "Same columns, different order",
+    "vi": "Cùng cột, khác thứ tự"
+   },
+   "prompt": {
+    "en": "Two DataFrames have the same column names, in opposite order, with compatible types. What stops values landing in the wrong columns when you stack them?",
+    "vi": "Hai DataFrame có cùng tên cột nhưng thứ tự ngược nhau, kiểu dữ liệu tương thích. Điều gì ngăn giá trị rơi nhầm cột khi ghép chồng chúng?"
+   },
+   "options": [
+    {
+     "en": "union, then sort the rows",
+     "vi": "union, rồi sắp xếp các dòng"
+    },
+    {
+     "en": "dropDuplicates before the union",
+     "vi": "dropDuplicates trước khi union"
+    },
+    {
+     "en": "unionByName, against an explicit target schema",
+     "vi": "unionByName, theo một schema đích khai báo rõ"
+    },
+    {
+     "en": "Join on every column",
+     "vi": "Join trên mọi cột"
+    }
+   ],
+   "multiple": false
+  },
+  {
+   "id": "de-green-but-incomplete",
+   "kind": "mcq",
+   "level": "Junior",
+   "topic": "Data quality",
+   "title": {
+    "en": "A green run with half the rows",
+    "vi": "Chạy xanh mà thiếu nửa dữ liệu"
+   },
+   "prompt": {
+    "en": "Every task in the DAG succeeded, but today's table has half its usual rows. Which addition catches this kind of failure?",
+    "vi": "Mọi task trong DAG đều thành công, nhưng bảng hôm nay chỉ có một nửa số dòng thường ngày. Bổ sung nào phát hiện được loại lỗi này?"
+   },
+   "options": [
+    {
+     "en": "Remove retries",
+     "vi": "Bỏ cơ chế retry"
+    },
+    {
+     "en": "Rename the success state",
+     "vi": "Đổi tên trạng thái success"
+    },
+    {
+     "en": "Log more task start times",
+     "vi": "Ghi log thêm thời điểm bắt đầu task"
+    },
+    {
+     "en": "Check completeness against source control totals and alert on unusual volume",
+     "vi": "Kiểm tra độ đầy đủ so với tổng kiểm soát của nguồn và cảnh báo khi khối lượng bất thường"
+    }
+   ],
+   "multiple": false
+  },
+  {
+   "id": "de-surrogate-key-rename",
+   "kind": "mcq",
+   "level": "Junior",
+   "topic": "Keys",
+   "title": {
+    "en": "A depot changes its name",
+    "vi": "Kho đổi tên"
+   },
+   "prompt": {
+    "en": "A depot changes its display name. Facts join to depot_key. What keeps a simple Type 1 correction simple?",
+    "vi": "Một kho đổi tên hiển thị. Bảng fact join tới depot_key. Điều gì giữ cho việc sửa theo kiểu Type 1 đơn giản?"
+   },
+   "options": [
+    {
+     "en": "Update the name in the dimension row and keep depot_key",
+     "vi": "Cập nhật tên trong dòng dimension và giữ nguyên depot_key"
+    },
+    {
+     "en": "Give every old shipment a new fact id",
+     "vi": "Cấp id fact mới cho mọi lô hàng cũ"
+    },
+    {
+     "en": "Use the name itself as the facts' foreign key",
+     "vi": "Dùng chính tên làm khóa ngoại của fact"
+    },
+    {
+     "en": "Delete the depot's old facts",
+     "vi": "Xóa các fact cũ của kho"
+    }
+   ],
+   "multiple": false
+  },
+  {
+   "id": "de-count-nonnull-child",
+   "kind": "mcq",
+   "level": "Junior",
+   "topic": "Aggregation",
+   "title": {
+    "en": "Counting children after explode_outer",
+    "vi": "Đếm phần tử con sau explode_outer"
+   },
+   "prompt": {
+    "en": "After explode_outer, a parent with no children has one row whose child_id is null. How do you count real children per parent?",
+    "vi": "Sau explode_outer, dòng cha không có con còn một dòng với child_id null. Đếm số con thật của mỗi dòng cha thế nào?"
+   },
+   "options": [
+    {
+     "en": "count(*)",
+     "vi": "count(*)"
+    },
+    {
+     "en": "count(child_id), since real child ids are never null",
+     "vi": "count(child_id), vì id con thật không bao giờ null"
+    },
+    {
+     "en": "sum(parent_id)",
+     "vi": "sum(parent_id)"
+    },
+    {
+     "en": "countDistinct(parent_id)",
+     "vi": "countDistinct(parent_id)"
+    }
+   ],
+   "multiple": false
+  },
+  {
+   "id": "de-kafka-partition-order",
+   "kind": "mcq",
+   "level": "Junior",
+   "topic": "Kafka ordering",
+   "title": {
+    "en": "Order across Kafka partitions",
+    "vi": "Thứ tự giữa các partition Kafka"
+   },
+   "prompt": {
+    "en": "A topic has six partitions. A consumer receives a later event from partition 2 before an earlier event from partition 1. What does this tell you?",
+    "vi": "Một topic có sáu partition. Consumer nhận một sự kiện muộn hơn từ partition 2 trước một sự kiện sớm hơn từ partition 1. Điều này cho biết gì?"
+   },
+   "options": [
+    {
+     "en": "Kafka lost the order within partition 2",
+     "vi": "Kafka đã làm mất thứ tự trong partition 2"
+    },
+    {
+     "en": "Offsets can be compared across partitions",
+     "vi": "Offset so sánh được giữa các partition"
+    },
+    {
+     "en": "Nothing is wrong: Kafka only orders events within a partition",
+     "vi": "Không có gì sai: Kafka chỉ giữ thứ tự trong từng partition"
+    },
+    {
+     "en": "Adding consumers would sort events globally",
+     "vi": "Thêm consumer sẽ sắp xếp sự kiện toàn cục"
+    }
+   ],
+   "multiple": false
+  },
+  {
+   "id": "de-broadcast-small-side",
+   "kind": "mcq",
+   "level": "Middle",
+   "topic": "Join strategy",
+   "title": {
+    "en": "A 2 TiB fact and a 3 MiB lookup",
+    "vi": "Fact 2 TiB và bảng tra 3 MiB"
+   },
+   "prompt": {
+    "en": "A 2 TiB fact table equi-joins a lookup measured at 3 MiB, which fits comfortably on every executor. Which change can avoid shuffling the fact?",
+    "vi": "Một bảng fact 2 TiB equi-join với bảng tra cứu đo được 3 MiB, vừa thoải mái trên mọi executor. Thay đổi nào tránh được việc shuffle bảng fact?"
+   },
+   "options": [
+    {
+     "en": "Broadcast the lookup, after checking the plan and memory headroom",
+     "vi": "Broadcast bảng tra cứu, sau khi kiểm tra plan và dư địa bộ nhớ"
+    },
+    {
+     "en": "Broadcast the 2 TiB fact",
+     "vi": "Broadcast bảng fact 2 TiB"
+    },
+    {
+     "en": "Add duplicates to the lookup",
+     "vi": "Thêm dòng trùng vào bảng tra cứu"
+    },
+    {
+     "en": "Force a Cartesian join",
+     "vi": "Ép dùng Cartesian join"
+    }
+   ],
+   "multiple": false
+  },
+  {
+   "id": "de-hot-key-skew",
+   "kind": "mcq",
+   "level": "Middle",
+   "topic": "Skew",
+   "title": {
+    "en": "One key holds 70% of the rows",
+    "vi": "Một khóa chiếm 70% số dòng"
+   },
+   "prompt": {
+    "en": "One key holds 70% of a join's rows. Doubling shuffle partitions still leaves one slow task. Which measures address the hot key? Select all that apply.",
+    "vi": "Một khóa chiếm 70% số dòng của phép join. Tăng gấp đôi số partition shuffle vẫn còn một task chậm. Biện pháp nào xử lý được khóa nóng này? Chọn tất cả đáp án đúng."
+   },
+   "options": [
+    {
+     "en": "Add partitions and expect the key to split",
+     "vi": "Thêm partition và chờ khóa tự tách ra"
+    },
+    {
+     "en": "Turn on AQE skew join splitting",
+     "vi": "Bật tính năng tách skew join của AQE"
+    },
+    {
+     "en": "Salt the hot key and replicate its lookup rows",
+     "vi": "Thêm salt cho khóa nóng và nhân bản dòng tra cứu của nó"
+    },
+    {
+     "en": "Cache every input",
+     "vi": "Cache mọi đầu vào"
+    }
+   ],
+   "multiple": true
+  },
+  {
+   "id": "de-coalesce-one",
+   "kind": "mcq",
+   "level": "Middle",
+   "topic": "Partitioning",
+   "title": {
+    "en": "Why coalesce(1) is slow",
+    "vi": "Vì sao coalesce(1) chậm"
+   },
+   "prompt": {
+    "en": "A large DataFrame has 300 balanced partitions. Adding coalesce(1) makes the final write slow. What is the most direct explanation?",
+    "vi": "Một DataFrame lớn có 300 partition cân bằng. Thêm coalesce(1) làm bước ghi cuối chậm. Giải thích trực tiếp nhất là gì?"
+   },
+   "options": [
+    {
+     "en": "Parquet cannot be written in parallel",
+     "vi": "Parquet không ghi song song được"
+    },
+    {
+     "en": "coalesce rebalances partitions by bytes",
+     "vi": "coalesce cân bằng lại partition theo dung lượng"
+    },
+    {
+     "en": "All the final work now runs in a single task",
+     "vi": "Toàn bộ công việc cuối giờ chạy trong một task duy nhất"
+    },
+    {
+     "en": "One output file always finishes sooner",
+     "vi": "Một file kết quả luôn xong nhanh hơn"
+    }
+   ],
+   "multiple": false
+  },
+  {
+   "id": "de-retry-safe-replace",
+   "kind": "mcq",
+   "level": "Middle",
+   "topic": "Idempotency",
+   "title": {
+    "en": "A daily load that can be retried",
+    "vi": "Lần nạp hằng ngày có thể chạy lại"
+   },
+   "prompt": {
+    "en": "A daily load writes all rows for one date and may be retried after a lost acknowledgement. How should it publish so a retry never duplicates rows?",
+    "vi": "Một lần nạp hằng ngày ghi mọi dòng của một ngày và có thể bị chạy lại khi mất xác nhận. Nên ghi kết quả thế nào để chạy lại không bao giờ nhân đôi dòng?"
+   },
+   "options": [
+    {
+     "en": "Append each attempt with a fresh random run_id",
+     "vi": "Append mỗi lần chạy với một run_id ngẫu nhiên mới"
+    },
+    {
+     "en": "Turn off retries",
+     "vi": "Tắt retry"
+    },
+    {
+     "en": "Drop the whole table before each attempt",
+     "vi": "Xóa cả bảng trước mỗi lần chạy"
+    },
+    {
+     "en": "Atomically replace that date's slice from fixed, validated input",
+     "vi": "Thay thế nguyên tử phần dữ liệu của ngày đó, từ đầu vào cố định đã kiểm tra"
+    }
+   ],
+   "multiple": false
+  },
+  {
+   "id": "de-cursor-misses-updates",
+   "kind": "mcq",
+   "level": "Middle",
+   "topic": "Incremental loads",
+   "title": {
+    "en": "A cursor on event date",
+    "vi": "Con trỏ theo ngày sự kiện"
+   },
+   "prompt": {
+    "en": "An incremental model loads rows where event_day > max(target.event_day). Old transactions can be corrected today. What goes wrong?",
+    "vi": "Một model incremental nạp các dòng có event_day > max(target.event_day). Giao dịch cũ có thể được sửa vào hôm nay. Điều gì sai?"
+   },
+   "options": [
+    {
+     "en": "Corrections to older dates are never picked up",
+     "vi": "Các bản sửa của ngày cũ không bao giờ được lấy"
+    },
+    {
+     "en": "Late corrections update the target by themselves",
+     "vi": "Bản sửa đến muộn tự cập nhật bảng đích"
+    },
+    {
+     "en": "A unique_key means changed rows need not be extracted",
+     "vi": "Có unique_key thì không cần trích các dòng đã đổi"
+    },
+    {
+     "en": "Changing Parquet compression fixes it",
+     "vi": "Đổi kiểu nén Parquet sẽ sửa được"
+    }
+   ],
+   "multiple": false
+  },
+  {
+   "id": "de-merge-duplicate-source",
+   "kind": "mcq",
+   "level": "Middle",
+   "topic": "MERGE",
+   "title": {
+    "en": "Two updates for one key in one batch",
+    "vi": "Hai bản cập nhật cho một khóa trong một batch"
+   },
+   "prompt": {
+    "en": "A MERGE source holds two different updates for the same target key in one batch. What should happen before a merge that keeps the latest image?",
+    "vi": "Nguồn của MERGE có hai bản cập nhật khác nhau cho cùng một khóa đích trong một batch. Cần làm gì trước khi merge để giữ bản mới nhất?"
+   },
+   "options": [
+    {
+     "en": "Let partition order decide",
+     "vi": "Để thứ tự partition quyết định"
+    },
+    {
+     "en": "Keep one row per key by an explicit ordering, and fail on unresolved ties",
+     "vi": "Giữ một dòng mỗi khóa theo một thứ tự rõ ràng, và báo lỗi khi hòa không phân xử được"
+    },
+    {
+     "en": "Take the max of each column separately",
+     "vi": "Lấy max của từng cột riêng rẽ"
+    },
+    {
+     "en": "Drop a random row per key",
+     "vi": "Bỏ ngẫu nhiên một dòng mỗi khóa"
+    }
+   ],
+   "multiple": false
+  },
+  {
+   "id": "de-scd2-half-open",
+   "kind": "mcq",
+   "level": "Middle",
+   "topic": "SCD2",
+   "title": {
+    "en": "The 10:00 boundary",
+    "vi": "Ranh giới 10:00"
+   },
+   "prompt": {
+    "en": "A customer's region changes at 10:00. The old version ends at 10:00 and the new one starts at 10:00. Which predicate matches an event to exactly one version?",
+    "vi": "Vùng của một khách hàng đổi lúc 10:00. Phiên bản cũ kết thúc lúc 10:00 và phiên bản mới bắt đầu lúc 10:00. Điều kiện nào ghép một sự kiện với đúng một phiên bản?"
+   },
+   "options": [
+    {
+     "en": "event_at BETWEEN valid_from AND valid_to",
+     "vi": "event_at BETWEEN valid_from AND valid_to"
+    },
+    {
+     "en": "event_at <= valid_from",
+     "vi": "event_at <= valid_from"
+    },
+    {
+     "en": "valid_from <= event_at AND (event_at < valid_to OR valid_to IS NULL)",
+     "vi": "valid_from <= event_at AND (event_at < valid_to OR valid_to IS NULL)"
+    },
+    {
+     "en": "current_flag = true for every event",
+     "vi": "current_flag = true cho mọi sự kiện"
+    }
+   ],
+   "multiple": false
+  },
+  {
+   "id": "de-watermark-policy",
+   "kind": "mcq",
+   "level": "Middle",
+   "topic": "Watermarks",
+   "title": {
+    "en": "What a ten-minute watermark promises",
+    "vi": "Watermark mười phút hứa hẹn điều gì"
+   },
+   "prompt": {
+    "en": "A query uses a ten-minute event-time watermark. Without knowing the operator or output mode, which statement holds?",
+    "vi": "Một truy vấn dùng watermark mười phút theo event time. Khi chưa biết toán tử hay output mode, nhận định nào đúng?"
+   },
+   "options": [
+    {
+     "en": "Every event is delayed exactly ten minutes",
+     "vi": "Mọi sự kiện bị trễ đúng mười phút"
+    },
+    {
+     "en": "No earlier event can ever arrive",
+     "vi": "Không sự kiện sớm hơn nào có thể đến nữa"
+    },
+    {
+     "en": "Events older than ten minutes are always accepted",
+     "vi": "Sự kiện cũ hơn mười phút luôn được nhận"
+    },
+    {
+     "en": "It bounds state and finalization; what happens to a late row depends on the operator and engine",
+     "vi": "Nó giới hạn state và thời điểm chốt kết quả; dòng đến trễ được xử lý ra sao tùy toán tử và engine"
+    }
+   ],
+   "multiple": false
+  },
+  {
+   "id": "de-dedupe-event-id",
+   "kind": "mcq",
+   "level": "Middle",
+   "topic": "Deduplication",
+   "title": {
+    "en": "Packed, loaded, delivered",
+    "vi": "Đóng gói, xếp xe, đã giao"
+   },
+   "prompt": {
+    "en": "A parcel legitimately emits packed, loaded and delivered events, and retries resend the same event_id. Which dedupe key keeps all three transitions?",
+    "vi": "Một kiện hàng phát ra các sự kiện đóng gói, xếp xe, đã giao, và khi retry thì gửi lại cùng event_id. Khóa loại trùng nào giữ được cả ba bước?"
+   },
+   "options": [
+    {
+     "en": "event_id (with the tenant, if ids are only unique per tenant)",
+     "vi": "event_id (kèm tenant, nếu id chỉ duy nhất trong từng tenant)"
+    },
+    {
+     "en": "parcel_id alone",
+     "vi": "Chỉ parcel_id"
+    },
+    {
+     "en": "status alone",
+     "vi": "Chỉ status"
+    },
+    {
+     "en": "A processing timestamp set on each retry",
+     "vi": "Thời điểm xử lý gán ở mỗi lần retry"
+    }
+   ],
+   "multiple": false
+  },
+  {
+   "id": "de-watermark-before-agg",
+   "kind": "mcq",
+   "level": "Middle",
+   "topic": "State",
+   "title": {
+    "en": "State that never shrinks",
+    "vi": "State không bao giờ giảm"
+   },
+   "prompt": {
+    "en": "A streaming aggregation groups by an event-time window and its state keeps growing. The watermark is declared on a different column, after the aggregation. What is needed?",
+    "vi": "Một phép gộp streaming nhóm theo cửa sổ event time và state cứ tăng mãi. Watermark lại khai báo trên một cột khác, sau bước gộp. Cần làm gì?"
+   },
+   "options": [
+    {
+     "en": "Only more executor memory",
+     "vi": "Chỉ cần thêm bộ nhớ executor"
+    },
+    {
+     "en": "A watermark on the grouping event-time column, before the aggregation, with a compatible output mode",
+     "vi": "Watermark trên đúng cột event time dùng để nhóm, đặt trước bước gộp, với output mode tương thích"
+    },
+    {
+     "en": "Sort the output before writing",
+     "vi": "Sắp xếp kết quả trước khi ghi"
+    },
+    {
+     "en": "DISTINCT on every emitted total",
+     "vi": "DISTINCT trên mọi tổng được phát ra"
+    }
+   ],
+   "multiple": false
+  },
+  {
+   "id": "de-cdc-current-state",
+   "kind": "mcq",
+   "level": "Middle",
+   "topic": "CDC",
+   "title": {
+    "en": "Before images in a change feed",
+    "vi": "Ảnh trước trong luồng thay đổi"
+   },
+   "prompt": {
+    "en": "A change feed sends insert, update-before, update-after and delete records. The target holds the current state. How should they be applied?",
+    "vi": "Một luồng thay đổi gửi bản ghi insert, update-before, update-after và delete. Bảng đích lưu trạng thái hiện tại. Nên áp dụng chúng thế nào?"
+   },
+   "options": [
+    {
+     "en": "Append all four kinds as current rows",
+     "vi": "Append cả bốn loại như dòng hiện tại"
+    },
+    {
+     "en": "Ignore deletes, since they have no after image",
+     "vi": "Bỏ qua delete vì chúng không có ảnh sau"
+    },
+    {
+     "en": "Apply after images and deletes in source order; never treat a before image as a new current row",
+     "vi": "Áp dụng ảnh sau và delete theo đúng thứ tự nguồn; không bao giờ coi ảnh trước là dòng hiện tại mới"
+    },
+    {
+     "en": "Apply update-before last, to keep an audit",
+     "vi": "Áp dụng update-before sau cùng để lưu vết"
+    }
+   ],
+   "multiple": false
+  },
+  {
+   "id": "de-backfill-capacity",
+   "kind": "mcq",
+   "level": "Middle",
+   "topic": "Backfills",
+   "title": {
+    "en": "A backfill beside hourly loads",
+    "vi": "Backfill chạy cạnh các lần nạp hằng giờ"
+   },
+   "prompt": {
+    "en": "A 90-day backfill shares fixed compute with hourly production loads. What protects the hourly data's freshness first?",
+    "vi": "Một đợt backfill 90 ngày dùng chung tài nguyên cố định với các lần nạp production hằng giờ. Điều gì bảo vệ độ tươi của dữ liệu hằng giờ trước tiên?"
+   },
+   "options": [
+    {
+     "en": "Let the backfill run with unlimited concurrency",
+     "vi": "Cho backfill chạy song song không giới hạn"
+    },
+    {
+     "en": "Stop production without telling anyone",
+     "vi": "Dừng production mà không báo ai"
+    },
+    {
+     "en": "Trust the scheduler to deprioritise old runs",
+     "vi": "Tin rằng scheduler tự hạ ưu tiên lần chạy cũ"
+    },
+    {
+     "en": "Cap the backfill's concurrency and reserve capacity for scheduled runs",
+     "vi": "Giới hạn mức song song của backfill và giữ sẵn tài nguyên cho các lần chạy theo lịch"
+    }
+   ],
+   "multiple": false
+  },
+  {
+   "id": "de-unenforced-pk",
+   "kind": "mcq",
+   "level": "Middle",
+   "topic": "Data quality",
+   "title": {
+    "en": "A primary key nobody enforces",
+    "vi": "Khóa chính không ai kiểm tra"
+   },
+   "prompt": {
+    "en": "The warehouse accepts primary key declarations but does not enforce them. What protects a one-row-per-invoice model?",
+    "vi": "Kho dữ liệu chấp nhận khai báo khóa chính nhưng không kiểm tra chúng. Điều gì bảo vệ model mỗi hóa đơn một dòng?"
+   },
+   "options": [
+    {
+     "en": "Not-null and uniqueness tests that block publishing on failure",
+     "vi": "Kiểm tra not null và duy nhất, chặn việc publish khi thất bại"
+    },
+    {
+     "en": "The declared primary key alone",
+     "vi": "Chỉ cần khóa chính đã khai báo"
+    },
+    {
+     "en": "Sorting by invoice id",
+     "vi": "Sắp xếp theo id hóa đơn"
+    },
+    {
+     "en": "Changing the key from string to bigint",
+     "vi": "Đổi kiểu khóa từ string sang bigint"
+    }
+   ],
+   "multiple": false
+  },
+  {
+   "id": "de-small-files",
+   "kind": "mcq",
+   "level": "Middle",
+   "topic": "File sizing",
+   "title": {
+    "en": "Millions of tiny files",
+    "vi": "Hàng triệu file nhỏ"
+   },
+   "prompt": {
+    "en": "A table has millions of 40 KiB files but only a few terabytes. CPUs sit idle while queries plan and open files. Which actions address this? Select all that apply.",
+    "vi": "Một bảng có hàng triệu file 40 KiB nhưng chỉ vài terabyte dữ liệu. CPU gần như rảnh trong khi truy vấn lập kế hoạch và mở file. Biện pháp nào xử lý được? Chọn tất cả đáp án đúng."
+   },
+   "options": [
+    {
+     "en": "Duplicate records to make files bigger",
+     "vi": "Nhân bản bản ghi cho file to hơn"
+    },
+    {
+     "en": "Compact the small files with table-aware operations",
+     "vi": "Gộp file nhỏ bằng thao tác hiểu cấu trúc bảng"
+    },
+    {
+     "en": "Change how and how often writers write, so fewer tiny files appear",
+     "vi": "Đổi cách và tần suất ghi để ít sinh file nhỏ hơn"
+    },
+    {
+     "en": "Delete random files in the object store console",
+     "vi": "Xóa ngẫu nhiên file trong giao diện object store"
+    }
+   ],
+   "multiple": true
+  },
+  {
+   "id": "de-one-heavy-task",
+   "kind": "mcq",
+   "level": "Middle",
+   "topic": "Spark diagnostics",
+   "title": {
+    "en": "One task reads 60 times the median",
+    "vi": "Một task đọc gấp 60 lần trung vị"
+   },
+   "prompt": {
+    "en": "In one stage, a single task reads 60 times the median shuffle bytes, and the others finish quickly. What is the strongest first hypothesis?",
+    "vi": "Trong một stage, một task đọc lượng dữ liệu shuffle gấp 60 lần trung vị, các task khác xong nhanh. Giả thuyết đầu tiên mạnh nhất là gì?"
+   },
+   "options": [
+    {
+     "en": "Every executor is short of memory",
+     "vi": "Mọi executor đều thiếu bộ nhớ"
+    },
+    {
+     "en": "The driver logs too much",
+     "vi": "Driver ghi log quá nhiều"
+    },
+    {
+     "en": "Key or partition skew in that stage",
+     "vi": "Lệch dữ liệu theo khóa hoặc partition ở stage đó"
+    },
+    {
+     "en": "CSV header parsing",
+     "vi": "Việc đọc header CSV"
+    }
+   ],
+   "multiple": false
+  },
+  {
+   "id": "de-when-to-cache",
+   "kind": "mcq",
+   "level": "Middle",
+   "topic": "Caching",
+   "title": {
+    "en": "When caching pays",
+    "vi": "Khi nào cache có lợi"
+   },
+   "prompt": {
+    "en": "An expensive cleaned DataFrame feeds three actions. What evidence supports caching it?",
+    "vi": "Một DataFrame đã làm sạch, tốn nhiều công tính, được dùng cho ba action. Bằng chứng nào ủng hộ việc cache nó?"
+   },
+   "options": [
+    {
+     "en": "Every DataFrame benefits from caching",
+     "vi": "DataFrame nào cũng có lợi khi cache"
+    },
+    {
+     "en": "Caching removes join shuffles forever",
+     "vi": "Cache xóa bỏ shuffle của join mãi mãi"
+    },
+    {
+     "en": "Cached data survives any application failure",
+     "vi": "Dữ liệu đã cache sống sót qua mọi lỗi ứng dụng"
+    },
+    {
+     "en": "Recomputing it dominates the runtime, and the cache fits (or spills acceptably)",
+     "vi": "Việc tính lại chiếm phần lớn thời gian chạy, và cache vừa bộ nhớ (hoặc tràn ra đĩa ở mức chấp nhận được)"
+    }
+   ],
+   "multiple": false
+  },
+  {
+   "id": "de-xcom-reference",
+   "kind": "mcq",
+   "level": "Middle",
+   "topic": "Orchestration",
+   "title": {
+    "en": "Passing 5 GiB between tasks",
+    "vi": "Truyền 5 GiB giữa các task"
+   },
+   "prompt": {
+    "en": "An upstream task produces a 5 GiB extract that a task on another worker needs. What should it pass through XCom?",
+    "vi": "Một task phía trước tạo ra bản trích 5 GiB mà một task trên worker khác cần dùng. Nên truyền gì qua XCom?"
+   },
+   "options": [
+    {
+     "en": "A reference to durable storage, plus small control metadata",
+     "vi": "Một tham chiếu tới nơi lưu trữ bền vững, kèm ít metadata điều khiển"
+    },
+    {
+     "en": "The whole DataFrame, serialized into the metadata database",
+     "vi": "Cả DataFrame, tuần tự hóa vào database metadata"
+    },
+    {
+     "en": "A local temp path on its own worker",
+     "vi": "Một đường dẫn tạm trên chính worker của nó"
+    },
+    {
+     "en": "Its process memory address",
+     "vi": "Địa chỉ bộ nhớ của tiến trình"
+    }
+   ],
+   "multiple": false
+  },
+  {
+   "id": "de-timezone-days",
+   "kind": "mcq",
+   "level": "Middle",
+   "topic": "Timezones",
+   "title": {
+    "en": "Local business days from UTC",
+    "vi": "Ngày làm việc địa phương từ giờ UTC"
+   },
+   "prompt": {
+    "en": "UTC timestamps near midnight must be grouped into each tenant's local business day. What must be specified?",
+    "vi": "Các mốc thời gian UTC gần nửa đêm phải được nhóm theo ngày làm việc địa phương của từng tenant. Cần chỉ định rõ điều gì?"
+   },
+   "options": [
+    {
+     "en": "Only the server's locale",
+     "vi": "Chỉ locale của máy chủ"
+    },
+    {
+     "en": "The tenant's time zone, and that the timestamps are instants, before deriving the date",
+     "vi": "Múi giờ của tenant, và việc các mốc thời gian là thời điểm tuyệt đối, trước khi suy ra ngày"
+    },
+    {
+     "en": "The order executors start in",
+     "vi": "Thứ tự khởi động executor"
+    },
+    {
+     "en": "One fixed offset valid everywhere",
+     "vi": "Một độ lệch cố định đúng ở mọi nơi"
+    }
+   ],
+   "multiple": false
+  },
+  {
+   "id": "de-new-column-history",
+   "kind": "mcq",
+   "level": "Middle",
+   "topic": "Schema evolution",
+   "title": {
+    "en": "A new column on old rows",
+    "vi": "Cột mới trên các dòng cũ"
+   },
+   "prompt": {
+    "en": "A nullable loyalty_band column is added to an incremental model, and historical rows stay null. Which statement is correct?",
+    "vi": "Cột loyalty_band (cho phép null) được thêm vào một model incremental, và các dòng cũ vẫn null. Nhận định nào đúng?"
+   },
+   "options": [
+    {
+     "en": "Adding the column reruns all historical logic",
+     "vi": "Thêm cột sẽ chạy lại toàn bộ logic cho dữ liệu cũ"
+    },
+    {
+     "en": "Null means those customers had no band",
+     "vi": "Null nghĩa là các khách hàng đó không có hạng"
+    },
+    {
+     "en": "Old rows need an explicit backfill, with a decided meaning for the past",
+     "vi": "Các dòng cũ cần backfill rõ ràng, với ý nghĩa đã thống nhất cho quá khứ"
+    },
+    {
+     "en": "Dropping the contract computes the old values",
+     "vi": "Bỏ data contract sẽ tính ra giá trị cũ"
+    }
+   ],
+   "multiple": false
+  },
+  {
+   "id": "de-trigger-not-latency",
+   "kind": "mcq",
+   "level": "Middle",
+   "topic": "Streaming triggers",
+   "title": {
+    "en": "A 5-second trigger, 18-second batches",
+    "vi": "Trigger 5 giây, batch chạy 18 giây"
+   },
+   "prompt": {
+    "en": "A micro-batch trigger is set to five seconds, but each batch takes 18 seconds. What follows?",
+    "vi": "Trigger micro-batch đặt năm giây nhưng mỗi batch mất 18 giây. Điều gì xảy ra?"
+   },
+   "options": [
+    {
+     "en": "Events still finish within five seconds",
+     "vi": "Sự kiện vẫn xong trong năm giây"
+    },
+    {
+     "en": "The watermark delay becomes zero",
+     "vi": "Độ trễ watermark tự thành 0"
+    },
+    {
+     "en": "A higher input rate clears the backlog",
+     "vi": "Tăng tốc độ đầu vào sẽ giải quyết tồn đọng"
+    },
+    {
+     "en": "The trigger alone cannot meet a five-second freshness target",
+     "vi": "Riêng trigger không thể đạt mục tiêu độ tươi năm giây"
+    }
+   ],
+   "multiple": false
+  },
+  {
+   "id": "de-external-side-effect",
+   "kind": "mcq",
+   "level": "Senior",
+   "topic": "Exactly once",
+   "title": {
+    "en": "Exactly-once state, one HTTP charge",
+    "vi": "State exactly-once, một lệnh trừ tiền HTTP"
+   },
+   "prompt": {
+    "en": "A streaming job checkpoints its state exactly once but calls an ordinary HTTP payment API. It fails after the API succeeded and before the checkpoint completed. What prevents a second charge on replay?",
+    "vi": "Một job streaming checkpoint state theo kiểu exactly once nhưng gọi một API thanh toán HTTP thông thường. Job lỗi sau khi API đã thành công và trước khi checkpoint hoàn tất. Điều gì ngăn việc trừ tiền lần hai khi chạy lại?"
+   },
+   "options": [
+    {
+     "en": "A stable idempotency key the API enforces durably, or a transactional protocol for the effect",
+     "vi": "Một khóa idempotency ổn định được API kiểm tra bền vững, hoặc một giao thức giao dịch cho tác động đó"
+    },
+    {
+     "en": "The exactly-once state alone",
+     "vi": "Chỉ cần state exactly-once"
+    },
+    {
+     "en": "A bigger checkpoint directory",
+     "vi": "Thư mục checkpoint lớn hơn"
+    },
+    {
+     "en": "A fresh random request id on each retry",
+     "vi": "Một request id ngẫu nhiên mới mỗi lần retry"
+    }
+   ],
+   "multiple": false
+  },
+  {
+   "id": "de-partition-evolution",
+   "kind": "mcq",
+   "level": "Senior",
+   "topic": "Table formats",
+   "title": {
+    "en": "Monthly to daily partitions",
+    "vi": "Từ partition tháng sang partition ngày"
+   },
+   "prompt": {
+    "en": "An Iceberg table changes from monthly to daily partitioning. What should a correct plan assume?",
+    "vi": "Một bảng Iceberg đổi từ partition theo tháng sang theo ngày. Kế hoạch đúng nên giả định điều gì?"
+   },
+   "options": [
+    {
+     "en": "The change rewrites every old file at once",
+     "vi": "Thay đổi này ghi lại mọi file cũ ngay lập tức"
+    },
+    {
+     "en": "Old and new partition specs coexist, and metadata tells readers which is which",
+     "vi": "Spec partition cũ và mới cùng tồn tại, và metadata cho người đọc biết file nào theo spec nào"
+    },
+    {
+     "en": "Queries must union the two directory layouts by hand",
+     "vi": "Truy vấn phải tự union hai kiểu thư mục"
+    },
+    {
+     "en": "Rows vanish unless copied into the new layout",
+     "vi": "Dòng sẽ biến mất nếu không chép sang bố cục mới"
+    }
+   ],
+   "multiple": false
+  },
+  {
+   "id": "de-time-travel-retention",
+   "kind": "mcq",
+   "level": "Senior",
+   "topic": "Retention",
+   "title": {
+    "en": "30-day reproducibility, 2-day retention",
+    "vi": "Tái lập 30 ngày, giữ lại 2 ngày"
+   },
+   "prompt": {
+    "en": "A team promises results reproducible for 30 days, but it expires snapshots and deletes unreferenced files after two days. What must change?",
+    "vi": "Một nhóm cam kết tái lập được kết quả trong 30 ngày, nhưng lại hết hạn snapshot và xóa file không còn tham chiếu sau hai ngày. Cần thay đổi điều gì?"
+   },
+   "options": [
+    {
+     "en": "Nothing: snapshot ids rebuild deleted bytes",
+     "vi": "Không gì cả: id snapshot dựng lại được dữ liệu đã xóa"
+    },
+    {
+     "en": "Only add executors",
+     "vi": "Chỉ cần thêm executor"
+    },
+    {
+     "en": "Make snapshot and file retention, and protected references, match the promise",
+     "vi": "Làm cho thời hạn giữ snapshot, giữ file và các tham chiếu được bảo vệ khớp với cam kết"
+    },
+    {
+     "en": "Delete objects from storage faster",
+     "vi": "Xóa object trong storage nhanh hơn"
+    }
+   ],
+   "multiple": false
+  },
+  {
+   "id": "de-compaction-storage",
+   "kind": "mcq",
+   "level": "Senior",
+   "topic": "Table formats",
+   "title": {
+    "en": "Storage grows after compaction",
+    "vi": "Dung lượng tăng sau khi gộp file"
+   },
+   "prompt": {
+    "en": "Compacting an Iceberg table speeds up scans, but storage briefly goes up. Why?",
+    "vi": "Gộp file một bảng Iceberg làm truy vấn nhanh hơn, nhưng dung lượng lưu trữ tạm thời tăng lên. Vì sao?"
+   },
+   "options": [
+    {
+     "en": "Compaction duplicates rows permanently",
+     "vi": "Gộp file nhân bản dòng vĩnh viễn"
+    },
+    {
+     "en": "Readers always read every historical file",
+     "vi": "Người đọc luôn đọc mọi file lịch sử"
+    },
+    {
+     "en": "Compaction turns metadata tracking off",
+     "vi": "Gộp file tắt việc theo dõi metadata"
+    },
+    {
+     "en": "The new files sit beside old files that retained snapshots still reference, until retention allows cleanup",
+     "vi": "File mới nằm cạnh file cũ mà các snapshot còn giữ vẫn tham chiếu, cho tới khi hết hạn giữ mới dọn được"
+    }
+   ],
+   "multiple": false
+  },
+  {
+   "id": "de-erasure-copies",
+   "kind": "mcq",
+   "level": "Senior",
+   "topic": "Privacy",
+   "title": {
+    "en": "Deleted from the table, still in the copies",
+    "vi": "Đã xóa khỏi bảng, vẫn còn trong bản sao"
+   },
+   "prompt": {
+    "en": "A GDPR request removes a person from the current table, but old snapshots, raw copies and serving caches still hold their data. What is missing?",
+    "vi": "Một yêu cầu GDPR đã xóa một người khỏi bảng hiện tại, nhưng snapshot cũ, bản sao dữ liệu thô và cache phục vụ vẫn còn dữ liệu của họ. Còn thiếu gì?"
+   },
+   "options": [
+    {
+     "en": "An erasure workflow across copies, retained versions and replay paths, with verification",
+     "vi": "Một quy trình xóa trên mọi bản sao, phiên bản đang giữ và đường chạy lại, có kiểm chứng"
+    },
+    {
+     "en": "A dashboard refresh",
+     "vi": "Làm mới dashboard"
+    },
+    {
+     "en": "A new index on person_id",
+     "vi": "Một index mới trên person_id"
+    },
+    {
+     "en": "Nothing: ACID means the bytes are erased",
+     "vi": "Không gì cả: ACID nghĩa là dữ liệu đã bị xóa vật lý"
+    }
+   ],
+   "multiple": false
+  },
+  {
+   "id": "de-commit-conflict",
+   "kind": "mcq",
+   "level": "Senior",
+   "topic": "Concurrency",
+   "title": {
+    "en": "A compactor loses the commit race",
+    "vi": "Tiến trình gộp file thua cuộc đua commit"
+   },
+   "prompt": {
+    "en": "A compactor and an updater both change the same files, and the compactor loses the optimistic commit. What is the sound response?",
+    "vi": "Một tiến trình gộp file và một tiến trình cập nhật cùng sửa các file giống nhau, và tiến trình gộp file thua lượt commit lạc quan. Phản ứng đúng là gì?"
+   },
+   "options": [
+    {
+     "en": "Publish its old file list anyway",
+     "vi": "Vẫn publish danh sách file cũ của nó"
+    },
+    {
+     "en": "Revalidate against the current snapshot, then retry or give up",
+     "vi": "Kiểm tra lại với snapshot hiện tại, rồi thử lại hoặc bỏ cuộc"
+    },
+    {
+     "en": "Delete the updater's files",
+     "vi": "Xóa các file của tiến trình cập nhật"
+    },
+    {
+     "en": "Treat the conflict as proof of corruption",
+     "vi": "Coi xung đột là bằng chứng dữ liệu hỏng"
+    }
+   ],
+   "multiple": false
+  },
+  {
+   "id": "de-cost-per-success",
+   "kind": "mcq",
+   "level": "Senior",
+   "topic": "Cost",
+   "title": {
+    "en": "30% faster, but at what cost",
+    "vi": "Nhanh hơn 30%, nhưng đổi lại gì"
+   },
+   "prompt": {
+    "en": "A change cuts runtime by 30% by doubling compute, and it also adds failures and misses freshness targets. Which evaluation is most useful?",
+    "vi": "Một thay đổi giảm 30% thời gian chạy bằng cách tăng gấp đôi tài nguyên, đồng thời tăng lỗi và trễ mục tiêu độ tươi. Cách đánh giá nào hữu ích nhất?"
+   },
+   "options": [
+    {
+     "en": "Runtime alone",
+     "vi": "Chỉ thời gian chạy"
+    },
+    {
+     "en": "Executor count alone",
+     "vi": "Chỉ số executor"
+    },
+    {
+     "en": "Cost per successful run, with freshness, correctness and failure rate",
+     "vi": "Chi phí cho mỗi lần chạy thành công, cùng độ tươi, độ đúng và tỉ lệ lỗi"
+    },
+    {
+     "en": "Total bytes stored",
+     "vi": "Tổng dung lượng lưu trữ"
+    }
+   ],
+   "multiple": false
+  },
+  {
+   "id": "de-join-state-size",
+   "kind": "mcq",
+   "level": "Senior",
+   "topic": "State",
+   "title": {
+    "en": "Sizing a one-hour join state",
+    "vi": "Ước lượng state của phép join một giờ"
+   },
+   "prompt": {
+    "en": "A stream-stream join keeps each row for one hour of event time at 50,000 rows a second. What do you need to know before sizing its state?",
+    "vi": "Một phép join giữa hai luồng giữ mỗi dòng trong một giờ event time, với 50.000 dòng mỗi giây. Cần biết gì trước khi ước lượng state của nó?"
+   },
+   "options": [
+    {
+     "en": "Only the number of source topics",
+     "vi": "Chỉ số topic nguồn"
+    },
+    {
+     "en": "Only the JVM heap limit",
+     "vi": "Chỉ giới hạn heap của JVM"
+    },
+    {
+     "en": "Nothing: the watermark equals wall-clock time",
+     "vi": "Không gì cả: watermark luôn bằng giờ thực"
+    },
+    {
+     "en": "Row sizes, both input rates, watermark lag and what happens when an input goes idle",
+     "vi": "Kích thước dòng, tốc độ của cả hai đầu vào, độ trễ watermark và điều gì xảy ra khi một đầu vào ngừng gửi"
+    }
+   ],
+   "multiple": false
+  },
+  {
+   "id": "de-migration-reconcile",
+   "kind": "mcq",
+   "level": "Senior",
+   "topic": "Migration",
+   "title": {
+    "en": "Same row counts after a migration",
+    "vi": "Cùng số dòng sau khi chuyển đổi"
+   },
+   "prompt": {
+    "en": "The old and new pipelines produce the same row counts, so the migration is called done. Which checks would actually test correctness? Select all that apply.",
+    "vi": "Pipeline cũ và mới cho cùng số dòng, nên việc chuyển đổi được coi là xong. Kiểm tra nào thực sự kiểm chứng độ đúng? Chọn tất cả đáp án đúng."
+   },
+   "options": [
+    {
+     "en": "Reconcile values and duplicates key by key, at matching source cutoffs",
+     "vi": "Đối chiếu giá trị và số bản sao theo từng khóa, ở cùng mốc cắt dữ liệu nguồn"
+    },
+    {
+     "en": "Test deletes, late updates and replays, with a rollback point",
+     "vi": "Kiểm thử delete, cập nhật trễ và chạy lại, kèm một điểm rollback"
+    },
+    {
+     "en": "Compare table names",
+     "vi": "So sánh tên bảng"
+    },
+    {
+     "en": "Compare average CPU per task",
+     "vi": "So sánh CPU trung bình mỗi task"
+    }
+   ],
+   "multiple": true
+  },
+  {
+   "id": "de-semantic-contract",
+   "kind": "mcq",
+   "level": "Senior",
+   "topic": "Contracts",
+   "title": {
+    "en": "Same type, different meaning",
+    "vi": "Cùng kiểu, khác ý nghĩa"
+   },
+   "prompt": {
+    "en": "An amount column stays decimal(12,2) but changes from gross to net revenue. What protects the consumers?",
+    "vi": "Cột amount vẫn là decimal(12,2) nhưng đổi từ doanh thu gộp sang doanh thu thuần. Điều gì bảo vệ những bên dùng dữ liệu?"
+   },
+   "options": [
+    {
+     "en": "Nothing needed: the types match",
+     "vi": "Không cần gì: kiểu dữ liệu vẫn khớp"
+    },
+    {
+     "en": "Treat it as a contract change: review impact, version it, plan the migration",
+     "vi": "Coi đó là thay đổi hợp đồng dữ liệu: đánh giá ảnh hưởng, đánh phiên bản, lên kế hoạch chuyển đổi"
+    },
+    {
+     "en": "Rename the source file",
+     "vi": "Đổi tên file nguồn"
+    },
+    {
+     "en": "Turn off quality checks",
+     "vi": "Tắt các kiểm tra chất lượng"
+    }
+   ],
+   "multiple": false
+  },
+  {
+   "id": "de-kafka-txn-scope",
+   "kind": "mcq",
+   "level": "Senior",
+   "topic": "Kafka transactions",
+   "title": {
+    "en": "What a Kafka transaction covers",
+    "vi": "Giao dịch Kafka bao phủ những gì"
+   },
+   "prompt": {
+    "en": "A Kafka read-process-write transaction commits output topics and consumed offsets atomically. The job also writes to a separate database. Which claim holds?",
+    "vi": "Một giao dịch Kafka đọc-xử lý-ghi commit nguyên tử cả topic đầu ra và offset đã đọc. Job còn ghi vào một database riêng. Nhận định nào đúng?"
+   },
+   "options": [
+    {
+     "en": "The database write is covered too",
+     "vi": "Lệnh ghi database cũng được bao phủ"
+    },
+    {
+     "en": "Consumers see aborted records as committed",
+     "vi": "Consumer thấy bản ghi bị hủy như đã commit"
+    },
+    {
+     "en": "The database needs its own idempotent or transactional integration",
+     "vi": "Database cần cơ chế idempotent hoặc giao dịch riêng của nó"
+    },
+    {
+     "en": "Deleting checkpoints makes the database exactly once",
+     "vi": "Xóa checkpoint sẽ làm database thành exactly once"
+    }
+   ],
+   "multiple": false
+  },
+  {
+   "id": "de-match-file-formats",
+   "kind": "matching",
+   "level": "Junior",
+   "topic": "File formats",
+   "title": {
+    "en": "File formats and their strengths",
+    "vi": "Định dạng file và điểm mạnh"
+   },
+   "prompt": {
+    "en": "Match each storage format to what it does best.",
+    "vi": "Nối mỗi định dạng lưu trữ với điều nó làm tốt nhất."
+   },
+   "left": [
+    {
+     "en": "Parquet",
+     "vi": "Parquet"
+    },
+    {
+     "en": "Avro container file",
+     "vi": "File container Avro"
+    },
+    {
+     "en": "JSON Lines",
+     "vi": "JSON Lines"
+    },
+    {
+     "en": "CSV",
+     "vi": "CSV"
+    }
+   ],
+   "right": [
+    {
+     "en": "Reading only some columns, with typed column chunks",
+     "vi": "Chỉ đọc một số cột, với các khối cột có kiểu"
+    },
+    {
+     "en": "Text records, one per line, each readable on its own",
+     "vi": "Bản ghi dạng text, mỗi dòng một bản ghi đọc độc lập được"
+    },
+    {
+     "en": "Row records carrying the schema they were written with",
+     "vi": "Bản ghi theo dòng mang theo schema lúc ghi"
+    },
+    {
+     "en": "Simple flat text whose types are agreed outside the file",
+     "vi": "Text phẳng đơn giản, kiểu dữ liệu được thống nhất bên ngoài file"
+    }
+   ]
+  },
+  {
+   "id": "de-match-operations",
+   "kind": "matching",
+   "level": "Junior",
+   "topic": "DataFrames",
+   "title": {
+    "en": "Operations and data movement",
+    "vi": "Thao tác và việc di chuyển dữ liệu"
+   },
+   "prompt": {
+    "en": "Match each operation to how it usually runs across the cluster.",
+    "vi": "Nối mỗi thao tác với cách nó thường chạy trên cụm máy."
+   },
+   "left": [
+    {
+     "en": "filter on a row's own columns",
+     "vi": "filter trên cột của chính dòng đó"
+    },
+    {
+     "en": "groupBy a key, then sum",
+     "vi": "groupBy theo một khóa rồi sum"
+    },
+    {
+     "en": "Join with a small broadcast side",
+     "vi": "Join với bảng nhỏ được broadcast"
+    },
+    {
+     "en": "Global orderBy without a limit",
+     "vi": "orderBy toàn cục không có limit"
+    }
+   ],
+   "right": [
+    {
+     "en": "Partial sums, then rows move by key",
+     "vi": "Cộng một phần, rồi dữ liệu chuyển theo khóa"
+    },
+    {
+     "en": "Range exchange and a distributed sort",
+     "vi": "Phân phối theo khoảng và sắp xếp phân tán"
+    },
+    {
+     "en": "Stays inside each partition",
+     "vi": "Chạy ngay trong từng partition"
+    },
+    {
+     "en": "The small table is copied to every worker",
+     "vi": "Bảng nhỏ được sao chép tới mọi worker"
+    }
+   ]
+  },
+  {
+   "id": "de-match-orchestration",
+   "kind": "matching",
+   "level": "Junior",
+   "topic": "Orchestration",
+   "title": {
+    "en": "Orchestration words and what they settle",
+    "vi": "Khái niệm điều phối và điều chúng giải quyết"
+   },
+   "prompt": {
+    "en": "Match each orchestration idea to the question it answers.",
+    "vi": "Nối mỗi khái niệm điều phối với câu hỏi nó trả lời."
+   },
+   "left": [
+    {
+     "en": "Logical data interval",
+     "vi": "Khoảng dữ liệu logic"
+    },
+    {
+     "en": "Retry attempt",
+     "vi": "Lần retry"
+    },
+    {
+     "en": "Dependency edge",
+     "vi": "Cạnh phụ thuộc"
+    },
+    {
+     "en": "Durable artifact reference",
+     "vi": "Tham chiếu tới dữ liệu lưu bền"
+    }
+   ],
+   "right": [
+    {
+     "en": "How another worker finds a task's output",
+     "vi": "Cách worker khác tìm thấy kết quả của một task"
+    },
+    {
+     "en": "Which slice of history this run is for",
+     "vi": "Lần chạy này dành cho phần dữ liệu lịch sử nào"
+    },
+    {
+     "en": "Running the same unit again after a failure",
+     "vi": "Chạy lại cùng một đơn vị công việc sau khi lỗi"
+    },
+    {
+     "en": "Which upstream task must finish first",
+     "vi": "Task phía trước nào phải xong trước"
+    }
+   ]
+  },
+  {
+   "id": "de-match-scd",
+   "kind": "matching",
+   "level": "Middle",
+   "topic": "SCD",
+   "title": {
+    "en": "History patterns",
+    "vi": "Các kiểu lưu lịch sử"
+   },
+   "prompt": {
+    "en": "Match each dimensional pattern to how it behaves.",
+    "vi": "Nối mỗi kiểu dimension với cách nó hoạt động."
+   },
+   "left": [
+    {
+     "en": "Type 1",
+     "vi": "Type 1"
+    },
+    {
+     "en": "Type 2",
+     "vi": "Type 2"
+    },
+    {
+     "en": "Type 3",
+     "vi": "Type 3"
+    },
+    {
+     "en": "Inferred member",
+     "vi": "Inferred member"
+    },
+    {
+     "en": "Periodic snapshot",
+     "vi": "Periodic snapshot"
+    }
+   ],
+   "right": [
+    {
+     "en": "Reserve the key before its attributes arrive",
+     "vi": "Giữ chỗ khóa trước khi thuộc tính của nó đến"
+    },
+    {
+     "en": "Keep one previous value beside the current one",
+     "vi": "Giữ một giá trị trước đó bên cạnh giá trị hiện tại"
+    },
+    {
+     "en": "Overwrite the attributes in the same row",
+     "vi": "Ghi đè thuộc tính ngay trên dòng cũ"
+    },
+    {
+     "en": "Store a balance or status for every period",
+     "vi": "Lưu số dư hoặc trạng thái cho từng kỳ"
+    },
+    {
+     "en": "Add a new keyed version with a validity interval",
+     "vi": "Thêm phiên bản mới có khóa riêng và khoảng hiệu lực"
+    }
+   ]
+  },
+  {
+   "id": "de-match-join-strategies",
+   "kind": "matching",
+   "level": "Middle",
+   "topic": "Join strategy",
+   "title": {
+    "en": "Join strategies and when they fit",
+    "vi": "Chiến lược join và khi nào phù hợp"
+   },
+   "prompt": {
+    "en": "Match each join strategy to the situation that makes it possible.",
+    "vi": "Nối mỗi chiến lược join với tình huống cho phép dùng nó."
+   },
+   "left": [
+    {
+     "en": "Broadcast hash join",
+     "vi": "Broadcast hash join"
+    },
+    {
+     "en": "Sort-merge join",
+     "vi": "Sort-merge join"
+    },
+    {
+     "en": "Broadcast nested-loop join",
+     "vi": "Broadcast nested-loop join"
+    },
+    {
+     "en": "Shuffle hash join",
+     "vi": "Shuffle hash join"
+    }
+   ],
+   "right": [
+    {
+     "en": "A small side with a non-equality condition",
+     "vi": "Bảng nhỏ với điều kiện không phải phép bằng"
+    },
+    {
+     "en": "Two large inputs, shuffled and sorted by the key",
+     "vi": "Hai đầu vào lớn, được shuffle và sắp xếp theo khóa"
+    },
+    {
+     "en": "Equi-join with a small build side per partition",
+     "vi": "Equi-join có phần build nhỏ trên mỗi partition"
+    },
+    {
+     "en": "Equi-join whose build side fits in each worker's memory",
+     "vi": "Equi-join có bảng build vừa bộ nhớ mỗi worker"
+    }
+   ]
+  },
+  {
+   "id": "de-match-progress",
+   "kind": "matching",
+   "level": "Middle",
+   "topic": "Streaming semantics",
+   "title": {
+    "en": "What each progress marker tracks",
+    "vi": "Mỗi dấu tiến độ theo dõi điều gì"
+   },
+   "prompt": {
+    "en": "Match each streaming mechanism to what it records.",
+    "vi": "Nối mỗi cơ chế streaming với điều nó ghi nhận."
+   },
+   "left": [
+    {
+     "en": "Event-time watermark",
+     "vi": "Watermark theo event time"
+    },
+    {
+     "en": "Checkpoint",
+     "vi": "Checkpoint"
+    },
+    {
+     "en": "Committed source offset",
+     "vi": "Offset nguồn đã commit"
+    },
+    {
+     "en": "Sink idempotency token",
+     "vi": "Token idempotency ở đích ghi"
+    },
+    {
+     "en": "Processing-time trigger",
+     "vi": "Trigger theo processing time"
+    }
+   ],
+   "right": [
+    {
+     "en": "How far event time has progressed, for state and finalization",
+     "vi": "Event time đã tiến tới đâu, dùng cho state và chốt kết quả"
+    },
+    {
+     "en": "A consumer group's position in a partition",
+     "vi": "Vị trí của một consumer group trong một partition"
+    },
+    {
+     "en": "When the engine starts its next batch of work",
+     "vi": "Khi nào engine bắt đầu đợt xử lý tiếp theo"
+    },
+    {
+     "en": "Whether one logical write already took effect",
+     "vi": "Một lệnh ghi logic đã có hiệu lực hay chưa"
+    },
+    {
+     "en": "A recoverable snapshot of operator and source progress",
+     "vi": "Ảnh chụp khôi phục được của tiến độ toán tử và nguồn"
+    }
+   ]
+  },
+  {
+   "id": "de-match-quality",
+   "kind": "matching",
+   "level": "Middle",
+   "topic": "Data quality",
+   "title": {
+    "en": "Symptoms and the check that finds them",
+    "vi": "Triệu chứng và bài kiểm tra phát hiện nó"
+   },
+   "prompt": {
+    "en": "Match each symptom to the most direct check.",
+    "vi": "Nối mỗi triệu chứng với bài kiểm tra trực tiếp nhất."
+   },
+   "left": [
+    {
+     "en": "Duplicate business rows",
+     "vi": "Dòng nghiệp vụ bị trùng"
+    },
+    {
+     "en": "Yesterday's data after a green run",
+     "vi": "Dữ liệu hôm qua sau một lần chạy xanh"
+    },
+    {
+     "en": "A partial batch accepted silently",
+     "vi": "Một batch thiếu được nhận âm thầm"
+    },
+    {
+     "en": "Foreign keys with no master row",
+     "vi": "Khóa ngoại không có dòng gốc"
+    },
+    {
+     "en": "Revenue doubled after enrichment",
+     "vi": "Doanh thu gấp đôi sau khi bổ sung dữ liệu"
+    }
+   ],
+   "right": [
+    {
+     "en": "Landed counts against source control totals",
+     "vi": "Số dòng đã nạp so với tổng kiểm soát của nguồn"
+    },
+    {
+     "en": "Row counts and totals before and after the join",
+     "vi": "Số dòng và tổng trước và sau phép join"
+    },
+    {
+     "en": "Freshness against expected source progress",
+     "vi": "Độ tươi so với tiến độ nguồn mong đợi"
+    },
+    {
+     "en": "Uniqueness on the declared grain",
+     "vi": "Kiểm tra duy nhất trên grain đã khai báo"
+    },
+    {
+     "en": "A referential anti-join",
+     "vi": "Một anti-join kiểm tra tham chiếu"
+    }
+   ]
+  },
+  {
+   "id": "de-match-table-maintenance",
+   "kind": "matching",
+   "level": "Senior",
+   "topic": "Table formats",
+   "title": {
+    "en": "Table maintenance actions",
+    "vi": "Các thao tác bảo trì bảng"
+   },
+   "prompt": {
+    "en": "Match each maintenance action to its main purpose.",
+    "vi": "Nối mỗi thao tác bảo trì với mục đích chính của nó."
+   },
+   "left": [
+    {
+     "en": "Rewrite small data files",
+     "vi": "Ghi lại các file dữ liệu nhỏ"
+    },
+    {
+     "en": "Expire snapshots",
+     "vi": "Hết hạn snapshot"
+    },
+    {
+     "en": "Remove orphan files",
+     "vi": "Xóa file mồ côi"
+    },
+    {
+     "en": "Evolve the partition spec",
+     "vi": "Thay đổi partition spec"
+    },
+    {
+     "en": "Rewrite manifests",
+     "vi": "Ghi lại manifest"
+    }
+   ],
+   "right": [
+    {
+     "en": "Reclaim files no table metadata points to",
+     "vi": "Thu hồi file không metadata nào trỏ tới"
+    },
+    {
+     "en": "Fewer files to open, same logical rows",
+     "vi": "Ít file phải mở hơn, dữ liệu logic không đổi"
+    },
+    {
+     "en": "Better-organised metadata for query planning",
+     "vi": "Metadata gọn hơn cho việc lập kế hoạch truy vấn"
+    },
+    {
+     "en": "End old history references under the retention policy",
+     "vi": "Chấm dứt tham chiếu lịch sử cũ theo chính sách lưu giữ"
+    },
+    {
+     "en": "Change future layout while old layouts stay readable",
+     "vi": "Đổi bố cục cho dữ liệu mới, bố cục cũ vẫn đọc được"
+    }
+   ]
+  },
+  {
+   "id": "de-match-failure-windows",
+   "kind": "matching",
+   "level": "Senior",
+   "topic": "Reliability",
+   "title": {
+    "en": "Failure windows and safeguards",
+    "vi": "Kẽ hở lỗi và biện pháp bảo vệ"
+   },
+   "prompt": {
+    "en": "Match each failure to the safeguard that covers it.",
+    "vi": "Nối mỗi tình huống lỗi với biện pháp bảo vệ nó."
+   },
+   "left": [
+    {
+     "en": "The sink succeeded but the ack was lost",
+     "vi": "Đích ghi đã thành công nhưng mất xác nhận"
+    },
+    {
+     "en": "Two writers propose conflicting rewrites",
+     "vi": "Hai tiến trình đề xuất ghi lại xung đột nhau"
+    },
+    {
+     "en": "A deploy changes the state format",
+     "vi": "Bản triển khai đổi định dạng state"
+    },
+    {
+     "en": "A replay runs after a privacy erasure",
+     "vi": "Chạy lại dữ liệu sau khi đã xóa vì quyền riêng tư"
+    },
+    {
+     "en": "Input expired before recovery finished",
+     "vi": "Dữ liệu đầu vào hết hạn trước khi khôi phục xong"
+    }
+   ],
+   "right": [
+    {
+     "en": "Optimistic conflict detection and revalidation",
+     "vi": "Phát hiện xung đột lạc quan và kiểm tra lại"
+    },
+    {
+     "en": "An explicit state migration, or state rebuilt separately",
+     "vi": "Chuyển đổi state rõ ràng, hoặc dựng lại state riêng"
+    },
+    {
+     "en": "An erasure barrier that covers derived outputs",
+     "vi": "Rào chắn xóa bao phủ cả dữ liệu dẫn xuất"
+    },
+    {
+     "en": "A replay-safe write keyed by a stable operation id",
+     "vi": "Lệnh ghi an toàn khi chạy lại, theo id thao tác ổn định"
+    },
+    {
+     "en": "Retention sized for outage plus replay time",
+     "vi": "Thời hạn giữ đủ cho thời gian sự cố cộng thời gian chạy lại"
+    }
+   ]
+  },
+  {
+   "id": "de-match-governance",
+   "kind": "matching",
+   "level": "Senior",
+   "topic": "Governance",
+   "title": {
+    "en": "Governance records and their questions",
+    "vi": "Hồ sơ quản trị và câu hỏi của chúng"
+   },
+   "prompt": {
+    "en": "Match each governance record to the question it answers.",
+    "vi": "Nối mỗi hồ sơ quản trị với câu hỏi nó trả lời."
+   },
+   "left": [
+    {
+     "en": "Column lineage",
+     "vi": "Lineage theo cột"
+    },
+    {
+     "en": "Data contract",
+     "vi": "Data contract"
+    },
+    {
+     "en": "Access policy",
+     "vi": "Chính sách truy cập"
+    },
+    {
+     "en": "Erasure ledger",
+     "vi": "Sổ theo dõi việc xóa"
+    },
+    {
+     "en": "Owner and escalation record",
+     "vi": "Hồ sơ chủ sở hữu và leo thang"
+    }
+   ],
+   "right": [
+    {
+     "en": "Who may use which data, and for what?",
+     "vi": "Ai được dùng dữ liệu nào, cho mục đích gì?"
+    },
+    {
+     "en": "What schema, meaning and quality do both sides agree on?",
+     "vi": "Hai bên thống nhất schema, ý nghĩa và chất lượng nào?"
+    },
+    {
+     "en": "Which copies have verified deletions?",
+     "vi": "Những bản sao nào đã được xác nhận xóa?"
+    },
+    {
+     "en": "Which upstream fields can affect this field?",
+     "vi": "Những trường nào phía trước ảnh hưởng tới trường này?"
+    },
+    {
+     "en": "Who resolves incidents and approves breaking changes?",
+     "vi": "Ai xử lý sự cố và duyệt thay đổi gây vỡ?"
+    }
+   ]
+  },
+  {
+   "id": "de-order-daily-release",
+   "kind": "ordering",
+   "level": "Junior",
+   "topic": "Orchestration",
+   "title": {
+    "en": "Releasing a daily table",
+    "vi": "Phát hành một bảng hằng ngày"
+   },
+   "prompt": {
+    "en": "Put the steps of a daily batch release in order. Each step depends on the one before.",
+    "vi": "Sắp xếp các bước phát hành một batch hằng ngày theo thứ tự. Mỗi bước phụ thuộc bước trước."
+   },
+   "steps": [
+    {
+     "en": "Run completeness and key checks on the staged result",
+     "vi": "Chạy kiểm tra độ đầy đủ và khóa trên kết quả ở staging"
+    },
+    {
+     "en": "Atomically point consumers at the validated result",
+     "vi": "Chuyển người dùng sang kết quả đã kiểm tra một cách nguyên tử"
+    },
+    {
+     "en": "Build the output in a staging location for this run",
+     "vi": "Dựng kết quả ở một vùng staging riêng cho lần chạy này"
+    },
+    {
+     "en": "Fix the run's input interval and source version",
+     "vi": "Cố định khoảng dữ liệu đầu vào và phiên bản nguồn của lần chạy"
+    }
+   ]
+  },
+  {
+   "id": "de-order-bad-records",
+   "kind": "ordering",
+   "level": "Junior",
+   "topic": "Data quality",
+   "title": {
+    "en": "Recovering rejected records",
+    "vi": "Khôi phục bản ghi bị từ chối"
+   },
+   "prompt": {
+    "en": "A parser bug rejected records and the source cannot resend them. Order the recovery.",
+    "vi": "Một lỗi parser đã từ chối nhiều bản ghi và nguồn không gửi lại được. Sắp xếp các bước khôi phục."
+   },
+   "steps": [
+    {
+     "en": "Reparse exactly those raw payloads with the fixed parser into staging",
+     "vi": "Phân tích lại đúng những dữ liệu thô đó bằng parser đã sửa, vào staging"
+    },
+    {
+     "en": "Find the parser version and the retained raw delivery ids affected",
+     "vi": "Tìm phiên bản parser và id các lần nhận dữ liệu thô bị ảnh hưởng"
+    },
+    {
+     "en": "Reconcile recovered and still-invalid records against the chosen raw ids",
+     "vi": "Đối chiếu bản ghi đã khôi phục và bản ghi vẫn lỗi với các id thô đã chọn"
+    },
+    {
+     "en": "Publish the recovered records with their original event ids",
+     "vi": "Phát hành bản ghi đã khôi phục với event id gốc"
+    }
+   ]
+  },
+  {
+   "id": "de-order-cdc-bootstrap",
+   "kind": "ordering",
+   "level": "Junior",
+   "topic": "CDC",
+   "title": {
+    "en": "Starting a CDC pipeline",
+    "vi": "Khởi động một pipeline CDC"
+   },
+   "prompt": {
+    "en": "Order the first load of a table that will then follow the change log.",
+    "vi": "Sắp xếp lần nạp đầu tiên của một bảng mà sau đó sẽ theo dõi log thay đổi."
+   },
+   "steps": [
+    {
+     "en": "Apply the kept log changes after the position, in source order",
+     "vi": "Áp dụng các thay đổi đã giữ sau vị trí đó, theo thứ tự nguồn"
+    },
+    {
+     "en": "Validate the snapshot and publish it as the baseline",
+     "vi": "Kiểm tra snapshot và phát hành nó làm mốc ban đầu"
+    },
+    {
+     "en": "Load the snapshot while keeping log changes after that position",
+     "vi": "Nạp snapshot, đồng thời giữ lại thay đổi trong log sau vị trí đó"
+    },
+    {
+     "en": "Take a consistent snapshot and record the matching log position",
+     "vi": "Chụp snapshot nhất quán và ghi lại vị trí log tương ứng"
+    }
+   ]
+  },
+  {
+   "id": "de-order-scoped-backfill",
+   "kind": "ordering",
+   "level": "Middle",
+   "topic": "Backfills",
+   "title": {
+    "en": "A scoped historical repair",
+    "vi": "Sửa dữ liệu lịch sử trong phạm vi"
+   },
+   "prompt": {
+    "en": "Order a repair of past dates that must not disturb current production data.",
+    "vi": "Sắp xếp việc sửa dữ liệu các ngày cũ mà không được ảnh hưởng dữ liệu production hiện tại."
+   },
+   "steps": [
+    {
+     "en": "Atomically replace only the approved dates",
+     "vi": "Thay thế nguyên tử chỉ những ngày đã được duyệt"
+    },
+    {
+     "en": "Freeze the date range, source versions and code version",
+     "vi": "Chốt khoảng ngày, phiên bản nguồn và phiên bản code"
+    },
+    {
+     "en": "Build replacement partitions in an isolated staging target",
+     "vi": "Dựng các partition thay thế ở một đích staging riêng biệt"
+    },
+    {
+     "en": "Compare staged keys, totals and checks with independent controls",
+     "vi": "So khóa, tổng và các kiểm tra ở staging với số liệu kiểm soát độc lập"
+    },
+    {
+     "en": "Check downstream freshness and keep the old version for rollback",
+     "vi": "Kiểm tra độ tươi phía sau và giữ phiên bản cũ để rollback"
+    }
+   ]
+  },
+  {
+   "id": "de-order-rename-field",
+   "kind": "ordering",
+   "level": "Middle",
+   "topic": "Schema migration",
+   "title": {
+    "en": "Renaming a field without breaking anyone",
+    "vi": "Đổi tên một trường mà không làm hỏng ai"
+   },
+   "prompt": {
+    "en": "A required field must be renamed while old consumers are still running. Order the migration.",
+    "vi": "Một trường bắt buộc phải đổi tên trong khi các bên dùng cũ vẫn đang chạy. Sắp xếp việc chuyển đổi."
+   },
+   "steps": [
+    {
+     "en": "Move every registered consumer to the new field and verify",
+     "vi": "Chuyển mọi bên dùng đã đăng ký sang trường mới và kiểm chứng"
+    },
+    {
+     "en": "Drop the old field after the rollback window ends",
+     "vi": "Xóa trường cũ khi hết thời hạn rollback"
+    },
+    {
+     "en": "Write both fields, and backfill the new one with checks",
+     "vi": "Ghi cả hai trường, và backfill trường mới có kiểm tra"
+    },
+    {
+     "en": "Stop writing the old field once all consumers have moved",
+     "vi": "Ngừng ghi trường cũ khi mọi bên dùng đã chuyển"
+    },
+    {
+     "en": "Add the new field beside the old one, with the same meaning",
+     "vi": "Thêm trường mới bên cạnh trường cũ, cùng ý nghĩa"
+    }
+   ]
+  },
+  {
+   "id": "de-order-incident",
+   "kind": "ordering",
+   "level": "Middle",
+   "topic": "Incident response",
+   "title": {
+    "en": "A bad run is already visible",
+    "vi": "Một lần chạy lỗi đã hiển thị cho người dùng"
+   },
+   "prompt": {
+    "en": "A faulty incremental run is already published. Order the response.",
+    "vi": "Một lần chạy incremental bị lỗi đã được phát hành. Sắp xếp các bước xử lý."
+   },
+   "steps": [
+    {
+     "en": "Pause downstream publishing and keep the failed run's evidence",
+     "vi": "Tạm dừng phát hành phía sau và giữ lại dấu vết lần chạy lỗi"
+    },
+    {
+     "en": "Publish the repair and resume consumers with monitoring",
+     "vi": "Phát hành bản sửa và cho các bên dùng chạy lại, có giám sát"
+    },
+    {
+     "en": "Validate the repair against source controls for that scope",
+     "vi": "Kiểm tra bản sửa với số liệu kiểm soát của nguồn trong phạm vi đó"
+    },
+    {
+     "en": "Find the last good version and the exact keys or partitions affected",
+     "vi": "Tìm phiên bản tốt gần nhất và đúng các khóa hoặc partition bị ảnh hưởng"
+    },
+    {
+     "en": "Build a repaired result in staging from the retained input",
+     "vi": "Dựng kết quả đã sửa ở staging từ dữ liệu đầu vào còn giữ"
+    }
+   ]
+  },
+  {
+   "id": "de-order-scd2-rollover",
+   "kind": "ordering",
+   "level": "Middle",
+   "topic": "SCD2",
+   "title": {
+    "en": "Rolling over an SCD2 row",
+    "vi": "Chuyển phiên bản một dòng SCD2"
+   },
+   "prompt": {
+    "en": "A tracked attribute changes for one key at a known time. Order the update.",
+    "vi": "Một thuộc tính được theo dõi của một khóa thay đổi tại một thời điểm đã biết. Sắp xếp các bước cập nhật."
+   },
+   "steps": [
+    {
+     "en": "Stage the new version, starting at that same time",
+     "vi": "Chuẩn bị phiên bản mới, bắt đầu đúng thời điểm đó"
+    },
+    {
+     "en": "Commit the expiry and the insert together",
+     "vi": "Commit việc kết thúc phiên bản cũ và thêm phiên bản mới cùng lúc"
+    },
+    {
+     "en": "Check there is no overlap and exactly one current version",
+     "vi": "Kiểm tra không chồng lấn và có đúng một phiên bản hiện tại"
+    },
+    {
+     "en": "Read the current version and confirm this is a real tracked change",
+     "vi": "Đọc phiên bản hiện tại và xác nhận đây là thay đổi thật cần theo dõi"
+    },
+    {
+     "en": "Stage the old version, ending at the change time",
+     "vi": "Chuẩn bị phiên bản cũ, kết thúc tại thời điểm thay đổi"
+    }
+   ]
+  },
+  {
+   "id": "de-order-cursor",
+   "kind": "ordering",
+   "level": "Middle",
+   "topic": "Incremental loads",
+   "title": {
+    "en": "Moving an extraction cursor safely",
+    "vi": "Dịch con trỏ trích xuất an toàn"
+   },
+   "prompt": {
+    "en": "Order one incremental extraction run. A retry must reuse the same frozen range.",
+    "vi": "Sắp xếp một lần trích xuất incremental. Nếu chạy lại phải dùng đúng khoảng đã chốt."
+   },
+   "steps": [
+    {
+     "en": "Extract and transform exactly that range into staging",
+     "vi": "Trích và biến đổi đúng khoảng đó vào staging"
+    },
+    {
+     "en": "Advance the success cursor only after that succeeds",
+     "vi": "Chỉ dịch con trỏ thành công sau khi bước trên thành công"
+    },
+    {
+     "en": "Publish the changes with replay-safe writes and validate",
+     "vi": "Phát hành thay đổi bằng lệnh ghi an toàn khi chạy lại và kiểm tra"
+    },
+    {
+     "en": "Read the last cursor that was successfully published",
+     "vi": "Đọc con trỏ gần nhất đã phát hành thành công"
+    },
+    {
+     "en": "Freeze an upper cursor and record the intended range",
+     "vi": "Chốt con trỏ trên và ghi lại khoảng dự định"
+    }
+   ]
+  },
+  {
+   "id": "de-order-orphan-cleanup",
+   "kind": "ordering",
+   "level": "Senior",
+   "topic": "Table formats",
+   "title": {
+    "en": "Cleaning up orphan files safely",
+    "vi": "Dọn file mồ côi an toàn"
+   },
+   "prompt": {
+    "en": "Order a storage cleanup that must not race active writers or protected history.",
+    "vi": "Sắp xếp việc dọn dung lượng mà không được tranh chấp với tiến trình đang ghi hay lịch sử được bảo vệ."
+   },
+   "steps": [
+    {
+     "en": "Dry-run orphan detection through the table format, with normalised paths",
+     "vi": "Chạy thử việc tìm file mồ côi qua định dạng bảng, với đường dẫn đã chuẩn hóa"
+    },
+    {
+     "en": "Review the candidates against current metadata and writer evidence",
+     "vi": "Rà soát danh sách ứng viên với metadata hiện tại và dấu vết của tiến trình ghi"
+    },
+    {
+     "en": "Delete only the confirmed orphans and record the outcome",
+     "vi": "Chỉ xóa những file mồ côi đã xác nhận và ghi lại kết quả"
+    },
+    {
+     "en": "Choose a cutoff older than any in-flight work and protection window",
+     "vi": "Chọn mốc cắt cũ hơn mọi công việc đang chạy và mọi thời hạn bảo vệ"
+    },
+    {
+     "en": "List active writers, their longest write time and protected snapshots",
+     "vi": "Liệt kê tiến trình đang ghi, thời gian ghi dài nhất và các snapshot được bảo vệ"
+    }
+   ]
+  },
+  {
+   "id": "de-order-stateful-upgrade",
+   "kind": "ordering",
+   "level": "Senior",
+   "topic": "Streaming migration",
+   "title": {
+    "en": "Upgrading a stateful streaming job",
+    "vi": "Nâng cấp một job streaming có state"
+   },
+   "prompt": {
+    "en": "Replace a stateful job with a compatible new version. Order the steps.",
+    "vi": "Thay một job có state bằng phiên bản mới tương thích. Sắp xếp các bước."
+   },
+   "steps": [
+    {
+     "en": "Check restored state, source progress and output before switching consumers",
+     "vi": "Kiểm tra state đã khôi phục, tiến độ nguồn và đầu ra trước khi chuyển người dùng"
+    },
+    {
+     "en": "Retire the old deployment after the rollback window",
+     "vi": "Gỡ bản triển khai cũ khi hết thời hạn rollback"
+    },
+    {
+     "en": "Stop the old job at a savepoint, so no two jobs write the sink",
+     "vi": "Dừng job cũ tại một savepoint, để không có hai job cùng ghi vào đích"
+    },
+    {
+     "en": "Rehearse a restore to check state and operator compatibility",
+     "vi": "Diễn tập khôi phục để kiểm tra state và toán tử có tương thích"
+    },
+    {
+     "en": "Start the new version from that savepoint with the same safe sink",
+     "vi": "Khởi động phiên bản mới từ savepoint đó với cùng cơ chế ghi an toàn"
+    }
+   ]
+  },
+  {
+   "id": "de-stream-event-day",
+   "kind": "streaming",
+   "level": "Junior",
+   "topic": "Event time",
+   "title": {
+    "en": "Count by the day it happened",
+    "vi": "Đếm theo ngày sự kiện xảy ra"
+   },
+   "prompt": {
+    "en": "Parcel scans arrive in micro-batches, some of them late. Each row is `[event_id, event_at]`, where `event_at` is an ISO time such as \"2026-01-11T23:59Z\".\n\nCount scans by the **day they happened** (the date part of `event_at`), not by the batch that delivered them. Return, for each batch, the whole count table after that batch: `[[day, count], ...]` sorted by day. Every row counts; there is no deduplication.",
+    "vi": "Các lượt quét kiện hàng đến theo từng micro-batch, có lượt đến trễ. Mỗi dòng là `[event_id, event_at]`, trong đó `event_at` là thời điểm ISO như \"2026-01-11T23:59Z\".\n\nĐếm số lượt quét theo **ngày chúng xảy ra** (phần ngày của `event_at`), không theo batch đã mang chúng tới. Với mỗi batch, trả về toàn bộ bảng đếm sau batch đó: `[[day, count], ...]` sắp theo ngày. Dòng nào cũng được đếm; không loại trùng."
+   },
+   "function": {
+    "name": "count_by_event_day",
+    "params": [
+     "batches"
+    ],
+    "signature": "def count_by_event_day(batches: list[list[list[str]]]) -> list[list[list]]:"
+   },
+   "starter": "def count_by_event_day(batches: list[list[list[str]]]) -> list[list[list]]:\n    # TODO: return one output table per batch\n    return []\n",
+   "examples": [
+    {
+     "args": {
+      "batches": "[[['p1', '2026-01-11T23:59Z'], ['p2', '2026-01-12T00:01Z']], [['p3', '2026-01-11T23:58Z']]]"
+     },
+     "expected": "[[['2026-01-11', 1], ['2026-01-12', 1]], [['2026-01-11', 2], ['2026-01-12', 1]]]"
+    },
+    {
+     "args": {
+      "batches": "[[['a', '2026-03-01T10:00Z']], [], [['b', '2026-03-01T12:00Z']]]"
+     },
+     "expected": "[[['2026-03-01', 1]], [['2026-03-01', 1]], [['2026-03-01', 2]]]"
+    },
+    {
+     "args": {
+      "batches": "[[['a', '2026-03-02T08:00Z'], ['b', '2026-02-28T23:59Z']], [['c', '2026-03-01T00:00Z']]]"
+     },
+     "expected": "[[['2026-02-28', 1], ['2026-03-02', 1]], [['2026-02-28', 1], ['2026-03-01', 1], ['2026-03-02', 1]]]"
+    }
+   ],
+   "hints": {
+    "en": [
+     "The day comes from the event itself: `event_at[:10]`.",
+     "Keep one running count per day across batches."
+    ],
+    "vi": [
+     "Ngày lấy từ chính sự kiện: `event_at[:10]`.",
+     "Giữ một bộ đếm cho mỗi ngày, tích lũy qua các batch."
+    ]
+   }
+  },
+  {
+   "id": "de-stream-tumbling",
+   "kind": "streaming",
+   "level": "Junior",
+   "topic": "Windowing",
+   "title": {
+    "en": "Five-minute tumbling windows",
+    "vi": "Cửa sổ trượt rời năm phút"
+   },
+   "prompt": {
+    "en": "Each row is `[event_id, event_at, value]` with `event_at` as \"HH:MM:SS\". Sum the values in five-minute tumbling windows anchored at midnight: a window covers `[start, start + 5 min)`, so 10:04:59 belongs to 10:00 and 10:05:00 to 10:05.\n\nReturn, after each batch, every window seen so far: `[[start, end, total], ...]` with start and end as \"HH:MM\", sorted by start. Windows never close here.",
+    "vi": "Mỗi dòng là `[event_id, event_at, value]` với `event_at` dạng \"HH:MM:SS\". Cộng giá trị theo các cửa sổ năm phút không chồng nhau, tính từ nửa đêm: một cửa sổ là `[start, start + 5 phút)`, nên 10:04:59 thuộc 10:00 còn 10:05:00 thuộc 10:05.\n\nSau mỗi batch, trả về mọi cửa sổ đã thấy: `[[start, end, total], ...]` với start và end dạng \"HH:MM\", sắp theo start. Ở bài này cửa sổ không bao giờ đóng."
+   },
+   "function": {
+    "name": "tumbling_totals",
+    "params": [
+     "batches"
+    ],
+    "signature": "def tumbling_totals(batches: list[list[list]]) -> list[list[list]]:"
+   },
+   "starter": "def tumbling_totals(batches: list[list[list]]) -> list[list[list]]:\n    # TODO: return one output table per batch\n    return []\n",
+   "examples": [
+    {
+     "args": {
+      "batches": "[[['s1', '10:04:59', 2], ['s2', '10:05:00', 7]], [['s3', '10:00:00', 3]]]"
+     },
+     "expected": "[[['10:00', '10:05', 2], ['10:05', '10:10', 7]], [['10:00', '10:05', 5], ['10:05', '10:10', 7]]]"
+    },
+    {
+     "args": {
+      "batches": "[[['a', '09:59:59', 1], ['b', '10:00:00', 1]]]"
+     },
+     "expected": "[[['09:55', '10:00', 1], ['10:00', '10:05', 1]]]"
+    },
+    {
+     "args": {
+      "batches": "[[['a', '10:14:00', 5]], [['b', '10:10:30', -2], ['c', '10:15:00', 4]]]"
+     },
+     "expected": "[[['10:10', '10:15', 5]], [['10:10', '10:15', 3], ['10:15', '10:20', 4]]]"
+    }
+   ],
+   "hints": {
+    "en": [
+     "The window's start is the minute of day rounded down to a multiple of 5.",
+     "Seconds never move a row into the next window; only the minute counts."
+    ],
+    "vi": [
+     "Điểm bắt đầu cửa sổ là số phút trong ngày làm tròn xuống bội của 5.",
+     "Giây không bao giờ đẩy một dòng sang cửa sổ sau; chỉ phút mới quyết định."
+    ]
+   }
+  },
+  {
+   "id": "de-stream-sliding",
+   "kind": "streaming",
+   "level": "Junior",
+   "topic": "Windowing",
+   "title": {
+    "en": "Sliding windows: one row, two windows",
+    "vi": "Cửa sổ trượt: một dòng, hai cửa sổ"
+   },
+   "prompt": {
+    "en": "Each row is `[event_id, event_at, value]` with `event_at` as \"HH:MM\". Windows are ten minutes long and start every five minutes from midnight: `[00:00, 00:10)`, `[00:05, 00:15)`, and so on. A row adds its value to **every** window that contains it.\n\nReturn, after each batch, `[[start, total], ...]` for every window that has received a row, sorted by start (\"HH:MM\").",
+    "vi": "Mỗi dòng là `[event_id, event_at, value]` với `event_at` dạng \"HH:MM\". Cửa sổ dài mười phút và cứ năm phút lại bắt đầu một cửa sổ mới, tính từ nửa đêm: `[00:00, 00:10)`, `[00:05, 00:15)`, v.v. Một dòng cộng giá trị vào **mọi** cửa sổ chứa nó.\n\nSau mỗi batch, trả về `[[start, total], ...]` cho mọi cửa sổ đã nhận ít nhất một dòng, sắp theo start (\"HH:MM\")."
+   },
+   "function": {
+    "name": "sliding_totals",
+    "params": [
+     "batches"
+    ],
+    "signature": "def sliding_totals(batches: list[list[list]]) -> list[list[list]]:"
+   },
+   "starter": "def sliding_totals(batches: list[list[list]]) -> list[list[list]]:\n    # TODO: return one output table per batch\n    return []\n",
+   "examples": [
+    {
+     "args": {
+      "batches": "[[['r1', '10:07', 4]], [['r2', '10:10', 6]]]"
+     },
+     "expected": "[[['10:00', 4], ['10:05', 4]], [['10:00', 4], ['10:05', 10], ['10:10', 6]]]"
+    },
+    {
+     "args": {
+      "batches": "[[['a', '00:02', 3]]]"
+     },
+     "expected": "[[['00:00', 3]]]"
+    },
+    {
+     "args": {
+      "batches": "[[['a', '10:05', 1], ['b', '10:09', 2]], [['c', '10:14', 5]]]"
+     },
+     "expected": "[[['10:00', 3], ['10:05', 3]], [['10:00', 3], ['10:05', 8], ['10:10', 5]]]"
+    }
+   ],
+   "hints": {
+    "en": [
+     "A time t is in the window starting at s when s <= t < s + 10.",
+     "Only two starts can qualify: t rounded down to a multiple of 5, and five minutes before that (if not before midnight)."
+    ],
+    "vi": [
+     "Thời điểm t nằm trong cửa sổ bắt đầu ở s khi s <= t < s + 10.",
+     "Chỉ có hai điểm bắt đầu thỏa: t làm tròn xuống bội của 5, và năm phút trước đó (nếu không trước nửa đêm)."
+    ]
+   }
+  },
+  {
+   "id": "de-stream-first-wins",
+   "kind": "streaming",
+   "level": "Junior",
+   "topic": "Deduplication",
+   "title": {
+    "en": "The first copy wins",
+    "vi": "Bản đầu tiên được giữ"
+   },
+   "prompt": {
+    "en": "A producer retries, so the same `event_id` can arrive again, even with a different value. Each row is `[event_id, event_at, value]`. Keep the **first** row that arrived for each id and ignore every later one, in this batch or any later batch.\n\nReturn, after each batch, `[[event_id, value], ...]` sorted by event_id.",
+    "vi": "Bên gửi có retry, nên cùng một `event_id` có thể đến lại, thậm chí với giá trị khác. Mỗi dòng là `[event_id, event_at, value]`. Giữ dòng **đầu tiên** đến của mỗi id và bỏ qua mọi dòng sau, dù trong cùng batch hay ở batch sau.\n\nSau mỗi batch, trả về `[[event_id, value], ...]` sắp theo event_id."
+   },
+   "function": {
+    "name": "first_copy_wins",
+    "params": [
+     "batches"
+    ],
+    "signature": "def first_copy_wins(batches: list[list[list]]) -> list[list[list]]:"
+   },
+   "starter": "def first_copy_wins(batches: list[list[list]]) -> list[list[list]]:\n    # TODO: return one output table per batch\n    return []\n",
+   "examples": [
+    {
+     "args": {
+      "batches": "[[['n1', '10:01', 8], ['n1', '10:01', 80]], [['n2', '10:02', 5], ['n1', '10:01', 8]]]"
+     },
+     "expected": "[[['n1', 8]], [['n1', 8], ['n2', 5]]]"
+    },
+    {
+     "args": {
+      "batches": "[[['a', '10:00', 1]], [['a', '10:00', 2]], [['a', '10:00', 3]]]"
+     },
+     "expected": "[[['a', 1]], [['a', 1]], [['a', 1]]]"
+    },
+    {
+     "args": {
+      "batches": "[[['b', '10:00', 2], ['a', '10:01', 1]]]"
+     },
+     "expected": "[[['a', 1], ['b', 2]]]"
+    }
+   ],
+   "hints": {
+    "en": [
+     "Remember every id you have accepted; check before you accept.",
+     "The state lives across batches, not only within one."
+    ],
+    "vi": [
+     "Ghi nhớ mọi id đã nhận; kiểm tra trước khi nhận.",
+     "State tồn tại xuyên suốt các batch, không chỉ trong một batch."
+    ]
+   }
+  },
+  {
+   "id": "de-stream-running-count",
+   "kind": "streaming",
+   "level": "Junior",
+   "topic": "Stateful aggregation",
+   "title": {
+    "en": "A count that carries over",
+    "vi": "Bộ đếm được mang sang batch sau"
+   },
+   "prompt": {
+    "en": "Each row is `[event_id, route_id, event_at]`. Count pings per route. Every batch adds to the counts so far; it never replaces them.\n\nReturn, after each batch, `[[route_id, count], ...]` sorted by route_id.",
+    "vi": "Mỗi dòng là `[event_id, route_id, event_at]`. Đếm số ping theo từng tuyến. Mỗi batch cộng thêm vào số đếm hiện có, không bao giờ thay thế chúng.\n\nSau mỗi batch, trả về `[[route_id, count], ...]` sắp theo route_id."
+   },
+   "function": {
+    "name": "route_counts",
+    "params": [
+     "batches"
+    ],
+    "signature": "def route_counts(batches: list[list[list[str]]]) -> list[list[list]]:"
+   },
+   "starter": "def route_counts(batches: list[list[list[str]]]) -> list[list[list]]:\n    # TODO: return one output table per batch\n    return []\n",
+   "examples": [
+    {
+     "args": {
+      "batches": "[[['x1', 'R', '10:01'], ['x2', 'R', '10:02']], [['x3', 'S', '10:03'], ['x4', 'R', '10:04']]]"
+     },
+     "expected": "[[['R', 2]], [['R', 3], ['S', 1]]]"
+    },
+    {
+     "args": {
+      "batches": "[[], [['a', 'Q', '10:00']]]"
+     },
+     "expected": "[[], [['Q', 1]]]"
+    },
+    {
+     "args": {
+      "batches": "[[['a', 'B', '10:00'], ['b', 'A', '10:00']]]"
+     },
+     "expected": "[[['A', 1], ['B', 1]]]"
+    }
+   ],
+   "hints": {
+    "en": [
+     "Keep the dictionary outside the batch loop.",
+     "An empty batch still returns the table as it is."
+    ],
+    "vi": [
+     "Đặt dictionary bên ngoài vòng lặp batch.",
+     "Batch rỗng vẫn trả về bảng như hiện có."
+    ]
+   }
+  },
+  {
+   "id": "de-stream-lookup-enrich",
+   "kind": "streaming",
+   "level": "Junior",
+   "topic": "Stream-table joins",
+   "title": {
+    "en": "Enriching with a fixed lookup",
+    "vi": "Bổ sung thông tin từ bảng tra cố định"
+   },
+   "prompt": {
+    "en": "`depots` maps depot_id to region and never changes. Each scan row is `[event_id, depot_id, event_at]`. Attach each scan's region; a scan whose depot is unknown keeps `None` (a left join, not an inner one).\n\nReturn, after each batch, every scan so far as `[[event_id, region], ...]` sorted by event_id.",
+    "vi": "`depots` ánh xạ depot_id sang vùng và không bao giờ thay đổi. Mỗi dòng quét là `[event_id, depot_id, event_at]`. Gắn vùng cho từng lượt quét; lượt quét có kho không xác định thì giữ `None` (left join, không phải inner join).\n\nSau mỗi batch, trả về mọi lượt quét đến lúc đó dạng `[[event_id, region], ...]` sắp theo event_id."
+   },
+   "function": {
+    "name": "enrich_scans",
+    "params": [
+     "depots",
+     "batches"
+    ],
+    "signature": "def enrich_scans(depots: dict[str, str], batches: list[list[list[str]]]) -> list[list[list]]:"
+   },
+   "starter": "def enrich_scans(depots: dict[str, str], batches: list[list[list[str]]]) -> list[list[list]]:\n    # TODO: return one output table per batch\n    return []\n",
+   "examples": [
+    {
+     "args": {
+      "depots": "{'d1': 'North'}",
+      "batches": "[[['a', 'd1', '10:01'], ['b', 'd9', '10:02']], [['c', 'd1', '10:03']]]"
+     },
+     "expected": "[[['a', 'North'], ['b', None]], [['a', 'North'], ['b', None], ['c', 'North']]]"
+    },
+    {
+     "args": {
+      "depots": "{}",
+      "batches": "[[['a', 'd1', '10:00']]]"
+     },
+     "expected": "[[['a', None]]]"
+    },
+    {
+     "args": {
+      "depots": "{'d1': 'North', 'd2': 'South'}",
+      "batches": "[[['b', 'd2', '10:00']], [['a', 'd1', '10:01']]]"
+     },
+     "expected": "[[['b', 'South']], [['a', 'North'], ['b', 'South']]]"
+    }
+   ],
+   "hints": {
+    "en": [
+     "`dict.get` returns None for a missing key.",
+     "The output is every scan so far, not only the new ones."
+    ],
+    "vi": [
+     "`dict.get` trả về None khi không có khóa.",
+     "Kết quả là mọi lượt quét đến lúc đó, không chỉ lượt mới."
+    ]
+   }
+  },
+  {
+   "id": "de-stream-processing-time",
+   "kind": "streaming",
+   "level": "Junior",
+   "topic": "Processing time",
+   "title": {
+    "en": "Windows by processing time",
+    "vi": "Cửa sổ theo thời điểm xử lý"
+   },
+   "prompt": {
+    "en": "Each row is `[event_id, event_at, processed_at]` (both \"HH:MM\"). Count rows in five-minute windows by **processed_at**, anchored at midnight, ignoring event_at.\n\nReturn, after each batch, `[[window_start, count], ...]` sorted by window_start (\"HH:MM\"). (Compare with event-time windows: a replay would land in different windows here.)",
+    "vi": "Mỗi dòng là `[event_id, event_at, processed_at]` (đều dạng \"HH:MM\"). Đếm số dòng theo cửa sổ năm phút của **processed_at**, tính từ nửa đêm, bỏ qua event_at.\n\nSau mỗi batch, trả về `[[window_start, count], ...]` sắp theo window_start (\"HH:MM\"). (So với cửa sổ theo event time: chạy lại dữ liệu sẽ rơi vào cửa sổ khác ở đây.)"
+   },
+   "function": {
+    "name": "processing_time_counts",
+    "params": [
+     "batches"
+    ],
+    "signature": "def processing_time_counts(batches: list[list[list[str]]]) -> list[list[list]]:"
+   },
+   "starter": "def processing_time_counts(batches: list[list[list[str]]]) -> list[list[list]]:\n    # TODO: return one output table per batch\n    return []\n",
+   "examples": [
+    {
+     "args": {
+      "batches": "[[['a', '10:01', '10:06'], ['b', '10:06', '10:06']], [['c', '10:02', '10:11']]]"
+     },
+     "expected": "[[['10:05', 2]], [['10:05', 2], ['10:10', 1]]]"
+    },
+    {
+     "args": {
+      "batches": "[[['a', '09:00', '10:04']]]"
+     },
+     "expected": "[[['10:00', 1]]]"
+    },
+    {
+     "args": {
+      "batches": "[[['a', '10:00', '10:00']], [['a', '10:00', '10:20']]]"
+     },
+     "expected": "[[['10:00', 1]], [['10:00', 1], ['10:20', 1]]]"
+    }
+   ],
+   "hints": {
+    "en": [
+     "Use processed_at for the window; event_at plays no part.",
+     "The window start is the minute rounded down to a multiple of 5."
+    ],
+    "vi": [
+     "Dùng processed_at để chọn cửa sổ; event_at không tham gia.",
+     "Điểm bắt đầu cửa sổ là phút làm tròn xuống bội của 5."
+    ]
+   }
+  },
+  {
+   "id": "de-stream-apply-cdc",
+   "kind": "streaming",
+   "level": "Junior",
+   "topic": "CDC",
+   "title": {
+    "en": "Applying inserts, updates and deletes",
+    "vi": "Áp dụng insert, update và delete"
+   },
+   "prompt": {
+    "en": "Each change is `[entity_id, op, label]`, where op is \"I\" (insert), \"U\" (update) or \"D\" (delete; its label is `None`). Each I or U carries the full new label. Apply changes in arrival order to a target that starts empty.\n\nReturn, after each batch, the target as `[[entity_id, label], ...]` sorted by entity_id.",
+    "vi": "Mỗi thay đổi là `[entity_id, op, label]`, với op là \"I\" (insert), \"U\" (update) hoặc \"D\" (delete; label là `None`). Mỗi I hoặc U mang nhãn mới đầy đủ. Áp dụng thay đổi theo thứ tự đến vào một bảng đích ban đầu rỗng.\n\nSau mỗi batch, trả về bảng đích dạng `[[entity_id, label], ...]` sắp theo entity_id."
+   },
+   "function": {
+    "name": "apply_changes",
+    "params": [
+     "batches"
+    ],
+    "signature": "def apply_changes(batches: list[list[list]]) -> list[list[list]]:"
+   },
+   "starter": "def apply_changes(batches: list[list[list]]) -> list[list[list]]:\n    # TODO: return one output table per batch\n    return []\n",
+   "examples": [
+    {
+     "args": {
+      "batches": "[[['v1', 'I', 'blue'], ['v2', 'I', 'green']], [['v1', 'U', 'red'], ['v2', 'D', None]]]"
+     },
+     "expected": "[[['v1', 'blue'], ['v2', 'green']], [['v1', 'red']]]"
+    },
+    {
+     "args": {
+      "batches": "[[['a', 'I', 'x'], ['a', 'D', None], ['a', 'I', 'y']]]"
+     },
+     "expected": "[[['a', 'y']]]"
+    },
+    {
+     "args": {
+      "batches": "[[['a', 'D', None]], [['b', 'I', 'z']]]"
+     },
+     "expected": "[[], [['b', 'z']]]"
+    }
+   ],
+   "hints": {
+    "en": [
+     "A delete removes the key; deleting a missing key is not an error.",
+     "Order matters: apply each change in the order it arrived."
+    ],
+    "vi": [
+     "Delete xóa khóa; xóa một khóa không tồn tại không phải lỗi.",
+     "Thứ tự quan trọng: áp dụng từng thay đổi theo thứ tự đến."
+    ]
+   }
+  },
+  {
+   "id": "de-stream-update-mode",
+   "kind": "streaming",
+   "level": "Junior",
+   "topic": "Output modes",
+   "title": {
+    "en": "Only the rows that changed",
+    "vi": "Chỉ những dòng đã thay đổi"
+   },
+   "prompt": {
+    "en": "Each row is `[event_id, lane, event_at]`. Keep a running count per lane, but after each batch return **only the lanes this batch touched**, with their new totals (update output mode): `[[lane, count], ...]` sorted by lane. A batch with no rows returns `[]`.",
+    "vi": "Mỗi dòng là `[event_id, lane, event_at]`. Giữ số đếm tích lũy cho từng làn, nhưng sau mỗi batch chỉ trả về **những làn mà batch đó chạm tới**, với tổng mới của chúng (output mode update): `[[lane, count], ...]` sắp theo lane. Batch không có dòng nào trả về `[]`."
+   },
+   "function": {
+    "name": "changed_lanes",
+    "params": [
+     "batches"
+    ],
+    "signature": "def changed_lanes(batches: list[list[list[str]]]) -> list[list[list]]:"
+   },
+   "starter": "def changed_lanes(batches: list[list[list[str]]]) -> list[list[list]]:\n    # TODO: return one output table per batch\n    return []\n",
+   "examples": [
+    {
+     "args": {
+      "batches": "[[['a', 'L1', '10:01'], ['b', 'L2', '10:01']], [['c', 'L1', '10:02']]]"
+     },
+     "expected": "[[['L1', 1], ['L2', 1]], [['L1', 2]]]"
+    },
+    {
+     "args": {
+      "batches": "[[], [['a', 'L3', '10:00']], []]"
+     },
+     "expected": "[[], [['L3', 1]], []]"
+    },
+    {
+     "args": {
+      "batches": "[[['a', 'L1', '10:00'], ['b', 'L1', '10:01']]]"
+     },
+     "expected": "[[['L1', 2]]]"
+    }
+   ],
+   "hints": {
+    "en": [
+     "The totals are cumulative; the list of lanes is per batch.",
+     "Collect the lanes a batch touched in a set."
+    ],
+    "vi": [
+     "Tổng là tích lũy; danh sách làn thì tính theo từng batch.",
+     "Gom các làn mà batch chạm tới vào một set."
+    ]
+   }
+  },
+  {
+   "id": "de-stream-offset-replay",
+   "kind": "streaming",
+   "level": "Junior",
+   "topic": "Replay",
+   "title": {
+    "en": "Skipping replayed offsets",
+    "vi": "Bỏ qua offset đã xử lý"
+   },
+   "prompt": {
+    "en": "After a restart a source resends records. Each row is `[partition, offset, event_id]`. Per partition, apply a record only if its offset is **greater** than the largest offset already applied for that partition; offsets of different partitions are unrelated.\n\nReturn, after each batch, the applied event ids so far, sorted: `[event_id, ...]`.",
+    "vi": "Sau khi khởi động lại, nguồn gửi lại các bản ghi. Mỗi dòng là `[partition, offset, event_id]`. Với mỗi partition, chỉ áp dụng bản ghi nếu offset **lớn hơn** offset lớn nhất đã áp dụng của partition đó; offset của các partition khác nhau không liên quan nhau.\n\nSau mỗi batch, trả về các event id đã áp dụng, sắp xếp: `[event_id, ...]`."
+   },
+   "function": {
+    "name": "skip_replayed",
+    "params": [
+     "batches"
+    ],
+    "signature": "def skip_replayed(batches: list[list[list]]) -> list[list[str]]:"
+   },
+   "starter": "def skip_replayed(batches: list[list[list]]) -> list[list[str]]:\n    # TODO: return one output table per batch\n    return []\n",
+   "examples": [
+    {
+     "args": {
+      "batches": "[[[0, 0, 'a'], [1, 0, 'b']], [[0, 0, 'a'], [0, 1, 'c']]]"
+     },
+     "expected": "[['a', 'b'], ['a', 'b', 'c']]"
+    },
+    {
+     "args": {
+      "batches": "[[[0, 5, 'x']], [[0, 5, 'x'], [0, 4, 'w'], [0, 6, 'y']]]"
+     },
+     "expected": "[['x'], ['x', 'y']]"
+    },
+    {
+     "args": {
+      "batches": "[[[2, 0, 'a'], [3, 0, 'b']]]"
+     },
+     "expected": "[['a', 'b']]"
+    }
+   ],
+   "hints": {
+    "en": [
+     "Keep the highest applied offset per partition, starting below 0.",
+     "A replay has an offset you already passed."
+    ],
+    "vi": [
+     "Giữ offset lớn nhất đã áp dụng cho mỗi partition, bắt đầu dưới 0.",
+     "Bản gửi lại có offset bạn đã đi qua."
+    ]
+   }
+  },
+  {
+   "id": "de-stream-watermark-admit",
+   "kind": "streaming",
+   "level": "Middle",
+   "topic": "Watermarks",
+   "title": {
+    "en": "A watermark from the previous batch",
+    "vi": "Watermark của batch trước"
+   },
+   "prompt": {
+    "en": "Each row is `[event_id, event_at]` (\"HH:MM\"). The watermark W starts unset. For each batch: accept a row only if W is unset or `event_at > W`, using the W the batch started with; then, after the batch, set W to (the latest accepted event_at so far) minus 2 minutes.\n\nReturn, after each batch, all accepted event ids so far, sorted: `[event_id, ...]`.",
+    "vi": "Mỗi dòng là `[event_id, event_at]` (\"HH:MM\"). Watermark W ban đầu chưa có. Với mỗi batch: chỉ nhận dòng nếu W chưa có hoặc `event_at > W`, dùng W lúc batch bắt đầu; sau batch, đặt W bằng (event_at lớn nhất đã nhận đến lúc đó) trừ 2 phút.\n\nSau mỗi batch, trả về mọi event id đã nhận, sắp xếp: `[event_id, ...]`."
+   },
+   "function": {
+    "name": "admit_by_watermark",
+    "params": [
+     "batches"
+    ],
+    "signature": "def admit_by_watermark(batches: list[list[list[str]]]) -> list[list[str]]:"
+   },
+   "starter": "def admit_by_watermark(batches: list[list[list[str]]]) -> list[list[str]]:\n    # TODO: return one output table per batch\n    return []\n",
+   "examples": [
+    {
+     "args": {
+      "batches": "[[['a', '10:04'], ['b', '10:08']], [['c', '10:05'], ['d', '10:06'], ['e', '10:12']], [['f', '10:09']]]"
+     },
+     "expected": "[['a', 'b'], ['a', 'b', 'e'], ['a', 'b', 'e']]"
+    },
+    {
+     "args": {
+      "batches": "[[['a', '10:00']], [['b', '09:58'], ['c', '09:59']]]"
+     },
+     "expected": "[['a'], ['a', 'c']]"
+    },
+    {
+     "args": {
+      "batches": "[[], [['a', '08:00']], [['b', '07:59']]]"
+     },
+     "expected": "[[], ['a'], ['a', 'b']]"
+    }
+   ],
+   "hints": {
+    "en": [
+     "Use the watermark the batch started with for every row of that batch.",
+     "A row at exactly the watermark is not later than it, so it is dropped."
+    ],
+    "vi": [
+     "Dùng watermark lúc batch bắt đầu cho mọi dòng của batch đó.",
+     "Dòng đúng bằng watermark không muộn hơn nó, nên bị bỏ."
+    ]
+   }
+  },
+  {
+   "id": "de-stream-finalized-windows",
+   "kind": "streaming",
+   "level": "Middle",
+   "topic": "Window finalization",
+   "title": {
+    "en": "Emit a window once it is final",
+    "vi": "Chỉ phát cửa sổ khi đã chốt"
+   },
+   "prompt": {
+    "en": "Each batch is `{\"rows\": [[event_id, event_at, value], ...], \"watermark\": \"HH:MM\"}`. Sum values in five-minute windows `[start, start + 5)`. A row for a window that is already closed is discarded. After a batch's rows, close every open window whose end is at or before the batch's watermark; a closed window's total is final.\n\nReturn, after each batch, all final windows so far: `[[start, total], ...]` sorted by start (\"HH:MM\"). Open windows are not shown (append mode).",
+    "vi": "Mỗi batch là `{\"rows\": [[event_id, event_at, value], ...], \"watermark\": \"HH:MM\"}`. Cộng giá trị theo cửa sổ năm phút `[start, start + 5)`. Dòng thuộc cửa sổ đã đóng thì bị bỏ. Sau các dòng của batch, đóng mọi cửa sổ đang mở có điểm kết thúc không muộn hơn watermark của batch; tổng của cửa sổ đã đóng là kết quả cuối.\n\nSau mỗi batch, trả về mọi cửa sổ đã chốt: `[[start, total], ...]` sắp theo start (\"HH:MM\"). Cửa sổ đang mở không hiện ra (append mode)."
+   },
+   "function": {
+    "name": "finalized_windows",
+    "params": [
+     "batches"
+    ],
+    "signature": "def finalized_windows(batches: list[dict]) -> list[list[list]]:"
+   },
+   "starter": "def finalized_windows(batches: list[dict]) -> list[list[list]]:\n    # TODO: return one output table per batch\n    return []\n",
+   "examples": [
+    {
+     "args": {
+      "batches": "[{'rows': [['a', '10:01', 4], ['b', '10:04', 6]], 'watermark': '10:04'}, {'rows': [['c', '10:03', 2]], 'watermark': '10:05'}, {'rows': [['d', '10:02', 9]], 'watermark': '10:10'}]"
+     },
+     "expected": "[[], [['10:00', 12]], [['10:00', 12]]]"
+    },
+    {
+     "args": {
+      "batches": "[{'rows': [['a', '10:00', 1], ['b', '10:06', 2]], 'watermark': '10:20'}]"
+     },
+     "expected": "[[['10:00', 1], ['10:05', 2]]]"
+    },
+    {
+     "args": {
+      "batches": "[{'rows': [['a', '10:07', 3]], 'watermark': '10:09'}, {'rows': [['b', '10:08', 4]], 'watermark': '10:10'}]"
+     },
+     "expected": "[[], [['10:05', 7]]]"
+    }
+   ],
+   "hints": {
+    "en": [
+     "Keep open sums and final totals apart.",
+     "Close a window when start + 5 <= watermark, after the batch's rows."
+    ],
+    "vi": [
+     "Giữ riêng tổng đang mở và tổng đã chốt.",
+     "Đóng cửa sổ khi start + 5 <= watermark, sau các dòng của batch."
+    ]
+   }
+  },
+  {
+   "id": "de-stream-session-merge",
+   "kind": "streaming",
+   "level": "Middle",
+   "topic": "Sessions",
+   "title": {
+    "en": "A late event joins two sessions",
+    "vi": "Sự kiện trễ nối hai phiên"
+   },
+   "prompt": {
+    "en": "Each row is `[event_id, user_id, event_at]` (\"HH:MM\"). Every event opens an interval `[event_at, event_at + 5 min)`. A user's sessions are their intervals merged where they overlap **or touch**; a session counts its events.\n\nReturn, after each batch, `[[user_id, start, end, count], ...]` sorted by user_id, then start (times as \"HH:MM\").",
+    "vi": "Mỗi dòng là `[event_id, user_id, event_at]` (\"HH:MM\"). Mỗi sự kiện mở một khoảng `[event_at, event_at + 5 phút)`. Các phiên của một người dùng là các khoảng của họ được gộp khi chồng lên nhau **hoặc chạm nhau**; mỗi phiên đếm số sự kiện của nó.\n\nSau mỗi batch, trả về `[[user_id, start, end, count], ...]` sắp theo user_id rồi start (thời gian dạng \"HH:MM\")."
+   },
+   "function": {
+    "name": "sessions",
+    "params": [
+     "batches"
+    ],
+    "signature": "def sessions(batches: list[list[list[str]]]) -> list[list[list]]:"
+   },
+   "starter": "def sessions(batches: list[list[list[str]]]) -> list[list[list]]:\n    # TODO: return one output table per batch\n    return []\n",
+   "examples": [
+    {
+     "args": {
+      "batches": "[[['a', 'u', '10:00'], ['b', 'u', '10:08']], [['c', 'u', '10:04']]]"
+     },
+     "expected": "[[['u', '10:00', '10:05', 1], ['u', '10:08', '10:13', 1]], [['u', '10:00', '10:13', 3]]]"
+    },
+    {
+     "args": {
+      "batches": "[[['a', 'u', '10:00'], ['b', 'u', '10:05']]]"
+     },
+     "expected": "[[['u', '10:00', '10:10', 2]]]"
+    },
+    {
+     "args": {
+      "batches": "[[['a', 'v', '10:00'], ['b', 'u', '10:00']], [['c', 'v', '10:20']]]"
+     },
+     "expected": "[[['u', '10:00', '10:05', 1], ['v', '10:00', '10:05', 1]], [['u', '10:00', '10:05', 1], ['v', '10:00', '10:05', 1], ['v', '10:20', '10:25', 1]]]"
+    }
+   ],
+   "hints": {
+    "en": [
+     "Keep every event time per user and rebuild the sessions after each batch.",
+     "Sorted by time, an interval joins the last session when it starts at or before that session's end."
+    ],
+    "vi": [
+     "Giữ mọi thời điểm sự kiện của từng người và dựng lại các phiên sau mỗi batch.",
+     "Khi đã sắp theo thời gian, một khoảng nhập vào phiên cuối nếu nó bắt đầu không muộn hơn điểm kết thúc của phiên đó."
+    ]
+   }
+  },
+  {
+   "id": "de-stream-ttl-dedupe",
+   "kind": "streaming",
+   "level": "Middle",
+   "topic": "Deduplication",
+   "title": {
+    "en": "Dedupe state that expires",
+    "vi": "State loại trùng có hạn sống"
+   },
+   "prompt": {
+    "en": "Each batch is `{\"rows\": [[event_id, event_at], ...], \"watermark\": \"HH:MM\"}`. Accept a row if its id is not in the dedupe state, and store the id with its event_at. After a batch's rows, forget every stored id whose `event_at + 5 min <= watermark`. A forgotten id that comes back is accepted again.\n\nReturn, after each batch, `[[event_id, times_accepted], ...]` sorted by event_id.",
+    "vi": "Mỗi batch là `{\"rows\": [[event_id, event_at], ...], \"watermark\": \"HH:MM\"}`. Nhận một dòng nếu id của nó chưa có trong state loại trùng, và lưu id cùng event_at. Sau các dòng của batch, quên mọi id đã lưu có `event_at + 5 phút <= watermark`. Id đã bị quên mà quay lại thì được nhận lần nữa.\n\nSau mỗi batch, trả về `[[event_id, times_accepted], ...]` sắp theo event_id."
+   },
+   "function": {
+    "name": "ttl_dedupe",
+    "params": [
+     "batches"
+    ],
+    "signature": "def ttl_dedupe(batches: list[dict]) -> list[list[list]]:"
+   },
+   "starter": "def ttl_dedupe(batches: list[dict]) -> list[list[list]]:\n    # TODO: return one output table per batch\n    return []\n",
+   "examples": [
+    {
+     "args": {
+      "batches": "[{'rows': [['a', '10:00']], 'watermark': '10:02'}, {'rows': [['b', '10:04']], 'watermark': '10:06'}, {'rows': [['a', '10:07']], 'watermark': '10:07'}]"
+     },
+     "expected": "[[['a', 1]], [['a', 1], ['b', 1]], [['a', 2], ['b', 1]]]"
+    },
+    {
+     "args": {
+      "batches": "[{'rows': [['a', '10:00'], ['a', '10:00']], 'watermark': '10:01'}]"
+     },
+     "expected": "[[['a', 1]]]"
+    },
+    {
+     "args": {
+      "batches": "[{'rows': [['a', '10:00']], 'watermark': '10:04'}, {'rows': [['a', '10:01']], 'watermark': '10:05'}, {'rows': [['a', '10:02']], 'watermark': '10:05'}]"
+     },
+     "expected": "[[['a', 1]], [['a', 1]], [['a', 2]]]"
+    }
+   ],
+   "hints": {
+    "en": [
+     "Count acceptances separately from the dedupe state; the state forgets, the count does not.",
+     "Evict after the batch's rows, never before."
+    ],
+    "vi": [
+     "Đếm số lần nhận tách riêng khỏi state loại trùng; state thì quên, số đếm thì không.",
+     "Xóa khỏi state sau các dòng của batch, không bao giờ trước."
+    ]
+   }
+  },
+  {
+   "id": "de-stream-latest-position",
+   "kind": "streaming",
+   "level": "Middle",
+   "topic": "Out-of-order events",
+   "title": {
+    "en": "The latest position wins, by event time",
+    "vi": "Vị trí mới nhất thắng, theo event time"
+   },
+   "prompt": {
+    "en": "Each row is `[device_id, event_id, event_at, location]` (\"HH:MM\"). Keep one current location per device: the row with the latest event_at; on equal event_at, the larger event_id wins. A row that arrives late must not overwrite a newer one.\n\nReturn, after each batch, `[[device_id, event_id, location], ...]` sorted by device_id.",
+    "vi": "Mỗi dòng là `[device_id, event_id, event_at, location]` (\"HH:MM\"). Giữ một vị trí hiện tại cho mỗi thiết bị: dòng có event_at muộn nhất; nếu event_at bằng nhau thì event_id lớn hơn thắng. Dòng đến trễ không được ghi đè dòng mới hơn.\n\nSau mỗi batch, trả về `[[device_id, event_id, location], ...]` sắp theo device_id."
+   },
+   "function": {
+    "name": "latest_positions",
+    "params": [
+     "batches"
+    ],
+    "signature": "def latest_positions(batches: list[list[list[str]]]) -> list[list[list[str]]]:"
+   },
+   "starter": "def latest_positions(batches: list[list[list[str]]]) -> list[list[list[str]]]:\n    # TODO: return one output table per batch\n    return []\n",
+   "examples": [
+    {
+     "args": {
+      "batches": "[[['d', 'e2', '10:05', 'B']], [['d', 'e1', '10:02', 'A'], ['d', 'e3', '10:05', 'C']]]"
+     },
+     "expected": "[[['d', 'e2', 'B']], [['d', 'e3', 'C']]]"
+    },
+    {
+     "args": {
+      "batches": "[[['d', 'e9', '10:00', 'X'], ['d', 'e1', '10:01', 'Y']]]"
+     },
+     "expected": "[[['d', 'e1', 'Y']]]"
+    },
+    {
+     "args": {
+      "batches": "[[['a', 'e1', '10:00', 'P'], ['b', 'e2', '09:00', 'Q']], [['b', 'e3', '08:00', 'R']]]"
+     },
+     "expected": "[[['a', 'e1', 'P'], ['b', 'e2', 'Q']], [['a', 'e1', 'P'], ['b', 'e2', 'Q']]]"
+    }
+   ],
+   "hints": {
+    "en": [
+     "Compare (event_at, event_id) tuples; \"HH:MM\" strings compare in time order.",
+     "Arrival order decides nothing here."
+    ],
+    "vi": [
+     "So sánh bộ (event_at, event_id); chuỗi \"HH:MM\" so sánh đúng theo thời gian.",
+     "Thứ tự đến không quyết định gì ở đây."
+    ]
+   }
+  },
+  {
+   "id": "de-stream-revision-upsert",
+   "kind": "streaming",
+   "level": "Middle",
+   "topic": "CDC",
+   "title": {
+    "en": "Upserts fenced by revision",
+    "vi": "Upsert theo số revision"
+   },
+   "prompt": {
+    "en": "Each change is `[entity_id, revision, op, label]` with op \"I\", \"U\" or \"D\" (label `None`). Changes can arrive out of order. Apply a change only if its revision is higher than the entity's current one; a delete keeps a tombstone (deleted = true) so an older update cannot bring the row back.\n\nReturn, after each batch, `[[entity_id, revision, deleted, label], ...]` sorted by entity_id, tombstones included.",
+    "vi": "Mỗi thay đổi là `[entity_id, revision, op, label]` với op \"I\", \"U\" hoặc \"D\" (label `None`). Thay đổi có thể đến sai thứ tự. Chỉ áp dụng nếu revision lớn hơn revision hiện tại của thực thể; delete để lại một dấu xóa (deleted = true) để bản update cũ hơn không làm dòng sống lại.\n\nSau mỗi batch, trả về `[[entity_id, revision, deleted, label], ...]` sắp theo entity_id, kể cả dấu xóa."
+   },
+   "function": {
+    "name": "revision_upserts",
+    "params": [
+     "batches"
+    ],
+    "signature": "def revision_upserts(batches: list[list[list]]) -> list[list[list]]:"
+   },
+   "starter": "def revision_upserts(batches: list[list[list]]) -> list[list[list]]:\n    # TODO: return one output table per batch\n    return []\n",
+   "examples": [
+    {
+     "args": {
+      "batches": "[[['q', 3, 'U', 'C'], ['q', 1, 'I', 'A']], [['q', 4, 'D', None], ['q', 2, 'U', 'B']]]"
+     },
+     "expected": "[[['q', 3, False, 'C']], [['q', 4, True, None]]]"
+    },
+    {
+     "args": {
+      "batches": "[[['a', 1, 'I', 'x']], [['a', 1, 'U', 'y']]]"
+     },
+     "expected": "[[['a', 1, False, 'x']], [['a', 1, False, 'x']]]"
+    },
+    {
+     "args": {
+      "batches": "[[['a', 2, 'D', None], ['b', 1, 'I', 'z']], [['a', 3, 'I', 'back']]]"
+     },
+     "expected": "[[['a', 2, True, None], ['b', 1, False, 'z']], [['a', 3, False, 'back'], ['b', 1, False, 'z']]]"
+    }
+   ],
+   "hints": {
+    "en": [
+     "Store the revision with each entity, including deleted ones.",
+     "A change with a revision at or below the stored one is ignored."
+    ],
+    "vi": [
+     "Lưu revision cùng mỗi thực thể, kể cả thực thể đã xóa.",
+     "Thay đổi có revision không lớn hơn revision đã lưu thì bị bỏ qua."
+    ]
+   }
+  },
+  {
+   "id": "de-stream-batch-token",
+   "kind": "streaming",
+   "level": "Middle",
+   "topic": "Idempotency",
+   "title": {
+    "en": "A batch token makes retries harmless",
+    "vi": "Token của batch làm retry vô hại"
+   },
+   "prompt": {
+    "en": "Each batch is `{\"token\": str, \"rows\": [[event_id, event_at, cents], ...]}`. The sink commits a batch's rows together with its token. If the token was committed before (a retry), the whole batch is skipped.\n\nReturn, after each batch, `[[\"cents\", total]]`.",
+    "vi": "Mỗi batch là `{\"token\": str, \"rows\": [[event_id, event_at, cents], ...]}`. Đích ghi commit các dòng của batch cùng với token của nó. Nếu token đã được commit trước đó (một lần retry), cả batch bị bỏ qua.\n\nSau mỗi batch, trả về `[[\"cents\", total]]`."
+   },
+   "function": {
+    "name": "commit_with_token",
+    "params": [
+     "batches"
+    ],
+    "signature": "def commit_with_token(batches: list[dict]) -> list[list[list]]:"
+   },
+   "starter": "def commit_with_token(batches: list[dict]) -> list[list[list]]:\n    # TODO: return one output table per batch\n    return []\n",
+   "examples": [
+    {
+     "args": {
+      "batches": "[{'token': 't7', 'rows': [['a', '10:01', 9], ['b', '10:02', 4]]}, {'token': 't7', 'rows': [['a', '10:01', 9], ['b', '10:02', 4]]}, {'token': 't8', 'rows': [['c', '10:03', 2]]}]"
+     },
+     "expected": "[[['cents', 13]], [['cents', 13]], [['cents', 15]]]"
+    },
+    {
+     "args": {
+      "batches": "[{'token': 'x', 'rows': []}, {'token': 'x', 'rows': [['a', '10:00', 5]]}]"
+     },
+     "expected": "[[['cents', 0]], [['cents', 0]]]"
+    },
+    {
+     "args": {
+      "batches": "[{'token': 'a', 'rows': [['p', '10:00', 1]]}, {'token': 'b', 'rows': [['p', '10:00', 1]]}]"
+     },
+     "expected": "[[['cents', 1]], [['cents', 2]]]"
+    }
+   ],
+   "hints": {
+    "en": [
+     "Remember committed tokens across batches.",
+     "Skip the whole batch, not row by row: the token belongs to the batch."
+    ],
+    "vi": [
+     "Ghi nhớ các token đã commit qua các batch.",
+     "Bỏ qua cả batch, không xét từng dòng: token thuộc về batch."
+    ]
+   }
+  },
+  {
+   "id": "de-stream-retractions",
+   "kind": "streaming",
+   "level": "Middle",
+   "topic": "Stateful aggregation",
+   "title": {
+    "en": "Daily totals that take corrections",
+    "vi": "Tổng theo ngày nhận bản sửa"
+   },
+   "prompt": {
+    "en": "Each row is `[event_id, revision, event_at, cents]` with `event_at` as an ISO time. A higher revision of an event replaces the older one: retract the old row's contribution (it may sit in a different day) and add the new one. Lower or equal revisions are ignored. Keep days whose total falls to 0.\n\nReturn, after each batch, `[[day, total], ...]` sorted by day (\"YYYY-MM-DD\").",
+    "vi": "Mỗi dòng là `[event_id, revision, event_at, cents]` với `event_at` là thời điểm ISO. Revision cao hơn của một sự kiện thay thế bản cũ: rút lại phần đóng góp của dòng cũ (có thể nằm ở ngày khác) và cộng phần mới. Revision thấp hơn hoặc bằng thì bỏ qua. Giữ lại những ngày có tổng về 0.\n\nSau mỗi batch, trả về `[[day, total], ...]` sắp theo ngày (\"YYYY-MM-DD\")."
+   },
+   "function": {
+    "name": "daily_totals",
+    "params": [
+     "batches"
+    ],
+    "signature": "def daily_totals(batches: list[list[list]]) -> list[list[list]]:"
+   },
+   "starter": "def daily_totals(batches: list[list[list]]) -> list[list[list]]:\n    # TODO: return one output table per batch\n    return []\n",
+   "examples": [
+    {
+     "args": {
+      "batches": "[[['a', 1, '2026-01-11T23:00Z', 10], ['b', 1, '2026-01-12T01:00Z', 5]], [['a', 2, '2026-01-12T00:30Z', 12]]]"
+     },
+     "expected": "[[['2026-01-11', 10], ['2026-01-12', 5]], [['2026-01-11', 0], ['2026-01-12', 17]]]"
+    },
+    {
+     "args": {
+      "batches": "[[['a', 2, '2026-02-01T10:00Z', 7]], [['a', 1, '2026-02-01T10:00Z', 100]]]"
+     },
+     "expected": "[[['2026-02-01', 7]], [['2026-02-01', 7]]]"
+    },
+    {
+     "args": {
+      "batches": "[[['a', 1, '2026-02-01T10:00Z', 7], ['a', 2, '2026-02-01T11:00Z', 9]]]"
+     },
+     "expected": "[[['2026-02-01', 9]]]"
+    }
+   ],
+   "hints": {
+    "en": [
+     "Remember each event's latest revision, day and amount.",
+     "A correction is a retraction (minus the old) plus an addition (plus the new)."
+    ],
+    "vi": [
+     "Ghi nhớ revision, ngày và số tiền mới nhất của mỗi sự kiện.",
+     "Một bản sửa là một lần rút (trừ bản cũ) cộng một lần thêm (cộng bản mới)."
+    ]
+   }
+  },
+  {
+   "id": "de-stream-snapshot-lookup",
+   "kind": "streaming",
+   "level": "Middle",
+   "topic": "Stream-table joins",
+   "title": {
+    "en": "Joining to the dimension of the moment",
+    "vi": "Join với dimension tại thời điểm xử lý"
+   },
+   "prompt": {
+    "en": "Each batch is `{\"dimension\": [[depot_id, label], ...], \"facts\": [[fact_id, depot_id], ...]}`. First apply the batch's dimension updates (the latest label per depot), then enrich the batch's facts with the labels as they now are. An enriched fact never changes later; an unknown depot gives `None`.\n\nReturn, after each batch, every fact so far: `[[fact_id, label], ...]` sorted by fact_id.",
+    "vi": "Mỗi batch là `{\"dimension\": [[depot_id, label], ...], \"facts\": [[fact_id, depot_id], ...]}`. Trước tiên áp dụng các cập nhật dimension của batch (nhãn mới nhất của mỗi kho), rồi bổ sung nhãn cho các fact của batch theo nhãn hiện tại. Fact đã bổ sung thì không bao giờ đổi nữa; kho không xác định cho `None`.\n\nSau mỗi batch, trả về mọi fact đến lúc đó: `[[fact_id, label], ...]` sắp theo fact_id."
+   },
+   "function": {
+    "name": "enrich_at_processing_time",
+    "params": [
+     "batches"
+    ],
+    "signature": "def enrich_at_processing_time(batches: list[dict]) -> list[list[list]]:"
+   },
+   "starter": "def enrich_at_processing_time(batches: list[dict]) -> list[list[list]]:\n    # TODO: return one output table per batch\n    return []\n",
+   "examples": [
+    {
+     "args": {
+      "batches": "[{'dimension': [['d', 'North']], 'facts': [['a', 'd']]}, {'dimension': [['d', 'South']], 'facts': [['b', 'd']]}]"
+     },
+     "expected": "[[['a', 'North']], [['a', 'North'], ['b', 'South']]]"
+    },
+    {
+     "args": {
+      "batches": "[{'dimension': [], 'facts': [['a', 'd']]}, {'dimension': [['d', 'East']], 'facts': []}]"
+     },
+     "expected": "[[['a', None]], [['a', None]]]"
+    },
+    {
+     "args": {
+      "batches": "[{'dimension': [['d', 'A'], ['d', 'B']], 'facts': [['x', 'd']]}]"
+     },
+     "expected": "[[['x', 'B']]]"
+    }
+   ],
+   "hints": {
+    "en": [
+     "Within a batch, dimension updates come first.",
+     "Store each fact's label when it is enriched; do not look it up again later."
+    ],
+    "vi": [
+     "Trong một batch, cập nhật dimension đi trước.",
+     "Lưu nhãn của mỗi fact lúc bổ sung; đừng tra lại về sau."
+    ]
+   }
+  },
+  {
+   "id": "de-stream-interval-join",
+   "kind": "streaming",
+   "level": "Middle",
+   "topic": "Stream joins",
+   "title": {
+    "en": "Matching requests to acknowledgements",
+    "vi": "Ghép yêu cầu với xác nhận"
+   },
+   "prompt": {
+    "en": "Each batch is `{\"requests\": [[request_id, at], ...], \"acks\": [[ack_id, request_id, at], ...]}`. An ack matches its request when `request_at <= ack_at < request_at + 5 min`. Either side can arrive first, so keep both sides (nothing is evicted here).\n\nReturn, after each batch, every match so far: `[[request_id, ack_id], ...]` sorted.",
+    "vi": "Mỗi batch là `{\"requests\": [[request_id, at], ...], \"acks\": [[ack_id, request_id, at], ...]}`. Một xác nhận khớp với yêu cầu của nó khi `request_at <= ack_at < request_at + 5 phút`. Bên nào cũng có thể đến trước, nên giữ cả hai bên (ở đây không xóa gì).\n\nSau mỗi batch, trả về mọi cặp khớp đến lúc đó: `[[request_id, ack_id], ...]` đã sắp xếp."
+   },
+   "function": {
+    "name": "interval_join",
+    "params": [
+     "batches"
+    ],
+    "signature": "def interval_join(batches: list[dict]) -> list[list[list[str]]]:"
+   },
+   "starter": "def interval_join(batches: list[dict]) -> list[list[list[str]]]:\n    # TODO: return one output table per batch\n    return []\n",
+   "examples": [
+    {
+     "args": {
+      "batches": "[{'requests': [['r1', '10:00'], ['r2', '10:02']], 'acks': []}, {'requests': [], 'acks': [['k1', 'r1', '10:04'], ['k2', 'r2', '10:08']]}]"
+     },
+     "expected": "[[], [['r1', 'k1']]]"
+    },
+    {
+     "args": {
+      "batches": "[{'requests': [], 'acks': [['k9', 'r9', '10:01']]}, {'requests': [['r9', '10:00']], 'acks': []}]"
+     },
+     "expected": "[[], [['r9', 'k9']]]"
+    },
+    {
+     "args": {
+      "batches": "[{'requests': [['r1', '10:00']], 'acks': [['k1', 'r1', '09:59'], ['k2', 'r1', '10:05'], ['k3', 'r1', '10:04']]}]"
+     },
+     "expected": "[[['r1', 'k3']]]"
+    }
+   ],
+   "hints": {
+    "en": [
+     "Keep both sides, since either can arrive first.",
+     "The upper bound is exclusive: an ack at exactly +5 minutes does not match."
+    ],
+    "vi": [
+     "Giữ cả hai bên, vì bên nào cũng có thể đến trước.",
+     "Cận trên là mở: xác nhận đúng +5 phút không khớp."
+    ]
+   }
+  },
+  {
+   "id": "de-stream-late-quarantine",
+   "kind": "streaming",
+   "level": "Middle",
+   "topic": "Late data",
+   "title": {
+    "en": "Late rows go to quarantine",
+    "vi": "Dòng trễ vào vùng cách ly"
+   },
+   "prompt": {
+    "en": "Each batch is `{\"rows\": [[event_id, event_at, value], ...], \"watermark\": \"HH:MM\"}`. Sum values in five-minute windows. After a batch's rows, close every window whose end is at or before the watermark. A row for an already closed window must not change it: record it as late instead.\n\nReturn, after each batch, `[[kind, key, value], ...]`: `[\"closed\", start, total]` for each closed window and `[\"late\", event_id, value]` for each late row, sorted.",
+    "vi": "Mỗi batch là `{\"rows\": [[event_id, event_at, value], ...], \"watermark\": \"HH:MM\"}`. Cộng giá trị theo cửa sổ năm phút. Sau các dòng của batch, đóng mọi cửa sổ có điểm kết thúc không muộn hơn watermark. Dòng thuộc cửa sổ đã đóng không được làm thay đổi nó: ghi nó lại là dòng trễ.\n\nSau mỗi batch, trả về `[[kind, key, value], ...]`: `[\"closed\", start, total]` cho mỗi cửa sổ đã đóng và `[\"late\", event_id, value]` cho mỗi dòng trễ, đã sắp xếp."
+   },
+   "function": {
+    "name": "quarantine_late",
+    "params": [
+     "batches"
+    ],
+    "signature": "def quarantine_late(batches: list[dict]) -> list[list[list]]:"
+   },
+   "starter": "def quarantine_late(batches: list[dict]) -> list[list[list]]:\n    # TODO: return one output table per batch\n    return []\n",
+   "examples": [
+    {
+     "args": {
+      "batches": "[{'rows': [['a', '10:01', 6]], 'watermark': '10:05'}, {'rows': [['b', '10:02', 4]], 'watermark': '10:06'}]"
+     },
+     "expected": "[[['closed', '10:00', 6]], [['closed', '10:00', 6], ['late', 'b', 4]]]"
+    },
+    {
+     "args": {
+      "batches": "[{'rows': [['a', '10:00', 1], ['b', '10:05', 2]], 'watermark': '10:05'}]"
+     },
+     "expected": "[[['closed', '10:00', 1]]]"
+    },
+    {
+     "args": {
+      "batches": "[{'rows': [['a', '10:00', 1]], 'watermark': '10:10'}, {'rows': [['b', '10:01', 3], ['c', '10:11', 5]], 'watermark': '10:16'}]"
+     },
+     "expected": "[[['closed', '10:00', 1]], [['closed', '10:00', 1], ['closed', '10:10', 5], ['late', 'b', 3]]]"
+    }
+   ],
+   "hints": {
+    "en": [
+     "Check whether a row's window is closed before adding it.",
+     "Late rows are kept, not dropped: they are the input of a later repair."
+    ],
+    "vi": [
+     "Kiểm tra cửa sổ của dòng đã đóng chưa trước khi cộng.",
+     "Dòng trễ được giữ lại, không bỏ: chúng là đầu vào cho lần sửa sau."
+    ]
+   }
+  },
+  {
+   "id": "de-stream-cdc-scd2",
+   "kind": "streaming",
+   "level": "Middle",
+   "topic": "SCD",
+   "title": {
+    "en": "A change feed into SCD2",
+    "vi": "Luồng thay đổi thành SCD2"
+   },
+   "prompt": {
+    "en": "Each change is `[entity_id, revision, event_at, tier]`, in time order per entity. Ignore a change whose revision is not higher than the last one seen. A higher revision with the same tier changes nothing visible. A different tier closes the current version at event_at and opens a new one there.\n\nReturn, after each batch, `[[entity_id, tier, valid_from, valid_to], ...]` (valid_to `None` for the current version), sorted by entity_id, then valid_from.",
+    "vi": "Mỗi thay đổi là `[entity_id, revision, event_at, tier]`, theo thứ tự thời gian trong từng thực thể. Bỏ qua thay đổi có revision không lớn hơn revision cuối đã thấy. Revision cao hơn mà cùng tier thì không thay đổi gì nhìn thấy được. Tier khác thì đóng phiên bản hiện tại tại event_at và mở phiên bản mới ở đó.\n\nSau mỗi batch, trả về `[[entity_id, tier, valid_from, valid_to], ...]` (valid_to là `None` cho phiên bản hiện tại), sắp theo entity_id rồi valid_from."
+   },
+   "function": {
+    "name": "to_scd2",
+    "params": [
+     "batches"
+    ],
+    "signature": "def to_scd2(batches: list[list[list]]) -> list[list[list]]:"
+   },
+   "starter": "def to_scd2(batches: list[list[list]]) -> list[list[list]]:\n    # TODO: return one output table per batch\n    return []\n",
+   "examples": [
+    {
+     "args": {
+      "batches": "[[['x', 1, '10:00', 'basic'], ['x', 2, '10:03', 'basic']], [['x', 3, '10:08', 'plus']]]"
+     },
+     "expected": "[[['x', 'basic', '10:00', None]], [['x', 'basic', '10:00', '10:08'], ['x', 'plus', '10:08', None]]]"
+    },
+    {
+     "args": {
+      "batches": "[[['x', 1, '10:00', 'a']], [['x', 1, '10:05', 'b']]]"
+     },
+     "expected": "[[['x', 'a', '10:00', None]], [['x', 'a', '10:00', None]]]"
+    },
+    {
+     "args": {
+      "batches": "[[['y', 1, '09:00', 'a'], ['x', 1, '09:30', 'a']], [['y', 2, '10:00', 'b'], ['y', 3, '11:00', 'a']]]"
+     },
+     "expected": "[[['x', 'a', '09:30', None], ['y', 'a', '09:00', None]], [['x', 'a', '09:30', None], ['y', 'a', '09:00', '10:00'], ['y', 'b', '10:00', '11:00'], ['y', 'a', '11:00', None]]]"
+    }
+   ],
+   "hints": {
+    "en": [
+     "Track the last revision separately from the history.",
+     "Close the current version by setting its valid_to to the new change's event_at."
+    ],
+    "vi": [
+     "Theo dõi revision cuối tách riêng khỏi lịch sử.",
+     "Đóng phiên bản hiện tại bằng cách đặt valid_to của nó bằng event_at của thay đổi mới."
+    ]
+   }
+  },
+  {
+   "id": "de-stream-global-watermark",
+   "kind": "streaming",
+   "level": "Middle",
+   "topic": "Watermarks",
+   "title": {
+    "en": "A slow input holds the watermark",
+    "vi": "Đầu vào chậm giữ watermark lại"
+   },
+   "prompt": {
+    "en": "Each row is `[source_id, event_at]` (\"HH:MM\"). A source's watermark is its latest event_at minus 2 minutes. The global watermark is the minimum over all sources seen so far, so a fast source cannot close windows a slow one still feeds.\n\nReturn, after each batch, `[[scope, watermark], ...]`: one row per source, then `[\"global\", ...]`, sorted by scope (\"HH:MM\" values). Before any row, return `[]`.",
+    "vi": "Mỗi dòng là `[source_id, event_at]` (\"HH:MM\"). Watermark của một nguồn là event_at lớn nhất của nó trừ 2 phút. Watermark chung là giá trị nhỏ nhất trên mọi nguồn đã thấy, để một nguồn nhanh không đóng các cửa sổ mà nguồn chậm vẫn đang đổ dữ liệu vào.\n\nSau mỗi batch, trả về `[[scope, watermark], ...]`: mỗi nguồn một dòng, cùng `[\"global\", ...]`, sắp theo scope (giá trị dạng \"HH:MM\"). Khi chưa có dòng nào, trả về `[]`."
+   },
+   "function": {
+    "name": "global_watermark",
+    "params": [
+     "batches"
+    ],
+    "signature": "def global_watermark(batches: list[list[list[str]]]) -> list[list[list[str]]]:"
+   },
+   "starter": "def global_watermark(batches: list[list[list[str]]]) -> list[list[list[str]]]:\n    # TODO: return one output table per batch\n    return []\n",
+   "examples": [
+    {
+     "args": {
+      "batches": "[[['A', '10:12'], ['B', '10:04']], [['A', '10:15'], ['B', '10:09']]]"
+     },
+     "expected": "[[['A', '10:10'], ['B', '10:02'], ['global', '10:02']], [['A', '10:13'], ['B', '10:07'], ['global', '10:07']]]"
+    },
+    {
+     "args": {
+      "batches": "[[], [['A', '10:00']]]"
+     },
+     "expected": "[[], [['A', '09:58'], ['global', '09:58']]]"
+    },
+    {
+     "args": {
+      "batches": "[[['A', '10:10'], ['A', '10:05']], [['B', '10:30']]]"
+     },
+     "expected": "[[['A', '10:08'], ['global', '10:08']], [['A', '10:08'], ['B', '10:28'], ['global', '10:08']]]"
+    }
+   ],
+   "hints": {
+    "en": [
+     "A source's progress never goes back: keep its maximum.",
+     "Sorting puts \"A\", \"B\" before \"global\" (capitals sort first)."
+    ],
+    "vi": [
+     "Tiến độ của một nguồn không bao giờ lùi: giữ giá trị lớn nhất.",
+     "Khi sắp xếp, \"A\", \"B\" đứng trước \"global\" (chữ hoa đứng trước)."
+    ]
+   }
+  },
+  {
+   "id": "de-stream-variable-gap",
+   "kind": "streaming",
+   "level": "Middle",
+   "topic": "Sessions",
+   "title": {
+    "en": "Sessions with their own timeout",
+    "vi": "Phiên với thời gian chờ riêng"
+   },
+   "prompt": {
+    "en": "Each row is `[event_id, actor_id, event_at, gap_minutes]`. Each event opens `[event_at, event_at + gap_minutes)`. An actor's sessions are those intervals merged where they overlap or touch, counting their events.\n\nReturn, after each batch, `[[actor_id, start, end, count], ...]` sorted by actor_id, then start (\"HH:MM\").",
+    "vi": "Mỗi dòng là `[event_id, actor_id, event_at, gap_minutes]`. Mỗi sự kiện mở khoảng `[event_at, event_at + gap_minutes)`. Các phiên của một người là các khoảng đó được gộp khi chồng hoặc chạm nhau, đếm số sự kiện.\n\nSau mỗi batch, trả về `[[actor_id, start, end, count], ...]` sắp theo actor_id rồi start (\"HH:MM\")."
+   },
+   "function": {
+    "name": "gap_sessions",
+    "params": [
+     "batches"
+    ],
+    "signature": "def gap_sessions(batches: list[list[list]]) -> list[list[list]]:"
+   },
+   "starter": "def gap_sessions(batches: list[list[list]]) -> list[list[list]]:\n    # TODO: return one output table per batch\n    return []\n",
+   "examples": [
+    {
+     "args": {
+      "batches": "[[['a', 'u', '10:00', 2], ['b', 'u', '10:04', 5]], [['c', 'u', '10:01', 4]]]"
+     },
+     "expected": "[[['u', '10:00', '10:02', 1], ['u', '10:04', '10:09', 1]], [['u', '10:00', '10:09', 3]]]"
+    },
+    {
+     "args": {
+      "batches": "[[['a', 'u', '10:00', 30], ['b', 'u', '10:10', 1]]]"
+     },
+     "expected": "[[['u', '10:00', '10:30', 2]]]"
+    },
+    {
+     "args": {
+      "batches": "[[['a', 'u', '10:00', 2], ['b', 'u', '10:02', 2]], [['c', 'v', '10:00', 1]]]"
+     },
+     "expected": "[[['u', '10:00', '10:04', 2]], [['u', '10:00', '10:04', 2], ['v', '10:00', '10:01', 1]]]"
+    }
+   ],
+   "hints": {
+    "en": [
+     "An event with a long gap can swallow later ones: keep the larger end when merging.",
+     "Sort intervals by start before merging."
+    ],
+    "vi": [
+     "Sự kiện có khoảng chờ dài có thể nuốt các sự kiện sau: giữ điểm kết thúc lớn hơn khi gộp.",
+     "Sắp các khoảng theo điểm bắt đầu trước khi gộp."
+    ]
+   }
+  },
+  {
+   "id": "de-stream-validate-first",
+   "kind": "streaming",
+   "level": "Middle",
+   "topic": "Data quality",
+   "title": {
+    "en": "Validate before you deduplicate",
+    "vi": "Kiểm tra hợp lệ trước khi loại trùng"
+   },
+   "prompt": {
+    "en": "Each row is `[event_id, event_at, units]`. A row is invalid if units is `None` or negative; invalid rows are dropped **before** deduplication. Among valid rows, the first to arrive for each id wins.\n\nReturn, after each batch, `[[event_id, units], ...]` sorted by event_id.",
+    "vi": "Mỗi dòng là `[event_id, event_at, units]`. Dòng không hợp lệ khi units là `None` hoặc âm; dòng không hợp lệ bị bỏ **trước** khi loại trùng. Trong các dòng hợp lệ, dòng đến đầu tiên của mỗi id thắng.\n\nSau mỗi batch, trả về `[[event_id, units], ...]` sắp theo event_id."
+   },
+   "function": {
+    "name": "validate_then_dedupe",
+    "params": [
+     "batches"
+    ],
+    "signature": "def validate_then_dedupe(batches: list[list[list]]) -> list[list[list]]:"
+   },
+   "starter": "def validate_then_dedupe(batches: list[list[list]]) -> list[list[list]]:\n    # TODO: return one output table per batch\n    return []\n",
+   "examples": [
+    {
+     "args": {
+      "batches": "[[['a', '10:00', -3], ['b', '10:01', 2]], [['a', '10:00', 3], ['b', '10:01', 9]]]"
+     },
+     "expected": "[[['b', 2]], [['a', 3], ['b', 2]]]"
+    },
+    {
+     "args": {
+      "batches": "[[['a', '10:00', None], ['a', '10:00', 0]]]"
+     },
+     "expected": "[[['a', 0]]]"
+    },
+    {
+     "args": {
+      "batches": "[[['a', '10:00', 5]], [['a', '10:00', -1], ['c', '10:02', None]]]"
+     },
+     "expected": "[[['a', 5]], [['a', 5]]]"
+    }
+   ],
+   "hints": {
+    "en": [
+     "Zero units is valid; only None and negatives are not.",
+     "Skip invalid rows before you look at the dedupe state."
+    ],
+    "vi": [
+     "0 đơn vị là hợp lệ; chỉ None và số âm là không.",
+     "Bỏ dòng không hợp lệ trước khi xem state loại trùng."
+    ]
+   }
+  },
+  {
+   "id": "de-stream-key-change",
+   "kind": "streaming",
+   "level": "Middle",
+   "topic": "CDC",
+   "title": {
+    "en": "A key change is a delete and an insert",
+    "vi": "Đổi khóa là một delete và một insert"
+   },
+   "prompt": {
+    "en": "Each change is `[change_id, entity_id, op, label]` (op \"I\", \"U\" or \"D\"). A change whose change_id was already applied is a replay and is skipped. Apply the rest in arrival order; a business-key change arrives as a delete of the old key plus an insert of the new one.\n\nReturn, after each batch, `[[entity_id, label], ...]` sorted by entity_id.",
+    "vi": "Mỗi thay đổi là `[change_id, entity_id, op, label]` (op \"I\", \"U\" hoặc \"D\"). Thay đổi có change_id đã áp dụng là bản gửi lại và bị bỏ qua. Áp dụng phần còn lại theo thứ tự đến; việc đổi khóa nghiệp vụ đến dưới dạng delete khóa cũ cộng insert khóa mới.\n\nSau mỗi batch, trả về `[[entity_id, label], ...]` sắp theo entity_id."
+   },
+   "function": {
+    "name": "apply_key_changes",
+    "params": [
+     "batches"
+    ],
+    "signature": "def apply_key_changes(batches: list[list[list]]) -> list[list[list]]:"
+   },
+   "starter": "def apply_key_changes(batches: list[list[list]]) -> list[list[list]]:\n    # TODO: return one output table per batch\n    return []\n",
+   "examples": [
+    {
+     "args": {
+      "batches": "[[['c1', 'old', 'I', 'Oak']], [['c2', 'old', 'D', None], ['c3', 'new', 'I', 'Oak']]]"
+     },
+     "expected": "[[['old', 'Oak']], [['new', 'Oak']]]"
+    },
+    {
+     "args": {
+      "batches": "[[['c1', 'a', 'I', 'x']], [['c2', 'a', 'D', None]], [['c1', 'a', 'I', 'x']]]"
+     },
+     "expected": "[[['a', 'x']], [], []]"
+    },
+    {
+     "args": {
+      "batches": "[[['c1', 'a', 'I', 'x'], ['c2', 'a', 'U', 'y']]]"
+     },
+     "expected": "[[['a', 'y']]]"
+    }
+   ],
+   "hints": {
+    "en": [
+     "Remember applied change ids so a replayed insert cannot revive a deleted key.",
+     "A delete of a key that is not there is not an error."
+    ],
+    "vi": [
+     "Ghi nhớ change id đã áp dụng để insert gửi lại không làm sống lại khóa đã xóa.",
+     "Xóa một khóa không tồn tại không phải lỗi."
+    ]
+   }
+  },
+  {
+   "id": "de-stream-transactional-sink",
+   "kind": "streaming",
+   "level": "Senior",
+   "topic": "Exactly once",
+   "title": {
+    "en": "Offsets and totals in one transaction",
+    "vi": "Offset và tổng trong một giao dịch"
+   },
+   "prompt": {
+    "en": "A payment stream has one partition. Each row is `[offset, payment_id, cents]`. The sink stores `next_offset` (starting at 0) and `total_cents` in **one** transaction: a row with `offset < next_offset` was already applied and is skipped; otherwise add its cents and set `next_offset = offset + 1`. After a crash the source replays from its last acknowledged offset, so rows repeat.\n\nReturn, after each batch, `[[\"next_offset\", n], [\"total_cents\", total]]`.",
+    "vi": "Một luồng thanh toán có một partition. Mỗi dòng là `[offset, payment_id, cents]`. Đích ghi lưu `next_offset` (bắt đầu từ 0) và `total_cents` trong **một** giao dịch: dòng có `offset < next_offset` đã được áp dụng và bị bỏ qua; ngược lại cộng cents và đặt `next_offset = offset + 1`. Sau khi sập, nguồn gửi lại từ offset đã xác nhận cuối cùng, nên các dòng bị lặp.\n\nSau mỗi batch, trả về `[[\"next_offset\", n], [\"total_cents\", total]]`."
+   },
+   "function": {
+    "name": "transactional_sink",
+    "params": [
+     "batches"
+    ],
+    "signature": "def transactional_sink(batches: list[list[list]]) -> list[list[list]]:"
+   },
+   "starter": "def transactional_sink(batches: list[list[list]]) -> list[list[list]]:\n    # TODO: return one output table per batch\n    return []\n",
+   "examples": [
+    {
+     "args": {
+      "batches": "[[[0, 'p1', 7]], [[0, 'p1', 7], [1, 'p2', 5]]]"
+     },
+     "expected": "[[['next_offset', 1], ['total_cents', 7]], [['next_offset', 2], ['total_cents', 12]]]"
+    },
+    {
+     "args": {
+      "batches": "[[[0, 'a', 1], [1, 'b', 2], [2, 'c', 3]], [[1, 'b', 2], [2, 'c', 3], [3, 'd', 4]]]"
+     },
+     "expected": "[[['next_offset', 3], ['total_cents', 6]], [['next_offset', 4], ['total_cents', 10]]]"
+    },
+    {
+     "args": {
+      "batches": "[[], [[0, 'a', 10]]]"
+     },
+     "expected": "[[['next_offset', 0], ['total_cents', 0]], [['next_offset', 1], ['total_cents', 10]]]"
+    }
+   ],
+   "hints": {
+    "en": [
+     "The sink's own next_offset is the source of truth, not the source's acknowledgement.",
+     "Update the total and the offset together."
+    ],
+    "vi": [
+     "next_offset của chính đích ghi là nguồn sự thật, không phải xác nhận của nguồn.",
+     "Cập nhật tổng và offset cùng lúc."
+    ]
+   }
+  },
+  {
+   "id": "de-stream-outer-join-emit",
+   "kind": "streaming",
+   "level": "Senior",
+   "topic": "State cleanup",
+   "title": {
+    "en": "When to say a request was never answered",
+    "vi": "Khi nào được nói yêu cầu không được trả lời"
+   },
+   "prompt": {
+    "en": "Each batch is `{\"requests\": [[request_id, at], ...], \"acks\": [[ack_id, request_id, at], ...], \"ack_watermark\": \"HH:MM\"}`. An ack matches when `request_at <= ack_at < request_at + 5 min`; emit `[request_id, ack_id]` for each match. After a batch's rows, a pending request with no match whose `request_at + 5 min <= ack_watermark` can never be matched: emit `[request_id, None]` and forget it. Matched requests are also forgotten then.\n\nReturn, after each batch, everything emitted so far, sorted by request_id (then ack_id, with None first).",
+    "vi": "Mỗi batch là `{\"requests\": [[request_id, at], ...], \"acks\": [[ack_id, request_id, at], ...], \"ack_watermark\": \"HH:MM\"}`. Xác nhận khớp khi `request_at <= ack_at < request_at + 5 phút`; phát `[request_id, ack_id]` cho mỗi cặp khớp. Sau các dòng của batch, yêu cầu đang chờ chưa khớp mà `request_at + 5 phút <= ack_watermark` thì không bao giờ khớp được nữa: phát `[request_id, None]` và quên nó. Yêu cầu đã khớp cũng được quên lúc đó.\n\nSau mỗi batch, trả về mọi thứ đã phát, sắp theo request_id (rồi ack_id, None đứng trước)."
+   },
+   "function": {
+    "name": "outer_join_with_watermark",
+    "params": [
+     "batches"
+    ],
+    "signature": "def outer_join_with_watermark(batches: list[dict]) -> list[list[list]]:"
+   },
+   "starter": "def outer_join_with_watermark(batches: list[dict]) -> list[list[list]]:\n    # TODO: return one output table per batch\n    return []\n",
+   "examples": [
+    {
+     "args": {
+      "batches": "[{'requests': [['r1', '10:00'], ['r2', '10:01']], 'acks': [], 'ack_watermark': '10:04'}, {'requests': [], 'acks': [['a', 'r2', '10:03']], 'ack_watermark': '10:05'}, {'requests': [], 'acks': [], 'ack_watermark': '10:06'}]"
+     },
+     "expected": "[[], [['r1', None], ['r2', 'a']], [['r1', None], ['r2', 'a']]]"
+    },
+    {
+     "args": {
+      "batches": "[{'requests': [['r1', '10:00']], 'acks': [['a', 'r1', '10:01'], ['b', 'r1', '10:02']], 'ack_watermark': '10:10'}]"
+     },
+     "expected": "[[['r1', 'a'], ['r1', 'b']]]"
+    },
+    {
+     "args": {
+      "batches": "[{'requests': [['r1', '10:00']], 'acks': [], 'ack_watermark': '10:05'}, {'requests': [], 'acks': [['late', 'r1', '10:02']], 'ack_watermark': '10:06'}]"
+     },
+     "expected": "[[['r1', None]], [['r1', None]]]"
+    }
+   ],
+   "hints": {
+    "en": [
+     "Emit the unmatched row only once the watermark proves no ack can still match.",
+     "Sort with a key that puts None before strings: `(request_id, ack_id or \"\")`."
+    ],
+    "vi": [
+     "Chỉ phát dòng không khớp khi watermark chứng minh không còn xác nhận nào có thể khớp.",
+     "Sắp xếp bằng khóa đặt None trước chuỗi: `(request_id, ack_id or \"\")`."
+    ]
+   }
+  },
+  {
+   "id": "de-stream-idle-source",
+   "kind": "streaming",
+   "level": "Senior",
+   "topic": "Watermarks",
+   "title": {
+    "en": "An idle source and the global watermark",
+    "vi": "Nguồn ngừng gửi và watermark chung"
+   },
+   "prompt": {
+    "en": "Each batch is `{\"rows\": [[source_id, event_id, event_at], ...], \"idle\": [source_id, ...]}`. The global watermark W starts unset. Accept a row if W is unset or `event_at > W` (W as the batch started). After the rows, take for every source seen so far that is not idle in this batch its latest accepted event_at minus 2 minutes; the candidate is the minimum of those. W becomes the larger of W and the candidate: it never goes back.\n\nReturn, after each batch, the accepted event ids so far, sorted.",
+    "vi": "Mỗi batch là `{\"rows\": [[source_id, event_id, event_at], ...], \"idle\": [source_id, ...]}`. Watermark chung W ban đầu chưa có. Nhận một dòng nếu W chưa có hoặc `event_at > W` (W lúc batch bắt đầu). Sau các dòng, với mọi nguồn đã thấy mà không ngừng gửi trong batch này, lấy event_at lớn nhất đã nhận của nó trừ 2 phút; ứng viên là giá trị nhỏ nhất trong số đó. W trở thành giá trị lớn hơn giữa W và ứng viên: nó không bao giờ lùi.\n\nSau mỗi batch, trả về các event id đã nhận, sắp xếp."
+   },
+   "function": {
+    "name": "idle_aware_watermark",
+    "params": [
+     "batches"
+    ],
+    "signature": "def idle_aware_watermark(batches: list[dict]) -> list[list[str]]:"
+   },
+   "starter": "def idle_aware_watermark(batches: list[dict]) -> list[list[str]]:\n    # TODO: return one output table per batch\n    return []\n",
+   "examples": [
+    {
+     "args": {
+      "batches": "[{'rows': [['A', 'a', '10:10'], ['B', 'b', '10:04']], 'idle': []}, {'rows': [['A', 'c', '10:15']], 'idle': ['B']}, {'rows': [['B', 'd', '10:06']], 'idle': []}]"
+     },
+     "expected": "[['a', 'b'], ['a', 'b', 'c'], ['a', 'b', 'c']]"
+    },
+    {
+     "args": {
+      "batches": "[{'rows': [['A', 'a', '10:10'], ['B', 'b', '10:04']], 'idle': []}, {'rows': [['A', 'c', '10:15'], ['B', 'd', '10:03']], 'idle': []}]"
+     },
+     "expected": "[['a', 'b'], ['a', 'b', 'c', 'd']]"
+    },
+    {
+     "args": {
+      "batches": "[{'rows': [['A', 'a', '10:00']], 'idle': ['A']}, {'rows': [['A', 'b', '09:00']], 'idle': []}]"
+     },
+     "expected": "[['a'], ['a', 'b']]"
+    }
+   ],
+   "hints": {
+    "en": [
+     "Leave idle sources out of the minimum only for that batch.",
+     "W = max(W, candidate): a source coming back cannot pull it back."
+    ],
+    "vi": [
+     "Chỉ bỏ nguồn ngừng gửi ra khỏi phép lấy nhỏ nhất trong batch đó.",
+     "W = max(W, ứng viên): nguồn quay lại không thể kéo nó lùi."
+    ]
+   }
+  },
+  {
+   "id": "de-stream-temporal-lookup",
+   "kind": "streaming",
+   "level": "Senior",
+   "topic": "Temporal joins",
+   "title": {
+    "en": "Waiting for the dimension to settle",
+    "vi": "Chờ dimension ổn định"
+   },
+   "prompt": {
+    "en": "Each batch is `{\"dimension\": [[entity_id, effective_at, tier], ...], \"facts\": [[fact_id, entity_id, event_at], ...], \"watermark\": \"HH:MM\"}`. Keep every dimension version. Buffer facts; after a batch's rows, release each buffered fact with `event_at < watermark` (the dimension promises no earlier version will arrive after that) and give it the tier of the latest version with `effective_at <= event_at`, or `None`.\n\nReturn, after each batch, every released fact so far: `[[fact_id, tier], ...]` sorted by fact_id.",
+    "vi": "Mỗi batch là `{\"dimension\": [[entity_id, effective_at, tier], ...], \"facts\": [[fact_id, entity_id, event_at], ...], \"watermark\": \"HH:MM\"}`. Giữ mọi phiên bản dimension. Đưa fact vào hàng chờ; sau các dòng của batch, thả từng fact đang chờ có `event_at < watermark` (dimension cam kết không còn phiên bản sớm hơn đến sau đó) và gán cho nó tier của phiên bản muộn nhất có `effective_at <= event_at`, hoặc `None`.\n\nSau mỗi batch, trả về mọi fact đã thả: `[[fact_id, tier], ...]` sắp theo fact_id."
+   },
+   "function": {
+    "name": "temporal_lookup",
+    "params": [
+     "batches"
+    ],
+    "signature": "def temporal_lookup(batches: list[dict]) -> list[list[list]]:"
+   },
+   "starter": "def temporal_lookup(batches: list[dict]) -> list[list[list]]:\n    # TODO: return one output table per batch\n    return []\n",
+   "examples": [
+    {
+     "args": {
+      "batches": "[{'dimension': [['x', '10:00', 'basic']], 'facts': [['f', 'x', '10:04']], 'watermark': '10:02'}, {'dimension': [['x', '10:03', 'plus']], 'facts': [], 'watermark': '10:05'}]"
+     },
+     "expected": "[[], [['f', 'plus']]]"
+    },
+    {
+     "args": {
+      "batches": "[{'dimension': [], 'facts': [['f', 'y', '10:00']], 'watermark': '10:01'}]"
+     },
+     "expected": "[[['f', None]]]"
+    },
+    {
+     "args": {
+      "batches": "[{'dimension': [['x', '10:00', 'a'], ['x', '10:10', 'b']], 'facts': [['f1', 'x', '10:05'], ['f2', 'x', '10:10']], 'watermark': '10:11'}]"
+     },
+     "expected": "[[['f1', 'a'], ['f2', 'b']]]"
+    }
+   ],
+   "hints": {
+    "en": [
+     "Hold a fact while the watermark is at or before its event_at.",
+     "Among versions effective at or before the event, take the latest."
+    ],
+    "vi": [
+     "Giữ fact lại khi watermark chưa vượt event_at của nó.",
+     "Trong các phiên bản có hiệu lực không muộn hơn sự kiện, lấy phiên bản muộn nhất."
+    ]
+   }
+  },
+  {
+   "id": "de-stream-history-repair",
+   "kind": "streaming",
+   "level": "Senior",
+   "topic": "SCD",
+   "title": {
+    "en": "Repairing history with a late change",
+    "vi": "Sửa lịch sử với một thay đổi đến trễ"
+   },
+   "prompt": {
+    "en": "Each change is `[entity_id, change_id, revision, effective_at, tier]`. Changes can arrive out of time order; a repeated change_id is a replay and is ignored. Rebuild each entity's history from all its changes ordered by effective_at; when two changes share an effective_at, the higher revision wins. Each version is valid from its effective_at to the next version's (`None` for the last).\n\nReturn, after each batch, `[[entity_id, tier, valid_from, valid_to], ...]` sorted by entity_id, then valid_from.",
+    "vi": "Mỗi thay đổi là `[entity_id, change_id, revision, effective_at, tier]`. Thay đổi có thể đến sai thứ tự thời gian; change_id lặp lại là bản gửi lại và bị bỏ qua. Dựng lại lịch sử của mỗi thực thể từ mọi thay đổi của nó, sắp theo effective_at; khi hai thay đổi có cùng effective_at thì revision cao hơn thắng. Mỗi phiên bản có hiệu lực từ effective_at của nó tới effective_at của phiên bản sau (`None` cho phiên bản cuối).\n\nSau mỗi batch, trả về `[[entity_id, tier, valid_from, valid_to], ...]` sắp theo entity_id rồi valid_from."
+   },
+   "function": {
+    "name": "rebuild_history",
+    "params": [
+     "batches"
+    ],
+    "signature": "def rebuild_history(batches: list[list[list]]) -> list[list[list]]:"
+   },
+   "starter": "def rebuild_history(batches: list[list[list]]) -> list[list[list]]:\n    # TODO: return one output table per batch\n    return []\n",
+   "examples": [
+    {
+     "args": {
+      "batches": "[[['x', 'c1', 1, '10:00', 'bronze'], ['x', 'c3', 3, '10:10', 'gold']], [['x', 'c2', 2, '10:05', 'silver']]]"
+     },
+     "expected": "[[['x', 'bronze', '10:00', '10:10'], ['x', 'gold', '10:10', None]], [['x', 'bronze', '10:00', '10:05'], ['x', 'silver', '10:05', '10:10'], ['x', 'gold', '10:10', None]]]"
+    },
+    {
+     "args": {
+      "batches": "[[['x', 'c1', 1, '10:00', 'a']], [['x', 'c1', 1, '10:00', 'a'], ['x', 'c2', 2, '10:00', 'b']]]"
+     },
+     "expected": "[[['x', 'a', '10:00', None]], [['x', 'b', '10:00', None]]]"
+    },
+    {
+     "args": {
+      "batches": "[[['y', 'c1', 1, '09:00', 'a'], ['x', 'c2', 1, '08:00', 'z']]]"
+     },
+     "expected": "[[['x', 'z', '08:00', None], ['y', 'a', '09:00', None]]]"
+    }
+   ],
+   "hints": {
+    "en": [
+     "Keep every change and rebuild the intervals after each batch; do not patch them in place.",
+     "Revision breaks ties at the same effective_at only; it never filters an earlier time."
+    ],
+    "vi": [
+     "Giữ mọi thay đổi và dựng lại các khoảng sau mỗi batch; đừng vá tại chỗ.",
+     "Revision chỉ phân xử khi cùng effective_at; nó không bao giờ loại một thời điểm sớm hơn."
+    ]
+   }
+  },
+  {
+   "id": "de-stream-erasure-barrier",
+   "kind": "streaming",
+   "level": "Senior",
+   "topic": "Privacy",
+   "title": {
+    "en": "An erasure that replay cannot undo",
+    "vi": "Lệnh xóa mà chạy lại không đảo ngược được"
+   },
+   "prompt": {
+    "en": "Each batch is `{\"erasures\": [[tenant_id, person_id], ...], \"activity\": [[event_id, tenant_id, person_id, event_at], ...]}`. Apply erasures first: remove every visible activity of that tenant and person, and remember the pair for ever. Then add the batch's activity, except any for an erased pair, whatever its event time or id.\n\nReturn, after each batch, the visible activity: `[[event_id, tenant_id], ...]` sorted by event_id.",
+    "vi": "Mỗi batch là `{\"erasures\": [[tenant_id, person_id], ...], \"activity\": [[event_id, tenant_id, person_id, event_at], ...]}`. Áp dụng lệnh xóa trước: gỡ mọi hoạt động đang hiển thị của tenant và người đó, và ghi nhớ cặp này mãi mãi. Sau đó thêm hoạt động của batch, trừ mọi hoạt động của cặp đã bị xóa, bất kể event time hay id.\n\nSau mỗi batch, trả về hoạt động đang hiển thị: `[[event_id, tenant_id], ...]` sắp theo event_id."
+   },
+   "function": {
+    "name": "erasure_barrier",
+    "params": [
+     "batches"
+    ],
+    "signature": "def erasure_barrier(batches: list[dict]) -> list[list[list[str]]]:"
+   },
+   "starter": "def erasure_barrier(batches: list[dict]) -> list[list[list[str]]]:\n    # TODO: return one output table per batch\n    return []\n",
+   "examples": [
+    {
+     "args": {
+      "batches": "[{'erasures': [], 'activity': [['a', 't1', 'p', '10:00'], ['b', 't2', 'p', '10:00']]}, {'erasures': [['t1', 'p']], 'activity': [['a', 't1', 'p', '10:00'], ['c', 't1', 'p', '10:06']]}]"
+     },
+     "expected": "[[['a', 't1'], ['b', 't2']], [['b', 't2']]]"
+    },
+    {
+     "args": {
+      "batches": "[{'erasures': [['t1', 'q']], 'activity': [['a', 't1', 'q', '09:00'], ['b', 't1', 'r', '09:00']]}]"
+     },
+     "expected": "[[['b', 't1']]]"
+    },
+    {
+     "args": {
+      "batches": "[{'erasures': [], 'activity': [['a', 't1', 'p', '10:00']]}, {'erasures': [['t2', 'p']], 'activity': []}]"
+     },
+     "expected": "[[['a', 't1']], [['a', 't1']]]"
+    }
+   ],
+   "hints": {
+    "en": [
+     "The erased set is permanent; check it for every new row.",
+     "Erase by tenant and person together: the same person id in another tenant is someone else."
+    ],
+    "vi": [
+     "Tập đã xóa là vĩnh viễn; kiểm tra nó với mọi dòng mới.",
+     "Xóa theo cả tenant và người: cùng person id ở tenant khác là người khác."
+    ]
+   }
+  },
+  {
+   "id": "de-stream-snapshot-cutover",
+   "kind": "streaming",
+   "level": "Senior",
+   "topic": "CDC",
+   "title": {
+    "en": "From snapshot to log at the fence",
+    "vi": "Từ snapshot sang log tại hàng rào"
+   },
+   "prompt": {
+    "en": "`snapshot` is `[[entity_id, label], ...]`, taken consistently at log position `fence`. Each batch is a list of log changes `[position, entity_id, op, label]` (op \"I\", \"U\" or \"D\"). Start from the snapshot; apply only changes with a position greater than the last applied one (starting at `fence`), in order; a delete removes the key.\n\nReturn the target first after loading the snapshot, then after each batch: `[[entity_id, label], ...]` sorted by entity_id.",
+    "vi": "`snapshot` là `[[entity_id, label], ...]`, được chụp nhất quán tại vị trí log `fence`. Mỗi batch là danh sách thay đổi trong log `[position, entity_id, op, label]` (op \"I\", \"U\" hoặc \"D\"). Bắt đầu từ snapshot; chỉ áp dụng thay đổi có position lớn hơn vị trí đã áp dụng cuối cùng (bắt đầu bằng `fence`), theo thứ tự; delete xóa khóa.\n\nTrả về bảng đích đầu tiên sau khi nạp snapshot, rồi sau mỗi batch: `[[entity_id, label], ...]` sắp theo entity_id."
+   },
+   "function": {
+    "name": "snapshot_then_log",
+    "params": [
+     "fence",
+     "snapshot",
+     "batches"
+    ],
+    "signature": "def snapshot_then_log(fence: int, snapshot: list[list[str]], batches: list[list[list]]) -> list[list[list]]:"
+   },
+   "starter": "def snapshot_then_log(fence: int, snapshot: list[list[str]], batches: list[list[list]]) -> list[list[list]]:\n    # TODO: return one output table per batch\n    return []\n",
+   "examples": [
+    {
+     "args": {
+      "fence": "40",
+      "snapshot": "[['x', 'B']]",
+      "batches": "[[[39, 'x', 'U', 'B'], [41, 'x', 'U', 'C'], [42, 'y', 'I', 'D']]]"
+     },
+     "expected": "[[['x', 'B']], [['x', 'C'], ['y', 'D']]]"
+    },
+    {
+     "args": {
+      "fence": "10",
+      "snapshot": "[]",
+      "batches": "[[[5, 'a', 'I', 'old'], [11, 'a', 'I', 'new']], [[11, 'a', 'I', 'new'], [12, 'a', 'D', None]]]"
+     },
+     "expected": "[[], [['a', 'new']], []]"
+    },
+    {
+     "args": {
+      "fence": "0",
+      "snapshot": "[['p', '1'], ['q', '2']]",
+      "batches": "[[[1, 'q', 'D', None]]]"
+     },
+     "expected": "[[['p', '1'], ['q', '2']], [['p', '1']]]"
+    }
+   ],
+   "hints": {
+    "en": [
+     "The fence is the snapshot's position: changes at or before it are already in the snapshot.",
+     "Track the last applied position so replayed log entries are skipped too."
+    ],
+    "vi": [
+     "Hàng rào là vị trí của snapshot: thay đổi tại hoặc trước nó đã nằm trong snapshot.",
+     "Theo dõi vị trí đã áp dụng cuối để bỏ qua cả các mục log gửi lại."
+    ]
+   }
+  },
+  {
+   "id": "de-stream-rolling-state",
+   "kind": "streaming",
+   "level": "Senior",
+   "topic": "State sizing",
+   "title": {
+    "en": "Exactly what a rolling count keeps",
+    "vi": "Chính xác những gì phép đếm cuộn giữ lại"
+   },
+   "prompt": {
+    "en": "Each batch is `{\"rows\": [[event_id, key, event_at], ...], \"watermark\": \"HH:MM\"}`. Before the rows, drop any row with `event_at <=` the previous watermark (none before the first). Keep each accepted event once (a repeated id still in state is ignored). After the rows, evict events with `event_at <= watermark - 10 min`.\n\nReturn, after each batch, the events still held per key: `[[key, active_count], ...]` sorted by key, leaving out keys at 0.",
+    "vi": "Mỗi batch là `{\"rows\": [[event_id, key, event_at], ...], \"watermark\": \"HH:MM\"}`. Trước các dòng, bỏ mọi dòng có `event_at <=` watermark trước đó (batch đầu không có). Mỗi sự kiện đã nhận chỉ giữ một lần (id lặp lại khi còn trong state thì bị bỏ qua). Sau các dòng, xóa các sự kiện có `event_at <= watermark - 10 phút`.\n\nSau mỗi batch, trả về số sự kiện còn giữ của mỗi khóa: `[[key, active_count], ...]` sắp theo key, bỏ các khóa bằng 0."
+   },
+   "function": {
+    "name": "rolling_active",
+    "params": [
+     "batches"
+    ],
+    "signature": "def rolling_active(batches: list[dict]) -> list[list[list]]:"
+   },
+   "starter": "def rolling_active(batches: list[dict]) -> list[list[list]]:\n    # TODO: return one output table per batch\n    return []\n",
+   "examples": [
+    {
+     "args": {
+      "batches": "[{'rows': [['a', 'k', '10:00'], ['b', 'k', '10:04']], 'watermark': '10:05'}, {'rows': [['c', 'k', '10:11']], 'watermark': '10:12'}, {'rows': [], 'watermark': '10:15'}]"
+     },
+     "expected": "[[['k', 2]], [['k', 2]], [['k', 1]]]"
+    },
+    {
+     "args": {
+      "batches": "[{'rows': [['a', 'k', '10:00'], ['a', 'k', '10:01']], 'watermark': '10:02'}]"
+     },
+     "expected": "[[['k', 1]]]"
+    },
+    {
+     "args": {
+      "batches": "[{'rows': [['a', 'k', '10:00']], 'watermark': '10:05'}, {'rows': [['b', 'k', '10:05'], ['c', 'j', '10:06']], 'watermark': '10:06'}]"
+     },
+     "expected": "[[['k', 1]], [['j', 1], ['k', 1]]]"
+    }
+   ],
+   "hints": {
+    "en": [
+     "Two different cutoffs: rows at or before the previous watermark are dropped on arrival; held events at or before watermark - 10 are evicted after the batch.",
+     "Count from what is held, not from a running total."
+    ],
+    "vi": [
+     "Hai ngưỡng khác nhau: dòng không muộn hơn watermark trước bị bỏ khi đến; sự kiện đang giữ không muộn hơn watermark - 10 bị xóa sau batch.",
+     "Đếm từ những gì đang giữ, không từ một tổng cộng dồn."
+    ]
+   }
+  },
+  {
+   "id": "de-stream-transaction-buffer",
+   "kind": "streaming",
+   "level": "Senior",
+   "topic": "CDC",
+   "title": {
+    "en": "Applying a transaction only when complete",
+    "vi": "Chỉ áp dụng giao dịch khi đã đủ"
+   },
+   "prompt": {
+    "en": "Each batch is `{\"changes\": [[tx_id, seq, entity_id, label], ...], \"commits\": [[tx_id, expected_count], ...]}`. Buffer changes by transaction and sequence; record each commit's expected count. After each batch, apply every committed, not-yet-applied transaction whose changes 1..N are all buffered: apply them together, in seq order. A transaction is applied once; replays of it change nothing.\n\nReturn, after each batch, the target: `[[entity_id, label], ...]` sorted by entity_id.",
+    "vi": "Mỗi batch là `{\"changes\": [[tx_id, seq, entity_id, label], ...], \"commits\": [[tx_id, expected_count], ...]}`. Đưa thay đổi vào bộ đệm theo giao dịch và số thứ tự; ghi lại số lượng mong đợi của mỗi commit. Sau mỗi batch, áp dụng mọi giao dịch đã commit, chưa áp dụng, có đủ các thay đổi 1..N trong bộ đệm: áp dụng chúng cùng nhau, theo thứ tự seq. Mỗi giao dịch chỉ áp dụng một lần; gửi lại không thay đổi gì.\n\nSau mỗi batch, trả về bảng đích: `[[entity_id, label], ...]` sắp theo entity_id."
+   },
+   "function": {
+    "name": "apply_transactions",
+    "params": [
+     "batches"
+    ],
+    "signature": "def apply_transactions(batches: list[dict]) -> list[list[list[str]]]:"
+   },
+   "starter": "def apply_transactions(batches: list[dict]) -> list[list[list[str]]]:\n    # TODO: return one output table per batch\n    return []\n",
+   "examples": [
+    {
+     "args": {
+      "batches": "[{'changes': [['t', 1, 'x', 'A']], 'commits': []}, {'changes': [['t', 2, 'y', 'B']], 'commits': [['t', 2]]}, {'changes': [['t', 1, 'x', 'A']], 'commits': [['t', 2]]}]"
+     },
+     "expected": "[[], [['x', 'A'], ['y', 'B']], [['x', 'A'], ['y', 'B']]]"
+    },
+    {
+     "args": {
+      "batches": "[{'changes': [], 'commits': [['t', 1]]}, {'changes': [['t', 1, 'x', 'late']], 'commits': []}]"
+     },
+     "expected": "[[], [['x', 'late']]]"
+    },
+    {
+     "args": {
+      "batches": "[{'changes': [['t', 1, 'x', 'first'], ['t', 2, 'x', 'second']], 'commits': [['t', 2]]}]"
+     },
+     "expected": "[[['x', 'second']]]"
+    }
+   ],
+   "hints": {
+    "en": [
+     "A commit can arrive before the changes it covers (case 2).",
+     "Mark a transaction applied, so a replayed commit does not apply it again."
+    ],
+    "vi": [
+     "Commit có thể đến trước các thay đổi mà nó bao phủ (case 2).",
+     "Đánh dấu giao dịch đã áp dụng, để commit gửi lại không áp dụng nó lần nữa."
+    ]
+   }
+  }
+ ]
+}

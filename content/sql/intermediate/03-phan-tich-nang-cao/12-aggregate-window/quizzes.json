@@ -98,23 +98,23 @@
     {
       "id": "sql-intermediate-12-quiz-04",
       "type": "multiple_choice",
-      "prompt": "SUM(...) OVER(ORDER BY ... ROWS UNBOUNDED PRECEDING...) thường tính gì?",
+      "prompt": "Khách A có đơn 101 ngày 01/06 giá 100, rồi đơn 102 và 103 cùng ngày 02/06 giá 200 và 150. SUM(amount) OVER (PARTITION BY customer_id ORDER BY order_date) cho kết quả nào ở đơn 102 và 103?",
       "options": [
         {
           "id": "a",
-          "text": "Running Total"
+          "text": "450 và 450. Hai đơn cùng ngày nên frame mặc định đã gồm cả hai."
         },
         {
           "id": "b",
-          "text": "Distinct count"
+          "text": "300 và 450. Frame mặc định luôn dừng theo vị trí vật lý của từng đơn."
         },
         {
           "id": "c",
-          "text": "JOIN"
+          "text": "200 và 150. Frame mặc định chỉ đọc dòng đang xét."
         },
         {
           "id": "d",
-          "text": "Index"
+          "text": "350 và 350. Frame mặc định chỉ đọc ngày của dòng đang xét."
         }
       ],
       "feedback": {

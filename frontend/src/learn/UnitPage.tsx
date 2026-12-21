@@ -1,4 +1,5 @@
 import { type CSSProperties, useCallback, useEffect, useRef, useState } from "react";
+import { PageActions, PageTitleRow } from "./PageActions";
 import "./code-surface.css";
 import { Stepper, type StepperRan, type StepperRequest } from "../App";
 import { checkAnswer } from "../api";
@@ -15,9 +16,9 @@ import {
   useLessonBody,
 } from "../content/index";
 import {
-  type ContentLang,
   chapterTitle as chapterTitleIn,
   localizeLesson,
+  sectionTitleIn,
   useContentLang,
 } from "../content/lang";
 import { LearnContents, sectionsOf } from "./LearnContents";
@@ -203,7 +204,7 @@ export function UnitPage({
   }, [unitId, previewLesson]);
   const sourceLesson = previewLesson ?? resolveContent(unitId);
   // Read in Vietnamese or English (spec 060); an untranslated lesson stays as written.
-  const [lang, setLang] = useContentLang();
+  const [lang] = useContentLang();
   // The lesson's text arrives on its own when it opens (2026-11-13).
   const bodyHere = useLessonBody(previewLesson ? undefined : sourceLesson);
   const fileLesson = sourceLesson ? localizeLesson(sourceLesson, lang) : undefined;
@@ -344,7 +345,9 @@ export function UnitPage({
   if (!unit || !step) {
     return (
       <main className="ui page">
-        <h1>Lesson not found</h1>
+        <PageTitleRow>
+          <h1>Lesson not found</h1>
+        </PageTitleRow>
         <p>
           <a href={hrefOf({ name: "home" })}>All courses</a>
         </p>
@@ -357,6 +360,7 @@ export function UnitPage({
   const section = sectionOf(unit);
   const chapterTitle =
     previewChapterTitle ??
+    (section?.titleEn ? sectionTitleIn(section, lang) : undefined) ??
     (fileLesson
       ? chapterTitleIn(
           contentIndex.chapters.find((item) => item.id === fileLesson.chapter_id) ??
@@ -365,7 +369,8 @@ export function UnitPage({
         )
       : undefined) ??
     section?.title;
-  const units = courseUnits(unit.course);
+  const requiredUnits = courseUnits(unit.course);
+  const units = requiredUnits;
   const at = units.findIndex((u) => u.id === unit.id);
   const nextUnit = units[at + 1] ?? null;
   // Quiz is a separate step; quizzes.json is its ordered manifest even when Markdown has no markers.
@@ -375,6 +380,7 @@ export function UnitPage({
   const nextStep = fileLesson
     ? unit.steps.slice(stepAt + 1).find((candidate) => available(unit, candidate))
     : (unit.steps[stepAt + 1] as StepId | undefined);
+  const backToCourse = { href: courseHref(unit.course), label: "Back to the course" };
   const onward = nextStep
     ? {
         href: previewLesson
@@ -397,7 +403,7 @@ export function UnitPage({
             href: unitHref(nextUnit),
             label: NEXT_LABEL[nextUnit.kind],
           }
-        : { href: courseHref(unit.course), label: "Back to the course" };
+        : backToCourse;
   const previousStep = unit.steps
     .slice(0, stepAt)
     .reverse()
@@ -459,18 +465,24 @@ export function UnitPage({
   const key = (s: StepId) => stepKey(unit.id, s);
   const state = previewLesson ? "open" : unitState(unit, hasContent, progress);
   const finished = state === "done" || state === "skipped";
+  const completedCourse =
+    finished &&
+    course &&
+    requiredUnits.some((candidate) => candidate.id === unit.id) &&
+    requiredUnits.every((candidate) => {
+      const state = unitState(candidate, hasContent, progress);
+      return state === "done" || state === "skipped";
+    })
+      ? courseName(course)
+      : undefined;
+  const advancedCompletion = unit.course === "advanced" ? completedCourse : undefined;
   if (!(unit.id in finishedAtOpen.current)) finishedAtOpen.current[unit.id] = finished;
   const complete = finished ? (
     <UnitComplete
-      unit={unit}
+      unit={fileLesson ? { ...unit, title: fileLesson.title } : unit}
       fresh={!finishedAtOpen.current[unit.id]}
-      next={onward}
-      course={
-        !previewLesson &&
-        units.every((u) => ["done", "skipped"].includes(unitState(u, hasContent, progress)))
-          ? course && courseName(course)
-          : undefined
-      }
+      next={advancedCompletion ? backToCourse : onward}
+      course={completedCourse}
     />
   ) : null;
 
@@ -543,7 +555,30 @@ export function UnitPage({
           navigate(onward.href);
         }}
         after={onward}
+        complete={advancedCompletion ? complete : null}
       />
+    );
+  } else if (
+    fileLesson &&
+    step === "practice" &&
+    unit.kind === "practice" &&
+    !fileLesson.exercises.length
+  ) {
+    body = (
+      <>
+        <LessonRenderer lesson={fileLesson} />
+        <div className="step-end">
+          <a
+            className="btn btn-primary btn-large"
+            href={onward.href}
+            onClick={() => {
+              if (!previewLesson) update((p) => markDone(p, key("practice")));
+            }}
+          >
+            {lang === "vi" ? "Đã làm xong phần thực hành" : "Finish this lab"}
+          </a>
+        </div>
+      </>
     );
   } else if (fileLesson && step === "practice") {
     body = (
@@ -571,7 +606,8 @@ export function UnitPage({
             return next;
           });
         }}
-        onward={onward}
+        onward={advancedCompletion ? backToCourse : onward}
+        completedCourse={advancedCompletion}
         revisit={
           previewLesson
             ? undefined
@@ -732,29 +768,31 @@ export function UnitPage({
             </div>
           </div>
         </div>
-        {/* The head's right side, as a modeling exercise's: the lesson's language (spec 060),
-            then, instead of the course's progress, the way back to the steps before this one. */}
-        {(sourceLesson?.en || (fileLesson && step !== "learn")) && (
-          <nav className="unit-back" aria-label="Back">
-            {sourceLesson?.en && <LangSwitch lang={lang} onChange={setLang} />}
-            {(fileLesson && step !== "learn" ? unit.steps : [])
-              .slice(0, unit.steps.indexOf(step))
-              .filter((s) => s !== "practice")
-              .map((s) => (
-                <a
-                  key={s}
-                  className="btn btn-quiet btn-small"
-                  href={
-                    previewLesson
-                      ? hrefOf({ name: "draft-preview", lesson: previewLesson.id, step: s })
-                      : unitHref(unit, s)
-                  }
-                >
-                  ← {s === "learn" ? "Lesson" : "Quiz"}
-                </a>
-              ))}
-          </nav>
-        )}
+        <div className="shell-heading-end">
+          {/* The head's right side: instead of the course's progress, the way back to the steps
+            before this one. The lesson's language is the bar's VI | EN (2026-11-28). */}
+          {fileLesson && step !== "learn" && (
+            <nav className="unit-back" aria-label="Back">
+              {unit.steps
+                .slice(0, unit.steps.indexOf(step))
+                .filter((s) => s !== "practice")
+                .map((s) => (
+                  <a
+                    key={s}
+                    className="btn btn-quiet btn-small"
+                    href={
+                      previewLesson
+                        ? hrefOf({ name: "draft-preview", lesson: previewLesson.id, step: s })
+                        : unitHref(unit, s)
+                    }
+                  >
+                    ← {s === "learn" ? "Lesson" : "Quiz"}
+                  </a>
+                ))}
+            </nav>
+          )}
+          <PageActions />
+        </div>
       </header>
 
       <div className="unit-body">
@@ -788,32 +826,5 @@ export function UnitPage({
         )}
       </div>
     </main>
-  );
-}
-
-/** Vietnamese or English for a lesson that has both (spec 060). */
-function LangSwitch({
-  lang,
-  onChange,
-}: {
-  lang: ContentLang;
-  onChange: (lang: ContentLang) => void;
-}) {
-  return (
-    <fieldset className="lang-switch">
-      <legend className="visually-hidden">Lesson language</legend>
-      {(["vi", "en"] as const).map((code) => (
-        <button
-          key={code}
-          type="button"
-          aria-pressed={lang === code}
-          lang={code}
-          title={code === "vi" ? "Tiếng Việt" : "English"}
-          onClick={() => onChange(code)}
-        >
-          {code.toUpperCase()}
-        </button>
-      ))}
-    </fieldset>
   );
 }

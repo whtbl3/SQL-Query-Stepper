@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "sql-advanced-chapter-quiz-14-q1",
+      "type": "multiple_choice",
+      "prompt": "The first run changed order 101 from draft to completed. Which condition keeps a retry from updating order 101 again?",
+      "options": [
+        {
+          "id": "a",
+          "text": "WHERE order_id = 101 AND status = 'draft'"
+        },
+        {
+          "id": "b",
+          "text": "WHERE order_id = 101"
+        },
+        {
+          "id": "c",
+          "text": "WHERE order_id = 101 AND status = 'completed'"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Checking your answer…"
+      }
+    },
+    {
+      "id": "sql-advanced-chapter-quiz-14-q2",
+      "type": "multiple_choice",
+      "prompt": "The status column defaults to draft. The application sends only order_id in its INSERT. How can that same statement return the stored status?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Add ORDER BY status."
+        },
+        {
+          "id": "b",
+          "text": "Add RETURNING status."
+        },
+        {
+          "id": "c",
+          "text": "Add ON CONFLICT DO NOTHING."
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Checking your answer…"
+      }
+    }
+  ]
+}

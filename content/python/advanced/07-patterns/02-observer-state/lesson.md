@@ -16,6 +16,10 @@ runtime_target: CPython 3.12
 
 # Observer và State
 
+## Điều bạn cần làm được
+
+Bạn cần thiết kế quy tắc phát sự kiện và chuyển trạng thái rõ ràng, gồm hành vi khi observer lỗi hoặc yêu cầu chuyển trạng thái không hợp lệ.
+
 ## Một event, nhiều nơi quan tâm
 
 Khi một object đổi dữ liệu, những object khác có thể cần được báo. Nếu object nguồn tự gọi đích danh từng nơi nhận, nó phải biết quá nhiều class khác. **Observer** đưa vào một danh sách listener: nơi quan tâm đăng ký trước, rồi object nguồn thông báo khi event xảy ra.
@@ -182,6 +186,18 @@ Một `Player` có thể đổi từ Idle sang Playing rồi phát event `"start
 ## Trường hợp biên và giới hạn
 
 Nguồn không listener vẫn emit bình thường nhưng không có callback nào chạy. Listener đăng ký trong lúc đang duyệt list có thể ảnh hưởng lượt emit hiện tại; một implementation ổn định có thể duyệt `tuple(self.listeners)` để dùng snapshot. State ban đầu phải được xác định khi tạo object. Với ít state và ít event, một `if` ngắn đôi khi rõ hơn nhiều class. Khi số transition tăng, viết bảng chuyển state trước, rồi test chuỗi gọi thay vì chỉ test mỗi method riêng lẻ.
+
+## Một thông báo lỗi có được làm hỏng thao tác đã hoàn tất?
+
+Giả sử đơn hàng đã được chuyển sang paid, sau đó hai observers cập nhật dashboard và gửi email. Nếu email lỗi, có đổi lại state thành unpaid không? Thường không thể suy ra như vậy: tiền có thể đã được thu. Observer notification và transaction nghiệp vụ cần một chính sách phối hợp rõ ràng.
+
+Nếu gọi observers tuần tự, một observer raise có thể ngăn observers sau chạy. Nếu chủ động thu thập lỗi rồi tiếp tục, caller cần biết tác vụ chính thành công nhưng một số tác vụ phụ thất bại. Đừng để thứ tự đăng ký ngầm quyết định hành vi quan trọng.
+
+### Chuyển trạng thái là một bảng quy tắc
+
+Với order có draft, paid và cancelled, hãy liệt kê chuyển đổi được phép: draft→paid, draft→cancelled; việc paid→cancelled có thể cần refund thay vì chỉ đổi nhãn. Method pay nên kiểm tra state hiện tại trước khi ghi state mới.
+
+Một chuỗi if ngắn có thể đủ cho hệ nhỏ. State pattern hữu ích khi mỗi state có nhiều hành vi riêng và các nhánh đang lan ra nhiều methods. Dù dùng cấu trúc nào, cần kiểm tra chuyển đổi hợp lệ, không hợp lệ và gọi lặp cùng sự kiện. Tên pattern không thay được một bảng chuyển trạng thái được domain chấp nhận.
 
 ## Tóm tắt
 

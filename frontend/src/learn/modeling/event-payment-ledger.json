@@ -368,5 +368,22 @@
       "Events include amount for partial captures and partial refunds",
       "Payments include idempotency_key for retry safety"
     ]
+  },
+  "fair": {
+    "columns": [
+      ["name"],
+      ["name", "email"],
+      ["amount", "payment_method"],
+      ["event_type", "created_at"]
+    ],
+    "relationships": [0, 1, 2],
+    "concepts": {
+      "bq1": ["payment_events.event_type", "payments.merchant_id"],
+      "bq2": ["payment_events.event_type", "payment_events.created_at"],
+      "bq3": ["payment_events.error_code", "payments.payment_method"],
+      "bq4": ["payment_events.event_type", "payment_events.amount", "payment_events.created_at"],
+      "bq5": ["payment_events.event_type", "payment_events.created_at"]
+    },
+    "linked": true
   }
 }

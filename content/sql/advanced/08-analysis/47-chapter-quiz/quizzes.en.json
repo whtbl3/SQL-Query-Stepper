@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "sql-advanced-chapter-quiz-47-q1",
+      "type": "multiple_choice",
+      "prompt": "In a ROLLUP (region, channel) result, two North rows have a null channel. Which row is the North subtotal?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The row with GROUPING(channel) = 1."
+        },
+        {
+          "id": "b",
+          "text": "The row with GROUPING(channel) = 0."
+        },
+        {
+          "id": "c",
+          "text": "Both rows, because both contain null."
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Checking your answer…"
+      }
+    },
+    {
+      "id": "sql-advanced-chapter-quiz-47-q2",
+      "type": "multiple_choice",
+      "prompt": "A recursive CTE uses UNION ALL to follow management links. Its data contains the path 1 → 2 → 1. Which rule keeps the first visit and stops the branch before revisiting an ID?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Increase depth by 1 on every pass."
+        },
+        {
+          "id": "b",
+          "text": "Keep each branch's path and add an ID only if it has not appeared on that path."
+        },
+        {
+          "id": "c",
+          "text": "Add ORDER BY id to the final result."
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Checking your answer…"
+      }
+    }
+  ]
+}

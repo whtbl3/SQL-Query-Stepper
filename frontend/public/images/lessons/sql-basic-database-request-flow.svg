@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="650" height="540" viewBox="0 0 520 432" role="img" aria-labelledby="title description">
+  <title id="title">Chalkline Store database architecture</title>
+  <desc id="description">The storefront sends an SQL request to PostgreSQL and receives the result from it. PostgreSQL processes queries, checks constraints, manages transactions and controls access. It reads and writes data in Chalkline Store, which contains the customers, orders and products tables.</desc>
+  <style>
+    /* The lesson sets its chosen color-scheme on external SQL figures. */
+    :root {
+      --surface: #fcf9f0;
+      --engine: #efe8d6;
+      --tile: #fcf9f0;
+      --line: #e0d6bd;
+      --ink: #292519;
+      --muted: #5d5642;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --surface: #1b3239;
+        --engine: #234049;
+        --tile: #2e4c55;
+        --line: #3b5f69;
+        --ink: #ecf2f1;
+        --muted: #a2b9bc;
+      }
+    }
+    text { fill: var(--ink); font-family: Geist, "Segoe UI", Arial, sans-serif; text-anchor: middle; }
+    .frame { fill: none; stroke: var(--line); }
+    .layer { fill: var(--surface); stroke: var(--line); }
+    .engine { fill: var(--engine); }
+    .responsibility-box { fill: var(--tile); }
+    .rule { stroke: var(--line); }
+    .heading { font-size: 19px; font-weight: 600; }
+    .subheading { font-size: 15px; fill: var(--muted); }
+    .responsibility { font-size: 13px; }
+    .flow-label { font-size: 12px; fill: var(--muted); }
+    .table-name { font: 13px "Geist Mono", ui-monospace, monospace; }
+    .icon, .arrow {
+      fill: none;
+      stroke: currentColor;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-width: 1.5;
+    }
+    .icon { color: var(--ink); }
+    .arrow { color: var(--muted); }
+    @media (max-width: 460px) {
+      .heading { font-size: 24px; }
+      .subheading { font-size: 19px; }
+      .responsibility, .flow-label, .table-name { font-size: 20px; }
+    }
+  </style>
+
+  <rect class="frame" x="1" y="1" width="518" height="430" rx="14"/>
+
+  <rect class="layer" x="10" y="10" width="500" height="94" rx="9"/>
+  <g class="icon">
+    <rect x="251" y="24" width="18" height="12" rx="2"/>
+    <path d="M260 36v4m-4 0h8"/>
+  </g>
+  <text class="heading" x="260" y="65">Application</text>
+  <text class="subheading" x="260" y="87">Storefront website</text>
+
+  <path class="arrow" d="M236 112v40m-4-5 4 5 4-5"/>
+  <path class="arrow" d="M284 152v-40m-4 5 4-5 4 5"/>
+  <text class="flow-label" x="225" y="137" style="text-anchor:end">SQL Request</text>
+  <text class="flow-label" x="295" y="137" style="text-anchor:start">Result</text>
+
+  <rect class="layer engine" x="10" y="160" width="500" height="100" rx="9"/>
+  <text class="heading" x="260" y="188">PostgreSQL — DBMS</text>
+  <rect class="responsibility-box" x="21" y="200" width="236" height="22" rx="5"/>
+  <rect class="responsibility-box" x="263" y="200" width="236" height="22" rx="5"/>
+  <rect class="responsibility-box" x="21" y="228" width="236" height="22" rx="5"/>
+  <rect class="responsibility-box" x="263" y="228" width="236" height="22" rx="5"/>
+  <text class="responsibility" x="139" y="215">Query Processing</text>
+  <text class="responsibility" x="381" y="215">Constraints</text>
+  <text class="responsibility" x="139" y="243">Transactions</text>
+  <text class="responsibility" x="381" y="243">Access Control</text>
+
+  <path class="arrow" d="M256 268v15m-3-4 3 4 3-4m5 4v-15m-3 4 3-4 3 4"/>
+
+  <rect class="layer" x="10" y="291" width="500" height="131" rx="9"/>
+  <g class="icon">
+    <ellipse cx="260" cy="308" rx="7" ry="3"/>
+    <path d="M253 308v12a7 3 0 0 0 14 0v-12m-14 6a7 3 0 0 0 14 0"/>
+  </g>
+  <text class="heading" x="260" y="346">Database</text>
+  <text class="subheading" x="260" y="370">Chalkline Store</text>
+  <path class="rule" d="M22 385H498"/>
+  <text class="table-name" x="260" y="405">customers · orders · products</text>
+</svg>

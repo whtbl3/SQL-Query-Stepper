@@ -20,6 +20,10 @@ Bạn mở lại một project cũ và gặp `ModuleNotFoundError`, dù hôm qua
 
 Một Python installation có interpreter và các package được cài cho nó. Hai project có thể cần những package hoặc version khác nhau. **Virtual environment**, thường viết là `venv`, tạo một môi trường cài đặt riêng cho project mà không phải thay các package của Python nền.
 
+## Điều bạn cần làm được
+
+Bạn cần xác định interpreter đang chạy và cài package bằng chính interpreter ấy; phân biệt môi trường đã cài với bản ghi dependency để tái tạo nó.
+
 ## Mô hình: interpreter và vùng package
 
 **Interpreter** là chương trình chạy code Python. **Base interpreter** là bản Python dùng để tạo venv; môi trường riêng có interpreter và vùng package của nó. Tạo thư mục `.venv` trên đĩa chưa tự chuyển mọi terminal sang interpreter ấy. Việc chọn interpreter là bước riêng, qua kích hoạt shell hoặc cấu hình của editor.
@@ -182,6 +186,26 @@ Ba lỗi code trên khác với lỗi chọn nhầm interpreter. Nếu code đ�
 Venv không phải container bảo mật: code trong đó vẫn có quyền của process đang chạy. Nó cũng không buộc editor hay terminal khác dùng cùng interpreter. Tệp `.venv` được tạo cho một máy và thường không chuyển nguyên sang máy khác; hãy chia sẻ file khai báo dependency rồi tạo venv mới. Nếu source code dùng chỉ standard library và không có yêu cầu version khác nhau, venv vẫn có thể giúp môi trường rõ ràng, nhưng không cần tưởng tượng nó thay đổi cú pháp Python.
 
 Một project có nhiều môi trường hợp lệ, như môi trường kiểm thử và môi trường chạy thật. Đừng dựa vào tên thư mục `.venv` để quyết định code đang chạy ở đâu. Dấu hiệu đáng tin là interpreter của process và các prefix mà process ấy báo. Khi Python nền cũng được tạo bởi một môi trường quản lý khác, quan hệ prefix có thể cần đọc cùng tài liệu của công cụ đó; đừng biến một phép so sánh thành mô tả toàn bộ cách triển khai.
+
+## Theo dấu interpreter thay vì chỉ nhìn tên môi trường
+
+Một terminal hiện tên .venv chưa đủ chứng minh mọi công cụ đều dùng interpreter ấy. Editor, notebook và lệnh python có thể đang trỏ tới các bản khác nhau. Chương trình nhỏ sau cho bạn địa chỉ thực tế:
+
+```python
+import sys
+print(sys.executable)
+print(sys.prefix == sys.base_prefix)
+```
+
+Trong venv thông thường, hai prefix khác nhau. Đường dẫn cụ thể phụ thuộc máy, nên không có một output cố định chung cho mọi người.
+
+### Cài vào đâu và chạy bằng gì phải khớp nhau
+
+Dùng `python -m pip` gắn việc chạy pip với interpreter được lệnh python chọn. Nếu cài bằng một pip khác rồi chạy bằng .venv/bin/python, bạn có thể gặp ModuleNotFoundError dù vừa thấy thông báo cài thành công.
+
+Venv là thư mục môi trường, không phải bản khai báo dependency hoàn chỉnh hay một vùng cách ly bảo mật. Muốn người khác tái tạo dự án, cần ghi phiên bản Python và dependency theo công cụ quản lý dự án đang dùng. Không chép nguyên thư mục venv giữa các máy rồi giả định mọi đường dẫn sẽ hoạt động.
+
+Khi gặp lỗi môi trường, kiểm tra theo thứ tự: interpreter thực tế, nơi package được cài, phiên bản package và file module đã import. Quy trình này tách lỗi môi trường khỏi lỗi logic trong code của bạn.
 
 ## Ghi nhớ
 

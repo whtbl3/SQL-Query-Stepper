@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "sql-advanced-cohort-retention-q1",
+      "type": "multiple_choice",
+      "prompt": "Cohort tháng 1 có ba người, một người trở lại trong tháng 2 với hai event. Tỷ lệ là bao nhiêu?",
+      "options": [
+        {
+          "id": "a",
+          "text": "100%."
+        },
+        {
+          "id": "b",
+          "text": "33,3%."
+        },
+        {
+          "id": "c",
+          "text": "66,7%."
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      },
+      "hints": [
+        "So số người đăng ký với số người có event, kể cả C."
+      ]
+    }
+  ]
+}

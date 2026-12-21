@@ -13,7 +13,10 @@
       ],
       "starter_code": "SELECT status, COUNT(*) AS order_count\nFROM orders\nGROUP BY status\nORDER BY status;",
       "hints": [
-        "CTE đặt tên kết quả tổng hợp để WHERE bên ngoài lọc."
+        "Xác định mỗi dòng kết quả đại diện điều gì. Kiểm tra status, order_count được tính đúng ở cấp đó.",
+        "Đọc trước vài dòng từ status_counts. Thử một dòng thỏa điều kiện và một dòng ngay ngoài điều kiện.",
+        "CTE đặt tên kết quả tổng hợp để WHERE bên ngoài lọc.",
+        "WITH ... SELECT ... FROM ..."
       ],
       "validation": {
         "mode": "result"
@@ -31,7 +34,30 @@
       ],
       "starter_code": "SELECT product_id, unit_price, stock_quantity\nFROM products\nWHERE product_id BETWEEN 1 AND 5\nORDER BY product_id;",
       "hints": [
-        "CTE tính inventory_value, SELECT ngoài lọc theo bí danh."
+        "Xác định mỗi dòng kết quả đại diện điều gì. Kiểm tra product_id, inventory_value được tính đúng ở cấp đó.",
+        "Đọc trước vài dòng từ iv. Thử một dòng thỏa điều kiện và một dòng ngay ngoài điều kiện.",
+        "CTE tính inventory_value, SELECT ngoài lọc theo bí danh.",
+        "WITH ... SELECT ... FROM ..."
+      ],
+      "validation": {
+        "mode": "result"
+      }
+    },
+    {
+      "id": "sql-intermediate-09-ex-04",
+      "type": "sql_read_only",
+      "title": "Đối soát thu tiền theo ngày và phương thức",
+      "instructions": "Bối cảnh: Chalkline Store muốn biết ca đối soát nào thiếu lượt thu tiền thành công cho phương thức card và cash. Lịch đối soát gồm ngày 14, 15 và 16 tháng 1 năm 2024 theo UTC.\nNhiệm vụ: Dùng bảng payments. Mỗi dòng kết quả là một ô ngày–phương thức không có lượt type = charge và status = succeeded được xử lý trong ngày đó. So thời điểm processed_at từ 00:00 UTC đầu ngày (bao gồm) đến 00:00 UTC đầu ngày kế tiếp (không bao gồm). Trả về reconciliation_day kiểu date và method, tăng dần theo hai cột đó.",
+      "difficulty": "medium",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [
+        "payments"
+      ],
+      "starter_code": "WITH methods(method) AS (\n    VALUES ('card'), ('cash')\n), calendar(reconciliation_day, start_utc, end_utc) AS (\n    VALUES (DATE '2024-01-14', TIMESTAMPTZ '2024-01-14 00:00+00', TIMESTAMPTZ '2024-01-15 00:00+00'),\n           (DATE '2024-01-15', TIMESTAMPTZ '2024-01-15 00:00+00', TIMESTAMPTZ '2024-01-16 00:00+00'),\n           (DATE '2024-01-16', TIMESTAMPTZ '2024-01-16 00:00+00', TIMESTAMPTZ '2024-01-17 00:00+00')\n)\nSELECT reconciliation_day, method\nFROM calendar CROSS JOIN methods\nORDER BY reconciliation_day, method;",
+      "hints": [
+        "Đếm số ô có trong lịch trước khi nhìn payments. Phương thức nào cũng phải xuất hiện trong khung của từng ngày.",
+        "Một dòng payments chỉ lấp ô khi đồng thời đúng phương thức, loại, trạng thái và khoảng UTC. Hai giao dịch khớp cùng một ô vẫn chỉ làm ô đó biến mất.",
+        "Giữ CROSS JOIN trong starter. Thử thêm WHERE NOT EXISTS và đối chiếu method, processed_at với đúng hai nguồn."
       ],
       "validation": {
         "mode": "result"

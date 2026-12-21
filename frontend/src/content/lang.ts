@@ -72,9 +72,12 @@ const chapterOf = (id: string) =>
   contentIndex.chapters.find((c) => c.id === id) ?? pythonIndex?.chapters.find((c) => c.id === id);
 
 /** A course section's title in `lang`: its chapter's English title where it has one. */
-export function sectionTitleIn(section: { id: string; title: string }, lang: ContentLang): string {
+export function sectionTitleIn(
+  section: { id: string; title: string; titleEn?: string },
+  lang: ContentLang,
+): string {
   if (lang !== "en") return section.title;
-  return chapterOf(section.id)?.title_en ?? section.title;
+  return section.titleEn ?? chapterOf(section.id)?.title_en ?? section.title;
 }
 
 /** A chapter's introduction in `lang` (the Python course's contents, spec 061). */

@@ -1,7 +1,14 @@
 import { useEffect, useState } from "react";
 import type { StepId } from "./curriculum";
+import { SYSTEM_SECTIONS, type SystemSection } from "./system/sections";
 
 const STEPS: StepId[] = ["learn", "quiz", "practice"];
+
+/** Practice's areas; "data-engineer" is the Data Engineer track (spec 066). */
+export type PracticeArea = "modeling" | "interviews" | "data-engineer" | "interview-reports";
+const AREAS: PracticeArea[] = ["modeling", "interviews", "data-engineer", "interview-reports"];
+
+export const isPythonProblem = (id: string) => id.startsWith("pyi-");
 
 /** The screens of the learning platform (spec 040). */
 export type Route =
@@ -9,25 +16,109 @@ export type Route =
   | { name: "course"; course: string; tab: "outline" | "map" }
   | { name: "unit"; unit: string; step: StepId | null }
   | { name: "draft-preview"; lesson: string; step?: StepId | null }
-  | { name: "practice"; area: "modeling" | "interviews"; item?: string }
+  | {
+      name: "practice";
+      area: PracticeArea;
+      item?: string;
+      engine?: "pyspark";
+      /** Preserve the selected interview topic while moving through its problems. */
+      topic?: string;
+    }
+  /** System Design (spec 067): #/system/<section>[/<item>[/<sub>]], sub a pattern of a group. */
+  | {
+      name: "system";
+      section: SystemSection;
+      item?: string;
+      sub?: string;
+      tab?: SystemTab;
+      /** The question open in the workspace: #/system/pattern/<group>[/<pattern>]/<tab>/<id>. */
+      q?: string;
+    }
   | { name: "sandbox" }
-  | { name: "pricing" };
+  | { name: "pricing" }
+  | { name: "profile" }
+  /** Authoring a problem (spec 068): #/author/sql, for the authors only (the server checks). */
+  | { name: "author"; language?: "python" };
 
 /** The sandbox has a path of its own (`/sandbox`), so opening it always loads the page;
  *  the learning screens are hash routes on `/`. Anything unknown is Home. */
+/** System Design tabs (2026-12-03): a group reads as Patterns (no tab), Concepts, Questions
+ *  (all of them, or only the mixed ones as "practice") and Design cases; a pattern as Reference
+ *  (no tab) and Questions. A question id after a list tab opens it in the workspace. */
+export type SystemTab = "interview" | "concepts" | "practice" | "cases" | "questions";
+const GROUP_TABS = ["concepts", "questions", "practice", "cases"] as const;
+
 export function parseRoute(hash: string, pathname = "/"): Route {
+  const route = parseRouteAll(hash, pathname);
+  if (!INTERVIEWS_ONLY) return route;
+  if (
+    route.name === "sandbox" ||
+    route.name === "profile" ||
+    route.name === "system" ||
+    route.name === "author"
+  )
+    return route;
+  if (route.name === "practice" && route.area !== "data-engineer") return route;
+  return { name: "practice", area: "interviews" };
+}
+
+/** Courses, modeling, Data Engineer and plans are hidden for now (2026-12-02): only
+ *  Interviews and Data modeling are open. Set to false to bring them all back. The e2e build keeps them. */
+export const INTERVIEWS_ONLY = import.meta.env.MODE !== "e2e" && import.meta.env.MODE !== "test";
+
+function parseRouteAll(hash: string, pathname = "/"): Route {
   if (pathname.replace(/\/+$/, "") === "/sandbox") return { name: "sandbox" };
-  const parts = hash
-    .replace(/^#\/?/, "")
+  const routeHash = hash.replace(/^#\/?/, "");
+  const queryIndex = routeHash.indexOf("?");
+  const routePath = queryIndex < 0 ? routeHash : routeHash.slice(0, queryIndex);
+  const query = new URLSearchParams(queryIndex < 0 ? "" : routeHash.slice(queryIndex + 1));
+  const topic = query.get("topic") || undefined;
+  const parts = routePath
     .split("/")
     .filter((p) => p !== "")
     .map(decodeURIComponent);
   if (parts[0] === "sandbox") return { name: "sandbox" };
   if (parts[0] === "pricing") return { name: "pricing" };
-  if (parts[0] === "practice" && (parts[1] === "modeling" || parts[1] === "interviews")) {
+  if (parts[0] === "author")
+    return parts[1] === "python" ? { name: "author", language: "python" } : { name: "author" };
+  if (parts[0] === "system") {
+    const section = SYSTEM_SECTIONS.find((id) => id === parts[1]) ?? "roadmap";
+    if (!parts[2]) return { name: "system", section };
+    if (section === "tool" && parts[3] === "interview") {
+      return {
+        name: "system",
+        section,
+        item: parts[2],
+        tab: "interview",
+        ...(parts[4] ? { q: parts[4] } : {}),
+      };
+    }
+    // A group's tab sits where a pattern would (#/system/pattern/<group>/concepts); a
+    // pattern's tab comes after it (#/system/pattern/<group>/<pattern>/questions).
+    const groupTab = GROUP_TABS.find((tab) => tab === parts[3]);
+    if (groupTab)
+      return parts[4]
+        ? { name: "system", section, item: parts[2], tab: groupTab, q: parts[4] }
+        : { name: "system", section, item: parts[2], tab: groupTab };
+    if (!parts[3]) return { name: "system", section, item: parts[2] };
+    if (parts[4] !== "questions") return { name: "system", section, item: parts[2], sub: parts[3] };
+    return parts[5]
+      ? { name: "system", section, item: parts[2], sub: parts[3], tab: "questions", q: parts[5] }
+      : { name: "system", section, item: parts[2], sub: parts[3], tab: "questions" };
+  }
+  if (parts[0] === "profile") return { name: "profile" };
+  if (parts[0] === "practice" && AREAS.includes(parts[1] as PracticeArea)) {
+    const area = parts[1] as PracticeArea;
     // Modeling and interview exercises each have a stable address of their own.
-    if (parts[2]) return { name: "practice", area: parts[1], item: parts[2] };
-    return { name: "practice", area: parts[1] };
+    if (parts[2])
+      return {
+        name: "practice",
+        area,
+        item: parts[2],
+        ...(area === "interviews" && parts[3] === "pyspark" ? { engine: "pyspark" as const } : {}),
+        ...(area === "interviews" && topic ? { topic } : {}),
+      };
+    return { name: "practice", area, ...(area === "interviews" && topic ? { topic } : {}) };
   }
   if (parts[0] === "course" && parts[1]) {
     return {
@@ -61,8 +152,14 @@ export function hrefOf(route: Route): string {
       return "/#/";
     case "pricing":
       return "/#/pricing";
+    case "author":
+      return `/#/author/${route.language ?? "sql"}`;
+    case "profile":
+      return "/#/profile";
+    case "system":
+      return `/#/system/${route.section}${route.item ? `/${encodeURIComponent(route.item)}` : ""}${route.item && route.sub ? `/${encodeURIComponent(route.sub)}` : ""}${route.item && route.tab ? `/${route.tab}` : ""}${route.item && route.tab && route.q ? `/${encodeURIComponent(route.q)}` : ""}`;
     case "practice":
-      return `/#/practice/${route.area}${route.item ? `/${encodeURIComponent(route.item)}` : ""}`;
+      return `/#/practice/${route.area}${route.item ? `/${encodeURIComponent(route.item)}` : ""}${route.engine ? `/${route.engine}` : ""}${route.topic ? `?topic=${encodeURIComponent(route.topic)}` : ""}`;
     case "course":
       return `/#/course/${encodeURIComponent(route.course)}${route.tab === "map" ? "/map" : ""}`;
     case "unit":

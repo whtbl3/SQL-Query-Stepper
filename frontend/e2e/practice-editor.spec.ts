@@ -148,7 +148,7 @@ test("the practice title selects published topics and keeps the existing quiz ga
   await expect(menu.locator('[aria-current="page"]')).toHaveCount(1);
   await page.screenshot({ path: "/tmp/practice-topics-desktop.png", animations: "disabled" });
   await page.keyboard.press("Escape");
-  await page.getByRole("button", { name: "Switch to dark theme" }).click();
+  // Dark only since 2026-12-02: no switch to press.
   await picker.click();
   await page.screenshot({ path: "/tmp/practice-topics-dark.png", animations: "disabled" });
   await page.keyboard.press("Escape");
@@ -318,9 +318,7 @@ test("schema suggestions include allowed tables and alias columns; syntax colors
         .first()
         .evaluate((el) => getComputedStyle(el).color),
     ]);
-  expect(new Set(await colors()).size).toBe(3);
-  await page.screenshot({ path: "/tmp/practice-syntax-light.png", animations: "disabled" });
-  await page.getByRole("button", { name: "Switch to dark theme" }).click();
+  // One soft palette for SQL (2026-12-02): functions, columns and tables each their own.
   expect(new Set(await colors()).size).toBe(3);
   await page.screenshot({ path: "/tmp/practice-syntax-dark.png", animations: "disabled" });
   await setSql("SELECT * FROM customers c WHERE c.");
@@ -364,12 +362,11 @@ test("task, schema and editor stay together without view switches on mobile", as
   await editor.click();
   await page.keyboard.press("ControlOrMeta+z");
   await expect(editor).not.toContainText("-- kept");
-  await page.locator(".workspace-menu summary").click();
-  await expect(
-    page.locator(".workspace-menu").getByRole("link", { name: "Sandbox" }),
-  ).toBeVisible();
+  await page.getByRole("button", { name: "Menu", exact: true }).click();
+  const navigation = page.getByRole("dialog", { name: "Main navigation" });
+  await expect(navigation.getByRole("link", { name: "Sandbox" })).toBeVisible();
   await page.keyboard.press("Escape");
-  await expect(page.locator(".workspace-menu")).not.toHaveAttribute("open", "");
+  await expect(navigation).toBeHidden();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await page.screenshot({ path: "/tmp/practice-workspace-mobile.png", animations: "disabled" });
 });

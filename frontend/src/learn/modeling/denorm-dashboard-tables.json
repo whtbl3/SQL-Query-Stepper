@@ -339,5 +339,21 @@
       "Customer summary includes a computed health score",
       "Tables include a last_refreshed_at column for staleness tracking"
     ]
+  },
+  "fair": {
+    "columns": [
+      ["metric_date", "mrr", "new_customers"],
+      ["customer_name", "ltv"],
+      ["cohort_month", "retained_count"]
+    ],
+    "relationships": [],
+    "concepts": {
+      "bq1": ["daily_metrics.mrr", "daily_metrics.churn_rate", "daily_metrics.new_customers"],
+      "bq2": ["customer_summary.ltv", "customer_summary.health_score"],
+      "bq3": ["monthly_cohort.cohort_month", "monthly_cohort.retained_count"],
+      "bq4": ["customer_summary.current_mrr", "customer_summary.customer_name"],
+      "bq5": ["daily_metrics.support_tickets", "daily_metrics.metric_date"]
+    },
+    "linked": false
   }
 }

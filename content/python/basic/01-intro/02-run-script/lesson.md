@@ -20,6 +20,10 @@ runtime_target: CPython 3.12
 
 Tưởng tượng bạn đã thử tính điểm trong REPL và muốn ngày mai chạy lại đúng các bước ấy. Nếu chỉ giữ các lệnh trong trí nhớ, bạn sẽ phải gõ lại và dễ đổi thứ tự. Một file `.py` giữ các statement thành một chương trình có thể đọc lại, sửa và chạy nhiều lần. Vì thế, học chạy script cũng là học nhìn **thứ tự thực hiện**, chứ không chỉ học một lệnh terminal.
 
+## Điều bạn cần làm được
+
+Bạn cần chạy lại script từ đầu, xác định dòng gây lỗi và sửa nguyên nhân thay vì chỉ thay đổi output cho giống ví dụ.
+
 ## Từ file nguồn đến output
 
 File `scores.py` chứa text của chương trình. **Interpreter** đọc file đó, hiểu từng statement và thực hiện lần lượt. Chỉ những statement yêu cầu hiển thị mới tạo output trên terminal:
@@ -135,6 +139,25 @@ Mỗi lần bạn chạy `python scores.py`, script bắt đầu lại từ dòn
 ## Chạy lại sau khi sửa
 
 Sửa source file không làm lần chạy cũ tự đổi kết quả. Hãy chạy script một lần nữa và kiểm tra output mới. Bài thực hành cố ý để một name sai ở dòng in; bạn sẽ xác định name đúng bằng cách lần theo các assignment trước đó.
+
+## Đọc lỗi như một phần của quá trình chạy
+
+```python
+quantity = 3
+print("Quantity:", quantity)
+print(total)
+print("Finished")
+```
+
+Dòng in Quantity chạy được. Khi đọc total, Python báo NameError vì chưa có phép gán name ấy; dòng Finished không chạy. Một script có lỗi ở giữa không có nghĩa mọi dòng trước đó đều chưa từng được thực thi.
+
+Sửa bằng cách định nghĩa total từ dữ liệu phù hợp trước khi đọc nó, rồi chạy lại cả script. Nếu bạn chỉ chạy riêng dòng cuối trong một môi trường còn giữ state cũ, kết quả có thể khiến bạn tưởng file đã đúng dù thứ tự trong file vẫn sai.
+
+### Phân biệt ba lớp vấn đề
+
+SyntaxError cho biết source chưa được parser chấp nhận; lỗi lúc chạy như NameError phát sinh khi thực thi một thao tác; còn kết quả sai nghiệp vụ có thể không có exception nào. Ví dụ `total = quantity + 15` chạy bình thường nhưng sai nếu yêu cầu là ba món, mỗi món giá 15.
+
+Sau mỗi lần sửa, kiểm tra cả việc chương trình chạy hết lẫn việc kết quả đáp ứng yêu cầu. Một lần chạy không còn thông báo lỗi mới xác nhận được phần đầu.
 
 ## Mang theo khi mở terminal
 

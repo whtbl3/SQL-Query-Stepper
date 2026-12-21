@@ -1,0 +1,19 @@
+schema_version: 1
+id: sql-advanced-chapter-writes
+title: Ghi và cập nhật dữ liệu
+description: INSERT, UPDATE, DELETE, UPSERT và đọc lỗi.
+title_en: "Writing and updating data"
+description_en: "Insert, update, delete, and diagnose failed writes."
+order: 2
+lessons:
+- 07-insert
+- 08-update
+- 09-delete-truncate
+- 10-writes-from-joins
+- 11-update-case
+- 12-upsert
+- 13-data-errors
+- 14-chapter-quiz
+- 15-chapter-lab
+- 16-chapter-lab
+prerequisites: []

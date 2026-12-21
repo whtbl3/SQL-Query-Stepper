@@ -2,6 +2,8 @@ import { type CSSProperties, type ReactNode, useEffect, useMemo, useRef, useStat
 import { PracticeStatusIcon } from "../content/PracticeStatusIcon";
 import { Verdict } from "../content/Verdict";
 import { useContentLang } from "../content/lang";
+import { ChalkGate } from "./ChalkGate";
+import { PageActions, PageTitleRow } from "./PageActions";
 import { Inline } from "./bits";
 import { type CanvasApi, type PlacedTable, SchemaCanvas, layout } from "./modeling/SchemaCanvas";
 import {
@@ -12,6 +14,7 @@ import {
   referenceTables,
   score,
 } from "./modeling/grade";
+import { modeled } from "./rewards";
 import { hrefOf } from "./router";
 // The resize bar between the brief and the diagram is styled with the lessons' one; a
 // lesson's CSS loads only with a lesson, so the page brings it itself.
@@ -37,7 +40,7 @@ const library = hrefOf({ name: "practice", area: "modeling" });
 export function ModelingExercise({ slug }: { slug: string }) {
   const [exercise, setExercise] = useState<Exercise | "premium" | null | undefined>(undefined);
   // The same choice as the lessons' VI | EN (spec 060).
-  const [lang, pick] = useContentLang();
+  const [lang] = useContentLang();
   useEffect(() => {
     let live = true;
     load(slug)
@@ -49,13 +52,16 @@ export function ModelingExercise({ slug }: { slug: string }) {
   }, [slug]);
   useEffect(() => {
     if (exercise && exercise !== "premium")
-      document.title = `${(lang === "en" && exercise.en?.title) || exercise.title}, Data modeling, Chalkline`;
+      document.title = `Chalkline | ${(lang === "en" && exercise.en?.title) || exercise.title}`;
   }, [exercise, lang]);
 
   if (exercise === undefined) return <main className="ui page modeling-page" aria-busy="true" />;
   if (exercise === "premium") {
     return (
       <main className="ui page modeling-page">
+        <PageTitleRow>
+          <h1>Data modeling</h1>
+        </PageTitleRow>
         <PremiumGate what="exercise" />
       </main>
     );
@@ -64,7 +70,9 @@ export function ModelingExercise({ slug }: { slug: string }) {
     return (
       <main className="ui page modeling-page">
         <div className="modeling-missing">
-          <h1>Exercise not found.</h1>
+          <PageTitleRow>
+            <h1>Exercise not found.</h1>
+          </PageTitleRow>
           <a href={library}>Back to the exercise library</a>
         </div>
       </main>
@@ -81,25 +89,26 @@ export function ModelingExercise({ slug }: { slug: string }) {
             <span aria-hidden="true">/</span>
             <span>{exercise.topic}</span>
           </nav>
-          <h1>{(lang === "en" && exercise.en?.title) || exercise.title}</h1>
+          <div className="workspace-title-row">
+            <PageActions placement="toolbar" />
+            <h1>{(lang === "en" && exercise.en?.title) || exercise.title}</h1>
+          </div>
         </div>
-        <nav className="unit-back" aria-label="Library">
-          {exercise.en && (
-            <fieldset className="iv-language">
-              <legend className="visually-hidden">Language of the brief</legend>
-              {(["vi", "en"] as const).map((l) => (
-                <button key={l} type="button" aria-pressed={lang === l} onClick={() => pick(l)}>
-                  {l.toUpperCase()}
-                </button>
-              ))}
-            </fieldset>
-          )}
-          <a className="btn btn-quiet btn-small" href={library}>
-            ← Library
-          </a>
-        </nav>
+        <div className="shell-heading-end">
+          <nav className="unit-back" aria-label="Library">
+            <a className="btn btn-quiet btn-small" href={library}>
+              ← Library
+            </a>
+          </nav>
+          <PageActions placement="account" />
+        </div>
       </header>
-      <Workspace exercise={exercise} lang={lang} key={exercise.slug} />
+      <Workspace
+        exercise={exercise}
+        lang={lang}
+        key={exercise.slug}
+        onUnlocked={() => void load(slug).then((ex) => ex && setExercise(ex))}
+      />
     </main>
   );
 }
@@ -138,15 +147,23 @@ const WORDS = {
 
 /** The brief, in the SQL exercises' manner (labelled parts, folded hints and answer), in
  *  Vietnamese or in LeetData's English. */
-function Brief({ exercise, lang }: { exercise: Exercise; lang: Lang }) {
+function Brief({
+  exercise,
+  lang,
+  onUnlocked,
+}: {
+  exercise: Exercise;
+  lang: Lang;
+  onUnlocked: () => void;
+}) {
   const en = lang === "en" ? exercise.en : undefined;
   const w = WORDS[en ? "en" : "vi"];
   // The scenario and the editorial open with a heading the page already shows.
   const scenario = (en?.scenario ?? exercise.scenario).replace(/^## .*\n+/, "");
-  const editorial = (en?.editorial ?? exercise.editorial).replace(/^## .*\n+/, "");
+  const editorial = (en?.editorial ?? exercise.editorial ?? "").replace(/^## .*\n+/, "");
   const constraints = en?.constraints ?? exercise.constraints;
   const hints = en?.hints ?? exercise.hints;
-  const alternatives = en?.alternatives ?? exercise.alternatives;
+  const alternatives = en?.alternatives ?? exercise.alternatives ?? [];
   return (
     <article className="mw-brief-body" lang={en ? "en" : "vi"}>
       <section className="exercise-instructions">
@@ -184,32 +201,44 @@ function Brief({ exercise, lang }: { exercise: Exercise; lang: Lang }) {
             </p>
           </details>
         ))}
-        <details className="mw-solution">
-          <summary>{w.solution}</summary>
-          <Markdown text={editorial} />
-          <strong className="exercise-label">{w.reference}:</strong>
-          <div className="er-reference">
-            <SchemaCanvas tables={layout(referenceTables(exercise), true)} readOnly />
+        {exercise.solution_locked ? (
+          // The answer stays on the server until chalk opens it (spec 065).
+          <div className="mw-solution-gate">
+            <ChalkGate
+              item={`modeling-${exercise.slug}`}
+              what="solution"
+              label="Show solution"
+              onOpen={onUnlocked}
+            />
           </div>
-          {alternatives.length > 0 && (
-            <>
-              <strong className="exercise-label">{w.alternatives}:</strong>
-              <dl className="modeling-alternatives">
-                {alternatives.map((alt) => (
-                  <div key={alt.name}>
-                    <dt>{alt.name}</dt>
-                    <dd>
-                      <Inline text={alt.description} />
-                    </dd>
-                    <dd className="modeling-tradeoff">
-                      <Inline text={alt.tradeoff} />
-                    </dd>
-                  </div>
-                ))}
-              </dl>
-            </>
-          )}
-        </details>
+        ) : (
+          <details className="mw-solution">
+            <summary>{w.solution}</summary>
+            <Markdown text={editorial} />
+            <strong className="exercise-label">{w.reference}:</strong>
+            <div className="er-reference">
+              <SchemaCanvas tables={layout(referenceTables(exercise), true)} readOnly />
+            </div>
+            {alternatives.length > 0 && (
+              <>
+                <strong className="exercise-label">{w.alternatives}:</strong>
+                <dl className="modeling-alternatives">
+                  {alternatives.map((alt) => (
+                    <div key={alt.name}>
+                      <dt>{alt.name}</dt>
+                      <dd>
+                        <Inline text={alt.description} />
+                      </dd>
+                      <dd className="modeling-tradeoff">
+                        <Inline text={alt.tradeoff} />
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+              </>
+            )}
+          </details>
+        )}
       </div>
     </article>
   );
@@ -305,7 +334,15 @@ function saveDraft(slug: string, tables: PlacedTable[]) {
  *  its bar with the diagram's tools, the brief on the left, the diagram on the right with
  *  its check and results under it. The draft is kept in this browser; a later edit marks
  *  the results old. */
-function Workspace({ exercise, lang }: { exercise: Exercise; lang: Lang }) {
+function Workspace({
+  exercise,
+  lang,
+  onUnlocked,
+}: {
+  exercise: Exercise;
+  lang: Lang;
+  onUnlocked: () => void;
+}) {
   const [tables, setTables] = useState<PlacedTable[]>(() => readDraft(exercise.slug));
   const [message, setMessage] = useState("");
   // The tables last checked; the report is drawn from them in the brief's language, so
@@ -358,6 +395,14 @@ function Workspace({ exercise, lang }: { exercise: Exercise; lang: Lang }) {
     setChecked(null);
   }
   const passed = report ? score(report.report) : null;
+  // A draft that passes every check counts towards Data modeling (spec 065), once a page.
+  const told = useRef(false);
+  useEffect(() => {
+    if (told.current || !passed || stale || passed.total === 0 || passed.passed < passed.total)
+      return;
+    told.current = true;
+    void modeled(exercise.slug);
+  }, [passed, stale, exercise.slug]);
   const links = tables.reduce((n, t) => n + t.columns.filter((c) => c.ref).length, 0);
 
   return (
@@ -405,7 +450,7 @@ function Workspace({ exercise, lang }: { exercise: Exercise; lang: Lang }) {
         style={{ "--brief-share": `${briefShare * 100}%` } as CSSProperties}
       >
         <div className="mw-brief" hidden={!briefOpen}>
-          <Brief exercise={exercise} lang={lang} />
+          <Brief exercise={exercise} lang={lang} onUnlocked={onUnlocked} />
         </div>
         {briefOpen && (
           <div
@@ -418,8 +463,8 @@ function Workspace({ exercise, lang }: { exercise: Exercise; lang: Lang }) {
             aria-valuenow={Math.round(briefShare * 100)}
             tabIndex={0}
             onPointerDown={(e) => {
+              // No focus(): a focus set from a pointer showed the keyboard ring (2026-12-02).
               e.preventDefault();
-              e.currentTarget.focus();
               e.currentTarget.setPointerCapture(e.pointerId);
               e.currentTarget.dataset.dragging = "true";
             }}

@@ -16,9 +16,23 @@ runtime_target: CPython 3.12
 
 # Dừng hoặc bỏ qua một lượt
 
-Thông thường, một vòng lặp đi hết các element hoặc dừng khi condition sai. Đôi khi ta cần quyết định ngay trong một lượt: **dừng hẳn** hoặc **bỏ qua phần còn lại của lượt này**. Python có `break` và `continue` cho hai việc ấy.
+Ở bài while, bàn đóng gói dừng khi hết đơn. Lần này, máy quét ở bàn gửi một dãy mã. Một số mã đánh dấu lượt cần bỏ qua, còn mã STOP báo rằng máy quét đã hết phiên. Dãy có thể còn mã phía sau STOP. Python dùng `continue` để kết thúc một lượt và `break` để kết thúc cả vòng lặp ngay khi đọc mã yêu cầu.
+
+## Điều bạn cần làm được
+
+Bạn cần phân biệt bỏ phần còn lại của lượt hiện tại với kết thúc toàn vòng lặp và kiểm tra thứ tự các điều kiện điều khiển.
 
 ## Hai hướng đi khác nhau
+
+Hãy đọc hai dòng có marker trong bảng trước khi nhìn kết quả in. Cả hai đều bỏ qua `print(code)` ở lượt đang xét, nhưng cột cuối cho thấy chỉ một dòng còn quay về danh sách.
+
+| Mã từ máy quét | Hành động của lượt | Điểm tiếp theo |
+| --- | --- | --- |
+| A | In A | Đọc SKIP |
+| SKIP | Chạy continue | Đọc B |
+| B | In B | Đọc STOP |
+| STOP | Chạy break | In done sau vòng lặp |
+| C | Chưa từng được đọc | — |
 
 ```python
 codes = ["A", "SKIP", "B", "STOP", "C"]
@@ -132,6 +146,36 @@ Loop trong dừng ở mỗi group, còn loop ngoài vẫn sang group kế tiếp
 ## Trường hợp biên
 
 Trong `while`, `continue` quay lên kiểm tra condition ngay; nếu dòng tăng hoặc giảm state nằm sau nó, state có thể không đổi và loop lặp mãi. Bảo đảm mọi đường đi tiếp tục đều tạo progress, hoặc cập nhật state trước khi xét nhánh skip. `break` vẫn cho code **sau** loop chạy, trừ khi có `return` hay exception khác. Trong một loop rỗng, cả hai keyword hoàn toàn không được thực thi.
+
+## Bỏ dòng trống, dừng ở một tín hiệu
+
+Hãy chọn một input rồi đi theo đúng một đường trong hình, trước khi đọc output của vòng lặp.
+
+![Dòng trống đi qua continue, STOP đi qua break, các dòng khác mới được append.](/images/lessons/python-control-flow.svg)
+
+continue sang lượt kế tiếp nên bỏ qua append ở lượt hiện tại. break thoát vòng nên những phần tử sau STOP không được xử lý. Nếu đưa append lên trước các điều kiện, bạn đã thay hành vi dù vẫn giữ nguyên cả hai từ khóa break và continue.
+
+```python
+lines = ["pen", "", "book", "STOP", "bag"]
+accepted = []
+for line in lines:
+    if line == "":
+        continue
+    if line == "STOP":
+        break
+    accepted.append(line)
+print(accepted)
+```
+
+Output là `['pen', 'book']`. continue bỏ qua append cho dòng trống rồi đi sang phần tử tiếp theo. break kết thúc vòng lặp ở STOP, nên bag không được đọc trong thân vòng lặp.
+
+### Hãy lần theo từng đường đi
+
+Với pen, cả hai điều kiện sai nên append chạy. Với dòng trống, continue xảy ra trước append. Với STOP, break xảy ra trước append. Nếu chuyển append lên đầu thân vòng lặp, cả dòng trống và STOP có thể bị thêm trước khi điều kiện xử lý chúng.
+
+Trong while, continue còn có thể bỏ qua bước cập nhật state ở cuối lượt, khiến vòng lặp bị kẹt. Vì vậy, sau khi thêm continue, hãy kiểm tra lại mọi đường đi đều tiến triển hoặc kết thúc được.
+
+break chỉ thoát vòng lặp gần nhất chứa nó. Với vòng lặp lồng nhau, đừng suy ra rằng nó tự kết thúc cả chương trình hay mọi vòng phía ngoài. Mỗi lệnh điều khiển cần được đọc trong đúng phạm vi của nó.
 
 ## Tóm tắt
 

@@ -433,5 +433,17 @@
       "Includes a payments table supporting multiple payment methods per order",
       "Notes that a view joining the new tables can mimic the old flat table for backward compatibility"
     ]
+  },
+  "fair": {
+    "columns": [["name", "email"], ["name", "price"], ["order_date"], ["quantity"]],
+    "relationships": [0, 1, 2],
+    "concepts": {
+      "bq1": ["orders.customer_id", "customers.customer_id"],
+      "bq2": ["order_items.order_id", "order_items.product_id"],
+      "bq3": ["customers.email"],
+      "bq4": ["payments.order_id", "payments.method"],
+      "bq5": ["shipping_addresses.customer_id"]
+    },
+    "linked": true
   }
 }

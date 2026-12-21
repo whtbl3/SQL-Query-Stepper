@@ -16,9 +16,34 @@ runtime_target: CPython 3.12
 
 # Lặp theo điều kiện với while
 
-Vòng `for` phù hợp khi ta có một nguồn element để duyệt. Với `while`, Python tiếp tục lặp **chừng nào một condition còn đúng**. Điều cần đọc đầu tiên không phải số lượt lặp, mà là condition và dòng nào làm condition ấy thay đổi.
+Ở bài `for`, bạn giữ một tổng rồi cập nhật nó mỗi khi lấy một phần tử từ danh sách. Giờ hãy giữ lại cách theo dõi giá trị trước và sau mỗi lượt, nhưng đổi câu hỏi. Một bàn đóng gói còn ba đơn cần xử lý. Mỗi lượt bàn xử lý một đơn. Bộ điều khiển chỉ nhận được số đơn còn lại; nó phải kiểm tra con số ấy để quyết định có chạy thêm một lượt hay không.
 
-## Theo dõi condition
+Đầu vào của ví dụ là `remaining = 3`. Trong mỗi lượt, ta in số đơn **trước khi** đóng gói. Khi hết đơn, ta in `finished` một lần. Hãy thử dự đoán điều gì xảy ra nếu bàn đã hết đơn ngay khi khởi động.
+
+## Điều kiện của while
+
+`remaining` là **trạng thái** ta cần nhớ giữa hai lượt: nó cho biết còn bao nhiêu đơn chưa đóng gói. Với ba đơn còn lại, câu hỏi “còn đơn nào không?” có thể viết thành `remaining > 0`. Viết riêng phép kiểm tra này trước khi lặp để thấy nó trả về gì tại điểm dừng.
+
+```python
+print(3 > 0)
+print(0 > 0)
+```
+
+```text
+True
+False
+```
+
+`while` dùng câu hỏi ấy để quyết định có chạy khối lệnh thụt vào ngay bên dưới hay không. Python kiểm tra điều kiện **trước lần chạy đầu tiên**. Sau khi chạy hết thân vòng lặp, nó quay lại kiểm tra bằng giá trị hiện tại. Vì thế thân vòng lặp cần hai việc theo thứ tự: ghi lại số đơn đang còn, rồi giảm số đó đi một để phản ánh đơn vừa xử lý.
+
+| Lần kiểm tra | `remaining` lúc bắt đầu | `remaining > 0` | In trong thân | `remaining` sau thân |
+| ---: | ---: | --- | ---: | ---: |
+| 1 | 3 | `True` | 3 | 2 |
+| 2 | 2 | `True` | 2 | 1 |
+| 3 | 1 | `True` | 1 | 0 |
+| 4 | 0 | `False` | — | — |
+
+Đọc hàng thứ ba rồi nhìn hàng thứ tư. Số 0 xuất hiện **sau** khi xử lý đơn cuối, nên nó là đầu vào của lần kiểm tra kế tiếp. Lần kiểm tra thứ tư không có lượt xử lý. Vì vậy `print("finished")` đặt ngoài phần thân để chỉ chạy khi vòng lặp đã kết thúc.
 
 ```python
 remaining = 3
@@ -35,104 +60,58 @@ print("finished")
 finished
 ```
 
-Python kiểm tra `remaining > 0` trước mỗi lượt. Với value 3, condition đúng nên thân vòng lặp chạy. Sau phép trừ, value là 2 và Python quay lên kiểm tra lại. Khi `remaining` thành 0, condition sai; thân không chạy thêm và chương trình đi tiếp tới `print("finished")`.
+Với đầu vào 0, lần kiểm tra đầu đã sai nên phần thân chạy 0 lượt và output chỉ là `finished`. Với đầu vào 1, phần thân in `1` một lần rồi mới in `finished`. Cả hai ca đều dùng đúng các lệnh trên.
 
-Lần kiểm tra đầu tiên cũng có thể sai. Nếu bắt đầu bằng `remaining = 0`, chương trình in ngay `"finished"`. `while` không bảo đảm phần thân chạy ít nhất một lần.
+## Off-by-one và đường tiến tới điểm dừng
 
-## Condition được đánh giá lại
-
-`while remaining > 0:` không cố định trước số lượt. Trước *mỗi* lượt, Python tính lại expression với state hiện tại. Nếu condition sai ngay lần đầu, phần thân không chạy. Đây là điểm khác với việc đặt một statement trong block rồi hy vọng nó chạy ít nhất một lần.
-
-Bạn có thể vẽ bảng ba cột: value trước lần kiểm tra, kết quả condition, value sau phần thân. Với ví dụ bắt đầu ở 3, lần lượt là 3 đúng rồi 2, 2 đúng rồi 1, 1 đúng rồi 0, cuối cùng 0 sai và không có value sau phần thân. Có bốn lần kiểm tra nhưng chỉ ba lượt chạy. Việc đếm riêng hai con số này giúp thấy lúc nào dòng sau loop mới được thực hiện.
-
-## Điều gì khiến vòng lặp dừng?
-
-Trong ví dụ trên, `remaining = remaining - 1` làm condition tiến dần tới `False`. Bỏ dòng ấy đi thì `remaining` luôn là 3: vòng lặp tiếp tục in 3 mà không tới được dòng cuối. Đây là lỗi thường gặp khi viết `while`. Trước khi chạy, hãy tự chỉ ra **state nào đổi sau mỗi lượt** và **value nào sẽ khiến condition sai**.
-
-Không phải mọi vòng `while` đều đếm lùi. Condition có thể phụ thuộc vào input hay kết quả của một thao tác. Nhưng cách đọc vẫn giống nhau: kiểm tra, chạy thân nếu đúng, cập nhật state, rồi kiểm tra lại. Ở bài tiếp theo, ta sẽ thấy hai cách điều khiển một vòng lặp ngay trong phần thân của nó.
-
-Một vòng `while` hữu hạn cần **progress**: một thay đổi khiến condition cuối cùng sai. Nếu đặt phép giảm `remaining` nhầm ra ngoài block, vòng lặp sẽ tiếp tục thấy cùng value 3. Nếu giảm hai lần trong mỗi lượt, bạn có thể bỏ qua value cần xử lý. Trước khi chạy, hãy chỉ ra state nào thay đổi, thay theo hướng nào, và value nào là điểm dừng. Với state đến từ input, cũng cần nghĩ tới trường hợp input không bao giờ đáp ứng điều kiện dừng.
-
-Dấu ở boundary quyết định số lượt. Bắt đầu ở 3 và giảm 1 mỗi lượt, `remaining > 0` in 3, 2, 1; `remaining >= 0` in thêm 0 rồi dừng ở -1. Dấu `=` tạo thêm một lượt, một dạng lỗi **off-by-one**. **Tự kiểm tra:** bắt đầu ở 0 với `> 0` cho zero lượt vì condition sai ngay; bắt đầu ở 1 cho đúng một lượt, in 1 rồi giảm xuống 0; bắt đầu ở -1 cũng cho zero lượt. Các đáp án đều theo quy tắc kiểm tra trước phần thân.
-
-Khi condition dựa vào nhiều name, kiểm tra progress của từng đường đi. Chẳng hạn, nếu `remaining` chỉ giảm trong nhánh condition phụ và một nhánh khác không thay đổi nó, loop có thể kẹt ở nhánh ấy. Một bảng với state trước/sau từng lượt sẽ chỉ ra ngay lượt đầu tiên state không tiến. Nếu loop cố ý chờ input bên ngoài, hãy ghi rõ sự kiện nào có thể thay đổi state để người đọc hiểu nó không phải lỗi lặp vô hạn.
-## Biến thể: condition sai ngay từ đầu
-
-`while` kiểm tra trước khi chạy phần thân, nên không có lời hứa “chạy ít nhất một lần”:
+Có người viết `>= 0` vì muốn cho phép đầu vào bằng 0. Nhưng chấp nhận một giá trị làm **đầu vào** và cho phép **đóng thêm một đơn** tại giá trị đó là hai quyết định. Thử cách viết sai với đúng ca đầu vào 1 để thấy phần thân chạy thừa ở đâu.
 
 ```python
-remaining = 0
-while remaining > 0:
+remaining = 1
+while remaining >= 0:
     print(remaining)
     remaining -= 1
 print("finished")
 ```
 
 ```text
+1
+0
 finished
 ```
 
-Với value `0`, Python bỏ qua toàn bộ block và đi thẳng tới dòng cuối. Nếu chương trình cần xử lý một lần trước khi hỏi có lặp tiếp không, hãy đặt bước đó trước `while` hoặc thiết kế condition phù hợp.
+Sau lượt in `1`, trạng thái đã đúng là 0. Lỗi nằm ở lần kiểm tra kế tiếp: `0 >= 0` vẫn đúng. Đổi về `remaining > 0` thì hai dòng đúng là `1` và `finished`. Nếu dùng `remaining -= 2` trong ví dụ ba đơn và vẫn coi mỗi lượt xử lý một đơn, chương trình in `3` rồi `1`, bỏ qua mốc `2`. Chọn lượng cập nhật theo công việc mà một lượt thực sự làm.
 
-## Ba lỗi về điểm dừng
+Phần thân cũng có thể không đưa điều kiện đến điểm dừng. Đặt dòng giảm ở ngoài vòng lặp làm số 3 giữ nguyên sau lượt đầu. Lần kiểm tra thứ hai vẫn thấy 3 và tiếp tục lặp. Khi kiểm tra code, hãy thử đi qua hai hàng đầu của bảng trên. Nếu trạng thái ở đầu hai hàng giống nhau và không có thứ gì bên ngoài thay đổi nó, hãy tìm dòng cập nhật trước khi chạy.
 
-**Dùng `>=` thay vì `>`.** Chỉ một dấu `=` làm loop có thêm một lượt:
+Ta giả định đầu vào là số nguyên không âm. Nếu đọc từ `input()`, chuỗi `"3"` cần được chuyển bằng `int()` trước lần kiểm tra đầu. Phép `"3" > 0` báo `TypeError` ngay tại điều kiện; chuyển kiểu ở bên trong thân đã quá muộn.
 
-```python
-remaining = 2
-while remaining >= 0:
-    print(remaining)
-    remaining -= 1
-```
+## Theo dõi thêm một giá trị trong mỗi lượt
 
-```text
-2
-1
-0
-```
+Bộ điều khiển giờ vẫn nhận ba đơn, nhưng một lượt có thể đóng **tối đa hai**. Nó cần báo số lượt đã chạy. Ta giữ `remaining` để trả lời câu hỏi còn làm việc không và thêm `rounds` để đếm những lượt đã xong. Nếu còn đúng một đơn, lượt cuối xử lý một đơn. Nhánh `if` quyết định lượng xử lý, rồi cả hai đường đi đều gặp hai dòng cập nhật ở cùng vị trí.
 
-Nếu chỉ muốn xử lý các value dương, sửa thành `remaining > 0`. Hãy thử ở chính boundary `0`: nó là lượt cuối của code sai nhưng không thuộc code mong muốn.
-
-**Cập nhật state quá nhiều trong một lượt.** Loop vẫn dừng, nhưng bỏ qua value:
+| Trước lượt | `packed` trong lượt | `remaining` sau lượt | `rounds` sau lượt |
+| ---: | ---: | ---: | ---: |
+| 3 | 2 | 1 | 1 |
+| 1 | 1 | 0 | 2 |
 
 ```python
 remaining = 3
+rounds = 0
 while remaining > 0:
-    print(remaining)
-    remaining -= 2
+    if remaining >= 2:
+        packed = 2
+    else:
+        packed = 1
+    remaining -= packed
+    rounds += 1
+print(rounds, remaining)
 ```
 
 ```text
-3
-1
+2 0
 ```
 
-Nếu cần đi qua `3`, `2`, `1`, sửa thành `remaining -= 1`. Một bảng state trước và sau mỗi lượt sẽ cho thấy `2` bị nhảy qua. Cập nhật sai hướng còn nguy hiểm hơn: state có thể đi xa khỏi điểm dừng và loop không kết thúc.
+Nếu thêm đơn thứ tư, hãy lần theo cùng hai cột và kiểm tra câu trả lời trước khi chạy. `rounds` tăng cùng một lượng trong cả hai ca nhưng `remaining` có thể giảm khác nhau. Một số lượt cố định biết trước sẽ phù hợp với `for`; ở đây số lượt được quyết định bởi trạng thái còn lại sau mỗi lần xử lý.
 
-**Dùng text từ input như number.** Comparison với integer không tự đổi type:
-
-```python
-remaining = "3"
-while remaining > 0:
-    remaining -= 1
-```
-
-```text
-TypeError: '>' not supported between instances of 'str' and 'int'
-```
-
-Chuyển bằng `int(remaining)` trước khi vào loop và xử lý input không phải số nếu cần. Đừng đặt conversion sai chỗ trong phần thân: condition được kiểm tra **trước** lượt đầu.
-
-## Một biến thể với nhiều state
-
-Nếu condition phụ thuộc hai name, mọi đường đi phải tạo progress cho ít nhất điều kiện có thể dừng. Ví dụ một loop kiểm tra cả `remaining > 0` và `enabled` sẽ dừng khi một trong hai không còn đúng. Trước khi chạy, viết ra value ban đầu, value sau từng lượt, và condition ở lần kiểm tra kế tiếp. Một lệnh update đặt sau `continue` có thể bị bỏ qua, khiến cùng state lặp mãi; bài sau sẽ xét trường hợp ấy trực tiếp.
-
-## Tóm tắt
-
-- `while` kiểm tra condition trước **mỗi** lượt, kể cả lượt đầu.
-- State phải tiến tới một value làm condition sai để loop hữu hạn.
-- `>` và `>=` khác nhau ngay tại boundary zero.
-- Vẽ state trước/sau từng lượt để thấy value bị bỏ qua hoặc lặp mãi.
-- Chuyển input text sang number trước khi dùng trong numeric condition.
-
-Bài tiếp theo cho bạn `break` và `continue` để dừng hẳn hoặc bỏ phần còn lại của một lượt.
+Trong Practice, quay về một đơn mỗi lượt và in số còn lại đến 1 rồi in `Go`. Xác nhận thử đầu vào 0 trong bảng trước khi viết. Bài sau thêm một quyết định mà ta chưa cần ở đây: đôi khi trạng thái vẫn cho phép lặp, nhưng dữ liệu vừa đọc yêu cầu bỏ qua lượt hiện tại hoặc dừng hẳn.

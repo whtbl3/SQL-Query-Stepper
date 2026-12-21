@@ -20,6 +20,10 @@ Bạn có một list tên màu và cần một list mới chỉ chứa những t
 
 Một vòng `for` có thể làm nhiều việc. Nhưng nếu toàn bộ vòng lặp chỉ nhằm tạo một list mới từ một iterable, **list comprehension** diễn đạt ý đó gọn hơn. Hãy đọc nó như một phép duyệt có kết quả: lấy từng element, có thể lọc bớt, rồi tạo element cho list mới.
 
+## Điều bạn cần làm được
+
+Bạn cần chuyển qua lại giữa comprehension và vòng lặp tương đương, đồng thời chọn vòng lặp khi việc xử lý có nhiều nhánh hoặc side effect.
+
 ## Mô hình và cú pháp
 
 Một **comprehension** là expression tạo collection từ một lượt duyệt. Với list, dạng cơ bản là `[value_expression for item in source if condition]`. `source` được duyệt từ trái sang phải; mỗi lượt gắn một element vào `item`. Nếu có `if condition` ở cuối, Python chỉ giữ những lượt điều kiện đúng. `value_expression` tạo element được thêm vào list mới.
@@ -168,6 +172,22 @@ print([len(word) for word in words if word is not None])
 Nguồn rỗng tạo `[]` mà không chạy condition hay expression đầu lần nào. Value trùng trong list nguồn được giữ nếu nó qua lọc; comprehension không tự loại trùng. Một source rất lớn vẫn tạo toàn bộ list kết quả trong memory. Nếu bạn chỉ cần xử lý từng element rồi bỏ qua, vòng `for` có thể rõ hơn và không cần giữ list mới. Generator expression sẽ được học khi bạn cần tạo value dần.
 
 Set và dict comprehension dùng cùng mô hình duyệt nhưng tạo collection khác. `{len(word) for word in words}` có thể gộp những độ dài trùng; `{word: len(word) for word in words}` tạo mapping theo word. Chọn dấu bao theo dữ liệu cần giữ, không theo số ký tự code. Khi logic có nhiều nhánh, bắt lỗi riêng từng record hoặc side effect, vài dòng `for` thường dễ kiểm tra hơn một comprehension dài.
+
+## Tách lọc và biến đổi khi đọc biểu thức
+
+```python
+raw = ["  pen ", "", " book", "   "]
+cleaned = [text.strip() for text in raw if text.strip()]
+print(cleaned)
+```
+
+Output là `['pen', 'book']`. Đọc theo luồng: lấy từng text, kiểm tra kết quả strip có nội dung, rồi đưa string đã strip vào list mới. Biểu thức đứng đầu source nhưng được dùng sau bước for và if cho từng phần tử.
+
+### Khi viết ngắn làm công việc bị lặp
+
+Ví dụ gọi strip hai lần cho mỗi text được giữ. Với operation rẻ và đơn giản, điều này có thể chấp nhận. Nếu biến đổi tốn kém hoặc cần giải thích lỗi theo dòng, vòng lặp tường minh với một biến trung gian thường dễ hiểu hơn. Đừng cố nhét parse, validate, ghi log và cập nhật state vào cùng comprehension.
+
+List comprehension tạo toàn bộ list kết quả. Generator expression dùng ngoặc tròn trì hoãn việc tạo từng value và có đặc điểm duyệt khác; Advanced sẽ xét khi nào cần nó. Dict comprehension với key lặp giữ value gán sau, còn set comprehension bỏ trùng. Chọn dấu ngoặc là chọn cả kiểu đầu ra và cách xử lý trùng, không chỉ chọn kiểu trình bày source.
 
 ## Ghi nhớ
 

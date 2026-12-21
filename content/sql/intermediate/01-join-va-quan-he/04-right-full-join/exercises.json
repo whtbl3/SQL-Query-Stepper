@@ -14,7 +14,10 @@
       ],
       "starter_code": "SELECT order_id, customer_id\nFROM orders\nWHERE order_id IN (1,7)\nORDER BY order_id;",
       "hints": [
-        "RIGHT JOIN giữ bảng nằm bên phải."
+        "Xác định mỗi dòng kết quả đại diện điều gì. Kiểm tra order_id, customer_name được tính đúng ở cấp đó.",
+        "Xem khóa ở hai phía trước khi thêm cột cuối. Kiểm tra một dòng khớp và một dòng không khớp hoặc bị lặp.",
+        "RIGHT JOIN giữ bảng nằm bên phải.",
+        "SELECT order_id, ... AS customer_name FROM customers RIGHT JOIN ... ON ... WHERE ... ORDER BY ..."
       ],
       "validation": {
         "mode": "result"
@@ -33,7 +36,10 @@
       ],
       "starter_code": "SELECT category_id, name\nFROM categories\nORDER BY category_id;",
       "hints": [
-        "LEFT JOIN rồi lọc khóa bên phải IS NULL."
+        "Xác định mỗi dòng kết quả đại diện điều gì. Kiểm tra category_id, name được tính đúng ở cấp đó.",
+        "Xem khóa ở hai phía trước khi thêm cột cuối. Kiểm tra một dòng khớp và một dòng không khớp hoặc bị lặp.",
+        "LEFT JOIN rồi lọc khóa bên phải IS NULL.",
+        "SELECT category_id, name FROM categories LEFT JOIN ... ON ... WHERE ... ORDER BY ..."
       ],
       "validation": {
         "mode": "result"

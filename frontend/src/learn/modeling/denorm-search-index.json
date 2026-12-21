@@ -262,5 +262,29 @@
       "Includes primary image URL for card display",
       "Includes a concatenated search_text field for full-text search"
     ]
+  },
+  "fair": {
+    "columns": [
+      ["product_name", "category_name", "brand_name", "current_price", "avg_rating", "is_in_stock"]
+    ],
+    "relationships": [],
+    "concepts": {
+      "bq1": [
+        "search_products.category_name",
+        "search_products.brand_name",
+        "search_products.current_price",
+        "search_products.avg_rating"
+      ],
+      "bq2": ["search_products.current_price", "search_products.avg_rating"],
+      "bq3": [
+        "search_products.product_name",
+        "search_products.current_price",
+        "search_products.review_count",
+        "search_products.is_in_stock"
+      ],
+      "bq4": ["search_products.category_name", "search_products.brand_name"],
+      "bq5": ["search_products.is_in_stock", "search_products.is_on_sale"]
+    },
+    "linked": true
   }
 }

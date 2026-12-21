@@ -4,126 +4,102 @@ title: "Reading Configuration and Writing JSON"
 description: "Convert between JSON text and Python objects."
 ---
 
-# Reading Configuration and Writing JSON
+# Reading configuration and writing JSON
 
-CSV describes rows with a shared set of columns. JSON can represent objects with key–value pairs, nested lists, numbers, strings, Booleans, and `null`. Python's `json` module converts between JSON text and corresponding Python objects.
+In the CSV lesson, `DictReader` gave us one dict per row. We checked the columns and converted score text before adding numbers. If a club sends the entire team's scores in **one** configuration record, we want a single object holding a list instead of a CSV row per player. JSON can express this nested structure.
 
-## Parse first, process second
+We receive `{"team":"Blue","scores":[10,5],"active":true}` and need to return JSON with two fields, `count` and `total`. The report requires a `scores` field containing a list of integers. An empty list is allowed. When the data breaks this rule, report the location so the sender can fix it; silently returning a zero would turn bad input into an apparently valid report.
 
-A JSON number does not always become a Python integer: a decimal form produces a `float`. If a calculation accepts only integers, check the type or conversion rule first. JSON `true` also becomes `True`, and Python's `bool` is a subclass of `int`; `isinstance(value, int)` alone therefore accepts booleans. Validation should reflect the field's actual meaning rather than one broad type check.
+## json.loads turns text into Python objects
+
+Start at the input boundary. The text contains brackets and digits, but it is still a `str`. Trying `text["scores"]` now would use a field name as a string index. A JSON parser reads the syntax and constructs the corresponding Python objects.
 
 ```python
 import json
 
-text = '{"team": "Blue", "scores": [4, 7], "active": true}'
+text = '{"team":"Blue","scores":[10,5],"active":true}'
 data = json.loads(text)
-print(data["team"])
-print(sum(data["scores"]))
+print(type(text).__name__, type(data).__name__)
+print(data["scores"])
 print(data["active"])
 ```
 
 ```text
-Blue
+str dict
+[10, 5]
+True
+```
+
+The outer object becomes a `dict`, the nested array becomes a `list`, and its numbers become `int` objects. JSON `true` becomes Python `True`, and `null` becomes `None`. The `s` in `loads` identifies the form that takes a string. For an open file, `json.load(file)` reads from the file object. Use the JSON parser to read JSON text, rather than passing it to `eval()`.
+
+We can now read a key in the valid example. The parser only checks syntax, though. It will also make a list from `[]` or a dict from `{"scores":[10,true]}`. Both are valid JSON. The rule about integer scores belongs to the report, so validation has to happen before the calculation.
+
+## Validation keeps bad data distinct from an empty list
+
+Check from the outside in. Is the result a dict? If so, is the `scores` key present? Now read the value and check that it is a list. Finally inspect each member, so that an error can point to the right position. The index starts at zero, so `scores[1]` is the second member.
+
+| JSON input | After `json.loads` | Validation decision or report |
+| --- | --- | --- |
+| `[]` | Top-level list | Reject because a configuration object is required |
+| `{}` | Empty dict | Report missing `scores` |
+| `{"scores":null}` | Dict with a `None` value | Report that `scores` must be a list |
+| `{"scores":[10,true]}` | Dict with a list containing `10` and `True` | Report a type error at `scores[1]` |
+| `{"scores":[]}` | Dict with an empty list | Valid, count 0 and total 0 |
+| `{"scores":[10,5]}` | Dict with a list of two integers | Valid, count 2 and total 15 |
+
+The row with `true` can slip through a tempting check. You might expect `isinstance(score, int)` to reject `True`, but Python treats `bool` as a subclass of `int`. The result below shows why adding still runs, even though the total of 11 violates the report's contract.
+
+```python
+scores = [10, True]
+print(isinstance(scores[1], int))
+print(sum(scores))
+print(type(scores[1]) is int)
+```
+
+```text
+True
 11
-True
+False
 ```
 
-`json.loads()` reads a string containing JSON. It creates a dict for a JSON object, a list for a JSON array, and `True` for JSON `true`. JSON `null` becomes Python `None`. Do not pass JSON text to `eval()`; parse it with a JSON parser.
+Here we need the exact check `type(score) is int`. A floating-point value such as `5.0` is also rejected under our rule. The JSON parser cannot choose that rule for us because another application might accept floats or explicitly convert them.
 
-In the other direction, `json.dumps(data)` creates JSON text from serializable Python objects. To write a file, `json.dump(data, file)` writes to a file object. In either direction, keep JSON text and a Python dict distinct: one is a string of characters; the other is an object whose keys Python can look up.
+On valid input, the validation step leaves us with `[10, 5]`. `len` counts two members and `sum` returns 15. The result so far is the Python dict `{"count": 2, "total": 15}`. Printing a dict can show single quotes; the receiving system needs **JSON text**. One step remains at the output boundary.
 
-## Valid structure may still break your rules
+## json.dumps turns the report into text
 
-JSON can parse successfully while lacking a `scores` key, or while storing `scores` as a string instead of a list of numbers. The parser checks JSON syntax; your program must still check the data's **shape** and meaning before calculating. Test malformed JSON, a missing key, an empty list, and a value of the wrong type separately. They fail at different steps and call for different handling.
-
-## JSON text and Python objects live on opposite sides
-
-`json.loads()` takes text and returns a Python object. The final `s` means “string”: the JSON contents are already in a string. `json.load(file)` reads from a file object. In the other direction, `json.dumps(data)` returns a JSON string, while `json.dump(data, file)` writes to a file. `load` versus `dump` determines the conversion direction, and `s` indicates that the text side is a string rather than a file. Checking the signature avoids passing a file object to `loads` or assuming `dumps` wrote to disk.
-
-A JSON object becomes a Python dict, an array becomes a list, `true` becomes `True`, `false` becomes `False`, and `null` becomes `None`. JSON object keys are strings. Python has many objects JSON cannot represent directly, such as a set or an arbitrary class instance; `json.dumps()` may raise `TypeError` for them. Parsing also does not preserve the “class” of an object you created. To export an instance, decide which fields form the exchange data and convert them to a dict or other valid JSON structure.
-
-## Validate shape after parsing
-
-Syntactically valid JSON may be a list when a function expects a dict, or a dict without `scores`, or one where `scores` is a string. `json.loads()` cannot infer the application's intent. After parsing, check the outer type, required keys, and value types before calculating. `sum(data["scores"])` makes sense when `scores` is a list of numbers, but fails or behaves incorrectly if its elements are strings. Validation should name the path to a bad value, such as `scores[1]`, instead of saying only “invalid JSON”.
-
-When writing JSON, ordering and line breaks usually serve readability or output comparison. `indent` makes text easier to inspect, while `sort_keys` gives stable key order when needed; neither changes the data's meaning. An empty list `[]` remains valid and `sum([])` is 0; a missing `scores` key is a shape error. For input `{"scores": []}`, total 0 has a clear reason. For input `{}`, returning 0 without reporting the missing key hides a different failure. Keep these cases separate in tests and error messages.
-## Variation: from an object back to JSON text
-
-`json.dumps` makes a string; it has not written a file. JSON uses `true`/`false`/`null`, unlike Python's printed `True`/`False`/`None`:
+In the final example, `read_scores` reads and validates in the order we traced in the table. Keeping the `json.loads` call and the checks together means the report calculation gets a list of integers. Compute the two fields from that list, then turn the dict into JSON with `dumps`.
 
 ```python
 import json
 
-data = {"active": True, "score": None}
-text = json.dumps(data, sort_keys=True)
-print(text)
-print(type(text).__name__)
-print(json.loads(text) == data)
+def read_scores(text):
+    data = json.loads(text)
+    if not isinstance(data, dict):
+        raise ValueError("configuration must be an object")
+    if "scores" not in data:
+        raise ValueError("scores is required")
+    scores = data["scores"]
+    if not isinstance(scores, list):
+        raise ValueError("scores must be a list")
+
+    for index, score in enumerate(scores):
+        if type(score) is not int:
+            raise ValueError(f"scores[{index}] must be an integer")
+    return scores
+
+text = '{"team":"Blue","scores":[10,5],"active":true}'
+scores = read_scores(text)
+report = {"count": len(scores), "total": sum(scores)}
+print(json.dumps(report, sort_keys=True))
 ```
 
 ```text
-{"active": true, "score": null}
-str
-True
+{"count": 2, "total": 15}
 ```
 
-`sort_keys=True` only makes key order stable in the text for reading or comparing output. It does not change values. `loads(text)` parses back into a dict and restores corresponding Python values; a field whose type was changed before dumping does not regain its intended meaning by a round trip.
+`dumps` returns a string and `dump(report, file)` writes JSON into a file object. `sort_keys=True` gives a stable order for reading or comparing output. The data keeps the same meaning. Send data types that JSON can represent. A set, for example, needs to become a list with a deliberate order before serialization.
 
-## Three errors at three different boundaries
+Replace the configuration with `{"scores":[10,True]}` and the Python spelling `True` triggers a `JSONDecodeError`. Changing it to JSON `true` lets parsing succeed, then `read_scores` raises `ValueError: scores[1] must be an integer`. Change the member to `5` and the report is back to a total of 15. Syntax and data errors occur at different steps.
 
-**Invalid JSON syntax.** The parser cannot yet create a Python object:
-
-```python
-import json
-
-print(json.loads('{"active": True}'))
-```
-
-```text
-json.decoder.JSONDecodeError: Expecting value
-```
-
-JSON requires lowercase `true`. Correct the text to `' {"active": true} '` or create a Python dict and use `json.dumps` to output the format correctly. Catch `json.JSONDecodeError` if outside input can be malformed.
-
-**A Python object that cannot be serialized.** A set has no direct JSON form:
-
-```python
-import json
-
-print(json.dumps({"tags": {"red", "blue"}}))
-```
-
-```text
-TypeError: Object of type set is not JSON serializable
-```
-
-If order is unimportant but output must be stable, convert to `sorted(tags)` before dumping. Do not convert the set to its display string: parsing later would yield a string, not a collection.
-
-**Valid JSON missing a required key.** Valid JSON need not satisfy the application's schema:
-
-```python
-import json
-
-data = json.loads('{"team": "Blue"}')
-print(sum(data["scores"]))
-```
-
-```text
-KeyError: 'scores'
-```
-
-Validate after parsing: check that the outer object is a dict and has a `scores` key containing a list of numbers. If an empty scores list is valid, `sum([])` is zero; do not confuse it with an absent key.
-
-## Types and shape at the edges
-
-Top-level JSON can be a list, number, or `null`, not just an object. Code using `data["scores"]` must know it actually has a dict. `json.loads("null")` returns `None`, while `json.loads("[]")` returns an empty list. In Python, `bool` is a subclass of `int`, so `isinstance(True, int)` returns `True`; if scores cannot be Boolean, check `type(score) is int` or a more explicit validation rule. By default, `json.dumps` may display Unicode as escapes; `ensure_ascii=False` makes the text easier to read without changing parsed values.
-
-## Summary
-
-- `loads`/`dumps` use JSON strings; `load`/`dump` use file objects.
-- Parsing checks JSON syntax, not the application's shape or rules.
-- JSON `true`, `false`, and `null` become Python `True`, `False`, and `None`.
-- Sets and custom objects are not serialized to JSON automatically.
-- Distinguish missing keys, empty lists, and wrong types before calculation.
-
-The next lesson builds a class from data so each instance has its own state and behavior.
+In Practice, the input already satisfies the data contract. Focus on producing `count` and `total`, then writing them in the requested key order. Predict the report for an empty `scores` list. In the next lesson on classes, the data we have read and checked gets another representation. Instead of making each operation remember a dict's set of keys, we can attach each record's state to an instance.

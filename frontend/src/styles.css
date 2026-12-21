@@ -173,23 +173,6 @@ kbd {
   margin-right: auto;
 }
 
-.brand-home {
-  display: inline-flex;
-  padding: 4px 6px;
-  border-radius: var(--radius-control, 8px);
-  text-decoration: none;
-}
-
-.brand-home:hover {
-  background: color-mix(in srgb, var(--text) 6%, transparent);
-}
-
-.brand-sep {
-  width: 1px;
-  height: 18px;
-  background: var(--border);
-}
-
 .brand h1 {
   color: var(--muted);
   font-size: 14.5px;
@@ -199,15 +182,6 @@ kbd {
 
 .brand-title {
   font-weight: 600;
-}
-
-.topbar-link {
-  color: var(--muted);
-  font-size: 14px;
-}
-
-.topbar-link:hover {
-  color: var(--text);
 }
 
 .engine {

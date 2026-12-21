@@ -13,8 +13,10 @@
       ],
       "starter_code": "SELECT customer_id\nFROM orders;",
       "hints": [
-        "GROUP BY gathers the rows with the same customer_id into one group; COUNT(*) counts each group.",
-        "GROUP BY customer_id, then ORDER BY customer_id NULLS LAST."
+        "One output row represents a group defined by customer_id. Decide what each group must contain.",
+        "Preview a few rows of orders. Trace one row that should contribute and one boundary row.",
+        "GROUP BY gathers the rows with the same customer_id into one group; COUNT(*) counts each group. GROUP BY customer_id, then ORDER BY customer_id NULLS LAST.",
+        "SELECT customer_id, ... AS order_count FROM orders GROUP BY ... ORDER BY ..."
       ],
       "validation": {
         "mode": "result"
@@ -32,8 +34,10 @@
       ],
       "starter_code": "SELECT customer_id\nFROM orders;",
       "hints": [
-        "WHERE filters rows before GROUP BY gathers them.",
-        "Put WHERE customer_id IS NOT NULL before GROUP BY."
+        "One output row represents a group defined by customer_id. Decide what each group must contain.",
+        "Preview a few rows of orders. Trace one row that should contribute and one boundary row.",
+        "WHERE filters rows before GROUP BY gathers them. Put WHERE customer_id IS NOT NULL before GROUP BY.",
+        "SELECT customer_id, ... AS order_count FROM orders WHERE ... GROUP BY ... ORDER BY ..."
       ],
       "validation": {
         "mode": "result"
@@ -51,8 +55,10 @@
       ],
       "starter_code": "SELECT customer_id\nFROM orders;",
       "hints": [
-        "A condition on the COUNT result cannot go in WHERE; it goes in HAVING.",
-        "GROUP BY customer_id HAVING COUNT(*) >= 2."
+        "One output row represents a group defined by customer_id. Decide what each group must contain.",
+        "Preview a few rows of orders. Trace one row that should contribute and one boundary row.",
+        "A condition on the COUNT result cannot go in WHERE; it goes in HAVING. GROUP BY customer_id HAVING COUNT(*) >= 2.",
+        "SELECT customer_id, ... AS order_count FROM orders WHERE ... GROUP BY ... HAVING ... ORDER BY ..."
       ],
       "validation": {
         "mode": "result"
@@ -70,8 +76,10 @@
       ],
       "starter_code": "SELECT name, email\nFROM customers;",
       "hints": [
-        "GROUP BY can group by several columns.",
-        "GROUP BY name, email; COUNT(*) AS customer_count."
+        "One output row represents a group defined by name, email. Decide what each group must contain.",
+        "Preview a few rows of customers. Trace one row that should contribute and one boundary row.",
+        "GROUP BY can group by several columns. GROUP BY name, email; COUNT(*) AS customer_count.",
+        "SELECT name, email, ... AS customer_count FROM customers GROUP BY ... ORDER BY ..."
       ],
       "validation": {
         "mode": "result"
@@ -89,8 +97,10 @@
       ],
       "starter_code": "SELECT unit_price\nFROM products;",
       "hints": [
-        "Group by unit_price and count the products in each group.",
-        "GROUP BY unit_price HAVING COUNT(*) >= 2."
+        "One output row represents a group defined by unit_price. Decide what each group must contain.",
+        "Preview a few rows of products. Trace one row that should contribute and one boundary row.",
+        "Group by unit_price and count the products in each group. GROUP BY unit_price HAVING COUNT(*) >= 2.",
+        "SELECT unit_price, ... AS product_count FROM products GROUP BY ... HAVING ... ORDER BY ..."
       ],
       "validation": {
         "mode": "result"

@@ -88,11 +88,15 @@ def bwrap() -> tuple[str, bool]:
 
 
 def _processes_of_user() -> int:
+    """The tasks this user runs now. RLIMIT_NPROC counts threads, not processes (2026-11-27:
+    counting processes left the sandbox no room once the server's threads grew, and bwrap
+    failed with "Creating new namespace failed: Resource temporarily unavailable")."""
     uid, count = os.getuid(), 0
     for entry in os.scandir("/proc"):
         if entry.name.isdigit():
             with contextlib.suppress(OSError):
-                count += entry.stat().st_uid == uid
+                if entry.stat().st_uid == uid:
+                    count += len(os.listdir(f"/proc/{entry.name}/task"))
     return count
 
 
@@ -109,6 +113,9 @@ class Limits:
     # (host folder, path inside the sandbox), both read-only.
     binds: tuple[tuple[str, str], ...] = ()
     env: tuple[tuple[str, str], ...] = ()
+    # Threads beyond what this user already runs (RLIMIT_NPROC counts threads). PySpark on
+    # Sail (2026-12-02) starts a tokio pool and gRPC's threads, so it takes more.
+    threads: int = EXTRA_PROCESSES
 
 
 DEFAULT = Limits()
@@ -153,6 +160,9 @@ def _command(work: Path, limits: Limits = DEFAULT) -> tuple[list[str], dict[str,
             command += ["--symlink", os.readlink(f"/{link}"), f"/{link}"]
         elif Path(f"/{link}").is_dir():
             command += ["--ro-bind", f"/{link}", f"/{link}"]
+    # A time zone (2026-12-02): Sail, behind PySpark, reads /etc/localtime and nothing else.
+    if Path("/usr/share/zoneinfo/UTC").exists():
+        command += ["--symlink", "/usr/share/zoneinfo/UTC", "/etc/localtime"]
     if not prefix.startswith("/usr/"):
         command += ["--ro-bind", prefix, prefix]
     command += (["--size", str(TMP_BYTES)] if sized else []) + ["--tmpfs", "/tmp"]
@@ -188,7 +198,7 @@ def run_python(
                 env=env,
                 cwd=cwd,
                 start_new_session=True,
-                preexec_fn=_limits(_processes_of_user() + EXTRA_PROCESSES, limits),
+                preexec_fn=_limits(_processes_of_user() + limits.threads, limits),
             )
             try:
                 code_ = process.wait(timeout=timeout)

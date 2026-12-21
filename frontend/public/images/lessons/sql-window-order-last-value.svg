@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="579" height="268" viewBox="0 0 579 268">
+<style>
+:root{--paper:#fcf9f0;--panel:#efe8d6;--line:#e0d6bd;--ink:#292519;--muted:#5d5642;--keep:#e6eadc;--edge:#236548;--current:#286d60}
+@media(prefers-color-scheme:dark){:root{--paper:#264149;--panel:#2e4c55;--line:#3b5f69;--ink:#ecf2f1;--muted:#a2b9bc;--keep:#304c46;--edge:#a7d5bf;--current:#a9d3e5}}
+text{font:570 21px ui-monospace,monospace;fill:var(--ink)}.small{font-size:17px}.muted{fill:var(--muted)}
+.paper{fill:var(--paper);stroke:var(--line)}.panel{fill:var(--panel);stroke:var(--line)}.keep{fill:var(--keep);stroke:var(--edge)}
+.current{fill:none;stroke:var(--current);stroke-width:2}.flow{fill:none;stroke:var(--edge);stroke-width:1.6}
+</style>
+<text x="18" y="34" class="small muted" text-anchor="start">customer_id = A</text>
+<text x="354" y="34" class="small muted" text-anchor="start">CURRENT ROW = 103</text>
+<text x="69" y="77" class="small" text-anchor="middle">101</text>
+<text x="180" y="77" class="small" text-anchor="middle">102</text>
+<text x="291" y="77" class="small" text-anchor="middle">103</text>
+<text x="402" y="77" class="small" text-anchor="middle">104</text>
+<text x="513" y="77" class="small" text-anchor="middle">105</text>
+<rect x="18" y="91" width="101" height="45" rx="7" class="keep"/><text x="68.5" y="120.5" class="" text-anchor="middle">100</text>
+<rect x="129" y="91" width="101" height="45" rx="7" class="keep"/><text x="179.5" y="120.5" class="" text-anchor="middle">200</text>
+<rect x="240" y="91" width="101" height="45" rx="7" class="keep"/><text x="290.5" y="120.5" class="" text-anchor="middle">150</text>
+<rect x="240" y="91" width="101" height="45" rx="7" class="current"/>
+<rect x="351" y="91" width="101" height="45" rx="7" class="paper"/><text x="401.5" y="120.5" class="" text-anchor="middle">300</text>
+<rect x="462" y="91" width="101" height="45" rx="7" class="paper"/><text x="512.5" y="120.5" class="" text-anchor="middle">250</text>
+<text x="20" y="160" class="small muted" text-anchor="start">DEFAULT FRAME</text>
+<text x="556" y="160" class="small" text-anchor="end">LAST_VALUE = 150</text>
+<rect x="18" y="187" width="101" height="45" rx="7" class="keep"/><text x="68.5" y="216.5" class="" text-anchor="middle">100</text>
+<rect x="129" y="187" width="101" height="45" rx="7" class="keep"/><text x="179.5" y="216.5" class="" text-anchor="middle">200</text>
+<rect x="240" y="187" width="101" height="45" rx="7" class="keep"/><text x="290.5" y="216.5" class="" text-anchor="middle">150</text>
+<rect x="240" y="187" width="101" height="45" rx="7" class="current"/>
+<rect x="351" y="187" width="101" height="45" rx="7" class="keep"/><text x="401.5" y="216.5" class="" text-anchor="middle">300</text>
+<rect x="462" y="187" width="101" height="45" rx="7" class="keep"/><text x="512.5" y="216.5" class="" text-anchor="middle">250</text>
+<text x="20" y="256" class="small muted" text-anchor="start">FULL PARTITION</text>
+<text x="556" y="256" class="small" text-anchor="end">LAST_VALUE = 250</text>
+</svg>

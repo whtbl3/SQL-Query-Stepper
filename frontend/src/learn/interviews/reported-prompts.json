@@ -1,0 +1,454 @@
+[
+  {
+    "id": "department-salaries",
+    "topic": "sql",
+    "company": "Amazon",
+    "role": "Data Engineer Intern",
+    "sourceRef": 28,
+    "question": "Làm sao lấy nhân viên thuộc ba mức lương cao nhất của mỗi phòng ban?",
+    "answer": [
+      "Xếp lương giảm dần trong từng phòng ban bằng DENSE_RANK(), rồi giữ các dòng có hạng từ 1 đến 3. Hai người cùng mức lương đều xuất hiện trong kết quả.",
+      "Ví dụ, lương 100, 100, 90, 80 cho hạng 1, 1, 2, 3. Nếu dùng RANK(), dãy hạng là 1, 1, 3, 4 và mức 80 sẽ bị loại. Chỉ đưa mức lương đã biết vào phép xếp hạng."
+    ],
+    "example": {
+      "language": "sql",
+      "code": "WITH ranked AS (\n  SELECT department_id, employee_id, salary,\n         DENSE_RANK() OVER (\n           PARTITION BY department_id ORDER BY salary DESC\n         ) AS salary_rank\n  FROM employees\n  WHERE salary IS NOT NULL\n)\nSELECT department_id, employee_id, salary\nFROM ranked\nWHERE salary_rank <= 3\nORDER BY department_id, salary DESC, employee_id;"
+    },
+    "documentation": "https://www.postgresql.org/docs/current/functions-window.html"
+  },
+  {
+    "id": "login-streak",
+    "topic": "sql",
+    "company": "Amazon",
+    "role": "Data Engineer",
+    "sourceRef": 26,
+    "question": "Tìm từng chuỗi ngày đăng nhập liên tiếp của một người dùng như thế nào?",
+    "answer": [
+      "Quy đổi thời điểm đăng nhập về ngày theo múi giờ nghiệp vụ và giữ một dòng cho mỗi cặp người dùng, ngày. Đánh số các ngày tăng dần. Trong một chuỗi liên tiếp, ngày và số thứ tự cùng tăng một đơn vị nên hiệu của chúng không đổi.",
+      "Ví dụ, đăng nhập ngày 1, 1, 2, 4 cho hai chuỗi dài 2 và 1. Ví dụ SQL dưới đây dùng PostgreSQL và giả sử login_day đã là ngày nghiệp vụ."
+    ],
+    "example": {
+      "language": "sql",
+      "code": "WITH days AS (\n  SELECT DISTINCT user_id, login_day FROM logins\n), streaks AS (\n  SELECT user_id, login_day,\n         login_day - (ROW_NUMBER() OVER (\n           PARTITION BY user_id ORDER BY login_day\n         ))::int AS streak_key\n  FROM days\n)\nSELECT user_id, MIN(login_day) AS start_day,\n       MAX(login_day) AS end_day, COUNT(*) AS days_in_streak\nFROM streaks\nGROUP BY user_id, streak_key\nORDER BY user_id, start_day;"
+    }
+  },
+  {
+    "id": "top-selling-product",
+    "topic": "sql",
+    "company": "Amazon",
+    "role": "Data Engineer",
+    "sourceRef": 30,
+    "question": "Sản phẩm nào bán chạy nhất trong năm?",
+    "answer": [
+      "Thống nhất cách đo “bán chạy”. Ví dụ dưới đây đo số đơn vị bán ra, với mỗi dòng orders chứa mã sản phẩm, số lượng và ngày bán. Lọc theo khoảng thời gian từ đầu năm đến trước đầu năm kế tiếp. Cộng số lượng theo sản phẩm trước khi nối với tên sản phẩm.",
+      "Nếu hai sản phẩm cùng bán 500 đơn vị và đó là mức cao nhất, trả về cả hai. Nếu nghiệp vụ tính doanh thu thuần, cần thay thước đo và thống nhất cách xử lý hàng trả lại."
+    ],
+    "example": {
+      "language": "sql",
+      "code": "WITH sales AS (\n  SELECT product_id, SUM(quantity) AS units\n  FROM orders\n  WHERE ordered_at >= DATE '2025-01-01'\n    AND ordered_at < DATE '2026-01-01'\n  GROUP BY product_id\n)\nSELECT p.product_id, p.name, s.units\nFROM sales s JOIN product p USING (product_id)\nWHERE s.units = (SELECT MAX(units) FROM sales);"
+    }
+  },
+  {
+    "id": "longest-trip",
+    "topic": "sql",
+    "company": "NielsenIQ",
+    "role": "Data Engineer (2 YOE)",
+    "sourceRef": 38,
+    "question": "Tìm chuyến đi dài nhất của từng xe như thế nào?",
+    "answer": [
+      "Nếu độ dài được đo bằng quãng đường, lấy MAX(distance) theo vehicle_id. Để lấy cả mã chuyến và giữ các chuyến đồng hạng, xếp hạng các chuyến theo quãng đường giảm dần trong từng xe, rồi giữ hạng đầu. Bỏ quãng đường chưa biết trước khi xếp hạng.",
+      "Một xe có ba chuyến dài 8, 12, 12 km sẽ trả về hai chuyến 12 km. Nếu cần đúng một chuyến, chốt quy tắc phá hòa, chẳng hạn chuyến kết thúc sớm nhất."
+    ]
+  },
+  {
+    "id": "trip-distance-change",
+    "topic": "sql",
+    "company": "NielsenIQ",
+    "role": "Data Engineer (2 YOE)",
+    "sourceRef": 38,
+    "question": "Mỗi chuyến đi dài hơn hay ngắn hơn chuyến trước của cùng xe bao nhiêu?",
+    "answer": [
+      "Dùng LAG(distance) với một cửa sổ riêng cho mỗi xe. Sắp theo thời điểm khởi hành và dùng trip_id làm khóa phụ khi hai chuyến trùng giờ. Lấy quãng đường hiện tại trừ giá trị trước đó.",
+      "Với các chuyến 10, 14, 9 km, kết quả lần lượt là NULL, +4 và −5 km. NULL ở dòng đầu thể hiện xe chưa có chuyến trước để so sánh."
+    ],
+    "example": {
+      "language": "sql",
+      "code": "SELECT vehicle_id, trip_id,\n       distance - LAG(distance) OVER (\n         PARTITION BY vehicle_id ORDER BY started_at, trip_id\n       ) AS distance_change\nFROM trips;"
+    }
+  },
+  {
+    "id": "first-time-booker",
+    "topic": "sql",
+    "company": "Airbnb",
+    "role": "Senior Data Engineer",
+    "sourceRef": 49,
+    "question": "Làm sao đếm khách đặt phòng lần đầu tại từng khu nghỉ dưỡng?",
+    "answer": [
+      "Chốt phạm vi của “lần đầu”. Nếu xét riêng từng khu nghỉ dưỡng, lấy ngày đặt hợp lệ sớm nhất theo cặp khách, khu nghỉ dưỡng trên toàn bộ lịch sử. Sau đó mới lọc những lần đầu rơi vào kỳ báo cáo và đếm khách theo khu.",
+      "Nếu lọc dữ liệu tháng 6 trước rồi mới tìm lần đầu, khách đã đặt tháng 5 sẽ bị đếm nhầm. Nếu chỉ xét lần đầu trên toàn nền tảng, phân nhóm theo khách và giữ thông tin khu nghỉ dưỡng của lượt đặt đầu tiên."
+    ]
+  },
+  {
+    "id": "resort-cancellations",
+    "topic": "sql",
+    "company": "Airbnb",
+    "role": "Senior Data Engineer",
+    "sourceRef": 49,
+    "question": "Tính mức hủy phòng trong ba tháng thế nào để tránh sai mẫu số?",
+    "answer": [
+      "Cần phân biệt hai chỉ số. Số lượt hủy trung bình mỗi tháng bằng tổng lượt hủy trong ba tháng chia 3, kể cả tháng có 0 lượt hủy. Với tỷ lệ hủy theo nhóm đặt phòng, dùng số lượt đặt trong kỳ đã hủy tính đến ngày chốt, chia tổng lượt đặt trong cùng kỳ.",
+      "Ví dụ ba tháng có 10/100, 2/10 và 0/10 lượt hủy. Trung bình có 4 lượt hủy mỗi tháng. Tỷ lệ gộp là 12/120 = 10%. Khi mẫu số bằng 0, trả NULL và ghi rõ kỳ chưa có lượt đặt."
+    ]
+  },
+  {
+    "id": "resort-peak-season",
+    "topic": "sql",
+    "company": "Airbnb",
+    "role": "Senior Data Engineer",
+    "sourceRef": 49,
+    "question": "Xác định mùa bận rộn nhất của khu nghỉ dưỡng bằng chỉ số nào?",
+    "answer": [
+      "Nếu mục tiêu là bố trí nhân sự phục vụ khách đang lưu trú, hãy đếm số đêm phòng thực sự có khách. Phân bổ mỗi lượt ở vào các ngày từ ngày nhận phòng đến trước ngày trả phòng, rồi gộp theo mùa địa phương.",
+      "Một lượt ở từ 31/5 đến 2/6 đóng góp một đêm cho tháng 5 và một đêm cho tháng 6. Nếu so mức sử dụng giữa các mùa có độ dài khác nhau, chia số đêm phòng có khách cho tổng số đêm phòng có thể bán."
+    ]
+  },
+  {
+    "id": "rank-row-number",
+    "topic": "sql",
+    "company": "LinkedIn",
+    "role": "Senior Data Engineer",
+    "sourceRef": 53,
+    "question": "Khi nào dùng RANK() và khi nào dùng ROW_NUMBER()?",
+    "answer": [
+      "Dùng RANK() khi các dòng cùng điểm phải nhận cùng hạng. Với điểm 9, 9, 7, kết quả là 1, 1, 3. Chỉ xếp theo tiêu chí tính hạng trong cửa sổ đó.",
+      "Dùng ROW_NUMBER() khi cần chọn đúng một dòng, chẳng hạn bản ghi mới nhất của một khách hàng. Sắp theo updated_at giảm dần rồi theo mã phiên bản duy nhất để hai lần chạy đều chọn cùng bản ghi khi trùng thời điểm."
+    ]
+  },
+  {
+    "id": "join-fanout",
+    "topic": "sql",
+    "company": "Booking.com",
+    "role": "Senior Data Engineer",
+    "sourceRef": 48,
+    "question": "Vì sao nối hai bảng chi tiết có thể làm doanh thu bị nhân lên?",
+    "answer": [
+      "Giả sử một đơn có hai dòng hàng và hai lần thanh toán. Nối trực tiếp hai bảng theo mã đơn tạo bốn dòng. Số tiền của mỗi lần thanh toán xuất hiện hai lần.",
+      "Nếu kết quả cần một dòng mỗi đơn, hãy tính tổng tiền thanh toán theo đơn và tổng giá trị hàng theo đơn ở hai truy vấn con riêng, sau đó nối vào bảng đơn. Dùng LEFT JOIN nếu vẫn cần các đơn chưa thanh toán. Kiểm tra số dòng mỗi đơn và tổng tiền trước, sau phép nối."
+    ]
+  },
+  {
+    "id": "odd-even-measurements",
+    "topic": "sql",
+    "company": "Google",
+    "role": "Data Analyst/Engineer",
+    "sourceRef": 76,
+    "question": "Làm sao cộng riêng giá trị của phép đo thứ lẻ và thứ chẵn trong ngày?",
+    "answer": [
+      "Đánh số lại từ 1 cho từng ngày, theo thời điểm đo và một mã đo duy nhất để phá hòa. Dựa vào tính chẵn lẻ của số thứ tự để chọn cột tổng. Với ba phép đo lần lượt là 8, 5, 2 thì tổng ở vị trí lẻ là 10, ở vị trí chẵn là 5."
+    ],
+    "example": {
+      "language": "sql",
+      "code": "WITH numbered AS (\n  SELECT measured_day, value,\n         ROW_NUMBER() OVER (\n           PARTITION BY measured_day ORDER BY measured_at, id\n         ) AS pos\n  FROM measurements\n)\nSELECT measured_day,\n       SUM(CASE WHEN pos % 2 = 1 THEN value ELSE 0 END) AS odd_sum,\n       SUM(CASE WHEN pos % 2 = 0 THEN value ELSE 0 END) AS even_sum\nFROM numbered GROUP BY measured_day;"
+    }
+  },
+  {
+    "id": "trip-duration-udf",
+    "topic": "coding",
+    "company": "NielsenIQ",
+    "role": "Data Engineer (2 YOE)",
+    "sourceRef": 38,
+    "question": "Viết UDF PySpark phân chuyến đi thành ngắn, trung bình và dài như thế nào?",
+    "answer": [
+      "Thống nhất đơn vị và ranh giới trước. Ví dụ minh họa dùng phút, ngắn dưới 15, trung bình từ 15 đến dưới 60, dài từ 60 trở lên. Trả NULL cho dữ liệu thiếu hoặc âm để tránh xếp nhầm. Các mốc 0, 15 và 60 là ba ca kiểm thử quan trọng.",
+      "Nếu được tự chọn cách triển khai, ba nhánh điều kiện này cũng viết được bằng when/otherwise ngay trong biểu thức Spark."
+    ],
+    "example": {
+      "language": "python",
+      "code": "from pyspark.sql import functions as F\n\n@F.udf(\"string\")\ndef trip_band(minutes):\n    if minutes is None or minutes < 0:\n        return None\n    if minutes < 15:\n        return \"short\"\n    if minutes < 60:\n        return \"medium\"\n    return \"long\"\n\nresult = trips.withColumn(\"duration_band\", trip_band(\"minutes\"))"
+    }
+  },
+  {
+    "id": "balanced-brackets",
+    "topic": "coding",
+    "company": "Amazon",
+    "role": "Data Engineer Intern",
+    "sourceRef": 28,
+    "question": "Kiểm tra chuỗi ngoặc có đóng đúng thứ tự như thế nào?",
+    "answer": [
+      "Dùng ngăn xếp cho các dấu mở. Mỗi dấu đóng phải khớp với dấu mở gần nhất. Cuối chuỗi, ngăn xếp phải rỗng. Chẳng hạn ([]) hợp lệ, còn ([)] sai ngay khi gặp dấu ). Thuật toán duyệt một lần, mất O(n) thời gian và nhiều nhất O(n) bộ nhớ."
+    ],
+    "example": {
+      "language": "python",
+      "code": "def balanced(text):\n    pairs = {\")\": \"(\", \"]\": \"[\", \"}\": \"{\"}\n    stack = []\n    for char in text:\n        if char in \"([{\":\n            stack.append(char)\n        elif char in pairs:\n            if not stack or stack.pop() != pairs[char]:\n                return False\n    return not stack"
+    }
+  },
+  {
+    "id": "graph-reachability",
+    "topic": "coding",
+    "company": "Amazon",
+    "role": "Data Engineer Intern",
+    "sourceRef": 28,
+    "question": "Làm sao kiểm tra hai đỉnh có đường đi nối với nhau?",
+    "answer": [
+      "Báo cáo chỉ nêu chủ đề đồ thị. Với bài ôn tập về khả năng đi tới một đỉnh, dùng BFS từ đỉnh xuất phát. Đánh dấu đỉnh đã thăm ngay khi đưa vào hàng đợi để một chu trình không làm thuật toán lặp mãi. Gặp đích thì trả về đúng, duyệt hết mà chưa gặp thì trả về sai.",
+      "Với danh sách kề, mỗi đỉnh và cạnh trong phần đi tới được chỉ được xét một số lần hữu hạn, tổng thời gian O(V + E). Nếu cần đường đi ngắn nhất theo số cạnh, lưu đỉnh cha ngay lần đầu phát hiện mỗi đỉnh."
+    ]
+  },
+  {
+    "id": "wishlist-recommendations",
+    "topic": "coding",
+    "company": "Airbnb",
+    "role": "Senior Data Engineer",
+    "sourceRef": 49,
+    "question": "Gợi ý chỗ ở từ danh sách yêu thích của bạn bè như thế nào?",
+    "answer": [
+      "Lấy các bạn bè mà người dùng được phép xem danh sách yêu thích. Với mỗi người bạn, chỉ ghi nhận một lượt cho mỗi chỗ ở. Loại những chỗ người dùng đã lưu rồi đếm số bạn khác nhau đã lưu từng chỗ còn lại. Sắp giảm dần theo số bạn, dùng mã chỗ ở để phá hòa và lấy K kết quả.",
+      "Nếu hai người bạn cùng lưu A và một người lưu B thì A đứng trước B. Với người chưa có bạn hoặc chưa có ứng viên, có thể dùng danh sách phổ biến trong khu vực làm phương án dự phòng."
+    ]
+  },
+  {
+    "id": "merge-intervals",
+    "topic": "coding",
+    "company": "LinkedIn",
+    "role": "Senior Data Engineer",
+    "sourceRef": 53,
+    "question": "Gộp các khoảng thời gian chồng nhau như thế nào?",
+    "answer": [
+      "Sắp theo điểm đầu rồi duyệt từ trái sang phải. Với khoảng đóng, nếu điểm đầu tiếp theo nhỏ hơn hoặc bằng điểm cuối hiện tại, mở rộng điểm cuối bằng giá trị lớn hơn. Nếu có khoảng trống, chốt khoảng hiện tại và bắt đầu khoảng mới.",
+      "Ví dụ [1,4], [2,3], [4,6] gộp thành [1,6]. Nếu đề dùng khoảng nửa mở và chỉ gộp phần thực sự giao nhau, thay điều kiện bằng dấu nhỏ hơn. Chi phí chính là sắp xếp O(n log n). Báo cáo không nêu ràng buộc của biến thể nâng cao."
+    ]
+  },
+  {
+    "id": "triangle-count",
+    "topic": "coding",
+    "company": "LinkedIn",
+    "role": "Senior Data Engineer",
+    "sourceRef": 53,
+    "question": "Làm sao đếm bộ ba độ dài tạo được tam giác?",
+    "answer": [
+      "Sắp các độ dài dương theo thứ tự tăng dần. Cố định cạnh lớn nhất ở vị trí k, đặt hai con trỏ i và j ở phần trước k. Nếu a[i] + a[j] > a[k], mọi vị trí từ i đến j−1 đều ghép được với j và k. Cộng j−i rồi giảm j. Nếu điều kiện sai, tăng i.",
+      "Với [2,2,3,4] có ba bộ ba chỉ số hợp lệ. Hai số 2 ở hai vị trí là hai lựa chọn khác nhau. Thời gian sau khi sắp xếp là O(n²)."
+    ]
+  },
+  {
+    "id": "longest-increasing-subsequence",
+    "topic": "coding",
+    "company": "Microsoft",
+    "role": "Data Engineer",
+    "sourceRef": 36,
+    "question": "Tìm độ dài dãy con tăng nghiêm ngặt như thế nào?",
+    "answer": [
+      "Lưu phần tử cuối nhỏ nhất có thể của một dãy con tăng với mỗi độ dài. Với mỗi số mới, tìm vị trí đầu tiên có giá trị lớn hơn hoặc bằng nó để thay thế. Nếu chưa có vị trí như vậy, ta vừa tìm được một dãy dài hơn.",
+      "Với [3,1,2,2,5], đáp án là 3 nhờ dãy [1,2,5]. Dùng bisect_left để hai số 2 không làm tăng độ dài. Thời gian O(n log n), bộ nhớ O(n)."
+    ],
+    "example": {
+      "language": "python",
+      "code": "from bisect import bisect_left\n\ndef lis_length(values):\n    tails = []\n    for value in values:\n        i = bisect_left(tails, value)\n        if i == len(tails):\n            tails.append(value)\n        else:\n            tails[i] = value\n    return len(tails)"
+    }
+  },
+  {
+    "id": "spark-join",
+    "topic": "coding",
+    "company": "Amazon",
+    "role": "Data Engineer",
+    "sourceRef": 26,
+    "question": "Chọn chiến lược join nào trong Spark?",
+    "answer": [
+      "Khi nối bằng khóa và một bên sau lọc đủ nhỏ để nằm trong bộ nhớ mỗi executor, broadcast hash join cho phép bên lớn dò bảng băm tại chỗ. Với hai bảng lớn, sort-merge join thường phân phối dữ liệu theo khóa rồi sắp xếp từng phân vùng. Cần tính đến chi phí shuffle và khóa bị lệch phân phối.",
+      "Với điều kiện như “thời điểm nằm trong một khoảng” và không có khóa bằng nhau, Spark có thể dùng broadcast nested loop join. Dù một bên nhỏ, số lần so sánh vẫn có thể lớn. Kiểm tra kế hoạch chạy bằng explain và quan sát số byte shuffle trước khi ép chiến lược."
+    ],
+    "documentation": "https://spark.apache.org/docs/latest/sql-performance-tuning.html"
+  },
+  {
+    "id": "next-greater-element",
+    "topic": "coding",
+    "company": "NielsenIQ",
+    "role": "Data Engineer",
+    "sourceRef": 41,
+    "question": "Tìm phần tử lớn hơn đầu tiên bên phải mỗi số như thế nào?",
+    "answer": [
+      "Duyệt mảng tham chiếu từ trái sang phải, giữ ngăn xếp các phần tử còn chờ đáp án. Khi gặp x, lấy ra mọi phần tử trên đỉnh nhỏ hơn x và ghi nhận x là đáp án của chúng. Đẩy x vào ngăn xếp. Những phần tử còn lại ở cuối nhận −1.",
+      "Với [2,1,3,4], kết quả là [3,3,4,−1]. Mỗi phần tử vào và ra ngăn xếp tối đa một lần. Trong Next Greater Element I các số là duy nhất, nên có thể lưu đáp án theo giá trị để tra cho mảng truy vấn. Nếu có giá trị trùng, lưu theo vị trí."
+    ]
+  },
+  {
+    "id": "binary-tree-path",
+    "topic": "coding",
+    "company": "NielsenIQ",
+    "role": "Data Engineer",
+    "sourceRef": 41,
+    "question": "Tính tổng lớn nhất của một đường đi trong cây nhị phân như thế nào?",
+    "answer": [
+      "Duyệt hậu tự. Tại mỗi nút, tính đóng góp tốt nhất có thể lấy từ từng nhánh con và bỏ nhánh có tổng âm. Đường đi qua nút có thể dùng cả hai nhánh nên cập nhật kết quả toàn cục bằng trái + giá trị nút + phải. Khi trả lên cha, chỉ chọn một nhánh để đường đi không phân nhánh.",
+      "Khởi tạo kết quả toàn cục bằng âm vô cùng. Nhờ vậy cây chỉ có nút −3 vẫn cho đáp án −3. Thời gian O(n), ngăn xếp đệ quy O(h) với h là chiều cao cây."
+    ]
+  },
+  {
+    "id": "dimensional-keys",
+    "topic": "modeling",
+    "company": "Amazon",
+    "role": "Data Engineer II",
+    "sourceRef": 22,
+    "question": "Vì sao mô hình chiều thường dùng khóa thay thế cho khách hàng?",
+    "answer": [
+      "Mô hình chiều tách sự kiện đo được, như một dòng bán hàng, khỏi các thuộc tính dùng để lọc và nhóm, như khu vực khách hàng. Khóa nghiệp vụ nhận diện khách ở hệ thống nguồn. Khóa thay thế do kho cấp có thể nhận diện một phiên bản cụ thể của khách.",
+      "Ví dụ khách C01 chuyển từ Huế vào Đà Nẵng. Với SCD loại 2, tạo một dòng chiều mới có khóa thay thế khác. Đơn cũ vẫn nối về Huế, đơn mới nối về Đà Nẵng. Lưu cả khóa nghiệp vụ để đối chiếu với nguồn."
+    ]
+  },
+  {
+    "id": "kimball-inmon",
+    "topic": "modeling",
+    "company": "Amazon",
+    "role": "Data Engineer II",
+    "sourceRef": 22,
+    "question": "Kimball và Inmon khác nhau ở cách xây kho dữ liệu như thế nào?",
+    "answer": [
+      "Với Kimball, có thể bắt đầu từ một quy trình nghiệp vụ như bán hàng, xây bảng sự kiện và các chiều dùng chung. Khi thêm hoàn hàng, hai quy trình dùng cùng định nghĩa sản phẩm và khách hàng để phân tích nhất quán.",
+      "Với Inmon, dữ liệu từ nhiều nguồn được tích hợp vào kho doanh nghiệp, thường ở dạng chuẩn hóa, rồi mới cung cấp cho các data mart. Lựa chọn phụ thuộc vào nhu cầu tích hợp liên phòng ban, tốc độ ra báo cáo đầu tiên và khả năng duy trì định nghĩa chung."
+    ]
+  },
+  {
+    "id": "star-schema-scd",
+    "topic": "modeling",
+    "company": "Google",
+    "role": "Data Engineer",
+    "sourceRef": 25,
+    "question": "Thiết kế mô hình sao thế nào để phân tích lịch sử và truy vấn nhanh khi dữ liệu lớn?",
+    "answer": [
+      "Chọn mức chi tiết của fact trước, ví dụ một dòng cho mỗi giao dịch. Fact lưu các số đo và khóa nối đến chiều. Với thay đổi cần lưu lịch sử, dùng SCD loại 2 với thời gian hiệu lực và khóa phiên bản. Khi nạp fact, tra phiên bản có hiệu lực tại thời điểm giao dịch.",
+      "Phân vùng fact theo ngày nếu phần lớn truy vấn lọc theo ngày. Kiểm tra số phân vùng và số byte thực đọc cho truy vấn điển hình. Với báo cáo theo tháng chạy lặp lại, có thể tổng hợp trước nhưng vẫn giữ fact chi tiết để đối soát."
+    ]
+  },
+  {
+    "id": "ecommerce-grain",
+    "topic": "modeling",
+    "company": "Microsoft",
+    "role": "Data Engineer",
+    "sourceRef": 36,
+    "question": "Thiết kế bảng đơn hàng thế nào để tính doanh thu theo sản phẩm?",
+    "answer": [
+      "Chọn một dòng fact cho mỗi dòng hàng trong đơn, nhận diện bằng cặp order_id và line_id. Lưu khóa sản phẩm, khách hàng, ngày bán, số lượng, đơn giá tại thời điểm bán và phần giảm giá của dòng. Nhờ lưu giá giao dịch, việc đổi giá niêm yết ngày mai không làm thay đổi doanh thu hôm nay.",
+      "Nếu một đơn có ba sản phẩm và phí giao hàng 30.000 đồng, cộng phí ở cả ba dòng sẽ thành 90.000 đồng. Giữ phí ở mức đơn hoặc phân bổ theo quy tắc có thể đối soát. Lưu mỗi lần thanh toán ở bảng riêng nếu một đơn có thể trả nhiều lần."
+    ]
+  },
+  {
+    "id": "warehouse-from-scratch",
+    "topic": "modeling",
+    "company": "Airbnb",
+    "role": "Senior Data Engineer",
+    "sourceRef": 49,
+    "question": "Khi xây kho dữ liệu từ đầu, bạn chốt những quyết định nào trước?",
+    "answer": [
+      "Bắt đầu từ một quyết định kinh doanh mà kho phải hỗ trợ. Ví dụ để theo dõi tỷ lệ lấp đầy, cần thống nhất một đêm phòng có thể bán là gì, cách tính phòng đóng sửa và báo cáo cần sẵn sàng lúc mấy giờ. Từ đó xác định nguồn, mức chi tiết và các chiều cần phân tích.",
+      "Xây một luồng hoàn chỉnh cho chỉ số đầu tiên. Giữ bản ghi nguồn để chạy lại, thống nhất cách xử lý sửa đổi đến muộn, đối soát tử số và mẫu số với hệ thống đặt phòng. Trước khi mở rộng, đo độ trễ, chi phí truy vấn và giới hạn quyền truy cập thông tin khách."
+    ]
+  },
+  {
+    "id": "warehouse-mart",
+    "topic": "modeling",
+    "company": "Morgan Stanley",
+    "role": "Data Engineer",
+    "sourceRef": 61,
+    "question": "Kho dữ liệu và data mart phục vụ các nhu cầu khác nhau thế nào?",
+    "answer": [
+      "Kho dữ liệu tích hợp nhiều nguồn và giữ các định nghĩa dùng chung. Data mart cung cấp một tập dữ liệu phù hợp với một nhóm người dùng, chẳng hạn bộ phận tài chính cần doanh thu thuần theo tháng, còn vận hành cần đơn trễ theo ngày.",
+      "Khi xây mart tài chính, lấy giao dịch và hoàn tiền đã đối soát từ kho, dùng chung chiều ngày và sản phẩm, rồi tổng hợp theo mức chi tiết đã thống nhất. Kiểm tra tổng trong mart khớp với tổng giao dịch tương ứng trong kho."
+    ]
+  },
+  {
+    "id": "star-snowflake",
+    "topic": "modeling",
+    "company": "Morgan Stanley",
+    "role": "Data Engineer",
+    "sourceRef": 61,
+    "question": "Khi nào chọn lược đồ sao, khi nào tách chiều thành lược đồ bông tuyết?",
+    "answer": [
+      "Trong lược đồ sao, tên danh mục có thể nằm ngay trong chiều sản phẩm. Báo cáo doanh thu theo danh mục chỉ cần nối fact với chiều sản phẩm. Trong lược đồ bông tuyết, danh mục có bảng riêng, các sản phẩm cùng trỏ tới một khóa danh mục.",
+      "Tách chiều hữu ích khi nhiều đối tượng cần dùng chung một phân cấp hoặc cần quản lý danh mục độc lập. Đổi lại, truy vấn có thêm phép nối và người viết báo cáo phải hiểu đường nối đó. Hãy so chi phí quản trị và hiệu năng trên chính các truy vấn thường dùng."
+    ]
+  },
+  {
+    "id": "warehouse-lake-lakehouse",
+    "topic": "modeling",
+    "company": "Amazon",
+    "role": "Data Engineer",
+    "sourceRef": 26,
+    "question": "Khi nào chọn warehouse, data lake hoặc lakehouse?",
+    "answer": [
+      "Warehouse phù hợp khi đội BI cần bảng có lược đồ ổn định, SQL và khả năng phục vụ nhiều truy vấn đồng thời. Data lake phù hợp để lưu tệp gốc đa dạng như nhật ký JSON và ảnh, phục vụ nhiều kiểu xử lý. Cần tự tổ chức danh mục, phân quyền và chất lượng để người khác dùng được dữ liệu.",
+      "Lakehouse bổ sung lớp quản lý bảng trên kho tệp, thường có giao dịch và snapshot để nhiều tác vụ cùng đọc, ghi nhất quán. Nếu chỉ phục vụ vài dashboard trên dữ liệu quan hệ, hãy cân nhắc chi phí vận hành lớp này. Nếu cần huấn luyện và phân tích trên cùng lịch sử sự kiện, việc chia sẻ một tập bảng có thể đáng giá."
+    ]
+  },
+  {
+    "id": "clickstream",
+    "topic": "design",
+    "company": "Google",
+    "role": "Data Engineer",
+    "sourceRef": 25,
+    "question": "Thiết kế pipeline clickstream thời gian thực cho hàng triệu người dùng thế nào?",
+    "answer": [
+      "Trước hết ước lượng tốc độ sự kiện lúc cao điểm và độ trễ dashboard chấp nhận được. Gắn event_id và thời điểm phát sinh ở nguồn. Ghi vào nhật ký bền vững có nhiều phân vùng, lưu bản thô để phát lại. Bộ xử lý đọc luồng, nhóm theo cửa sổ thời gian sự kiện rồi ghi số liệu tổng hợp vào kho phục vụ dashboard.",
+      "Nếu một lượt nhấp đến hai lần, khử trùng theo event_id trong khoảng lưu trạng thái đã chọn. Với sự kiện đến sau khi đóng cửa sổ, dùng luồng hiệu chỉnh hoặc tính lại từ bản thô. Theo dõi độ trễ tiêu thụ, tỷ lệ sự kiện trễ và chênh lệch với lượt đếm theo lô."
+    ]
+  },
+  {
+    "id": "hotel-batch-stream",
+    "topic": "design",
+    "company": "Booking.com",
+    "role": "Senior Data Engineer",
+    "sourceRef": 48,
+    "question": "Phục vụ truy vấn khách sạn theo lô và gần thời gian thực từ cùng nguồn ra sao?",
+    "answer": [
+      "Hệ thống đặt phòng ghi giao dịch vào cơ sở dữ liệu có kiểm soát đồng thời. Phát thay đổi đã cam kết qua CDC hoặc outbox. Một nhánh cập nhật bảng trạng thái hiện tại theo mã đặt phòng để truy vấn nhanh. Nhánh kia lưu lịch sử vào kho phân tích cho báo cáo dài hạn.",
+      "Triển khai hai nhánh với checkpoint riêng và khả năng đọc lại cùng nhật ký. Sự kiện hủy đến hai lần chỉ được giảm số phòng đã đặt một lần. Dùng phiên bản theo mã đặt phòng để chặn sự kiện cũ ghi đè trạng thái mới. Đo độ trễ từng nhánh và định kỳ đối soát với nguồn."
+    ]
+  },
+  {
+    "id": "s3-oracle",
+    "topic": "design",
+    "company": "Microsoft",
+    "role": "Data Engineer",
+    "sourceRef": 36,
+    "question": "Nạp dữ liệu tăng dần từ S3 vào Oracle mỗi ngày mà vẫn chạy lại được thế nào?",
+    "answer": [
+      "Dùng danh sách tệp đã hoàn tất và định danh phiên bản tệp làm sổ theo dõi. Nạp các phiên bản chưa xử lý vào bảng staging kèm mã lô và khóa nghiệp vụ. Kiểm tra số dòng, trùng khóa và kiểu dữ liệu trước khi cập nhật bảng đích.",
+      "Trong Oracle, chọn bản mới nhất cho mỗi khóa rồi MERGE theo khóa và phiên bản nguồn. Ghi trạng thái hoàn thành của lô trong cùng giao dịch với cập nhật đích. Nếu tác vụ đứt sau khi nạp staging, lần chạy lại có thể dùng cùng mã lô. Tệp đến muộn vẫn được nhận vì sổ theo dõi dựa trên phiên bản tệp."
+    ]
+  },
+  {
+    "id": "distributed-scheduler",
+    "topic": "design",
+    "company": "LinkedIn",
+    "role": "Senior Data Engineer",
+    "sourceRef": 53,
+    "question": "Làm sao để bộ lập lịch phân tán phục hồi khi một worker chết giữa tác vụ?",
+    "answer": [
+      "Lưu trạng thái tác vụ, điều kiện phụ thuộc và số lần thử trong kho bền vững. Chỉ đưa tác vụ sẵn sàng cho worker nhận. Khi nhận, worker lấy quyền xử lý có thời hạn bằng cập nhật nguyên tử và gia hạn bằng heartbeat. Nếu hết hạn, scheduler cho worker khác thử lại.",
+      "Worker cũ có thể sống lại sau khi quyền đã hết. Gắn số phiên tăng dần với lần cấp quyền và kiểm tra phiên khi ghi kết quả. Với tác động bên ngoài, gửi khóa chống lặp cho cùng tác vụ. Giới hạn số lần thử và cho phép kiểm tra riêng các tác vụ lỗi dai dẳng."
+    ]
+  },
+  {
+    "id": "reconciliation",
+    "topic": "design",
+    "company": "Microsoft",
+    "role": "Data Engineer",
+    "sourceRef": 36,
+    "question": "Làm sao chứng minh pipeline đã nạp đúng và đủ dữ liệu?",
+    "answer": [
+      "Chọn cùng một mốc chốt dữ liệu ở nguồn và đích. So số dòng, số khóa phân biệt và tổng các trường quan trọng theo ngày hoặc phân vùng. Chỉ so tổng toàn bảng có thể bỏ sót một dòng mất và một dòng bị nhân đôi có giá trị bằng nhau.",
+      "Khi một ngày lệch, so hai chiều theo khóa để tìm bản ghi thiếu hoặc thừa, sau đó so các trường của khóa chung. Lưu kết quả theo mã lô và mức sai lệch chấp nhận được. Tạm dừng công bố phân vùng lỗi, sửa rồi chạy lại đúng phạm vi và đối soát lần nữa."
+    ]
+  },
+  {
+    "id": "batch-event-ingestion",
+    "topic": "design",
+    "company": "Amazon",
+    "role": "Data Engineer",
+    "sourceRef": 26,
+    "question": "Khi nào dùng nạp theo lô, khi nào dùng nạp tăng dần theo sự kiện?",
+    "answer": [
+      "Nếu số liệu chỉ cần trước 7 giờ sáng, một lô ban đêm có thể đáp ứng yêu cầu với ít thành phần vận hành. Dùng checkpoint hoặc phân vùng để chỉ đọc phần đã đổi. Với tồn kho phải phản ánh thay đổi sau vài giây, phát sự kiện từ giao dịch nguồn rồi cập nhật đích theo từng thay đổi.",
+      "Luồng sự kiện cần xử lý trùng, lệch thứ tự, tồn đọng và phát lại. Có thể kết hợp hai cách, dùng sự kiện để cập nhật nhanh và một lô đối soát hằng đêm để phát hiện sai lệch. Chốt lựa chọn bằng độ trễ yêu cầu, lưu lượng đỉnh và chi phí khôi phục."
+    ]
+  }
+]

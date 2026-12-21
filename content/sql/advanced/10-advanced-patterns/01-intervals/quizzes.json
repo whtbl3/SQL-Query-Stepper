@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "sql-advanced-intervals-q1",
+      "type": "multiple_choice",
+      "prompt": "Với [1,10), [2,3), [9,12), biên phải để so với 9 là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "3."
+        },
+        {
+          "id": "b",
+          "text": "12."
+        },
+        {
+          "id": "c",
+          "text": "10."
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      },
+      "hints": [
+        "Tại dòng bắt đầu ở 9 chỉ xem những đầu kết thúc đã gặp trước đó."
+      ]
+    }
+  ]
+}

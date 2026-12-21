@@ -1,0 +1,99 @@
+id: qa-odd-even-measurements
+difficulty: Medium
+minutes: 20
+topic: Window functions
+tables:
+- readings
+ordered: false
+title:
+  vi: Tổng phép đo lẻ và chẵn theo cảm biến
+  en: Tổng phép đo lẻ và chẵn theo cảm biến
+prompt:
+  vi: Mỗi cảm biến đánh số lại các phép đo trong từng ngày theo reading_id tăng dần, bắt đầu từ 1. Tính tổng giá
+    trị theo vị trí lẻ và chẵn. Nhóm vắng một loại vị trí trả 0 cho tổng đó.
+  en: Mỗi cảm biến đánh số lại các phép đo trong từng ngày theo reading_id tăng dần, bắt đầu từ 1. Tính tổng giá
+    trị theo vị trí lẻ và chẵn. Nhóm vắng một loại vị trí trả 0 cho tổng đó.
+brief:
+  vi:
+    goal:
+    - Mỗi cảm biến đánh số lại các phép đo trong từng ngày theo reading_id tăng dần, bắt đầu từ 1. Tính tổng giá
+      trị theo vị trí lẻ và chẵn. Nhóm vắng một loại vị trí trả 0 cho tổng đó.
+    returns: &id001
+    - column: sensor
+      description: Mã cảm biến
+    - column: day
+      description: Ngày đo
+    - column: odd_sum
+      description: Tổng ở vị trí lẻ
+    - column: even_sum
+      description: Tổng ở vị trí chẵn
+    rules:
+    - Thứ tự dòng có thể tùy ý. Tên và thứ tự cột phải đúng như mô tả.
+  en:
+    goal:
+    - Mỗi cảm biến đánh số lại các phép đo trong từng ngày theo reading_id tăng dần, bắt đầu từ 1. Tính tổng giá
+      trị theo vị trí lẻ và chẵn. Nhóm vắng một loại vị trí trả 0 cho tổng đó.
+    returns: *id001
+    rules:
+    - Any row order. Thứ tự dòng có thể tùy ý. Tên và thứ tự cột phải đúng như mô tả.
+data:
+  readings:
+    columns: &id004
+    - - sensor
+      - INTEGER
+    - - day
+      - DATE
+    - - reading_id
+      - INTEGER
+    - - val
+      - INTEGER
+    rows:
+    - - 1
+      - '2025-07-01'
+      - 1
+      - 8
+    - - 1
+      - '2025-07-01'
+      - 3
+      - 2
+    - - 1
+      - '2025-07-01'
+      - 2
+      - 5
+    - - 2
+      - '2025-07-01'
+      - 4
+      - 9
+    - - 1
+      - '2025-07-02'
+      - 5
+      - 6
+solution: |-
+  WITH numbered AS (
+   SELECT *, ROW_NUMBER() OVER (PARTITION BY sensor, day ORDER BY reading_id) AS pos FROM readings
+  ) SELECT sensor, day, SUM(CASE WHEN pos % 2 = 1 THEN val ELSE 0 END) AS odd_sum,
+  SUM(CASE WHEN pos % 2 = 0 THEN val ELSE 0 END) AS even_sum FROM numbered GROUP BY sensor, day
+hints:
+  vi: &id002
+  - Đánh số lại từ 1 cho từng ngày, theo thời điểm đo và một mã đo duy nhất để phá hòa.
+  en: *id002
+explanation:
+  vi: &id003
+  - Đánh số lại từ 1 cho từng ngày, theo thời điểm đo và một mã đo duy nhất để phá hòa. Dựa vào tính chẵn lẻ của
+    số thứ tự để chọn cột tổng. Với ba phép đo lần lượt là 8, 5, 2 thì tổng ở vị trí lẻ là 10, ở vị trí chẵn là
+    5.
+  en: *id003
+tests:
+- name: negative readings
+  data:
+    readings:
+      columns: *id004
+      rows:
+      - - 3
+        - '2025-07-01'
+        - 2
+        - -2
+      - - 3
+        - '2025-07-01'
+        - 1
+        - 0

@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "exercises": [
+    {
+      "id": "sql-advanced-intervals-ex1",
+      "type": "sql_read_only",
+      "title": "Calculate reserved hours for each store",
+      "instructions": "Chalkline Store records one row per reservation of the same loading bay within each store, as [`start_hour`, `end_hour`). Merge reservations that overlap or touch. Return one row per merged period with `store_id`, `start_hour`, `end_hour`, `duration_hours` (`end_hour` minus `start_hour`), and `reservation_count`. Sort by `store_id`, `start_hour`.",
+      "difficulty": "hard",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [],
+      "starter_code": "WITH reservations(reservation_id, store_id, start_hour, end_hour) AS (\n    VALUES (1, 1, 1, 8), (2, 1, 2, 3), (3, 1, 7, 9),\n           (4, 1, 9, 11), (5, 1, 13, 14), (6, 2, 1, 2), (7, 2, 3, 4)\n)\nSELECT * FROM reservations ORDER BY store_id, start_hour, reservation_id;\n",
+      "validation": {
+        "mode": "result"
+      },
+      "hints": [
+        "Sort and partition reservations by store. Each row needs the furthest right endpoint from all earlier rows in its store.",
+        "At store 1, [2,3) sits inside [1,8). For [7,9), compare 7 with 8. Looking only at the previous row would use 3.",
+        "Use MAX(end_hour) OVER with PARTITION BY store_id and ROWS BETWEEN UNBOUNDED PRECEDING AND 1 PRECEDING. A reservation beginning at the previous rightmost endpoint joins the same period.",
+        "Mark starts with 1 and take a running sum per store. Group by store_id and that sum to compute MIN, MAX, and COUNT."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "title": "Câu hỏi phỏng vấn",
+  "filterTopic": "Lọc theo chủ đề",
+  "allTopics": "Tất cả",
+  "search": "Tìm câu hỏi",
+  "placeholder": "Tìm câu hỏi hoặc từ khóa…",
+  "company": "Công ty",
+  "allCompanies": "Tất cả công ty",
+  "companyUnit": "công ty",
+  "table": "Câu hỏi và lời giải",
+  "question": "Câu hỏi",
+  "topic": "Chủ đề",
+  "answer": "Lời giải tham khảo",
+  "attribution": "Chalkline biên soạn theo chủ đề trong báo cáo",
+  "source": "Nguồn",
+  "documentation": "Tài liệu kỹ thuật",
+  "empty": "Không tìm thấy câu hỏi phù hợp.",
+  "reset": "Xóa bộ lọc",
+  "unit": "câu hỏi",
+  "report": "Tải báo cáo gốc",
+  "topics": {
+    "sql": "SQL",
+    "coding": "Python & Spark",
+    "modeling": "Mô hình dữ liệu",
+    "design": "Thiết kế hệ thống"
+  }
+}

@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 528 141"><style>
+svg{--ground:#fcf9f0;--panel:#efe8d6;--border:#e0d6bd;--ink:#292519;--muted:#5d5642;--kept:#e6eadc;--accent:#236548}
+@media(prefers-color-scheme:dark){svg{--ground:#264149;--panel:#2e4c55;--border:#3b5f69;--ink:#ecf2f1;--muted:#a2b9bc;--kept:#304c46;--accent:#a7d5bf}}
+text{font:500 19px system-ui,sans-serif;fill:var(--ink)}.code{font:600 18px ui-monospace,monospace}.dim{fill:var(--muted)}.head{font-size:20px;font-weight:650}
+.ground{fill:var(--ground);stroke:var(--border)}.panel{fill:var(--panel);stroke:var(--border)}
+.kept{fill:var(--kept);stroke:var(--accent)}.line{fill:none;stroke:var(--accent);stroke-width:1.8}
+.dash{stroke-dasharray:4 3}.thin{stroke:var(--border);stroke-width:1;fill:none}
+</style>
+<rect x="16" y="16" width="186" height="109" rx="6" class="panel"/>
+<text x="109.0" y="47" class="code" text-anchor="middle">NTILE = 1</text>
+<rect x="24" y="61" width="79" height="49" rx="6" class="kept"/><text x="63.5" y="91.5" class="code" text-anchor="middle">75</text>
+<rect x="111" y="61" width="79" height="49" rx="6" class="kept"/><text x="150.5" y="91.5" class="code" text-anchor="middle">50</text>
+<rect x="209" y="16" width="99" height="109" rx="6" class="panel"/>
+<text x="258.5" y="47" class="code" text-anchor="middle">NTILE = 2</text>
+<rect x="217" y="61" width="79" height="49" rx="6" class="kept"/><text x="256.5" y="91.5" class="code" text-anchor="middle">40</text>
+<rect x="315" y="16" width="99" height="109" rx="6" class="panel"/>
+<text x="364.5" y="47" class="code" text-anchor="middle">NTILE = 3</text>
+<rect x="323" y="61" width="79" height="49" rx="6" class="kept"/><text x="362.5" y="91.5" class="code" text-anchor="middle">30</text>
+<rect x="421" y="16" width="99" height="109" rx="6" class="panel"/>
+<text x="470.5" y="47" class="code" text-anchor="middle">NTILE = 4</text>
+<rect x="429" y="61" width="79" height="49" rx="6" class="kept"/><text x="468.5" y="91.5" class="code" text-anchor="middle">10</text>
+</svg>

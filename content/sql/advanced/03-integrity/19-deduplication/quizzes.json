@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "sql-advanced-deduplication-q1",
+      "type": "multiple_choice",
+      "prompt": "Hai hồ sơ cùng email và cùng thời điểm cập nhật. Vì sao thêm contact_id vào ORDER BY?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Để gom tất cả email thành một nhóm"
+        },
+        {
+          "id": "b",
+          "text": "Để quy tắc chọn hồ sơ không bị mơ hồ"
+        },
+        {
+          "id": "c",
+          "text": "Để đổi chuỗi email thành số"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    }
+  ]
+}

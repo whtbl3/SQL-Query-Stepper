@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "sql-advanced-data-errors-q1",
+      "type": "multiple_choice",
+      "prompt": "Giá trị quantity = -1 bị từ chối bởi quy tắc nào trong ví dụ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "UNIQUE trên code"
+        },
+        {
+          "id": "b",
+          "text": "CHECK quantity_nonnegative"
+        },
+        {
+          "id": "c",
+          "text": "PRIMARY KEY trên product_id"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    }
+  ]
+}

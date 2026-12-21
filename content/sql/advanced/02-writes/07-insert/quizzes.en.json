@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "sql-advanced-insert-q1",
+      "type": "multiple_choice",
+      "prompt": "What does RETURNING in INSERT show?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The rejected rows"
+        },
+        {
+          "id": "b",
+          "text": "Rows written by the statement"
+        },
+        {
+          "id": "c",
+          "text": "The table's complete import history"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Checking your answer…"
+      }
+    }
+  ]
+}

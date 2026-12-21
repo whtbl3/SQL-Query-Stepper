@@ -14,7 +14,10 @@
       ],
       "starter_code": "SELECT order_id, customer_id\nFROM orders\nWHERE order_id BETWEEN 1 AND 3\nORDER BY order_id;",
       "hints": [
-        "Dùng khóa customer_id trong ON để ghép."
+        "Xác định mỗi dòng kết quả đại diện điều gì. Kiểm tra order_id, customer_id, customer_name được tính đúng ở cấp đó.",
+        "Xem khóa ở hai phía trước khi thêm cột cuối. Kiểm tra một dòng khớp và một dòng không khớp hoặc bị lặp.",
+        "Dùng khóa customer_id trong ON để ghép.",
+        "SELECT order_id, customer_id, ... AS customer_name FROM orders INNER JOIN ... ON ... WHERE ... ORDER BY ..."
       ],
       "validation": {
         "mode": "result"
@@ -33,7 +36,10 @@
       ],
       "starter_code": "SELECT order_id, status\nFROM orders\nWHERE order_id BETWEEN 1 AND 5\nORDER BY order_id;",
       "hints": [
-        "Điều kiện liên kết đặt trong ON, lọc completed bằng WHERE."
+        "Xác định mỗi dòng kết quả đại diện điều gì. Kiểm tra order_id, customer_name được tính đúng ở cấp đó.",
+        "Xem khóa ở hai phía trước khi thêm cột cuối. Kiểm tra một dòng khớp và một dòng không khớp hoặc bị lặp.",
+        "Điều kiện liên kết đặt trong ON, lọc completed bằng WHERE.",
+        "SELECT order_id, ... AS customer_name FROM orders JOIN ... ON ... WHERE ... ORDER BY ..."
       ],
       "validation": {
         "mode": "result"

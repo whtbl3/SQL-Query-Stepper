@@ -351,5 +351,29 @@
       "Item features include a computed trending score",
       "Tables include feature_version for A/B testing different feature sets"
     ]
+  },
+  "fair": {
+    "columns": [
+      ["user_id", "watch_count_7d", "computed_at"],
+      ["item_id", "total_views", "computed_at"],
+      ["user_id", "item_id", "label"]
+    ],
+    "relationships": [],
+    "concepts": {
+      "bq1": [
+        "user_features.avg_session_duration",
+        "user_features.genre_preferences",
+        "user_features.watch_count_7d"
+      ],
+      "bq2": ["item_features.total_views", "item_features.trending_score"],
+      "bq3": [
+        "interaction_features.user_id",
+        "interaction_features.item_id",
+        "interaction_features.label"
+      ],
+      "bq4": ["user_features.computed_at", "item_features.computed_at"],
+      "bq5": ["user_features.feature_version", "interaction_features.model_version"]
+    },
+    "linked": false
   }
 }

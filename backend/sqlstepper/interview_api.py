@@ -23,11 +23,15 @@ from . import (
     interview_pg,
     pg_formats,  # noqa: F401  (PostgreSQL month and day names in TO_CHAR)
     premium_api,
+    rewards,
 )
 from .interview_engines import ENGINES, cell, matches, value_key  # noqa: F401
 
 router = APIRouter(prefix="/api/interviews", tags=["interviews"])
 CATALOG = Path(__file__).resolve().parents[2] / "datasets/interview_cases/catalog.json"
+# Chalkline's own problems with their data in each case (scripts/build_sql_originals.py,
+# 2026-11-27). Committed and always on, unlike the local copies below.
+ORIGINALS = Path(__file__).resolve().parents[2] / "datasets/interview_cases/originals.json"
 # Personal study copies of third-party questions (scripts/build_local_interview_sources.py).
 # Git ignored, so the file exists only on the machine that crawled it; "0" turns it off.
 LOCAL_CASES = Path(__file__).resolve().parents[2] / ".local/interview-sources/cases.json"
@@ -36,8 +40,18 @@ LOCAL_PRACTICE = Path(__file__).resolve().parents[2] / ".local/interview-sources
 # The structured brief of each problem (what to return, column by column, and the rules), kept
 # apart from the generated case files so rebuilding them does not lose it (2026-11-26).
 BRIEFS = Path(__file__).resolve().parents[2] / "datasets/interview_cases/briefs.json"
+# Vietnamese titles and pattern lines of the problems whose generated case files carry English
+# only (2026-12-02), kept apart for the same reason: {"cases": {id: {"title", "pattern"}}}.
+TITLES_VI = Path(__file__).resolve().parents[2] / "datasets/interview_cases/titles_vi.json"
 PRIVATE = frozenset(
-    {"solution", "explanation", "explanation_blocks", "hidden_tests", "reference_tests"}
+    {
+        "solution",
+        "solutions",
+        "explanation",
+        "explanation_blocks",
+        "hidden_tests",
+        "reference_tests",
+    }
 )
 SLOTS = threading.BoundedSemaphore(4)
 # A run waits this long for a free slot before "busy" (2026-11-12: a class at once).
@@ -93,7 +107,9 @@ FUNCTIONS = frozenset(
 
 
 @lru_cache(maxsize=4)
-def load(local_stamps, briefs_stamp=None, expected_stamp=None):
+def load(
+    local_stamps, briefs_stamp=None, expected_stamp=None, titles_stamp=None, catalog_stamp=None
+):
     data = json.loads(CATALOG.read_text())
     for path, stamp in local_stamps:
         if stamp is None:
@@ -107,6 +123,18 @@ def load(local_stamps, briefs_stamp=None, expected_stamp=None):
             {**case, "brief": briefs[case["id"]]} if case["id"] in briefs else case
             for case in data["cases"]
         ]
+    if titles_stamp is not None:
+        names = json.loads(TITLES_VI.read_text(encoding="utf-8"))["cases"]
+
+        def in_vietnamese(case):
+            found = names.get(case["id"])
+            if not found:
+                return case
+            extra = {"pattern_vi": found["pattern"]} if found.get("pattern") else {}
+            title = {**case["title"], "vi": found["title"]} if found.get("title") else case["title"]
+            return {**case, "title": title, **extra}
+
+        data["cases"] = [in_vietnamese(case) for case in data["cases"]]
     if expected_stamp is not None:
         # The reference answers' outputs (interview_pg.setup): what every engine is graded on.
         outputs = json.loads(interview_pg.EXPECTED.read_text(encoding="utf-8"))["cases"]
@@ -143,9 +171,9 @@ def load(local_stamps, briefs_stamp=None, expected_stamp=None):
 def catalog():
     enabled = os.environ.get("CHALKLINE_LOCAL_INTERVIEWS", "1") != "0"
     stamps = []
-    for path in (LOCAL_CASES, LOCAL_PRACTICE):
+    for path, on in ((ORIGINALS, True), (LOCAL_CASES, enabled), (LOCAL_PRACTICE, enabled)):
         try:
-            stamps.append((str(path), path.stat().st_mtime_ns if enabled else None))
+            stamps.append((str(path), path.stat().st_mtime_ns if on else None))
         except OSError:
             stamps.append((str(path), None))
 
@@ -155,7 +183,9 @@ def catalog():
         except OSError:
             return None
 
-    return load(tuple(stamps), stamp(BRIEFS), stamp(interview_pg.EXPECTED))
+    return load(
+        tuple(stamps), stamp(BRIEFS), stamp(interview_pg.EXPECTED), stamp(TITLES_VI), stamp(CATALOG)
+    )
 
 
 def problem(case_id):
@@ -336,6 +366,14 @@ def generated_tests(case):
     key = (case["id"], id(catalog()))
     if key in _generated:
         return _generated[key]
+    tests = build_generated_tests(case)
+    if len(_generated) > 256:
+        _generated.clear()
+    _generated[key] = tests
+    return tests
+
+
+def build_generated_tests(case):
     tests = []
     solution = case.get("solution")
     if solution and case.get("runnable", True) and case.get("gradable", True):
@@ -349,9 +387,6 @@ def generated_tests(case):
                 tests.append(
                     {"name": name, "tables": tables, "expected": {"columns": columns, "rows": rows}}
                 )
-    if len(_generated) > 256:
-        _generated.clear()
-    _generated[key] = tests
     return tests
 
 
@@ -370,18 +405,23 @@ def test_sets(case):
     return case.get("hidden_tests") or generated_tests(case)
 
 
-def hidden_results(case, compiled, engine, session):
+def hidden_results(case, compiled, engine, session, reveal=False):
     """Each hidden data set of a case: its name (what it tries: "empty table") and whether the
     query's output matches. Its data, the output and the expected rows stay on the server
-    (2026-11-27, owner: hidden tests are for the learner to think out)."""
+    (2026-11-27, owner: hidden tests are for the learner to think out), unless the viewer
+    opened them with chalk or solved the problem (spec 065): then they come as the sample does."""
     results = []
     for test in test_sets(case):
         found = {"name": test["name"]}
+        if reveal:
+            found.update(tables=test["tables"], expected=test["expected"])
         try:
             columns, rows, truncated = session.run(test["tables"], compiled)
             found.update(
                 passed=not truncated and matches(columns, rows, test["expected"], case["ordered"]),
             )
+            if reveal:
+                found.update(columns=columns, rows=rows)
         except HTTPException as error:
             detail = error.detail
             found.update(
@@ -396,8 +436,11 @@ def hidden_results(case, compiled, engine, session):
     return results
 
 
-def execute(case_id, sql, grade=False, engine_name="duckdb"):
-    case = problem(case_id)
+def execute(case_id, sql, grade=False, engine_name="duckdb", reveal=False):
+    return execute_case(problem(case_id), sql, grade, engine_name, reveal)
+
+
+def execute_case(case, sql, grade=False, engine_name="duckdb", reveal=False, *, draft=False):
     if case.get("runnable") is False:
         raise HTTPException(400, "This problem has no runnable sample data")
     engine = ENGINES.get(engine_name)
@@ -414,7 +457,9 @@ def execute(case_id, sql, grade=False, engine_name="duckdb"):
         raise HTTPException(429, "Runner is busy. Please try again shortly.")
     started = time.monotonic()
     try:
-        with engine.session() as session:
+        with (
+            engine.session(draft=True) if draft and engine.name == "postgres" else engine.session()
+        ) as session:
             sample = sample_tables(case)
             grading = grade and case.get("gradable", True)
             if hasattr(session, "prefetch"):  # one sandboxed process for every data set
@@ -443,13 +488,40 @@ def execute(case_id, sql, grade=False, engine_name="duckdb"):
                 )
                 result["sample_passed"] = correct
                 # Every hidden data set runs, even when the sample misses, so the count is whole.
-                hidden = hidden_results(case, compiled, engine, session)
+                hidden = hidden_results(case, compiled, engine, session, reveal)
                 if hidden:
                     result["hidden"] = hidden
                     correct = correct and all(item["passed"] for item in result["hidden"])
                 result["verdict"] = "correct" if correct else "incorrect"
         result["elapsed_ms"] = round((time.monotonic() - started) * 1000)
         return result
+    except HTTPException:
+        raise
+    except Exception as error:  # noqa: BLE001 - mapped by the engine, or not ours to hide
+        mapped = engine.error(error, sql)
+        if mapped is None:
+            raise
+        raise mapped from error
+    finally:
+        SLOTS.release()
+
+
+def plan(case_id, sql, engine_name="duckdb"):
+    """The engine's query plan on the sample tables (2026-12-02): SQL engines only."""
+    case = problem(case_id)
+    if case.get("runnable") is False:
+        raise HTTPException(400, "This problem has no runnable sample data")
+    engine = ENGINES.get(engine_name)
+    if engine is None or engine.name not in interview_engines.SQL_ENGINES | {"pyspark"}:
+        raise HTTPException(400, "A query plan is shown for SQL engines and PySpark")
+    compiled = engine.compile(sql, case)
+    if not SLOTS.acquire(timeout=QUEUE_SECONDS):
+        raise HTTPException(429, "Runner is busy. Please try again shortly.")
+    try:
+        with engine.session() as session:
+            session.entry = interview_engines.entry_name(case)
+            nodes = session.explain(sample_tables(case), compiled)
+        return {"engine": engine.name, "label": engine.label, "nodes": nodes}
     except HTTPException:
         raise
     except Exception as error:  # noqa: BLE001 - mapped by the engine, or not ours to hide
@@ -500,7 +572,7 @@ def engine_types(case):
 
 
 # What a locked problem shows in the library (spec 063): what it is, not what it asks.
-LOCKED_KEYS = ("id", "title", "difficulty", "topic", "pattern", "minutes", "source")
+LOCKED_KEYS = ("id", "title", "difficulty", "topic", "pattern", "minutes", "source", "published_at")
 
 
 def locked(case: dict, request: Request) -> bool:
@@ -528,6 +600,7 @@ def list_cases(request: Request):
         cases.append(
             {
                 **{key: value for key, value in case.items() if key not in PRIVATE},
+                "answer_engines": list(case.get("solutions", {})),
                 "engine_types": engine_types(case),
                 # The function a pandas or PySpark answer defines (LeetCode's shape).
                 "entry": interview_engines.entry_name(case),
@@ -561,8 +634,13 @@ def count_cases():
 def solution(case_id: str, request: Request):
     case = problem(case_id)
     require_case(case, request)
+    if not rewards.opened(premium_api.viewer(request), case_id, "solution"):
+        raise HTTPException(
+            402, {"needs": "chalk", "what": "solution", "cost": rewards.PRICES["solution"]}
+        )
     return {
         "sql": case["solution"],
+        "solutions": case.get("solutions", {}),
         "explanation": case["explanation"],
         "blocks": case.get("explanation_blocks"),
     }
@@ -588,6 +666,35 @@ async def run(case_id: str, request: Request):
         raise HTTPException(
             422, "Send SQL text, an optional grade boolean and an optional engine"
         ) from error
+    case = problem(case_id)
+    require_case(case, request)
+    viewer = premium_api.viewer(request)
+    reveal = body.grade and rewards.opened(viewer, case_id, "hidden")
+    result = await run_in_threadpool(execute, case_id, body.sql, body.grade, body.engine, reveal)
+    if result.get("verdict") == "correct":
+        # Spec 065: the first correct submit earns XP and chalk, once per problem.
+        result["earned"] = rewards.solved_interview(
+            viewer, "sql-interview", case_id, case.get("difficulty", "Medium")
+        )
+        rewards.solved_with(viewer, case_id, body.engine)
+    return JSONResponse(result, headers={"Cache-Control": "no-store"})
+
+
+class PlanIn(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    sql: str = Field(min_length=1, max_length=16_384)
+    engine: str = Field(default="duckdb", pattern=r"^[a-z]{1,16}$")
+
+
+@router.post("/{case_id}/plan")
+async def query_plan(case_id: str, request: Request):
+    raw = await request.body()
+    if len(raw) > 32_768:
+        raise HTTPException(413, "Request exceeds 32 KiB")
+    try:
+        body = PlanIn.model_validate_json(raw)
+    except ValidationError as error:
+        raise HTTPException(422, "Send SQL text and an optional engine") from error
     require_case(problem(case_id), request)
-    result = await run_in_threadpool(execute, case_id, body.sql, body.grade, body.engine)
+    result = await run_in_threadpool(plan, case_id, body.sql, body.engine)
     return JSONResponse(result, headers={"Cache-Control": "no-store"})

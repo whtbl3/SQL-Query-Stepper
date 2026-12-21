@@ -13,8 +13,10 @@
       ],
       "starter_code": "SELECT customer_id, name\nFROM customers;",
       "hints": [
-        "IN nhận một danh sách giá trị trong dấu ngoặc.",
-        "WHERE customer_id IN (1, 2, ...)."
+        "Xác định mỗi dòng kết quả đại diện điều gì. Kiểm tra customer_id, name được tính đúng ở cấp đó.",
+        "Đọc trước vài dòng từ customers. Thử một dòng thỏa điều kiện và một dòng ngay ngoài điều kiện.",
+        "IN nhận một danh sách giá trị trong dấu ngoặc. WHERE customer_id IN (1, 2, ...).",
+        "SELECT customer_id, name FROM customers WHERE ... ORDER BY ..."
       ],
       "validation": {
         "mode": "result"
@@ -32,8 +34,10 @@
       ],
       "starter_code": "SELECT customer_id, name\nFROM customers;",
       "hints": [
-        "NOT IN là phủ định của IN.",
-        "WHERE customer_id NOT IN (1, 2)."
+        "Xác định mỗi dòng kết quả đại diện điều gì. Kiểm tra customer_id, name được tính đúng ở cấp đó.",
+        "Đọc trước vài dòng từ customers. Thử một dòng thỏa điều kiện và một dòng ngay ngoài điều kiện.",
+        "NOT IN là phủ định của IN. WHERE customer_id NOT IN (1, 2).",
+        "SELECT customer_id, name FROM customers WHERE ... ORDER BY ..."
       ],
       "validation": {
         "mode": "result"
@@ -51,8 +55,10 @@
       ],
       "starter_code": "SELECT product_id, unit_price\nFROM products;",
       "hints": [
-        "BETWEEN bao gồm cả hai đầu mút.",
-        "WHERE unit_price BETWEEN 20 AND 50."
+        "Xác định mỗi dòng kết quả đại diện điều gì. Kiểm tra product_id, unit_price được tính đúng ở cấp đó.",
+        "Đọc trước vài dòng từ products. Thử một dòng thỏa điều kiện và một dòng ngay ngoài điều kiện.",
+        "BETWEEN bao gồm cả hai đầu mút. WHERE unit_price BETWEEN 20 AND 50.",
+        "SELECT product_id, unit_price FROM products WHERE ... ORDER BY ..."
       ],
       "validation": {
         "mode": "result"
@@ -70,8 +76,10 @@
       ],
       "starter_code": "SELECT customer_id, name\nFROM customers;",
       "hints": [
-        "Dấu % đại diện cho một chuỗi ký tự bất kỳ.",
-        "WHERE name LIKE 'Alex%' (chữ hoa/thường được phân biệt)."
+        "Xác định mỗi dòng kết quả đại diện điều gì. Kiểm tra customer_id, name được tính đúng ở cấp đó.",
+        "Đọc trước vài dòng từ customers. Thử một dòng thỏa điều kiện và một dòng ngay ngoài điều kiện.",
+        "Dấu % đại diện cho một chuỗi ký tự bất kỳ. WHERE name LIKE 'Alex%' (chữ hoa/thường được phân biệt).",
+        "SELECT customer_id, name FROM customers WHERE ... ORDER BY ..."
       ],
       "validation": {
         "mode": "result"
@@ -89,8 +97,10 @@
       ],
       "starter_code": "SELECT customer_id, name\nFROM customers;",
       "hints": [
-        "ILIKE giống LIKE nhưng không phân biệt hoa/thường.",
-        "Đặt % ở cả hai đầu: ILIKE '%rivers%'."
+        "Xác định mỗi dòng kết quả đại diện điều gì. Kiểm tra customer_id, name được tính đúng ở cấp đó.",
+        "Đọc trước vài dòng từ customers. Thử một dòng thỏa điều kiện và một dòng ngay ngoài điều kiện.",
+        "ILIKE giống LIKE nhưng không phân biệt hoa/thường. Đặt % ở cả hai đầu: ILIKE '%rivers%'.",
+        "SELECT customer_id, name FROM customers WHERE ... ORDER BY ..."
       ],
       "validation": {
         "mode": "result"
@@ -108,8 +118,10 @@
       ],
       "starter_code": "SELECT customer_id, name, email\nFROM customers;",
       "hints": [
-        "Hai điều kiện cùng phải đúng, nối bằng AND.",
-        "WHERE customer_id IN (1, 2, 4) AND name LIKE 'Alex%'."
+        "Xác định mỗi dòng kết quả đại diện điều gì. Kiểm tra customer_id, name, email được tính đúng ở cấp đó.",
+        "Đọc trước vài dòng từ customers. Thử một dòng thỏa điều kiện và một dòng ngay ngoài điều kiện.",
+        "Hai điều kiện cùng phải đúng, nối bằng AND. WHERE customer_id IN (1, 2, 4) AND name LIKE 'Alex%'.",
+        "SELECT customer_id, name, email FROM customers WHERE ... ORDER BY ..."
       ],
       "validation": {
         "mode": "result"

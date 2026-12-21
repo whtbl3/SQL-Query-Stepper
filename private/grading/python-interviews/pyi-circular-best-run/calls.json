@@ -1,0 +1,15 @@
+{
+ "name": "best_circular_total",
+ "params": [
+  "values"
+ ],
+ "results": [
+  "3",
+  "10",
+  "-2",
+  "7",
+  "0",
+  "4",
+  "150"
+ ]
+}

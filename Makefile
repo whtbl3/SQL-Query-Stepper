@@ -47,7 +47,7 @@ lesson-watch:
 # Browser tests of the layout (Playwright, Chromium). Needs `npx playwright install
 # chromium` once, and its system libraries (`sudo npx playwright install-deps`).
 e2e:
-	cd frontend && npm run build -- --mode e2e && npx playwright test
+	cd frontend && npx tsc --noEmit && npx vite build --mode e2e && npx playwright test
 
 # README screenshots and GIF (docs/media), taken from the running app with Playwright.
 media:

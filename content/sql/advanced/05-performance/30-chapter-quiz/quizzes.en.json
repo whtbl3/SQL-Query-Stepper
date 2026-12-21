@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "sql-advanced-chapter-quiz-30-q1",
+      "type": "multiple_choice",
+      "prompt": "The application usually fetches orders for one customer_id over a created_at range. Which B-tree key order puts that customer's orders together so the date range can narrow them down?",
+      "options": [
+        {
+          "id": "a",
+          "text": "(created_at, customer_id)"
+        },
+        {
+          "id": "b",
+          "text": "(customer_id, created_at)"
+        },
+        {
+          "id": "c",
+          "text": "Only (created_at)."
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Checking your answer…"
+      }
+    },
+    {
+      "id": "sql-advanced-chapter-quiz-30-q2",
+      "type": "multiple_choice",
+      "prompt": "A node in EXPLAIN ANALYZE estimates 20 rows and reports actual rows=2000. What should you look at before concluding that an index is missing?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Only the position of that node in the printed plan."
+        },
+        {
+          "id": "b",
+          "text": "Only how far apart two queries are in the SQL file."
+        },
+        {
+          "id": "c",
+          "text": "The filter, loop count, and statistics the planner used for its estimate."
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Checking your answer…"
+      }
+    }
+  ]
+}

@@ -12,6 +12,17 @@ This project moves from CSV input to JSON output. Each step uses an idea already
 
 One testable design might contain `read_rows(source)`, `parse_sale(row)`, and `summarize(sales)`. `read_rows` handles CSV syntax and headers. `parse_sale` converts a row's strings to the right types and rejects invalid values. `summarize` receives validated data and calculates totals, without caring whether it came from a file or a test.
 
+With the two rows `Book,12` and `Pen,3`, follow a row through the steps before putting the report together. The `amount` field coming from CSV is text, so the parser's output is not ready to sum.
+
+| Stage | Sample data at this stage |
+| --- | --- |
+| Read headers and records | `{"item": "Book", "amount": "12"}` and `{"item": "Pen", "amount": "3"}` |
+| Convert numeric values | Two integer amounts, `12` and `3` |
+| Construct the report | A Python dict with `total` equal to `15` |
+| Serialize | JSON text `{"total": 15}` |
+
+Look back at the first row. In it we can read the string `"12"`, while the second row gives us the number 12 we can add. The code below puts the successful path together so we can test the output on those two records.
+
 ```python
 import csv
 import json

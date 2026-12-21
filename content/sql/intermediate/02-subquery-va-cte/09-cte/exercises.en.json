@@ -13,7 +13,10 @@
       ],
       "starter_code": "SELECT status, COUNT(*) AS order_count\nFROM orders\nGROUP BY status\nORDER BY status;",
       "hints": [
-        "The CTE names the aggregated result so the outer WHERE can filter it."
+        "Decide what one output row represents. Check that the result shows status, order_count once at that level.",
+        "Preview a few rows of status_counts. Trace one row that should contribute and one boundary row.",
+        "The CTE names the aggregated result so the outer WHERE can filter it.",
+        "WITH ... SELECT ... FROM ..."
       ],
       "validation": {
         "mode": "result"
@@ -31,7 +34,30 @@
       ],
       "starter_code": "SELECT product_id, unit_price, stock_quantity\nFROM products\nWHERE product_id BETWEEN 1 AND 5\nORDER BY product_id;",
       "hints": [
-        "The CTE works out inventory_value; the outer SELECT filters on the alias."
+        "Decide what one output row represents. Check that the result shows product_id, inventory_value once at that level.",
+        "Preview a few rows of iv. Trace one row that should contribute and one boundary row.",
+        "The CTE works out inventory_value; the outer SELECT filters on the alias.",
+        "WITH ... SELECT ... FROM ..."
+      ],
+      "validation": {
+        "mode": "result"
+      }
+    },
+    {
+      "id": "sql-intermediate-09-ex-04",
+      "type": "sql_read_only",
+      "title": "Reconcile daily charges by payment method",
+      "instructions": "Context: Chalkline Store needs to find reconciliation days with no successful charge for card or cash. The schedule covers January 14, 15 and 16, 2024 in UTC.\nTask: Use payments. Return one row per day and method with no type = charge and status = succeeded payment processed on that day. Match `processed_at` from midnight UTC at the start of the day (inclusive) to the next midnight UTC (exclusive). Return `reconciliation_day` as a date and method, sorted ascending by those two fields.",
+      "difficulty": "medium",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [
+        "payments"
+      ],
+      "starter_code": "WITH methods(method) AS (\n    VALUES ('card'), ('cash')\n), calendar(reconciliation_day, start_utc, end_utc) AS (\n    VALUES (DATE '2024-01-14', TIMESTAMPTZ '2024-01-14 00:00+00', TIMESTAMPTZ '2024-01-15 00:00+00'),\n           (DATE '2024-01-15', TIMESTAMPTZ '2024-01-15 00:00+00', TIMESTAMPTZ '2024-01-16 00:00+00'),\n           (DATE '2024-01-16', TIMESTAMPTZ '2024-01-16 00:00+00', TIMESTAMPTZ '2024-01-17 00:00+00')\n)\nSELECT reconciliation_day, method\nFROM calendar CROSS JOIN methods\nORDER BY reconciliation_day, method;",
+      "hints": [
+        "Count the cells in the schedule before looking at payments. Every method belongs in the grid for every day.",
+        "A payment fills a cell only if its method, type, status and UTC interval all match. Two matches still remove only that one cell.",
+        "Keep CROSS JOIN in the starter. Try adding WHERE NOT EXISTS, comparing method and processed_at with the appropriate sources."
       ],
       "validation": {
         "mode": "result"

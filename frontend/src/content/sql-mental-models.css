@@ -1,0 +1,286 @@
+.sql-model {
+  --model-signal: var(--color-focus);
+  --model-selection: color-mix(in srgb, var(--model-signal) 14%, var(--diagram-ground));
+  --model-retained: color-mix(in srgb, var(--color-success) 19%, var(--diagram-ground));
+
+  box-sizing: border-box;
+  min-width: 0;
+  margin: var(--space-lg) 0;
+  padding: clamp(0.75rem, 3%, 1.25rem);
+  border: 1px solid var(--diagram-line);
+  border-radius: var(--radius-card);
+  background: var(--diagram-surface);
+  color: var(--color-text);
+  font: var(--text-sm) / 1.5 var(--font-body);
+}
+.sql-model fieldset {
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+  border: 0;
+}
+.sql-join-modes {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-xs);
+}
+.sql-join-modes > label,
+.sql-window-modes > label {
+  position: relative;
+  display: grid;
+  gap: var(--space-2xs);
+  min-width: 0;
+  padding: var(--space-xs);
+  border-radius: var(--radius-control);
+  border: 1px solid var(--diagram-line);
+  background: var(--diagram-ground);
+  cursor: pointer;
+}
+.sql-join-modes > label {
+  place-items: center;
+  font: 600 var(--text-xs) / 1.35 var(--font-code);
+  text-align: center;
+}
+.sql-model fieldset input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+.sql-model fieldset label:has(input:focus-visible),
+.sql-model button:focus-visible {
+  outline: 2px solid var(--model-signal);
+  outline-offset: 2px;
+}
+.sql-model fieldset label:has(input:checked) {
+  border-color: var(--model-signal);
+  background: var(--model-selection);
+}
+.sql-venn {
+  display: block;
+  width: 100%;
+  max-width: 9.5rem;
+}
+.sql-venn .kept {
+  fill: color-mix(in srgb, var(--color-success) 30%, var(--diagram-ground));
+  stroke: none;
+}
+.sql-venn .overlap {
+  fill: color-mix(in srgb, var(--color-success) 49%, var(--diagram-ground));
+  stroke: none;
+}
+.sql-venn .outline {
+  fill: none;
+  stroke: var(--color-muted);
+  stroke-width: 1.2;
+}
+.sql-venn text {
+  fill: var(--color-text);
+  stroke: none;
+  font: 600 14px var(--font-code);
+  text-anchor: middle;
+}
+.sql-model .sql-model-note,
+.sql-model-result > p {
+  margin: var(--space-sm) 0 var(--space-xs);
+}
+.sql-model .sql-model-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+  margin: 0 0 var(--space-sm);
+  padding: 0;
+  list-style: none;
+}
+.sql-model-key > li {
+  padding: 0 var(--space-xs);
+  border: 1px solid var(--diagram-line);
+  border-radius: var(--radius-control);
+  background: var(--model-selection);
+  color: var(--color-text-2);
+}
+.sql-match {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(2rem, 18%) minmax(0, 1fr);
+  row-gap: var(--space-2xs);
+  align-items: start;
+  margin-block: var(--space-md);
+}
+.sql-match-name:nth-child(2) {
+  grid-column: 3;
+}
+.sql-match-name span {
+  color: var(--color-muted);
+  margin-inline-end: var(--space-2xs);
+}
+.sql-model .sql-match ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+.sql-match li {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem;
+  height: 36px;
+  margin: 0;
+  padding: 0 var(--space-xs);
+  border: 1px solid var(--diagram-line);
+  background: var(--diagram-ground);
+}
+.sql-match li + li {
+  border-block-start: 0;
+}
+.sql-model [data-state="matched"] {
+  background: var(--model-retained);
+}
+.sql-model [data-state="padded"] {
+  border-inline-style: dashed;
+  background: var(--diagram-secondary);
+}
+.sql-model [data-state="dropped"] {
+  color: var(--color-muted);
+}
+.sql-match-key > li[data-state="dropped"] {
+  background: var(--diagram-ground);
+}
+.sql-match svg {
+  display: block;
+  width: 100%;
+  height: 144px;
+}
+.sql-match svg path {
+  fill: none;
+  stroke: var(--color-success);
+  stroke-width: 1.35;
+  vector-effect: non-scaling-stroke;
+}
+.sql-model-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  column-gap: var(--space-xs);
+  color: var(--color-text-2);
+}
+.sql-model-toolbar output {
+  flex-basis: 100%;
+  color: var(--color-text-2);
+}
+.sql-model .lesson-sql {
+  margin-block: var(--space-sm);
+}
+.sql-model-table {
+  overflow-x: auto;
+}
+.sql-model-table > table {
+  width: 100%;
+  margin: 0;
+}
+.sql-model-table [data-null="true"] {
+  color: var(--color-muted);
+  font-style: italic;
+}
+@media (max-width: 680px) {
+  .sql-join-modes {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.sql-window-modes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+}
+.sql-window-modes > label {
+  align-content: center;
+  min-height: 2.25rem;
+}
+.sql-window-spec {
+  display: grid;
+  gap: var(--space-2xs);
+  margin: 0 0 var(--space-sm);
+  padding: var(--space-xs) var(--space-sm);
+  border-inline-start: 2px solid var(--diagram-line);
+}
+.sql-window-spec div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-xs);
+}
+.sql-window-spec dt {
+  font-weight: 600;
+}
+.sql-window-spec dd {
+  margin: 0;
+  color: var(--color-text-2);
+}
+.sql-window-spec dd code {
+  white-space: normal;
+}
+.sql-window-heading,
+.sql-window-partition > button {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr) minmax(0, 0.8fr);
+  align-items: center;
+  gap: var(--space-xs);
+  padding: var(--space-2xs) var(--space-sm);
+  text-align: left;
+  font-variant-numeric: tabular-nums;
+}
+.sql-window-heading {
+  color: var(--color-text-2);
+  font: var(--text-xs) / 1.5 var(--font-code);
+}
+.sql-window-partition {
+  border: 1px solid var(--diagram-line);
+  border-radius: var(--radius-control);
+  margin-block-end: var(--space-xs);
+}
+.sql-window-partition-label {
+  display: block;
+  padding: var(--space-2xs) var(--space-sm);
+  background: var(--diagram-secondary);
+}
+.sql-window-partition > button {
+  position: relative;
+  width: 100%;
+  min-height: 2.35rem;
+  border: 0;
+  border-top: 1px solid var(--diagram-line);
+  background: var(--diagram-ground);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.sql-window-partition > button[data-frame="true"],
+.sql-model .sql-window-frame-key {
+  background: var(--model-retained);
+}
+.sql-window-partition > button[aria-pressed="true"],
+.sql-model .sql-window-current-key {
+  box-shadow: inset 0 0 0 1px var(--model-signal);
+  font-weight: 650;
+}
+.sql-window-partition > button:focus-visible {
+  z-index: 1;
+}
+.sql-model .sql-window-total {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: var(--space-2xs) var(--space-sm);
+  align-items: baseline;
+  margin: var(--space-sm) 0 0;
+  border-top: 1px solid var(--diagram-line);
+  padding-block-start: var(--space-sm);
+}
+.sql-window-total strong {
+  font-size: var(--text-xl);
+}
+.sql-window-total > span:last-child {
+  grid-column: 1 / -1;
+  color: var(--color-text-2);
+}

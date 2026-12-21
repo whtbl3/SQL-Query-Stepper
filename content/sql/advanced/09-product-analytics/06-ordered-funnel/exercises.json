@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "exercises": [
+    {
+      "id": "sql-advanced-ordered-funnel-ex1",
+      "type": "sql_read_only",
+      "title": "Giữ đúng thứ tự đăng ký và xác nhận",
+      "instructions": "Đếm số người có signup và số người có verify muộn hơn lần signup đầu. Trả một dòng gồm signups và verified.",
+      "difficulty": "medium",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [],
+      "starter_code": "WITH events(user_id, step, t) AS (\n  VALUES ('A', 'signup', 10), ('A', 'verify', 11), ('A', 'verify', 13),\n         ('B', 'verify', 8), ('B', 'signup', 9), ('C', 'signup', 15)\n)\nSELECT * FROM events;",
+      "hints": [
+        "Kiểm tra quan hệ giữa hai sự kiện của cùng người trước khi đếm, vì event verify một mình chưa đủ.",
+        "A có một mốc signup và hai mốc verify. B có verify trước signup. Hãy lập bảng một dòng mỗi người với thời điểm verify hợp lệ sớm nhất.",
+        "Dùng MIN để lấy mốc signup đầu cho từng người. LEFT JOIN các verify đủ điều kiện và lấy MIN lần nữa trước khi đếm.",
+        "WITH ... , started AS (SELECT user_id, MIN(...) AS started_at ...), checked AS (SELECT ..., MIN(...) AS checked_at ...). Câu cuối đếm dòng và đếm checked_at khác NULL."
+      ],
+      "validation": {
+        "mode": "result"
+      }
+    }
+  ]
+}

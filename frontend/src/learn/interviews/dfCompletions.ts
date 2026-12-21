@@ -806,7 +806,8 @@ export function dfCompletions(engine: string, tables: TableInfo[]) {
       else found = value; // something the code does not say
       return { from: at, options: dedupe(found), validFor: /^\w*$/ };
     }
-    // A bare word: the tables, then (for pandas) column names for df.query and assign.
+    // A bare word: the tables and the helpers. Column names come inside quotes (df["…"],
+    // F.col("…"), df.query("…")): a bare column name is not a Python name.
     const word = context.matchBefore(/[A-Za-z_]\w*$/);
     if (!word && !context.explicit) return null;
     const names: Completion[] = tables.map((table) => ({

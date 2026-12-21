@@ -20,6 +20,10 @@ Bạn viết một function tạo heading cho báo cáo. Vài ngày sau, ba scri
 
 Khi code dài lên, một file không nên gánh mọi định nghĩa. Python coi mỗi file `.py` là một **module**. Module cho ta một nơi đặt những function, class và name liên quan, rồi dùng chúng từ file khác bằng `import`.
 
+## Điều bạn cần làm được
+
+Bạn cần tổ chức phần có thể import mà không tự chạy giao diện và phân biệt thời điểm định nghĩa function với thời điểm thực thi lời gọi.
+
 ## Module là object có namespace
 
 Khi Python nạp một file `labels.py`, nó tạo một module object và chạy các dòng ở cấp cao nhất của file để tạo những name trong đó. Một **namespace** là nơi các name ấy được gắn. `labels.heading` có thể đọc như “attribute `heading` của module object `labels`”, không phải một function tự xuất hiện trong file hiện tại.
@@ -166,6 +170,29 @@ Một lỗi `ModuleNotFoundError` không tự động có nghĩa cần cài pack
 Import không sao chép mã nguồn thành một file mới. Nó tạo hoặc dùng lại module object trong process hiện tại. Vì vậy, một name mutable ở cấp module có thể là shared state mà nhiều nơi nhìn thấy. Nếu bạn cần một value mới cho mỗi lần gọi, đặt nó trong function thay vì dựa vào việc import lại. Với module lớn, code ở cấp cao nhất cũng làm lần import đầu chậm hoặc có side effect; giữ cấp module cho định nghĩa và cấu hình đơn giản.
 
 Tên file `json.py` trong project có thể che module `json` chuẩn. Circular import có thể để lại module chưa tạo xong attribute mà bên kia cần. Đây là hai tình huống cấu trúc: hãy sửa tên file hoặc hướng phụ thuộc trước khi thêm import mới. `module.__file__` cho biết file thật được nạp; `sys.executable` cho biết interpreter. Bài tiếp theo giải thích vì sao interpreter của virtual environment ảnh hưởng đến nơi Python tìm package.
+
+## Một file phục vụ cả import lẫn chạy trực tiếp
+
+```python
+def line_total(price, quantity):
+    return price * quantity
+
+def main():
+    print(line_total(5, 3))
+
+if __name__ == "__main__":
+    main()
+```
+
+Chạy file trực tiếp in 15. Khi import file như một module, Python thực thi các định nghĩa nhưng không gọi main qua nhánh bảo vệ này. Module khác có thể gọi line_total mà không bị hỏi input hoặc tự in một báo cáo.
+
+### Import vẫn thực thi code ở cấp module
+
+Một print nằm ngoài guard vẫn chạy khi module được import lần đầu trong interpreter. Guard không biến cả file thành “chỉ định nghĩa”; nó chỉ kiểm soát khối nằm bên trong điều kiện.
+
+Vì module thường được cache trong sys.modules, import lần nữa trong cùng interpreter không có nghĩa thực thi lại toàn source. Nếu chỉnh file rồi thử trong một phiên interactive cũ, hãy nhớ bạn có thể đang nhìn module đã nạp trước đó.
+
+Đặt tên file tránh trùng module chuẩn như csv.py hoặc json.py nếu không chủ ý thay thế chúng. Khi import cho hành vi lạ, kiểm tra module.__file__ giúp biết Python thực sự đã nạp file nào, trước khi sửa phần xử lý của chương trình.
 
 ## Ghi nhớ
 

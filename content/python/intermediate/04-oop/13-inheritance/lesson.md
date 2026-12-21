@@ -18,6 +18,10 @@ runtime_target: CPython 3.12
 
 **Inheritance** cho một class con nhận behavior từ class cha. Khi class con cần behavior khác ở một method, nó có thể **override** method ấy. Python tìm method trên class của instance trước, rồi đi tiếp trong cây inheritance nếu không thấy.
 
+## Điều bạn cần làm được
+
+Bạn cần đánh giá class con có giữ lời hứa của class cha không và dùng super để mở rộng hành vi thay vì chép lại implementation.
+
 ## Giữ phần chung, thay phần khác
 
 Python còn có `isinstance(value, Message)` để hỏi một object có thuộc `Message` hoặc subclass của nó không. Nó có ích ở ranh giới cần từ chối type không hợp lệ, nhưng không nên thay mọi lời gọi polymorphic bằng một chuỗi kiểm tra type. Nếu cả hai class đều giữ `display()` đúng hợp đồng, chỉ gọi method là đủ; mỗi object tự chọn implementation qua lookup.
@@ -187,6 +191,33 @@ Sửa override để trả string. Class con có thể thay nội dung nhưng c�
 ## Trường hợp biên và giới hạn
 
 Một class con không override method sẽ dùng implementation cha. Override chỉ thay đúng method cùng tên; các method khác vẫn được kế thừa. Nếu `super()` được gọi trong class không có implementation kế tiếp phù hợp, bạn sẽ gặp `AttributeError`. Với nhiều lớp cha, method resolution order phức tạp hơn chuỗi cha–con đơn giản; phần Advanced sẽ đi sâu. Inheritance không tự thích hợp chỉ vì hai class có vài dòng code giống nhau. Nếu một object chỉ **có** một formatter hoặc collaborator, composition thường diễn tả quan hệ chính xác hơn.
+
+## Cùng giao diện, cùng cách caller được phép sử dụng
+
+```python
+class Discount:
+    def apply(self, total):
+        return total
+
+class FixedDiscount(Discount):
+    def apply(self, total):
+        return max(0, super().apply(total) - 10)
+
+def checkout(policy, total):
+    return policy.apply(total)
+
+print(checkout(FixedDiscount(), 8))
+```
+
+Output là `0`. Caller chỉ cần apply(total) trả số tiền còn lại. Class con giữ cách gọi ấy và xử lý tổng nhỏ hơn mức giảm mà không tạo số tiền âm theo contract của ví dụ.
+
+### Kế thừa không chỉ để tái sử dụng vài dòng code
+
+Nếu class con yêu cầu thêm một argument bắt buộc trong apply hoặc trả text thay số, nó có thể không thay được class cha trong checkout. Quan hệ “là một” cần được đánh giá từ góc nhìn của caller, không chỉ từ tên class.
+
+super không có nghĩa “gọi đúng class cha viết ngay phía trên” trong mọi hệ kế thừa. Nó đi theo thứ tự phân giải method của type. Với ví dụ đơn kế thừa, thứ tự dễ nhìn; khi nhiều class cùng tham gia, cần hiểu MRO trước khi mở rộng.
+
+Nếu mục tiêu chỉ là đổi chính sách giảm giá, truyền một policy bằng composition có thể rõ hơn một cây class lớn. Hãy chọn cấu trúc làm thay đổi nghiệp vụ dễ diễn đạt và kiểm tra nhất.
 
 ## Tóm tắt
 

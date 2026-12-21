@@ -1,8 +1,9 @@
 import { type CSSProperties, Suspense, lazy, useEffect, useRef, useState } from "react";
 import { unitTitleIn, useContentLang } from "../content/lang";
 import { ChalkPlot } from "./Brand";
+import { StatTiles, useRewards } from "./Dashboard";
+import { PageTitleRow } from "./PageActions";
 import { AreaIcon, SubjectIcon } from "./SubjectIcon";
-import { dayOf, readDays, streakOf, xpOf } from "./activity";
 import { Lock, ProgressBar } from "./bits";
 import {
   LEVELS,
@@ -34,6 +35,7 @@ import { STEP_NAMES, hasContent, stepProgress } from "./lesson";
 import practiceData from "./practice-data.json";
 import type { Progress } from "./progress";
 import { installReveal } from "./reveal";
+import type { Rewards } from "./rewards";
 import { courseHref, hrefOf, unitHref } from "./router";
 
 // The hero's Sandbox preview carries the code editor; it arrives after the page's text.
@@ -62,6 +64,11 @@ const HERO_LINE = [
   [40, 4],
 ] as const;
 
+/** Whether a learner has done anything the server dated (the welcome chalk is a gift, not
+ *  an activity): a fresh start shows an invitation, not empty statistics. */
+const active = (rewards: Rewards | null | undefined) =>
+  Boolean(rewards?.events.some((event) => event.kind !== "welcome"));
+
 /** Public catalog, a first-course invitation, or the learner's actual next step. */
 /** Where progress is kept (spec 059): a Google account keeps it too; the shared one does not. */
 const savedWhere = (personal: boolean) =>
@@ -73,7 +80,13 @@ function Hero({
   progress,
   name,
   personal,
-}: { progress: Progress; name: string | null; personal: boolean }) {
+  rewards,
+}: {
+  progress: Progress;
+  name: string | null;
+  personal: boolean;
+  rewards: Rewards | null | undefined;
+}) {
   const [lang] = useContentLang();
   const target = continueTarget(hasContent, progress);
   const unit = target?.unit;
@@ -83,11 +96,13 @@ function Hero({
       <div className="home-landing-content">
         <ChalkPlot points={HERO_LINE} cell={68} lit={3} />
         <section className="home-introduction" aria-labelledby="home-title">
-          <h1 id="home-title">
-            Learn data.
-            <br />
-            See how it <span>works.</span>
-          </h1>
+          <PageTitleRow>
+            <h1 id="home-title">
+              Learn data.
+              <br />
+              See how it <span>works.</span>
+            </h1>
+          </PageTitleRow>
           <p className="lead">
             Learn SQL, Python, Spark and other data tools step by step. Practice data modeling and
             work through real-world problems.
@@ -122,7 +137,9 @@ function Hero({
       <section className="hero member-start" aria-labelledby="continue-title">
         <div className="welcome-copy">
           <p className="home-intro">Hi, {name}</p>
-          <h1 id="continue-title">Pick a course to start</h1>
+          <PageTitleRow>
+            <h1 id="continue-title">Pick a course to start</h1>
+          </PageTitleRow>
           <p className="lead">
             You have not started a course yet. Basic is where you meet SQL, from your first SELECT.
           </p>
@@ -137,6 +154,7 @@ function Hero({
           <p>SELECT, WHERE, sorting, functions and GROUP BY.</p>
           <p className="meta">{courseUnits("basic").length} items: lessons, quizzes and practice</p>
         </div>
+        {active(rewards) && <StatTiles progress={progress} rewards={rewards} />}
       </section>
     );
   }
@@ -154,7 +172,9 @@ function Hero({
     >
       <div className="member-heading">
         <p className="home-intro">Hi, {name}</p>
-        <h1 id="continue-title">Continue learning</h1>
+        <PageTitleRow>
+          <h1 id="continue-title">Continue learning</h1>
+        </PageTitleRow>
         <p className="meta">{savedWhere(personal)}</p>
       </div>
       <div className="continue-row">
@@ -182,43 +202,9 @@ function Hero({
             </a>
           </div>
         </div>
-        <ActivityCard progress={progress} name={name} />
+        <StatTiles progress={progress} rewards={rewards} />
       </div>
     </section>
-  );
-}
-
-/** My Activity (spec 043): who is learning, their daily streak and their XP, all from
- *  finished steps (see activity.ts); nothing here is shown unless it was earned. */
-function ActivityCard({ progress, name }: { progress: Progress; name: string }) {
-  const streak = streakOf(readDays(), dayOf(new Date()));
-  const xp = xpOf(progress);
-  return (
-    <aside className="activity-card" aria-labelledby="activity-title">
-      <h2 id="activity-title" className="activity-head">
-        My activity
-      </h2>
-      <div className="activity-body">
-        <div className="who">
-          <span className="avatar" aria-hidden="true">
-            {name.trim().charAt(0).toUpperCase() || "?"}
-          </span>
-          <span className="who-name">{name}</span>
-        </div>
-        <dl className="activity-figures">
-          <div>
-            <dt>Day streak</dt>
-            <dd>
-              {streak} {streak === 1 ? "day" : "days"}
-            </dd>
-          </div>
-          <div>
-            <dt>Total XP</dt>
-            <dd>{xp.toLocaleString("vi")} XP</dd>
-          </div>
-        </dl>
-      </div>
-    </aside>
   );
 }
 
@@ -334,6 +320,7 @@ export function Home({
 }: { progress: Progress; name: string | null; personal?: boolean; onSignIn: () => void }) {
   const page = useRef<HTMLElement>(null);
   const interviewCount = useInterviewCount();
+  const rewards = useRewards();
   // The sections below the hero rise into place as they scroll into view (reveal.ts).
   // biome-ignore lint/correctness/useExhaustiveDependencies: the page differs once signed in
   useEffect(() => (page.current ? installReveal(page.current) : undefined), [name]);
@@ -347,7 +334,7 @@ export function Home({
 
   return (
     <main className={`ui page home ${name ? "home-member" : "home-public"}`} ref={page}>
-      <Hero progress={progress} name={name} personal={personal} />
+      <Hero progress={progress} name={name} personal={personal} rewards={rewards} />
       <section className="explore-areas" aria-labelledby="areas-title" data-reveal>
         <div className="area-heading">
           <h2 id="areas-title">

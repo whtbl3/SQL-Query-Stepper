@@ -55,7 +55,7 @@ You can also use functions in `WHERE`, for example `WHERE LOWER(name) = 'alex ri
 
 ## 3. TRIM — Removing extra spaces at both ends
 
-In Chalkline Store, customer 3's name is stored with spaces at the start and the end:
+In Chalkline Store, customer 3's name is stored with two spaces at each end. Those leading spaces would still matter in the pattern searches from Lesson 08.
 
 | customer_id | name |
 | ---: | --- |
@@ -73,27 +73,26 @@ WHERE customer_id = 3;
 | ---: | --- |
 | 3 | ALEX RIVERS |
 
-`TRIM` removes spaces at the **start and end** of a string. It does not remove the normal space between `ALEX` and `RIVERS`.
+By default, `TRIM(text)` removes the space character from **both ends**. It keeps the space between `ALEX` and `RIVERS`. A tab is a different character and stays in place with this default.
 
 We can combine `TRIM` with `LOWER`:
 
 ```sql runnable
 SELECT customer_id, name,
+       TRIM(name) AS trimmed_name,
        LOWER(TRIM(name)) AS normalized_name
 FROM customers
 WHERE customer_id BETWEEN 1 AND 3
 ORDER BY customer_id;
 ```
 
-| customer_id | name | normalized_name |
-| ---: | --- | --- |
-| 1 | Alex Rivers | alex rivers |
-| 2 | Alex Rivers | alex rivers |
-| 3 | `  ALEX RIVERS  ` | alex rivers |
+| customer_id | name | trimmed_name | normalized_name |
+| ---: | --- | --- | --- |
+| 1 | Alex Rivers | Alex Rivers | alex rivers |
+| 2 | Alex Rivers | Alex Rivers | alex rivers |
+| 3 | `  ALEX RIVERS  ` | ALEX RIVERS | alex rivers |
 
-PostgreSQL works out `TRIM(name)` first, then applies `LOWER(...)` to that result. So all three ways of writing the name become `alex rivers` in the `normalized_name` column.
-
-This is a way of handling text so it can be compared or shown consistently; **it does not mean the three customer IDs are the same person**.
+For customer 3, PostgreSQL first removes the four outer spaces to get `ALEX RIVERS`, then `LOWER` produces `alex rivers`. Each of the three customer IDs still has its own result row. A normalized name is useful for comparisons, and two separate customers can share it.
 
 ## 4. LENGTH — Counting characters
 
@@ -122,11 +121,20 @@ WHERE LENGTH(name) > 10
 ORDER BY customer_id;
 ```
 
-`LENGTH` counts the characters of the text, not the bytes used to store it.
+`LENGTH(text)` counts characters, including spaces and tabs. An empty string has length 0. A `NULL` input gives `NULL`. To check what `TRIM` removes by default, compare `A` padded with spaces and `A` padded with tabs. The second string in the SQL contains literal tab characters.
+
+```sql runnable
+SELECT LENGTH(TRIM(' A ')) AS spaces_trimmed_length,
+       LENGTH(TRIM('	A	')) AS tabs_trimmed_length;
+```
+
+| spaces_trimmed_length | tabs_trimmed_length |
+| ---: | ---: |
+| 1 | 3 |
 
 ## 5. ROUND — Rounding numbers
 
-Product prices are stored in `products.unit_price`. When you need to show a rounded price, you can use `ROUND`.
+The column `products.unit_price` uses `numeric`, PostgreSQL’s exact decimal type. The second argument in `ROUND(numeric, s)` sets the number of digits after the decimal point. Use 0 to round to a whole number. Omit the second argument and PostgreSQL also rounds to the nearest integer.
 
 First, look at a few values to see the rule:
 
@@ -136,13 +144,20 @@ First, look at a few values to see the rule:
 | 149.99 | 150 |
 | 499.49 | 499 |
 
-You can try it directly:
+Try these values. With `numeric`, a value exactly halfway between two results rounds away from zero. Predict the results for `2.5` and `-2.5` before running the query.
 
 ```sql runnable
-SELECT ROUND(29.90, 0) AS rounded_price;
+SELECT ROUND(29.90, 0) AS rounded_price,
+       ROUND(2.5) AS positive_half,
+       ROUND(-2.5) AS negative_half,
+       ROUND(29.905, 2) AS rounded_to_cents;
 ```
 
-`ROUND(29.90, 0)` returns `30`. The `0` says we keep no digits after the decimal point.
+| rounded_price | positive_half | negative_half | rounded_to_cents |
+| ---: | ---: | ---: | ---: |
+| 30 | 3 | -3 | 29.91 |
+
+`2.5` and `-2.5` move to the integers with greater magnitude, `3` and `-3`. With two decimal places, `29.905` is halfway between `29.90` and `29.91`, so it rounds to `29.91`.
 
 Used on the products table:
 
@@ -186,7 +201,7 @@ The result:
 | 2 | Alex Rivers | Not provided |
 | 4 | Customer 4 | customer4@example.test |
 
-`COALESCE` looks at the values it is given in turn and returns the first one that is **not NULL**. If there is an email, it keeps it; if the email is NULL, it takes the replacement string.
+`COALESCE` checks its arguments from left to right and returns the first one with a value other than `NULL`. If every argument is `NULL`, the result is `NULL`, as in `COALESCE(NULL::text, NULL)`. An empty string is a value, so `COALESCE('', 'Guest')` returns the empty string.
 
 Remember: `Not provided` is only text shown in the result. PostgreSQL **does not write** that string into the customer's email column.
 
@@ -195,6 +210,35 @@ Remember: `Not provided` is only text shown in the result. PostgreSQL **does not
 You can use several functions in one statement, and even nest them, as in `LOWER(TRIM(name))`. What matters is understanding each step: first remove the spaces, then turn the text into lower case.
 
 Start with simple functions. Once the result is right, combine them to handle more complex requests.
+
+For an imported name, decide whether a string that contains only spaces should count as missing. `TRIM` turns it into an empty string. `NULLIF(value, '')` then returns `NULL` when `value` is empty and returns `value` otherwise. We can apply that check before supplying a display name.
+
+
+### Keep a trace of the input and the cleaned value
+
+The hypothetical import has one name padded with spaces, one string made entirely of spaces and one missing cell. The last two will both get the label `Guest`. Show the lengths before and after `TRIM` and the value after `NULLIF` to trace how each one gets there. The `VALUES` clause supplies three test records, one per import row.
+
+```sql runnable
+SELECT input_id,
+       LENGTH(raw_name) AS input_length,
+       LENGTH(TRIM(raw_name)) AS clean_length,
+       NULLIF(TRIM(raw_name), '') AS name_before_label,
+       COALESCE(LOWER(NULLIF(TRIM(raw_name), '')), 'Guest') AS display_name
+FROM (VALUES
+    (1, '  ALEX RIVERS  '),
+    (2, '   '),
+    (3, CAST(NULL AS text))
+) AS imported(input_id, raw_name)
+ORDER BY input_id;
+```
+
+| input_id | input_length | clean_length | name_before_label | display_name |
+| ---: | ---: | ---: | --- | --- |
+| 1 | 15 | 11 | ALEX RIVERS | alex rivers |
+| 2 | 3 | 0 | NULL | Guest |
+| 3 | NULL | NULL | NULL | Guest |
+
+In row 2, trimming leaves an empty string of length 0. `NULLIF` turns that string into `NULL`. In row 3, the input is missing, so both lengths and `name_before_label` are already `NULL`. Both rows reach `COALESCE` with a missing name and receive `Guest`. To count how many rows supplied a name after cleaning, count the values in `name_before_label`. Counting `display_name` would include the two labels as well. The next lesson shows how to count present values.
 
 ## Summary
 

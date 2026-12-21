@@ -1,0 +1,52 @@
+{
+  "schema_version": 1,
+  "lesson_id": "pyi-balance-position",
+  "exercises": {
+    "pyi-balance-position": {
+      "mode": "stdout",
+      "reference_file": "reference_solution.py",
+      "cases": [
+        {
+          "stdin": "[[1, 7, 3, 6, 5, 6]]\n",
+          "expected_stdout": "3\n"
+        },
+        {
+          "stdin": "[[1, 2, 3]]\n",
+          "expected_stdout": "-1\n"
+        },
+        {
+          "stdin": "[[2, 1, -1]]\n",
+          "expected_stdout": "0\n"
+        },
+        {
+          "stdin": "[[]]\n",
+          "expected_stdout": "-1\n"
+        },
+        {
+          "stdin": "[[0]]\n",
+          "expected_stdout": "0\n"
+        },
+        {
+          "stdin": "[[-1, -1, 0, 1, 1, 0]]\n",
+          "expected_stdout": "5\n"
+        },
+        {
+          "stdin": "[[4, 0, 0, -4, 0]]\n",
+          "expected_stdout": "4\n"
+        }
+      ],
+      "comparison": {
+        "normalize_crlf": true,
+        "ignore_final_newline": false,
+        "trim_spaces": true
+      },
+      "explanation": {
+        "summary": "Knowing the total, each position's right sum is one subtraction away, so one pass checks them all: O(n) instead of summing both sides every time."
+      },
+      "explanation_en": {
+        "summary": "Knowing the total, each position's right sum is one subtraction away, so one pass checks them all: O(n) instead of summing both sides every time."
+      }
+    }
+  },
+  "quizzes": {}
+}

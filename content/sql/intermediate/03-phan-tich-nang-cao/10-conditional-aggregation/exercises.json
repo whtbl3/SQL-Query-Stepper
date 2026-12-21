@@ -13,7 +13,10 @@
       ],
       "starter_code": "SELECT COUNT(*) AS total_orders\nFROM orders;",
       "hints": [
-        "Mỗi COUNT có FILTER theo trạng thái."
+        "Hãy xác định tập dòng nguồn của báo cáo trước. Phép tổng hợp trả một dòng cho toàn bộ tập đó.",
+        "Đọc trước vài dòng từ orders. Kiểm tra dữ liệu nào đi tới kết quả.",
+        "Mỗi COUNT có FILTER theo trạng thái.",
+        "SELECT ... AS total_orders, ... AS completed_orders, ... AS shipped_orders, ... AS cancelled_orders FROM orders"
       ],
       "validation": {
         "mode": "result"
@@ -31,7 +34,10 @@
       ],
       "starter_code": "SELECT COUNT(*) AS total_orders\nFROM orders;",
       "hints": [
-        "Dùng FILTER, phép chia thập phân và NULLIF."
+        "Hãy xác định tập dòng nguồn của báo cáo trước. Phép tổng hợp trả một dòng cho toàn bộ tập đó.",
+        "Đọc trước vài dòng từ orders. Kiểm tra dữ liệu nào đi tới kết quả.",
+        "Dùng FILTER, phép chia thập phân và NULLIF.",
+        "SELECT ... AS total_orders, ... AS completed_percentage FROM orders"
       ],
       "validation": {
         "mode": "result"

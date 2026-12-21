@@ -26,11 +26,11 @@ status: published
 
 # Bài 15. CAST và chuyển đổi kiểu dữ liệu
 
-Ở những bài trước, chúng ta đã biết rằng dữ liệu có kiểu số, kiểu văn bản và kiểu ngày giờ. Nhưng điều gì xảy ra khi một giá trị được ghi bằng văn bản trong khi phép tính yêu cầu số? **Chuyển đổi kiểu dữ liệu** cho phép chúng ta biểu diễn giá trị bằng một kiểu khác khi giá trị đó hợp lệ.
+Tệp nhập kho gửi số lượng 101 dưới dạng văn bản. Để tính với số lượng đó, ta cần chuyển giá trị sang kiểu số. Sau đó, ta sẽ thử chia đôi tồn kho trên ba dòng trong `products`. Mỗi dòng vẫn là một sản phẩm và sẽ cho thấy kết quả khi chuyển kiểu ở hai vị trí trong phép chia.
 
-## 1. Phân biệt giá trị và kiểu dữ liệu
+## Phân biệt giá trị và kiểu dữ liệu
 
-`101` là số nguyên. `'101'` là chuỗi văn bản có hình thức giống một số. Để thực hiện phép cộng sau khi chuyển từ văn bản sang số nguyên, dùng `CAST`:
+`101` là số nguyên. `'101'` là giá trị viết trực tiếp trong dấu nháy, gọi là literal. PostgreSQL ban đầu gán kiểu `unknown` cho literal này rồi xác định kiểu dựa vào ngữ cảnh. Dùng `CAST` để chỉ rõ kiểu số nguyên trước khi cộng.
 
 ```sql runnable
 SELECT CAST('101' AS INT) + 1 AS next_number;
@@ -40,9 +40,9 @@ SELECT CAST('101' AS INT) + 1 AS next_number;
 |---:|
 | 102 |
 
-Cú pháp tổng quát là `CAST(expression AS data_type)`. PostgreSQL xem giá trị `'101'` như số nguyên và cộng thêm 1. Nó không tự sửa các chuỗi chứa ký tự không hợp lệ.
+Trong `CAST(expression AS data_type)`, `data_type` là kiểu đích. Ở đây PostgreSQL đọc `'101'` thành số nguyên 101 rồi cộng 1. Để thấy phép chuyển từ một đầu vào đã có kiểu văn bản, dùng `CAST('101'::text AS INT) + 1`. Cả hai cách đều cho 102. Ta sẽ gặp lại cú pháp `::` bên dưới.
 
-## 2. Chuyển sang kiểu số, văn bản và ngày
+## Chuyển sang kiểu số, văn bản và ngày
 
 ```sql runnable
 SELECT
@@ -55,9 +55,22 @@ SELECT
 |---:|---:|---|
 | 25 | 75.50 | 2024-02-29 |
 
-`INT` lưu số nguyên; `DECIMAL(12,2)` biểu diễn số thập phân với hai chữ số sau dấu phẩy; `DATE` biểu diễn ngày hợp lệ. Ngày 29/02/2024 là hợp lệ vì năm 2024 nhuận. Ngược lại, chuỗi `'2024-02-30'` không thể chuyển thành DATE vì ngày đó không tồn tại.
+`INT` lưu số nguyên. `DATE` biểu diễn ngày hợp lệ như 29/02/2024 trong bài ngày giờ. Trong PostgreSQL, `DECIMAL` và `numeric` là hai tên của cùng một kiểu số thập phân chính xác. Với `numeric(12,2)`, 12 là tổng số chữ số tối đa (precision), còn 2 là số chữ số sau dấu thập phân (scale). Giá trị có thể có tối đa 10 chữ số trước dấu thập phân. PostgreSQL làm tròn theo scale rồi báo lỗi nếu phần trước dấu thập phân vượt giới hạn.
 
-## 3. Cú pháp :: của PostgreSQL
+```sql runnable
+SELECT
+    75.505::numeric AS unrestricted_amount,
+    75.505::numeric(12,2) AS two_decimal_places,
+    75.505::numeric(12) AS zero_decimal_places;
+```
+
+| unrestricted_amount | two_decimal_places | zero_decimal_places |
+|---:|---:|---:|
+| 75.505 | 75.51 | 76 |
+
+Bỏ cả hai tham số trong `numeric` thì PostgreSQL giữ `75.505` mà không ép số chữ số sau dấu thập phân. Chọn scale 2 thì `75.505` được làm tròn thành `75.51`. Chỉ khai báo precision như `numeric(12)` thì scale mặc định là 0, nên kết quả là `76`.
+
+## Cú pháp :: của PostgreSQL
 
 PostgreSQL còn có cách viết ngắn:
 
@@ -71,7 +84,7 @@ SELECT '101'::INT + 1 AS next_number;
 
 `CAST('101' AS INT)` và `'101'::INT` có cùng mục đích. `CAST` là cú pháp tiêu chuẩn; `::` rất phổ biến trong PostgreSQL.
 
-## 4. Tránh mất phần lẻ trong phép chia
+## Tránh mất phần lẻ trong phép chia
 
 Hãy xét tồn kho của ba sản phẩm:
 
@@ -81,27 +94,28 @@ Hãy xét tồn kho của ba sản phẩm:
 | 2 | 102 |
 | 3 | 103 |
 
-Nếu chia hai số nguyên `101 / 2`, PostgreSQL trả về 50, bỏ phần lẻ. Để giữ phần thập phân, ta chuyển số lượng sang DECIMAL trước phép chia:
+Ở Bài 12, bạn đã thấy phép chia hai số nguyên cắt phần lẻ về 0. Với sản phẩm 1, hãy theo dõi xem phép chia nhận kiểu nào khi đặt `::numeric` sau hoặc trước dấu `/`.
 
 ```sql runnable
 SELECT
     product_id,
     stock_quantity,
-    ROUND(stock_quantity::DECIMAL / 2, 1) AS half_stock
+    (stock_quantity / 2)::numeric AS cast_after,
+    stock_quantity::numeric / 2 AS cast_before
 FROM products
 WHERE product_id BETWEEN 1 AND 3
 ORDER BY product_id;
 ```
 
-| product_id | stock_quantity | half_stock |
-|---:|---:|---:|
-| 1 | 101 | 50.5 |
-| 2 | 102 | 51.0 |
-| 3 | 103 | 51.5 |
+| product_id | stock_quantity | cast_after | cast_before |
+|---:|---:|---:|---:|
+| 1 | 101 | 50 | 50.5 |
+| 2 | 102 | 51 | 51 |
+| 3 | 103 | 51 | 51.5 |
 
-CAST không chỉ thay đổi cách hiển thị: nó có thể thay đổi **kết quả tính toán** khi kiểu dữ liệu tham gia phép tính khác nhau.
+Ở cột `cast_after`, PostgreSQL tính `101 / 2` thành 50 rồi chuyển 50 sang `numeric`. Ở cột `cast_before`, PostgreSQL chuyển 101 sang `numeric` trước, nên phép chia giữ được phần lẻ và trả 50.5. Sản phẩm 2 có số tồn chia hết cho 2, nên hai cột đều bằng 51.
 
-## 5. Chuyển số thành văn bản
+## Chuyển số thành văn bản
 
 ```sql runnable
 SELECT
@@ -119,9 +133,9 @@ ORDER BY product_id;
 | 2 | 30.00 | 30.00 |
 | 3 | 40.00 | 40.00 |
 
-Hai cột có thể nhìn giống nhau nhưng `unit_price` là số để tính toán, còn `price_text` là văn bản. Biểu thức SELECT không thay đổi kiểu dữ liệu đang lưu trong bảng.
+Hai ô của sản phẩm 1 cùng hiển thị `75.00`. Ô `unit_price` có kiểu `numeric` và dùng được trong phép tính. Ô `price_text` là giá trị `text` trong kết quả. Bảng vẫn lưu `unit_price` dưới dạng số.
 
-## 6. Lỗi chuyển đổi và NULL
+## Lỗi chuyển đổi và NULL
 
 Các biểu thức sau **không hợp lệ**, đừng chạy như bài thực hành đúng:
 
@@ -140,9 +154,13 @@ SELECT CAST(NULL AS INT) AS missing_number;
 |---|
 | NULL |
 
-## 7. Chọn đúng công cụ
+## Chọn đúng công cụ
 
-CAST dùng để chuyển đổi kiểu; ROUND để làm tròn số; còn định dạng đầu ra để đáp ứng cách trình bày. Không nên mặc định CAST sang INT là một cách làm tròn tiền. Chuyển một thời điểm thành DATE có thể bỏ phần giờ, vì vậy hãy xem thông tin nào phải được giữ lại.
+Dùng `CAST` khi phép tính cần một kiểu khác, như chuyển `'12.50'::text` sang `numeric` để cộng tiền. Dùng `ROUND` khi muốn làm tròn một giá trị số đến số chữ số đã chọn.
+
+Với mã kho `'0012'`, chuyển sang `integer` cho 12 và làm mất hai số 0 đầu. Nếu hệ thống dùng mã kho bốn ký tự thì hãy giữ kiểu văn bản. Chuyển `'-5'` sang số nguyên cũng thành công, nhưng việc cho phép tồn kho âm là một quy tắc nghiệp vụ riêng.
+
+Khi lấy ngày từ `TIMESTAMPTZ`, PostgreSQL xác định ngày theo múi giờ phiên nếu chuyển trực tiếp bằng `::date`. Với đơn giả định 101 của Bài 14, ép kiểu trực tiếp trong phiên UTC cho ngày 28/02/2026. Đổi sang giờ cửa hàng bằng `AT TIME ZONE 'Asia/Ho_Chi_Minh'` trước rồi ép kiểu cho ngày 01/03/2026.
 
 ## Kết luận
 

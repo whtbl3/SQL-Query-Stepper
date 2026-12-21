@@ -441,5 +441,23 @@
       "Claims track both incident_date and filed_at separately",
       "Claim payments include type (initial, supplement, final)"
     ]
+  },
+  "fair": {
+    "columns": [
+      ["name", "email"],
+      ["coverage_type", "premium"],
+      ["status", "filed_at"],
+      ["name"],
+      ["amount"]
+    ],
+    "relationships": [0, 1, 2, 3],
+    "concepts": {
+      "bq1": ["claim_payments.amount", "policies.premium", "policies.coverage_type"],
+      "bq2": ["claims.filed_at", "claim_payments.paid_at"],
+      "bq3": ["adjusters.adjuster_id", "claims.claim_id", "claim_payments.amount"],
+      "bq4": ["policies.coverage_type", "policyholders.state"],
+      "bq5": ["claims.status", "claims.filed_at"]
+    },
+    "linked": true
   }
 }

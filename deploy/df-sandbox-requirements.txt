@@ -1,5 +1,6 @@
-# What the interview problems' pandas and PySpark engines import inside the Python sandbox
-# (2026-11-26). PySpark is sqlframe's PySpark API over DuckDB: no Java, no Spark cluster.
+# What the interview problems' pandas and PySpark engines import inside the Python sandbox.
+# PySpark (2026-12-02) is the real PySpark client over Spark Connect, served by LakeSail's
+# Sail (Rust, no Java) inside the sandbox; pyspark-client is the version Sail tests with.
 pandas==3.1.1
-duckdb==2.0.1
-sqlframe==4.10.0
+pysail==0.7.3
+pyspark-client==4.2.0

@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "sql-advanced-create-view-q1",
+      "type": "multiple_choice",
+      "prompt": "An order becomes paid after the paid-orders view was created. What does the next read see?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The order appears only after recreating the view"
+        },
+        {
+          "id": "b",
+          "text": "The view turns into a temporary table"
+        },
+        {
+          "id": "c",
+          "text": "The order appears because the view reads the data visible to the query"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Checking your answer…"
+      }
+    }
+  ]
+}

@@ -13,7 +13,10 @@
       ],
       "starter_code": "SELECT product_id, unit_price\nFROM products\nORDER BY product_id;",
       "hints": [
-        "Use the direct condition unit_price > 50."
+        "Decide what one output row represents. Check that the result shows product_id, unit_price once at that level.",
+        "Preview a few rows of products. Trace one row that should contribute and one boundary row.",
+        "Use the direct condition unit_price > 50.",
+        "SELECT product_id, unit_price FROM products WHERE ... ORDER BY ..."
       ],
       "validation": {
         "mode": "result"
@@ -31,7 +34,10 @@
       ],
       "starter_code": "SELECT order_id, ordered_at\nFROM orders\nORDER BY ordered_at, order_id;",
       "hints": [
-        "Use a half-open range with explicit UTC boundaries."
+        "Decide what one output row represents. Check that the result shows order_id, ordered_at once at that level.",
+        "Preview a few rows of orders. Trace one row that should contribute and one boundary row.",
+        "Use a half-open range with explicit UTC boundaries.",
+        "SELECT order_id, ordered_at FROM orders WHERE ... ORDER BY ..."
       ],
       "validation": {
         "mode": "result"

@@ -13,7 +13,10 @@
       ],
       "starter_code": "SELECT employee_id, name, manager_id\nFROM employees\nWHERE employee_id BETWEEN 1 AND 5\nORDER BY employee_id;",
       "hints": [
-        "Use two aliases on the same employees table."
+        "Decide what one output row represents. Check that the result shows employee_id, employee_name, manager_name once at that level.",
+        "Inspect keys on both sides before adding the final columns. Check one match and one absence or repeat.",
+        "Use two aliases on the same employees table.",
+        "SELECT employee_id, ... AS employee_name, ... AS manager_name FROM employees LEFT JOIN ... ON ... WHERE ... ORDER BY ..."
       ],
       "validation": {
         "mode": "result"
@@ -31,7 +34,10 @@
       ],
       "starter_code": "SELECT category_id, name, parent_category_id\nFROM categories\nWHERE category_id BETWEEN 1 AND 5\nORDER BY category_id;",
       "hints": [
-        "Join categories to itself through parent_category_id."
+        "Decide what one output row represents. Check that the result shows category_id, category_name, parent_name once at that level.",
+        "Inspect keys on both sides before adding the final columns. Check one match and one absence or repeat.",
+        "Join categories to itself through parent_category_id.",
+        "SELECT category_id, ... AS category_name, ... AS parent_name FROM categories LEFT JOIN ... ON ... WHERE ... ORDER BY ..."
       ],
       "validation": {
         "mode": "result"

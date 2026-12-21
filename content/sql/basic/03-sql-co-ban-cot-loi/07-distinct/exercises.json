@@ -13,8 +13,10 @@
       ],
       "starter_code": "SELECT name\nFROM customers;",
       "hints": [
-        "DISTINCT đặt ngay sau SELECT và loại các dòng trùng nhau.",
-        "SELECT DISTINCT name ... rồi ORDER BY name."
+        "Xác định mỗi dòng kết quả đại diện điều gì. Kiểm tra name được tính đúng ở cấp đó.",
+        "Đọc trước vài dòng từ customers. Kiểm tra dữ liệu nào đi tới kết quả.",
+        "DISTINCT đặt ngay sau SELECT và loại các dòng trùng nhau. SELECT DISTINCT name ... rồi ORDER BY name.",
+        "SELECT name FROM customers ORDER BY ..."
       ],
       "validation": {
         "mode": "result"
@@ -32,8 +34,10 @@
       ],
       "starter_code": "SELECT email\nFROM customers;",
       "hints": [
-        "Lọc NULL bằng WHERE, loại trùng bằng DISTINCT.",
-        "WHERE email IS NOT NULL; nhớ ORDER BY email."
+        "Xác định mỗi dòng kết quả đại diện điều gì. Kiểm tra email được tính đúng ở cấp đó.",
+        "Đọc trước vài dòng từ customers. Thử một dòng thỏa điều kiện và một dòng ngay ngoài điều kiện.",
+        "Lọc NULL bằng WHERE, loại trùng bằng DISTINCT. WHERE email IS NOT NULL; nhớ ORDER BY email.",
+        "SELECT email FROM customers WHERE ... ORDER BY ..."
       ],
       "validation": {
         "mode": "result"
@@ -51,8 +55,10 @@
       ],
       "starter_code": "SELECT unit_price\nFROM products;",
       "hints": [
-        "DISTINCT loại các mức giá bị lặp.",
-        "ORDER BY unit_price DESC sắp từ cao xuống thấp."
+        "Xác định mỗi dòng kết quả đại diện điều gì. Kiểm tra unit_price được tính đúng ở cấp đó.",
+        "Đọc trước vài dòng từ products. Kiểm tra dữ liệu nào đi tới kết quả.",
+        "DISTINCT loại các mức giá bị lặp. ORDER BY unit_price DESC sắp từ cao xuống thấp.",
+        "SELECT unit_price FROM products ORDER BY ..."
       ],
       "validation": {
         "mode": "result"
@@ -70,8 +76,10 @@
       ],
       "starter_code": "SELECT name, email\nFROM customers;",
       "hints": [
-        "DISTINCT áp dụng cho cả cặp cột sau SELECT, không riêng một cột.",
-        "ORDER BY name ASC, email ASC NULLS LAST."
+        "Xác định mỗi dòng kết quả đại diện điều gì. Kiểm tra name, email được tính đúng ở cấp đó.",
+        "Đọc trước vài dòng từ customers. Kiểm tra dữ liệu nào đi tới kết quả.",
+        "DISTINCT áp dụng cho cả cặp cột sau SELECT, không riêng một cột. ORDER BY name ASC, email ASC NULLS LAST.",
+        "SELECT name, email FROM customers ORDER BY ..."
       ],
       "validation": {
         "mode": "result"

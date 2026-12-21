@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "sql-advanced-constraints-q1",
+      "type": "multiple_choice",
+      "prompt": "Một dòng có quantity = 2 và reserved = 3. Điều gì xảy ra?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Được chấp nhận vì cả hai số đều dương"
+        },
+        {
+          "id": "b",
+          "text": "reserved tự giảm thành 2"
+        },
+        {
+          "id": "c",
+          "text": "Bị từ chối vì số đã giữ vượt số đang có"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    }
+  ]
+}

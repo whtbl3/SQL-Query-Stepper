@@ -316,5 +316,21 @@
       "Existing rows default to USD with amount_local = amount",
       "Exchange rates support multiple types (spot, average)"
     ]
+  },
+  "fair": {
+    "columns": [
+      ["amount_local", "amount_reporting", "currency_code"],
+      ["currency_code", "currency_name"],
+      ["rate", "rate_date"]
+    ],
+    "relationships": [1],
+    "concepts": {
+      "bq1": ["invoices.currency_code", "invoices.amount_local", "invoices.invoice_date"],
+      "bq2": ["invoices.amount_reporting", "invoices.invoice_date"],
+      "bq3": ["invoices.amount_local", "invoices.amount_reporting", "invoices.currency_code"],
+      "bq4": ["invoices.amount_local", "invoices.amount_reporting", "invoices.exchange_rate_used"],
+      "bq5": ["exchange_rates.rate", "exchange_rates.rate_date"]
+    },
+    "linked": false
   }
 }

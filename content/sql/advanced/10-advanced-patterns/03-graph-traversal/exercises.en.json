@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "exercises": [
+    {
+      "id": "sql-advanced-graph-traversal-ex1",
+      "type": "multiple_choice",
+      "title": "Find minimum hops on a transfer route",
+      "prompt": "The Chalkline Store transfer network has directed edges H→A, H→B, A→B, B→C, C→H, and X→H. Start at H (0 hops). Extend a path only when the destination is absent from that path. Return one row per reachable stop, including H, with its minimum edge count. Choose the correct report.",
+      "difficulty": "medium",
+      "options": [
+        {
+          "id": "a",
+          "text": "A=1, B=2, C=3, H=0"
+        },
+        {
+          "id": "b",
+          "text": "A=1, B=1, C=2, H=0"
+        },
+        {
+          "id": "c",
+          "text": "A=1, B=1, C=2, H=0, X=1"
+        },
+        {
+          "id": "d",
+          "text": "A=1, B=1, B=2, C=2, C=3, H=0"
+        }
+      ],
+      "hints": [
+        "Start with edges going out of H. The edge X→H only goes from X to H.",
+        "B appears along H→B and H→A→B. Follow B→C on both paths, then consider C→H.",
+        "Each recursive row is one valid path. Group by destination and take the smallest hop count at the end."
+      ]
+    }
+  ]
+}

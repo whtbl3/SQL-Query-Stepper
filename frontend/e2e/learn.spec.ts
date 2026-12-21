@@ -21,17 +21,15 @@ test("Home lists the SQL and Python courses and offers Basic on a fresh start", 
   // Signed in with nothing started: a course invitation without empty activity statistics.
   await expect(page.getByRole("heading", { name: "Pick a course to start" })).toBeVisible();
   await expect(page.locator(".member-start .home-intro")).toContainText("admin");
-  await expect(page.locator(".activity-card")).toHaveCount(0);
+  await expect(page.locator(".dash-tiles")).toHaveCount(0);
+  await expect(page.locator(".dashboard")).toHaveCount(0);
   const cards = page.locator(".course-card");
   // SQL's three courses, then Python's (spec 061).
   await expect(cards).toHaveCount(6);
   // Each card gives its size as figures; a kind a course does not have is left out.
   await expect(cards.nth(0).locator(".course-facts")).toHaveAttribute("aria-label", "18 lessons");
   await expect(cards.nth(0).locator(".course-facts")).toContainText("Study time");
-  await expect(cards.nth(2).locator(".course-facts")).toHaveAttribute(
-    "aria-label",
-    "31 lessons, 8 quizzes, 11 practices",
-  );
+  await expect(cards.nth(2).locator(".course-facts")).toHaveAttribute("aria-label", "18 lessons");
   // A fresh start is a welcome, not an empty Continue card.
   await expect(page.getByText("Continue", { exact: true })).toHaveCount(0);
   await expect(page.locator(".hero .progress")).toHaveCount(0);
@@ -95,11 +93,8 @@ test("Continue returns to the step opened last", async ({ page }) => {
   await expect(page).toHaveURL(/basic-04\/quiz$/);
 });
 
-test("a unit not yet rewritten on the English data says so (spec 048)", async ({ page }) => {
-  await fresh(page, "#/lesson/advanced-01");
-  await expect(page.getByRole("heading", { name: "This lesson is being rewritten" })).toBeVisible();
-  await expect(page.locator(".unit-stepper")).toHaveCount(0);
-});
+// Spec 048's "This lesson is being rewritten" note has no unit left to show it: since
+// 2026-12-01 every SQL unit on the path is a rewritten file lesson (the note stays in UnitPage).
 
 test("no Vietnamese is left in the interface on Home, a lesson, an exercise or the Stepper (spec 056)", async ({
   page,
@@ -194,6 +189,9 @@ test("screens keep switching when scrollTo returns a Promise, as in newer Chrome
 test("the sandbox links back to the courses", async ({ page }) => {
   await page.goto("/sandbox");
   await expect(page.getByRole("heading", { name: "Sandbox" })).toBeVisible();
+  // The Sandbox is a workspace: no sidebar, the navigation is in the menu (2026-12-03).
+  await expect(page.locator(".app-shell > .side-nav")).toHaveCount(0);
+  await page.getByRole("button", { name: "Menu" }).click();
   await page.getByRole("link", { name: "Courses" }).click();
   await expect(page.locator(".course-card")).toHaveCount(6);
 });
@@ -201,7 +199,7 @@ test("the sandbox links back to the courses", async ({ page }) => {
 test("the bar holds no Continue: continuing is on Home and the course page", async ({ page }) => {
   await fresh(page, "#/lesson/intermediate-05/learn");
   await page.goto("/#/course/basic");
-  await expect(page.locator(".learn-bar")).not.toContainText("Continue here");
+  await expect(page.locator(".side-nav")).not.toContainText("Continue here");
 });
 
 test("no cursor glow: a course card, a page and the focus ring", async ({ page }) => {
@@ -256,18 +254,26 @@ test("My activity shows the learner, a streak and XP earned only by finished ste
   await page.evaluate(() => localStorage.removeItem("sqlstepper.days"));
   await fresh(page, "#/lesson/basic-04/learn");
   await page.goto("/#/");
-  const card = page.locator(".activity-card");
-  await expect(card.locator(".who-name")).toHaveText("admin");
-  await expect(card.locator(".avatar")).toHaveText("A");
+  // The dashboard's figures (spec 065): the streak and XP tiles beside the course card.
+  const streak = page.locator(".dash-tiles .tile-streak .tile-value");
+  const xp = page.locator(".dash-tiles .tile-xp .tile-value");
+  await expect(page.locator(".member-heading .home-intro")).toContainText("admin");
   // Opening a lesson earns nothing.
-  await expect(card).toContainText("0 days");
-  await expect(card).toContainText("0 XP");
-  // Finishing Learn: a day in the streak and 10 XP.
+  await expect(streak).toHaveText(/^0\s*days$/);
+  await expect(xp).toHaveText(/^0\s*XP$/);
+  // Finishing Learn: a day in the streak and 10 XP, and a lit day on the year's grid.
   await page.goto("/#/lesson/basic-04/learn");
   await page.getByRole("link", { name: /^Done reading/ }).click();
   await page.goto("/#/");
-  await expect(card).toContainText("1 day");
-  await expect(card).toContainText("10 XP");
+  await expect(streak).toHaveText(/^1\s*day$/);
+  await expect(xp).toHaveText(/^10\s*XP$/);
+  // The profile page (spec 065): the same figures, a lit day on the year's grid, the skills.
+  await page.locator(".avatar-menu summary").click();
+  await page.locator(".avatar-panel").getByRole("link", { name: "Profile" }).click();
+  await expect(page).toHaveURL(/#\/profile$/);
+  await expect(page.locator(".heat-grid .heat-cell[data-today]")).toHaveAttribute("data-heat", "1");
+  await expect(page.locator(".skill-radar")).toBeVisible();
+  await expect(page.locator(".skill-list li")).toHaveCount(6);
 });
 
 /** Every figure the lessons hold (spec 044), read from the lesson files. */

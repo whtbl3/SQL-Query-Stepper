@@ -7,7 +7,7 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 from starlette.concurrency import run_in_threadpool
 
-from sqlstepper import access, premium_api
+from sqlstepper import access, premium_api, rewards
 from sqlstepper.content_system import load_content
 from sqlstepper.exercise_grading import (
     expected_output,
@@ -48,7 +48,7 @@ def locked_lesson(request: Request, index, lesson_id: str) -> JSONResponse | Non
     return None
 
 
-async def _handle(request: Request, model, work):
+async def _handle(request: Request, model, work, credit=False):
     raw = bytearray()
     async for chunk in request.stream():
         if len(raw) + len(chunk) > 32_768:
@@ -68,6 +68,11 @@ async def _handle(request: Request, model, work):
         if refused := locked_lesson(request, index, body.lesson_id):
             return refused
         result = await run_in_threadpool(work, index, load_references(), body)
+        if credit and not body.preview and result.get("status") == "correct":
+            # Spec 065: a lesson exercise graded correct earns chalk, once.
+            result["earned"] = rewards.solved_exercise(
+                premium_api.viewer(request), "sql-exercise", f"{body.lesson_id}/{body.exercise_id}"
+            )
         return JSONResponse(result, headers={"Cache-Control": "no-store"})
     except ValidationError:
         error = GradingError("INVALID_REQUEST", "The grading request is not valid.")
@@ -92,6 +97,7 @@ async def grade(request: Request):
         lambda index, refs, body: grade_exercise(
             index, refs, body.lesson_id, body.exercise_id, body.sql, body.preview
         ),
+        credit=True,
     )
 
 

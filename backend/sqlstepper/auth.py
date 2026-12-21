@@ -128,6 +128,24 @@ def _connect() -> sqlite3.Connection:
                   at INTEGER NOT NULL
                 );
                 CREATE INDEX IF NOT EXISTS premium_failures_key ON premium_failures (key, at);
+                -- Spec 065: what a Google account earned (once per item) and spent chalk on.
+                CREATE TABLE IF NOT EXISTS reward_events (
+                  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+                  kind TEXT NOT NULL,
+                  item TEXT NOT NULL,
+                  at INTEGER NOT NULL,
+                  xp INTEGER NOT NULL,
+                  chalk INTEGER NOT NULL,
+                  PRIMARY KEY (user_id, kind, item)
+                );
+                CREATE TABLE IF NOT EXISTS reward_unlocks (
+                  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+                  item TEXT NOT NULL,
+                  what TEXT NOT NULL,
+                  cost INTEGER NOT NULL,
+                  at INTEGER NOT NULL,
+                  PRIMARY KEY (user_id, item, what)
+                );
                 """
             )
             _ready.add(path)
@@ -201,6 +219,15 @@ def google_user(sub: str, email: str | None, name: str) -> int:
         return db.execute("SELECT id FROM users WHERE google_sub = ?", (sub,)).fetchone()[0]
 
 
+def profile_of(user_id: int) -> dict | None:
+    """A Google account's name, email and first sign-in (unix seconds), for its own page."""
+    with _db() as db:
+        row = db.execute(
+            "SELECT name, email, created_at FROM users WHERE id = ?", (user_id,)
+        ).fetchone()
+    return dict(zip(("name", "email", "since"), row, strict=True)) if row else None
+
+
 def progress_of(user_id: int) -> dict[str, str]:
     with _db() as db:
         row = db.execute("SELECT data FROM progress WHERE user_id = ?", (user_id,)).fetchone()
@@ -232,4 +259,6 @@ def reset() -> None:
     with _db() as db:
         db.execute("DELETE FROM sessions")
         db.execute("DELETE FROM progress")
+        db.execute("DELETE FROM reward_events")
+        db.execute("DELETE FROM reward_unlocks")
         db.execute("DELETE FROM users")

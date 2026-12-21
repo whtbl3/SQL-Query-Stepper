@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "sql-advanced-primary-foreign-keys-q1",
+      "type": "multiple_choice",
+      "prompt": "Can two orders with distinct IDs reference the same customer under a foreign key alone?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Yes"
+        },
+        {
+          "id": "b",
+          "text": "No, customer IDs must be unique in the orders table"
+        },
+        {
+          "id": "c",
+          "text": "Only when the customer ID is NULL"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Checking your answer…"
+      }
+    }
+  ]
+}

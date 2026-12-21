@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "sql-advanced-chapter-quiz-20-q1",
+      "type": "multiple_choice",
+      "prompt": "Bảng có CHECK (price >= 0), nhưng một lệnh ghi price là NULL vẫn thành công. Cần thêm gì để luôn có giá và mọi giá đều không âm?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Thêm NOT NULL cho price và giữ CHECK hiện có."
+        },
+        {
+          "id": "b",
+          "text": "Chỉ thêm DEFAULT 0."
+        },
+        {
+          "id": "c",
+          "text": "Chỉ thêm UNIQUE cho price."
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    },
+    {
+      "id": "sql-advanced-chapter-quiz-20-q2",
+      "type": "multiple_choice",
+      "prompt": "Khách 1 và khách 2 có cùng email. Khách 1 được tạo trước và phải giữ lại. Sau khi dùng ROW_NUMBER để tìm các bản ghi thừa, điều kiện xóa nên dựa trên giá trị nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Dùng địa chỉ email chung của hai khách."
+        },
+        {
+          "id": "b",
+          "text": "Dùng mã khách 2 lấy từ kết quả, sau khi kiểm tra các bản ghi tham chiếu."
+        },
+        {
+          "id": "c",
+          "text": "Dùng ngày tạo của khách 1."
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    }
+  ]
+}

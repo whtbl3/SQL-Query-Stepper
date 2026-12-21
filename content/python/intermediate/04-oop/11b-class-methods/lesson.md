@@ -16,6 +16,10 @@ runtime_target: CPython 3.12
 
 # Instance method, classmethod và staticmethod
 
+## Điều bạn cần làm được
+
+Bạn cần chọn instance method, classmethod hay staticmethod theo dữ liệu lời gọi cần dùng và giữ constructor thay thế tương thích với subclass.
+
 ## Cùng nằm trong class, nhưng nhận gì?
 
 Method quen thuộc như `book.summary()` nhận instance qua `self`. Nó đọc hoặc thay đổi state của chính instance ấy. Python còn cho phép một method nhận **class** thay cho instance, hoặc không tự nhận cả hai. Nhìn parameter đầu tiên và decorator, bạn sẽ biết lời gọi đang làm việc ở cấp nào.
@@ -186,6 +190,32 @@ Nếu muốn giữ subclass, sửa dòng return thành `return cls(value)`. Đâ
 ## Trường hợp biên và cách chọn
 
 `from_fahrenheit` nhận `None` sẽ báo `TypeError` khi trừ `32`; nếu dữ liệu đầu vào có thể thiếu, hãy kiểm tra trước khi tính. Một staticmethod dùng hoàn toàn các argument bên ngoài có thể được viết ở cấp module nếu nó không thực sự thuộc khái niệm của class. Một classmethod thường dùng `cls` để đọc class attribute hoặc tạo instance; nếu method phải sửa state của một object cụ thể, dùng instance method. Khi `__init__` của subclass yêu cầu thêm argument, classmethod kế thừa dùng `cls(...)` cũng phải được điều chỉnh để cấp đủ argument. `cls` giữ type, nhưng không tự giải quyết mọi khác biệt về constructor.
+
+## Tạo object từ một dạng đầu vào khác
+
+```python
+class Product:
+    def __init__(self, code):
+        self.code = code
+
+    @classmethod
+    def from_text(cls, text):
+        return cls(text.strip().upper())
+
+class SpecialProduct(Product):
+    pass
+
+product = SpecialProduct.from_text(" pen ")
+print(type(product).__name__, product.code)
+```
+
+Output là `SpecialProduct PEN`. cls là class nhận lời gọi, nên constructor thay thế tạo đúng subclass. Viết Product(...) cứng trong from_text sẽ luôn tạo Product, làm mất ý nghĩa thay thế khi gọi qua class con.
+
+### Một decorator không tự giải quyết sự khác biệt constructor
+
+Ví dụ hoạt động vì subclass dùng constructor tương thích. Nếu SpecialProduct bắt buộc thêm argument, from_text kế thừa có thể không tạo được object hợp lệ. Thiết kế constructor thay thế cần nói rõ thông tin nào đủ để tạo mọi type được hỗ trợ.
+
+Instance method dùng self khi cần state riêng. Classmethod dùng cls khi cần tạo hoặc làm việc với class nhận lời gọi. Staticmethod chỉ nhận những argument được truyền tường minh; nếu function không liên quan chặt với domain của class, để ở module có thể dễ tìm và tái sử dụng hơn. Chọn theo dependency thực tế của operation, không theo mục tiêu gom tất cả functions vào class.
 
 ## Tóm tắt
 

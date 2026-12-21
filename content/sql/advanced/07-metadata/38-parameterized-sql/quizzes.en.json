@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "sql-advanced-parameterized-sql-q1",
+      "type": "multiple_choice",
+      "prompt": "What should the $1 parameter in a WHERE predicate supply?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A table name to place in FROM"
+        },
+        {
+          "id": "b",
+          "text": "A whole ordering clause"
+        },
+        {
+          "id": "c",
+          "text": "A status value"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Checking your answer…"
+      }
+    }
+  ]
+}

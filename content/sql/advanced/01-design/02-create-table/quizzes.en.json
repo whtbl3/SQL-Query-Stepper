@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "sql-advanced-create-table-q1",
+      "type": "multiple_choice",
+      "prompt": "What happens when an INSERT omits a column with DEFAULT 0?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The row is always rejected"
+        },
+        {
+          "id": "b",
+          "text": "The column becomes text"
+        },
+        {
+          "id": "c",
+          "text": "The column receives 0"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Checking your answer…"
+      }
+    }
+  ]
+}

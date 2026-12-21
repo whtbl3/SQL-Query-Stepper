@@ -31,6 +31,25 @@ describe("routes", () => {
     expect(parseRoute("", "/sandbox")).toEqual({ name: "sandbox" });
   });
 
+  it("deep-links to a tool interview question and the PySpark workbench", () => {
+    const interview = {
+      name: "system",
+      section: "tool",
+      item: "spark",
+      tab: "interview",
+      q: "trip-duration-udf",
+    } as const;
+    const practice = {
+      name: "practice",
+      area: "interviews",
+      item: "qa-trip-duration-udf",
+      engine: "pyspark",
+    } as const;
+    for (const route of [interview, practice]) {
+      expect(parseRoute(hrefOf(route).slice(1))).toEqual(route);
+    }
+  });
+
   it("writes back what it reads", () => {
     for (const hash of [
       "#/",

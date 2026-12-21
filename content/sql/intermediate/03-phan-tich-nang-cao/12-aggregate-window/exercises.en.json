@@ -13,7 +13,10 @@
       ],
       "starter_code": "SELECT product_id, unit_price\nFROM products\nWHERE product_id BETWEEN 1 AND 5\nORDER BY product_id;",
       "hints": [
-        "Use SUM OVER with a ROWS frame that starts at the beginning."
+        "Decide what one output row represents. Check that the result shows product_id, unit_price, running_total once at that level.",
+        "Mark the first and last input rows in each group before filling the window expression.",
+        "Use SUM OVER with a ROWS frame that starts at the beginning.",
+        "SELECT product_id, unit_price, ... AS running_total FROM products WHERE ... ORDER BY ..."
       ],
       "validation": {
         "mode": "result"
@@ -31,7 +34,10 @@
       ],
       "starter_code": "SELECT product_id, unit_price\nFROM products\nWHERE product_id BETWEEN 1 AND 5\nORDER BY product_id;",
       "hints": [
-        "AVG OVER with ROWS BETWEEN 2 PRECEDING AND CURRENT ROW."
+        "Decide what one output row represents. Check that the result shows product_id, moving_avg once at that level.",
+        "Mark the first and last input rows in each group before filling the window expression.",
+        "AVG OVER with ROWS BETWEEN 2 PRECEDING AND CURRENT ROW.",
+        "SELECT product_id, ... AS moving_avg FROM products WHERE ... ORDER BY ..."
       ],
       "validation": {
         "mode": "result"

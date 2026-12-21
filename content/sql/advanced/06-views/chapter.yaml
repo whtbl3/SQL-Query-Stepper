@@ -1,0 +1,13 @@
+schema_version: 1
+id: sql-advanced-chapter-views
+title: Views và giao diện dữ liệu
+description: Tái sử dụng truy vấn và giới hạn của view.
+title_en: "Views and data interfaces"
+description_en: "Reuse query definitions and understand where views can be updated."
+order: 6
+lessons:
+- 32-create-view
+- 33-view-contracts
+- 34-chapter-quiz
+- 35-chapter-lab
+prerequisites: []

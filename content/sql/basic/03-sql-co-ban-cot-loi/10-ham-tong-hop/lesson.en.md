@@ -21,7 +21,7 @@ FROM customers;
 
 `COUNT(*)` counts the rows in the table. `AS total_customers` names the result column.
 
-The difference from `SELECT customer_id, name` is that we no longer see each customer; the result has a single row holding the number of customers.
+Each input row represents a customer. Without `GROUP BY`, PostgreSQL treats all the rows that reach the aggregate as one group. Here the result is a single row holding the number of customers.
 
 To count products instead of customers, just change the table:
 
@@ -41,6 +41,12 @@ FROM products;
 | 4 | Customer 4 | customer4@example.test |
 
 These three rows are three customers, but only one of them has an email value.
+
+Mark the rows for each count before running the query. Customers 1 and 2 have records with missing emails.
+
+![COUNT(*) marks IDs 1, 2 and 4. COUNT(email) marks only ID 4.](/images/lessons/sql-count-rows-values.svg)
+
+The first count includes every record. The second adds a mark only where email has a value. The columns total 3 and 1.
 
 Write a query that shows the difference:
 
@@ -63,17 +69,35 @@ So to count every customer, use `COUNT(*)`. To count the rows that have given an
 
 ### COUNT(DISTINCT column)
 
-You learned `DISTINCT` in Lesson 07. You can combine it with `COUNT` to count values without repeats:
+Keep customers 1, 2 and 4. `COUNT(name)` counts all three names, including both copies of `Alex Rivers`. `COUNT(DISTINCT name)` counts each different non-NULL name once. Predict both counts, then work out how many different non-NULL emails these three customers have.
 
 ```sql runnable
-SELECT COUNT(DISTINCT name) AS distinct_names
+SELECT COUNT(name) AS names_present,
+       COUNT(DISTINCT name) AS distinct_names,
+       COUNT(DISTINCT email) AS distinct_emails
 FROM customers
 WHERE customer_id IN (1, 2, 4);
 ```
 
-The result is `2`, because these three customers have two different names: `Alex Rivers` and `Customer 4`.
+| names_present | distinct_names | distinct_emails |
+| ---: | ---: | ---: |
+| 3 | 2 | 1 |
 
-That is the number of **different names**, not the number of customers. Two customers can still share a name.
+The three names reduce to two different values, `Alex Rivers` and `Customer 4`. For email, customers 1 and 2 have `NULL` and customer 4 supplies the only value, so `COUNT(DISTINCT email)` gives 1. Run `SELECT DISTINCT email` on those same three customers and count the rows it displays:
+
+```sql runnable
+SELECT DISTINCT email
+FROM customers
+WHERE customer_id IN (1, 2, 4)
+ORDER BY email NULLS LAST;
+```
+
+| email |
+| --- |
+| customer4@example.test |
+| NULL |
+
+`SELECT DISTINCT` combines the two `NULL` emails into one displayed row. `COUNT(DISTINCT email)` counts only the present value, so it returns 1 even though the distinct list has two rows.
 
 ## 3. SUM — Adding up
 
@@ -124,7 +148,7 @@ The result:
 
 Because `225 / 6 = 37.50`.
 
-`AVG` ignores NULL values when averaging. It does not replace NULL with 0. In Chalkline Store, `products.unit_price` must have a value, so we meet no NULL in this column; the rule of ignoring NULL still matters a lot when you study other tables.
+All six prices contribute to the average because `products.unit_price` requires a value. We will use sample scores below to see what `AVG` does when some values are missing.
 
 ## 5. MIN and MAX — The smallest and largest values
 
@@ -145,16 +169,21 @@ The result:
 
 `MIN` takes the smallest value and `MAX` the largest. But `MIN(unit_price)` only returns **the price**; it does not return the ID of the product with that price.
 
-To see **one** cheapest product with its ID, you can use:
+To get **one lowest-priced product row** from the same six products, sort by price in ascending order and keep the first row.
 
 ```sql runnable
 SELECT product_id, unit_price
 FROM products
+WHERE product_id BETWEEN 1 AND 6
 ORDER BY unit_price ASC, product_id ASC
 LIMIT 1;
 ```
 
-This query picks one row. If several products share the lowest price, only one appears because of `LIMIT 1`.
+| product_id | unit_price |
+| ---: | ---: |
+| 5 | 10.00 |
+
+If products tie at the lowest price, `product_id ASC` puts the one with the smallest ID first. `LIMIT 1` then keeps that product’s row.
 
 ## 6. WHERE changes which rows are calculated
 
@@ -176,32 +205,57 @@ Among the first six products, only three prices remain: `75`, `40` and `50`.
 
 `WHERE` picks the matching rows **before** PostgreSQL calculates `COUNT` and `AVG`. So changing the WHERE condition changes the aggregate result.
 
-## 7. What if there are no rows to calculate?
+## 7. Which values contribute to a total or average?
 
-Chalkline Store does not allow negative product prices. Try:
+A score report has three records, with scores of 10, 20 and `NULL`. The third record has yet to be graded. `SUM`, `AVG`, `MIN` and `MAX` skip its missing score. The two known scores give a sum of 30, an average of `30 / 2 = 15`, a minimum of 10 and a maximum of 20.
+
+What happens if the reporting rule says an ungraded score should count as zero? `COALESCE(score, 0)` converts the missing score to 0 before `AVG` reads it. Compare the two averages on the same three records.
 
 ```sql runnable
-SELECT COUNT(*) AS product_count,
-       SUM(unit_price) AS total_listed_price
-FROM products
-WHERE unit_price < 0;
+SELECT SUM(score) AS total_score,
+       AVG(score) AS average_score,
+       MIN(score) AS lowest_score,
+       MAX(score) AS highest_score,
+       AVG(COALESCE(score, 0)) AS average_with_zero
+FROM (VALUES (10), (20), (NULL)) AS sample(score);
 ```
 
-The result:
+| total_score | average_score | lowest_score | highest_score | average_with_zero |
+| ---: | ---: | ---: | ---: | ---: |
+| 30 | 15 | 10 | 20 | 10 |
 
-| product_count | total_listed_price |
-| ---: | --- |
-| 0 | NULL |
+The sum of the scores stays 30, and the denominator goes from two to three. This gives `30 / 3 = 10`. Use the replacement before `AVG` when the report defines missing scores as zero.
 
-`COUNT(*)` returns `0` because no row meets the condition. `SUM` returns NULL because there is no value to add up. In the same way, `AVG`, `MIN` and `MAX` return NULL when there is no non-NULL value to process.
+### Compare no rows, a missing value, and a recorded zero
 
-If a report really should show 0 instead of a NULL total, we can write `COALESCE(SUM(unit_price), 0)`. Use it only when 0 says correctly what you want to report.
+Use two test records, holding `NULL` and 0, to isolate three inputs. `WHERE FALSE` keeps neither record. Run the query, then change only its last line to `WHERE x IS NULL;` for the missing value and `WHERE x = 0;` for the recorded zero. Which test will give a positive `row_count` and zero `value_count`?
+
+```sql runnable
+SELECT COUNT(*) AS row_count,
+       COUNT(x) AS value_count,
+       SUM(x) AS total,
+       AVG(x) AS average
+FROM (VALUES (NULL), (0)) AS sample(x)
+WHERE FALSE;
+```
+
+| Filter | Input | row_count | value_count | total | average |
+| --- | --- | ---: | ---: | ---: | ---: |
+| `WHERE FALSE` | `[]` | 0 | 0 | NULL | NULL |
+| `WHERE x IS NULL` | `[NULL]` | 1 | 0 | NULL | NULL |
+| `WHERE x = 0` | `[0]` | 1 | 1 | 0 | 0 |
+
+Each run of this aggregate query without `GROUP BY` produces one result row. With `WHERE x IS NULL`, there is a record to count but no known value to sum or average. With `WHERE x = 0`, the recorded zero counts as a value and participates in both calculations.
+
+If a report uses zero to display a missing total, write `COALESCE(SUM(x), 0)`. That applies a display rule after the sum and makes the first two totals look like the third.
 
 ## 8. What about counting per customer?
 
 `SELECT COUNT(*) FROM orders;` gives you the total number of orders. But to know **how many orders each customer has**, one total is not enough.
 
 We need to split the orders into groups by `customer_id`, then count each group. That is the subject of the next lesson.
+
+Three orders have customer IDs 1, 1, and 2. `COUNT(*)` over the whole set gives 3. With `GROUP BY` `customer_id`, customer 1 gets 2 and customer 2 gets 1. Decide whether the result needs one row for the store or one row per customer before adding `GROUP BY`.
 
 ## Summary
 

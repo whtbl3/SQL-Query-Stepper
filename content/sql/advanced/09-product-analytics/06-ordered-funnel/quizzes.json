@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "sql-advanced-ordered-funnel-q1",
+      "type": "multiple_choice",
+      "prompt": "Nếu bỏ điều kiện pay xảy ra sau cart, số người hoàn thành tăng thành bao nhiêu?",
+      "options": [
+        {
+          "id": "a",
+          "text": "3."
+        },
+        {
+          "id": "b",
+          "text": "2."
+        },
+        {
+          "id": "c",
+          "text": "1."
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      },
+      "hints": [
+        "So mốc pay phút 3 của B với cart phút 5 và tìm người còn lại có pay."
+      ]
+    }
+  ]
+}

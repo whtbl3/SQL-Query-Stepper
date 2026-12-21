@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="176" viewBox="0 0 600 176" role="img" aria-labelledby="title desc">
+  <title id="title">payments × calendar</title>
+  <desc id="desc">On January 2, bank transfer has no payment and card has payments 701 and 702. On January 3, bank transfer has payment 703 and card has no payment.</desc>
+  <style>
+    :root { --surface:#fcf9f0; --secondary:#efe8d6; --line:#e0d6bd; --text:#292519; --muted:#5d5642; }
+    @media (prefers-color-scheme: dark) {
+      :root { --surface:#264149; --secondary:#2e4c55; --line:#3b5f69; --text:#ecf2f1; --muted:#cfdcdc; }
+    }
+    text { font:21px ui-monospace,Consolas,monospace; fill:var(--text); dominant-baseline:middle; }
+    .head { fill:var(--muted); font-size:19px; }
+    .surface { fill:var(--surface); stroke:var(--line); }
+    .missing { fill:var(--secondary); }
+    .rule { fill:none; stroke:var(--line); }
+  </style>
+  <rect class="surface" x="1" y="1" width="598" height="174" rx="10" />
+  <rect class="missing" x="213" y="59" width="186" height="56" />
+  <rect class="missing" x="400" y="116" width="198" height="57" rx="5" />
+  <path class="rule" d="M1 58h598m0 57H1 M213 1v174 M400 1v174" />
+  <text class="head" x="20" y="30">method</text>
+  <text class="head" x="306" y="30" text-anchor="middle">2025-01-02</text>
+  <text class="head" x="499" y="30" text-anchor="middle">2025-01-03</text>
+  <text x="20" y="87">bank_transfer</text>
+  <text x="20" y="145">card</text>
+  <text x="306" y="87" text-anchor="middle">∅</text>
+  <text x="499" y="87" text-anchor="middle">703</text>
+  <text x="306" y="145" text-anchor="middle">701 · 702</text>
+  <text x="499" y="145" text-anchor="middle">∅</text>
+</svg>

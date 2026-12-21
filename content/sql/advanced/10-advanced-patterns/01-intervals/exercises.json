@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "exercises": [
+    {
+      "id": "sql-advanced-intervals-ex1",
+      "type": "sql_read_only",
+      "title": "Tính số giờ cần giữ chỗ ở từng cửa hàng",
+      "instructions": "Chalkline Store ghi mỗi lượt giữ cùng một khu bốc hàng bằng một dòng [start_hour, end_hour). Các khoảng chồng nhau hoặc chạm đầu mút thuộc cùng nhóm. Mỗi dòng kết quả là một nhóm theo cửa hàng. Trả store_id, start_hour, end_hour, duration_hours (end_hour − start_hour) và reservation_count. Sắp theo store_id, start_hour.",
+      "difficulty": "hard",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [],
+      "starter_code": "WITH reservations(reservation_id, store_id, start_hour, end_hour) AS (\n    VALUES (1, 1, 1, 8), (2, 1, 2, 3), (3, 1, 7, 9),\n           (4, 1, 9, 11), (5, 1, 13, 14), (6, 2, 1, 2), (7, 2, 3, 4)\n)\nSELECT * FROM reservations ORDER BY store_id, start_hour, reservation_id;\n",
+      "validation": {
+        "mode": "result"
+      },
+      "hints": [
+        "Sắp các khoảng riêng theo cửa hàng. Dòng hiện tại cần biết mút phải xa nhất của tất cả dòng đứng trước.",
+        "Ở cửa hàng 1, [2,3) nằm gọn trong [1,8). Khi xét [7,9), phải so 7 với 8. Nếu chỉ nhìn khoảng ngay trước, bạn sẽ so với 3.",
+        "Dùng MAX(end_hour) OVER với PARTITION BY store_id và ROWS BETWEEN UNBOUNDED PRECEDING AND 1 PRECEDING. Khoảng bắt đầu đúng ở mút phải cũ vẫn nối vào nhóm.",
+        "Tạo cờ 1 cho dòng mở nhóm rồi cộng dồn cờ trong từng cửa hàng. Gom theo store_id và mã nhóm để lấy MIN, MAX và COUNT."
+      ]
+    }
+  ]
+}

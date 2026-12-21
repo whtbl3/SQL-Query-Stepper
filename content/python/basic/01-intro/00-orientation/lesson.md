@@ -22,6 +22,10 @@ Lúc ấy đã có C, C++ và nhiều ngôn ngữ lập trình khác. Về sau c
 
 Trước khi viết một chương trình, hãy xem Python hiểu những value ta viết ra như thế nào.
 
+## Điều bạn cần làm được
+
+Bạn cần nhận ra đầu vào, bước xử lý và đầu ra của một chương trình nhỏ; biết cách học bằng dự đoán rồi đối chiếu khi chạy.
+
 ## Object và type
 
 Nhìn vào hai value này:
@@ -160,6 +164,22 @@ Khi Python mở một file, nó trả về một **file object** để chương 
 | `bool` | `True` | Chỉ có `True` và `False` |
 | `NoneType` | `None` | Biểu thị không có value |
 | File object | Được trả về khi mở file | Dùng để làm việc với file đang mở |
+
+## Học bằng một vòng dự đoán, chạy và giải thích
+
+Hãy bắt đầu với một yêu cầu nhỏ: cửa hàng bán hai món, mỗi món giá 15. Chương trình cần tính số tiền và hiển thị kết quả.
+
+```python
+print(2 * 15)
+```
+
+Output là `30`. Hai số là dữ liệu đầu vào đang được viết trực tiếp trong source; dấu nhân là bước xử lý; print tạo đầu ra. Nếu đổi 2 thành 3, bạn nên dự đoán 45 trước khi bấm chạy. Sau đó giải thích thay đổi nào trong code làm kết quả đổi.
+
+### Đọc hiểu khác với nhớ mặt ví dụ
+
+Khi một ví dụ đã chạy, hãy thay đúng một yếu tố: số lượng, giá hoặc operation. Thay nhiều thứ cùng lúc khiến bạn khó biết nguyên nhân nếu output khác dự đoán. Khi có lỗi, giữ lại thông báo và xem dòng nào gây lỗi; đừng xóa cả chương trình để thử một phiên bản khác không liên quan.
+
+Bạn chưa cần viết chương trình bán hàng đầy đủ. Mục tiêu ban đầu là theo được dữ liệu qua từng biểu thức và giải thích một kết quả nhỏ. Các bài sau lần lượt thêm names, collections, điều kiện, vòng lặp và functions để mở rộng đúng mô hình đầu vào–xử lý–đầu ra này.
 
 ## Điều cần nhớ trước khi viết nhiều code
 

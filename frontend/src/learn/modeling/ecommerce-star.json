@@ -356,5 +356,21 @@
       "Includes brand in the product dimension",
       "Customer dimension includes geographic hierarchy (city, state, country)"
     ]
+  },
+  "fair": {
+    "columns": [
+      ["quantity", "total_amount"],
+      ["name", "email"],
+      ["category", "price"],
+      ["day_of_week", "month", "quarter", "year"]
+    ],
+    "relationships": [0, 1, 2],
+    "concepts": {
+      "bq1": ["fact_orders.total_amount", "dim_products.category", "dim_dates.month"],
+      "bq2": ["fact_orders.total_amount", "dim_customers.customer_id"],
+      "bq3": ["fact_orders.total_amount", "dim_dates.day_of_week"],
+      "bq4": ["fact_orders.total_amount", "dim_dates.quarter", "dim_dates.year"]
+    },
+    "linked": true
   }
 }

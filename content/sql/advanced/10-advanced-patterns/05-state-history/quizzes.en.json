@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "sql-advanced-state-history-q1",
+      "type": "multiple_choice",
+      "prompt": "A has two bronze periods. What keeps them separate?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Keep only the latest date per tier."
+        },
+        {
+          "id": "b",
+          "text": "Use LAG to find every change and keep each interval start."
+        },
+        {
+          "id": "c",
+          "text": "Group by tier and take its earliest and latest date."
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Checking your answer…"
+      },
+      "hints": [
+        "Read the state on the day before the second bronze begins."
+      ]
+    }
+  ]
+}

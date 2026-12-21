@@ -1,0 +1,90 @@
+id: qa-resort-cancellations
+difficulty: Medium
+minutes: 20
+topic: Aggregation
+tables:
+- bookings
+ordered: false
+title:
+  vi: Tỷ lệ hủy theo nhóm đặt phòng
+  en: Tỷ lệ hủy theo nhóm đặt phòng
+prompt:
+  vi: Mỗi dòng là một lượt đặt và trạng thái tại ngày chốt. Với các lượt đặt từ đầu tháng 1 đến hết tháng 3/2025,
+    tính tỷ lệ đã hủy trên toàn bộ lượt đặt của từng resort (0 đến 1). Chỉ lấy resort có lượt đặt trong kỳ. Không
+    làm tròn.
+  en: Mỗi dòng là một lượt đặt và trạng thái tại ngày chốt. Với các lượt đặt từ đầu tháng 1 đến hết tháng 3/2025,
+    tính tỷ lệ đã hủy trên toàn bộ lượt đặt của từng resort (0 đến 1). Chỉ lấy resort có lượt đặt trong kỳ. Không
+    làm tròn.
+brief:
+  vi:
+    goal:
+    - Mỗi dòng là một lượt đặt và trạng thái tại ngày chốt. Với các lượt đặt từ đầu tháng 1 đến hết tháng 3/2025,
+      tính tỷ lệ đã hủy trên toàn bộ lượt đặt của từng resort (0 đến 1). Chỉ lấy resort có lượt đặt trong kỳ. Không
+      làm tròn.
+    returns: &id001
+    - column: resort_id
+      description: Khu nghỉ dưỡng
+    - column: cancel_rate
+      description: Tỷ lệ hủy gộp
+    rules:
+    - Thứ tự dòng có thể tùy ý. Tên và thứ tự cột phải đúng như mô tả.
+  en:
+    goal:
+    - Mỗi dòng là một lượt đặt và trạng thái tại ngày chốt. Với các lượt đặt từ đầu tháng 1 đến hết tháng 3/2025,
+      tính tỷ lệ đã hủy trên toàn bộ lượt đặt của từng resort (0 đến 1). Chỉ lấy resort có lượt đặt trong kỳ. Không
+      làm tròn.
+    returns: *id001
+    rules:
+    - Any row order. Thứ tự dòng có thể tùy ý. Tên và thứ tự cột phải đúng như mô tả.
+data:
+  bookings:
+    columns: &id004
+    - - resort_id
+      - INTEGER
+    - - booked_on
+      - DATE
+    - - status
+      - VARCHAR
+    rows:
+    - - 1
+      - '2025-01-02'
+      - cancelled
+    - - 1
+      - '2025-02-19'
+      - booked
+    - - 1
+      - '2025-02-20'
+      - booked
+    - - 2
+      - '2025-03-31'
+      - booked
+    - - 2
+      - '2025-04-01'
+      - cancelled
+solution: |-
+  SELECT resort_id, AVG(CASE WHEN status = 'cancelled' THEN 1.0 ELSE 0.0 END) AS cancel_rate
+  FROM bookings WHERE booked_on >= '2025-01-01' AND booked_on < '2025-04-01' GROUP BY resort_id
+hints:
+  vi: &id002
+  - Cần phân biệt hai chỉ số.
+  en: *id002
+explanation:
+  vi: &id003
+  - Cần phân biệt hai chỉ số. Số lượt hủy trung bình mỗi tháng bằng tổng lượt hủy trong ba tháng chia 3, kể cả tháng
+    có 0 lượt hủy. Với tỷ lệ hủy theo nhóm đặt phòng, dùng số lượt đặt trong kỳ đã hủy tính đến ngày chốt, chia
+    tổng lượt đặt trong cùng kỳ.
+  - Ví dụ ba tháng có 10/100, 2/10 và 0/10 lượt hủy. Trung bình có 4 lượt hủy mỗi tháng. Tỷ lệ gộp là 12/120 = 10%.
+    Khi mẫu số bằng 0, trả NULL và ghi rõ kỳ chưa có lượt đặt.
+  en: *id003
+tests:
+- name: all cancelled
+  data:
+    bookings:
+      columns: *id004
+      rows:
+      - - 3
+        - '2025-01-01'
+        - cancelled
+      - - 4
+        - '2024-12-31'
+        - booked

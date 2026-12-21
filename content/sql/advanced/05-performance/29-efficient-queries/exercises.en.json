@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "exercises": [
+    {
+      "id": "sql-advanced-efficient-queries-ex1",
+      "type": "sql_read_only",
+      "title": "Find customers with a completed order",
+      "instructions": "Return `customer_id` once per customer with at least one completed order. Sort ascending.",
+      "difficulty": "medium",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [],
+      "starter_code": "WITH customers(customer_id) AS (\n    VALUES (1), \n           (2), \n           (3), \n           (4)\n), orders(customer_id,status) AS (VALUES (1,'completed'),(1,'completed'),(2,'placed'),(4,'completed'))\nSELECT c.customer_id FROM customers c ORDER BY c.customer_id;",
+      "validation": {
+        "mode": "result"
+      },
+      "hints": [
+        "The output needs one existence decision per customer rather than each order.",
+        "Customer 1 has two qualifying orders but yields one row. Customer 2’s only order is placed and does not qualify.",
+        "Use EXISTS with the customer key and completed status. Check that the order refers to the current outer customer.",
+        "SELECT c.customer_id FROM customers c WHERE EXISTS (SELECT 1 FROM (...) o WHERE ...) ORDER BY ..."
+      ]
+    }
+  ]
+}

@@ -16,6 +16,10 @@ runtime_target: CPython 3.12
 
 # Instance attribute và class attribute
 
+## Điều bạn cần làm được
+
+Bạn cần xác định dữ liệu dùng chung ở class và dữ liệu riêng ở instance, đặc biệt khi value là list hoặc dict mutable.
+
 ## Dữ liệu nằm ở đâu?
 
 Ở bài trước, `self.price` được tạo trong `__init__`. Mỗi instance giữ `price` của riêng mình. Đó là **instance attribute**. Nếu viết một attribute ngay trong thân class, attribute ấy thuộc về **class**. Các instance có thể đọc nó qua tên của mình, nhưng giá trị ban đầu chỉ được đặt ở một nơi.
@@ -71,6 +75,12 @@ Một thuộc tính mô tả trạng thái riêng đi vào instance. Một giá 
 ## Attribute lookup có hai nơi thường gặp
 
 Khi đọc `item.category`, Python xem instance trước rồi mới tìm trên class. Class attribute là một default chung để các instance có thể nhìn thấy. Nếu instance chưa có attribute cùng tên, đọc qua instance vẫn trả value trên class; điều đó không chứng minh value được lưu riêng trên instance. `Item.category` nói rõ bạn đang đọc từ class. Khi gán `item.category = "Special"`, phép gán thông thường tạo instance attribute mới che class attribute; nó không sửa `Item.category`. Còn `Item.category = "General"` thay value chung mà các instance chưa che vẫn nhìn thấy.
+
+Hình chụp trạng thái logic sau khi first.prefix = "VIP". Đường nét đứt biểu diễn việc tìm tiếp trên class khi instance chưa giữ attribute ấy.
+
+![first có prefix VIP riêng; second dùng prefix MEM của Badge vì không có attribute riêng.](/images/lessons/python-class-attributes.svg)
+
+Không có mũi tên từ first lên prefix của class ở kết quả đọc này, vì first đã che nó bằng value riêng. Badge.prefix vẫn là MEM và second vẫn dùng được value chung. Hãy phân biệt phép gán attribute lên instance với việc sửa một list mutable được tìm thấy trên class.
 
 Có thể kiểm tra nơi lưu bằng `item.__dict__` cho instance thông thường và `Item.__dict__` cho class, nhưng đừng dựa vào việc mọi object đều có `__dict__`: class dùng `__slots__` có quy tắc lưu khác. Ý chính không phải thuộc cấu trúc nội bộ, mà là phân biệt nơi phép gán đi tới. Nếu hai instance cùng đọc `category` ban đầu, rồi một instance gán value khác, instance còn lại vẫn đọc class attribute. Nếu sau đó class đổi value chung, instance đã che vẫn giữ value riêng của nó. Đây là kết quả trực tiếp của thứ tự lookup.
 
@@ -180,6 +190,30 @@ Sửa bằng cách đặt `self.name` trong `__init__` trước khi dùng. Class
 ## Trường hợp biên và quyết định thiết kế
 
 Một class attribute là string hay integer thường được dùng như default chung vì các value ấy immutable. Khi cần đổi default cho các instance tạo sau, gán trên class; các instance hiện có chưa che name đó cũng sẽ nhìn thấy value mới. Nếu điều bạn muốn là “đóng băng default lúc tạo”, hãy sao chép value vào `self.prefix` trong `__init__` thay vì chỉ đọc từ class. Với `None`, bạn vẫn phải quyết định `None` là một default hợp lệ hay tín hiệu thiếu dữ liệu. Nếu class attribute là list, dict hoặc set, việc sửa tại chỗ tác động tới mọi instance còn đọc cùng object; chỉ đặt collection ở class khi chia sẻ ấy thật sự là chủ ý.
+
+## Một giỏ hàng cho mỗi khách hay một list cho cả class?
+
+```python
+class Cart:
+    currency = "USD"
+
+    def __init__(self):
+        self.items = []
+
+first = Cart()
+second = Cart()
+first.items.append("pen")
+print(second.items)
+print(first.currency, second.currency)
+```
+
+Output là `[]` và `USD USD`. currency là thông tin dùng chung qua class; items được tạo mới trong mỗi lần __init__. Nếu đặt items = [] ở thân class, hai cart chưa có attribute riêng có thể đọc cùng một list và nhìn thấy món của nhau.
+
+### Đọc qua instance và gán trên instance không đối xứng
+
+Đọc first.currency có thể tìm thấy attribute của class. Gán first.currency = "EUR" thường tạo attribute ở instance first, che giá trị class khi đọc qua first; nó không đổi currency của second. Nhưng first.items.append(...) là sửa object list đã tìm thấy, không phải gán lại một attribute.
+
+Hãy phân biệt hai hành động “gán attribute” và “sửa object được attribute tham chiếu”. Nhiều lỗi state dùng chung xuất hiện vì hai hành động có source gần giống nhau nhưng tác động ở vị trí khác nhau. Vẽ nơi lưu attribute ở class và từng instance sẽ làm sự khác biệt rõ hơn.
 
 ## Tóm tắt
 

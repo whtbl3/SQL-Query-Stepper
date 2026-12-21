@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "sql-advanced-efficient-queries-q1",
+      "type": "multiple_choice",
+      "prompt": "Một khách có ba đơn khớp điều kiện EXISTS. Câu SELECT trên bảng khách đưa khách đó ra bao nhiêu lần?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Ba lần"
+        },
+        {
+          "id": "b",
+          "text": "Không lần nào"
+        },
+        {
+          "id": "c",
+          "text": "Một lần"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    }
+  ]
+}

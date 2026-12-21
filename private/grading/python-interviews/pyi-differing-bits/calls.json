@@ -1,0 +1,15 @@
+{
+ "name": "differing_bits",
+ "params": [
+  "left",
+  "right"
+ ],
+ "results": [
+  "2",
+  "1",
+  "0",
+  "8",
+  "2",
+  "15"
+ ]
+}

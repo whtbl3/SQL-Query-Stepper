@@ -13,7 +13,10 @@
       ],
       "starter_code": "SELECT product_id, name, unit_price\nFROM products\nORDER BY product_id;",
       "hints": [
-        "Giữ SELECT; bổ sung điều kiện unit_price >= 50."
+        "Xác định mỗi dòng kết quả đại diện điều gì. Kiểm tra product_id, name, unit_price được tính đúng ở cấp đó.",
+        "Đọc trước vài dòng từ products. Thử một dòng thỏa điều kiện và một dòng ngay ngoài điều kiện.",
+        "Giữ SELECT; bổ sung điều kiện unit_price >= 50.",
+        "SELECT product_id, name, unit_price FROM products WHERE ... ORDER BY ..."
       ],
       "validation": {
         "mode": "result"
@@ -32,7 +35,10 @@
       ],
       "starter_code": "SELECT order_id, customer_id\nFROM orders\nWHERE order_id BETWEEN 1 AND 3\nORDER BY order_id;",
       "hints": [
-        "Sửa tính đúng của JOIN trước khi phân tích hiệu năng."
+        "Xác định mỗi dòng kết quả đại diện điều gì. Kiểm tra order_id, customer_name được tính đúng ở cấp đó.",
+        "Xem khóa ở hai phía trước khi thêm cột cuối. Kiểm tra một dòng khớp và một dòng không khớp hoặc bị lặp.",
+        "Sửa tính đúng của JOIN trước khi phân tích hiệu năng.",
+        "SELECT order_id, ... AS customer_name FROM orders JOIN ... ON ... WHERE ... ORDER BY ..."
       ],
       "validation": {
         "mode": "result"

@@ -14,7 +14,10 @@
       ],
       "starter_code": "SELECT order_id, customer_id\nFROM orders\nWHERE order_id BETWEEN 1 AND 3\nORDER BY order_id;",
       "hints": [
-        "Use the customer_id key in ON to join the tables."
+        "Decide what one output row represents. Check that the result shows order_id, customer_id, customer_name once at that level.",
+        "Inspect keys on both sides before adding the final columns. Check one match and one absence or repeat.",
+        "Use the customer_id key in ON to join the tables.",
+        "SELECT order_id, customer_id, ... AS customer_name FROM orders INNER JOIN ... ON ... WHERE ... ORDER BY ..."
       ],
       "validation": {
         "mode": "result"
@@ -33,7 +36,10 @@
       ],
       "starter_code": "SELECT order_id, status\nFROM orders\nWHERE order_id BETWEEN 1 AND 5\nORDER BY order_id;",
       "hints": [
-        "Put the join condition in ON, and filter completed with WHERE."
+        "Decide what one output row represents. Check that the result shows order_id, customer_name once at that level.",
+        "Inspect keys on both sides before adding the final columns. Check one match and one absence or repeat.",
+        "Put the join condition in ON, and filter completed with WHERE.",
+        "SELECT order_id, ... AS customer_name FROM orders JOIN ... ON ... WHERE ... ORDER BY ..."
       ],
       "validation": {
         "mode": "result"

@@ -12,7 +12,8 @@ test("Signed out: a Premium problem and exercise show the gate; the library mark
   page,
 }) => {
   await page.goto("/#/practice/interviews");
-  const row = page.locator(".iv-rows li", { hasText: "Top two pay bands per department" });
+  await page.getByRole("searchbox").fill("pay bands");
+  const row = page.locator(".iv-rows tr", { hasText: "Top two pay bands per department" });
   await expect(row.locator(".pm-lock")).toHaveText("Premium");
   await page.goto("/#/practice/interviews/department-top-two");
   await expect(

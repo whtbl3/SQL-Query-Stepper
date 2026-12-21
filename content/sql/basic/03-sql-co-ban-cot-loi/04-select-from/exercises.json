@@ -13,8 +13,10 @@
       ],
       "starter_code": "SELECT customer_id\nFROM customers;",
       "hints": [
-        "Sau SELECT, các cột cách nhau bằng dấu phẩy.",
-        "Câu lệnh mẫu mới có customer_id. Thêm tiếp một cột nữa: SELECT customer_id, ..."
+        "Xác định mỗi dòng kết quả đại diện điều gì. Kiểm tra customer_id, name được tính đúng ở cấp đó.",
+        "Đọc trước vài dòng từ customers. Kiểm tra dữ liệu nào đi tới kết quả.",
+        "Sau SELECT, các cột cách nhau bằng dấu phẩy. Câu lệnh mẫu mới có customer_id. Thêm tiếp một cột nữa: SELECT customer_id, ...",
+        "SELECT customer_id, name FROM customers"
       ],
       "validation": {
         "mode": "result"
@@ -32,8 +34,10 @@
       ],
       "starter_code": "SELECT product_id\nFROM products;",
       "hints": [
-        "Cột giá của products tên là unit_price (không phải price).",
-        "Thêm unit_price sau product_id, ngăn cách bằng dấu phẩy."
+        "Xác định mỗi dòng kết quả đại diện điều gì. Kiểm tra product_id, unit_price được tính đúng ở cấp đó.",
+        "Đọc trước vài dòng từ products. Kiểm tra dữ liệu nào đi tới kết quả.",
+        "Cột giá của products tên là unit_price (không phải price). Thêm unit_price sau product_id, ngăn cách bằng dấu phẩy.",
+        "SELECT product_id, unit_price FROM products"
       ],
       "validation": {
         "mode": "result"
@@ -51,8 +55,10 @@
       ],
       "starter_code": "SELECT product_id, unit_price\nFROM products;",
       "hints": [
-        "AS đổi tên hiển thị của một cột trong kết quả, không đổi cột gốc.",
-        "Viết AS và tên mới ngay sau tên cột: unit_price AS ..."
+        "Xác định mỗi dòng kết quả đại diện điều gì. Kiểm tra product_id, listed_price được tính đúng ở cấp đó.",
+        "Đọc trước vài dòng từ products. Kiểm tra dữ liệu nào đi tới kết quả.",
+        "AS đổi tên hiển thị của một cột trong kết quả, không đổi cột gốc. Viết AS và tên mới ngay sau tên cột: unit_price AS ...",
+        "SELECT product_id, ... AS listed_price FROM products"
       ],
       "validation": {
         "mode": "result"
@@ -70,8 +76,10 @@
       ],
       "starter_code": "SELECT name\nFROM stores;",
       "hints": [
-        "Có một ký hiệu đại diện cho “mọi cột” sau SELECT.",
-        "Thay danh sách cột bằng dấu *."
+        "Xác định mỗi dòng kết quả đại diện điều gì. Kiểm tra store_id, store_code, name, city, opened_on, is_active được tính đúng ở cấp đó.",
+        "Đọc trước vài dòng từ stores. Kiểm tra dữ liệu nào đi tới kết quả.",
+        "Có một ký hiệu đại diện cho “mọi cột” sau SELECT. Thay danh sách cột bằng dấu *.",
+        "SELECT ... AS store_id FROM stores"
       ],
       "validation": {
         "mode": "result"

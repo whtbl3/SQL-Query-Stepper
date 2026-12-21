@@ -1,4 +1,4 @@
-import { type Completion, acceptCompletion, autocompletion } from "@codemirror/autocomplete";
+import { type CompletionContext, acceptCompletion, autocompletion } from "@codemirror/autocomplete";
 import { indentLess, indentMore } from "@codemirror/commands";
 import {
   PostgreSQL,
@@ -25,6 +25,7 @@ import { type Badge, editorMarks, toUtf16 } from "./highlight";
 import { t } from "./lang";
 import { sqlFormatting } from "./sqlFormatting";
 import { sqlNames } from "./sqlNames";
+import { type SqlSchema, schemaColumns } from "./sqlSchema";
 import { codePoints } from "./sqlTarget";
 import "./sql-editor.css";
 
@@ -176,7 +177,7 @@ export interface Pick {
   span: number[];
 }
 
-export type SqlSchema = Record<string, { self: Completion; children: Completion[] }>;
+export type { SqlSchema };
 
 function schemaNames(schema?: SqlSchema) {
   return sqlNames(
@@ -235,9 +236,18 @@ const SUGGESTED = SQLDialect.define({
   builtin: "",
 });
 function sqlSupport(schema: SqlSchema | undefined) {
+  const relations = schemaCompletionSource({ dialect: PostgreSQL, schema });
+  const expressions = schemaCompletionSource({
+    dialect: PostgreSQL,
+    schema,
+    tables: schemaColumns(schema),
+  });
   return new LanguageSupport(PostgreSQL.language, [
     PostgreSQL.language.data.of({
-      autocomplete: schemaCompletionSource({ dialect: PostgreSQL, schema }),
+      autocomplete: (context: CompletionContext) =>
+        context.matchBefore(/\b(?:FROM|JOIN)\s+[\w"]*$/i)
+          ? relations(context)
+          : expressions(context),
     }),
     PostgreSQL.language.data.of({ autocomplete: keywordCompletionSource(SUGGESTED, true) }),
   ]);

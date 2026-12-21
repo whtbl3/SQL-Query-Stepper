@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "sql-advanced-chapter-quiz-20-q1",
+      "type": "multiple_choice",
+      "prompt": "A table has CHECK (price >= 0), but writing a null price succeeds. What must you add to require a price and keep it nonnegative?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Add NOT NULL to price and keep the existing CHECK."
+        },
+        {
+          "id": "b",
+          "text": "Add only DEFAULT 0."
+        },
+        {
+          "id": "c",
+          "text": "Add only UNIQUE to price."
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Checking your answer…"
+      }
+    },
+    {
+      "id": "sql-advanced-chapter-quiz-20-q2",
+      "type": "multiple_choice",
+      "prompt": "Customers 1 and 2 share an email. Customer 1 was created first and must be kept. After using ROW_NUMBER to find surplus records, what should the delete condition use?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Use the email address shared by both customers."
+        },
+        {
+          "id": "b",
+          "text": "Use customer ID 2 from the result after checking for dependent records."
+        },
+        {
+          "id": "c",
+          "text": "Use customer 1's creation date."
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Checking your answer…"
+      }
+    }
+  ]
+}

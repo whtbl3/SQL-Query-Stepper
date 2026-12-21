@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "exercises": [
+    {
+      "id": "sql-advanced-cohort-retention-ex1",
+      "type": "sql_read_only",
+      "title": "Retention by first completed order month",
+      "instructions": "Use the Chalkline Store orders table. Only orders with status = completed and a `customer_id` qualify. Use `ordered_at` in UTC to assign months. Assign each customer to the month of their first qualifying order. Count them once in each month with at least one qualifying order, even when they placed several orders that month.\n\nReturn one row per active cohort and offset. Return columns in this order: `cohort_month` (DATE, first day of the month), `month_offset` (months since the cohort month), `active_customers` (number of active customers), `cohort_size` (number of customers assigned to the cohort), and `retention_pct` (percentage rounded to one decimal place). Sort by `cohort_month`, `month_offset`. Omit offsets without active customers.",
+      "difficulty": "hard",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [
+        "orders"
+      ],
+      "starter_code": "SELECT customer_id, ordered_at, status\nFROM orders\nORDER BY ordered_at, order_id\nLIMIT 10;",
+      "hints": [
+        "Check the grain of orders: one customer can have several orders in a month. When should several orders from the same customer contribute one row?",
+        "Filter by status and customer ID before assigning membership. Convert ordered_at to UTC before finding the month start so that orders near the boundary go in the right month.",
+        "From the eligible order months, find the earliest month for each customer. Count from the table with one row per customer to get each cohort denominator.",
+        "Compute offset as the difference in years times 12 plus the difference in months. Join the cohort count to the numerator and use ROUND(100.0 * active_customers / cohort_size, 1)."
+      ],
+      "validation": {
+        "mode": "result"
+      }
+    }
+  ]
+}

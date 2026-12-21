@@ -13,8 +13,10 @@
       ],
       "starter_code": "SELECT customer_id, name\nFROM customers;",
       "hints": [
-        "The function LOWER(column) returns the text in lower case.",
-        "Name the new column with AS: LOWER(name) AS ..."
+        "Decide what one output row represents. Check that the result shows customer_id, name, normalized_name once at that level.",
+        "Preview a few rows of customers. Trace one row that should contribute and one boundary row.",
+        "The function LOWER(column) returns the text in lower case. Name the new column with AS: LOWER(name) AS ...",
+        "SELECT customer_id, name, ... AS normalized_name FROM customers ORDER BY ..."
       ],
       "validation": {
         "mode": "result"
@@ -32,8 +34,10 @@
       ],
       "starter_code": "SELECT customer_id, name\nFROM customers;",
       "hints": [
-        "LENGTH(name) gives the number of characters.",
-        "Use LENGTH(name) both in SELECT (with AS) and in WHERE (with > 10)."
+        "Decide what one output row represents. Check that the result shows customer_id, name, name_length once at that level.",
+        "Preview a few rows of customers. Trace one row that should contribute and one boundary row.",
+        "LENGTH(name) gives the number of characters. Use LENGTH(name) both in SELECT (with AS) and in WHERE (with > 10).",
+        "SELECT customer_id, name, ... AS name_length FROM customers WHERE ... ORDER BY ..."
       ],
       "validation": {
         "mode": "result"
@@ -51,8 +55,10 @@
       ],
       "starter_code": "SELECT product_id, unit_price\nFROM products;",
       "hints": [
-        "ROUND(value, decimal_places) rounds a number.",
-        "Rounding to a whole number means 0 decimal places."
+        "Decide what one output row represents. Check that the result shows product_id, unit_price, rounded_price once at that level.",
+        "Preview a few rows of products. Trace one row that should contribute and one boundary row.",
+        "ROUND(value, decimal_places) rounds a number. Rounding to a whole number means 0 decimal places.",
+        "SELECT product_id, unit_price, ... AS rounded_price FROM products ORDER BY ..."
       ],
       "validation": {
         "mode": "result"
@@ -70,8 +76,10 @@
       ],
       "starter_code": "SELECT customer_id, name, email\nFROM customers;",
       "hints": [
-        "COALESCE(a, b) returns a when a is not NULL, otherwise b.",
-        "COALESCE(email, 'Not provided') AS display_email."
+        "Decide what one output row represents. Check that the result shows customer_id, name, display_email once at that level.",
+        "Preview a few rows of customers. Trace one row that should contribute and one boundary row.",
+        "COALESCE(a, b) returns a when a is not NULL, otherwise b. COALESCE(email, 'Not provided') AS display_email.",
+        "SELECT customer_id, name, ... AS display_email FROM customers ORDER BY ..."
       ],
       "validation": {
         "mode": "result"
@@ -89,8 +97,10 @@
       ],
       "starter_code": "SELECT customer_id, name\nFROM customers;",
       "hints": [
-        "You can put one function inside another.",
-        "LOWER(TRIM(name)): TRIM runs first, then LOWER."
+        "Decide what one output row represents. Check that the result shows customer_id, normalized_name once at that level.",
+        "Preview a few rows of customers. Trace one row that should contribute and one boundary row.",
+        "You can put one function inside another. LOWER(TRIM(name)): TRIM runs first, then LOWER.",
+        "SELECT customer_id, ... AS normalized_name FROM customers ORDER BY ..."
       ],
       "validation": {
         "mode": "result"

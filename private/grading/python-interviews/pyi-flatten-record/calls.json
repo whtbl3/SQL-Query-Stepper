@@ -1,0 +1,13 @@
+{
+ "name": "flatten_record",
+ "params": [
+  "record"
+ ],
+ "results": [
+  "{'user.name': 'An', 'user.tags.0': 'a', 'user.tags.1': 'b', 'active': True}",
+  "{}",
+  "{'a': {}, 'b': [], 'c': None}",
+  "{'x.0.0': 1, 'x.0.1': 2, 'x.1.0': 3, 'y.z.w': 0}",
+  "{'order.lines.0.sku': 'A', 'order.lines.0.qty': 2, 'order.lines.1.sku': 'B', 'order.lines.1.qty': 1, 'order.paid': False}"
+ ]
+}

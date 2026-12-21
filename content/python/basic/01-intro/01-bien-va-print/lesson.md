@@ -20,6 +20,10 @@ Bài trước đã giới thiệu các object có type khác nhau. Nhưng nếu 
 
 Giả sử bạn muốn hiển thị cùng một điểm số ở vài chỗ trong chương trình. Viết lại số `12` ở mỗi chỗ có vẻ nhanh, nhưng khi điểm đổi, bạn phải tìm mọi chỗ để sửa. Một name cho phép các dòng sau nói đến value hiện tại bằng cùng một cách viết. Điều cần hiểu là Python gắn name với object như thế nào, nhất là khi name ấy được gán lần nữa.
 
+## Điều bạn cần làm được
+
+Bạn cần lần theo name đang tham chiếu object nào sau mỗi phép gán và phân biệt việc tính ra value với việc in value ấy.
+
 ## Mô hình một mũi tên
 
 Hãy hình dung mỗi name như một mũi tên hướng tới một object. Object có value và type; name chỉ là cách tìm object ấy. Một phép gán tạo hoặc đổi hướng mũi tên, chứ không đóng dấu type lên name mãi mãi:
@@ -50,6 +54,12 @@ Cú pháp tổng quát là `name = expression`. Bên trái là name bạn muốn
 Ở phép gán `new_score = score + 3`, Python đánh giá expression bên phải trước. Nó tìm object mà `score` đang tham chiếu, thực hiện phép cộng, rồi gắn name `new_score` với kết quả. Nếu `score` chưa từng được gán, Python dừng ở bước đọc name và báo `NameError`; name bên trái chưa kịp nhận value. Cách đọc từ phải sang trái này cũng giải thích `score = score + 1`: bên phải dùng value cũ, bên trái nhận value mới.
 
 ## Hai name có thể cùng tham chiếu một object
+
+Theo dõi mũi tên sau từng instruction. Các ô số biểu diễn object được tham chiếu, không phải những chiếc hộp mang tên biến.
+
+![score và previous cùng trỏ 12; gán score bằng 15 chỉ chuyển riêng mũi tên score.](/images/lessons/python-rebinding.svg)
+
+Ở bước 2 chưa có bản sao số được yêu cầu bởi previous = score; hai name cùng tham chiếu giá trị đang có. Sang bước 3, previous không đổi theo score vì phép gán trước đó không tạo một công thức tự cập nhật. Hãy so hình với hai dòng print để tự dự đoán 12 rồi 15.
 
 ```python
 score = 12
@@ -173,6 +183,25 @@ Name có thể trỏ tới `0`, empty string `""` hoặc `None`. Cả ba đều 
 ## Đặt name để người đọc hiểu
 
 Python phân biệt `score` với `Score`. Name thường dùng chữ thường và dấu gạch dưới, chẳng hạn `final_score`. Chọn name mô tả đúng value giúp bạn đọc lại code mà không phải đoán. Trong bài thực hành, bạn sẽ giữ điểm cũ, tính điểm mới rồi in cả hai; việc theo dõi hai name sẽ cho thấy phép gán nào tạo value mới.
+
+## Giữ giá cũ rồi tính giá mới
+
+```python
+price = 100
+old_price = price
+price = price - 10
+print(old_price, price)
+```
+
+Output là `100 90`. Sau dòng thứ hai, hai name đều tham chiếu giá trị 100. Dòng thứ ba đọc giá cũ, tính 90, rồi gắn lại riêng price. Nó không phải một lệnh sửa mọi name từng đọc price.
+
+Nếu thêm `difference = old_price - price`, difference là 10 tại thời điểm phép gán chạy. Đổi price một lần nữa không tự cập nhật difference. Python đang thực thi các instruction theo thứ tự, không tạo một bảng tính với công thức tự tính lại giữa các ô.
+
+### Theo dõi bằng bảng trước khi chạy
+
+Viết ba cột: dòng vừa chạy, old_price, price. Điền sau từng phép gán rồi mới xem output. Nếu hai phép gán bị đảo thứ tự, hãy làm lại bảng; đừng dùng kết quả thuộc lòng từ phiên bản trước.
+
+Đây là kỹ năng quan trọng hơn tên gọi “biến”: khi chương trình dài, bạn phải biết value nào được đọc ở đúng thời điểm đó. Với object mutable ở bài list, ta sẽ thêm một loại thay đổi khác là sửa nội dung object mà nhiều name cùng tham chiếu.
 
 ## Mang theo sang bài sau
 

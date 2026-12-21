@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "dataset_id": "sales_orders_v1",
+  "dataset_revision": 1,
+  "purpose": "RFM fixed-threshold grading on the Chalkline Store seed.",
+  "exercises": {
+    "sql-advanced-rfm-ex2": {
+      "lesson_id": "sql-advanced-rfm",
+      "reference_sql": "WITH raw_rfm AS (\n  SELECT customer_id,\n         DATE '2025-01-01' - MAX((ordered_at AT TIME ZONE 'UTC')::date) AS recency_days,\n         COUNT(*) AS frequency,\n         SUM(total) AS monetary\n  FROM orders\n  WHERE status = 'completed' AND customer_id IS NOT NULL\n    AND ordered_at >= TIMESTAMPTZ '2024-01-01 00:00:00+00'\n    AND ordered_at < TIMESTAMPTZ '2025-01-01 00:00:00+00'\n  GROUP BY customer_id\n)\nSELECT customer_id, recency_days, frequency, monetary,\n       CASE WHEN recency_days <= 30 THEN 3 WHEN recency_days <= 90 THEN 2 ELSE 1 END AS r_score,\n       CASE WHEN frequency >= 3 THEN 3 WHEN frequency >= 2 THEN 2 ELSE 1 END AS f_score,\n       CASE WHEN monetary >= 300 THEN 3 WHEN monetary >= 100 THEN 2 ELSE 1 END AS m_score\nFROM raw_rfm\nORDER BY customer_id;",
+      "expected_columns": [
+        "customer_id",
+        "recency_days",
+        "frequency",
+        "monetary",
+        "r_score",
+        "f_score",
+        "m_score"
+      ],
+      "order_sensitive": true,
+      "expected_output": {
+        "mode": "execute_reference_sql",
+        "dataset_id": "sales_orders_v1",
+        "dataset_revision": 1,
+        "verify_seed_checksum_before_grading": true,
+        "columns": [
+          "customer_id",
+          "recency_days",
+          "frequency",
+          "monetary",
+          "r_score",
+          "f_score",
+          "m_score"
+        ],
+        "compare_rows": "ordered"
+      },
+      "note": "The UTC window is half-open. Count at order grain before mapping each raw metric to a fixed score."
+    }
+  }
+}

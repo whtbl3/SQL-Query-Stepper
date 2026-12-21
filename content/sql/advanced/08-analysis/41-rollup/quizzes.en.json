@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "sql-advanced-rollup-q1",
+      "type": "multiple_choice",
+      "prompt": "Does ROLLUP(region, channel) create a subtotal for each channel across all regions?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Yes, always"
+        },
+        {
+          "id": "b",
+          "text": "Only for non-NULL channels"
+        },
+        {
+          "id": "c",
+          "text": "No"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Checking your answer…"
+      }
+    }
+  ]
+}

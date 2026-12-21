@@ -1,0 +1,131 @@
+.database-architecture {
+  width: 100%;
+  max-width: 68ch;
+  min-width: 0;
+  color: var(--color-text);
+  font-family: var(--font-body);
+  line-height: 1.4;
+  text-align: center;
+}
+
+.database-architecture__layer {
+  padding: var(--space-md);
+  border: 1px solid var(--diagram-line);
+  border-radius: var(--radius-card);
+  background: var(--diagram-ground);
+}
+
+.database-architecture__engine {
+  background: var(--diagram-surface);
+}
+
+.database-architecture__heading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-xs);
+  font-size: var(--text-md);
+  font-weight: 600;
+}
+
+.database-architecture__subtitle {
+  margin-top: var(--space-2xs);
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+}
+
+.database-architecture svg {
+  display: block;
+  flex-shrink: 0;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.35;
+}
+
+.database-architecture__heading svg {
+  width: 1.05rem;
+  height: 1.05rem;
+  color: var(--color-muted);
+}
+
+.database-architecture__exchange {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: center;
+  gap: var(--space-md);
+  padding-block: var(--space-md);
+  color: var(--color-text-2);
+  font-size: var(--text-sm);
+}
+
+.database-architecture__request,
+.database-architecture__result {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+.database-architecture__request {
+  justify-content: flex-end;
+}
+
+.database-architecture__exchange svg {
+  width: 0.75rem;
+  height: 2.25rem;
+  color: var(--color-muted);
+}
+
+.database-architecture__result svg {
+  transform: rotate(180deg);
+}
+
+.database-architecture__storage {
+  display: grid;
+  place-items: center;
+  padding-block: var(--space-md);
+  color: var(--color-muted);
+}
+
+.database-architecture__storage svg {
+  width: 1.25rem;
+  height: 1.4rem;
+}
+
+.database-architecture .database-architecture__responsibilities,
+.database-architecture .database-architecture__tables {
+  display: grid;
+  gap: var(--space-2xs) var(--space-xs);
+  margin: var(--space-sm) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.database-architecture__responsibilities {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  font-size: var(--text-sm);
+}
+
+.database-architecture__responsibilities > li {
+  display: grid;
+  align-items: center;
+  min-height: 2.125rem;
+  padding: var(--space-2xs) var(--space-xs);
+  border-radius: var(--space-2xs);
+  background: var(--diagram-secondary);
+  overflow-wrap: anywhere;
+}
+
+.database-architecture .database-architecture__tables {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0;
+  padding-top: var(--space-xs);
+  border-top: 1px solid var(--diagram-line);
+  font: var(--text-xs) / 1.5 var(--font-code);
+  overflow-wrap: anywhere;
+}
+
+.database-architecture__tables > li + li {
+  border-inline-start: 1px solid var(--diagram-line);
+}

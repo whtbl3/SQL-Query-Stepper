@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "sql-advanced-growth-value-q1",
+      "type": "multiple_choice",
+      "prompt": "With opening revenue 200 and closing revenue 130 from existing plus 200 from new customers, what is NRR?",
+      "options": [
+        {
+          "id": "a",
+          "text": "65%."
+        },
+        {
+          "id": "b",
+          "text": "165%."
+        },
+        {
+          "id": "c",
+          "text": "50%."
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Checking your answer…"
+      },
+      "hints": [
+        "List the opening members and find closing revenue for only those members."
+      ]
+    }
+  ]
+}

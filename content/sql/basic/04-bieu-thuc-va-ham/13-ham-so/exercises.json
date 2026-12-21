@@ -13,8 +13,10 @@
       ],
       "starter_code": "SELECT product_id, unit_price\nFROM products\nWHERE product_id <= 5\nORDER BY product_id;",
       "hints": [
-        "ABS giúp lấy độ lớn không xét dấu âm dương.",
-        "Đặt tên cột mới bằng AS price_difference."
+        "Xác định mỗi dòng kết quả đại diện điều gì. Kiểm tra product_id, unit_price, price_difference được tính đúng ở cấp đó.",
+        "Đọc trước vài dòng từ products. Thử một dòng thỏa điều kiện và một dòng ngay ngoài điều kiện.",
+        "ABS giúp lấy độ lớn không xét dấu âm dương. Đặt tên cột mới bằng AS price_difference.",
+        "SELECT product_id, unit_price, ... AS price_difference FROM products WHERE ... ORDER BY ..."
       ],
       "validation": {
         "mode": "result"
@@ -32,8 +34,10 @@
       ],
       "starter_code": "SELECT product_id, unit_price\nFROM products\nWHERE product_id <= 5\nORDER BY product_id;",
       "hints": [
-        "Phép chia dùng dấu /.",
-        "Dùng ROUND(biểu_thức, 2) và AS price_per_part."
+        "Xác định mỗi dòng kết quả đại diện điều gì. Kiểm tra product_id, unit_price, price_per_part được tính đúng ở cấp đó.",
+        "Đọc trước vài dòng từ products. Thử một dòng thỏa điều kiện và một dòng ngay ngoài điều kiện.",
+        "Phép chia dùng dấu /. Dùng ROUND(biểu_thức, 2) và AS price_per_part.",
+        "SELECT product_id, unit_price, ... AS price_per_part FROM products WHERE ... ORDER BY ..."
       ],
       "validation": {
         "mode": "result"
@@ -51,8 +55,10 @@
       ],
       "starter_code": "SELECT product_id, stock_quantity\nFROM products\nWHERE product_id <= 5\nORDER BY product_id;",
       "hints": [
-        "Dùng phép chia với 12.0 để có phần thập phân.",
-        "Hàm nào dùng để làm tròn lên?"
+        "Xác định mỗi dòng kết quả đại diện điều gì. Kiểm tra product_id, stock_quantity, boxes_needed được tính đúng ở cấp đó.",
+        "Đọc trước vài dòng từ products. Thử một dòng thỏa điều kiện và một dòng ngay ngoài điều kiện.",
+        "Dùng phép chia với 12.0 để có phần thập phân. Hàm nào dùng để làm tròn lên?",
+        "SELECT product_id, stock_quantity, ... AS boxes_needed FROM products WHERE ... ORDER BY ..."
       ],
       "validation": {
         "mode": "result"

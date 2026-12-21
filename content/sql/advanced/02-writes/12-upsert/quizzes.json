@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "sql-advanced-upsert-q1",
+      "type": "multiple_choice",
+      "prompt": "Trong DO UPDATE, EXCLUDED.price là giá nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Giá của dòng đề xuất"
+        },
+        {
+          "id": "b",
+          "text": "Giá trước khi ghi của dòng đang lưu"
+        },
+        {
+          "id": "c",
+          "text": "Giá lớn nhất trong bảng"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    }
+  ]
+}

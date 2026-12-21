@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="414" viewBox="0 40 640 414" role="img" aria-labelledby="title description">
+<title id="title">INNER / LEFT / RIGHT / FULL</title>
+<desc id="description">(101, Alex), (102, Alex); LEFT + (103, NULL); RIGHT + (NULL, Maya).</desc>
+<defs><marker id="arrow" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0 0 L9 4.5 L0 9" fill="var(--diagram-kept)"/></marker></defs>
+<style>text{font-family:system-ui,-apple-system,Segoe UI,sans-serif;fill:var(--diagram-ink);font-size:21px}.mono{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:19px;font-variant-numeric:tabular-nums}:root{--diagram-ink:#292519;--diagram-muted:#5d5642;--diagram-kept:#236548;--diagram-related:#635080;--diagram-removed:#924940;--diagram-line:#e0d6bd;--diagram-surface:#fcf9f0;--diagram-header:#efe8d6;--diagram-kept-surface:#e6eadc;--diagram-related-surface:#ede7f1;--diagram-removed-surface:#f5e6df;--diagram-overlap:#b3c9b6;--diagram-outline:#637d70;}@media (prefers-color-scheme:dark){:root{--diagram-ink:#ecf2f1;--diagram-muted:#a2b9bc;--diagram-kept:#a7d5bf;--diagram-related:#c9b7e7;--diagram-removed:#e9a6a7;--diagram-line:#3b5f69;--diagram-surface:#264149;--diagram-header:#2e4c55;--diagram-kept-surface:#304c46;--diagram-related-surface:#3d4358;--diagram-removed-surface:#4e4046;--diagram-overlap:#638779;--diagram-outline:#91b3ad;}}</style>
+<text id="label-1" x="28" y="72" style="font-size:24px;fill:var(--diagram-muted);font-weight:650">INNER / LEFT / RIGHT / FULL</text>
+<defs><clipPath id="join-left"><circle cx="0" cy="0" r="19"/></clipPath></defs>
+<rect x="28" y="103" width="584" height="324" rx="12" fill="var(--diagram-surface)" stroke="var(--diagram-line)" stroke-width="1.5"/>
+<rect x="28" y="103" width="584" height="87" rx="9" fill="var(--diagram-header)" stroke="none" stroke-width="1.5"/>
+<text id="label-2" x="205" y="133" class="mono" style="font-size:20px;fill:var(--diagram-kept);font-weight:650">order_id, name</text>
+<text id="label-3" x="205" y="159" class="mono" style="font-size:18px;fill:var(--diagram-ink);font-weight:400">(101, Alex)</text>
+<text id="label-4" x="205" y="182" class="mono" style="font-size:18px;fill:var(--diagram-ink);font-weight:400">(102, Alex)</text>
+<text id="label-5" x="350" y="159" class="mono" style="font-size:18px;fill:var(--diagram-ink);font-weight:400">(103, NULL)</text>
+<text id="label-6" x="475" y="159" class="mono" style="font-size:18px;fill:var(--diagram-ink);font-weight:400">(NULL, Maya)</text>
+<text id="label-7" x="43" y="222" class="mono" style="font-size:20px;fill:var(--diagram-kept);font-weight:700">INNER JOIN</text>
+<g transform="translate(56 239) scale(.58)"><circle cx="0" cy="0" r="19" fill="var(--diagram-surface)"/><circle cx="22" cy="0" r="19" fill="var(--diagram-surface)"/><circle cx="22" cy="0" r="19" fill="var(--diagram-overlap)" clip-path="url(#join-left)"/><circle cx="0" cy="0" r="19" fill="none" stroke="var(--diagram-outline)" stroke-width="2"/><circle cx="22" cy="0" r="19" fill="none" stroke="var(--diagram-outline)" stroke-width="2"/></g>
+<text id="label-8" x="250" y="227" style="font-size:25px;fill:var(--diagram-kept);font-weight:700">✓</text>
+<text id="label-9" x="398" y="227" style="font-size:25px;fill:var(--diagram-muted);font-weight:700">—</text>
+<text id="label-10" x="535" y="227" style="font-size:25px;fill:var(--diagram-muted);font-weight:700">—</text>
+<text id="label-11" x="43" y="278" class="mono" style="font-size:20px;fill:var(--diagram-kept);font-weight:700">LEFT JOIN</text>
+<g transform="translate(56 295) scale(.58)"><circle cx="0" cy="0" r="19" fill="var(--diagram-kept-surface)"/><circle cx="22" cy="0" r="19" fill="var(--diagram-surface)"/><circle cx="22" cy="0" r="19" fill="var(--diagram-overlap)" clip-path="url(#join-left)"/><circle cx="0" cy="0" r="19" fill="none" stroke="var(--diagram-outline)" stroke-width="2"/><circle cx="22" cy="0" r="19" fill="none" stroke="var(--diagram-outline)" stroke-width="2"/></g>
+<text id="label-12" x="250" y="283" style="font-size:25px;fill:var(--diagram-kept);font-weight:700">✓</text>
+<text id="label-13" x="398" y="283" style="font-size:25px;fill:var(--diagram-kept);font-weight:700">✓</text>
+<text id="label-14" x="535" y="283" style="font-size:25px;fill:var(--diagram-muted);font-weight:700">—</text>
+<text id="label-15" x="43" y="334" class="mono" style="font-size:20px;fill:var(--diagram-kept);font-weight:700">RIGHT JOIN</text>
+<g transform="translate(56 351) scale(.58)"><circle cx="0" cy="0" r="19" fill="var(--diagram-surface)"/><circle cx="22" cy="0" r="19" fill="var(--diagram-kept-surface)"/><circle cx="22" cy="0" r="19" fill="var(--diagram-overlap)" clip-path="url(#join-left)"/><circle cx="0" cy="0" r="19" fill="none" stroke="var(--diagram-outline)" stroke-width="2"/><circle cx="22" cy="0" r="19" fill="none" stroke="var(--diagram-outline)" stroke-width="2"/></g>
+<text id="label-16" x="250" y="339" style="font-size:25px;fill:var(--diagram-kept);font-weight:700">✓</text>
+<text id="label-17" x="398" y="339" style="font-size:25px;fill:var(--diagram-muted);font-weight:700">—</text>
+<text id="label-18" x="535" y="339" style="font-size:25px;fill:var(--diagram-kept);font-weight:700">✓</text>
+<text id="label-19" x="43" y="390" class="mono" style="font-size:20px;fill:var(--diagram-kept);font-weight:700">FULL JOIN</text>
+<g transform="translate(56 407) scale(.58)"><circle cx="0" cy="0" r="19" fill="var(--diagram-kept-surface)"/><circle cx="22" cy="0" r="19" fill="var(--diagram-kept-surface)"/><circle cx="22" cy="0" r="19" fill="var(--diagram-overlap)" clip-path="url(#join-left)"/><circle cx="0" cy="0" r="19" fill="none" stroke="var(--diagram-outline)" stroke-width="2"/><circle cx="22" cy="0" r="19" fill="none" stroke="var(--diagram-outline)" stroke-width="2"/></g>
+<text id="label-20" x="250" y="395" style="font-size:25px;fill:var(--diagram-kept);font-weight:700">✓</text>
+<text id="label-21" x="398" y="395" style="font-size:25px;fill:var(--diagram-kept);font-weight:700">✓</text>
+<text id="label-22" x="535" y="395" style="font-size:25px;fill:var(--diagram-kept);font-weight:700">✓</text>
+</svg>

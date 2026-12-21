@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="571" height="530" viewBox="0 0 571 530">
+<style>
+:root{--paper:#fcf9f0;--panel:#efe8d6;--line:#e0d6bd;--ink:#292519;--muted:#5d5642;--keep:#e6eadc;--edge:#236548;--current:#286d60}
+@media(prefers-color-scheme:dark){:root{--paper:#264149;--panel:#2e4c55;--line:#3b5f69;--ink:#ecf2f1;--muted:#a2b9bc;--keep:#304c46;--edge:#a7d5bf;--current:#a9d3e5}}
+text{font:570 21px ui-monospace,monospace;fill:var(--ink)}.small{font-size:17px}.muted{fill:var(--muted)}
+.paper{fill:var(--paper);stroke:var(--line)}.panel{fill:var(--panel);stroke:var(--line)}.keep{fill:var(--keep);stroke:var(--edge)}
+.current{fill:none;stroke:var(--current);stroke-width:2}.flow{fill:none;stroke:var(--edge);stroke-width:1.6}
+</style>
+<text x="17" y="33" class="small muted" text-anchor="start">CURRENT ROW = 102</text>
+<text x="80" y="71" class="small" text-anchor="middle">order_id</text>
+<text x="217" y="71" class="small" text-anchor="middle">amount</text>
+<text x="354" y="71" class="small" text-anchor="middle">ROWS</text>
+<text x="495" y="71" class="small" text-anchor="middle">RANGE</text>
+<text x="20" y="104" class="small muted" text-anchor="start">customer_id = A</text>
+<rect x="20" y="112" width="121" height="34" rx="7" class="paper"/><text x="80.5" y="136.0" class="" text-anchor="middle">101</text>
+<rect x="154" y="112" width="124" height="34" rx="7" class="paper"/><text x="216.0" y="136.0" class="" text-anchor="middle">100</text>
+<rect x="292" y="112" width="124" height="34" rx="7" class="keep"/><text x="354.0" y="136.0" class="" text-anchor="middle">✓</text>
+<rect x="430" y="112" width="124" height="34" rx="7" class="keep"/><text x="492.0" y="136.0" class="" text-anchor="middle">✓</text>
+<rect x="20" y="151" width="121" height="34" rx="7" class="paper"/><text x="80.5" y="175.0" class="" text-anchor="middle">102</text>
+<rect x="154" y="151" width="124" height="34" rx="7" class="paper"/><text x="216.0" y="175.0" class="" text-anchor="middle">200</text>
+<rect x="292" y="151" width="124" height="34" rx="7" class="keep"/><text x="354.0" y="175.0" class="" text-anchor="middle">✓</text>
+<rect x="430" y="151" width="124" height="34" rx="7" class="keep"/><text x="492.0" y="175.0" class="" text-anchor="middle">✓</text>
+<rect x="19" y="150" width="536" height="36" rx="7" class="current"/>
+<rect x="20" y="190" width="121" height="34" rx="7" class="paper"/><text x="80.5" y="214.0" class="" text-anchor="middle">103</text>
+<rect x="154" y="190" width="124" height="34" rx="7" class="paper"/><text x="216.0" y="214.0" class="" text-anchor="middle">150</text>
+<rect x="292" y="190" width="124" height="34" rx="7" class="paper"/><text x="354.0" y="214.0" class="" text-anchor="middle">—</text>
+<rect x="430" y="190" width="124" height="34" rx="7" class="keep"/><text x="492.0" y="214.0" class="" text-anchor="middle">✓</text>
+<rect x="20" y="229" width="121" height="34" rx="7" class="paper"/><text x="80.5" y="253.0" class="" text-anchor="middle">104</text>
+<rect x="154" y="229" width="124" height="34" rx="7" class="paper"/><text x="216.0" y="253.0" class="" text-anchor="middle">300</text>
+<rect x="292" y="229" width="124" height="34" rx="7" class="paper"/><text x="354.0" y="253.0" class="" text-anchor="middle">—</text>
+<rect x="430" y="229" width="124" height="34" rx="7" class="paper"/><text x="492.0" y="253.0" class="" text-anchor="middle">—</text>
+<rect x="20" y="268" width="121" height="34" rx="7" class="paper"/><text x="80.5" y="292.0" class="" text-anchor="middle">105</text>
+<rect x="154" y="268" width="124" height="34" rx="7" class="paper"/><text x="216.0" y="292.0" class="" text-anchor="middle">250</text>
+<rect x="292" y="268" width="124" height="34" rx="7" class="paper"/><text x="354.0" y="292.0" class="" text-anchor="middle">—</text>
+<rect x="430" y="268" width="124" height="34" rx="7" class="paper"/><text x="492.0" y="292.0" class="" text-anchor="middle">—</text>
+<text x="20" y="357" class="small muted" text-anchor="start">customer_id = B</text>
+<rect x="20" y="365" width="121" height="34" rx="7" class="paper"/><text x="80.5" y="389.0" class="" text-anchor="middle">201</text>
+<rect x="154" y="365" width="124" height="34" rx="7" class="paper"/><text x="216.0" y="389.0" class="" text-anchor="middle">100</text>
+<rect x="292" y="365" width="124" height="34" rx="7" class="paper"/><text x="354.0" y="389.0" class="" text-anchor="middle">—</text>
+<rect x="430" y="365" width="124" height="34" rx="7" class="paper"/><text x="492.0" y="389.0" class="" text-anchor="middle">—</text>
+<rect x="20" y="404" width="121" height="34" rx="7" class="paper"/><text x="80.5" y="428.0" class="" text-anchor="middle">202</text>
+<rect x="154" y="404" width="124" height="34" rx="7" class="paper"/><text x="216.0" y="428.0" class="" text-anchor="middle">300</text>
+<rect x="292" y="404" width="124" height="34" rx="7" class="paper"/><text x="354.0" y="428.0" class="" text-anchor="middle">—</text>
+<rect x="430" y="404" width="124" height="34" rx="7" class="paper"/><text x="492.0" y="428.0" class="" text-anchor="middle">—</text>
+<rect x="20" y="443" width="121" height="34" rx="7" class="paper"/><text x="80.5" y="467.0" class="" text-anchor="middle">203</text>
+<rect x="154" y="443" width="124" height="34" rx="7" class="paper"/><text x="216.0" y="467.0" class="" text-anchor="middle">300</text>
+<rect x="292" y="443" width="124" height="34" rx="7" class="paper"/><text x="354.0" y="467.0" class="" text-anchor="middle">—</text>
+<rect x="430" y="443" width="124" height="34" rx="7" class="paper"/><text x="492.0" y="467.0" class="" text-anchor="middle">—</text>
+<rect x="20" y="482" width="121" height="34" rx="7" class="paper"/><text x="80.5" y="506.0" class="" text-anchor="middle">204</text>
+<rect x="154" y="482" width="124" height="34" rx="7" class="paper"/><text x="216.0" y="506.0" class="" text-anchor="middle">200</text>
+<rect x="292" y="482" width="124" height="34" rx="7" class="paper"/><text x="354.0" y="506.0" class="" text-anchor="middle">—</text>
+<rect x="430" y="482" width="124" height="34" rx="7" class="paper"/><text x="492.0" y="506.0" class="" text-anchor="middle">—</text>
+<text x="353" y="329" class="small" text-anchor="middle">SUM = 300</text>
+<text x="493" y="329" class="small" text-anchor="middle">SUM = 450</text>
+</svg>

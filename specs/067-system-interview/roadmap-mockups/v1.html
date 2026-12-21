@@ -1,0 +1,312 @@
+<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8">
+<title>Roadmap · 4 hướng thiết kế</title><style>@font-face{font-family:'Geist';font-weight:400;src:url(fonts/geist-latin-400-normal.woff2) format('woff2')}@font-face{font-family:'Geist';font-weight:400;src:url(fonts/geist-latin-ext-400-normal.woff2) format('woff2')}@font-face{font-family:'Geist';font-weight:400;src:url(fonts/geist-vietnamese-400-normal.woff2) format('woff2')}@font-face{font-family:'Geist';font-weight:500;src:url(fonts/geist-latin-500-normal.woff2) format('woff2')}@font-face{font-family:'Geist';font-weight:500;src:url(fonts/geist-latin-ext-500-normal.woff2) format('woff2')}@font-face{font-family:'Geist';font-weight:500;src:url(fonts/geist-vietnamese-500-normal.woff2) format('woff2')}@font-face{font-family:'Geist';font-weight:600;src:url(fonts/geist-latin-600-normal.woff2) format('woff2')}@font-face{font-family:'Geist';font-weight:600;src:url(fonts/geist-latin-ext-600-normal.woff2) format('woff2')}@font-face{font-family:'Geist';font-weight:600;src:url(fonts/geist-vietnamese-600-normal.woff2) format('woff2')}@font-face{font-family:'Geist Mono';font-weight:400;src:url(fonts/geist-mono-latin-400-normal.woff2) format('woff2')}@font-face{font-family:'Geist Mono';font-weight:400;src:url(fonts/geist-mono-latin-ext-400-normal.woff2) format('woff2')}@font-face{font-family:'Geist Mono';font-weight:400;src:url(fonts/geist-mono-vietnamese-400-normal.woff2) format('woff2')}@font-face{font-family:'Geist Mono';font-weight:500;src:url(fonts/geist-mono-latin-500-normal.woff2) format('woff2')}@font-face{font-family:'Geist Mono';font-weight:500;src:url(fonts/geist-mono-latin-ext-500-normal.woff2) format('woff2')}@font-face{font-family:'Geist Mono';font-weight:500;src:url(fonts/geist-mono-vietnamese-500-normal.woff2) format('woff2')}
+:root{--bg:#070d19;--s1:#111c30;--s2:#1a273e;--s3:#23324b;--text:#f8fafc;--text2:#dce7f8;--muted:#9ba9bf;
+--accent:#3bc8ff;--accent-soft:#3bc8ff24;--line:#243149;--line2:#6b7a94;--good:#5fd09a;--bad:#fb7185;--warm:#e6c44f;
+--sans:"Geist",ui-sans-serif,system-ui,sans-serif;--mono:"Geist Mono",ui-monospace,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:#03060c;color:var(--text);font:400 14px/1.5 var(--sans)}
+a{color:inherit;text-decoration:none}
+.dirs{position:sticky;top:0;z-index:5;display:flex;gap:22px;align-items:center;padding:12px 24px;background:#03060ce6;
+  border-bottom:1px solid var(--line);color:var(--muted);font:500 12px var(--mono);letter-spacing:.04em}
+.dirs a{color:var(--text2)} .dirs a:hover{color:var(--accent)}
+.dir-title{width:1440px;margin:40px auto 10px;color:var(--accent);font:500 12px var(--mono);letter-spacing:.12em;text-transform:uppercase}
+.screen{display:flex;width:1440px;min-height:900px;margin:0 auto;background:var(--bg);border:1px solid var(--line);scroll-margin-top:90px}
+.side{width:232px;flex:none;padding:14px 9px;border-right:1px solid var(--line)}
+.logo{padding:0 6px 14px;font:600 20px var(--sans);letter-spacing:-.02em}
+.side-label{margin:14px 9px 4px;color:var(--muted);font:600 11px var(--mono);letter-spacing:.08em;text-transform:uppercase}
+.side a{display:flex;justify-content:space-between;min-height:34px;align-items:center;padding:5px 12px;border-radius:6px;color:var(--text2);font-weight:500;font-size:13px}
+.side a i{font-style:normal;color:var(--muted)}
+.side a.is-current{background:var(--s3);color:var(--text)}
+.main{flex:1;padding:22px 22px 60px;min-width:0}
+.crumbs{display:flex;gap:8px;align-items:center;padding-bottom:18px;border-bottom:1px solid var(--line);color:var(--muted);font-size:13px}
+.crumbs b{color:var(--text);font-weight:500} .crumbs span{opacity:.6}
+.crumbs .lang{margin-left:auto;opacity:1;font:500 12px var(--mono);color:var(--muted)} .crumbs .lang b{color:var(--accent);margin-left:8px}
+h1{margin:28px 0 6px;font:600 31px/1.2 var(--sans);letter-spacing:-.02em}
+.lead{margin:0;color:var(--text2);font-size:15px;max-width:720px}
+.summary{display:flex;gap:10px;align-items:baseline;margin:22px 0 28px;padding:14px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);color:var(--muted);font-size:13px}
+.summary b{color:var(--text);font:500 15px var(--mono)} .summary .dot{opacity:.5}
+.summary .next{margin-left:auto;color:var(--accent);font-weight:500;font-size:14px} .summary .next:hover{text-decoration:underline}
+.mono{font-family:var(--mono)} .muted{color:var(--muted)}
+.hot{font-size:12px}
+/* shared status */
+.tag{display:inline-block;padding:2px 8px;border-radius:999px;background:var(--s2);color:var(--muted);font:500 11px var(--mono);letter-spacing:.02em}
+.tag.is-done{background:#5fd09a1f;color:var(--good)} .tag.is-doing{background:var(--accent-soft);color:var(--accent)}
+.bar{display:inline-block;width:100%;height:5px;border-radius:9px;background:var(--s3);overflow:hidden;vertical-align:middle}
+.bar>span{display:block;height:100%;border-radius:9px;background:var(--line2)}
+.bar.is-doing>span{background:var(--accent)} .bar.is-done>span{background:var(--good)}
+.ring-track{fill:none;stroke:var(--s3)} .ring-fill{fill:none;stroke:var(--line2);stroke-linecap:round}
+.ring.is-doing .ring-fill{stroke:var(--accent)} .ring.is-done .ring-fill{stroke:var(--good)} .ring.is-new .ring-fill{stroke:transparent}
+
+/* D1 metro */
+.metro{max-width:1000px;margin-left:8px}
+.track{display:grid;border-left:3px solid var(--line2);margin-left:15px}
+.stn{position:relative;display:flex;gap:16px;align-items:flex-start;margin-left:-18px;padding:10px 14px 10px 0;border-radius:10px}
+.stn .ring{flex:none;background:var(--bg);border-radius:50%}
+.stn-dot{flex:none;width:34px;height:34px;display:grid;place-items:center}
+.stn-dot::after{content:"";width:14px;height:14px;border-radius:50%;border:2px dashed var(--line2);background:var(--bg)}
+.stn-body{display:grid;grid-template-columns:auto 1fr;column-gap:10px;row-gap:2px;align-items:baseline}
+.stn-num{color:var(--muted);font:500 12px var(--mono)} .stn-body b{font-size:16px;font-weight:600}
+.stn-body small,.stn-body em,.stn-meta{grid-column:2;color:var(--muted);font-size:13px}
+.stn-meta{font:500 12px var(--mono);color:var(--text2)} .stn.is-done .stn-meta{color:var(--good)} .stn.is-doing .stn-meta{color:var(--accent)}
+.stn-body em{font:500 11px var(--mono);font-style:normal;letter-spacing:.04em;text-transform:uppercase;opacity:.8}
+.stn.is-soon{opacity:.55}
+a.stn:hover,.stn.is-hover{background:var(--s1)} a.stn:hover b,.stn.is-hover b{color:var(--accent)}
+.fork svg{display:block;width:1000px;height:40px;margin-left:0} .fork path{fill:none;stroke:var(--line2);stroke-width:3}
+.branches{display:grid;grid-template-columns:repeat(3,333px);margin-left:15px}
+.branch{border-left:3px solid var(--line2)} .branch .stn{min-height:96px}
+
+/* D2 tiers */
+.tiers{display:grid;gap:26px}
+.tier{display:grid;grid-template-columns:150px 1fr;gap:20px}
+.tier-head{display:grid;align-content:start;gap:3px;padding-top:6px}
+.tier-head span{color:var(--muted);font:500 11px var(--mono);letter-spacing:.1em;text-transform:uppercase} .tier-head b{font-weight:600}
+.tier-cards{display:grid;gap:14px} .tier-cards.n2{grid-template-columns:repeat(3,1fr)} .tier-cards.n3{grid-template-columns:repeat(3,1fr)}
+.card{display:grid;align-content:start;gap:8px;min-height:150px;padding:16px;border-radius:12px;background:var(--s1);border:1px solid var(--line)}
+.card-top{display:flex;justify-content:space-between;align-items:center} .num{color:var(--muted);font:500 12px var(--mono)}
+.card b{font-size:16px;font-weight:600}
+.card ul{margin:0;padding:0;list-style:none;display:grid;gap:3px}
+.card li{display:flex;justify-content:space-between;color:var(--text2);font-size:13px} .card li span{color:var(--muted);font:12px var(--mono)}
+.card-foot{display:flex;gap:10px;align-items:center;margin-top:auto;color:var(--muted);font:500 12px var(--mono)} .card-foot span{white-space:nowrap}
+.card small{color:var(--muted);font-size:13px}
+.card.is-soon{background:transparent;border:1px dashed var(--line);opacity:.6}
+a.card:hover,.card.is-hover{border-color:var(--accent);background:var(--s2)} a.card:hover b,.card.is-hover b{color:var(--accent)}
+.card.is-done{border-color:#5fd09a55}
+
+/* D3 checklist */
+.check{width:100%;border-collapse:collapse;font-size:14px}
+.check th{padding:8px 12px;text-align:left;color:var(--muted);font:500 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;border-bottom:1px solid var(--line)}
+.check td{padding:12px;border-bottom:1px solid var(--line);vertical-align:middle;color:var(--text2)}
+.check td b{display:block;color:var(--text);font-weight:600} .check td small{display:block;color:var(--muted);font-size:12px}
+.c-num{width:44px;color:var(--muted)!important;font:500 12px var(--mono)} .c-bar{width:220px} .c-bar .bar{width:150px;margin-right:10px}
+.c-chev{width:30px;color:var(--muted)!important;font-size:16px;text-align:center}
+.check tr.row{cursor:pointer} .check tr.row:hover td,.check tr.is-hover td{background:var(--s1)} .check tr.is-hover b{color:var(--accent)}
+.check tr.is-open td{background:var(--s1);border-bottom-color:transparent} .check tr.is-open b{color:var(--accent)}
+.check tr.sub td{background:#0c1526;padding:9px 12px} .check tr.sub a{color:var(--text);font-weight:500} .check tr.sub a:hover{color:var(--accent)}
+.check tr.sub td:nth-child(2){padding-left:24px;border-left:2px solid var(--accent)}
+.arrow{color:var(--accent)} .check tr.is-soon td{opacity:.5}
+
+/* D4 graph */
+.graph-wrap{display:grid;grid-template-columns:760px 1fr;gap:28px;align-items:start}
+.graph{width:760px;height:640px;background:radial-gradient(var(--line) 1px,transparent 1px) 0 0/22px 22px;border:1px solid var(--line);border-radius:12px}
+.edge{stroke:var(--line2);stroke-width:1.6} .edge.is-soon{stroke-dasharray:4 5;opacity:.5} .ah{fill:var(--line2)}
+.node-bg{fill:var(--s1);stroke:var(--line2);stroke-width:1.5}
+.node.is-soon .node-bg{fill:var(--bg);stroke-dasharray:4 4;opacity:.7} .node.is-soon text{opacity:.5}
+.node-ring{fill:none;stroke-width:3;stroke-linecap:round} .node-ring.is-doing{stroke:var(--accent)} .node-ring.is-done{stroke:var(--good)} .node-ring.is-new{stroke:transparent}
+.node.is-done .node-bg{stroke:var(--good)} .node.is-selected .node-bg{fill:var(--accent-soft);stroke:var(--accent);stroke-width:2.5}
+.node-num{fill:var(--text2);font:500 12px var(--mono);text-anchor:middle} .node-label{fill:var(--text);font:500 13px var(--sans);text-anchor:middle}
+.node.is-selected .node-label{fill:var(--accent)}
+.detail{padding:22px;border-radius:12px;background:var(--s1);border:1px solid var(--line)}
+.eyebrow{margin:0;color:var(--accent);font:500 11px var(--mono);letter-spacing:.12em;text-transform:uppercase}
+.detail h2{margin:6px 0 8px;font:600 24px var(--sans)} .detail>p.muted{font-size:14px;margin:0 0 18px}
+.detail-stat{display:flex;gap:14px;align-items:center;margin-bottom:16px;color:var(--muted);font-size:13px} .detail-stat b{color:var(--text);font:500 18px var(--mono)}
+.pg{display:grid;grid-template-columns:1fr auto;gap:4px 12px;padding:12px 0;border-top:1px solid var(--line)}
+.pg span{font-weight:500} .pg small{grid-column:1;color:var(--muted);font:12px var(--mono)} .pg .bar{grid-column:1} .pg i{grid-row:1/4;grid-column:2;align-self:center;font-style:normal;color:var(--accent)}
+.pg:hover span{color:var(--accent)}
+.legend{margin:16px 0 0;color:var(--muted);font-size:12px;line-height:2}
+.lg{display:inline-block;width:10px;height:10px;margin:0 5px 0 10px;border-radius:50%;border:2px solid var(--line2);vertical-align:-1px}
+.lg:first-child{margin-left:0} .lg.is-done{border-color:var(--good)} .lg.is-doing{border-color:var(--accent)} .lg.is-soon{border-style:dashed;opacity:.6}
+body.shot .dirs{display:none}
+</style></head>
+<body><nav class="dirs">Roadmap mockups (tĩnh, dữ liệu mẫu) <a href="#d1">1 · Tuyến metro</a><a href="#d2">2 · Lưới thẻ theo tầng</a><a href="#d3">3 · Bảng checklist</a><a href="#d4">4 · Sơ đồ phụ thuộc</a><a href="index.html">Vòng 2 ›</a></nav><div class="dir-title" id="t-d1">1 · Tuyến metro</div>
+<section class="screen" id="d1">
+  
+<aside class="side">
+  <div class="logo">chalkline</div>
+  <p class="side-label">Practice</p>
+  <a>Interviews</a><a>Data modeling</a><a>Sandbox</a>
+  <p class="side-label">System Design</p>
+  <a class="is-current">Roadmap</a>
+  <a class="has-kids">Patterns <i>›</i></a>
+  <a class="has-kids">Tools <i>›</i></a>
+  <a>Cases</a><a>Mock interview</a>
+</aside>
+  <main class="main">
+    <div class="crumbs">System Design <span>/</span> <b>Roadmap</b><span class="lang">VI <b>EN</b></span></div>
+    <h1>Roadmap Data Engineer</h1>
+    <p class="lead">Toàn cảnh các mảng cần nắm để phỏng vấn Data Engineer, theo thứ tự gợi ý. Không mảng nào bị khóa.</p>
+    <div class="summary">
+      <span><b>49/223</b> câu đúng</span><span class="dot">·</span>
+      <span><b>1/13</b> mảng đã nắm</span><span class="dot">·</span>
+      <span><b>7</b> mảng có nội dung, 6 sắp ra mắt</span>
+      <a class="next" href="#">Học tiếp: Ingestion, còn 10 câu →</a>
+    </div>
+    
+<div class="metro">
+  <div class="track"><div class="stn is-soon "><span class="stn-dot"></span>
+          <div class="stn-body"><span class="stn-num">1</span><b>Nền tảng</b>
+          <small>SQL, Python, Git, Docker, Linux</small><em>Sắp ra mắt</em></div></div><div class="stn is-soon "><span class="stn-dot"></span>
+          <div class="stn-body"><span class="stn-num">2</span><b>Modeling</b>
+          <small>3NF, dimensional, OLAP</small><em>Sắp ra mắt</em></div></div><a class="stn is-doing " href="#"><svg class="ring is-doing" width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17.0" cy="17.0" r="15.5" class="ring-track" stroke-width="3"/><circle cx="17.0" cy="17.0" r="15.5" class="ring-fill" stroke-width="3" stroke-dasharray="97.39" stroke-dashoffset="37.01" transform="rotate(-90 17.0 17.0)"/></svg>
+      <div class="stn-body"><span class="stn-num">3</span><b>Ingestion</b>
+      <small>Ingestion <span class="hot" title="Hay bị hỏi">🔥</span></small><span class="stn-meta">16/26 câu · 62% · Đang học →</span></div></a><a class="stn is-doing is-hover" href="#"><svg class="ring is-doing" width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17.0" cy="17.0" r="15.5" class="ring-track" stroke-width="3"/><circle cx="17.0" cy="17.0" r="15.5" class="ring-fill" stroke-width="3" stroke-dasharray="97.39" stroke-dashoffset="78.89" transform="rotate(-90 17.0 17.0)"/></svg>
+      <div class="stn-body"><span class="stn-num">4</span><b>Processing</b>
+      <small>Idempotency <span class="hot" title="Hay bị hỏi">🔥</span> · Data Value</small><span class="stn-meta">10/53 câu · 19% · Đang học →</span></div></a><a class="stn is-new " href="#"><svg class="ring is-new" width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17.0" cy="17.0" r="15.5" class="ring-track" stroke-width="3"/><circle cx="17.0" cy="17.0" r="15.5" class="ring-fill" stroke-width="3" stroke-dasharray="97.39" stroke-dashoffset="97.39" transform="rotate(-90 17.0 17.0)"/></svg>
+      <div class="stn-body"><span class="stn-num">5</span><b>Orchestration</b>
+      <small>Data Flow</small><span class="stn-meta">0/26 câu · 0% · Chưa học →</span></div></a></div>
+  <div class="fork"><svg viewBox="0 0 1000 40" aria-hidden="true">
+    <path d="M16.5 0 V40 M16.5 14 H682.5 M349.5 14 V40 M682.5 14 V40"/></svg></div>
+  <div class="branches"><div class="branch"><div class="stn is-soon "><span class="stn-dot"></span>
+          <div class="stn-body"><span class="stn-num">6a</span><b>Batch</b>
+          <small>Spark, Trino, DuckDB</small><em>Sắp ra mắt</em></div></div></div><div class="branch"><a class="stn is-done " href="#"><svg class="ring is-done" width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17.0" cy="17.0" r="15.5" class="ring-track" stroke-width="3"/><circle cx="17.0" cy="17.0" r="15.5" class="ring-fill" stroke-width="3" stroke-dasharray="97.39" stroke-dashoffset="0.00" transform="rotate(-90 17.0 17.0)"/></svg>
+      <div class="stn-body"><span class="stn-num">6b</span><b>Streaming</b>
+      <small>Error Management</small><span class="stn-meta">23/23 câu · 100% · Đã nắm →</span></div></a></div><div class="branch"><a class="stn is-new " href="#"><svg class="ring is-new" width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17.0" cy="17.0" r="15.5" class="ring-track" stroke-width="3"/><circle cx="17.0" cy="17.0" r="15.5" class="ring-fill" stroke-width="3" stroke-dasharray="97.39" stroke-dashoffset="97.39" transform="rotate(-90 17.0 17.0)"/></svg>
+      <div class="stn-body"><span class="stn-num">6c</span><b>Lakehouse</b>
+      <small>Storage</small><span class="stn-meta">0/29 câu · 0% · Chưa học →</span></div></a></div></div>
+  <div class="fork"><svg viewBox="0 0 1000 40" aria-hidden="true">
+    <path d="M16.5 0 V40 M349.5 0 V26 M682.5 0 V26 M16.5 26 H682.5"/></svg></div>
+  <div class="track"><a class="stn is-new " href="#"><svg class="ring is-new" width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17.0" cy="17.0" r="15.5" class="ring-track" stroke-width="3"/><circle cx="17.0" cy="17.0" r="15.5" class="ring-fill" stroke-width="3" stroke-dasharray="97.39" stroke-dashoffset="97.39" transform="rotate(-90 17.0 17.0)"/></svg>
+      <div class="stn-body"><span class="stn-num">7</span><b>Quality & Observability</b>
+      <small>Data Quality · Observability</small><span class="stn-meta">0/40 câu · 0% · Chưa học →</span></div></a><a class="stn is-new " href="#"><svg class="ring is-new" width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17.0" cy="17.0" r="15.5" class="ring-track" stroke-width="3"/><circle cx="17.0" cy="17.0" r="15.5" class="ring-fill" stroke-width="3" stroke-dasharray="97.39" stroke-dashoffset="97.39" transform="rotate(-90 17.0 17.0)"/></svg>
+      <div class="stn-body"><span class="stn-num">8</span><b>Governance & Security</b>
+      <small>Security</small><span class="stn-meta">0/26 câu · 0% · Chưa học →</span></div></a><div class="stn is-soon "><span class="stn-dot"></span>
+          <div class="stn-body"><span class="stn-num">9</span><b>Serving</b>
+          <small>Semantic layer, BI, reverse ETL</small><em>Sắp ra mắt</em></div></div><div class="stn is-soon "><span class="stn-dot"></span>
+          <div class="stn-body"><span class="stn-num">10</span><b>Platform & Cost</b>
+          <small>CI/CD, Terraform, FinOps</small><em>Sắp ra mắt</em></div></div><div class="stn is-soon "><span class="stn-dot"></span>
+          <div class="stn-body"><span class="stn-num">11</span><b>Case tổng hợp</b>
+          <small>Case end-to-end có rẽ nhánh</small><em>Sắp ra mắt</em></div></div></div>
+</div>
+  </main>
+</section><div class="dir-title" id="t-d2">2 · Lưới thẻ theo tầng</div>
+<section class="screen" id="d2">
+  
+<aside class="side">
+  <div class="logo">chalkline</div>
+  <p class="side-label">Practice</p>
+  <a>Interviews</a><a>Data modeling</a><a>Sandbox</a>
+  <p class="side-label">System Design</p>
+  <a class="is-current">Roadmap</a>
+  <a class="has-kids">Patterns <i>›</i></a>
+  <a class="has-kids">Tools <i>›</i></a>
+  <a>Cases</a><a>Mock interview</a>
+</aside>
+  <main class="main">
+    <div class="crumbs">System Design <span>/</span> <b>Roadmap</b><span class="lang">VI <b>EN</b></span></div>
+    <h1>Roadmap Data Engineer</h1>
+    <p class="lead">Toàn cảnh các mảng cần nắm để phỏng vấn Data Engineer, theo thứ tự gợi ý. Không mảng nào bị khóa.</p>
+    <div class="summary">
+      <span><b>49/223</b> câu đúng</span><span class="dot">·</span>
+      <span><b>1/13</b> mảng đã nắm</span><span class="dot">·</span>
+      <span><b>7</b> mảng có nội dung, 6 sắp ra mắt</span>
+      <a class="next" href="#">Học tiếp: Ingestion, còn 10 câu →</a>
+    </div>
+    <div class="tiers"><div class="tier"><div class="tier-head"><span>Tầng 1</span><b>Nền tảng</b></div>
+          <div class="tier-cards n2"><div class="card is-soon "><div class="card-top"><span class="num">1</span>
+          <span class="tag">Sắp ra mắt</span></div><b>Nền tảng</b><small>SQL, Python, Git, Docker, Linux</small></div><div class="card is-soon "><div class="card-top"><span class="num">2</span>
+          <span class="tag">Sắp ra mắt</span></div><b>Modeling</b><small>3NF, dimensional, OLAP</small></div></div></div><div class="tier"><div class="tier-head"><span>Tầng 2</span><b>Thu nạp & xử lý</b></div>
+          <div class="tier-cards n3"><a class="card is-doing " href="#"><div class="card-top"><span class="num">3</span>
+      <span class="tag is-doing">Đang học</span></div><b>Ingestion</b>
+      <ul><li>Ingestion <span class="hot" title="Hay bị hỏi">🔥</span><span>8 pattern</span></li></ul><div class="card-foot"><span class="bar is-doing"><span style="width:62%"></span></span><span>16/26 · 62%</span></div></a><a class="card is-doing is-hover" href="#"><div class="card-top"><span class="num">4</span>
+      <span class="tag is-doing">Đang học</span></div><b>Processing</b>
+      <ul><li>Idempotency <span class="hot" title="Hay bị hỏi">🔥</span><span>7 pattern</span></li><li>Data Value<span>10 pattern</span></li></ul><div class="card-foot"><span class="bar is-doing"><span style="width:19%"></span></span><span>10/53 · 19%</span></div></a><a class="card is-new " href="#"><div class="card-top"><span class="num">5</span>
+      <span class="tag is-new">Chưa học</span></div><b>Orchestration</b>
+      <ul><li>Data Flow<span>8 pattern</span></li></ul><div class="card-foot"><span class="bar is-new"><span style="width:0%"></span></span><span>0/26 · 0%</span></div></a></div></div><div class="tier"><div class="tier-head"><span>Tầng 3</span><b>Lưu trữ & tính toán</b></div>
+          <div class="tier-cards n3"><div class="card is-soon "><div class="card-top"><span class="num">6a</span>
+          <span class="tag">Sắp ra mắt</span></div><b>Batch</b><small>Spark, Trino, DuckDB</small></div><a class="card is-done " href="#"><div class="card-top"><span class="num">6b</span>
+      <span class="tag is-done">Đã nắm</span></div><b>Streaming</b>
+      <ul><li>Error Management<span>7 pattern</span></li></ul><div class="card-foot"><span class="bar is-done"><span style="width:100%"></span></span><span>23/23 · 100%</span></div></a><a class="card is-new " href="#"><div class="card-top"><span class="num">6c</span>
+      <span class="tag is-new">Chưa học</span></div><b>Lakehouse</b>
+      <ul><li>Storage<span>9 pattern</span></li></ul><div class="card-foot"><span class="bar is-new"><span style="width:0%"></span></span><span>0/29 · 0%</span></div></a></div></div><div class="tier"><div class="tier-head"><span>Tầng 4</span><b>Chất lượng & quản trị</b></div>
+          <div class="tier-cards n2"><a class="card is-new " href="#"><div class="card-top"><span class="num">7</span>
+      <span class="tag is-new">Chưa học</span></div><b>Quality & Observability</b>
+      <ul><li>Data Quality<span>6 pattern</span></li><li>Observability<span>6 pattern</span></li></ul><div class="card-foot"><span class="bar is-new"><span style="width:0%"></span></span><span>0/40 · 0%</span></div></a><a class="card is-new " href="#"><div class="card-top"><span class="num">8</span>
+      <span class="tag is-new">Chưa học</span></div><b>Governance & Security</b>
+      <ul><li>Security<span>8 pattern</span></li></ul><div class="card-foot"><span class="bar is-new"><span style="width:0%"></span></span><span>0/26 · 0%</span></div></a></div></div><div class="tier"><div class="tier-head"><span>Tầng 5</span><b>Phục vụ & vận hành</b></div>
+          <div class="tier-cards n3"><div class="card is-soon "><div class="card-top"><span class="num">9</span>
+          <span class="tag">Sắp ra mắt</span></div><b>Serving</b><small>Semantic layer, BI, reverse ETL</small></div><div class="card is-soon "><div class="card-top"><span class="num">10</span>
+          <span class="tag">Sắp ra mắt</span></div><b>Platform & Cost</b><small>CI/CD, Terraform, FinOps</small></div><div class="card is-soon "><div class="card-top"><span class="num">11</span>
+          <span class="tag">Sắp ra mắt</span></div><b>Case tổng hợp</b><small>Case end-to-end có rẽ nhánh</small></div></div></div></div>
+  </main>
+</section><div class="dir-title" id="t-d3">3 · Bảng checklist</div>
+<section class="screen" id="d3">
+  
+<aside class="side">
+  <div class="logo">chalkline</div>
+  <p class="side-label">Practice</p>
+  <a>Interviews</a><a>Data modeling</a><a>Sandbox</a>
+  <p class="side-label">System Design</p>
+  <a class="is-current">Roadmap</a>
+  <a class="has-kids">Patterns <i>›</i></a>
+  <a class="has-kids">Tools <i>›</i></a>
+  <a>Cases</a><a>Mock interview</a>
+</aside>
+  <main class="main">
+    <div class="crumbs">System Design <span>/</span> <b>Roadmap</b><span class="lang">VI <b>EN</b></span></div>
+    <h1>Roadmap Data Engineer</h1>
+    <p class="lead">Toàn cảnh các mảng cần nắm để phỏng vấn Data Engineer, theo thứ tự gợi ý. Không mảng nào bị khóa.</p>
+    <div class="summary">
+      <span><b>49/223</b> câu đúng</span><span class="dot">·</span>
+      <span><b>1/13</b> mảng đã nắm</span><span class="dot">·</span>
+      <span><b>7</b> mảng có nội dung, 6 sắp ra mắt</span>
+      <a class="next" href="#">Học tiếp: Ingestion, còn 10 câu →</a>
+    </div>
+    <table class="check"><thead><tr><th>#</th><th>Mảng</th><th>Nhóm pattern</th><th>Câu đúng</th>
+      <th>Tiến độ</th><th>Trạng thái</th><th></th></tr></thead><tbody><tr class="is-soon"><td class="c-num">1</td><td><b>Nền tảng</b><small>SQL, Python, Git, Docker, Linux</small></td>
+              <td class="muted">—</td><td class="muted">—</td><td></td><td><span class="tag">Sắp ra mắt</span></td><td></td></tr><tr class="is-soon"><td class="c-num">2</td><td><b>Modeling</b><small>3NF, dimensional, OLAP</small></td>
+              <td class="muted">—</td><td class="muted">—</td><td></td><td><span class="tag">Sắp ra mắt</span></td><td></td></tr><tr class="row is-doing is-hover"><td class="c-num">3</td>
+          <td><b>Ingestion</b><small>Full, incremental, CDC, readiness</small></td><td>Ingestion <span class="hot" title="Hay bị hỏi">🔥</span></td><td class="mono">16/26</td>
+          <td class="c-bar"><span class="bar is-doing"><span style="width:62%"></span></span><span class="mono">62%</span></td><td><span class="tag is-doing">Đang học</span></td>
+          <td class="c-chev">›</td></tr><tr class="row is-doing is-open"><td class="c-num">4</td>
+          <td><b>Processing</b><small>Ghi lại an toàn, join, aggregate, session</small></td><td>Idempotency <span class="hot" title="Hay bị hỏi">🔥</span>, Data Value</td><td class="mono">10/53</td>
+          <td class="c-bar"><span class="bar is-doing"><span style="width:19%"></span></span><span class="mono">19%</span></td><td><span class="tag is-doing">Đang học</span></td>
+          <td class="c-chev">⌄</td></tr><tr class="sub"><td></td><td colspan="2"><a href="#">Idempotency <span class="hot" title="Hay bị hỏi">🔥</span> <span class="arrow">→</span></a>
+                  <small>7 pattern</small></td><td class="mono">10/21</td><td class="c-bar"><span class="bar is-doing"><span style="width:48%"></span></span><span class="mono">48%</span></td>
+                  <td><span class="tag is-doing">Đang học</span></td><td></td></tr><tr class="sub"><td></td><td colspan="2"><a href="#">Data Value <span class="arrow">→</span></a>
+                  <small>10 pattern</small></td><td class="mono">0/32</td><td class="c-bar"><span class="bar is-new"><span style="width:0%"></span></span><span class="mono">0%</span></td>
+                  <td><span class="tag is-new">Chưa học</span></td><td></td></tr><tr class="row is-new"><td class="c-num">5</td>
+          <td><b>Orchestration</b><small>Sequencer, fan-in, split, runner</small></td><td>Data Flow</td><td class="mono">0/26</td>
+          <td class="c-bar"><span class="bar is-new"><span style="width:0%"></span></span><span class="mono">0%</span></td><td><span class="tag is-new">Chưa học</span></td>
+          <td class="c-chev">›</td></tr><tr class="is-soon"><td class="c-num">6a</td><td><b>Batch</b><small>Spark, Trino, DuckDB</small></td>
+              <td class="muted">—</td><td class="muted">—</td><td></td><td><span class="tag">Sắp ra mắt</span></td><td></td></tr><tr class="row is-done"><td class="c-num">6b</td>
+          <td><b>Streaming</b><small>Dead-letter, dedup, late data, checkpoint</small></td><td>Error Management</td><td class="mono">23/23</td>
+          <td class="c-bar"><span class="bar is-done"><span style="width:100%"></span></span><span class="mono">100%</span></td><td><span class="tag is-done">Đã nắm</span></td>
+          <td class="c-chev">›</td></tr><tr class="row is-new"><td class="c-num">6c</td>
+          <td><b>Lakehouse</b><small>Partition, bucket, sort, manifest</small></td><td>Storage</td><td class="mono">0/29</td>
+          <td class="c-bar"><span class="bar is-new"><span style="width:0%"></span></span><span class="mono">0%</span></td><td><span class="tag is-new">Chưa học</span></td>
+          <td class="c-chev">›</td></tr><tr class="row is-new"><td class="c-num">7</td>
+          <td><b>Quality & Observability</b><small>AWAP, schema, lag, SLA, lineage</small></td><td>Data Quality, Observability</td><td class="mono">0/40</td>
+          <td class="c-bar"><span class="bar is-new"><span style="width:0%"></span></span><span class="mono">0%</span></td><td><span class="tag is-new">Chưa học</span></td>
+          <td class="c-chev">›</td></tr><tr class="row is-new"><td class="c-num">8</td>
+          <td><b>Governance & Security</b><small>Phân quyền, mã hóa, ẩn danh, secret</small></td><td>Security</td><td class="mono">0/26</td>
+          <td class="c-bar"><span class="bar is-new"><span style="width:0%"></span></span><span class="mono">0%</span></td><td><span class="tag is-new">Chưa học</span></td>
+          <td class="c-chev">›</td></tr><tr class="is-soon"><td class="c-num">9</td><td><b>Serving</b><small>Semantic layer, BI, reverse ETL</small></td>
+              <td class="muted">—</td><td class="muted">—</td><td></td><td><span class="tag">Sắp ra mắt</span></td><td></td></tr><tr class="is-soon"><td class="c-num">10</td><td><b>Platform & Cost</b><small>CI/CD, Terraform, FinOps</small></td>
+              <td class="muted">—</td><td class="muted">—</td><td></td><td><span class="tag">Sắp ra mắt</span></td><td></td></tr><tr class="is-soon"><td class="c-num">11</td><td><b>Case tổng hợp</b><small>Case end-to-end có rẽ nhánh</small></td>
+              <td class="muted">—</td><td class="muted">—</td><td></td><td><span class="tag">Sắp ra mắt</span></td><td></td></tr></tbody></table>
+  </main>
+</section><div class="dir-title" id="t-d4">4 · Sơ đồ phụ thuộc</div>
+<section class="screen" id="d4">
+  
+<aside class="side">
+  <div class="logo">chalkline</div>
+  <p class="side-label">Practice</p>
+  <a>Interviews</a><a>Data modeling</a><a>Sandbox</a>
+  <p class="side-label">System Design</p>
+  <a class="is-current">Roadmap</a>
+  <a class="has-kids">Patterns <i>›</i></a>
+  <a class="has-kids">Tools <i>›</i></a>
+  <a>Cases</a><a>Mock interview</a>
+</aside>
+  <main class="main">
+    <div class="crumbs">System Design <span>/</span> <b>Roadmap</b><span class="lang">VI <b>EN</b></span></div>
+    <h1>Roadmap Data Engineer</h1>
+    <p class="lead">Toàn cảnh các mảng cần nắm để phỏng vấn Data Engineer, theo thứ tự gợi ý. Không mảng nào bị khóa.</p>
+    <div class="summary">
+      <span><b>49/223</b> câu đúng</span><span class="dot">·</span>
+      <span><b>1/13</b> mảng đã nắm</span><span class="dot">·</span>
+      <span><b>7</b> mảng có nội dung, 6 sắp ra mắt</span>
+      <a class="next" href="#">Học tiếp: Ingestion, còn 10 câu →</a>
+    </div>
+    <div class="graph-wrap"><svg class="graph" viewBox="0 0 760 640" aria-hidden="true">
+      <defs><marker id="ah" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" class="ah"/></marker></defs><line class="edge is-soon" x1="95.0" y1="60.0" x2="203.0" y2="60.0" marker-end="url(#ah)"/><line class="edge is-soon" x1="255.0" y1="60.0" x2="364.5" y2="60.0" marker-end="url(#ah)"/><line class="edge" x1="433.5" y1="60.0" x2="537.75" y2="60.0" marker-end="url(#ah)"/><line class="edge" x1="580.0" y1="100.25" x2="580.0" y2="164.5" marker-end="url(#ah)"/><line class="edge is-soon" x1="551.9121388539287" y1="218.25710974494638" x2="402.6379776401172" y2="315.28531453392384" marker-end="url(#ah)"/><line class="edge" x1="580.0" y1="233.5" x2="580.0" y2="295.25" marker-end="url(#ah)"/><line class="edge" x1="601.6390650891168" y1="225.57344055986533" x2="666.5845937468512" y2="302.3272471553696" marker-end="url(#ah)"/><line class="edge is-soon" x1="400.96109040751594" y1="343.6247087648853" x2="547.3006989642752" y2="438.7454543267788" marker-end="url(#ah)"/><line class="edge" x1="580.0" y1="362.75" x2="580.0" y2="421.0" marker-end="url(#ah)"/><line class="edge" x1="667.8764782297835" y1="356.1459802738922" x2="605.1917474171807" y2="430.22793487060454" marker-end="url(#ah)"/><line class="edge" x1="543.0" y1="460.0" x2="435.5" y2="460.0" marker-end="url(#ah)"/><line class="edge is-soon" x1="366.5" y1="460.0" x2="257.0" y2="460.0" marker-end="url(#ah)"/><line class="edge is-soon" x1="205.0" y1="460.0" x2="97.0" y2="460.0" marker-end="url(#ah)"/><line class="edge is-soon" x1="70.0" y1="485.0" x2="70.0" y2="553.0" marker-end="url(#ah)"/><g class="node is-soon"><circle class="node-bg" cx="70" cy="60" r="18"/><text x="70" y="64" class="node-num">1</text><text x="70" y="100" class="node-label">Nền tảng</text></g><g class="node is-soon"><circle class="node-bg" cx="230" cy="60" r="18"/><text x="230" y="64" class="node-num">2</text><text x="230" y="100" class="node-label">Modeling</text></g><g class="node is-doing"><circle class="node-bg" cx="400" cy="60" r="26.5"/><circle class="node-ring is-doing" cx="400" cy="60" r="31.5" stroke-dasharray="197.9" stroke-dashoffset="75.2" transform="rotate(-90 400 60)"/><text x="400" y="64" class="node-num">3</text><text x="400" y="108.5" class="node-label">Ingestion</text></g><g class="node is-doing is-selected"><circle class="node-bg" cx="580" cy="60" r="33.25"/><circle class="node-ring is-doing" cx="580" cy="60" r="38.25" stroke-dasharray="240.3" stroke-dashoffset="194.7" transform="rotate(-90 580 60)"/><text x="580" y="64" class="node-num">4</text><text x="580" y="115.25" class="node-label">Processing</text></g><g class="node is-new"><circle class="node-bg" cx="580" cy="200" r="26.5"/><circle class="node-ring is-new" cx="580" cy="200" r="31.5" stroke-dasharray="197.9" stroke-dashoffset="197.9" transform="rotate(-90 580 200)"/><text x="580" y="204" class="node-num">5</text><text x="543.5" y="205" class="node-label" text-anchor="end" style="text-anchor:end">Orchestration</text></g><g class="node is-soon"><circle class="node-bg" cx="380" cy="330" r="18"/><text x="380" y="334" class="node-num">6a</text><text x="380" y="370" class="node-label">Batch</text></g><g class="node is-done"><circle class="node-bg" cx="580" cy="330" r="25.75"/><circle class="node-ring is-done" cx="580" cy="330" r="30.75" stroke-dasharray="193.2" stroke-dashoffset="0.0" transform="rotate(-90 580 330)"/><text x="580" y="334" class="node-num">6b</text><text x="580" y="377.75" class="node-label">Streaming</text></g><g class="node is-new"><circle class="node-bg" cx="690" cy="330" r="27.25"/><circle class="node-ring is-new" cx="690" cy="330" r="32.25" stroke-dasharray="202.6" stroke-dashoffset="202.6" transform="rotate(-90 690 330)"/><text x="690" y="334" class="node-num">6c</text><text x="690" y="379.25" class="node-label">Lakehouse</text></g><g class="node is-new"><circle class="node-bg" cx="580" cy="460" r="30.0"/><circle class="node-ring is-new" cx="580" cy="460" r="35.0" stroke-dasharray="219.9" stroke-dashoffset="219.9" transform="rotate(-90 580 460)"/><text x="580" y="464" class="node-num">7</text><text x="580" y="512.0" class="node-label">Quality & Observability</text></g><g class="node is-new"><circle class="node-bg" cx="400" cy="460" r="26.5"/><circle class="node-ring is-new" cx="400" cy="460" r="31.5" stroke-dasharray="197.9" stroke-dashoffset="197.9" transform="rotate(-90 400 460)"/><text x="400" y="464" class="node-num">8</text><text x="400" y="508.5" class="node-label">Governance & Security</text></g><g class="node is-soon"><circle class="node-bg" cx="230" cy="460" r="18"/><text x="230" y="464" class="node-num">9</text><text x="230" y="500" class="node-label">Serving</text></g><g class="node is-soon"><circle class="node-bg" cx="70" cy="460" r="18"/><text x="70" y="464" class="node-num">10</text><text x="70" y="500" class="node-label">Platform & Cost</text></g><g class="node is-soon"><circle class="node-bg" cx="70" cy="580" r="18"/><text x="70" y="584" class="node-num">11</text><text x="70" y="620" class="node-label">Case tổng hợp</text></g></svg>
+      <aside class="detail"><p class="eyebrow">Mảng 4 · Đang học</p><h2>Processing</h2>
+      <p class="muted">Ghi lại an toàn khi chạy lại, join, aggregate, sessionize. Gợi ý học sau Ingestion và trước Orchestration.</p>
+      <div class="detail-stat"><svg class="ring is-doing" width="56" height="56" viewBox="0 0 56 56" aria-hidden="true"><circle cx="28.0" cy="28.0" r="25.5" class="ring-track" stroke-width="5"/><circle cx="28.0" cy="28.0" r="25.5" class="ring-fill" stroke-width="5" stroke-dasharray="160.22" stroke-dashoffset="129.78" transform="rotate(-90 28.0 28.0)"/></svg><div><b>10/53</b> câu đúng<br><small>17 pattern trong 2 nhóm</small></div></div>
+      <a class="pg" href="#"><span>Idempotency <span class="hot" title="Hay bị hỏi">🔥</span></span><small>7 pattern · 10/21 câu</small>
+        <span class="bar is-doing"><span style="width:48%"></span></span><i>→</i></a><a class="pg" href="#"><span>Data Value</span><small>10 pattern · 0/32 câu</small>
+        <span class="bar is-new"><span style="width:0%"></span></span><i>→</i></a>
+      <p class="legend"><span class="lg is-done"></span>Đã nắm <span class="lg is-doing"></span>Đang học
+      <span class="lg is-new"></span>Chưa học <span class="lg is-soon"></span>Sắp ra mắt · node lớn = nhiều câu</p></aside></div>
+  </main>
+</section></body></html>

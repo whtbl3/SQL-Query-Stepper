@@ -606,5 +606,29 @@
       "Has separate customer satellites per source system",
       "Includes a satellite on hub_transaction for transaction details"
     ]
+  },
+  "fair": {
+    "columns": [
+      ["customer_hash_key", "load_date", "record_source"],
+      ["account_hash_key", "load_date"],
+      ["transaction_hash_key", "load_date"],
+      ["load_date"],
+      ["load_date"]
+    ],
+    "relationships": [0, 1, 2, 3],
+    "concepts": {
+      "bq1": [
+        "link_transaction_account.transaction_hash_key",
+        "link_customer_account.customer_hash_key"
+      ],
+      "bq2": [
+        "link_same_as_customer.customer_hash_key_1",
+        "link_same_as_customer.customer_hash_key_2"
+      ],
+      "bq3": ["sat_transaction.amount", "sat_transaction.currency"],
+      "bq4": ["sat_account.load_date", "sat_account.hash_diff"],
+      "bq5": ["sat_customer_core.record_source", "sat_customer_cards.record_source"]
+    },
+    "linked": true
   }
 }

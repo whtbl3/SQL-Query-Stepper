@@ -1,0 +1,16 @@
+schema_version: 1
+id: sql-advanced-product-analytics
+title: "Phân tích hành vi và khách hàng"
+description: "Từ sự kiện tới phiên, người hoạt động, cohort, phân khúc và funnel."
+title_en: "Product and customer analytics"
+description_en: "From event rows to sessions, active users, cohorts, segments and funnels."
+order: 9
+lessons:
+- 01-sessions
+- 02-calendar-metrics
+- 03-cohort-retention
+- 04-growth-value
+- 05-rfm
+- 06-ordered-funnel
+- 07-attribution-experiments
+prerequisites: []

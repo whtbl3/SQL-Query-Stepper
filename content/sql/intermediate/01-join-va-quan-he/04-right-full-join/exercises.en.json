@@ -14,7 +14,10 @@
       ],
       "starter_code": "SELECT order_id, customer_id\nFROM orders\nWHERE order_id IN (1,7)\nORDER BY order_id;",
       "hints": [
-        "RIGHT JOIN keeps the table on the right."
+        "Decide what one output row represents. Check that the result shows order_id, customer_name once at that level.",
+        "Inspect keys on both sides before adding the final columns. Check one match and one absence or repeat.",
+        "RIGHT JOIN keeps the table on the right.",
+        "SELECT order_id, ... AS customer_name FROM customers RIGHT JOIN ... ON ... WHERE ... ORDER BY ..."
       ],
       "validation": {
         "mode": "result"
@@ -33,7 +36,10 @@
       ],
       "starter_code": "SELECT category_id, name\nFROM categories\nORDER BY category_id;",
       "hints": [
-        "LEFT JOIN, then filter the right-side key IS NULL."
+        "Decide what one output row represents. Check that the result shows category_id, name once at that level.",
+        "Inspect keys on both sides before adding the final columns. Check one match and one absence or repeat.",
+        "LEFT JOIN, then filter the right-side key IS NULL.",
+        "SELECT category_id, name FROM categories LEFT JOIN ... ON ... WHERE ... ORDER BY ..."
       ],
       "validation": {
         "mode": "result"

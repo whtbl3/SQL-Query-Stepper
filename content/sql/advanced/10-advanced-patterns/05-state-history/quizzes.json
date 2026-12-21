@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "sql-advanced-state-history-q1",
+      "type": "multiple_choice",
+      "prompt": "A có hai khoảng bronze. Kỹ thuật nào giữ chúng tách biệt?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Chỉ giữ ngày lớn nhất của từng tier."
+        },
+        {
+          "id": "b",
+          "text": "Dùng LAG để phát hiện từng lần đổi và giữ mốc bắt đầu khoảng."
+        },
+        {
+          "id": "c",
+          "text": "Gom tất cả theo tier rồi lấy ngày đầu và cuối."
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      },
+      "hints": [
+        "Đọc trạng thái của ngày ngay trước lần bronze thứ hai."
+      ]
+    }
+  ]
+}

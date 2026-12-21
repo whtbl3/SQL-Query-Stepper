@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "sql-advanced-alter-drop-q1",
+      "type": "multiple_choice",
+      "prompt": "Khi một dòng cũ vẫn có email NULL, điều gì xảy ra khi chạy SET NOT NULL?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Chỉ các dòng mới bị kiểm tra"
+        },
+        {
+          "id": "b",
+          "text": "PostgreSQL từ chối thay đổi"
+        },
+        {
+          "id": "c",
+          "text": "PostgreSQL tự điền chuỗi rỗng"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    }
+  ]
+}

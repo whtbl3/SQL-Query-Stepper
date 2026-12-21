@@ -395,5 +395,22 @@
       "Content dimension includes content rating (PG, R, etc.)",
       "Fact table includes a boolean for whether the user finished the content"
     ]
+  },
+  "fair": {
+    "columns": [
+      ["watch_duration_minutes", "completion_pct"],
+      ["name", "country"],
+      ["title", "genre", "content_type"],
+      ["day_of_week", "month", "year"]
+    ],
+    "relationships": [0, 1, 2],
+    "concepts": {
+      "bq1": ["fact_watches.watch_duration_minutes", "dim_content.genre", "dim_dates.month"],
+      "bq2": ["fact_watches.completion_pct", "dim_content.content_type"],
+      "bq3": ["fact_watches.watch_duration_minutes", "dim_dates.day_of_week"],
+      "bq4": ["dim_content.title", "dim_devices.device_type"],
+      "bq5": ["dim_users.user_id", "dim_dates.year", "dim_dates.month"]
+    },
+    "linked": true
   }
 }

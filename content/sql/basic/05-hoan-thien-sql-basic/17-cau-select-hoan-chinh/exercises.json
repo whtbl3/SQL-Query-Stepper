@@ -13,7 +13,10 @@
       ],
       "starter_code": "SELECT status, COUNT(*) AS order_count\nFROM orders\nGROUP BY status;",
       "hints": [
-        "Lọc dòng draft bằng WHERE, lọc nhóm đếm bằng HAVING."
+        "Mỗi dòng đầu ra là một nhóm theo status. Xác định dòng nguồn nào cần góp vào nhóm.",
+        "Đọc trước vài dòng từ orders. Thử một dòng thỏa điều kiện và một dòng ngay ngoài điều kiện.",
+        "Lọc dòng draft bằng WHERE, lọc nhóm đếm bằng HAVING.",
+        "SELECT status, ... AS order_count FROM orders WHERE ... GROUP BY ... HAVING ... ORDER BY ..."
       ],
       "validation": {
         "mode": "result"
@@ -31,7 +34,10 @@
       ],
       "starter_code": "SELECT product_id, unit_price, stock_quantity\nFROM products\nWHERE product_id BETWEEN 1 AND 5\nORDER BY product_id;",
       "hints": [
-        "Đặt phép nhân trong SELECT, ORDER BY theo bí danh inventory_value."
+        "Xác định mỗi dòng kết quả đại diện điều gì. Kiểm tra product_id, inventory_value được tính đúng ở cấp đó.",
+        "Đọc trước vài dòng từ products. Thử một dòng thỏa điều kiện và một dòng ngay ngoài điều kiện.",
+        "Đặt phép nhân trong SELECT, ORDER BY theo bí danh inventory_value.",
+        "SELECT product_id, ... AS inventory_value FROM products WHERE ... ORDER BY ... LIMIT ..."
       ],
       "validation": {
         "mode": "result"

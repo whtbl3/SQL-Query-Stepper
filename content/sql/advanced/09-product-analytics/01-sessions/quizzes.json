@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "sql-advanced-sessions-q1",
+      "type": "multiple_choice",
+      "prompt": "Nếu chỉ sửa điều kiện thành > 30 phút, đầu ra của A có mấy phiên?",
+      "options": [
+        {
+          "id": "a",
+          "text": "1 phiên."
+        },
+        {
+          "id": "b",
+          "text": "2 phiên."
+        },
+        {
+          "id": "c",
+          "text": "3 phiên."
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      },
+      "hints": [
+        "Nhìn riêng khoảng ngắt giữa 09:05 và 09:35."
+      ]
+    }
+  ]
+}
