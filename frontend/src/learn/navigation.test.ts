@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { COMPARE_PAIRS } from "./compare/compareData";
 import { parseRoute } from "./router";
+import { matchScenarioStep } from "./scenarios/scenarioContext";
 import { END_TO_END_SCENARIOS } from "./scenarios/scenariosData";
 import { PATTERN_GROUPS, TOOLS, TOOL_TIERS } from "./system/sections";
 import { INCIDENT_DRILLS, LINKED_SYS_DRILLS } from "./troubleshooting/troubleshootingData";
@@ -70,5 +71,32 @@ describe("4-group interview sidebar navigation and data integrity", () => {
     expect(INCIDENT_DRILLS.length).toBeGreaterThanOrEqual(5);
     expect(LINKED_SYS_DRILLS.length).toBeGreaterThanOrEqual(10);
     expect(COMPARE_PAIRS.length).toBeGreaterThanOrEqual(8);
+  });
+
+  it("provides continuous Full-Loop return and next-stage navigation without dead ends", () => {
+    const modelingStep = matchScenarioStep(
+      parseRoute("#/practice/modeling/ecommerce-star"),
+      "ecommerce-platform",
+    );
+    expect(modelingStep?.stageNumber).toBe(2);
+    expect(modelingStep?.nextHref).toContain("sc-ecom-category-revenue");
+
+    const sql1 = matchScenarioStep(
+      parseRoute("#/practice/interviews/sc-ecom-category-revenue"),
+      null,
+    );
+    expect(sql1?.stageNumber).toBe(3);
+    expect(sql1?.nextHref).toContain("sc-ecom-top-customers");
+
+    const sql2 = matchScenarioStep(parseRoute("#/practice/interviews/sc-ecom-top-customers"), null);
+    expect(sql2?.stageNumber).toBe(3);
+    expect(sql2?.nextStage).toBe("qa");
+
+    const deepCase = matchScenarioStep(
+      parseRoute("#/system/roadmap/cases/cases/sys-cs-case-orders"),
+      "ecommerce-platform",
+    );
+    expect(deepCase?.stageNumber).toBe(1);
+    expect(deepCase?.nextHref).toContain("ecommerce-star");
   });
 });
