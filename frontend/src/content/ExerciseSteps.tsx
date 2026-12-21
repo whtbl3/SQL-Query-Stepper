@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { LoadingScreen } from "../LoadingScreen";
 import { ErrorNote } from "../ErrorNote";
 import { Pipeline } from "../Pipeline";
 import { PlayerBar } from "../PlayerBar";
@@ -82,7 +83,7 @@ export function ExerciseSteps({
     setCurrent(Math.max(0, Math.min(to, last)));
   };
 
-  if (state.kind === "loading") return <p className="exercise-empty">Building query steps…</p>;
+  if (state.kind === "loading") return <LoadingScreen />;
   if (state.kind === "error")
     return <ErrorNote kind={state.errorKind} message={state.message} className="steps-error" />;
   if (steps.length === 0)

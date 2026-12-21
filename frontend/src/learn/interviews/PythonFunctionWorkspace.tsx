@@ -1,4 +1,5 @@
 import { type CSSProperties, useEffect, useRef, useState } from "react";
+import { LoadingScreen } from "../../LoadingScreen";
 import { PythonEditor } from "../../PythonEditor";
 import { PracticeStatusIcon } from "../../content/PracticeStatusIcon";
 import { ResetButton } from "../../content/ResetButton";
@@ -257,6 +258,8 @@ export function PythonFunctionWorkspace({
   const resize = (value: number) => setShare(Math.min(0.6, Math.max(0.2, value)));
   const accepted = result?.submitted && result.status === "correct";
 
+  if (busy || (answerOpen && !answer && !answerProblem)) return <LoadingScreen />;
+
   return (
     <section
       className="exercise python-exercise pyf"
@@ -344,7 +347,6 @@ export function PythonFunctionWorkspace({
               />
             )}
             <div id={`${exercise.id}-answer`} className="python-answer-body" hidden={!answerOpen}>
-              {!answer && !answerProblem && <p className="meta">Loading answer…</p>}
               {answerProblem && (
                 <p className="meta" role="alert">
                   {answerProblem}
@@ -436,19 +438,17 @@ export function PythonFunctionWorkspace({
             <button
               type="button"
               className="btn btn-small"
-              disabled={Boolean(busy)}
               onClick={() => void go("run")}
               title="Ctrl+Enter"
             >
-              {busy === "run" ? "Running…" : "Run"}
+              Run
             </button>
             <button
               type="button"
               className="btn btn-primary btn-small"
-              disabled={Boolean(busy)}
               onClick={() => void go("submit")}
             >
-              {busy === "submit" ? "Submitting…" : "Submit"}
+              Submit
             </button>
             {next && (accepted || solved) && (
               <button type="button" className="btn btn-primary btn-small" onClick={next.go}>

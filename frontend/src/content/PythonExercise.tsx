@@ -1,4 +1,5 @@
 import { type CSSProperties, useEffect, useRef, useState } from "react";
+import { LoadingScreen } from "../LoadingScreen";
 import { PythonEditor } from "../PythonEditor";
 import { PythonCode } from "../learn/PythonCode";
 import { Inline } from "../learn/bits";
@@ -180,7 +181,7 @@ export function PythonExerciseRenderer({
   solution?: () => Promise<PythonSolution>;
 }) {
   const [code, setCode] = useState(exercise.starter_code);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(() => !hidden);
   const [running, setRunning] = useState(false);
   const [run, setRun] = useState<PythonRun | null>(null);
   const [checking, setChecking] = useState(false);
@@ -300,6 +301,22 @@ export function PythonExerciseRenderer({
   const resizeWidth = (share: number) => onResizeBrief?.(Math.min(0.6, Math.max(0.2, share)));
   const status = grade?.status ?? (problem ? "unavailable" : "");
 
+  if (
+    !hidden &&
+    (loading ||
+      answerLoading ||
+      running ||
+      checking ||
+      (answerOpen &&
+        !(
+          answer?.lessonId === lesson.id &&
+          answer.exerciseId === exercise.id &&
+          answer.lang === answerLang
+        ) &&
+        !answerProblem))
+  )
+    return <LoadingScreen />;
+
   return (
     <section
       className="exercise python-exercise"
@@ -381,7 +398,6 @@ export function PythonExerciseRenderer({
               {answerOpen ? "Hide answer" : "Show answer"}
             </button>
             <div id={`${exercise.id}-answer`} className="python-answer-body" hidden={!answerOpen}>
-              {answerLoading && <p className="meta">Loading answer…</p>}
               {answerProblem && (
                 <p className="meta" role="alert">
                   {answerProblem}
@@ -482,7 +498,7 @@ export function PythonExerciseRenderer({
                   onClick={() => void execute()}
                   title="Ctrl+Enter"
                 >
-                  {running ? (loading ? "Loading Python…" : "Running…") : "Run"}
+                  Run
                 </button>
                 <button
                   type="button"
@@ -490,7 +506,7 @@ export function PythonExerciseRenderer({
                   disabled={checking}
                   onClick={() => void submit()}
                 >
-                  {checking ? "Submitting…" : "Submit"}
+                  Submit
                 </button>
               </>
             )}
@@ -526,7 +542,7 @@ export function PythonExerciseRenderer({
               </button>
             )}
             <span className="py-strip-note">
-              {loading ? "Loading Python…" : running ? "Running…" : "Python 3.12 in your browser"}
+              Python 3.12 in your browser
             </span>
           </div>
           {tab === "console" ? (

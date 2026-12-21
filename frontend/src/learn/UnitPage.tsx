@@ -1,4 +1,5 @@
 import { type CSSProperties, useCallback, useEffect, useRef, useState } from "react";
+import { LoadingScreen } from "../LoadingScreen";
 import { PageActions, PageTitleRow } from "./PageActions";
 import "./code-surface.css";
 import { Stepper, type StepperRan, type StepperRequest } from "../App";
@@ -354,7 +355,7 @@ export function UnitPage({
       </main>
     );
   }
-  if (loading) return <main className="ui page" aria-busy="true" />;
+  if (loading) return <LoadingScreen />;
 
   const course = courseById(unit.course);
   const section = sectionOf(unit);
@@ -505,17 +506,7 @@ export function UnitPage({
   ) {
     body = <PremiumGate />;
   } else if (fileLesson && !bodyHere && (step !== "quiz" || fileLesson.premium)) {
-    body = (
-      <output className="lesson-skeleton" aria-label="Loading the lesson">
-        <span className="sk sk-title" />
-        <span className="sk" />
-        <span className="sk" />
-        <span className="sk sk-short" />
-        <span className="sk sk-block" />
-        <span className="sk" />
-        <span className="sk sk-short" />
-      </output>
-    );
+    body = <LoadingScreen />;
   } else if (fileLesson && step === "learn") {
     body = (
       <>

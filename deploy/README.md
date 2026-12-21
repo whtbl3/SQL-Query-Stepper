@@ -138,7 +138,6 @@ Tạo OAuth client (làm một lần, miễn phí):
 5. Thử: `curl -s https://chalklinedata.vercel.app/api/auth/providers` phải ra `"google":true`.
 
 Đổi tên miền thì sửa `CHALKLINE_PUBLIC_URL` và redirect URI trong Google cho khớp.
-Sao lưu tài khoản: `scp chalkline:chalkline/.local/accounts.sqlite3 ~/`.
 
 ## Không bao giờ lên server
 

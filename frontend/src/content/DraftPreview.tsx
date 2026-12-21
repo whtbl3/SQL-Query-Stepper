@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { LoadingScreen } from "../LoadingScreen";
 import { UnitPage } from "../learn/UnitPage";
 import type { StepId } from "../learn/curriculum";
 import { emptyProgress } from "../learn/progress";
@@ -42,7 +43,7 @@ export function DraftPreview({
         {error}
       </main>
     );
-  if (!payload) return <main className="ui page" aria-busy="true" />;
+  if (!payload) return <LoadingScreen />;
   return (
     <UnitPage
       unitId={payload.lesson.replaces_legacy_id ?? payload.lesson.id}

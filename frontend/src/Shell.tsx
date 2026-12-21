@@ -18,6 +18,7 @@ import { EarnedToast, ProfilePage } from "./learn/Dashboard";
 import { Home } from "./learn/Home";
 import { PracticePage } from "./learn/PracticePage";
 import { ScreenError } from "./learn/ScreenError";
+import { LoadingScreen } from "./LoadingScreen";
 import { SignIn } from "./learn/SignIn";
 
 import { needsSignIn, unitById } from "./learn/curriculum";
@@ -46,14 +47,14 @@ function AuthorWorkspace({ language }: { language: "sql" | "python" }) {
     <>
       {(language === "sql" || visited.has("sql")) && (
         <div hidden={language !== "sql"}>
-          <Suspense fallback={<main className="ui page" aria-busy="true" />}>
+          <Suspense fallback={<LoadingScreen />}>
             <AuthorSql />
           </Suspense>
         </div>
       )}
       {(language === "python" || visited.has("python")) && (
         <div hidden={language !== "python"}>
-          <Suspense fallback={<main className="ui page" aria-busy="true" />}>
+          <Suspense fallback={<LoadingScreen />}>
             <AuthorPython />
           </Suspense>
         </div>
@@ -156,7 +157,7 @@ export function Shell() {
   // page you are on, and closing it goes back to that page (redesigned 2026-11-13).
   if (locked) {
     // Nothing shows while the server is asked whether a session exists.
-    if (session.state === "checking") return null;
+    if (session.state === "checking") return <LoadingScreen />;
     return (
       <AppShell {...shell}>
         {/* The lesson's course behind, the sign-in box over it, as from the bar; closing it
@@ -185,7 +186,7 @@ export function Shell() {
         }
       >
         {route.name === "sandbox" && (
-          <Suspense fallback={<main className="ui page" aria-busy="true" />}>
+          <Suspense fallback={<LoadingScreen />}>
             <Stepper />
           </Suspense>
         )}
@@ -200,15 +201,15 @@ export function Shell() {
         )}
         {route.name === "practice" &&
           (route.area === "data-engineer" ? (
-            <Suspense fallback={<main className="ui page" aria-busy="true" />}>
+            <Suspense fallback={<LoadingScreen />}>
               <DeTrackPage itemId={route.item} />
             </Suspense>
           ) : route.area === "interview-reports" ? (
-            <Suspense fallback={<main className="ui page" aria-busy="true" />}>
+            <Suspense fallback={<LoadingScreen />}>
               <InterviewReports />
             </Suspense>
           ) : route.area === "interviews" ? (
-            <Suspense fallback={<main className="ui page" aria-busy="true" />}>
+            <Suspense fallback={<LoadingScreen />}>
               <InterviewPage
                 caseId={route.item}
                 initialEngine={route.engine}
@@ -217,7 +218,7 @@ export function Shell() {
               />
             </Suspense>
           ) : route.item ? (
-            <Suspense fallback={<main className="ui page" aria-busy="true" />}>
+            <Suspense fallback={<LoadingScreen />}>
               <ModelingExercise slug={route.item} />
             </Suspense>
           ) : (
@@ -240,12 +241,12 @@ export function Shell() {
           />
         )}
         {route.name === "pricing" && (
-          <Suspense fallback={<main className="ui page" aria-busy="true" />}>
+          <Suspense fallback={<LoadingScreen />}>
             <PricingPage />
           </Suspense>
         )}
         {route.name === "draft-preview" && (
-          <Suspense fallback={<main className="ui page" aria-busy="true" />}>
+          <Suspense fallback={<LoadingScreen />}>
             <DraftPreview lessonId={route.lesson} routeStep={route.step} />
           </Suspense>
         )}
@@ -258,7 +259,7 @@ export function Shell() {
           />
         )}
         {route.name === "unit" && (
-          <Suspense fallback={<main className="ui page" aria-busy="true" />}>
+          <Suspense fallback={<LoadingScreen />}>
             <UnitPage
               key={route.unit}
               unitId={route.unit}

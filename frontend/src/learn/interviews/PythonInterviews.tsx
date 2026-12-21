@@ -1,4 +1,5 @@
 import { type ReactNode, useCallback, useEffect, useState } from "react";
+import { LoadingScreen } from "../../LoadingScreen";
 import type { PythonSolution } from "../../content/adapters";
 import type { PythonExercise } from "../../content/contract";
 import { type ContentLang, useContentLang } from "../../content/lang";
@@ -132,22 +133,17 @@ function useProblems() {
 
 function Loading({ error, retry }: { error: string; retry: () => void }) {
   const [lang] = useContentLang();
+  if (!error) return <LoadingScreen />;
   return (
     <main className="ui page iv-page">
       <PageTitleRow>
         <h1>{lang === "vi" ? "Phỏng vấn Python" : "Python interviews"}</h1>
       </PageTitleRow>
       <div className="iv-loading">
-        {error ? (
-          <>
-            <p role="alert">{error}</p>
-            <button className="btn" type="button" onClick={retry}>
-              Retry
-            </button>
-          </>
-        ) : (
-          <p aria-busy="true">Loading Python problems…</p>
-        )}
+        <p role="alert">{error}</p>
+        <button className="btn" type="button" onClick={retry}>
+          Retry
+        </button>
       </div>
     </main>
   );

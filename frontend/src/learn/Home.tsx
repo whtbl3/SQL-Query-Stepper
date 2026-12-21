@@ -1,4 +1,5 @@
 import { type CSSProperties, Suspense, lazy, useEffect, useRef, useState } from "react";
+import { LoadingScreen } from "../LoadingScreen";
 import { unitTitleIn, useContentLang } from "../content/lang";
 import { ChalkPlot } from "./Brand";
 import { StatTiles, useRewards } from "./Dashboard";
@@ -122,11 +123,7 @@ function Hero({
           )}
         </section>
         <Suspense
-          fallback={
-            <section className="home-sandbox" aria-label="Sandbox" aria-busy="true">
-              <output className="home-sandbox-message">Loading…</output>
-            </section>
-          }
+          fallback={<LoadingScreen />}
         >
           <HomeSandbox />
         </Suspense>

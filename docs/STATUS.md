@@ -3,19 +3,19 @@
 Read this first. Keep it current: when a piece of work lands or a plan changes, rewrite the
 part it touches (date it). Specs (`specs/NNN-*`) hold the detail; this page says where we are.
 
-_Last updated: 2026-12-13. Previous stable tag: `stable-2026-12-02`._
+_Last updated: 2026-12-21. Previous stable tag: `stable-2026-12-02`._
 
 ## Live
 - Site: https://chalklinedata.vercel.app (Vercel serves the static build, `/api/*` goes to the
   Oracle VM `chalkline`, ap-tokyo-1, 2 OCPU / 12 GB, 1 uvicorn worker).
 - Deploy: `deploy/push.sh chalkline` from `app/` (builds, rsyncs, runs `interviews-init`,
-  `backup.sh`, `df-sandbox.sh`, restarts, copies the accounts DB to `~/chalkline-backups`,
-  updates Vercel). Last deploy: 2026-12-13 (`d8916ca`; topic-aware next problem navigation for SQL and Python Interviews). Oracle and Vercel are active; the production site and SQL API both returned HTTP 200. Premium OFF (owner: everything free for now).
+  `backup.sh`, `df-sandbox.sh`, restarts, updates Vercel). Last deploy: 2026-12-21 (shared loading screen and safer sync behavior). Oracle and Vercel are active; the production site and SQL API both returned HTTP 200. Premium OFF (owner: everything free for now).
 - Server `.env` (never in git): Google sign-in, `CHALKLINE_PREMIUM=off` (2026-11-28: all free;
   set `on` and restart to bring the gate back),
   `CHALKLINE_OWNER_EMAILS` (the owner's two Google emails; always Premium).
 
 ## Done recently
+- 2026-12-21: **Màn hình tải dùng chung** (deployed to Oracle and Vercel). Mọi trạng thái đợi nội dung dùng wordmark Chalkline và một thanh tải mảnh. Deploy cập nhật/thêm file nhưng không xóa file remote; database tài khoản ở Oracle và bản sao nằm trong Object Storage, không tải database về máy local.
 - 2026-12-13: **Thông báo đề mới theo tài khoản** (deployed). Ẩn chuông khi chưa đăng nhập; sau khi đăng nhập, số đếm chỉ gồm đề chưa đọc và được lưu riêng theo tài khoản. Nút đánh dấu tất cả đã đọc có nhãn song ngữ, gọn trong tiêu đề; sau khi bấm, hộp vẫn mở và xác nhận trạng thái. Nhãn New công khai trong thư viện vẫn giữ nguyên. Danh sách được neo cạnh chuông và cuộn bên trong.
 - 2026-12-13: **Đi tiếp trong cùng chủ đề** (deployed). Khi mở bài từ bộ lọc chủ đề, chủ đề được giữ trong URL và Next problem chuyển đến bài kế tiếp cùng chủ đề. Quay lại thư viện cũng khôi phục bộ lọc đó; áp dụng cho SQL và Python Interviews.
 - 2026-12-13: **Trạng thái tải thư viện SQL** (deployed to Oracle and Vercel). Dùng lại thanh chạy ngang lúc Submit, đặt sát đầu vùng nội dung; chỉ hiện thanh, không có dòng chữ hay đồng hồ. Thanh có nhãn cho trình đọc màn hình. Trạng thái lỗi và nút thử lại giữ nguyên.
@@ -342,7 +342,7 @@ _Last updated: 2026-12-13. Previous stable tag: `stable-2026-12-02`._
   argument values (`how='left'`), and what a dot is on (variables, groupBy, Series, F, Window).
 - **Backups**: Litestream replicates `~/chalkline/.local/accounts.sqlite3` to the private
   Oracle bucket `chalkline-backups` (30 days; `deploy/backup.sh restore` checks a restore);
-  each push also copies a snapshot to `~/chalkline-backups` on the owner's machine.
+  deploys do not export a local copy of the accounts database.
 
 - **Original problems from the owner's idea crawl (2026-11-27, live)**: the JSONL of 140 ideas
   (`.local/imports/crawl/`, local only) became 41 SQL, 43 Python and 23 modeling problems, all

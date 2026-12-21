@@ -9,6 +9,7 @@ import { EngineBadge } from "../../content/LessonRenderer";
 import { PracticeStatusIcon } from "../../content/PracticeStatusIcon";
 import { ResultComparison } from "../../content/ResultComparison";
 import { Verdict } from "../../content/Verdict";
+import { LoadingScreen } from "../../LoadingScreen";
 import type { ExpectedOutput, QueryResult } from "../../content/adapters";
 import type { MarkdownNode } from "../../content/contract";
 import { type ContentLang, useContentLang } from "../../content/lang";
@@ -44,7 +45,6 @@ import { Md } from "./Md";
 import { NewProblemNotifications, orderNewProblems } from "./NewProblemNotifications";
 import { PythonInterviewLibrary, PythonInterviewProblem } from "./PythonInterviews";
 import { QueryPlan, planHint } from "./QueryPlan";
-import { RunProgress } from "./RunProgress";
 import { dfSuggestions, signatureHelp } from "./dfCompletions";
 import { TOPICS_VI } from "./topicsVi";
 import "./interviews.css";
@@ -558,13 +558,11 @@ const ENGLISH = {
   task: "Task",
   hint: "Hint",
   solution: "Show answer",
-  loadingAnswer: "Loading answer…",
   answer: "Answer",
   explanation: "Explanation",
   done: "Solved",
   next: "Next problem →",
   time: "Time",
-  loading: "Loading interview library…",
   retry: "Retry",
   notFound: "Problem not found.",
   table: "Table",
@@ -678,35 +676,22 @@ export function InterviewPage({
         notificationUser={notificationUser}
       />
     );
-  if (!catalog)
+  if (!catalog) {
+    if (!error) return <LoadingScreen />;
     return (
       <main className="ui page iv-page">
         <PageTitleRow>
           <h1>{contentLang === "vi" ? "Phỏng vấn SQL" : copy.title}</h1>
         </PageTitleRow>
-        <div
-          className={`iv-loading${error ? "" : " iv-loading--waiting"}`}
-          aria-busy={error ? undefined : true}
-        >
-          {error ? (
-            <>
-              <p role="alert">{error}</p>
-              <button className="btn" type="button" onClick={() => setRevision(revision + 1)}>
-                {copy.retry}
-              </button>
-            </>
-          ) : (
-            <div
-              className="iv-progress-bar"
-              role="progressbar"
-              aria-label={contentLang === "vi" ? "Đang tải thư viện phỏng vấn" : copy.loading}
-            >
-              <span />
-            </div>
-          )}
+        <div className="iv-loading">
+          <p role="alert">{error}</p>
+          <button className="btn" type="button" onClick={() => setRevision(revision + 1)}>
+            {copy.retry}
+          </button>
         </div>
       </main>
     );
+  }
   const selected = caseId ? catalog.cases.find((item) => item.id === caseId) : null;
   // A Premium problem the viewer cannot open (spec 063): its name, then the gate.
   if (caseId && selected?.locked)
@@ -1195,7 +1180,6 @@ function InterviewWorkspace({
     controller.current = abort;
     const submitted = sql;
     setBusy(true);
-    setSubmitting(grade);
     setError(null);
     setErrorEdited(false);
     try {
@@ -1242,8 +1226,6 @@ function InterviewWorkspace({
   const [planOpen, setPlanOpen] = useState(false);
   // A plan comes from every SQL engine and from PySpark on Sail; pandas has none.
   const plannable = !python || engine === "pyspark";
-  // Which button is working: only that one says so (2026-11-27).
-  const [submitting, setSubmitting] = useState(false);
 
   // A result belongs to the text it ran: once the code is edited it stays old, even if the
   // edit is undone, so a verdict never comes back without a run (2026-11-26).
@@ -1281,6 +1263,7 @@ function InterviewWorkspace({
       : [];
   // The case view already shows your output, so it has no separate whole-result view.
   const showCases = caseList.length > 0;
+  if (loadingSolution || busy) return <LoadingScreen />;
   return (
     <main className="unit step-practice file-lesson iv-unit" lang={lang}>
       <header className="unit-head ui">
@@ -1429,7 +1412,7 @@ function InterviewWorkspace({
                             <ChalkGate
                               item={exercise.id}
                               what="solution"
-                              label={loadingSolution ? copy.loadingAnswer : copy.solution}
+                              label={copy.solution}
                               busy={loadingSolution}
                               onOpen={() => (solutionCode ? setAnswerOpen(true) : void reveal())}
                             />
@@ -1547,19 +1530,18 @@ function InterviewWorkspace({
                             <button
                               type="button"
                               className="btn btn-small"
-                              disabled={busy || !runnable}
+                              disabled={!runnable}
                               onClick={() => void run()}
                             >
-                              {busy && !submitting ? "Running…" : python ? "Run" : "Run SQL"}
+                              {python ? "Run" : "Run SQL"}
                             </button>
                             {gradable && (
                               <button
                                 type="button"
                                 className="btn btn-primary btn-small"
-                                disabled={busy}
                                 onClick={() => void run(true)}
                               >
-                                {busy && submitting ? "Submitting…" : "Submit"}
+                                Submit
                               </button>
                             )}
                           </>
@@ -1581,16 +1563,6 @@ function InterviewWorkspace({
                     </div>
                     {/* No editor/results splitter (2026-12-02): the results fit their content. */}
                     <div className="exercise-console" data-busy={busy ? "" : undefined}>
-                      {busy && (
-                        <RunProgress
-                          key={attempt + (submitting ? "s" : "r")}
-                          label={
-                            submitting
-                              ? "Submitting: running every test case…"
-                              : "Running the example case…"
-                          }
-                        />
-                      )}
                       {error ? (
                         <div className="iv-error">
                           {errorEdited && (

@@ -12,6 +12,7 @@ import { SqlEditor, type SqlSchema } from "../SqlEditor";
 import { Celebrate } from "../learn/Celebrate";
 import { PythonCode } from "../learn/PythonCode";
 import { SqlCode } from "../learn/SqlCode";
+import { LoadingScreen } from "../LoadingScreen";
 import { ChoiceExerciseRenderer } from "./ChoiceExercise";
 import {
   DatabaseArchitectureDiagram,
@@ -204,6 +205,7 @@ export function SQLCodeBlock({
   runner: SqlRunner;
 }) {
   const query = useQuery(runner, lesson);
+  if (query.status === "running") return <LoadingScreen />;
   return (
     <figure className="sql-block">
       <SqlCode code={sql} />
@@ -212,14 +214,9 @@ export function SQLCodeBlock({
           <button
             type="button"
             className="btn btn-small"
-            disabled={query.status === "running"}
             onClick={() => void query.run(sql)}
           >
-            {query.status === "running"
-              ? "Running…"
-              : runner.engine === "mock"
-                ? "Run preview (mock)"
-                : "Run SQL"}
+            {runner.engine === "mock" ? "Run preview (mock)" : "Run SQL"}
           </button>
         </figcaption>
       )}
@@ -596,6 +593,8 @@ export function ExerciseRenderer({
       setChecking(false);
     }
   };
+  if (query.status === "running" || checking || answer?.state === "loading")
+    return <LoadingScreen />;
   return (
     <section
       className="exercise"
@@ -675,10 +674,9 @@ export function ExerciseRenderer({
                 <button
                   type="button"
                   className="btn btn-quiet btn-small"
-                  disabled={answer?.state === "loading"}
                   onClick={() => void showAnswer()}
                 >
-                  {answer?.state === "loading" ? "Loading answer…" : "Show answer"}
+                  Show answer
                 </button>
               )}
               {answer?.state === "error" && <p className="meta">{answer.message}</p>}
@@ -760,22 +758,16 @@ export function ExerciseRenderer({
                 <button
                   type="button"
                   className="btn btn-small"
-                  disabled={query.status === "running"}
                   onClick={run}
                 >
-                  {query.status === "running"
-                    ? "Running…"
-                    : runner.engine === "mock"
-                      ? "Run preview"
-                      : "Run SQL"}
+                  {runner.engine === "mock" ? "Run preview" : "Run SQL"}
                 </button>
                 <button
                   type="button"
                   className="btn btn-primary btn-small"
-                  disabled={checking || query.status === "running"}
                   onClick={() => void submit()}
                 >
-                  {checking ? "Submitting…" : `Submit${runner.engine === "mock" ? " (mock)" : ""}`}
+                  {`Submit${runner.engine === "mock" ? " (mock)" : ""}`}
                 </button>
               </>
             )}
@@ -842,11 +834,7 @@ export function ExerciseRenderer({
               }
             />
           ) : (
-            <p className="exercise-empty">
-              {query.status === "running"
-                ? "Running your query…"
-                : "Run your query to see results here."}
-            </p>
+            <p className="exercise-empty">Run your query to see results here.</p>
           )}
         </div>
         {ranSql !== null && (

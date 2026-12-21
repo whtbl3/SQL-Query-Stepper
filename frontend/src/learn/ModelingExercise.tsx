@@ -1,6 +1,7 @@
 import { type CSSProperties, type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { PracticeStatusIcon } from "../content/PracticeStatusIcon";
 import { Verdict } from "../content/Verdict";
+import { LoadingScreen } from "../LoadingScreen";
 import { useContentLang } from "../content/lang";
 import { ChalkGate } from "./ChalkGate";
 import { PageActions, PageTitleRow } from "./PageActions";
@@ -55,7 +56,7 @@ export function ModelingExercise({ slug }: { slug: string }) {
       document.title = `Chalkline | ${(lang === "en" && exercise.en?.title) || exercise.title}`;
   }, [exercise, lang]);
 
-  if (exercise === undefined) return <main className="ui page modeling-page" aria-busy="true" />;
+  if (exercise === undefined) return <LoadingScreen />;
   if (exercise === "premium") {
     return (
       <main className="ui page modeling-page">
