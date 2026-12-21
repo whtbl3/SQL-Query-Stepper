@@ -17,24 +17,17 @@ export interface DesignDecision {
   tradeoff: { vi: string; en: string };
 }
 
-export interface ScenarioModelingStep {
-  id: string;
-  stepLabel: { vi: string; en: string };
-  prompt: { vi: string; en: string };
-  options: { vi: string; en: string }[];
-  correct: number;
-  explanation: { vi: string; en: string };
-}
-
 export interface ScenarioModelingTask {
   slug: string;
   title: { vi: string; en: string };
   note: { vi: string; en: string };
   href: string;
-  /** Target warehouse tables derived from sourceTables via Grain -> Dim -> Fact. */
+  /** Target warehouse tables (hidden until the learner passes the Schema Canvas). */
   entities: string[];
-  /** Interactive Kimball modeling checkpoints (Grain & Dimensions/SCD) before opening the canvas. */
-  steps: ScenarioModelingStep[];
+  /** Business questions the learner's self-designed model must answer (no schema spoilers). */
+  businessQuestions: { vi: string[]; en: string[] };
+  /** Real-world data constraints observable in sourceTables (no schema spoilers). */
+  constraints: { vi: string[]; en: string[] };
 }
 
 export interface ScenarioQueryTask {
@@ -111,13 +104,13 @@ export const END_TO_END_SCENARIOS: EndToEndScenario[] = [
       goals: {
         vi: [
           "Đưa thay đổi trạng thái đơn (`completed`, `cancelled`, `refunded`) từ OLTP lên Lakehouse mỗi giờ không ảnh hưởng DB bán hàng.",
-          "Thiết kế Star Schema chuẩn với `fact_orders` ở trung tâm nối `dim_products`, `dim_customers`, `dim_dates`.",
-          "Viết query doanh thu ròng theo danh mục từng tháng và xếp hạng khách chi tiêu theo thành phố trên đúng bộ bảng mẫu.",
+          "Tự thiết kế mô hình phân tích (Grain, Fact & Dimension) từ 4 bảng nguồn OLTP & Master Data thô.",
+          "Viết query doanh thu ròng theo danh mục từng tháng và xếp hạng khách chi tiêu theo thành phố trên mô hình kho dữ liệu.",
         ],
         en: [
           "Replicate order state changes (`completed`, `cancelled`, `refunded`) hourly from OLTP to the Lakehouse without straining production.",
-          "Model a clean Star Schema centered on `fact_orders` linked to `dim_products`, `dim_customers`, and `dim_dates`.",
-          "Write monthly net revenue by category and per-city VIP ranking queries on the exact shared tables.",
+          "Independently design the analytical model (Grain, Facts & Dimensions) from the 4 raw OLTP & Master Data tables.",
+          "Write monthly net revenue by category and per-city VIP ranking queries on the analytical warehouse tables.",
         ],
       },
     },
@@ -297,74 +290,39 @@ export const END_TO_END_SCENARIOS: EndToEndScenario[] = [
     modeling: {
       slug: "ecommerce-star",
       title: {
-        vi: "Vẽ Star Schema cho ShopFlow (ecommerce-star)",
-        en: "Draw the ShopFlow Star Schema (ecommerce-star)",
+        vi: "Tự thiết kế mô hình phân tích cho ShopFlow",
+        en: "Design ShopFlow's Analytical Schema from Scratch",
       },
       note: {
-        vi: "Sau khi chốt Grain và Dimension từ 4 bảng nguồn OLTP/Master Data, hãy dựng Star Schema hoàn chỉnh trên canvas tự chấm.",
-        en: "After declaring Grain and Dimensions from the 4 OLTP/Master source tables, build the target Star Schema on the auto-graded canvas.",
+        vi: "Quan sát 4 bảng OLTP / Master Data ở cột trái, tự quyết định Grain, các bảng Fact & Dimension rồi mở Schema Canvas tự vẽ từ trang trắng — hệ thống sẽ tự chấm cấu trúc, khóa ngoại và bắt lỗi thiết kế.",
+        en: "Inspect the 4 raw OLTP / Master Data tables on the left, decide your own Grain, Facts & Dimensions, then open the blank Schema Canvas for automated structural grading.",
       },
       href: hrefOf({ name: "practice", area: "modeling", item: "ecommerce-star" }),
       entities: ["fact_orders", "dim_products", "dim_customers", "dim_dates"],
-      steps: [
-        {
-          id: "ecom-grain",
-          stepLabel: { vi: "Bước 2.1 · Chốt Grain từ OLTP", en: "Step 2.1 · Declare the Grain" },
-          prompt: {
-            vi: "Từ hai bảng nguồn `oltp_orders` (1 dòng/đơn) và `oltp_order_items` (nhiều sản phẩm/đơn), bạn chọn grain nào cho bảng Fact trung tâm để trả lời được cả doanh thu theo danh mục sản phẩm lẫn chi tiêu khách hàng?",
-            en: "Given `oltp_orders` (1 row/order) and `oltp_order_items` (many items/order), what grain should the central Fact table use to answer both category revenue and customer spend?",
-          },
-          options: [
-            {
-              vi: "1 dòng = 1 đơn hàng (`order_id`), gom danh sách sản phẩm thành chuỗi JSON trên Fact.",
-              en: "1 row = 1 order (`order_id`), storing products as a JSON array on the Fact.",
-            },
-            {
-              vi: "1 dòng = 1 dòng hàng trong đơn (`order_item_id`), giữ measure `quantity` & `total_amount` cộng dồn được và khóa ngoại trỏ về `product_id`, `customer_id`, `date_id`.",
-              en: "1 row = 1 order line item (`order_item_id`), storing additive `quantity` & `total_amount` with FKs to `product_id`, `customer_id`, and `date_id`.",
-            },
-            {
-              vi: "1 dòng = 1 danh mục sản phẩm theo tháng (bảng tổng hợp sẵn, không giữ chi tiết đơn).",
-              en: "1 row = 1 product category per month (pre-aggregated only, dropping order detail).",
-            },
-          ],
-          correct: 1,
-          explanation: {
-            vi: "Quy tắc vàng của Kimball: luôn chọn grain nguyên tử nhất (order line item) từ bảng giao dịch chi tiết. Grain dòng hàng vừa cộng được theo `category` vừa cuộn lên được theo `customer_id`, `day_of_week`, `quarter`.",
-            en: "Kimball rule #1: pick the most atomic grain (order line item). It rolls up cleanly by product category, customer, day of week, and quarter without losing detail.",
-          },
-        },
-        {
-          id: "ecom-dims",
-          stepLabel: {
-            vi: "Bước 2.2 · Tách Dimension & Measure từ Master Data",
-            en: "Step 2.2 · Derive Dimensions & Measures",
-          },
-          prompt: {
-            vi: "Khi chuyển `master_products`, `master_customers` và `order_ts` sang Star Schema, cách tổ chức Dimension và giá bán nào là chuẩn?",
-            en: "When transforming `master_products`, `master_customers`, and `order_ts` into a Star Schema, which Dimension & price design is right?",
-          },
-          options: [
-            {
-              vi: "Tạo 3 Dimension độc lập (`dim_products`, `dim_customers`, `dim_dates` tính sẵn lịch) có surrogate key; lưu `total_amount` thực bán tại thời điểm mua ngay trên Fact (không nhân ngược từ `master_products.list_price`).",
-              en: "Build 3 Dimensions (`dim_products`, `dim_customers`, pre-computed `dim_dates`) with surrogate keys; persist transacted `total_amount` on the Fact rather than multiplying `list_price` dynamically.",
-            },
-            {
-              vi: "Gộp toàn bộ tên khách hàng, email, tên sản phẩm, danh mục vào thẳng bảng Fact để bỏ mọi bảng Dimension.",
-              en: "Embed customer email, product name, and category directly on the Fact with zero Dimension tables.",
-            },
-            {
-              vi: "Không tạo `dim_dates` và chỉ lưu `quantity` trên Fact, khi truy vấn thì JOIN `master_products.list_price` để tính doanh thu.",
-              en: "Skip `dim_dates` and store only `quantity` on the Fact, multiplying `master_products.list_price` at query time.",
-            },
-          ],
-          correct: 0,
-          explanation: {
-            vi: "Giá niêm yết trong `master_products` thay đổi theo thời gian — tính doanh thu từ giá hiện tại sẽ làm sai toàn bộ lịch sử. Tách `dim_products`, `dim_customers`, `dim_dates` giúp chuẩn hóa 1 hop join và hỗ trợ SCD Type 2 khi danh mục thay đổi.",
-            en: "Product list prices change over time — computing historical revenue from current list_price corrupts past numbers. Three clean Dimensions keep joins single-hop and support SCD Type 2.",
-          },
-        },
-      ],
+      businessQuestions: {
+        vi: [
+          "Doanh thu ròng theo từng danh mục sản phẩm qua từng tháng, quý và ngày trong tuần (loại đơn hủy/hoàn tiền)?",
+          "Top khách hàng chi tiêu cao nhất tại từng thành phố và từng phân khúc?",
+          "Số lượng bán ra và doanh thu thực thu của từng SKU ngay cả khi giá niêm yết sau này thay đổi?",
+        ],
+        en: [
+          "Net revenue by product category across months, quarters, and days of week (excluding cancelled/refunded)?",
+          "Top spending customers per city and tier?",
+          "Units sold and actual transacted revenue per SKU even after list prices change later?",
+        ],
+      },
+      constraints: {
+        vi: [
+          "Một đơn hàng (`oltp_orders`) có thể chứa nhiều mặt hàng thuộc nhiều danh mục khác nhau (`oltp_order_items`).",
+          "Giá niêm yết trong `master_products` và thành phố trong `master_customers` có thể cập nhật theo thời gian — báo cáo lịch sử không được bị lệch.",
+          "BI cần cắt lớp nhanh theo ngày, tháng, quý, cuối tuần mà không phải tính lại hàm ngày giờ trên hàng trăm triệu dòng.",
+        ],
+        en: [
+          "One order (`oltp_orders`) can contain multiple items across different categories (`oltp_order_items`).",
+          "List prices in `master_products` and cities in `master_customers` change over time — historical reports must stay accurate.",
+          "BI slices frequently by day, month, quarter, and weekend without running date functions over hundreds of millions of rows.",
+        ],
+      },
     },
     queries: [
       {
@@ -500,8 +458,8 @@ export const END_TO_END_SCENARIOS: EndToEndScenario[] = [
       en: "PulseWeb: Real-Time Clickstream & Conversion Funnel",
     },
     summary: {
-      vi: "Một bài toán liền mạch cho PulseWeb: từ log sự kiện thô (`raw_clickstream_events`) và bảng ứng dụng → kiến trúc Kafka/Flink 30 phút → chốt Grain & tách tầng Event/Session/Conversion → viết SQL phễu & sessionization.",
-      en: "One continuous loop for PulseWeb: start from raw clickstream logs & app tables → Kafka/Flink 30-min architecture → declare Grain & layered Event/Session/Conversion schema → funnel & sessionization SQL.",
+      vi: "Một bài toán liền mạch cho PulseWeb: từ log sự kiện thô (`raw_clickstream_events`) và bảng ứng dụng → kiến trúc Kafka/Flink 30 phút → tự thiết kế mô hình phân tích clickstream → viết SQL phễu & sessionization.",
+      en: "One continuous loop for PulseWeb: start from raw clickstream logs & app tables → Kafka/Flink 30-min architecture → design the clickstream analytical schema → funnel & sessionization SQL.",
     },
     stack: ["Kafka", "Flink", "Iceberg", "Event Model", "Window SQL"],
     requirement: {
@@ -517,13 +475,13 @@ export const END_TO_END_SCENARIOS: EndToEndScenario[] = [
       goals: {
         vi: [
           "Phân vùng Kafka theo `anonymous_id`, khử trùng `event_id` và xử lý sự kiện đến trễ bằng watermark.",
-          "Thiết kế lược đồ clickstream phân tầng (`users`, `pages`, `events`, `sessions`, `conversions`, `daily_aggregates`).",
-          "Viết SQL chia phiên 30 phút trên `events` thô và tính phễu chuyển đổi trang bảng giá không bị fanout.",
+          "Tự thiết kế lược đồ phân tích clickstream đa mức độ chi tiết từ luồng log thô & bảng ứng dụng.",
+          "Viết SQL chia phiên 30 phút và tính phễu chuyển đổi trang bảng giá không bị fanout.",
         ],
         en: [
           "Partition Kafka by `anonymous_id`, deduplicate `event_id` retries, and handle late events with watermarks.",
-          "Design the layered clickstream schema (`users`, `pages`, `events`, `sessions`, `conversions`, `daily_aggregates`).",
-          "Write raw 30-minute sessionization SQL and fanout-safe pricing conversion funnel SQL on the exact shared tables.",
+          "Independently design a multi-grain clickstream analytical schema from raw logs & app tables.",
+          "Write 30-minute sessionization SQL and fanout-safe pricing conversion funnel SQL.",
         ],
       },
     },
@@ -692,77 +650,39 @@ export const END_TO_END_SCENARIOS: EndToEndScenario[] = [
     modeling: {
       slug: "event-tracking",
       title: {
-        vi: "Vẽ Schema Clickstream phân tầng (event-tracking)",
-        en: "Draw the Layered Clickstream Schema (event-tracking)",
+        vi: "Tự thiết kế mô hình Clickstream cho PulseWeb",
+        en: "Design PulseWeb's Clickstream Schema from Scratch",
       },
       note: {
-        vi: "Sau khi chốt Grain đa tầng (Event / Session / Daily) và chuẩn hóa URL + Identity từ bảng log thô, dựng đủ 6 thực thể trên canvas.",
-        en: "After declaring multi-grain tables (Event / Session / Daily) and URL/Identity dimensions from raw logs, build all 6 entities on the canvas.",
+        vi: "Quan sát log sự kiện thô và bảng ứng dụng bên trái, tự quyết định các tầng Grain (sự kiện / phiên / tổng hợp) cùng các bảng tra cứu rồi vẽ trên Schema Canvas tự chấm.",
+        en: "Inspect the raw event log and app tables on the left, decide your own grain layers and lookup dimensions, then build the schema on the auto-graded Canvas.",
       },
       href: hrefOf({ name: "practice", area: "modeling", item: "event-tracking" }),
       entities: ["users", "pages", "events", "sessions", "conversions", "daily_aggregates"],
-      steps: [
-        {
-          id: "click-grain",
-          stepLabel: {
-            vi: "Bước 2.1 · Chốt Multi-Grain từ Raw Log",
-            en: "Step 2.1 · Declare Multi-Grain Tables",
-          },
-          prompt: {
-            vi: "Từ luồng `raw_clickstream_events` 50k events/giây, đội Growth vừa cần phân tích phễu theo phiên (30 phút), vừa cần xem xu hướng DAU 90 ngày dưới 1 giây. Nên thiết kế các tầng grain như thế nào?",
-            en: "From 50k/sec `raw_clickstream_events`, Growth needs both 30-min session funnels and sub-second 90-day DAU trends. How should you layer the grains?",
-          },
-          options: [
-            {
-              vi: "Chỉ giữ 1 bảng `raw_clickstream_events` và chạy window function `LAG()` chia phiên mỗi lần dashboard mở.",
-              en: "Keep only `raw_clickstream_events` and run `LAG()` sessionization live on every dashboard load.",
-            },
-            {
-              vi: "Tách 3 tầng grain rõ ràng: (1) `events` hạt sự kiện bất biến, (2) `sessions` & `conversions` hạt phiên đã tính sẵn `entry_page`/`duration`, và (3) `daily_aggregates` hạt ngày cho BI nhanh.",
-              en: "Separate 3 explicit grains: (1) atomic immutable `events`, (2) session-grain `sessions` & `conversions` with pre-computed `entry_page`/`duration`, and (3) `daily_aggregates` for fast BI.",
-            },
-            {
-              vi: "Bỏ hoàn toàn bảng `events`, chỉ lưu bảng đếm theo ngày để tiết kiệm lưu trữ.",
-              en: "Drop `events` completely and store only daily summary counts.",
-            },
-          ],
-          correct: 1,
-          explanation: {
-            vi: "Clickstream có nhiều mức độ chi tiết khác nhau: `events` giữ nguồn sự thật bất biến để tái tính, `sessions` phục vụ phễu không phải chạy window function lặp lại, còn `daily_aggregates` tối ưu tốc độ BI.",
-            en: "Clickstream requires layered grains: immutable `events` as truth, `sessions` for reusable funnel analytics, and `daily_aggregates` for sub-second dashboards.",
-          },
-        },
-        {
-          id: "click-dims",
-          stepLabel: {
-            vi: "Bước 2.2 · Chuẩn hóa Dimension URL & Identity",
-            en: "Step 2.2 · Normalize URL & Identity Dimensions",
-          },
-          prompt: {
-            vi: "Trên `raw_clickstream_events`, `user_id` bị NULL trước khi đăng ký và chuỗi `page_url` dài lặp lại hàng tỷ lần. Nên tách bảng tra (Dimension) thế nào?",
-            en: "In `raw_clickstream_events`, `user_id` is NULL pre-signup and long `page_url` strings repeat billions of times. How should you structure the lookup dimensions?",
-          },
-          options: [
-            {
-              vi: "Tách `users` (ánh xạ `anonymous_id` ↔ `user_id`) và `pages` (chuẩn hóa `url` + `category`, thay bằng `page_id` trên Fact) thay vì lặp chuỗi URL hay bỏ khách chưa đăng nhập.",
-              en: "Extract `users` (mapping `anonymous_id` ↔ `user_id`) and `pages` (normalizing `url` + `category` into `page_id`) instead of repeating URLs or dropping anonymous visits.",
-            },
-            {
-              vi: "Xóa toàn bộ dòng có `user_id IS NULL` ngay khi ingest vì chưa biết là ai.",
-              en: "Drop all rows where `user_id IS NULL` at ingestion time.",
-            },
-            {
-              vi: "Lưu nguyên chuỗi URL và `category` trên mọi dòng `events` và không cần bảng `pages`.",
-              en: "Repeat full URLs and categories on every event row with no `pages` lookup table.",
-            },
-          ],
-          correct: 0,
-          explanation: {
-            vi: "Giữ `anonymous_id` trên `users` giúp nối được hành trình đọc blog → xem `/pricing` trước khi đăng ký (attribution). Chuẩn hóa `pages` giúp đổi nhóm trang tại một chỗ và giảm dung lượng bảng Fact.",
-            en: "Keeping `anonymous_id` in `users` preserves pre-signup funnel attribution, while normalizing `pages` centralizes URL categorization and shrinks the Fact table.",
-          },
-        },
-      ],
+      businessQuestions: {
+        vi: [
+          "Tỷ lệ chuyển đổi từ trang `/pricing` theo từng nhóm trang vào đầu tiên (blog, landing, pricing) ở cấp phiên?",
+          "Thời lượng phiên trung bình và số trang xem mỗi phiên (kết thúc sau 30 phút không hoạt động)?",
+          "Biểu đồ DAU / số phiên / tổng giá trị chuyển đổi 90 ngày gần nhất phải mở dưới 1 giây trên dashboard?",
+        ],
+        en: [
+          "Session-level conversion rate from `/pricing` broken down by entry page category (blog, landing, pricing)?",
+          "Average session duration and pages per session (closing after 30 minutes of inactivity)?",
+          "90-day DAU, session volume, and conversion value trends loading in under 1 second on BI dashboards?",
+        ],
+      },
+      constraints: {
+        vi: [
+          "Khách ghé thăm có `anonymous_id` trước khi đăng ký (`user_id` bị NULL) rồi mới có `user_id` sau khi tạo tài khoản — không được làm mất hành trình ẩn danh.",
+          "Chuỗi `page_url` dài lặp lại hàng tỷ lần trong log thô, còn phân nhóm trang nằm ở `app_page_catalog`.",
+          "Một phiên có thể phát sinh 0, 1 hoặc nhiều chuyển đổi (`app_conversions`) — cần tránh fanout khi đếm phiên và tính tổng giá trị.",
+        ],
+        en: [
+          "Visitors have an `anonymous_id` before signing up (`user_id` is NULL) and gain a `user_id` afterward — anonymous journeys must remain linked.",
+          "Long `page_url` strings repeat billions of times in raw logs while page categories live in `app_page_catalog`.",
+          "One session can trigger 0, 1, or multiple conversions (`app_conversions`) — avoid fanout when counting sessions and summing value.",
+        ],
+      },
     },
     queries: [
       {
@@ -895,8 +815,8 @@ export const END_TO_END_SCENARIOS: EndToEndScenario[] = [
       en: "VeloRide: Ride-Hailing Trips, Drivers & Routes Analytics",
     },
     summary: {
-      vi: "Một bài toán liền mạch cho ứng dụng gọi xe VeloRide: từ bảng đặt xe OLTP & bảng tài khoản gộp (`master_accounts`) → xử lý skew sân bay → chốt Grain, tách `riders`/`drivers` & Role-Playing `locations` → viết SQL hiệu suất & tuyến nóng.",
-      en: "One unified loop for VeloRide: start from operational bookings & unified accounts → solve airport skew → declare Grain, split `riders`/`drivers` & role-playing `locations` → driver scorecard & top-route SQL.",
+      vi: "Một bài toán liền mạch cho ứng dụng gọi xe VeloRide: từ bảng đặt xe OLTP & bảng tài khoản gộp (`master_accounts`) → xử lý skew sân bay → tự thiết kế mô hình dữ liệu chuyến đi & đánh giá → viết SQL hiệu suất & tuyến nóng.",
+      en: "One unified loop for VeloRide: start from operational bookings & unified accounts → solve airport skew → design the ride-hailing analytical schema → driver scorecard & top-route SQL.",
     },
     stack: ["Kafka", "Spark / PySpark", "Dual-FK Modeling", "Role-Playing Dim", "SQL"],
     requirement: {
@@ -912,13 +832,13 @@ export const END_TO_END_SCENARIOS: EndToEndScenario[] = [
       goals: {
         vi: [
           "Xử lý skew tại các điểm đón sân bay giờ cao điểm và đảm bảo ghi idempotent khi trạng thái chuyến cập nhật.",
-          "Thiết kế lược đồ `riders`, `drivers`, `locations`, `trips` (2 FK `pickup_location_id`, `dropoff_location_id`) và `ratings` (`from_rider`).",
-          "Viết SQL bảng hiệu suất tài xế (không nhân đôi cước phí khi join ratings) và xếp hạng tuyến đón–trả phổ biến nhất mỗi thành phố.",
+          "Tự thiết kế lược đồ phân tích chuyến đi, tài xế, hành khách, khu vực đón–trả và đánh giá 2 chiều từ 3 bảng OLTP/Master.",
+          "Viết SQL bảng hiệu suất tài xế (không nhân đôi cước phí khi join đánh giá) và xếp hạng tuyến đón–trả phổ biến nhất mỗi thành phố.",
         ],
         en: [
           "Handle airport peak-hour skew and idempotent trip state transitions cleanly.",
-          "Model `riders`, `drivers`, `locations`, `trips` (dual pickup/dropoff FKs), and `ratings` (`from_rider`).",
-          "Write fanout-free driver scorecard SQL and top pickup-to-dropoff route SQL on the exact shared tables.",
+          "Independently design the ride-hailing analytical schema from the 3 raw OLTP/Master tables.",
+          "Write fanout-free driver scorecard SQL and top pickup-to-dropoff route SQL.",
         ],
       },
     },
@@ -1086,77 +1006,39 @@ export const END_TO_END_SCENARIOS: EndToEndScenario[] = [
     modeling: {
       slug: "ride-sharing",
       title: {
-        vi: "Vẽ Schema dịch vụ gọi xe VeloRide (ride-sharing)",
-        en: "Draw the VeloRide Schema (ride-sharing)",
+        vi: "Tự thiết kế mô hình gọi xe cho VeloRide",
+        en: "Design VeloRide's Ride-Hailing Schema from Scratch",
       },
       note: {
-        vi: "Sau khi tách `master_accounts`, chuẩn hóa `locations` (2 FK) và tách grain `ratings` khỏi `trips`, hãy vẽ hoàn chỉnh 5 thực thể trên canvas.",
-        en: "After splitting `master_accounts`, normalizing role-playing `locations` (2 FKs), and decoupling `ratings` from `trips`, build all 5 entities on the canvas.",
+        vi: "Quan sát 3 bảng OLTP / Master Data ở cột trái, tự quyết định cách chuẩn hóa tài khoản, địa điểm đón/trả và tách grain đánh giá rồi mở Schema Canvas tự vẽ.",
+        en: "Inspect the 3 raw OLTP / Master Data tables on the left, decide how to normalize accounts, pickup/dropoff zones, and delayed ratings, then build on the blank Canvas.",
       },
       href: hrefOf({ name: "practice", area: "modeling", item: "ride-sharing" }),
       entities: ["riders", "drivers", "locations", "trips", "ratings"],
-      steps: [
-        {
-          id: "ride-grain",
-          stepLabel: {
-            vi: "Bước 2.1 · Tách Grain Trips vs Ratings",
-            en: "Step 2.1 · Separate Trips vs Ratings Grain",
-          },
-          prompt: {
-            vi: "Từ `oltp_trip_bookings` và `oltp_trip_feedback` (mỗi chuyến có 0, 1 hoặc 2 đánh giá đến trễ 1–3 ngày), nên đặt `score` ở đâu để không làm nhân đôi `fare`?",
-            en: "Given `oltp_trip_bookings` and `oltp_trip_feedback` (0, 1, or 2 delayed ratings per trip), where should ratings live so `fare` is never duplicated?",
-          },
-          options: [
-            {
-              vi: "Giữ `trips` ở grain 1 dòng = 1 chuyến (`trip_id`) và tách `ratings` thành bảng riêng có FK `trip_id` + cờ `from_rider`.",
-              en: "Keep `trips` at 1 row = 1 trip (`trip_id`) and model `ratings` as a separate table with FK `trip_id` + boolean `from_rider`.",
-            },
-            {
-              vi: "Join thẳng `oltp_trip_feedback` vào `trips` để mỗi chuyến thành 2 dòng trên bảng Fact `trips`.",
-              en: "Join `oltp_trip_feedback` directly into `trips`, duplicating trips into 2 rows whenever both sides rate.",
-            },
-            {
-              vi: "Chỉ lưu đánh giá trung bình cả năm trên bảng `drivers` và bỏ toàn bộ chi tiết theo chuyến.",
-              en: "Store only a yearly average rating on `drivers` and discard per-trip ratings.",
-            },
-          ],
-          correct: 0,
-          explanation: {
-            vi: "Chuyến đi (1 dòng/chuyến) và đánh giá (0..2 dòng/chuyến, đến muộn hơn) có hai grain và vòng đời khác nhau. Tách riêng `ratings` bảo vệ tính chính xác của `SUM(fare)` trên `trips`.",
-            en: "Trips (1/trip) and ratings (0..2/trip, arriving days later) have distinct grains and lifecycles; separating them protects `SUM(fare)` from fanout.",
-          },
-        },
-        {
-          id: "ride-dims",
-          stepLabel: {
-            vi: "Bước 2.2 · Tách Master Accounts & Role-Playing Locations",
-            en: "Step 2.2 · Split Accounts & Role-Playing Locations",
-          },
-          prompt: {
-            vi: "Từ `master_accounts` (nhiều cột NULL cho hành khách) và cặp `pickup_zone`/`dropoff_zone` lặp lại trong `oltp_trip_bookings`, cách thiết kế Dimension nào sạch nhất?",
-            en: "From sparse `master_accounts` and repeated `pickup_zone`/`dropoff_zone` strings in bookings, which Dimension design is cleanest?",
-          },
-          options: [
-            {
-              vi: "Tách `riders` và `drivers` thành 2 Dimension riêng theo đúng thuộc tính vai trò; tạo 1 bảng `locations` duy nhất làm Role-Playing Dimension để `trips` nối 2 FK (`pickup_location_id`, `dropoff_location_id`).",
-              en: "Split `riders` and `drivers` into distinct Dimensions; create one shared `locations` Role-Playing Dimension referenced by two FKs (`pickup_location_id`, `dropoff_location_id`) on `trips`.",
-            },
-            {
-              vi: "Giữ nguyên bảng `master_accounts` và tạo 2 bảng `pickup_locations` + `dropoff_locations` tách biệt hoàn toàn.",
-              en: "Keep sparse `master_accounts` and duplicate location data across separate `pickup_locations` and `dropoff_locations` tables.",
-            },
-            {
-              vi: "Giữ nguyên chuỗi `pickup_zone` / `dropoff_zone` trên bảng `trips`, không cần bảng `locations`.",
-              en: "Leave raw zone text strings on `trips` without a `locations` dimension.",
-            },
-          ],
-          correct: 0,
-          explanation: {
-            vi: "Tách `riders` và `drivers` loại bỏ cột NULL thưa (`vehicle_type`, `license_number`), còn 1 bảng `locations` dùng chung qua 2 khóa ngoại là mẫu Role-Playing Dimension chuẩn để phân tích tuyến đón → trả.",
-            en: "Splitting `riders`/`drivers` removes sparse NULLs, while one `locations` table referenced by two FKs is the classic Role-Playing Dimension pattern for route analytics.",
-          },
-        },
-      ],
+      businessQuestions: {
+        vi: [
+          "Hiệu suất từng tài xế theo thành phố: số chuyến hoàn thành, tổng cước phí và điểm đánh giá trung bình từ hành khách?",
+          "Top tuyến đón → trả có hướng nóng nhất mỗi thành phố (ví dụ: Sân bay Nội Bài → Hoàn Kiếm) để điều phối xe?",
+          "Tài xế mới chưa có đánh giá nào vẫn phải xuất hiện trên bảng xếp hạng với tổng thu nhập chính xác?",
+        ],
+        en: [
+          "Driver scorecard by city: completed trips, total fare earned, and average rider-given rating?",
+          "Busiest directed pickup → dropoff routes per city (e.g., Noi Bai Airport → Hoan Kiem) for fleet dispatch?",
+          "Drivers with zero ratings so far must still appear on the scorecard with accurate total fare?",
+        ],
+      },
+      constraints: {
+        vi: [
+          "Bảng `master_accounts` đang trộn chung hành khách và tài xế — hành khách có hàng loạt cột `vehicle_type`, `license_no` bị NULL.",
+          "Mỗi chuyến (`oltp_trip_bookings`) đều cần 2 đầu địa điểm (điểm đón và điểm trả) đang lưu dưới dạng chuỗi lặp lại.",
+          "Đánh giá (`oltp_trip_feedback`) có thể phát sinh 0, 1 hoặc 2 dòng mỗi chuyến (khách chấm tài xế & ngược lại) và gửi trễ 1–3 ngày sau chuyến đi.",
+        ],
+        en: [
+          "`master_accounts` mixes riders and drivers in one table — rider rows carry sparse NULLs for `vehicle_type` and `license_no`.",
+          "Every trip (`oltp_trip_bookings`) references two locations (pickup and dropoff) currently stored as repeated text strings.",
+          "Feedback (`oltp_trip_feedback`) generates 0, 1, or 2 rows per trip (rider rating driver & vice versa) arriving 1–3 days late.",
+        ],
+      },
     },
     queries: [
       {
