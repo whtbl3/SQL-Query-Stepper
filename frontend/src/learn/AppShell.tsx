@@ -26,7 +26,7 @@ export function AppShell({
   // Keep the sidebar on library and overview pages. Detail pages use the full-width shell.
   const practiceProblem =
     route.name === "practice" &&
-    (route.area === "interviews" || route.area === "modeling") &&
+    (route.area === "interviews" || route.area === "modeling" || route.area === "scenarios") &&
     Boolean(route.item);
   const studio = route.name === "author";
   const systemDetail =

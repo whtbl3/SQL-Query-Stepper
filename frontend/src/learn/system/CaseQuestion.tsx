@@ -1,5 +1,12 @@
 import { useState } from "react";
 import { useContentLang } from "../../content/lang";
+import { parseRoute } from "../router";
+import {
+  matchScenarioStep,
+  readActiveScenario,
+  rememberActiveScenario,
+  rememberScenarioStage,
+} from "../scenarios/scenarioContext";
 import { Hints, LEVEL_CLASS, Notes } from "./Notes";
 import { type QuestionLayout, WorkspaceMeta } from "./Question";
 import { CASE_LAYOUT } from "./caseLayout";
@@ -247,6 +254,13 @@ export function CaseQuestion({
     const step = steps[at];
     const right = rubric[at]?.correct ?? [];
     const last = at === steps.length - 1;
+    const scenarioNext =
+      typeof window !== "undefined"
+        ? matchScenarioStep(
+            parseRoute(window.location.hash, window.location.pathname),
+            readActiveScenario(),
+          )
+        : null;
     return (
       <article className={`${className} sys-ws sys-cw`} aria-labelledby={`${item.id}-title`}>
         <header className="sys-cw-head">
@@ -381,10 +395,24 @@ export function CaseQuestion({
               <button type="button" className="sys-cw-link" onClick={reset}>
                 {t.again}
               </button>
-              {!last && (
+              {!last ? (
                 <button type="button" className="sys-submit" onClick={() => setAt(at + 1)}>
                   {name(at + 1)} →
                 </button>
+              ) : (
+                scenarioNext && (
+                  <a
+                    className="sys-submit"
+                    href={scenarioNext.nextHref}
+                    onClick={() => {
+                      rememberActiveScenario(scenarioNext.scenario.id);
+                      if (scenarioNext.nextStage)
+                        rememberScenarioStage(scenarioNext.scenario.id, scenarioNext.nextStage);
+                    }}
+                  >
+                    {scenarioNext.nextLabel[lang]}
+                  </a>
+                )
               )}
             </>
           ) : (
