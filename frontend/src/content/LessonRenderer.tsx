@@ -8,6 +8,7 @@ import {
   useState,
 } from "react";
 import { Dialog } from "../Dialog";
+import { ReadOnlyCodeEditor } from "../ReadOnlyCodeEditor";
 import { SqlEditor, type SqlSchema } from "../SqlEditor";
 import { Celebrate } from "../learn/Celebrate";
 import { PythonCode } from "../learn/PythonCode";
@@ -668,7 +669,7 @@ export function ExerciseRenderer({
                       Use in editor
                     </button>
                   </p>
-                  <SqlCode code={answer.sql} />
+                  <ReadOnlyCodeEditor code={answer.sql} language="sql" autoFormat />
                   {answer.explanation && <AnswerExplanation explanation={answer.explanation} />}
                 </>
               ) : (

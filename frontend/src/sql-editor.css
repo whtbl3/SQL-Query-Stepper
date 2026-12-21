@@ -156,3 +156,27 @@
   background: color-mix(in srgb, var(--color-error, #e69d95) 22%, transparent);
   box-shadow: inset 3px 0 var(--color-error, #e69d95);
 }
+
+/* Read-only CodeMirror blocks for Show Answer and SQL/Python snippets */
+.ro-code-editor {
+  display: block;
+  width: 100%;
+  border: 1px solid var(--color-line, var(--border));
+  border-radius: 6px;
+  background: var(--color-editor, #050a14);
+  overflow: hidden;
+  text-align: left;
+}
+.ro-code-editor.is-compact {
+  margin: 8px 0 4px;
+}
+.sys-option .ro-code-editor.is-compact {
+  pointer-events: none;
+}
+.ro-code-editor .cm-editor {
+  background: transparent;
+}
+.ro-code-editor .cm-activeLine,
+.ro-code-editor .cm-activeLineGutter {
+  background: transparent;
+}

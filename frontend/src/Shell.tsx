@@ -24,7 +24,6 @@ import { SignIn } from "./learn/SignIn";
 import { needsSignIn, unitById } from "./learn/curriculum";
 import { emptyProgress, useProgress } from "./learn/progress";
 import { courseHref, useRoute } from "./learn/router";
-import { ScenarioRibbon } from "./learn/scenarios/ScenarioRibbon";
 import { useSession } from "./learn/session";
 import { SystemPage } from "./learn/system/SystemPage";
 import { applyMotion, readMotion } from "./theme";
@@ -181,7 +180,6 @@ export function Shell() {
   }
   return (
     <AppShell {...shell}>
-      <ScenarioRibbon route={route} />
       {!hasInlineInterviewRewards && <EarnedToast />}
       {/* Keyed by screen; a lesson's steps share one key, so its Stepper is kept between them. */}
       <ScreenError

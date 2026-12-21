@@ -1,8 +1,7 @@
 import { useContentLang } from "../../content/lang";
-import type { Route } from "../router";
-import { useCatalog } from "../system/content";
-import { useUnifiedProgress } from "../unifiedProgress";
+import { parseRoute } from "../router";
 import {
+  type LoopStepContext,
   matchScenarioStep,
   readActiveScenario,
   rememberActiveScenario,
@@ -10,51 +9,43 @@ import {
 } from "./scenarioContext";
 import "./scenario-ribbon.css";
 
-/** Compact Full-Loop navigation bar shown at the top of child workspaces (Design Case,
- *  Data Modeling, SQL/PySpark) when accessed as part of an End-to-End Scenario. */
-export function ScenarioRibbon({ route }: { route: Route }) {
+/** Resolves whether the current URL is inside an End-to-End Scenario child workspace. */
+export function useScenarioLoop(): LoopStepContext | null {
+  if (typeof window === "undefined") return null;
+  const route = parseRoute(window.location.hash, window.location.pathname);
+  return matchScenarioStep(route, readActiveScenario());
+}
+
+/** Inline Return + Next-Stage links merged directly into a workspace's single top header bar. */
+export function ScenarioHeaderLinks({
+  match,
+  variant = "btn",
+}: {
+  match: LoopStepContext;
+  variant?: "btn" | "sys";
+}) {
   const [lang] = useContentLang();
-  const activeId = readActiveScenario();
-  const match = matchScenarioStep(route, activeId);
-  const { catalog } = useCatalog();
-  const { isDone } = useUnifiedProgress(catalog?.solved);
-
-  if (!match) return null;
-
-  const done = isDone(match.taskKind, match.taskId);
-
+  const backCls = variant === "sys" ? "sx-ws-back" : "btn btn-quiet btn-small";
+  const nextCls = variant === "sys" ? "sx-ws-back" : "btn btn-primary btn-small";
   return (
-    <section className="sc-ribbon ui" aria-label="Full-Loop scenario navigation">
-      <div className="sc-ribbon-left">
-        <span className="sc-ribbon-badge">FULL-LOOP</span>
-        <strong className="sc-ribbon-company">{match.scenario.company}</strong>
-        <span className="sc-ribbon-sep" aria-hidden="true">
-          ·
-        </span>
-        <span className="sc-ribbon-stage">{match.stageLabel[lang]}</span>
-        {done && (
-          <span className="sc-ribbon-done">{lang === "vi" ? "✓ Đã đạt" : "✓ Completed"}</span>
-        )}
-      </div>
-      <div className="sc-ribbon-actions">
-        <a
-          className="sc-ribbon-back"
-          href={match.backHref}
-          onClick={() => rememberScenarioStage(match.scenario.id, match.backStage)}
-        >
-          ← {lang === "vi" ? `Về ${match.scenario.company}` : `Back to ${match.scenario.company}`}
-        </a>
-        <a
-          className={`sc-ribbon-next${done ? " is-ready" : ""}`}
-          href={match.nextHref}
-          onClick={() => {
-            rememberActiveScenario(match.scenario.id);
-            if (match.nextStage) rememberScenarioStage(match.scenario.id, match.nextStage);
-          }}
-        >
-          {match.nextLabel[lang]}
-        </a>
-      </div>
-    </section>
+    <>
+      <a
+        className={backCls}
+        href={match.backHref}
+        onClick={() => rememberScenarioStage(match.scenario.id, match.backStage)}
+      >
+        ← {match.scenario.company}
+      </a>
+      <a
+        className={nextCls}
+        href={match.nextHref}
+        onClick={() => {
+          rememberActiveScenario(match.scenario.id);
+          if (match.nextStage) rememberScenarioStage(match.scenario.id, match.nextStage);
+        }}
+      >
+        {match.nextLabel[lang]}
+      </a>
+    </>
   );
 }

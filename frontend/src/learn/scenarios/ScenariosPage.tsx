@@ -1,4 +1,6 @@
-import { useEffect, useState } from "react";
+import { type ReactNode, useEffect, useState } from "react";
+import { ReadOnlyCodeEditor } from "../../ReadOnlyCodeEditor";
+import { SampleRowsTable } from "../../content/ResultComparison";
 import { useContentLang } from "../../content/lang";
 import { PageActions } from "../PageActions";
 import { hrefOf } from "../router";
@@ -19,6 +21,35 @@ const MODEL_DRAFT_STORAGE_KEY = "chalkline.scenarioModelDraft";
 interface ModelDraft {
   grain: string;
   tables: string;
+}
+
+const SQL_STATEMENT =
+  /\b(SELECT|MERGE\s+INTO|INSERT\s+INTO|UPDATE|DELETE\s+FROM|CREATE|WITH|GROUP\s+BY|ORDER\s+BY|PARTITION\s+BY|COUNT\(|SUM\()\b/i;
+
+/** Renders backticked prose cleanly: SQL statements open in a read-only CodeMirror editor,
+ *  while short column/status/command identifiers render as crisp inline code spans. */
+function ScenarioRich({ text }: { text: string }) {
+  const parts: ReactNode[] = [];
+  const pattern = /`([^`]+)`/g;
+  let last = 0;
+  for (let m = pattern.exec(text); m; m = pattern.exec(text)) {
+    if (m.index > last) parts.push(text.slice(last, m.index));
+    const snippet = m[1];
+    if (snippet.length >= 20 && SQL_STATEMENT.test(snippet)) {
+      parts.push(
+        <ReadOnlyCodeEditor key={m.index} code={snippet} language="sql" autoFormat compact />,
+      );
+    } else {
+      parts.push(
+        <code key={m.index} className="sql-code sys-code">
+          {snippet}
+        </code>,
+      );
+    }
+    last = m.index + m[0].length;
+  }
+  if (last < text.length) parts.push(text.slice(last));
+  return <>{parts}</>;
 }
 
 function readRubricScores(): Record<string, number[]> {
@@ -159,7 +190,9 @@ export default function ScenariosPage({ scenarioId }: { scenarioId?: string }) {
                   </span>
                 </p>
                 <h2>{scenario.title[lang]}</h2>
-                <p className="sc-row-desc">{scenario.summary[lang]}</p>
+                <p className="sc-row-desc">
+                  <ScenarioRich text={scenario.summary[lang]} />
+                </p>
                 <p className="sc-row-sources">
                   {scenario.sourceTables.map((t) => t.name).join("  ·  ")}
                 </p>
@@ -193,8 +226,6 @@ export default function ScenariosPage({ scenarioId }: { scenarioId?: string }) {
   );
 }
 
-type LeftTab = "brief" | "sources";
-
 /** Reuses Chalkline's native CaseQuestion (.sys-cw) structure verbatim — no extra chrome. */
 function ScenarioWorkspace({
   scenario,
@@ -209,10 +240,6 @@ function ScenarioWorkspace({
   const [stage, setStage] = useState<ScenarioStageId>(
     () => consumeScenarioStage(scenario.id) ?? "design",
   );
-  const [leftTab, setLeftTab] = useState<LeftTab>(() =>
-    stage === "modeling" ? "sources" : "brief",
-  );
-  const [sampleTab, setSampleTab] = useState<string>(scenario.sourceTables[0].name);
 
   // Stage 1: System Design
   const [designAt, setDesignAt] = useState(0);
@@ -230,18 +257,10 @@ function ScenarioWorkspace({
   const [qaDrafts, setQaDrafts] = useState<Record<string, string>>({});
   const [rubricScores, setRubricScores] = useState<Record<string, number[]>>(readRubricScores);
 
-  const selectStage = (nextStage: ScenarioStageId) => {
-    setStage(nextStage);
-    setLeftTab(nextStage === "modeling" ? "sources" : "brief");
-  };
-
   useEffect(() => {
     rememberActiveScenario(scenario.id);
     const staged = consumeScenarioStage(scenario.id);
-    const initialStage = staged ?? "design";
     if (staged) setStage(staged);
-    setLeftTab(initialStage === "modeling" ? "sources" : "brief");
-    setSampleTab(scenario.sourceTables[0].name);
     setDesignAt(0);
     setDesignAnswers(scenario.designDecisions.map(() => null));
     setDesignGraded(false);
@@ -249,7 +268,7 @@ function ScenarioWorkspace({
     setQaAt(0);
     setQaRevealed({});
     setQaDrafts({});
-  }, [scenario.id, scenario.designDecisions, scenario.sourceTables]);
+  }, [scenario.id, scenario.designDecisions]);
 
   const updateModelDraft = (patch: Partial<ModelDraft>) => {
     setModelDraft((prev) => {
@@ -262,8 +281,6 @@ function ScenarioWorkspace({
   const stats = scenarioStats(scenario, isDone);
   const scenarioIndex = END_TO_END_SCENARIOS.findIndex((s) => s.id === scenario.id);
   const nextScenario = END_TO_END_SCENARIOS[(scenarioIndex + 1) % END_TO_END_SCENARIOS.length];
-  const activeTable =
-    scenario.sourceTables.find((t) => t.name === sampleTab) ?? scenario.sourceTables[0];
 
   const designCorrectCount = scenario.designDecisions.filter(
     (d, i) => designAnswers[i] === d.correct,
@@ -275,7 +292,6 @@ function ScenarioWorkspace({
   const submitDesign = () => {
     setDesignGraded(true);
     setDesignAt(0);
-    setLeftTab("brief");
     for (let i = 0; i < scenario.designDecisions.length; i++) {
       if (designAnswers[i] === scenario.designDecisions[i].correct) {
         mark("scenario-design", scenario.designDecisions[i].id);
@@ -342,9 +358,10 @@ function ScenarioWorkspace({
         <header className="sys-cw-head">
           <div>
             <p className="sys-ws-meta">
-              <span className={`sys-q-level ${LEVEL_CLASS[scenario.level]}`}>{scenario.level}</span>
+              <span className={`sys-ws-level ${LEVEL_CLASS[scenario.level]}`}>
+                {scenario.level}
+              </span>
               <span>{scenario.company}</span>
-              <span aria-hidden="true">·</span>
               <span>
                 {scenario.minutes} {lang === "vi" ? "phút" : "min"}
               </span>
@@ -373,7 +390,7 @@ function ScenarioWorkspace({
                 <button
                   type="button"
                   aria-current={current ? "step" : undefined}
-                  onClick={() => selectStage(st.id)}
+                  onClick={() => setStage(st.id)}
                 >
                   <span className={`sys-cw-dot${complete ? " is-full" : ""}`}>
                     {complete ? "✓" : idx + 1}
@@ -388,163 +405,123 @@ function ScenarioWorkspace({
         </ol>
 
         <div className="sys-cw-body">
-          {/* LEFT PANE: quiet underlined switcher between Brief and Raw Source Tables */}
+          {/* LEFT PANE: Context, SLA, and native collapsible SampleRowsTable disclosures (no tabs) */}
           <aside className="sys-cw-brief">
-            <div className="sc-tabs" role="tablist" aria-label="Reference">
-              <button
-                type="button"
-                role="tab"
-                aria-selected={leftTab === "brief"}
-                onClick={() => setLeftTab("brief")}
-              >
-                {lang === "vi" ? "Đề bài & SLA" : "Brief & SLA"}
-              </button>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={leftTab === "sources"}
-                onClick={() => setLeftTab("sources")}
-              >
-                {lang === "vi"
-                  ? `Dữ liệu nguồn (${scenario.sourceTables.length})`
-                  : `Source tables (${scenario.sourceTables.length})`}
-              </button>
+            <h4>{lang === "vi" ? "Bối cảnh" : "Context"}</h4>
+            <p className="sys-cw-prompt">{scenario.requirement.context[lang]}</p>
+
+            <h4>{lang === "vi" ? "Yêu cầu & SLA" : "Requirements"}</h4>
+            <dl className="sys-cw-reqs">
+              {scenario.requirement.metrics.map((m) => (
+                <div key={m.value}>
+                  <dt>{m.label[lang]}</dt>
+                  <dd>{m.value}</dd>
+                </div>
+              ))}
+            </dl>
+
+            <h4>
+              {lang === "vi"
+                ? `Dữ liệu nguồn OLTP / Master (${scenario.sourceTables.length})`
+                : `Raw OLTP / Master Data (${scenario.sourceTables.length})`}
+            </h4>
+            <div className="sc-sample-list">
+              {scenario.sourceTables.map((t, idx) => (
+                <details
+                  key={`${scenario.id}-${stage}-${t.name}`}
+                  className="sc-sample-item"
+                  open={stage === "modeling" && idx === 0}
+                >
+                  <summary>
+                    <code>{t.name}</code>
+                    <span className="sc-sample-rows">
+                      {t.rows.length} {t.rows.length === 1 ? "row" : "rows"}
+                    </span>
+                  </summary>
+                  <p className="sc-table-role">{t.role[lang]}</p>
+                  <SampleRowsTable title={t.name} columns={t.columns} rows={t.rows} />
+                </details>
+              ))}
             </div>
 
-            {leftTab === "brief" ? (
-              <>
-                <h4>{lang === "vi" ? "Bối cảnh" : "Context"}</h4>
-                <p className="sys-cw-prompt">{scenario.requirement.context[lang]}</p>
-
-                <h4>{lang === "vi" ? "Yêu cầu & SLA" : "Requirements"}</h4>
-                <dl className="sys-cw-reqs">
-                  {scenario.requirement.metrics.map((m) => (
-                    <div key={m.value}>
-                      <dt>{m.label[lang]}</dt>
-                      <dd>{m.value}</dd>
-                    </div>
-                  ))}
-                </dl>
-
-                {stage === "design" && designGraded && (
-                  <div className="sys-explained" aria-live="polite">
-                    <p
-                      className={`sys-verdict ${designCorrectCount === scenario.designDecisions.length ? "is-right" : "is-partly"}`}
-                    >
-                      <strong>
-                        {designCorrectCount === scenario.designDecisions.length
-                          ? lang === "vi"
-                            ? "Đạt"
-                            : "Passed"
-                          : lang === "vi"
-                            ? "Chưa đạt tối đa"
-                            : "Review misses"}
-                      </strong>
-                      <span>{designScorePct}/100</span>
-                    </p>
-                    <table className="sys-rubric">
-                      <tbody>
-                        {scenario.designDecisions.map((d, i) => {
-                          const ok = designAnswers[i] === d.correct;
-                          return (
-                            <tr key={d.id}>
-                              <th scope="row">{d.stepLabel[lang]}</th>
-                              <td>
-                                <span
-                                  className="sys-rubric-bar"
-                                  style={{ width: ok ? "100%" : "0%" }}
-                                />
-                              </td>
-                              <td className="sys-rubric-pts">{ok ? "1/1" : "0/1"}</td>
-                            </tr>
-                          );
-                        })}
-                      </tbody>
-                    </table>
-                    <div className="sc-note-block">
-                      <h4>{lang === "vi" ? "Giải thích" : "Explanation"}</h4>
-                      <p>{currentDecision.explanation[lang]}</p>
-                      <h4>Trade-off</h4>
-                      <p>{currentDecision.tradeoff[lang]}</p>
-                    </div>
-                  </div>
-                )}
-
-                {stage === "qa" && (
-                  <div className="sc-note-block">
-                    <h4>{lang === "vi" ? "Tổng kết 4 chặng" : "4-Stage Progress"}</h4>
-                    <table className="sys-rubric">
-                      <tbody>
-                        {stageItems.map((st, i) => {
-                          const s = stats.stages[i];
-                          return (
-                            <tr key={st.id}>
-                              <th scope="row">{st.label}</th>
-                              <td>
-                                <span
-                                  className="sys-rubric-bar"
-                                  style={{ width: `${s.total ? (100 * s.done) / s.total : 0}%` }}
-                                />
-                              </td>
-                              <td className="sys-rubric-pts">
-                                {s.done}/{s.total}
-                              </td>
-                            </tr>
-                          );
-                        })}
-                      </tbody>
-                    </table>
-                    {qaPointsTotal > 0 && (
-                      <p className="sc-muted-line">
-                        {lang === "vi" ? "Ý chính phản biện:" : "Rubric points:"} {qaPointsHit}/
-                        {qaPointsTotal}
-                      </p>
-                    )}
-                  </div>
-                )}
-              </>
-            ) : (
-              <div className="sc-sources">
-                <div className="sc-table-tabs" role="tablist" aria-label="Source tables">
-                  {scenario.sourceTables.map((t) => (
-                    <button
-                      key={t.name}
-                      type="button"
-                      role="tab"
-                      aria-selected={activeTable.name === t.name}
-                      onClick={() => setSampleTab(t.name)}
-                    >
-                      {t.name}
-                    </button>
-                  ))}
-                </div>
-                <p className="sc-table-role">{activeTable.role[lang]}</p>
-                <div className="sc-table-wrap">
-                  <table className="sc-data-table">
-                    <thead>
-                      <tr>
-                        {activeTable.columns.map((c) => (
-                          <th key={c} scope="col">
-                            {c}
-                          </th>
-                        ))}
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {activeTable.rows.slice(0, 6).map((row, rIdx) => (
-                        // biome-ignore lint/suspicious/noArrayIndexKey: static preview
-                        <tr key={rIdx}>
-                          {row.map((cell, cIdx) => (
-                            // biome-ignore lint/suspicious/noArrayIndexKey: static preview
-                            <td key={cIdx} className={cell === null ? "is-null" : undefined}>
-                              {cell === null ? "NULL" : String(cell)}
-                            </td>
-                          ))}
+            {stage === "design" && designGraded && (
+              <div className="sys-explained" aria-live="polite">
+                <p
+                  className={`sys-verdict ${designCorrectCount === scenario.designDecisions.length ? "is-right" : "is-partly"}`}
+                >
+                  <strong>
+                    {designCorrectCount === scenario.designDecisions.length
+                      ? lang === "vi"
+                        ? "Đạt"
+                        : "Passed"
+                      : lang === "vi"
+                        ? "Chưa đạt tối đa"
+                        : "Review misses"}
+                  </strong>
+                  <span>{designScorePct}/100</span>
+                </p>
+                <table className="sys-rubric">
+                  <tbody>
+                    {scenario.designDecisions.map((d, i) => {
+                      const ok = designAnswers[i] === d.correct;
+                      return (
+                        <tr key={d.id}>
+                          <th scope="row">{d.stepLabel[lang]}</th>
+                          <td>
+                            <span
+                              className="sys-rubric-bar"
+                              style={{ width: ok ? "100%" : "0%" }}
+                            />
+                          </td>
+                          <td className="sys-rubric-pts">{ok ? "1/1" : "0/1"}</td>
                         </tr>
-                      ))}
-                    </tbody>
-                  </table>
+                      );
+                    })}
+                  </tbody>
+                </table>
+                <div className="sc-note-block">
+                  <h4>{lang === "vi" ? "Giải thích" : "Explanation"}</h4>
+                  <p>
+                    <ScenarioRich text={currentDecision.explanation[lang]} />
+                  </p>
+                  <h4>Trade-off</h4>
+                  <p>
+                    <ScenarioRich text={currentDecision.tradeoff[lang]} />
+                  </p>
                 </div>
+              </div>
+            )}
+
+            {stage === "qa" && (
+              <div className="sc-note-block">
+                <h4>{lang === "vi" ? "Tổng kết 4 chặng" : "4-Stage Progress"}</h4>
+                <table className="sys-rubric">
+                  <tbody>
+                    {stageItems.map((st, i) => {
+                      const s = stats.stages[i];
+                      return (
+                        <tr key={st.id}>
+                          <th scope="row">{st.label}</th>
+                          <td>
+                            <span
+                              className="sys-rubric-bar"
+                              style={{ width: `${s.total ? (100 * s.done) / s.total : 0}%` }}
+                            />
+                          </td>
+                          <td className="sys-rubric-pts">
+                            {s.done}/{s.total}
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+                {qaPointsTotal > 0 && (
+                  <p className="sc-muted-line">
+                    {lang === "vi" ? "Ý chính phản biện:" : "Rubric points:"} {qaPointsHit}/
+                    {qaPointsTotal}
+                  </p>
+                )}
               </div>
             )}
           </aside>
@@ -585,7 +562,9 @@ function ScenarioWorkspace({
                   {currentDecision.stepLabel[lang]}
                   <span>{lang === "vi" ? "CHỌN MỘT PHƯƠNG ÁN" : "PICK ONE"}</span>
                 </p>
-                <p className="sys-cw-question">{currentDecision.prompt[lang]}</p>
+                <p className="sys-cw-question">
+                  <ScenarioRich text={currentDecision.prompt[lang]} />
+                </p>
 
                 <ul className="sys-options">
                   {currentDecision.options.map((opt, optIdx) => {
@@ -605,7 +584,9 @@ function ScenarioWorkspace({
                           }
                         >
                           <span className="sys-cw-mark" aria-hidden="true" />
-                          <span className="sys-option-text">{opt[lang]}</span>
+                          <span className="sys-option-text">
+                            <ScenarioRich text={opt[lang]} />
+                          </span>
                         </button>
                         {designGraded && (picked || isRight) && (
                           <div className={`sys-why${isRight ? " is-answer" : ""}`}>
@@ -615,11 +596,13 @@ function ScenarioWorkspace({
                               </span>
                             )}
                             <p>
-                              {isRight
-                                ? currentDecision.explanation[lang]
-                                : lang === "vi"
-                                  ? "Phương án này không đáp ứng đúng SLA hoặc tính idempotent của bài toán."
-                                  : "This option does not satisfy the scenario's SLA or idempotency constraints."}
+                              {isRight ? (
+                                <ScenarioRich text={currentDecision.explanation[lang]} />
+                              ) : lang === "vi" ? (
+                                "Phương án này không đáp ứng đúng SLA hoặc tính idempotent của bài toán."
+                              ) : (
+                                "This option does not satisfy the scenario's SLA or idempotency constraints."
+                              )}
                             </p>
                           </div>
                         )}
@@ -646,7 +629,9 @@ function ScenarioWorkspace({
                 </p>
 
                 <h2 className="sc-h2">{scenario.modeling.title[lang]}</h2>
-                <p className="sc-prose">{scenario.modeling.note[lang]}</p>
+                <p className="sc-prose">
+                  <ScenarioRich text={scenario.modeling.note[lang]} />
+                </p>
 
                 <div className="sc-section">
                   <h4>
@@ -656,7 +641,9 @@ function ScenarioWorkspace({
                   </h4>
                   <ul className="sc-bullets">
                     {scenario.modeling.businessQuestions[lang].map((q) => (
-                      <li key={q}>{q}</li>
+                      <li key={q}>
+                        <ScenarioRich text={q} />
+                      </li>
                     ))}
                   </ul>
                 </div>
@@ -669,7 +656,9 @@ function ScenarioWorkspace({
                   </h4>
                   <ul className="sc-bullets">
                     {scenario.modeling.constraints[lang].map((c) => (
-                      <li key={c}>{c}</li>
+                      <li key={c}>
+                        <ScenarioRich text={c} />
+                      </li>
                     ))}
                   </ul>
                 </div>
@@ -822,7 +811,9 @@ function ScenarioWorkspace({
                         : "ANSWER BEFORE REVEALING"}
                   </span>
                 </p>
-                <p className="sys-cw-question">{currentQa.question[lang]}</p>
+                <p className="sys-cw-question">
+                  <ScenarioRich text={currentQa.question[lang]} />
+                </p>
 
                 {!currentQaRevealed ? (
                   <div className="sc-qa-think">
@@ -862,7 +853,9 @@ function ScenarioWorkspace({
                               checked={checked}
                               onChange={() => toggleQaPoint(currentQa.id, ptIdx)}
                             />
-                            <span>{pt}</span>
+                            <span>
+                              <ScenarioRich text={pt} />
+                            </span>
                           </label>
                         );
                       })}
@@ -871,7 +864,9 @@ function ScenarioWorkspace({
                     <div className="sc-answer-prose">
                       <h4>{lang === "vi" ? "Đáp án mẫu" : "Model answer"}</h4>
                       {currentQa.answer[lang].map((p) => (
-                        <p key={p}>{p}</p>
+                        <p key={p}>
+                          <ScenarioRich text={p} />
+                        </p>
                       ))}
                     </div>
                   </div>
@@ -899,11 +894,7 @@ function ScenarioWorkspace({
                       : `Decision ${designAt + 2}/${scenario.designDecisions.length} →`}
                   </button>
                 ) : (
-                  <button
-                    type="button"
-                    className="sys-submit"
-                    onClick={() => selectStage("modeling")}
-                  >
+                  <button type="button" className="sys-submit" onClick={() => setStage("modeling")}>
                     {lang === "vi" ? "Sang Data Modeling →" : "Next: Data Modeling →"}
                   </button>
                 )}
@@ -943,10 +934,10 @@ function ScenarioWorkspace({
 
           {stage === "modeling" && (
             <>
-              <button type="button" className="sys-cw-link" onClick={() => selectStage("design")}>
+              <button type="button" className="sys-cw-link" onClick={() => setStage("design")}>
                 ← System Design
               </button>
-              <button type="button" className="sys-submit" onClick={() => selectStage("coding")}>
+              <button type="button" className="sys-submit" onClick={() => setStage("coding")}>
                 {lang === "vi" ? "Sang SQL / PySpark →" : "Next: SQL / PySpark →"}
               </button>
             </>
@@ -954,10 +945,10 @@ function ScenarioWorkspace({
 
           {stage === "coding" && (
             <>
-              <button type="button" className="sys-cw-link" onClick={() => selectStage("modeling")}>
+              <button type="button" className="sys-cw-link" onClick={() => setStage("modeling")}>
                 ← Data Modeling
               </button>
-              <button type="button" className="sys-submit" onClick={() => selectStage("qa")}>
+              <button type="button" className="sys-submit" onClick={() => setStage("qa")}>
                 {lang === "vi" ? "Sang Phản biện →" : "Next: Self-Check →"}
               </button>
             </>
@@ -968,7 +959,7 @@ function ScenarioWorkspace({
               <button
                 type="button"
                 className="sys-cw-link"
-                onClick={() => (qaAt > 0 ? setQaAt(qaAt - 1) : selectStage("coding"))}
+                onClick={() => (qaAt > 0 ? setQaAt(qaAt - 1) : setStage("coding"))}
               >
                 ← {qaAt > 0 ? (lang === "vi" ? "Câu trước" : "Previous") : "SQL / PySpark"}
               </button>

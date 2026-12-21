@@ -1,5 +1,6 @@
 import { type CSSProperties, useEffect, useRef, useState } from "react";
 import { PythonEditor } from "../../PythonEditor";
+import { ReadOnlyCodeEditor } from "../../ReadOnlyCodeEditor";
 import { PracticeStatusIcon } from "../../content/PracticeStatusIcon";
 import { ResetButton } from "../../content/ResetButton";
 import { Verdict } from "../../content/Verdict";
@@ -8,7 +9,6 @@ import type { PythonExercise } from "../../content/contract";
 import { Celebrate } from "../Celebrate";
 import { ChalkGate } from "../ChalkGate";
 import { ChalkIcon } from "../Dashboard";
-import { PythonCode } from "../PythonCode";
 import { Inline } from "../bits";
 import { type Earned, announceEarned, earnedText } from "../rewards";
 import { RunProgress } from "./RunProgress";
@@ -363,7 +363,7 @@ export function PythonFunctionWorkspace({
                       Use in editor
                     </button>
                   </p>
-                  <PythonCode code={answer.code} />
+                  <ReadOnlyCodeEditor code={answer.code} language="python" />
                   <p className="python-answer-explanation">
                     <Inline text={answer.explanation} />
                   </p>

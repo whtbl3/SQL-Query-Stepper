@@ -5,6 +5,7 @@ import { ReportAnswer } from "../interviews/ReportAnswer";
 import { destinations, toolInterviewHref } from "../interviews/reportDestinations";
 import reportedQuestions from "../interviews/reported-prompts.json";
 import { type SystemTab, hrefOf } from "../router";
+import { ScenarioHeaderLinks, useScenarioLoop } from "../scenarios/ScenarioRibbon";
 import { markPassedItem, useUnifiedProgress } from "../unifiedProgress";
 import { Sources } from "./Notes";
 import { PatternsHome } from "./PatternsHome";
@@ -831,6 +832,7 @@ function Workspace({
   onRight: (id: string) => void;
 }) {
   const w = words(lang);
+  const scenarioLoop = useScenarioLoop();
   const found = questions.findIndex((x) => x.id === current);
   const at = found < 0 ? 0 : found;
   const item = questions[at];
@@ -846,14 +848,20 @@ function Workspace({
     <main className="ui page sys-page sx-workspace">
       <div className="sx-ws-top">
         <PageActions placement="toolbar" />
-        <a className="sx-ws-back" href={back.href}>
-          <span className="sx-glyph" aria-hidden="true">
-            ‹
-          </span>{" "}
-          {back.label}
-        </a>
-        {item && <span className="sx-ws-count">{w.questionOf(at + 1, questions.length)}</span>}
-        {item && (
+        {scenarioLoop ? (
+          <ScenarioHeaderLinks match={scenarioLoop} variant="sys" />
+        ) : (
+          <a className="sx-ws-back" href={back.href}>
+            <span className="sx-glyph" aria-hidden="true">
+              ‹
+            </span>{" "}
+            {back.label}
+          </a>
+        )}
+        {item && !scenarioLoop && (
+          <span className="sx-ws-count">{w.questionOf(at + 1, questions.length)}</span>
+        )}
+        {item && !scenarioLoop && (
           <span className="sx-ws-step">
             {prev ? (
               <a href={href(prev.id)} aria-label={w.previous} title={pick(prev.title, lang)}>

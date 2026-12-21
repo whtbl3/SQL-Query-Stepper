@@ -17,6 +17,8 @@ import {
 } from "./modeling/grade";
 import { modeled } from "./rewards";
 import { hrefOf } from "./router";
+import { ScenarioHeaderLinks, useScenarioLoop } from "./scenarios/ScenarioRibbon";
+import { rememberScenarioStage } from "./scenarios/scenarioContext";
 import { markPassedItem } from "./unifiedProgress";
 // The resize bar between the brief and the diagram is styled with the lessons' one; a
 // lesson's CSS loads only with a lesson, so the page brings it itself.
@@ -43,6 +45,7 @@ export function ModelingExercise({ slug }: { slug: string }) {
   const [exercise, setExercise] = useState<Exercise | "premium" | null | undefined>(undefined);
   // The same choice as the lessons' VI | EN (spec 060).
   const [lang] = useContentLang();
+  const scenarioLoop = useScenarioLoop();
   useEffect(() => {
     let live = true;
     load(slug)
@@ -87,9 +90,26 @@ export function ModelingExercise({ slug }: { slug: string }) {
       <header className="unit-head ui modeling-head">
         <div className="unit-title">
           <nav className="crumbs" aria-label="Breadcrumb">
-            <a href={library}>Data modeling</a>
-            <span aria-hidden="true">/</span>
-            <span>{exercise.topic}</span>
+            {scenarioLoop ? (
+              <>
+                <a
+                  href={scenarioLoop.backHref}
+                  onClick={() =>
+                    rememberScenarioStage(scenarioLoop.scenario.id, scenarioLoop.backStage)
+                  }
+                >
+                  {scenarioLoop.scenario.company}
+                </a>
+                <span aria-hidden="true">/</span>
+                <span>{scenarioLoop.stageLabel[lang]}</span>
+              </>
+            ) : (
+              <>
+                <a href={library}>Data modeling</a>
+                <span aria-hidden="true">/</span>
+                <span>{exercise.topic}</span>
+              </>
+            )}
           </nav>
           <div className="workspace-title-row">
             <PageActions placement="toolbar" />
@@ -98,9 +118,13 @@ export function ModelingExercise({ slug }: { slug: string }) {
         </div>
         <div className="shell-heading-end">
           <nav className="unit-back" aria-label="Library">
-            <a className="btn btn-quiet btn-small" href={library}>
-              ← Library
-            </a>
+            {scenarioLoop ? (
+              <ScenarioHeaderLinks match={scenarioLoop} />
+            ) : (
+              <a className="btn btn-quiet btn-small" href={library}>
+                ← Library
+              </a>
+            )}
           </nav>
           <PageActions placement="account" />
         </div>

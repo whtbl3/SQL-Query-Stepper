@@ -3,6 +3,7 @@ import { Dialog } from "../../Dialog";
 import { ErrorNote } from "../../ErrorNote";
 import { LoadingScreen } from "../../LoadingScreen";
 import { PythonEditor } from "../../PythonEditor";
+import { ReadOnlyCodeEditor } from "../../ReadOnlyCodeEditor";
 import { SqlEditor, type SqlSchema } from "../../SqlEditor";
 import { ExerciseSteps } from "../../content/ExerciseSteps";
 import { Instructions } from "../../content/Instructions";
@@ -25,11 +26,11 @@ import "../../content/practice-editor.css";
 import "../code-surface.css";
 import { ResetButton } from "../../content/ResetButton";
 import { FilterSelect } from "../FilterSelect";
-import { PythonCode } from "../PythonCode";
-import { SqlCode } from "../SqlCode";
 import { PROGRESS_SYNCED, keepsProgress, progressChanged } from "../cloud";
 import { PremiumGate } from "../premium/Premium";
 import { hrefOf, isPythonProblem } from "../router";
+import { ScenarioHeaderLinks, useScenarioLoop } from "../scenarios/ScenarioRibbon";
+import { rememberScenarioStage } from "../scenarios/scenarioContext";
 import { type Brief, BriefView } from "./Brief";
 import { type EngineInfo, EnginePicker } from "./EnginePicker";
 import {
@@ -743,10 +744,12 @@ export function InterviewPage({
         </a>
       </main>
     );
+  const isScenarioCase = (item: { id: string }) => item.id.startsWith("sc-");
+  const libraryCases = catalog.cases.filter((item) => !isScenarioCase(item));
   const statusOf = (item: { id: string }): Status =>
     passed.includes(item.id) ? "solved" : startedSql(item.id) ? "started" : "todo";
   const needle = fold(query.trim());
-  const { recent, newIds, ordered } = orderNewProblems(catalog.cases);
+  const { recent, newIds, ordered } = orderNewProblems(libraryCases);
   const shown = ordered.filter(
     (item) =>
       (!topic || item.topic === topic) &&
@@ -764,7 +767,7 @@ export function InterviewPage({
         ].join(" "),
       ).includes(needle),
   );
-  const topics = [...new Set(catalog.cases.map((item) => item.topic))];
+  const topics = [...new Set(libraryCases.map((item) => item.topic))];
   const ui = contentLang;
   const words = LIBRARY_WORDS[ui];
   return (
@@ -829,7 +832,7 @@ export function InterviewPage({
           />
         </>
       }
-      counts={countStatuses(catalog.cases, statusOf)}
+      counts={countStatuses(libraryCases, statusOf)}
       status={status}
       onStatusChange={(status) => updateFilters({ status })}
       renderRow={(item) => (
@@ -877,10 +880,11 @@ function ProblemPicker({
   const search = useRef<HTMLInputElement>(null);
   const menuId = useId();
   const needle = fold(query.trim());
-  const groups = [...new Set(catalog.cases.map((item) => item.topic))]
+  const pickerCases = catalog.cases.filter((item) => !item.id.startsWith("sc-"));
+  const groups = [...new Set(pickerCases.map((item) => item.topic))]
     .map((topic) => ({
       topic,
-      cases: catalog.cases.filter(
+      cases: pickerCases.filter(
         (item) =>
           item.topic === topic &&
           fold(`${item.title.vi} ${item.title.en} ${item.topic}`).includes(needle),
@@ -1093,13 +1097,19 @@ function InterviewWorkspace({
   const tableOf = (name: string) => exercise.table_data?.[name] ?? catalog.tables[name];
   const runnable = exercise.runnable !== false;
   const gradable = runnable && exercise.gradable !== false;
-  const at = catalog.cases.indexOf(exercise);
+  const scenarioLoop = useScenarioLoop();
+  const libraryCases = catalog.cases.filter((item) => !item.id.startsWith("sc-"));
+  const at = libraryCases.indexOf(exercise);
   const sameTopic = topicContext === exercise.topic ? topicContext : undefined;
-  const orderedCases = sameTopic ? orderNewProblems(catalog.cases).ordered : catalog.cases;
+  const orderedCases = sameTopic ? orderNewProblems(libraryCases).ordered : libraryCases;
   const currentIndex = orderedCases.findIndex((item) => item.id === exercise.id);
-  const next = sameTopic
-    ? orderedCases.slice(currentIndex + 1).find((item) => item.topic === sameTopic)
-    : catalog.cases[at + 1];
+  const next = scenarioLoop
+    ? undefined
+    : sameTopic
+      ? orderedCases.slice(currentIndex + 1).find((item) => item.topic === sameTopic)
+      : at >= 0
+        ? libraryCases[at + 1]
+        : undefined;
   const schema = useMemo<SqlSchema>(
     () =>
       Object.fromEntries(
@@ -1273,25 +1283,50 @@ function InterviewWorkspace({
       <header className="unit-head ui">
         <div className="unit-title">
           <nav className="crumbs" aria-label={copy.back}>
-            <a href={hrefOf({ name: "practice", area: "interviews", topic: topicContext })}>
-              {copy.crumb}
-            </a>
-            <span aria-hidden="true">/</span>
-            <span>{topicOf(exercise.topic, contentLang)}</span>
+            {scenarioLoop ? (
+              <>
+                <a
+                  href={scenarioLoop.backHref}
+                  onClick={() =>
+                    rememberScenarioStage(scenarioLoop.scenario.id, scenarioLoop.backStage)
+                  }
+                >
+                  {scenarioLoop.scenario.company}
+                </a>
+                <span aria-hidden="true">/</span>
+                <span>{scenarioLoop.stageLabel[contentLang]}</span>
+              </>
+            ) : (
+              <>
+                <a href={hrefOf({ name: "practice", area: "interviews", topic: topicContext })}>
+                  {copy.crumb}
+                </a>
+                <span aria-hidden="true">/</span>
+                <span>{topicOf(exercise.topic, contentLang)}</span>
+              </>
+            )}
           </nav>
           <div className="workspace-title-row">
             <PageActions placement="toolbar" />
-            <ProblemPicker exercise={exercise} catalog={catalog} lang={lang} />
+            {scenarioLoop ? (
+              <h1 id="unit-title">{titleOf(exercise, contentLang)}</h1>
+            ) : (
+              <ProblemPicker exercise={exercise} catalog={catalog} lang={lang} />
+            )}
           </div>
         </div>
         <div className="shell-heading-end">
           <nav className="unit-back" aria-label={copy.back}>
-            <a
-              className="btn btn-quiet btn-small"
-              href={hrefOf({ name: "practice", area: "interviews", topic: topicContext })}
-            >
-              ← {copy.back}
-            </a>
+            {scenarioLoop ? (
+              <ScenarioHeaderLinks match={scenarioLoop} />
+            ) : (
+              <a
+                className="btn btn-quiet btn-small"
+                href={hrefOf({ name: "practice", area: "interviews", topic: topicContext })}
+              >
+                ← {copy.back}
+              </a>
+            )}
           </nav>
           <PageActions placement="account" />
         </div>
@@ -1384,11 +1419,11 @@ function InterviewWorkspace({
                                   </button>
                                 </span>
                               </p>
-                              {python ? (
-                                <PythonCode code={solutionCode} />
-                              ) : (
-                                <SqlCode code={solutionCode} />
-                              )}
+                              <ReadOnlyCodeEditor
+                                code={solutionCode}
+                                language={python ? "python" : "sql"}
+                                autoFormat={!python}
+                              />
                               {solution.blocks ? (
                                 <Md nodes={solution.blocks} />
                               ) : (
