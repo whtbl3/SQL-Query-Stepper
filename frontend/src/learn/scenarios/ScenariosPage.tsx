@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect, useState } from "react";
+import { type CSSProperties, type ReactNode, useEffect, useRef, useState } from "react";
 import { ReadOnlyCodeEditor } from "../../ReadOnlyCodeEditor";
 import { SampleRowsTable } from "../../content/ResultComparison";
 import { useContentLang } from "../../content/lang";
@@ -17,6 +17,16 @@ import "./scenarios.css";
 
 const RUBRIC_STORAGE_KEY = "chalkline.scenarioQaRubric";
 const MODEL_DRAFT_STORAGE_KEY = "chalkline.scenarioModelDraft";
+const BRIEF_SHARE_STORAGE_KEY = "chalkline.scenarioBriefShare";
+
+function readBriefShare(): number {
+  try {
+    const v = Number.parseFloat(localStorage.getItem(BRIEF_SHARE_STORAGE_KEY) ?? "");
+    return v >= 0.24 && v <= 0.62 ? v : 0.36;
+  } catch {
+    return 0.36;
+  }
+}
 
 interface ModelDraft {
   grain: string;
@@ -240,6 +250,17 @@ function ScenarioWorkspace({
   const [stage, setStage] = useState<ScenarioStageId>(
     () => consumeScenarioStage(scenario.id) ?? "design",
   );
+  const bodyRef = useRef<HTMLDivElement>(null);
+  const [briefShare, setBriefShare] = useState<number>(readBriefShare);
+  const resizeBrief = (value: number) => {
+    const clamped = Math.min(0.62, Math.max(0.24, value));
+    setBriefShare(clamped);
+    try {
+      localStorage.setItem(BRIEF_SHARE_STORAGE_KEY, String(clamped));
+    } catch {
+      // Ignore storage errors.
+    }
+  };
 
   // Stage 1: System Design
   const [designAt, setDesignAt] = useState(0);
@@ -404,7 +425,11 @@ function ScenarioWorkspace({
           })}
         </ol>
 
-        <div className="sys-cw-body">
+        <div
+          className="sys-cw-body sc-split-body"
+          ref={bodyRef}
+          style={{ "--sc-brief-share": `${briefShare * 100}%` } as CSSProperties}
+        >
           {/* LEFT PANE: Context, SLA, and native collapsible SampleRowsTable disclosures (no tabs) */}
           <aside className="sys-cw-brief">
             <h4>{lang === "vi" ? "Bối cảnh" : "Context"}</h4>
@@ -525,6 +550,34 @@ function ScenarioWorkspace({
               </div>
             )}
           </aside>
+
+          <div
+            className="sc-width-split"
+            role="separator"
+            aria-orientation="vertical"
+            aria-label={lang === "vi" ? "Kéo chỉnh độ rộng cột trái" : "Resize brief panel"}
+            aria-valuemin={24}
+            aria-valuemax={62}
+            aria-valuenow={Math.round(briefShare * 100)}
+            tabIndex={0}
+            onPointerDown={(e) => {
+              e.preventDefault();
+              e.currentTarget.setPointerCapture(e.pointerId);
+              e.currentTarget.dataset.dragging = "true";
+            }}
+            onLostPointerCapture={(e) => delete e.currentTarget.dataset.dragging}
+            onPointerMove={(e) => {
+              const box = bodyRef.current?.getBoundingClientRect();
+              if (!box || !e.currentTarget.hasPointerCapture(e.pointerId)) return;
+              resizeBrief((e.clientX - box.left) / box.width);
+            }}
+            onKeyDown={(e) => {
+              if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+                e.preventDefault();
+                resizeBrief(briefShare + (e.key === "ArrowLeft" ? -0.03 : 0.03));
+              }
+            }}
+          />
 
           {/* RIGHT PANE: clean, unboxed content per stage */}
           <section className="sys-cw-decision" aria-live="polite">

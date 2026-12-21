@@ -106,20 +106,66 @@
   font-weight: 600;
 }
 
-/* ---- Workspace extensions on top of Chalkline's native .sys-cw ---- */
+/* ---- Full-width, borderless Scenario Workspace (no cramped centered card) ---- */
+.sx-workspace .sys-q.sys-ws.sys-cw.sc-cw {
+  max-width: none;
+  width: 100%;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.sc-cw .sys-cw-head {
+  padding: 18px 24px 0;
+}
+.sc-cw .sys-cw-systems {
+  margin: 16px 24px 0;
+}
+.sc-cw .sys-cw-stepper {
+  margin: 20px 24px 0;
+}
+.sc-cw .sys-cw-foot {
+  padding: 14px 24px;
+}
 .sc-cw a.sys-submit {
   display: inline-flex;
   align-items: center;
   text-decoration: none;
 }
-.sc-cw .sys-cw-body {
+.sc-cw .sys-cw-body.sc-split-body {
+  display: grid;
+  grid-template-columns: minmax(260px, var(--sc-brief-share, 36%)) 6px minmax(0, 1fr);
   flex: 1;
   min-height: 0;
 }
-.sc-cw .sys-cw-brief,
-.sc-cw .sys-cw-decision {
+.sc-cw .sys-cw-brief {
+  padding: 20px 20px 24px 24px;
+  border-right: 0;
   min-height: 0;
   overflow-y: auto;
+}
+.sc-cw .sys-cw-decision {
+  padding: 20px 28px 24px;
+  min-height: 0;
+  overflow-y: auto;
+}
+.sc-width-split {
+  position: relative;
+  cursor: col-resize;
+  background: transparent;
+}
+.sc-width-split::after {
+  content: "";
+  position: absolute;
+  inset: 0 2px;
+  background: var(--color-line);
+  transition: background 0.14s ease;
+}
+.sc-width-split:hover::after,
+.sc-width-split[data-dragging]::after {
+  inset: 0 1px;
+  background: var(--color-accent);
 }
 .sc-cw .sys-why p {
   margin: 0;
@@ -263,7 +309,6 @@
 .sc-editorial {
   display: grid;
   gap: 18px;
-  max-width: 72ch;
 }
 .sc-h2 {
   margin: 0;
@@ -431,6 +476,17 @@ textarea.sc-input {
   margin-bottom: 0;
 }
 
+@media (max-width: 860px) {
+  .sc-cw .sys-cw-body.sc-split-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sc-width-split {
+    display: none;
+  }
+  .sc-cw .sys-cw-brief {
+    border-bottom: 1px solid var(--color-line);
+  }
+}
 @media (max-width: 760px) {
   .sc-row {
     grid-template-columns: minmax(0, 1fr);

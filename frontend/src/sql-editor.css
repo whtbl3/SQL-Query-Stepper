@@ -158,23 +158,33 @@
 }
 
 /* Read-only CodeMirror blocks for Show Answer and SQL/Python snippets */
-.ro-code-editor {
+:root .sql-editor.ro-code-editor {
   display: block;
   width: 100%;
+  height: auto;
+  min-height: 0;
+  max-height: none;
   border: 1px solid var(--color-line, var(--border));
   border-radius: 6px;
   background: var(--color-editor, #050a14);
-  overflow: hidden;
+  overflow: visible;
   text-align: left;
+}
+:root .sql-editor.ro-code-editor .cm-editor {
+  height: auto;
+  min-height: 0;
+  max-height: none;
+  background: transparent;
+}
+:root .sql-editor.ro-code-editor .cm-scroller {
+  overflow-x: auto;
+  overflow-y: visible;
 }
 .ro-code-editor.is-compact {
   margin: 8px 0 4px;
 }
 .sys-option .ro-code-editor.is-compact {
   pointer-events: none;
-}
-.ro-code-editor .cm-editor {
-  background: transparent;
 }
 .ro-code-editor .cm-activeLine,
 .ro-code-editor .cm-activeLineGutter {
