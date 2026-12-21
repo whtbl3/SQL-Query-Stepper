@@ -53,18 +53,20 @@ describe("4-group interview sidebar navigation and data integrity", () => {
     expect(new Set(tieredIds)).toEqual(new Set(toolIds));
   });
 
-  it("defines unified 4-stage End-to-End Scenarios sharing tables across Modeling and SQL", () => {
+  it("defines unified 4-stage End-to-End Scenarios from raw Source/Master data through Kimball modeling and SQL", () => {
     expect(END_TO_END_SCENARIOS).toHaveLength(3);
     for (const sc of END_TO_END_SCENARIOS) {
-      expect(sc.sampleTables.length).toBeGreaterThanOrEqual(4);
+      expect(sc.sourceTables.length).toBeGreaterThanOrEqual(3);
       expect(sc.designDecisions).toHaveLength(3);
       expect(sc.modeling.slug).toBeTruthy();
+      expect(sc.modeling.steps).toHaveLength(2);
       expect(sc.queries).toHaveLength(2);
       expect(sc.qa).toHaveLength(3);
-      const tableNames = new Set(sc.sampleTables.map((t) => t.name));
+      // Target warehouse tables modeled in Stage 2 must match the tables queried in Stage 3.
+      const modeledEntities = new Set(sc.modeling.entities);
       for (const q of sc.queries) {
         for (const tbl of q.tablesUsed) {
-          expect(tableNames.has(tbl)).toBe(true);
+          expect(modeledEntities.has(tbl)).toBe(true);
         }
       }
     }
