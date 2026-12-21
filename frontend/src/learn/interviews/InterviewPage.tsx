@@ -1,6 +1,7 @@
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { Dialog } from "../../Dialog";
 import { ErrorNote } from "../../ErrorNote";
+import { LoadingScreen } from "../../LoadingScreen";
 import { PythonEditor } from "../../PythonEditor";
 import { SqlEditor, type SqlSchema } from "../../SqlEditor";
 import { ExerciseSteps } from "../../content/ExerciseSteps";
@@ -9,7 +10,6 @@ import { EngineBadge } from "../../content/LessonRenderer";
 import { PracticeStatusIcon } from "../../content/PracticeStatusIcon";
 import { ResultComparison } from "../../content/ResultComparison";
 import { Verdict } from "../../content/Verdict";
-import { LoadingScreen } from "../../LoadingScreen";
 import type { ExpectedOutput, QueryResult } from "../../content/adapters";
 import type { MarkdownNode } from "../../content/contract";
 import { type ContentLang, useContentLang } from "../../content/lang";
@@ -45,6 +45,7 @@ import { Md } from "./Md";
 import { NewProblemNotifications, orderNewProblems } from "./NewProblemNotifications";
 import { PythonInterviewLibrary, PythonInterviewProblem } from "./PythonInterviews";
 import { QueryPlan, planHint } from "./QueryPlan";
+import { RunProgress } from "./RunProgress";
 import { dfSuggestions, signatureHelp } from "./dfCompletions";
 import { TOPICS_VI } from "./topicsVi";
 import "./interviews.css";
@@ -558,6 +559,7 @@ const ENGLISH = {
   task: "Task",
   hint: "Hint",
   solution: "Show answer",
+  loadingAnswer: "Loading answer…",
   answer: "Answer",
   explanation: "Explanation",
   done: "Solved",
@@ -1180,6 +1182,7 @@ function InterviewWorkspace({
     controller.current = abort;
     const submitted = sql;
     setBusy(true);
+    setSubmitting(grade);
     setError(null);
     setErrorEdited(false);
     try {
@@ -1226,6 +1229,8 @@ function InterviewWorkspace({
   const [planOpen, setPlanOpen] = useState(false);
   // A plan comes from every SQL engine and from PySpark on Sail; pandas has none.
   const plannable = !python || engine === "pyspark";
+  // Which button is working: only that one says so (2026-11-27).
+  const [submitting, setSubmitting] = useState(false);
 
   // A result belongs to the text it ran: once the code is edited it stays old, even if the
   // edit is undone, so a verdict never comes back without a run (2026-11-26).
@@ -1263,7 +1268,6 @@ function InterviewWorkspace({
       : [];
   // The case view already shows your output, so it has no separate whole-result view.
   const showCases = caseList.length > 0;
-  if (loadingSolution || busy) return <LoadingScreen />;
   return (
     <main className="unit step-practice file-lesson iv-unit" lang={lang}>
       <header className="unit-head ui">
@@ -1412,7 +1416,7 @@ function InterviewWorkspace({
                             <ChalkGate
                               item={exercise.id}
                               what="solution"
-                              label={copy.solution}
+                              label={loadingSolution ? copy.loadingAnswer : copy.solution}
                               busy={loadingSolution}
                               onOpen={() => (solutionCode ? setAnswerOpen(true) : void reveal())}
                             />
@@ -1530,18 +1534,19 @@ function InterviewWorkspace({
                             <button
                               type="button"
                               className="btn btn-small"
-                              disabled={!runnable}
+                              disabled={busy || !runnable}
                               onClick={() => void run()}
                             >
-                              {python ? "Run" : "Run SQL"}
+                              {busy && !submitting ? "Running…" : python ? "Run" : "Run SQL"}
                             </button>
                             {gradable && (
                               <button
                                 type="button"
                                 className="btn btn-primary btn-small"
+                                disabled={busy}
                                 onClick={() => void run(true)}
                               >
-                                Submit
+                                {busy && submitting ? "Submitting…" : "Submit"}
                               </button>
                             )}
                           </>
@@ -1563,6 +1568,16 @@ function InterviewWorkspace({
                     </div>
                     {/* No editor/results splitter (2026-12-02): the results fit their content. */}
                     <div className="exercise-console" data-busy={busy ? "" : undefined}>
+                      {busy && (
+                        <RunProgress
+                          key={attempt + (submitting ? "s" : "r")}
+                          label={
+                            submitting
+                              ? "Submitting: running every test case…"
+                              : "Running the example case…"
+                          }
+                        />
+                      )}
                       {error ? (
                         <div className="iv-error">
                           {errorEdited && (

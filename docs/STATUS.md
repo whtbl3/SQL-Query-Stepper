@@ -15,6 +15,7 @@ _Last updated: 2026-12-21. Previous stable tag: `stable-2026-12-02`._
   `CHALKLINE_OWNER_EMAILS` (the owner's two Google emails; always Premium).
 
 ## Done recently
+- 2026-12-21: **Khôi phục thanh tải nội tuyến khi chạy bài** (local). Giữ màn hình tải Chalkline dùng chung cho trạng thái tải trang/tuyến, nhưng gỡ khỏi thao tác Run/Submit/Show answer/View steps trong SQL/Python Interview, bài tập bài học và Sandbox; khôi phục `RunProgress` (thanh chạy ngang kèm bộ đếm giây) ngay trong vùng kết quả `.exercise-console` và trạng thái nút đang chạy.
 - 2026-12-21: **Màn hình tải dùng chung** (deployed to Oracle and Vercel). Mọi trạng thái đợi nội dung dùng wordmark Chalkline và một thanh tải mảnh. Deploy cập nhật/thêm file nhưng không xóa file remote; database tài khoản ở Oracle và bản sao nằm trong Object Storage, không tải database về máy local.
 - 2026-12-13: **Thông báo đề mới theo tài khoản** (deployed). Ẩn chuông khi chưa đăng nhập; sau khi đăng nhập, số đếm chỉ gồm đề chưa đọc và được lưu riêng theo tài khoản. Nút đánh dấu tất cả đã đọc có nhãn song ngữ, gọn trong tiêu đề; sau khi bấm, hộp vẫn mở và xác nhận trạng thái. Nhãn New công khai trong thư viện vẫn giữ nguyên. Danh sách được neo cạnh chuông và cuộn bên trong.
 - 2026-12-13: **Đi tiếp trong cùng chủ đề** (deployed). Khi mở bài từ bộ lọc chủ đề, chủ đề được giữ trong URL và Next problem chuyển đến bài kế tiếp cùng chủ đề. Quay lại thư viện cũng khôi phục bộ lọc đó; áp dụng cho SQL và Python Interviews.

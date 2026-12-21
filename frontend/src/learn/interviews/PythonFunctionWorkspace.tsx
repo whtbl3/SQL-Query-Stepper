@@ -1,5 +1,4 @@
 import { type CSSProperties, useEffect, useRef, useState } from "react";
-import { LoadingScreen } from "../../LoadingScreen";
 import { PythonEditor } from "../../PythonEditor";
 import { PracticeStatusIcon } from "../../content/PracticeStatusIcon";
 import { ResetButton } from "../../content/ResetButton";
@@ -12,6 +11,7 @@ import { ChalkIcon } from "../Dashboard";
 import { PythonCode } from "../PythonCode";
 import { Inline } from "../bits";
 import { type Earned, announceEarned, earnedText } from "../rewards";
+import { RunProgress } from "./RunProgress";
 
 /** A Python interview problem as LeetCode and HackerRank show one (2026-11-27): write the
  *  function; Run checks it on the cases the brief shows, Submit on every case, both on the
@@ -258,8 +258,6 @@ export function PythonFunctionWorkspace({
   const resize = (value: number) => setShare(Math.min(0.6, Math.max(0.2, value)));
   const accepted = result?.submitted && result.status === "correct";
 
-  if (busy || (answerOpen && !answer && !answerProblem)) return <LoadingScreen />;
-
   return (
     <section
       className="exercise python-exercise pyf"
@@ -347,6 +345,7 @@ export function PythonFunctionWorkspace({
               />
             )}
             <div id={`${exercise.id}-answer`} className="python-answer-body" hidden={!answerOpen}>
+              {!answer && !answerProblem && <p className="meta">Loading answer…</p>}
               {answerProblem && (
                 <p className="meta" role="alert">
                   {answerProblem}
@@ -438,17 +437,19 @@ export function PythonFunctionWorkspace({
             <button
               type="button"
               className="btn btn-small"
+              disabled={Boolean(busy)}
               onClick={() => void go("run")}
               title="Ctrl+Enter"
             >
-              Run
+              {busy === "run" ? "Running…" : "Run"}
             </button>
             <button
               type="button"
               className="btn btn-primary btn-small"
+              disabled={Boolean(busy)}
               onClick={() => void go("submit")}
             >
-              Submit
+              {busy === "submit" ? "Submitting…" : "Submit"}
             </button>
             {next && (accepted || solved) && (
               <button type="button" className="btn btn-primary btn-small" onClick={next.go}>
@@ -480,7 +481,17 @@ export function PythonFunctionWorkspace({
             }
           }}
         />
-        <div className="exercise-console">
+        <div className="exercise-console" data-busy={busy ? "" : undefined}>
+          {busy && (
+            <RunProgress
+              key={busy}
+              label={
+                busy === "submit"
+                  ? "Submitting: running every test case…"
+                  : "Running the example cases…"
+              }
+            />
+          )}
           <div className="result-comparison">
             <section
               className="lesson-result comparison-pane"
@@ -513,11 +524,7 @@ export function PythonFunctionWorkspace({
                 </span>
               </header>
               <section className="result-scroll pyf-panel" aria-label="Cases">
-                {busy ? (
-                  <p className="exercise-empty">
-                    {busy === "run" ? "Running the example cases…" : "Running every test case…"}
-                  </p>
-                ) : problem ? (
+                {problem ? (
                   <p className="pyf-error" role="alert">
                     {problem}
                   </p>

@@ -3,7 +3,6 @@ import { AddTablesForm, type PendingCsv } from "./AddTablesForm";
 import { DataTable } from "./DataTable";
 import { Dialog } from "./Dialog";
 import { ErrorNote } from "./ErrorNote";
-import { LoadingScreen } from "./LoadingScreen";
 import { ExampleList, ExamplesMenu } from "./Examples";
 import { Pipeline } from "./Pipeline";
 import { PlayerBar } from "./PlayerBar";
@@ -718,8 +717,6 @@ export function Stepper({
   // Under the editor: the error of a query that did not run (the Sandbox page).
   const showEditorLower = queryError !== null && !embedded;
 
-  if (running) return <LoadingScreen />;
-
   return (
     <div
       className={
@@ -877,8 +874,9 @@ export function Stepper({
                 type="button"
                 className="primary run"
                 onClick={() => onRun()}
+                disabled={running}
               >
-                Run query
+                {running ? "Running…" : "Run query"}
               </button>
             </div>
           </section>
