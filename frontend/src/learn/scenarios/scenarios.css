@@ -126,7 +126,19 @@
   margin: 20px 24px 0;
 }
 .sc-cw .sys-cw-foot {
-  padding: 14px 24px;
+  padding: 8px 24px;
+  border-radius: 0;
+  background: transparent;
+  backdrop-filter: none;
+}
+:root .sc-cw .sys-cw-foot .sys-submit {
+  padding: 6px 14px;
+  border-radius: 6px;
+  font-size: 13px;
+  line-height: 1.4;
+}
+:root .sc-cw .sys-cw-foot .sys-cw-link {
+  font-size: 13px;
 }
 .sc-cw a.sys-submit {
   display: inline-flex;
