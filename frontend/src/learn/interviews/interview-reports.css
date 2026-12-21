@@ -82,6 +82,26 @@
 .qa-answer .qa-practice {
   white-space: nowrap;
 }
+.qa-answer-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.qa-review-btn.is-done {
+  border-color: color-mix(in srgb, var(--color-success, #34d399) 45%, transparent);
+  background: var(--color-success-soft, #34d3991f);
+  color: var(--color-success, #34d399);
+}
+.qa-done-dot {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 16px;
+  height: 16px;
+  color: var(--color-success, #34d399);
+  font-weight: 700;
+  font-size: 13px;
+}
 .qa-answer-main {
   min-width: 0;
 }

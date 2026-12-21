@@ -12,13 +12,13 @@ import "@fontsource/newsreader/400.css";
 import "@fontsource/newsreader/500.css";
 import "./learn/learn.css";
 import { Suspense, lazy, useEffect, useState } from "react";
+import { LoadingScreen } from "./LoadingScreen";
 import { AppShell } from "./learn/AppShell";
 import { CoursePage } from "./learn/CoursePage";
 import { EarnedToast, ProfilePage } from "./learn/Dashboard";
 import { Home } from "./learn/Home";
 import { PracticePage } from "./learn/PracticePage";
 import { ScreenError } from "./learn/ScreenError";
-import { LoadingScreen } from "./LoadingScreen";
 import { SignIn } from "./learn/SignIn";
 
 import { needsSignIn, unitById } from "./learn/curriculum";
@@ -80,14 +80,20 @@ const DeTrackPage = lazy(() =>
   import("./learn/detrack/DeTrackPage").then((m) => ({ default: m.DeTrackPage })),
 );
 const InterviewReports = lazy(() => import("./learn/interviews/InterviewReports"));
+const ScenariosPage = lazy(() => import("./learn/scenarios/ScenariosPage"));
+const TroubleshootingPage = lazy(() => import("./learn/troubleshooting/TroubleshootingPage"));
+const ComparePage = lazy(() => import("./learn/compare/ComparePage"));
 const InterviewPage = lazy(() =>
   import("./learn/interviews/InterviewPage").then((m) => ({ default: m.InterviewPage })),
 );
 
 const practiceTitles = {
-  interviews: "Interviews",
-  "interview-reports": "Câu hỏi phỏng vấn",
-  modeling: "Data modeling",
+  scenarios: "End-to-End Scenarios",
+  interviews: "SQL & Python / Spark",
+  "interview-reports": "Interview Q&A",
+  modeling: "Data Modeling",
+  troubleshooting: "Troubleshooting",
+  compare: "Compare & Trade-offs",
   "data-engineer": "Data Engineer",
 };
 
@@ -200,7 +206,19 @@ export function Shell() {
           />
         )}
         {route.name === "practice" &&
-          (route.area === "data-engineer" ? (
+          (route.area === "scenarios" ? (
+            <Suspense fallback={<LoadingScreen />}>
+              <ScenariosPage scenarioId={route.item} />
+            </Suspense>
+          ) : route.area === "troubleshooting" ? (
+            <Suspense fallback={<LoadingScreen />}>
+              <TroubleshootingPage />
+            </Suspense>
+          ) : route.area === "compare" ? (
+            <Suspense fallback={<LoadingScreen />}>
+              <ComparePage />
+            </Suspense>
+          ) : route.area === "data-engineer" ? (
             <Suspense fallback={<LoadingScreen />}>
               <DeTrackPage itemId={route.item} />
             </Suspense>

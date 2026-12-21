@@ -85,6 +85,46 @@ a.sys-card:hover {
   color: var(--color-accent);
 }
 
+/* Three-tier Tools hub (Storage / Streaming / Compute & Orchestration). */
+.sx-tool-tiers {
+  display: grid;
+  gap: 28px;
+  margin-top: 20px;
+}
+.sx-tool-tier {
+  display: grid;
+  gap: 14px;
+}
+.sx-tool-tier-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--color-line);
+}
+.sx-tier-num {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  background: var(--color-accent-soft, #3bc8ff24);
+  color: var(--color-accent);
+  font: 700 12px / 1 var(--font-mono, monospace);
+}
+.sx-tool-tier-head h2 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 650;
+  color: var(--color-text);
+}
+.sx-tool-tier-head p {
+  margin: 3px 0 0;
+  font-size: 13px;
+  color: var(--color-muted);
+}
+
 /* A node: progress, reading, then its questions. */
 .sys-progress {
   position: relative;

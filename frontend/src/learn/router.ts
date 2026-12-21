@@ -5,8 +5,23 @@ import { SYSTEM_SECTIONS, type SystemSection } from "./system/sections";
 const STEPS: StepId[] = ["learn", "quiz", "practice"];
 
 /** Practice's areas; "data-engineer" is the Data Engineer track (spec 066). */
-export type PracticeArea = "modeling" | "interviews" | "data-engineer" | "interview-reports";
-const AREAS: PracticeArea[] = ["modeling", "interviews", "data-engineer", "interview-reports"];
+export type PracticeArea =
+  | "scenarios"
+  | "modeling"
+  | "interviews"
+  | "troubleshooting"
+  | "compare"
+  | "data-engineer"
+  | "interview-reports";
+const AREAS: PracticeArea[] = [
+  "scenarios",
+  "modeling",
+  "interviews",
+  "troubleshooting",
+  "compare",
+  "data-engineer",
+  "interview-reports",
+];
 
 export const isPythonProblem = (id: string) => id.startsWith("pyi-");
 
@@ -84,7 +99,21 @@ function parseRouteAll(hash: string, pathname = "/"): Route {
   if (parts[0] === "system") {
     const section = SYSTEM_SECTIONS.find((id) => id === parts[1]) ?? "roadmap";
     if (!parts[2]) return { name: "system", section };
-    if (section === "tool" && parts[3] === "interview") {
+    // Data Quality and Governance live under Patterns & Principles; old Tool URLs redirect cleanly.
+    if (section === "tool" && (parts[2] === "quality" || parts[2] === "governance")) {
+      const targetItem = parts[2] === "quality" ? "data-quality" : "governance";
+      if (parts[3] === "interview") {
+        return {
+          name: "system",
+          section: "pattern",
+          item: targetItem,
+          tab: "interview",
+          ...(parts[4] ? { q: parts[4] } : {}),
+        };
+      }
+      return { name: "system", section: "pattern", item: targetItem };
+    }
+    if ((section === "tool" || section === "pattern") && parts[3] === "interview") {
       return {
         name: "system",
         section,

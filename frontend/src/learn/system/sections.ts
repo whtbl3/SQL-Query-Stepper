@@ -15,6 +15,15 @@ export interface SystemItem {
   problem?: Text;
   /** Pattern names (a pattern group only). */
   patterns?: string[];
+  /** Optional override when the catalog node uses a legacy id (e.g. tool:governance). */
+  catalogId?: string;
+}
+
+export interface ToolTier {
+  id: "storage" | "streaming" | "compute";
+  label: Text;
+  detail: Text;
+  toolIds: string[];
 }
 
 export const PATTERN_GROUPS: SystemItem[] = [
@@ -188,6 +197,16 @@ export const PATTERN_GROUPS: SystemItem[] = [
     ],
   },
   {
+    id: "governance",
+    label: { vi: "Governance", en: "Governance" },
+    detail: { vi: "Catalog, lineage, phân quyền, PII", en: "Catalog, lineage, access, PII" },
+    problem: {
+      vi: "Quản trị catalog, nguồn gốc dữ liệu (lineage), phân quyền và tuân thủ PII.",
+      en: "Manage catalog, lineage, access controls, and PII compliance.",
+    },
+    catalogId: "tool:governance",
+  },
+  {
     id: "observability",
     label: { vi: "Observability", en: "Observability" },
     detail: {
@@ -252,15 +271,36 @@ export const TOOLS: SystemItem[] = [
     label: { vi: "Snowflake / BigQuery", en: "Snowflake / BigQuery" },
     detail: { vi: "Warehouse", en: "Warehouse" },
   },
+];
+
+/** Three-tier Tools organization (Storage, Streaming, Compute & Orchestration). */
+export const TOOL_TIERS: ToolTier[] = [
   {
-    id: "quality",
-    label: { vi: "Data Quality", en: "Data Quality" },
-    detail: { vi: "dbt tests, Great Expectations", en: "dbt tests, Great Expectations" },
+    id: "storage",
+    label: { vi: "Storage & Warehouse", en: "Storage & Warehouse" },
+    detail: {
+      vi: "Object storage, CSDL nguồn, Lakehouse (Iceberg/Delta) và Cloud Warehouse.",
+      en: "Object storage, source databases, open Lakehouse tables, and cloud warehouses.",
+    },
+    toolIds: ["s3", "oracle", "lakehouse", "warehouse"],
   },
   {
-    id: "governance",
-    label: { vi: "Governance", en: "Governance" },
-    detail: { vi: "Catalog, lineage, phân quyền, PII", en: "Catalog, lineage, access, PII" },
+    id: "streaming",
+    label: { vi: "Streaming & CDC", en: "Streaming & CDC" },
+    detail: {
+      vi: "Event log, xử lý luồng stateful và Change Data Capture thời gian thực.",
+      en: "Event logs, stateful stream processing, and real-time Change Data Capture.",
+    },
+    toolIds: ["kafka", "flink", "cdc"],
+  },
+  {
+    id: "compute",
+    label: { vi: "Compute & Orchestration", en: "Compute & Orchestration" },
+    detail: {
+      vi: "Xử lý phân tán, biến đổi SQL/dbt và điều phối DAG quy mô lớn.",
+      en: "Distributed compute, SQL/dbt transformations, and workflow orchestration.",
+    },
+    toolIds: ["spark", "dbt", "airflow"],
   },
 ];
 
@@ -315,17 +355,17 @@ export const SECTION_TEXT: Record<SystemSection, { label: Text; lead: Text }> = 
     },
   },
   pattern: {
-    label: { vi: "Patterns", en: "Patterns" },
+    label: { vi: "Patterns & Principles", en: "Patterns & Principles" },
     lead: {
-      vi: "Các pattern giải quyết vấn đề thường gặp trong pipeline, luyện bằng tình huống.",
-      en: "Patterns for the problems pipelines keep hitting, practised through scenarios.",
+      vi: "Nguyên lý kiến trúc cốt lõi: Idempotency, CDC, Partitioning, Data Quality, Governance và Observability.",
+      en: "Core architectural principles: Idempotency, CDC, Partitioning, Data Quality, Governance, and Observability.",
     },
   },
   tool: {
-    label: { vi: "Công cụ", en: "Tools" },
+    label: { vi: "Tools", en: "Tools" },
     lead: {
-      vi: "Mỗi công cụ một roadmap Basic → Intermediate → Advanced, với tình huống phỏng vấn thực tế.",
-      en: "A Basic → Intermediate → Advanced roadmap per tool, with real interview scenarios.",
+      vi: "10 công cụ cốt lõi chia theo 3 tầng: Storage, Streaming và Compute & Orchestration.",
+      en: "10 core tools organized in 3 tiers: Storage, Streaming, and Compute & Orchestration.",
     },
   },
   cases: {

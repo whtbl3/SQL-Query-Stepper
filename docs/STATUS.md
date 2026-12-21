@@ -3,19 +3,20 @@
 Read this first. Keep it current: when a piece of work lands or a plan changes, rewrite the
 part it touches (date it). Specs (`specs/NNN-*`) hold the detail; this page says where we are.
 
-_Last updated: 2026-12-21. Previous stable tag: `stable-2026-12-02`._
+_Last updated: 2026-12-22. Previous stable tag: `stable-2026-12-02`._
 
 ## Live
 - Site: https://chalklinedata.vercel.app (Vercel serves the static build, `/api/*` goes to the
   Oracle VM `chalkline`, ap-tokyo-1, 2 OCPU / 12 GB, 1 uvicorn worker).
 - Deploy: `deploy/push.sh chalkline` from `app/` (builds, rsyncs, runs `interviews-init`,
-  `backup.sh`, `df-sandbox.sh`, restarts, updates Vercel). Last deploy: 2026-12-21 (shared loading screen and safer sync behavior). Oracle and Vercel are active; the production site and SQL API both returned HTTP 200. Premium OFF (owner: everything free for now).
+  `backup.sh`, `df-sandbox.sh`, restarts, updates Vercel). Last deploy: 2026-12-22 (4-group interview sidebar, End-to-End Scenarios, Troubleshooting, Compare & Trade-offs, 3-tier Tools hub, unified progress). Oracle and Vercel are active; the production site and SQL API both returned HTTP 200. Premium OFF (owner: everything free for now).
 - Server `.env` (never in git): Google sign-in, `CHALKLINE_PREMIUM=off` (2026-11-28: all free;
   set `on` and restart to bring the gate back),
   `CHALKLINE_OWNER_EMAILS` (the owner's two Google emails; always Premium).
 
 ## Done recently
-- 2026-12-21: **Khôi phục thanh tải nội tuyến khi chạy bài** (local). Giữ màn hình tải Chalkline dùng chung cho trạng thái tải trang/tuyến, nhưng gỡ khỏi thao tác Run/Submit/Show answer/View steps trong SQL/Python Interview, bài tập bài học và Sandbox; khôi phục `RunProgress` (thanh chạy ngang kèm bộ đếm giây) ngay trong vùng kết quả `.exercise-console` và trạng thái nút đang chạy.
+- 2026-12-22: **Tái cấu trúc Sidebar 4 nhóm & Full-Loop Hub** (deployed to Oracle and Vercel). Sắp xếp sidebar thành 4 nhóm gọn trong 10 mục cấp 1 không lặp tên: **Full-Loop** (*End-to-End Scenarios* gắn badge Featured, đi qua 4 chặng System Design → Data Modeling → SQL/PySpark → DE Q&A đồng bộ tiến độ chung qua `unifiedProgress.ts`), **Practice** (*SQL & Python / Spark*, *Data Modeling*, *Troubleshooting*, *Sandbox*), **System Design** (*Roadmap*, *Patterns & Principles* gom trọn *Data Quality* & *Governance* kèm chuyển hướng link cũ, *Tools* chia 3 tầng Storage / Streaming / Compute & Orchestration), **Interview Hub** (*Interview Q&A* có đánh dấu đã nắm, *Compare & Trade-offs* 8 bảng so sánh kèm câu chốt phỏng vấn).
+- 2026-12-21: **Khôi phục thanh tải nội tuyến khi chạy bài** (deployed to Oracle and Vercel). Giữ màn hình tải Chalkline dùng chung cho trạng thái tải trang/tuyến, nhưng gỡ khỏi thao tác Run/Submit/Show answer/View steps trong SQL/Python Interview, bài tập bài học và Sandbox; khôi phục `RunProgress` (thanh chạy ngang kèm bộ đếm giây) ngay trong vùng kết quả `.exercise-console` và trạng thái nút đang chạy.
 - 2026-12-21: **Màn hình tải dùng chung** (deployed to Oracle and Vercel). Mọi trạng thái đợi nội dung dùng wordmark Chalkline và một thanh tải mảnh. Deploy cập nhật/thêm file nhưng không xóa file remote; database tài khoản ở Oracle và bản sao nằm trong Object Storage, không tải database về máy local.
 - 2026-12-13: **Thông báo đề mới theo tài khoản** (deployed). Ẩn chuông khi chưa đăng nhập; sau khi đăng nhập, số đếm chỉ gồm đề chưa đọc và được lưu riêng theo tài khoản. Nút đánh dấu tất cả đã đọc có nhãn song ngữ, gọn trong tiêu đề; sau khi bấm, hộp vẫn mở và xác nhận trạng thái. Nhãn New công khai trong thư viện vẫn giữ nguyên. Danh sách được neo cạnh chuông và cuộn bên trong.
 - 2026-12-13: **Đi tiếp trong cùng chủ đề** (deployed). Khi mở bài từ bộ lọc chủ đề, chủ đề được giữ trong URL và Next problem chuyển đến bài kế tiếp cùng chủ đề. Quay lại thư viện cũng khôi phục bộ lọc đó; áp dụng cho SQL và Python Interviews.

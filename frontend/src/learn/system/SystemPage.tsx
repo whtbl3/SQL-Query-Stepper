@@ -5,6 +5,7 @@ import { ReportAnswer } from "../interviews/ReportAnswer";
 import { destinations, toolInterviewHref } from "../interviews/reportDestinations";
 import reportedQuestions from "../interviews/reported-prompts.json";
 import { type SystemTab, hrefOf } from "../router";
+import { markPassedItem, useUnifiedProgress } from "../unifiedProgress";
 import { Sources } from "./Notes";
 import { PatternsHome } from "./PatternsHome";
 import { Question } from "./Question";
@@ -20,7 +21,14 @@ import {
   pick,
   useCatalog,
 } from "./content";
-import { SECTION_TEXT, type SystemSection, itemsOf, prefixOf, sectionOf } from "./sections";
+import {
+  SECTION_TEXT,
+  type SystemSection,
+  TOOL_TIERS,
+  itemsOf,
+  prefixOf,
+  sectionOf,
+} from "./sections";
 import "./system.css";
 
 const words = (lang: ContentLang) =>
@@ -130,14 +138,28 @@ export function SystemPage({
   const about = SECTION_TEXT[section];
   const items = itemsOf(section);
   const current = items.find((i) => i.id === item);
-  const nodeOf = (id: string) => catalog?.nodes.find((n) => n.id === `${prefixOf(section)}:${id}`);
-  const group = current ? nodeOf(current.id) : undefined;
+  const nodeOf = (id: string) => {
+    const entry = items.find((i) => i.id === id);
+    const key = entry?.catalogId ?? `${prefixOf(section)}:${id}`;
+    return catalog?.nodes.find((n) => n.id === key);
+  };
+  const rawGroup = current ? nodeOf(current.id) : undefined;
+  // Merge legacy tool:quality topics into pattern:data-quality so Data Quality lives once under Patterns & Principles.
+  const group =
+    rawGroup && section === "pattern" && current?.id === "data-quality"
+      ? {
+          ...rawGroup,
+          topics: catalog?.nodes.find((n) => n.id === "tool:quality")?.topics ?? rawGroup.topics,
+        }
+      : rawGroup;
   const pattern = group && sub ? nodeOf(`${current?.id}/${sub}`) : undefined;
 
   // The top of Patterns: the Overview article, or the library at #/system/pattern/library.
   if (section === "roadmap" && !item) return <RoadmapPage />;
   if (section === "pattern" && (!item || item === "library"))
     return <PatternsHome view={item ? "library" : "overview"} />;
+  // Three-tier Tools hub: Storage & Warehouse / Streaming & CDC / Compute & Orchestration.
+  if (section === "tool" && !item) return <ToolsHub catalog={catalog} lang={lang} />;
   // Cases live in the area:cases group; its pages sit under the roadmap.
   const casesNode = catalog?.nodes.find((n) => n.id === "area:cases");
   if (section === "cases" && !item && catalog && casesNode)
@@ -203,15 +225,94 @@ export function SystemPage({
   );
 }
 
+function ToolsHub({ catalog, lang }: { catalog: Catalog | null; lang: ContentLang }) {
+  const w = words(lang);
+  const about = SECTION_TEXT.tool;
+  const toolItems = itemsOf("tool");
+  const nodeById = (id: string) => catalog?.nodes.find((n) => n.id === `tool:${id}`);
+  return (
+    <main className="ui page sys-page sx-page">
+      <Crumbs>
+        <span>System Design</span>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">{about.label[lang]}</span>
+      </Crumbs>
+      <header className="sx-hero">
+        <div>
+          <p className="sx-eyebrow is-accent">{w.tool}</p>
+          <h1>{about.label[lang]}</h1>
+          <p className="sx-lead">{about.lead[lang]}</p>
+        </div>
+      </header>
+      <div className="sx-tool-tiers">
+        {TOOL_TIERS.map((tier, idx) => {
+          const members = tier.toolIds
+            .map((id) => toolItems.find((item) => item.id === id))
+            .filter((item): item is NonNullable<typeof item> => Boolean(item));
+          return (
+            <section key={tier.id} className="sx-tool-tier">
+              <div className="sx-tool-tier-head">
+                <span className="sx-tier-num">{String(idx + 1).padStart(2, "0")}</span>
+                <div>
+                  <h2>{tier.label[lang]}</h2>
+                  <p>{tier.detail[lang]}</p>
+                </div>
+              </div>
+              <ul className="sys-grid">
+                {members.map((tool) => {
+                  const node = nodeById(tool.id);
+                  const topicsCount = node?.topics?.length ?? 0;
+                  const qaCount = reportedQuestions.filter((q) =>
+                    destinations[q.id]?.tools?.includes(tool.id),
+                  ).length;
+                  return (
+                    <li key={tool.id}>
+                      <a
+                        className="sys-card"
+                        href={hrefOf({ name: "system", section: "tool", item: tool.id })}
+                      >
+                        <strong>{tool.label[lang]}</strong>
+                        <small>{tool.detail[lang]}</small>
+                        <span className={`sys-card-foot${node ? " is-live" : ""}`}>
+                          {node
+                            ? [
+                                topicsCount ? w.nTopics(topicsCount) : "",
+                                qaCount ? `${qaCount} Q&A` : "",
+                              ]
+                                .filter(Boolean)
+                                .join(" · ") || w.overview
+                            : w.soon}
+                        </span>
+                      </a>
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
+          );
+        })}
+      </div>
+    </main>
+  );
+}
+
 /** Every question of a group: its own and its patterns'. */
 function questionsUnder(catalog: Catalog, node: SysNode): SysItem[] {
   return catalog.items.filter((q) => q.node === node.id || q.node.startsWith(`${node.id}/`));
 }
 
 function useRight(catalog: Catalog) {
+  const { doneSet } = useUnifiedProgress(catalog.solved);
   const [right, setRight] = useState<string[]>(() => catalog.solved);
-  const add = (id: string) => setRight((list) => (list.includes(id) ? list : [...list, id]));
-  return [right, add] as const;
+  const add = (id: string) => {
+    markPassedItem(`sys:${id}`);
+    if (!catalog.solved.includes(id)) catalog.solved.push(id);
+    setRight((list) => (list.includes(id) ? list : [...list, id]));
+  };
+  const merged = Array.from(
+    new Set([...right, ...[...doneSet].filter((k) => k.startsWith("sys:")).map((k) => k.slice(4))]),
+  );
+  return [merged, add] as const;
 }
 
 /** "0 / 18 solved" with its bar: a card at the top right of a group. */
@@ -356,17 +457,17 @@ function GroupView({
   const slug = node.id.split(":")[1];
   const title = pick(node.title, lang);
   // Areas and tools reuse this view; only pattern groups talk about "patterns".
-  const kind = node.id.startsWith("area:")
-    ? "area"
-    : node.id.startsWith("tool:")
-      ? "tool"
-      : "group";
+  const kind = node.id.startsWith("area:") ? "area" : section === "tool" ? "tool" : "group";
   const at = (t?: SystemTab, id?: string) =>
     hrefOf({ name: "system", section, item: slug, tab: t, q: id });
-  const interviews =
-    kind === "tool"
-      ? reportedQuestions.filter((question) => destinations[question.id]?.tools?.includes(slug))
-      : [];
+  const interviews = reportedQuestions.filter((question) => {
+    const dest = destinations[question.id];
+    if (section === "tool") return dest?.tools?.includes(slug);
+    if (section === "pattern" && slug === "data-quality")
+      return dest?.patterns?.includes("data-quality") || dest?.tools?.includes("quality");
+    if (section === "pattern") return dest?.patterns?.includes(slug);
+    return false;
+  });
   const patterns = catalog.nodes.filter((n) => n.id.startsWith(`${node.id}/`));
   const listTab = tab === "questions" || tab === "practice" || tab === "cases";
   const list = tab === "cases" ? cases : asked;
@@ -456,7 +557,7 @@ function GroupView({
         ]}
       />
 
-      {tab === "interview" && kind === "tool" ? (
+      {tab === "interview" && interviews.length > 0 ? (
         <section
           className="sx-catalog report-tool-interviews"
           lang="vi"
@@ -467,7 +568,11 @@ function GroupView({
               {interviews.map((question) => (
                 <li key={question.id}>
                   <a
-                    href={toolInterviewHref(slug, q === question.id ? undefined : question.id)}
+                    href={
+                      section === "tool"
+                        ? toolInterviewHref(slug, q === question.id ? undefined : question.id)
+                        : at("interview", q === question.id ? undefined : question.id)
+                    }
                     aria-expanded={q === question.id}
                   >
                     <span className="sx-row-text">

@@ -57,13 +57,19 @@ export const words = (lang: ContentLang) =>
 
 /** What the catalog holds for a family: its published patterns, questions and solved ones. */
 export function statsOf(catalog: Catalog | null, group: SystemItem) {
-  const id = `pattern:${group.id}`;
+  const id = group.catalogId ?? `pattern:${group.id}`;
   const node = catalog?.nodes.find((n) => n.id === id);
   if (!catalog || !node) return null;
-  const patterns = catalog.nodes.filter((n) => n.id.startsWith(`${id}/`)).length;
+  const patterns =
+    catalog.nodes.filter((n) => n.id.startsWith(`${id}/`)).length || (node.topics?.length ?? 0);
   const qs = catalog.items.filter((q) => q.node === id || q.node.startsWith(`${id}/`));
   const done = qs.filter((q) => catalog.solved.includes(q.id)).length;
-  return { patterns, questions: qs.length, done };
+  return {
+    patterns,
+    questions: qs.length,
+    done,
+    isTopics: Boolean(!catalog.nodes.some((n) => n.id.startsWith(`${id}/`)) && node.topics?.length),
+  };
 }
 
 export function PatternsHome({ view }: { view: "overview" | "library" }) {
@@ -79,7 +85,7 @@ export function PatternsHome({ view }: { view: "overview" | "library" }) {
         <nav className="sx-crumbs" aria-label="Breadcrumb">
           <span>System Design</span>
           <span aria-hidden="true">/</span>
-          <span aria-current="page">Patterns</span>
+          <span aria-current="page">Patterns &amp; Principles</span>
         </nav>
         <PageActions placement="account" />
       </div>
@@ -139,20 +145,32 @@ function Library({ catalog, lang }: { catalog: Catalog | null; lang: ContentLang
                 <strong>{g.label[lang]}</strong>
                 <small>{g.problem?.[lang]}</small>
               </span>
-              <span className="px-lib-num">{s ? w.patterns(s.patterns) : ""}</span>
-              <span className="px-lib-num">{s ? w.questions(s.questions) : ""}</span>
+              <span className="px-lib-num">
+                {s
+                  ? s.isTopics
+                    ? `${s.patterns} ${lang === "vi" ? "chủ đề" : "topics"}`
+                    : w.patterns(s.patterns)
+                  : ""}
+              </span>
+              <span className="px-lib-num">
+                {s && s.questions > 0 ? w.questions(s.questions) : ""}
+              </span>
               <span className="px-lib-progress">
                 {s ? (
-                  <>
-                    <span className="px-bar" aria-hidden="true">
-                      <span
-                        style={{ width: `${s.questions ? (100 * s.done) / s.questions : 0}%` }}
-                      />
-                    </span>
-                    <span>
-                      {s.done}/{s.questions}
-                    </span>
-                  </>
+                  s.questions > 0 ? (
+                    <>
+                      <span className="px-bar" aria-hidden="true">
+                        <span
+                          style={{ width: `${s.questions ? (100 * s.done) / s.questions : 0}%` }}
+                        />
+                      </span>
+                      <span>
+                        {s.done}/{s.questions}
+                      </span>
+                    </>
+                  ) : (
+                    <span className="px-planned">{w.open}</span>
+                  )
                 ) : (
                   <span className="px-planned">{w.planned}</span>
                 )}

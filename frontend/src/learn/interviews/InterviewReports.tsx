@@ -1,10 +1,11 @@
 import { Fragment, useState } from "react";
 import { FilterSelect } from "../FilterSelect";
 import { PageActions } from "../PageActions";
-import { TOOLS } from "../system/sections";
+import { PATTERN_GROUPS, TOOLS } from "../system/sections";
+import { useUnifiedProgress } from "../unifiedProgress";
 import { ReportAnswer } from "./ReportAnswer";
 import copy from "./interview-qa.vi.json";
-import { destinations, toolInterviewHref } from "./reportDestinations";
+import { destinations, patternInterviewHref, toolInterviewHref } from "./reportDestinations";
 import questions from "./reported-prompts.json";
 import "./interviews.css";
 import "./interview-reports.css";
@@ -22,6 +23,7 @@ export default function InterviewReports() {
   const [topic, setTopic] = useState("");
   const [query, setQuery] = useState("");
   const [opened, setOpened] = useState<string | null>(null);
+  const { isDone } = useUnifiedProgress();
   const needle = fold(query.trim());
   const visible = questions.filter(
     (q) =>
@@ -106,14 +108,23 @@ export default function InterviewReports() {
                 {visible.map((q) => {
                   const expanded = opened === q.id;
                   const tool = destinations[q.id]?.tools?.[0];
-                  const toolName = tool && TOOLS.find((item) => item.id === tool)?.label.vi;
+                  const pattern = destinations[q.id]?.patterns?.[0];
+                  const toolName =
+                    (tool && TOOLS.find((item) => item.id === tool)?.label.vi) ||
+                    (pattern && PATTERN_GROUPS.find((item) => item.id === pattern)?.label.vi);
+                  const destHref = tool
+                    ? toolInterviewHref(tool, q.id)
+                    : pattern
+                      ? patternInterviewHref(pattern, q.id)
+                      : null;
+                  const reviewed = isDone("qa", q.id);
                   return (
                     <Fragment key={q.id}>
                       <tr data-open={expanded || undefined}>
                         <td>
-                          {tool ? (
-                            <a className="qa-question" href={toolInterviewHref(tool, q.id)}>
-                              <span aria-hidden="true">›</span>
+                          {destHref ? (
+                            <a className="qa-question" href={destHref}>
+                              <span aria-hidden="true">{reviewed ? "✓" : "›"}</span>
                               <span>
                                 {q.question}
                                 <small className="iv-topic-inline">
@@ -129,21 +140,27 @@ export default function InterviewReports() {
                               aria-controls={expanded ? q.id : undefined}
                               onClick={() => setOpened(expanded ? null : q.id)}
                             >
-                              <svg
-                                viewBox="0 0 16 16"
-                                width="16"
-                                height="16"
-                                fill="none"
-                                aria-hidden="true"
-                              >
-                                <path
-                                  d="m6 4 4 4-4 4"
-                                  stroke="currentColor"
-                                  strokeWidth="1.6"
-                                  strokeLinecap="round"
-                                  strokeLinejoin="round"
-                                />
-                              </svg>
+                              {reviewed ? (
+                                <span className="qa-done-dot" aria-label="Đã nắm">
+                                  ✓
+                                </span>
+                              ) : (
+                                <svg
+                                  viewBox="0 0 16 16"
+                                  width="16"
+                                  height="16"
+                                  fill="none"
+                                  aria-hidden="true"
+                                >
+                                  <path
+                                    d="m6 4 4 4-4 4"
+                                    stroke="currentColor"
+                                    strokeWidth="1.6"
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                  />
+                                </svg>
+                              )}
                               <span>
                                 {q.question}
                                 <small className="iv-topic-inline">

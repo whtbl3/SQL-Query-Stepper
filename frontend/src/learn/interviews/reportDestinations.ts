@@ -4,6 +4,7 @@ type Destination = {
   exercise?: string;
   engine?: "pyspark";
   tools?: string[];
+  patterns?: string[];
 };
 
 export const destinations: Record<string, Destination> = {
@@ -30,7 +31,7 @@ export const destinations: Record<string, Destination> = {
   "binary-tree-path": { exercise: "pyi-binary-tree-path" },
   "warehouse-lake-lakehouse": { tools: ["lakehouse", "warehouse"] },
   "s3-oracle": { tools: ["s3", "oracle"] },
-  reconciliation: { tools: ["quality"] },
+  reconciliation: { patterns: ["data-quality"] },
   "batch-event-ingestion": { tools: ["cdc"] },
   "hotel-batch-stream": { tools: ["cdc"] },
   "distributed-scheduler": { tools: ["airflow"] },
@@ -55,3 +56,6 @@ export function exerciseLink(id: string) {
 
 export const toolInterviewHref = (tool: string, id?: string) =>
   hrefOf({ name: "system", section: "tool", item: tool, tab: "interview", q: id });
+
+export const patternInterviewHref = (pattern: string, id?: string) =>
+  hrefOf({ name: "system", section: "pattern", item: pattern, tab: "interview", q: id });

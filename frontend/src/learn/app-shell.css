@@ -125,6 +125,36 @@
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
+.side-nav .side-nav-label--featured {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.side-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--color-accent-soft, #3bc8ff24);
+  color: var(--color-accent, #3bc8ff);
+  font: 600 10px / 1.4 var(--font-mono, monospace);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.side-links a.side-featured-link {
+  border: 1px solid color-mix(in srgb, var(--color-accent, #3bc8ff) 24%, transparent);
+  background: color-mix(in srgb, var(--color-accent, #3bc8ff) 7%, transparent);
+  color: var(--color-text);
+}
+.side-links a.side-featured-link svg {
+  color: var(--color-accent, #3bc8ff);
+}
+.side-links a.side-featured-link:hover,
+.side-links a.side-featured-link[aria-current="page"] {
+  border-color: color-mix(in srgb, var(--color-accent, #3bc8ff) 50%, transparent);
+  background: color-mix(in srgb, var(--color-accent, #3bc8ff) 14%, transparent);
+}
 .side-links a {
   display: flex;
   align-items: center;

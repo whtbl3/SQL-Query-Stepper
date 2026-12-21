@@ -1,7 +1,7 @@
 import { type CSSProperties, type ReactNode, useEffect, useMemo, useRef, useState } from "react";
+import { LoadingScreen } from "../LoadingScreen";
 import { PracticeStatusIcon } from "../content/PracticeStatusIcon";
 import { Verdict } from "../content/Verdict";
-import { LoadingScreen } from "../LoadingScreen";
 import { useContentLang } from "../content/lang";
 import { ChalkGate } from "./ChalkGate";
 import { PageActions, PageTitleRow } from "./PageActions";
@@ -17,6 +17,7 @@ import {
 } from "./modeling/grade";
 import { modeled } from "./rewards";
 import { hrefOf } from "./router";
+import { markPassedItem } from "./unifiedProgress";
 // The resize bar between the brief and the diagram is styled with the lessons' one; a
 // lesson's CSS loads only with a lesson, so the page brings it itself.
 import "../content/practice-editor.css";
@@ -402,6 +403,7 @@ function Workspace({
     if (told.current || !passed || stale || passed.total === 0 || passed.passed < passed.total)
       return;
     told.current = true;
+    markPassedItem(`modeling:${exercise.slug}`);
     void modeled(exercise.slug);
   }, [passed, stale, exercise.slug]);
   const links = tables.reduce((n, t) => n + t.columns.filter((c) => c.ref).length, 0);
