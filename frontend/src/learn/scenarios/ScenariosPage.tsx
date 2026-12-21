@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useContentLang } from "../../content/lang";
 import { PageActions } from "../PageActions";
 import { hrefOf } from "../router";
+import { LEVEL_CLASS } from "../system/Notes";
 import "../system/system.css";
 import { useUnifiedProgress } from "../unifiedProgress";
 import {
@@ -284,17 +285,18 @@ function ScenarioWorkspace({
   const allDone = stats.done === stats.total;
 
   return (
-    <main className="ui page sys-page sx-page sx-ws-page sc-ws-shell">
+    <main className="ui page sys-page sx-workspace">
       <div className="sx-ws-top">
         <PageActions placement="toolbar" />
         <a className="sx-ws-back" href={hrefOf({ name: "practice", area: "scenarios" })}>
-          ← End-to-End Scenarios
+          <span className="sx-glyph" aria-hidden="true">
+            ‹
+          </span>{" "}
+          End-to-End Scenarios
         </a>
-        <div className="sx-ws-nav">
-          <span>
-            {scenario.company} · {stats.done}/{stats.total} {lang === "vi" ? "hoàn thành" : "done"}
-          </span>
-        </div>
+        <span className="sx-ws-count">
+          {scenario.company} · {stats.done}/{stats.total} {lang === "vi" ? "xong" : "done"}
+        </span>
         <PageActions placement="account" />
       </div>
 
@@ -302,9 +304,7 @@ function ScenarioWorkspace({
         <header className="sys-cw-head">
           <div>
             <p className="sys-ws-meta">
-              <span className={`sys-q-level is-${scenario.level.toLowerCase()}`}>
-                {scenario.level}
-              </span>
+              <span className={`sys-q-level ${LEVEL_CLASS[scenario.level]}`}>{scenario.level}</span>
               <span>Full-Loop · {scenario.company}</span>
               <span aria-hidden="true">·</span>
               <span>

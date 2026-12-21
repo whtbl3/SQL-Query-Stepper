@@ -843,14 +843,25 @@
   gap: 10px;
 }
 /* Split-pane CaseQuestion-aligned workspace extensions */
-.sc-ws-shell {
-  width: 100%;
-  max-width: 1220px;
-}
 .sc-cw a.sys-submit {
   display: inline-flex;
   align-items: center;
   text-decoration: none;
+}
+.sc-cw .sys-cw-decision {
+  min-height: 0;
+  overflow-y: auto;
+}
+.sc-cw .sys-cw-brief {
+  min-height: 0;
+  overflow-y: auto;
+}
+.sc-cw .sys-cw-body {
+  flex: 1;
+  min-height: 0;
+}
+.sc-cw .sys-why p {
+  margin: 0;
 }
 .sc-left-sample {
   margin-top: 14px;
