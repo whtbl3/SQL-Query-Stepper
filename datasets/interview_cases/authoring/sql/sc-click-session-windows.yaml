@@ -1,0 +1,129 @@
+id: sc-click-session-windows
+title:
+  vi: "PulseWeb: Khử trùng sự kiện & chia phiên 30 phút không hoạt động"
+  en: "PulseWeb: Deduplicate Events & 30-Minute Sessionization"
+difficulty: Hard
+minutes: 25
+topic: Date & time
+reference:
+  provider: Chalkline
+  company: PulseWeb (Full-Loop Clickstream)
+  title: Deduplicate Events and 30-Minute Sessionization
+  url: ""
+
+prompt:
+  vi: >-
+    Luồng sự kiện thô events của PulseWeb có thể bị gửi lặp event_id do mobile/web retry. Hãy
+    khử trùng theo event_id, sau đó chia phiên theo quy tắc khoảng nghỉ quá 30 phút (> 1800 giây)
+    không có sự kiện và đếm tổng số sự kiện sạch cùng số phiên của từng anonymous_id.
+  en: >-
+    PulseWeb's raw events stream may contain duplicate event_ids from client retries. Deduplicate
+    by event_id, sessionize each anonymous_id using a >30-minute (>1800 seconds) inactivity gap,
+    and return clean event counts and session counts per anonymous_id.
+
+brief:
+  vi:
+    goal:
+      - Xây dựng bước biến đổi từ bảng raw events sang thống kê phiên theo đúng quy tắc 30 phút không hoạt động của PulseWeb.
+    returns:
+      - column: anonymous_id
+        description: Mã định danh trình duyệt/thiết bị.
+      - column: clean_events
+        description: Số sự kiện sau khi khử trùng theo event_id.
+      - column: session_count
+        description: Số phiên được tách theo khoảng nghỉ > 30 phút (1800 giây).
+    rules:
+      - Nếu một event_id xuất hiện nhiều lần, chỉ giữ đúng 1 bản ghi (giữ event_ts nhỏ nhất nếu có chênh lệch).
+      - Một phiên mới bắt đầu khi đó là sự kiện đầu tiên của anonymous_id hoặc cách sự kiện liền trước đúng hơn 30 phút (> 1800 giây). Đúng bằng 30 phút vẫn thuộc cùng phiên.
+      - Sắp xếp theo anonymous_id tăng dần.
+  en:
+    goal:
+      - Transform raw PulseWeb events into clean per-visitor session counts using the 30-minute inactivity rule.
+    returns:
+      - column: anonymous_id
+        description: Anonymous visitor identifier.
+      - column: clean_events
+        description: Number of deduplicated events per visitor.
+      - column: session_count
+        description: Number of sessions split on inactivity gaps > 30 minutes (1800 seconds).
+    rules:
+      - Deduplicate repeated event_id rows (keep the earliest event_ts if timestamps differ).
+      - Start a new session on the first event or when the gap from the previous event is strictly greater than 30 minutes (> 1800 seconds). Exactly 30 minutes stays in the same session.
+      - Sort by anonymous_id ascending.
+
+tables: [events]
+
+data:
+  events:
+    columns: [[event_id, INTEGER], [anonymous_id, VARCHAR], [page_id, INTEGER], [event_type, VARCHAR], [event_ts, TIMESTAMP]]
+    rows:
+      - [101, anon_a, 1, page_view, "2025-03-01 09:00:00"]
+      - [101, anon_a, 1, page_view, "2025-03-01 09:00:00"]
+      - [102, anon_a, 3, page_view, "2025-03-01 09:30:00"]
+      - [103, anon_a, 4, click, "2025-03-01 10:01:00"]
+      - [104, anon_b, 2, page_view, "2025-03-01 11:00:00"]
+      - [105, anon_b, 3, page_view, "2025-03-01 11:15:00"]
+      - [106, anon_c, 1, page_view, "2025-03-01 12:00:00"]
+      - [107, anon_c, 3, page_view, "2025-03-01 12:45:00"]
+      - [108, anon_c, 5, click, "2025-03-01 13:20:00"]
+
+solution: |
+  WITH dedup AS (
+    SELECT
+      event_id,
+      anonymous_id,
+      MIN(event_ts) AS event_ts
+    FROM events
+    GROUP BY event_id, anonymous_id
+  ),
+  with_prev AS (
+    SELECT
+      anonymous_id,
+      event_ts,
+      LAG(event_ts) OVER (PARTITION BY anonymous_id ORDER BY event_ts, event_id) AS prev_ts
+    FROM dedup
+  )
+  SELECT
+    anonymous_id,
+    COUNT(*) AS clean_events,
+    SUM(
+      CASE
+        WHEN prev_ts IS NULL OR EXTRACT(EPOCH FROM (event_ts - prev_ts)) > 1800 THEN 1
+        ELSE 0
+      END
+    ) AS session_count
+  FROM with_prev
+  GROUP BY anonymous_id
+  ORDER BY anonymous_id ASC
+
+ordered: true
+
+tests:
+  - name: single event repeated three times makes one session
+    data:
+      events:
+        columns: [[event_id, INTEGER], [anonymous_id, VARCHAR], [page_id, INTEGER], [event_type, VARCHAR], [event_ts, TIMESTAMP]]
+        rows:
+          - [1, anon_x, 1, page_view, "2025-03-01 08:00:00"]
+          - [1, anon_x, 1, page_view, "2025-03-01 08:00:00"]
+          - [1, anon_x, 1, page_view, "2025-03-01 08:00:00"]
+
+hints:
+  vi:
+    - Khử trùng event_id trong CTE đầu tiên trước khi gọi LAG().
+    - Mỗi lần khoảng cách thời gian > 1800 giây (hoặc sự kiện đầu tiên prev_ts IS NULL) tương ứng với +1 phiên mới.
+  en:
+    - Deduplicate event_id in the first CTE before computing LAG().
+    - Count every row where prev_ts IS NULL or the gap exceeds 1800 seconds as a new session start.
+
+explanation:
+  vi:
+    - "Với anon_a, event_id 101 bị gửi lặp 2 lần nên chỉ tính 1 sự kiện; event 102 lúc 09:30 cách đúng 30 phút (1800 giây) nên vẫn cùng phiên 1; event 103 lúc 10:01 cách 31 phút nên mở phiên 2."
+    - "Khử trùng trước LAG() rất quan trọng: nếu không, bản ghi trùng sẽ tạo khoảng cách 0 giây làm sai logic đếm sự kiện sạch."
+  en:
+    - "For anon_a, duplicate event_id 101 counts once; 09:30 is exactly 1800s later (same session); 10:01 is 31 minutes later (new session)."
+    - "Deduplicating prior to LAG() guarantees clean_events is exact and timestamps line up cleanly."
+
+starter: |
+  SELECT *
+  FROM events;

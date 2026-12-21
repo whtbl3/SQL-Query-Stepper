@@ -1,0 +1,150 @@
+id: sc-ride-top-routes
+title:
+  vi: "VeloRide: Tuyến đón–trả phổ biến nhất mỗi thành phố"
+  en: "VeloRide: Most Popular Pickup-to-Dropoff Route per City"
+difficulty: Medium
+minutes: 20
+topic: Window functions
+reference:
+  provider: Chalkline
+  company: VeloRide (Full-Loop Ride-Hailing)
+  title: Most Popular Pickup-to-Dropoff Route per City
+  url: ""
+
+prompt:
+  vi: >-
+    Từ bảng trips và locations của VeloRide (trong đó trips có hai khóa ngoại pickup_location_id
+    và dropoff_location_id cùng trỏ về locations), hãy tìm tuyến đón–trả có nhiều chuyến hoàn
+    thành nhất tại mỗi thành phố.
+  en: >-
+    Using VeloRide's trips and locations tables (where trips references locations twice via
+    pickup_location_id and dropoff_location_id), find the most popular completed pickup-to-dropoff
+    route in each city.
+
+brief:
+  vi:
+    goal:
+      - Đội điều phối VeloRide muốn biết cặp điểm đón → trả có mật độ chuyến cao nhất tại từng thành phố để phân bổ xe giờ cao điểm.
+    returns:
+      - column: city
+        description: Thành phố của điểm đón (pickup.city).
+      - column: pickup_zone
+        description: Tên khu vực đón (pickup.zone_name).
+      - column: dropoff_zone
+        description: Tên khu vực trả (dropoff.zone_name).
+      - column: trip_count
+        description: Số chuyến status = 'completed' trên tuyến đó.
+      - column: avg_fare
+        description: Cước phí trung bình của tuyến, làm tròn 2 chữ số thập phân.
+    rules:
+      - Chỉ tính các chuyến có status = 'completed'.
+      - Xếp hạng tuyến trong từng thành phố theo trip_count giảm dần, sau đó avg_fare giảm dần; giữ tuyến đứng hạng 1 (nếu hòa cả trip_count lẫn avg_fare thì giữ tất cả).
+      - Sắp xếp theo city tăng dần, pickup_zone tăng dần, dropoff_zone tăng dần.
+  en:
+    goal:
+      - VeloRide dispatch wants the busiest pickup-to-dropoff route per city to pre-position drivers.
+    returns:
+      - column: city
+        description: City of the pickup location.
+      - column: pickup_zone
+        description: Pickup zone name.
+      - column: dropoff_zone
+        description: Dropoff zone name.
+      - column: trip_count
+        description: Completed trips along this directed route.
+      - column: avg_fare
+        description: Average fare along this route rounded to 2 decimals.
+    rules:
+      - Count only trips with status = 'completed'.
+      - Rank routes within each city by trip_count descending, then avg_fare descending; keep rank 1 (keeping ties).
+      - Sort by city ascending, pickup_zone ascending, dropoff_zone ascending.
+
+tables: [locations, trips]
+
+data:
+  locations:
+    columns: [[location_id, INTEGER], [zone_name, VARCHAR], [city, VARCHAR]]
+    rows:
+      - [1, Noi Bai Airport, Hanoi]
+      - [2, Hoan Kiem, Hanoi]
+      - [3, Cau Giay, Hanoi]
+      - [4, Tan Son Nhat, HCMC]
+      - [5, District 1, HCMC]
+      - [6, Thu Duc, HCMC]
+  trips:
+    columns: [[trip_id, INTEGER], [driver_id, INTEGER], [pickup_location_id, INTEGER], [dropoff_location_id, INTEGER], [fare, INTEGER], [distance_km, DOUBLE], [status, VARCHAR]]
+    rows:
+      - [201, 1, 1, 2, 320, 26.0, completed]
+      - [202, 1, 1, 2, 340, 26.5, completed]
+      - [203, 2, 2, 3, 95, 7.2, completed]
+      - [204, 2, 2, 3, 105, 7.5, completed]
+      - [205, 2, 2, 3, 100, 7.0, cancelled]
+      - [206, 3, 4, 5, 180, 9.0, completed]
+      - [207, 3, 4, 5, 200, 9.5, completed]
+      - [208, 4, 5, 6, 210, 14.0, completed]
+
+solution: |
+  WITH routes AS (
+    SELECT
+      pu.city,
+      pu.zone_name AS pickup_zone,
+      do_loc.zone_name AS dropoff_zone,
+      COUNT(t.trip_id) AS trip_count,
+      ROUND(AVG(t.fare * 1.0), 2) AS avg_fare
+    FROM trips AS t
+    JOIN locations AS pu ON t.pickup_location_id = pu.location_id
+    JOIN locations AS do_loc ON t.dropoff_location_id = do_loc.location_id
+    WHERE t.status = 'completed'
+    GROUP BY pu.city, pu.zone_name, do_loc.zone_name
+  ),
+  ranked AS (
+    SELECT
+      city,
+      pickup_zone,
+      dropoff_zone,
+      trip_count,
+      avg_fare,
+      DENSE_RANK() OVER (PARTITION BY city ORDER BY trip_count DESC, avg_fare DESC) AS rn
+    FROM routes
+  )
+  SELECT city, pickup_zone, dropoff_zone, trip_count, avg_fare
+  FROM ranked
+  WHERE rn = 1
+  ORDER BY city ASC, pickup_zone ASC, dropoff_zone ASC
+
+ordered: true
+
+tests:
+  - name: tie on both trip_count and avg_fare keeps both routes
+    data:
+      locations:
+        columns: [[location_id, INTEGER], [zone_name, VARCHAR], [city, VARCHAR]]
+        rows:
+          - [1, Zone A, Danang]
+          - [2, Zone B, Danang]
+          - [3, Zone C, Danang]
+      trips:
+        columns: [[trip_id, INTEGER], [driver_id, INTEGER], [pickup_location_id, INTEGER], [dropoff_location_id, INTEGER], [fare, INTEGER], [distance_km, DOUBLE], [status, VARCHAR]]
+        rows:
+          - [1, 1, 1, 2, 100, 5.0, completed]
+          - [2, 1, 2, 3, 100, 5.0, completed]
+
+hints:
+  vi:
+    - Nối bảng locations hai lần với hai alias khác nhau (một cho pickup_location_id, một cho dropoff_location_id).
+    - Dùng DENSE_RANK() OVER (PARTITION BY city ORDER BY trip_count DESC, avg_fare DESC) để phá hòa theo cước phí trung bình.
+  en:
+    - Join the locations table twice with distinct aliases (one for pickup_location_id, one for dropoff_location_id).
+    - Use DENSE_RANK() OVER (PARTITION BY city ORDER BY trip_count DESC, avg_fare DESC) to break ties by avg_fare.
+
+explanation:
+  vi:
+    - "Đây là mẫu role-playing dimension kinh điển trong Data Modeling (ride-sharing): một bảng locations phục vụ đồng thời hai khóa ngoại pickup và dropoff."
+    - "Ở Hà Nội, tuyến Noi Bai Airport → Hoan Kiem và Hoan Kiem → Cau Giay cùng có 2 chuyến hoàn thành (chuyến 205 bị hủy), nhưng Noi Bai Airport → Hoan Kiem thắng nhờ avg_fare cao hơn (330 vs 100)."
+  en:
+    - "This directly applies the role-playing dimension pattern from ride-sharing modeling, joining locations twice for pickup and dropoff."
+    - "In Hanoi, both completed routes tie at 2 trips (trip 205 is cancelled), and Noi Bai Airport → Hoan Kiem wins on higher avg_fare (330 vs 100)."
+
+starter: |
+  SELECT *
+  FROM trips;

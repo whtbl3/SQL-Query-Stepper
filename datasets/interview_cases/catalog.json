@@ -3985,6 +3985,2309 @@
       "published_at": "2026-12-07T14:54:54.324052+00:00",
       "gradable": true,
       "runnable": true
+    },
+    {
+      "id": "sc-ecom-category-revenue",
+      "difficulty": "Easy",
+      "topic": "Aggregation",
+      "tables": [
+        "fact_orders",
+        "dim_products",
+        "dim_dates"
+      ],
+      "minutes": 15,
+      "title": {
+        "vi": "ShopFlow: Doanh thu ròng theo danh mục từng tháng",
+        "en": "ShopFlow: Monthly Net Revenue by Product Category"
+      },
+      "prompt": {
+        "vi": "Từ star schema ShopFlow (fact_orders, dim_products, dim_dates), hãy tính tổng số lượng bán và doanh thu ròng theo từng danh mục sản phẩm trong mỗi tháng của năm 2025, loại trừ các đơn bị hủy hoặc hoàn tiền.",
+        "en": "Using the ShopFlow star schema (fact_orders, dim_products, dim_dates), calculate total units sold and net revenue per product category for each month in 2025, excluding cancelled and refunded orders."
+      },
+      "solution": "SELECT\n  d.month,\n  p.category,\n  SUM(f.quantity) AS units_sold,\n  SUM(f.total_amount) AS net_revenue\nFROM fact_orders AS f\nJOIN dim_products AS p ON f.product_id = p.product_id\nJOIN dim_dates AS d ON f.date_id = d.date_id\nWHERE f.status = 'completed'\n  AND d.year = 2025\nGROUP BY d.month, p.category\nORDER BY d.month ASC, net_revenue DESC, p.category ASC\n",
+      "ordered": true,
+      "starter": "SELECT *\nFROM fact_orders;\n",
+      "hints": {
+        "vi": [
+          "Nối fact_orders với dim_products theo product_id và dim_dates theo date_id.",
+          "Nhớ lọc cả f.status = 'completed' lẫn d.year = 2025 trước khi GROUP BY."
+        ],
+        "en": [
+          "Join fact_orders to dim_products on product_id and dim_dates on date_id.",
+          "Filter both f.status = 'completed' and d.year = 2025 before grouping."
+        ]
+      },
+      "explanation": {
+        "vi": [
+          "Star schema cho phép lọc trực tiếp d.year = 2025 và gom nhóm theo d.month mà không cần gọi hàm trích xuất ngày trên timestamp.",
+          "Lọc f.status = 'completed' loại bỏ đơn bị hủy (cancelled) và hoàn tiền (refunded) trước khi cộng dồn quantity và total_amount."
+        ],
+        "en": [
+          "The pre-computed dim_dates dimension lets you filter year = 2025 and group by month cleanly without date functions.",
+          "Filtering status = 'completed' excludes cancelled and refunded rows before summing quantity and total_amount."
+        ]
+      },
+      "reference": {
+        "provider": "Chalkline",
+        "company": "ShopFlow (Full-Loop E-Commerce)",
+        "title": "Monthly Net Revenue by Product Category",
+        "url": ""
+      },
+      "table_data": {
+        "dim_products": {
+          "columns": [
+            [
+              "product_id",
+              "INTEGER"
+            ],
+            [
+              "product_name",
+              "VARCHAR"
+            ],
+            [
+              "category",
+              "VARCHAR"
+            ],
+            [
+              "price",
+              "INTEGER"
+            ]
+          ],
+          "rows": [
+            [
+              10,
+              "Wireless Mouse",
+              "Electronics",
+              35
+            ],
+            [
+              11,
+              "Mechanical Keyboard",
+              "Electronics",
+              90
+            ],
+            [
+              12,
+              "Standing Desk Mat",
+              "Office",
+              40
+            ],
+            [
+              13,
+              "Ceramic Mug",
+              "Home",
+              15
+            ]
+          ]
+        },
+        "dim_dates": {
+          "columns": [
+            [
+              "date_id",
+              "INTEGER"
+            ],
+            [
+              "full_date",
+              "DATE"
+            ],
+            [
+              "day_of_week",
+              "VARCHAR"
+            ],
+            [
+              "month",
+              "INTEGER"
+            ],
+            [
+              "quarter",
+              "INTEGER"
+            ],
+            [
+              "year",
+              "INTEGER"
+            ]
+          ],
+          "rows": [
+            [
+              20250110,
+              "2025-01-10",
+              "Fri",
+              1,
+              1,
+              2025
+            ],
+            [
+              20250118,
+              "2025-01-18",
+              "Sat",
+              1,
+              1,
+              2025
+            ],
+            [
+              20250205,
+              "2025-02-05",
+              "Wed",
+              2,
+              1,
+              2025
+            ],
+            [
+              20241228,
+              "2024-12-28",
+              "Sat",
+              12,
+              4,
+              2024
+            ]
+          ]
+        },
+        "fact_orders": {
+          "columns": [
+            [
+              "order_id",
+              "INTEGER"
+            ],
+            [
+              "customer_id",
+              "INTEGER"
+            ],
+            [
+              "product_id",
+              "INTEGER"
+            ],
+            [
+              "date_id",
+              "INTEGER"
+            ],
+            [
+              "quantity",
+              "INTEGER"
+            ],
+            [
+              "total_amount",
+              "INTEGER"
+            ],
+            [
+              "status",
+              "VARCHAR"
+            ]
+          ],
+          "rows": [
+            [
+              1001,
+              1,
+              10,
+              20250110,
+              2,
+              70,
+              "completed"
+            ],
+            [
+              1002,
+              1,
+              11,
+              20250110,
+              1,
+              90,
+              "completed"
+            ],
+            [
+              1003,
+              2,
+              12,
+              20250118,
+              3,
+              120,
+              "completed"
+            ],
+            [
+              1004,
+              2,
+              11,
+              20250118,
+              1,
+              90,
+              "refunded"
+            ],
+            [
+              1005,
+              3,
+              10,
+              20250205,
+              4,
+              140,
+              "completed"
+            ],
+            [
+              1006,
+              3,
+              13,
+              20250205,
+              2,
+              30,
+              "cancelled"
+            ],
+            [
+              1007,
+              4,
+              12,
+              20250205,
+              2,
+              80,
+              "completed"
+            ],
+            [
+              1008,
+              1,
+              10,
+              20241228,
+              5,
+              175,
+              "completed"
+            ]
+          ]
+        }
+      },
+      "hidden_tests": [
+        {
+          "name": "only cancelled and prior-year orders",
+          "tables": {
+            "dim_products": {
+              "columns": [
+                [
+                  "product_id",
+                  "INTEGER"
+                ],
+                [
+                  "product_name",
+                  "VARCHAR"
+                ],
+                [
+                  "category",
+                  "VARCHAR"
+                ],
+                [
+                  "price",
+                  "INTEGER"
+                ]
+              ],
+              "rows": [
+                [
+                  10,
+                  "Wireless Mouse",
+                  "Electronics",
+                  35
+                ]
+              ]
+            },
+            "dim_dates": {
+              "columns": [
+                [
+                  "date_id",
+                  "INTEGER"
+                ],
+                [
+                  "full_date",
+                  "DATE"
+                ],
+                [
+                  "day_of_week",
+                  "VARCHAR"
+                ],
+                [
+                  "month",
+                  "INTEGER"
+                ],
+                [
+                  "quarter",
+                  "INTEGER"
+                ],
+                [
+                  "year",
+                  "INTEGER"
+                ]
+              ],
+              "rows": [
+                [
+                  20250110,
+                  "2025-01-10",
+                  "Fri",
+                  1,
+                  1,
+                  2025
+                ],
+                [
+                  20241228,
+                  "2024-12-28",
+                  "Sat",
+                  12,
+                  4,
+                  2024
+                ]
+              ]
+            },
+            "fact_orders": {
+              "columns": [
+                [
+                  "order_id",
+                  "INTEGER"
+                ],
+                [
+                  "customer_id",
+                  "INTEGER"
+                ],
+                [
+                  "product_id",
+                  "INTEGER"
+                ],
+                [
+                  "date_id",
+                  "INTEGER"
+                ],
+                [
+                  "quantity",
+                  "INTEGER"
+                ],
+                [
+                  "total_amount",
+                  "INTEGER"
+                ],
+                [
+                  "status",
+                  "VARCHAR"
+                ]
+              ],
+              "rows": [
+                [
+                  2001,
+                  1,
+                  10,
+                  20250110,
+                  1,
+                  35,
+                  "cancelled"
+                ],
+                [
+                  2002,
+                  1,
+                  10,
+                  20241228,
+                  2,
+                  70,
+                  "completed"
+                ]
+              ]
+            }
+          },
+          "expected": {
+            "columns": [
+              "month",
+              "category",
+              "units_sold",
+              "net_revenue"
+            ],
+            "rows": []
+          }
+        },
+        {
+          "name": "tied category revenue sorted alphabetically",
+          "tables": {
+            "dim_products": {
+              "columns": [
+                [
+                  "product_id",
+                  "INTEGER"
+                ],
+                [
+                  "product_name",
+                  "VARCHAR"
+                ],
+                [
+                  "category",
+                  "VARCHAR"
+                ],
+                [
+                  "price",
+                  "INTEGER"
+                ]
+              ],
+              "rows": [
+                [
+                  10,
+                  "Wireless Mouse",
+                  "Electronics",
+                  40
+                ],
+                [
+                  12,
+                  "Desk Mat",
+                  "Office",
+                  40
+                ]
+              ]
+            },
+            "dim_dates": {
+              "columns": [
+                [
+                  "date_id",
+                  "INTEGER"
+                ],
+                [
+                  "full_date",
+                  "DATE"
+                ],
+                [
+                  "day_of_week",
+                  "VARCHAR"
+                ],
+                [
+                  "month",
+                  "INTEGER"
+                ],
+                [
+                  "quarter",
+                  "INTEGER"
+                ],
+                [
+                  "year",
+                  "INTEGER"
+                ]
+              ],
+              "rows": [
+                [
+                  20250301,
+                  "2025-03-01",
+                  "Sat",
+                  3,
+                  1,
+                  2025
+                ]
+              ]
+            },
+            "fact_orders": {
+              "columns": [
+                [
+                  "order_id",
+                  "INTEGER"
+                ],
+                [
+                  "customer_id",
+                  "INTEGER"
+                ],
+                [
+                  "product_id",
+                  "INTEGER"
+                ],
+                [
+                  "date_id",
+                  "INTEGER"
+                ],
+                [
+                  "quantity",
+                  "INTEGER"
+                ],
+                [
+                  "total_amount",
+                  "INTEGER"
+                ],
+                [
+                  "status",
+                  "VARCHAR"
+                ]
+              ],
+              "rows": [
+                [
+                  3001,
+                  1,
+                  12,
+                  20250301,
+                  2,
+                  80,
+                  "completed"
+                ],
+                [
+                  3002,
+                  2,
+                  10,
+                  20250301,
+                  2,
+                  80,
+                  "completed"
+                ]
+              ]
+            }
+          },
+          "expected": {
+            "columns": [
+              "month",
+              "category",
+              "units_sold",
+              "net_revenue"
+            ],
+            "rows": [
+              [
+                3,
+                "Electronics",
+                2,
+                80
+              ],
+              [
+                3,
+                "Office",
+                2,
+                80
+              ]
+            ]
+          }
+        }
+      ],
+      "published_at": "2026-12-21T19:48:37.294373+00:00"
+    },
+    {
+      "id": "sc-ecom-top-customers",
+      "difficulty": "Medium",
+      "topic": "Window functions",
+      "tables": [
+        "fact_orders",
+        "dim_customers"
+      ],
+      "minutes": 20,
+      "title": {
+        "vi": "ShopFlow: Xếp hạng khách chi tiêu cao nhất mỗi thành phố",
+        "en": "ShopFlow: Top Lifetime Spend Customers per City"
+      },
+      "prompt": {
+        "vi": "Từ bảng fact_orders và dim_customers của ShopFlow, hãy tính tổng chi tiêu hợp lệ (completed) của từng khách hàng và lấy top 2 bậc chi tiêu cao nhất trong mỗi thành phố (giữ tất cả khách nếu hòa điểm).",
+        "en": "Using ShopFlow's fact_orders and dim_customers tables, compute each customer's completed lifetime spend and return the top 2 spending ranks per city (keeping ties)."
+      },
+      "solution": "WITH spend AS (\n  SELECT\n    c.city,\n    c.customer_id,\n    c.name,\n    SUM(f.total_amount) AS lifetime_spend\n  FROM fact_orders AS f\n  JOIN dim_customers AS c ON f.customer_id = c.customer_id\n  WHERE f.status = 'completed'\n  GROUP BY c.city, c.customer_id, c.name\n),\nranked AS (\n  SELECT\n    city,\n    customer_id,\n    name,\n    lifetime_spend,\n    DENSE_RANK() OVER (PARTITION BY city ORDER BY lifetime_spend DESC) AS city_rank\n  FROM spend\n)\nSELECT city, customer_id, name, lifetime_spend, city_rank\nFROM ranked\nWHERE city_rank <= 2\nORDER BY city ASC, city_rank ASC, customer_id ASC\n",
+      "ordered": true,
+      "starter": "SELECT *\nFROM fact_orders;\n",
+      "hints": {
+        "vi": [
+          "Tính tổng lifetime_spend theo từng khách hàng trong CTE trước khi xếp hạng.",
+          "Dùng DENSE_RANK() OVER (PARTITION BY city ORDER BY lifetime_spend DESC) rồi lọc city_rank <= 2."
+        ],
+        "en": [
+          "Aggregate lifetime_spend per customer in a CTE first.",
+          "Apply DENSE_RANK() OVER (PARTITION BY city ORDER BY lifetime_spend DESC) and keep city_rank <= 2."
+        ]
+      },
+      "explanation": {
+        "vi": [
+          "Lọc f.status = 'completed' ở bước gom nhóm giúp loại bỏ hoàn tiền và khách chỉ có đơn hủy (như khách 6).",
+          "DENSE_RANK() đảm bảo hai khách hòa mức chi tiêu (như Binh và Chi cùng 120 ở Hanoi) đều nhận hạng 2 mà không bỏ sót ai."
+        ],
+        "en": [
+          "Filtering status = 'completed' before grouping excludes refunds and customers with only cancelled orders.",
+          "DENSE_RANK() preserves tied spenders at the same rank level without skipping ranks."
+        ]
+      },
+      "reference": {
+        "provider": "Chalkline",
+        "company": "ShopFlow (Full-Loop E-Commerce)",
+        "title": "Top Lifetime Spend Customers per City",
+        "url": ""
+      },
+      "table_data": {
+        "dim_customers": {
+          "columns": [
+            [
+              "customer_id",
+              "INTEGER"
+            ],
+            [
+              "name",
+              "VARCHAR"
+            ],
+            [
+              "email",
+              "VARCHAR"
+            ],
+            [
+              "city",
+              "VARCHAR"
+            ]
+          ],
+          "rows": [
+            [
+              1,
+              "An",
+              "an@shopflow.vn",
+              "Hanoi"
+            ],
+            [
+              2,
+              "Binh",
+              "binh@shopflow.vn",
+              "Hanoi"
+            ],
+            [
+              3,
+              "Chi",
+              "chi@shopflow.vn",
+              "Hanoi"
+            ],
+            [
+              4,
+              "Dung",
+              "dung@shopflow.vn",
+              "HCMC"
+            ],
+            [
+              5,
+              "Giang",
+              "giang@shopflow.vn",
+              "HCMC"
+            ],
+            [
+              6,
+              "Hai",
+              "hai@shopflow.vn",
+              "HCMC"
+            ]
+          ]
+        },
+        "fact_orders": {
+          "columns": [
+            [
+              "order_id",
+              "INTEGER"
+            ],
+            [
+              "customer_id",
+              "INTEGER"
+            ],
+            [
+              "product_id",
+              "INTEGER"
+            ],
+            [
+              "date_id",
+              "INTEGER"
+            ],
+            [
+              "quantity",
+              "INTEGER"
+            ],
+            [
+              "total_amount",
+              "INTEGER"
+            ],
+            [
+              "status",
+              "VARCHAR"
+            ]
+          ],
+          "rows": [
+            [
+              1001,
+              1,
+              10,
+              20250110,
+              2,
+              70,
+              "completed"
+            ],
+            [
+              1002,
+              1,
+              11,
+              20250110,
+              1,
+              90,
+              "completed"
+            ],
+            [
+              1003,
+              2,
+              12,
+              20250118,
+              3,
+              120,
+              "completed"
+            ],
+            [
+              1004,
+              2,
+              11,
+              20250118,
+              1,
+              90,
+              "refunded"
+            ],
+            [
+              1005,
+              3,
+              10,
+              20250205,
+              4,
+              120,
+              "completed"
+            ],
+            [
+              1006,
+              4,
+              12,
+              20250205,
+              2,
+              80,
+              "completed"
+            ],
+            [
+              1007,
+              5,
+              11,
+              20250205,
+              3,
+              270,
+              "completed"
+            ],
+            [
+              1008,
+              6,
+              13,
+              20250205,
+              2,
+              30,
+              "cancelled"
+            ]
+          ]
+        }
+      },
+      "hidden_tests": [
+        {
+          "name": "three-way tie for rank one keeps all three",
+          "tables": {
+            "dim_customers": {
+              "columns": [
+                [
+                  "customer_id",
+                  "INTEGER"
+                ],
+                [
+                  "name",
+                  "VARCHAR"
+                ],
+                [
+                  "email",
+                  "VARCHAR"
+                ],
+                [
+                  "city",
+                  "VARCHAR"
+                ]
+              ],
+              "rows": [
+                [
+                  1,
+                  "An",
+                  "an@shopflow.vn",
+                  "Hanoi"
+                ],
+                [
+                  2,
+                  "Binh",
+                  "binh@shopflow.vn",
+                  "Hanoi"
+                ],
+                [
+                  3,
+                  "Chi",
+                  "chi@shopflow.vn",
+                  "Hanoi"
+                ],
+                [
+                  4,
+                  "Duc",
+                  "duc@shopflow.vn",
+                  "Hanoi"
+                ]
+              ]
+            },
+            "fact_orders": {
+              "columns": [
+                [
+                  "order_id",
+                  "INTEGER"
+                ],
+                [
+                  "customer_id",
+                  "INTEGER"
+                ],
+                [
+                  "product_id",
+                  "INTEGER"
+                ],
+                [
+                  "date_id",
+                  "INTEGER"
+                ],
+                [
+                  "quantity",
+                  "INTEGER"
+                ],
+                [
+                  "total_amount",
+                  "INTEGER"
+                ],
+                [
+                  "status",
+                  "VARCHAR"
+                ]
+              ],
+              "rows": [
+                [
+                  1,
+                  1,
+                  10,
+                  20250101,
+                  1,
+                  100,
+                  "completed"
+                ],
+                [
+                  2,
+                  2,
+                  10,
+                  20250101,
+                  1,
+                  100,
+                  "completed"
+                ],
+                [
+                  3,
+                  3,
+                  10,
+                  20250101,
+                  1,
+                  100,
+                  "completed"
+                ],
+                [
+                  4,
+                  4,
+                  10,
+                  20250101,
+                  1,
+                  50,
+                  "completed"
+                ]
+              ]
+            }
+          },
+          "expected": {
+            "columns": [
+              "city",
+              "customer_id",
+              "name",
+              "lifetime_spend",
+              "city_rank"
+            ],
+            "rows": [
+              [
+                "Hanoi",
+                1,
+                "An",
+                100,
+                1
+              ],
+              [
+                "Hanoi",
+                2,
+                "Binh",
+                100,
+                1
+              ],
+              [
+                "Hanoi",
+                3,
+                "Chi",
+                100,
+                1
+              ],
+              [
+                "Hanoi",
+                4,
+                "Duc",
+                50,
+                2
+              ]
+            ]
+          }
+        }
+      ],
+      "published_at": "2026-12-21T19:48:37.892467+00:00"
+    },
+    {
+      "id": "sc-click-pricing-funnel",
+      "difficulty": "Medium",
+      "topic": "Joins",
+      "tables": [
+        "pages",
+        "sessions",
+        "events",
+        "conversions"
+      ],
+      "minutes": 20,
+      "title": {
+        "vi": "PulseWeb: Phễu chuyển đổi từ trang bảng giá theo nhóm trang vào",
+        "en": "PulseWeb: Pricing Page Conversion Funnel by Entry Category"
+      },
+      "prompt": {
+        "vi": "Từ lược đồ clickstream PulseWeb (pages, sessions, events, conversions), hãy tính số phiên có xem trang thuộc nhóm 'pricing', số phiên trong đó có chuyển đổi và tỷ lệ chuyển đổi (%) theo từng nhóm trang vào đầu tiên (entry_category).",
+        "en": "Using the PulseWeb clickstream schema (pages, sessions, events, conversions), compute how many sessions viewed a 'pricing' page, how many of those sessions converted, and the conversion rate (%) broken down by entry page category."
+      },
+      "solution": "WITH pricing_sessions AS (\n  SELECT DISTINCT e.session_id\n  FROM events AS e\n  JOIN pages AS p ON e.page_id = p.page_id\n  WHERE p.category = 'pricing'\n),\nconverted AS (\n  SELECT DISTINCT session_id\n  FROM conversions\n)\nSELECT\n  ep.category AS entry_category,\n  COUNT(ps.session_id) AS pricing_sessions,\n  COUNT(c.session_id) AS converted_sessions,\n  ROUND(100.0 * COUNT(c.session_id) / COUNT(ps.session_id), 2) AS conversion_rate_pct\nFROM pricing_sessions AS ps\nJOIN sessions AS s ON ps.session_id = s.session_id\nJOIN pages AS ep ON s.entry_page_id = ep.page_id\nLEFT JOIN converted AS c ON ps.session_id = c.session_id\nGROUP BY ep.category\nORDER BY conversion_rate_pct DESC, entry_category ASC\n",
+      "ordered": true,
+      "starter": "SELECT *\nFROM sessions;\n",
+      "hints": {
+        "vi": [
+          "Tách tập session_id duy nhất đã xem trang category = 'pricing' và tập session_id duy nhất có conversion trước khi JOIN.",
+          "Nhớ nối sessions.entry_page_id với pages để lấy entry_category (không dùng page_id của sự kiện pricing)."
+        ],
+        "en": [
+          "Deduplicate pricing session_ids and converted session_ids into separate CTEs before joining.",
+          "Join sessions.entry_page_id to pages for entry_category rather than the pricing event's page_id."
+        ]
+      },
+      "explanation": {
+        "vi": [
+          "Phiên s1 xem cả /pricing lẫn /pricing/team và có 2 dòng conversion (signup + upgrade); nếu join thẳng events và conversions sẽ bị nhân bản (fanout) làm sai mẫu số và tử số.",
+          "Phiên s4 có conversion nhưng không xem trang pricing nên không nằm trong phễu pricing_sessions."
+        ],
+        "en": [
+          "Session s1 visits two pricing URLs and triggers two conversions; deduplicating sessions in CTEs prevents join fanout.",
+          "Session s4 converted without visiting pricing, so starting from pricing_sessions excludes it cleanly."
+        ]
+      },
+      "reference": {
+        "provider": "Chalkline",
+        "company": "PulseWeb (Full-Loop Clickstream)",
+        "title": "Pricing Page Conversion Funnel by Entry Category",
+        "url": ""
+      },
+      "table_data": {
+        "pages": {
+          "columns": [
+            [
+              "page_id",
+              "INTEGER"
+            ],
+            [
+              "url",
+              "VARCHAR"
+            ],
+            [
+              "category",
+              "VARCHAR"
+            ]
+          ],
+          "rows": [
+            [
+              1,
+              "/blog/sql-guide",
+              "blog"
+            ],
+            [
+              2,
+              "/landing/de-loop",
+              "landing"
+            ],
+            [
+              3,
+              "/pricing",
+              "pricing"
+            ],
+            [
+              4,
+              "/pricing/team",
+              "pricing"
+            ],
+            [
+              5,
+              "/checkout",
+              "checkout"
+            ]
+          ]
+        },
+        "sessions": {
+          "columns": [
+            [
+              "session_id",
+              "VARCHAR"
+            ],
+            [
+              "anonymous_id",
+              "VARCHAR"
+            ],
+            [
+              "entry_page_id",
+              "INTEGER"
+            ],
+            [
+              "started_at",
+              "TIMESTAMP"
+            ]
+          ],
+          "rows": [
+            [
+              "s1",
+              "anon_a",
+              1,
+              "2025-03-01 09:00:00"
+            ],
+            [
+              "s2",
+              "anon_b",
+              1,
+              "2025-03-01 09:10:00"
+            ],
+            [
+              "s3",
+              "anon_c",
+              2,
+              "2025-03-01 10:00:00"
+            ],
+            [
+              "s4",
+              "anon_d",
+              2,
+              "2025-03-01 10:15:00"
+            ],
+            [
+              "s5",
+              "anon_e",
+              2,
+              "2025-03-01 10:30:00"
+            ]
+          ]
+        },
+        "events": {
+          "columns": [
+            [
+              "event_id",
+              "INTEGER"
+            ],
+            [
+              "session_id",
+              "VARCHAR"
+            ],
+            [
+              "anonymous_id",
+              "VARCHAR"
+            ],
+            [
+              "page_id",
+              "INTEGER"
+            ],
+            [
+              "event_type",
+              "VARCHAR"
+            ],
+            [
+              "event_ts",
+              "TIMESTAMP"
+            ]
+          ],
+          "rows": [
+            [
+              1,
+              "s1",
+              "anon_a",
+              1,
+              "page_view",
+              "2025-03-01 09:00:00"
+            ],
+            [
+              2,
+              "s1",
+              "anon_a",
+              3,
+              "page_view",
+              "2025-03-01 09:02:00"
+            ],
+            [
+              3,
+              "s1",
+              "anon_a",
+              4,
+              "page_view",
+              "2025-03-01 09:03:00"
+            ],
+            [
+              4,
+              "s2",
+              "anon_b",
+              1,
+              "page_view",
+              "2025-03-01 09:10:00"
+            ],
+            [
+              5,
+              "s2",
+              "anon_b",
+              3,
+              "page_view",
+              "2025-03-01 09:12:00"
+            ],
+            [
+              6,
+              "s3",
+              "anon_c",
+              2,
+              "page_view",
+              "2025-03-01 10:00:00"
+            ],
+            [
+              7,
+              "s3",
+              "anon_c",
+              3,
+              "page_view",
+              "2025-03-01 10:01:00"
+            ],
+            [
+              8,
+              "s4",
+              "anon_d",
+              2,
+              "page_view",
+              "2025-03-01 10:15:00"
+            ],
+            [
+              9,
+              "s4",
+              "anon_d",
+              5,
+              "page_view",
+              "2025-03-01 10:16:00"
+            ],
+            [
+              10,
+              "s5",
+              "anon_e",
+              2,
+              "page_view",
+              "2025-03-01 10:30:00"
+            ],
+            [
+              11,
+              "s5",
+              "anon_e",
+              4,
+              "page_view",
+              "2025-03-01 10:32:00"
+            ]
+          ]
+        },
+        "conversions": {
+          "columns": [
+            [
+              "conversion_id",
+              "INTEGER"
+            ],
+            [
+              "session_id",
+              "VARCHAR"
+            ],
+            [
+              "event_id",
+              "INTEGER"
+            ],
+            [
+              "conversion_type",
+              "VARCHAR"
+            ],
+            [
+              "amount",
+              "INTEGER"
+            ]
+          ],
+          "rows": [
+            [
+              501,
+              "s1",
+              3,
+              "signup",
+              0
+            ],
+            [
+              502,
+              "s1",
+              3,
+              "upgrade",
+              49
+            ],
+            [
+              503,
+              "s3",
+              7,
+              "upgrade",
+              99
+            ],
+            [
+              504,
+              "s4",
+              9,
+              "signup",
+              0
+            ]
+          ]
+        }
+      },
+      "hidden_tests": [
+        {
+          "name": "zero conversions returns 0.00 rate",
+          "tables": {
+            "pages": {
+              "columns": [
+                [
+                  "page_id",
+                  "INTEGER"
+                ],
+                [
+                  "url",
+                  "VARCHAR"
+                ],
+                [
+                  "category",
+                  "VARCHAR"
+                ]
+              ],
+              "rows": [
+                [
+                  1,
+                  "/blog/a",
+                  "blog"
+                ],
+                [
+                  3,
+                  "/pricing",
+                  "pricing"
+                ]
+              ]
+            },
+            "sessions": {
+              "columns": [
+                [
+                  "session_id",
+                  "VARCHAR"
+                ],
+                [
+                  "anonymous_id",
+                  "VARCHAR"
+                ],
+                [
+                  "entry_page_id",
+                  "INTEGER"
+                ],
+                [
+                  "started_at",
+                  "TIMESTAMP"
+                ]
+              ],
+              "rows": [
+                [
+                  "s1",
+                  "anon_a",
+                  1,
+                  "2025-03-01 09:00:00"
+                ]
+              ]
+            },
+            "events": {
+              "columns": [
+                [
+                  "event_id",
+                  "INTEGER"
+                ],
+                [
+                  "session_id",
+                  "VARCHAR"
+                ],
+                [
+                  "anonymous_id",
+                  "VARCHAR"
+                ],
+                [
+                  "page_id",
+                  "INTEGER"
+                ],
+                [
+                  "event_type",
+                  "VARCHAR"
+                ],
+                [
+                  "event_ts",
+                  "TIMESTAMP"
+                ]
+              ],
+              "rows": [
+                [
+                  1,
+                  "s1",
+                  "anon_a",
+                  3,
+                  "page_view",
+                  "2025-03-01 09:02:00"
+                ]
+              ]
+            },
+            "conversions": {
+              "columns": [
+                [
+                  "conversion_id",
+                  "INTEGER"
+                ],
+                [
+                  "session_id",
+                  "VARCHAR"
+                ],
+                [
+                  "event_id",
+                  "INTEGER"
+                ],
+                [
+                  "conversion_type",
+                  "VARCHAR"
+                ],
+                [
+                  "amount",
+                  "INTEGER"
+                ]
+              ],
+              "rows": []
+            }
+          },
+          "expected": {
+            "columns": [
+              "entry_category",
+              "pricing_sessions",
+              "converted_sessions",
+              "conversion_rate_pct"
+            ],
+            "rows": [
+              [
+                "blog",
+                1,
+                0,
+                0.0
+              ]
+            ]
+          }
+        }
+      ],
+      "published_at": "2026-12-21T19:48:38.507340+00:00"
+    },
+    {
+      "id": "sc-click-session-windows",
+      "difficulty": "Hard",
+      "topic": "Date & time",
+      "tables": [
+        "events"
+      ],
+      "minutes": 25,
+      "title": {
+        "vi": "PulseWeb: Khử trùng sự kiện & chia phiên 30 phút không hoạt động",
+        "en": "PulseWeb: Deduplicate Events & 30-Minute Sessionization"
+      },
+      "prompt": {
+        "vi": "Luồng sự kiện thô events của PulseWeb có thể bị gửi lặp event_id do mobile/web retry. Hãy khử trùng theo event_id, sau đó chia phiên theo quy tắc khoảng nghỉ quá 30 phút (> 1800 giây) không có sự kiện và đếm tổng số sự kiện sạch cùng số phiên của từng anonymous_id.",
+        "en": "PulseWeb's raw events stream may contain duplicate event_ids from client retries. Deduplicate by event_id, sessionize each anonymous_id using a >30-minute (>1800 seconds) inactivity gap, and return clean event counts and session counts per anonymous_id."
+      },
+      "solution": "WITH dedup AS (\n  SELECT\n    event_id,\n    anonymous_id,\n    MIN(event_ts) AS event_ts\n  FROM events\n  GROUP BY event_id, anonymous_id\n),\nwith_prev AS (\n  SELECT\n    anonymous_id,\n    event_ts,\n    LAG(event_ts) OVER (PARTITION BY anonymous_id ORDER BY event_ts, event_id) AS prev_ts\n  FROM dedup\n)\nSELECT\n  anonymous_id,\n  COUNT(*) AS clean_events,\n  SUM(\n    CASE\n      WHEN prev_ts IS NULL OR EXTRACT(EPOCH FROM (event_ts - prev_ts)) > 1800 THEN 1\n      ELSE 0\n    END\n  ) AS session_count\nFROM with_prev\nGROUP BY anonymous_id\nORDER BY anonymous_id ASC\n",
+      "ordered": true,
+      "starter": "SELECT *\nFROM events;\n",
+      "hints": {
+        "vi": [
+          "Khử trùng event_id trong CTE đầu tiên trước khi gọi LAG().",
+          "Mỗi lần khoảng cách thời gian > 1800 giây (hoặc sự kiện đầu tiên prev_ts IS NULL) tương ứng với +1 phiên mới."
+        ],
+        "en": [
+          "Deduplicate event_id in the first CTE before computing LAG().",
+          "Count every row where prev_ts IS NULL or the gap exceeds 1800 seconds as a new session start."
+        ]
+      },
+      "explanation": {
+        "vi": [
+          "Với anon_a, event_id 101 bị gửi lặp 2 lần nên chỉ tính 1 sự kiện; event 102 lúc 09:30 cách đúng 30 phút (1800 giây) nên vẫn cùng phiên 1; event 103 lúc 10:01 cách 31 phút nên mở phiên 2.",
+          "Khử trùng trước LAG() rất quan trọng: nếu không, bản ghi trùng sẽ tạo khoảng cách 0 giây làm sai logic đếm sự kiện sạch."
+        ],
+        "en": [
+          "For anon_a, duplicate event_id 101 counts once; 09:30 is exactly 1800s later (same session); 10:01 is 31 minutes later (new session).",
+          "Deduplicating prior to LAG() guarantees clean_events is exact and timestamps line up cleanly."
+        ]
+      },
+      "reference": {
+        "provider": "Chalkline",
+        "company": "PulseWeb (Full-Loop Clickstream)",
+        "title": "Deduplicate Events and 30-Minute Sessionization",
+        "url": ""
+      },
+      "table_data": {
+        "events": {
+          "columns": [
+            [
+              "event_id",
+              "INTEGER"
+            ],
+            [
+              "anonymous_id",
+              "VARCHAR"
+            ],
+            [
+              "page_id",
+              "INTEGER"
+            ],
+            [
+              "event_type",
+              "VARCHAR"
+            ],
+            [
+              "event_ts",
+              "TIMESTAMP"
+            ]
+          ],
+          "rows": [
+            [
+              101,
+              "anon_a",
+              1,
+              "page_view",
+              "2025-03-01 09:00:00"
+            ],
+            [
+              101,
+              "anon_a",
+              1,
+              "page_view",
+              "2025-03-01 09:00:00"
+            ],
+            [
+              102,
+              "anon_a",
+              3,
+              "page_view",
+              "2025-03-01 09:30:00"
+            ],
+            [
+              103,
+              "anon_a",
+              4,
+              "click",
+              "2025-03-01 10:01:00"
+            ],
+            [
+              104,
+              "anon_b",
+              2,
+              "page_view",
+              "2025-03-01 11:00:00"
+            ],
+            [
+              105,
+              "anon_b",
+              3,
+              "page_view",
+              "2025-03-01 11:15:00"
+            ],
+            [
+              106,
+              "anon_c",
+              1,
+              "page_view",
+              "2025-03-01 12:00:00"
+            ],
+            [
+              107,
+              "anon_c",
+              3,
+              "page_view",
+              "2025-03-01 12:45:00"
+            ],
+            [
+              108,
+              "anon_c",
+              5,
+              "click",
+              "2025-03-01 13:20:00"
+            ]
+          ]
+        }
+      },
+      "hidden_tests": [
+        {
+          "name": "single event repeated three times makes one session",
+          "tables": {
+            "events": {
+              "columns": [
+                [
+                  "event_id",
+                  "INTEGER"
+                ],
+                [
+                  "anonymous_id",
+                  "VARCHAR"
+                ],
+                [
+                  "page_id",
+                  "INTEGER"
+                ],
+                [
+                  "event_type",
+                  "VARCHAR"
+                ],
+                [
+                  "event_ts",
+                  "TIMESTAMP"
+                ]
+              ],
+              "rows": [
+                [
+                  1,
+                  "anon_x",
+                  1,
+                  "page_view",
+                  "2025-03-01 08:00:00"
+                ],
+                [
+                  1,
+                  "anon_x",
+                  1,
+                  "page_view",
+                  "2025-03-01 08:00:00"
+                ],
+                [
+                  1,
+                  "anon_x",
+                  1,
+                  "page_view",
+                  "2025-03-01 08:00:00"
+                ]
+              ]
+            }
+          },
+          "expected": {
+            "columns": [
+              "anonymous_id",
+              "clean_events",
+              "session_count"
+            ],
+            "rows": [
+              [
+                "anon_x",
+                1,
+                1
+              ]
+            ]
+          }
+        }
+      ],
+      "published_at": "2026-12-21T19:48:39.139929+00:00"
+    },
+    {
+      "id": "sc-ride-driver-performance",
+      "difficulty": "Medium",
+      "topic": "Joins",
+      "tables": [
+        "drivers",
+        "trips",
+        "ratings"
+      ],
+      "minutes": 20,
+      "title": {
+        "vi": "VeloRide: Bảng hiệu suất tài xế theo thành phố",
+        "en": "VeloRide: Driver Performance Scorecard by City"
+      },
+      "prompt": {
+        "vi": "Từ lược đồ VeloRide (drivers, trips, ratings), hãy tính số chuyến hoàn thành, tổng thu nhập (fare) và điểm đánh giá trung bình từ hành khách (from_rider = true) cho mỗi tài xế có ít nhất 1 chuyến hoàn thành.",
+        "en": "Using VeloRide's drivers, trips, and ratings tables, compute completed trip count, total fare earnings, and average rider rating (from_rider = true) for every driver with at least one completed trip."
+      },
+      "solution": "WITH trip_stats AS (\n  SELECT\n    t.driver_id,\n    COUNT(t.trip_id) AS completed_trips,\n    SUM(t.fare) AS total_earnings\n  FROM trips AS t\n  WHERE t.status = 'completed'\n  GROUP BY t.driver_id\n),\nrider_ratings AS (\n  SELECT\n    t.driver_id,\n    ROUND(AVG(r.score * 1.0), 2) AS avg_rider_rating\n  FROM trips AS t\n  JOIN ratings AS r ON t.trip_id = r.trip_id\n  WHERE t.status = 'completed'\n    AND r.from_rider = true\n  GROUP BY t.driver_id\n)\nSELECT\n  d.driver_id,\n  d.name,\n  d.city,\n  ts.completed_trips,\n  ts.total_earnings,\n  rr.avg_rider_rating\nFROM trip_stats AS ts\nJOIN drivers AS d ON ts.driver_id = d.driver_id\nLEFT JOIN rider_ratings AS rr ON ts.driver_id = rr.driver_id\nORDER BY d.city ASC, ts.total_earnings DESC, d.driver_id ASC\n",
+      "ordered": true,
+      "starter": "SELECT *\nFROM trips;\n",
+      "hints": {
+        "vi": [
+          "Tách việc cộng tổng chuyến/doanh thu (trips) và tính điểm đánh giá từ hành khách (ratings WHERE from_rider = true) thành 2 CTE để không bao giờ nhân đôi fare.",
+          "Dùng LEFT JOIN từ trip_stats sang rider_ratings để giữ tài xế chưa có đánh giá (ví dụ Nam chỉ có đánh giá chiều ngược lại from_rider = false)."
+        ],
+        "en": [
+          "Aggregate trip earnings and rider ratings in separate CTEs so multiple ratings per trip never duplicate fare.",
+          "LEFT JOIN rider_ratings onto trip_stats so drivers without rider ratings remain in the output with NULL."
+        ]
+      },
+      "explanation": {
+        "vi": [
+          "Chuyến 101 có 2 dòng rating (from_rider = true và false); nếu join trực tiếp trước khi SUM(fare) sẽ làm doanh thu của tài xế Minh tăng sai.",
+          "Tài xế Nam có chuyến 104 hoàn thành nhưng chỉ có đánh giá from_rider = false, nên avg_rider_rating là NULL; tài xế Khoa chỉ có chuyến cancelled nên không xuất hiện."
+        ],
+        "en": [
+          "Trip 101 has two ratings (both directions); aggregating trips and rider ratings separately prevents fare fanout.",
+          "Driver Nam completed trip 104 with only a driver-to-rider rating, yielding NULL avg_rider_rating; Khoa has only a cancelled trip and is excluded."
+        ]
+      },
+      "reference": {
+        "provider": "Chalkline",
+        "company": "VeloRide (Full-Loop Ride-Hailing)",
+        "title": "Driver Performance Scorecard by City",
+        "url": ""
+      },
+      "table_data": {
+        "drivers": {
+          "columns": [
+            [
+              "driver_id",
+              "INTEGER"
+            ],
+            [
+              "name",
+              "VARCHAR"
+            ],
+            [
+              "vehicle_type",
+              "VARCHAR"
+            ],
+            [
+              "city",
+              "VARCHAR"
+            ]
+          ],
+          "rows": [
+            [
+              1,
+              "Minh",
+              "Sedan",
+              "Hanoi"
+            ],
+            [
+              2,
+              "Nam",
+              "Bike",
+              "Hanoi"
+            ],
+            [
+              3,
+              "Linh",
+              "SUV",
+              "HCMC"
+            ],
+            [
+              4,
+              "Khoa",
+              "Sedan",
+              "HCMC"
+            ]
+          ]
+        },
+        "trips": {
+          "columns": [
+            [
+              "trip_id",
+              "INTEGER"
+            ],
+            [
+              "rider_id",
+              "INTEGER"
+            ],
+            [
+              "driver_id",
+              "INTEGER"
+            ],
+            [
+              "pickup_location_id",
+              "INTEGER"
+            ],
+            [
+              "dropoff_location_id",
+              "INTEGER"
+            ],
+            [
+              "fare",
+              "INTEGER"
+            ],
+            [
+              "distance_km",
+              "DOUBLE"
+            ],
+            [
+              "status",
+              "VARCHAR"
+            ]
+          ],
+          "rows": [
+            [
+              101,
+              50,
+              1,
+              1,
+              2,
+              120,
+              8.5,
+              "completed"
+            ],
+            [
+              102,
+              51,
+              1,
+              2,
+              3,
+              180,
+              12.0,
+              "completed"
+            ],
+            [
+              103,
+              52,
+              1,
+              1,
+              3,
+              90,
+              6.0,
+              "cancelled"
+            ],
+            [
+              104,
+              53,
+              2,
+              1,
+              2,
+              60,
+              4.2,
+              "completed"
+            ],
+            [
+              105,
+              54,
+              3,
+              4,
+              5,
+              250,
+              15.5,
+              "completed"
+            ],
+            [
+              106,
+              55,
+              4,
+              4,
+              5,
+              110,
+              7.0,
+              "cancelled"
+            ]
+          ]
+        },
+        "ratings": {
+          "columns": [
+            [
+              "rating_id",
+              "INTEGER"
+            ],
+            [
+              "trip_id",
+              "INTEGER"
+            ],
+            [
+              "from_rider",
+              "BOOLEAN"
+            ],
+            [
+              "score",
+              "INTEGER"
+            ]
+          ],
+          "rows": [
+            [
+              1,
+              101,
+              true,
+              5
+            ],
+            [
+              2,
+              101,
+              false,
+              4
+            ],
+            [
+              3,
+              102,
+              true,
+              4
+            ],
+            [
+              4,
+              104,
+              false,
+              5
+            ],
+            [
+              5,
+              105,
+              true,
+              5
+            ]
+          ]
+        }
+      },
+      "hidden_tests": [
+        {
+          "name": "driver with multiple completed trips and no ratings",
+          "tables": {
+            "drivers": {
+              "columns": [
+                [
+                  "driver_id",
+                  "INTEGER"
+                ],
+                [
+                  "name",
+                  "VARCHAR"
+                ],
+                [
+                  "vehicle_type",
+                  "VARCHAR"
+                ],
+                [
+                  "city",
+                  "VARCHAR"
+                ]
+              ],
+              "rows": [
+                [
+                  1,
+                  "Minh",
+                  "Sedan",
+                  "Hanoi"
+                ]
+              ]
+            },
+            "trips": {
+              "columns": [
+                [
+                  "trip_id",
+                  "INTEGER"
+                ],
+                [
+                  "rider_id",
+                  "INTEGER"
+                ],
+                [
+                  "driver_id",
+                  "INTEGER"
+                ],
+                [
+                  "pickup_location_id",
+                  "INTEGER"
+                ],
+                [
+                  "dropoff_location_id",
+                  "INTEGER"
+                ],
+                [
+                  "fare",
+                  "INTEGER"
+                ],
+                [
+                  "distance_km",
+                  "DOUBLE"
+                ],
+                [
+                  "status",
+                  "VARCHAR"
+                ]
+              ],
+              "rows": [
+                [
+                  101,
+                  50,
+                  1,
+                  1,
+                  2,
+                  100,
+                  5.0,
+                  "completed"
+                ],
+                [
+                  102,
+                  51,
+                  1,
+                  1,
+                  2,
+                  150,
+                  8.0,
+                  "completed"
+                ]
+              ]
+            },
+            "ratings": {
+              "columns": [
+                [
+                  "rating_id",
+                  "INTEGER"
+                ],
+                [
+                  "trip_id",
+                  "INTEGER"
+                ],
+                [
+                  "from_rider",
+                  "BOOLEAN"
+                ],
+                [
+                  "score",
+                  "INTEGER"
+                ]
+              ],
+              "rows": []
+            }
+          },
+          "expected": {
+            "columns": [
+              "driver_id",
+              "name",
+              "city",
+              "completed_trips",
+              "total_earnings",
+              "avg_rider_rating"
+            ],
+            "rows": [
+              [
+                1,
+                "Minh",
+                "Hanoi",
+                2,
+                250,
+                null
+              ]
+            ]
+          }
+        }
+      ],
+      "published_at": "2026-12-21T19:48:39.751520+00:00"
+    },
+    {
+      "id": "sc-ride-top-routes",
+      "difficulty": "Medium",
+      "topic": "Window functions",
+      "tables": [
+        "locations",
+        "trips"
+      ],
+      "minutes": 20,
+      "title": {
+        "vi": "VeloRide: Tuyến đón–trả phổ biến nhất mỗi thành phố",
+        "en": "VeloRide: Most Popular Pickup-to-Dropoff Route per City"
+      },
+      "prompt": {
+        "vi": "Từ bảng trips và locations của VeloRide (trong đó trips có hai khóa ngoại pickup_location_id và dropoff_location_id cùng trỏ về locations), hãy tìm tuyến đón–trả có nhiều chuyến hoàn thành nhất tại mỗi thành phố.",
+        "en": "Using VeloRide's trips and locations tables (where trips references locations twice via pickup_location_id and dropoff_location_id), find the most popular completed pickup-to-dropoff route in each city."
+      },
+      "solution": "WITH routes AS (\n  SELECT\n    pu.city,\n    pu.zone_name AS pickup_zone,\n    do_loc.zone_name AS dropoff_zone,\n    COUNT(t.trip_id) AS trip_count,\n    ROUND(AVG(t.fare * 1.0), 2) AS avg_fare\n  FROM trips AS t\n  JOIN locations AS pu ON t.pickup_location_id = pu.location_id\n  JOIN locations AS do_loc ON t.dropoff_location_id = do_loc.location_id\n  WHERE t.status = 'completed'\n  GROUP BY pu.city, pu.zone_name, do_loc.zone_name\n),\nranked AS (\n  SELECT\n    city,\n    pickup_zone,\n    dropoff_zone,\n    trip_count,\n    avg_fare,\n    DENSE_RANK() OVER (PARTITION BY city ORDER BY trip_count DESC, avg_fare DESC) AS rn\n  FROM routes\n)\nSELECT city, pickup_zone, dropoff_zone, trip_count, avg_fare\nFROM ranked\nWHERE rn = 1\nORDER BY city ASC, pickup_zone ASC, dropoff_zone ASC\n",
+      "ordered": true,
+      "starter": "SELECT *\nFROM trips;\n",
+      "hints": {
+        "vi": [
+          "Nối bảng locations hai lần với hai alias khác nhau (một cho pickup_location_id, một cho dropoff_location_id).",
+          "Dùng DENSE_RANK() OVER (PARTITION BY city ORDER BY trip_count DESC, avg_fare DESC) để phá hòa theo cước phí trung bình."
+        ],
+        "en": [
+          "Join the locations table twice with distinct aliases (one for pickup_location_id, one for dropoff_location_id).",
+          "Use DENSE_RANK() OVER (PARTITION BY city ORDER BY trip_count DESC, avg_fare DESC) to break ties by avg_fare."
+        ]
+      },
+      "explanation": {
+        "vi": [
+          "Đây là mẫu role-playing dimension kinh điển trong Data Modeling (ride-sharing): một bảng locations phục vụ đồng thời hai khóa ngoại pickup và dropoff.",
+          "Ở Hà Nội, tuyến Noi Bai Airport → Hoan Kiem và Hoan Kiem → Cau Giay cùng có 2 chuyến hoàn thành (chuyến 205 bị hủy), nhưng Noi Bai Airport → Hoan Kiem thắng nhờ avg_fare cao hơn (330 vs 100)."
+        ],
+        "en": [
+          "This directly applies the role-playing dimension pattern from ride-sharing modeling, joining locations twice for pickup and dropoff.",
+          "In Hanoi, both completed routes tie at 2 trips (trip 205 is cancelled), and Noi Bai Airport → Hoan Kiem wins on higher avg_fare (330 vs 100)."
+        ]
+      },
+      "reference": {
+        "provider": "Chalkline",
+        "company": "VeloRide (Full-Loop Ride-Hailing)",
+        "title": "Most Popular Pickup-to-Dropoff Route per City",
+        "url": ""
+      },
+      "table_data": {
+        "locations": {
+          "columns": [
+            [
+              "location_id",
+              "INTEGER"
+            ],
+            [
+              "zone_name",
+              "VARCHAR"
+            ],
+            [
+              "city",
+              "VARCHAR"
+            ]
+          ],
+          "rows": [
+            [
+              1,
+              "Noi Bai Airport",
+              "Hanoi"
+            ],
+            [
+              2,
+              "Hoan Kiem",
+              "Hanoi"
+            ],
+            [
+              3,
+              "Cau Giay",
+              "Hanoi"
+            ],
+            [
+              4,
+              "Tan Son Nhat",
+              "HCMC"
+            ],
+            [
+              5,
+              "District 1",
+              "HCMC"
+            ],
+            [
+              6,
+              "Thu Duc",
+              "HCMC"
+            ]
+          ]
+        },
+        "trips": {
+          "columns": [
+            [
+              "trip_id",
+              "INTEGER"
+            ],
+            [
+              "driver_id",
+              "INTEGER"
+            ],
+            [
+              "pickup_location_id",
+              "INTEGER"
+            ],
+            [
+              "dropoff_location_id",
+              "INTEGER"
+            ],
+            [
+              "fare",
+              "INTEGER"
+            ],
+            [
+              "distance_km",
+              "DOUBLE"
+            ],
+            [
+              "status",
+              "VARCHAR"
+            ]
+          ],
+          "rows": [
+            [
+              201,
+              1,
+              1,
+              2,
+              320,
+              26.0,
+              "completed"
+            ],
+            [
+              202,
+              1,
+              1,
+              2,
+              340,
+              26.5,
+              "completed"
+            ],
+            [
+              203,
+              2,
+              2,
+              3,
+              95,
+              7.2,
+              "completed"
+            ],
+            [
+              204,
+              2,
+              2,
+              3,
+              105,
+              7.5,
+              "completed"
+            ],
+            [
+              205,
+              2,
+              2,
+              3,
+              100,
+              7.0,
+              "cancelled"
+            ],
+            [
+              206,
+              3,
+              4,
+              5,
+              180,
+              9.0,
+              "completed"
+            ],
+            [
+              207,
+              3,
+              4,
+              5,
+              200,
+              9.5,
+              "completed"
+            ],
+            [
+              208,
+              4,
+              5,
+              6,
+              210,
+              14.0,
+              "completed"
+            ]
+          ]
+        }
+      },
+      "hidden_tests": [
+        {
+          "name": "tie on both trip_count and avg_fare keeps both routes",
+          "tables": {
+            "locations": {
+              "columns": [
+                [
+                  "location_id",
+                  "INTEGER"
+                ],
+                [
+                  "zone_name",
+                  "VARCHAR"
+                ],
+                [
+                  "city",
+                  "VARCHAR"
+                ]
+              ],
+              "rows": [
+                [
+                  1,
+                  "Zone A",
+                  "Danang"
+                ],
+                [
+                  2,
+                  "Zone B",
+                  "Danang"
+                ],
+                [
+                  3,
+                  "Zone C",
+                  "Danang"
+                ]
+              ]
+            },
+            "trips": {
+              "columns": [
+                [
+                  "trip_id",
+                  "INTEGER"
+                ],
+                [
+                  "driver_id",
+                  "INTEGER"
+                ],
+                [
+                  "pickup_location_id",
+                  "INTEGER"
+                ],
+                [
+                  "dropoff_location_id",
+                  "INTEGER"
+                ],
+                [
+                  "fare",
+                  "INTEGER"
+                ],
+                [
+                  "distance_km",
+                  "DOUBLE"
+                ],
+                [
+                  "status",
+                  "VARCHAR"
+                ]
+              ],
+              "rows": [
+                [
+                  1,
+                  1,
+                  1,
+                  2,
+                  100,
+                  5.0,
+                  "completed"
+                ],
+                [
+                  2,
+                  1,
+                  2,
+                  3,
+                  100,
+                  5.0,
+                  "completed"
+                ]
+              ]
+            }
+          },
+          "expected": {
+            "columns": [
+              "city",
+              "pickup_zone",
+              "dropoff_zone",
+              "trip_count",
+              "avg_fare"
+            ],
+            "rows": [
+              [
+                "Danang",
+                "Zone A",
+                "Zone B",
+                1,
+                100.0
+              ],
+              [
+                "Danang",
+                "Zone B",
+                "Zone C",
+                1,
+                100.0
+              ]
+            ]
+          }
+        }
+      ],
+      "published_at": "2026-12-21T19:48:40.362244+00:00"
     }
   ]
 }

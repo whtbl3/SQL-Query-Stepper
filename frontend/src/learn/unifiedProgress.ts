@@ -46,7 +46,13 @@ export function togglePassedItem(key: string): boolean {
   return true;
 }
 
-export type UnifiedKind = "system" | "modeling" | "interview" | "qa" | "troubleshooting";
+export type UnifiedKind =
+  | "system"
+  | "scenario-design"
+  | "modeling"
+  | "interview"
+  | "qa"
+  | "troubleshooting";
 
 export function keyFor(kind: UnifiedKind, id: string): string {
   switch (kind) {
@@ -56,6 +62,8 @@ export function keyFor(kind: UnifiedKind, id: string): string {
       return `modeling:${id}`;
     case "system":
       return `sys:${id}`;
+    case "scenario-design":
+      return `sc-design:${id}`;
     case "qa":
       return `qa:${id}`;
     case "troubleshooting":

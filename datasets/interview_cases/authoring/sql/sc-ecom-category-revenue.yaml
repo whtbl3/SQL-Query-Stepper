@@ -1,0 +1,155 @@
+id: sc-ecom-category-revenue
+title:
+  vi: "ShopFlow: Doanh thu ròng theo danh mục từng tháng"
+  en: "ShopFlow: Monthly Net Revenue by Product Category"
+difficulty: Easy
+minutes: 15
+topic: Aggregation
+reference:
+  provider: Chalkline
+  company: ShopFlow (Full-Loop E-Commerce)
+  title: Monthly Net Revenue by Product Category
+  url: ""
+
+prompt:
+  vi: >-
+    Từ star schema ShopFlow (fact_orders, dim_products, dim_dates), hãy tính tổng số lượng bán và
+    doanh thu ròng theo từng danh mục sản phẩm trong mỗi tháng của năm 2025, loại trừ các đơn bị
+    hủy hoặc hoàn tiền.
+  en: >-
+    Using the ShopFlow star schema (fact_orders, dim_products, dim_dates), calculate total units
+    sold and net revenue per product category for each month in 2025, excluding cancelled and
+    refunded orders.
+
+brief:
+  vi:
+    goal:
+      - Đội kinh doanh ShopFlow cần báo cáo doanh thu ròng và số lượng bán theo từng danh mục sản phẩm mỗi tháng trong năm 2025.
+    returns:
+      - column: month
+        description: Tháng trong dim_dates (1–12).
+      - column: category
+        description: Danh mục sản phẩm trong dim_products.
+      - column: units_sold
+        description: Tổng số lượng (quantity) từ các đơn hợp lệ.
+      - column: net_revenue
+        description: Tổng doanh thu (total_amount) từ các đơn hợp lệ.
+    rules:
+      - Chỉ tính các dòng có status = 'completed' và dim_dates.year = 2025.
+      - Bỏ qua các dòng status là 'cancelled' hoặc 'refunded'.
+      - Sắp xếp theo month tăng dần, net_revenue giảm dần, sau đó category tăng dần.
+  en:
+    goal:
+      - ShopFlow analytics needs monthly units sold and net revenue per product category for 2025.
+    returns:
+      - column: month
+        description: Calendar month from dim_dates (1–12).
+      - column: category
+        description: Product category from dim_products.
+      - column: units_sold
+        description: Total quantity across valid orders.
+      - column: net_revenue
+        description: Total net revenue (total_amount) across valid orders.
+    rules:
+      - Include only rows with status = 'completed' and dim_dates.year = 2025.
+      - Exclude 'cancelled' and 'refunded' rows.
+      - Sort by month ascending, net_revenue descending, then category ascending.
+
+tables: [fact_orders, dim_products, dim_dates]
+
+data:
+  dim_products:
+    columns: [[product_id, INTEGER], [product_name, VARCHAR], [category, VARCHAR], [price, INTEGER]]
+    rows:
+      - [10, Wireless Mouse, Electronics, 35]
+      - [11, Mechanical Keyboard, Electronics, 90]
+      - [12, Standing Desk Mat, Office, 40]
+      - [13, Ceramic Mug, Home, 15]
+  dim_dates:
+    columns: [[date_id, INTEGER], [full_date, DATE], [day_of_week, VARCHAR], [month, INTEGER], [quarter, INTEGER], [year, INTEGER]]
+    rows:
+      - [20250110, "2025-01-10", Fri, 1, 1, 2025]
+      - [20250118, "2025-01-18", Sat, 1, 1, 2025]
+      - [20250205, "2025-02-05", Wed, 2, 1, 2025]
+      - [20241228, "2024-12-28", Sat, 12, 4, 2024]
+  fact_orders:
+    columns: [[order_id, INTEGER], [customer_id, INTEGER], [product_id, INTEGER], [date_id, INTEGER], [quantity, INTEGER], [total_amount, INTEGER], [status, VARCHAR]]
+    rows:
+      - [1001, 1, 10, 20250110, 2, 70, completed]
+      - [1002, 1, 11, 20250110, 1, 90, completed]
+      - [1003, 2, 12, 20250118, 3, 120, completed]
+      - [1004, 2, 11, 20250118, 1, 90, refunded]
+      - [1005, 3, 10, 20250205, 4, 140, completed]
+      - [1006, 3, 13, 20250205, 2, 30, cancelled]
+      - [1007, 4, 12, 20250205, 2, 80, completed]
+      - [1008, 1, 10, 20241228, 5, 175, completed]
+
+solution: |
+  SELECT
+    d.month,
+    p.category,
+    SUM(f.quantity) AS units_sold,
+    SUM(f.total_amount) AS net_revenue
+  FROM fact_orders AS f
+  JOIN dim_products AS p ON f.product_id = p.product_id
+  JOIN dim_dates AS d ON f.date_id = d.date_id
+  WHERE f.status = 'completed'
+    AND d.year = 2025
+  GROUP BY d.month, p.category
+  ORDER BY d.month ASC, net_revenue DESC, p.category ASC
+
+ordered: true
+
+tests:
+  - name: only cancelled and prior-year orders
+    data:
+      dim_products:
+        columns: [[product_id, INTEGER], [product_name, VARCHAR], [category, VARCHAR], [price, INTEGER]]
+        rows:
+          - [10, Wireless Mouse, Electronics, 35]
+      dim_dates:
+        columns: [[date_id, INTEGER], [full_date, DATE], [day_of_week, VARCHAR], [month, INTEGER], [quarter, INTEGER], [year, INTEGER]]
+        rows:
+          - [20250110, "2025-01-10", Fri, 1, 1, 2025]
+          - [20241228, "2024-12-28", Sat, 12, 4, 2024]
+      fact_orders:
+        columns: [[order_id, INTEGER], [customer_id, INTEGER], [product_id, INTEGER], [date_id, INTEGER], [quantity, INTEGER], [total_amount, INTEGER], [status, VARCHAR]]
+        rows:
+          - [2001, 1, 10, 20250110, 1, 35, cancelled]
+          - [2002, 1, 10, 20241228, 2, 70, completed]
+  - name: tied category revenue sorted alphabetically
+    data:
+      dim_products:
+        columns: [[product_id, INTEGER], [product_name, VARCHAR], [category, VARCHAR], [price, INTEGER]]
+        rows:
+          - [10, Wireless Mouse, Electronics, 40]
+          - [12, Desk Mat, Office, 40]
+      dim_dates:
+        columns: [[date_id, INTEGER], [full_date, DATE], [day_of_week, VARCHAR], [month, INTEGER], [quarter, INTEGER], [year, INTEGER]]
+        rows:
+          - [20250301, "2025-03-01", Sat, 3, 1, 2025]
+      fact_orders:
+        columns: [[order_id, INTEGER], [customer_id, INTEGER], [product_id, INTEGER], [date_id, INTEGER], [quantity, INTEGER], [total_amount, INTEGER], [status, VARCHAR]]
+        rows:
+          - [3001, 1, 12, 20250301, 2, 80, completed]
+          - [3002, 2, 10, 20250301, 2, 80, completed]
+
+hints:
+  vi:
+    - Nối fact_orders với dim_products theo product_id và dim_dates theo date_id.
+    - Nhớ lọc cả f.status = 'completed' lẫn d.year = 2025 trước khi GROUP BY.
+  en:
+    - Join fact_orders to dim_products on product_id and dim_dates on date_id.
+    - Filter both f.status = 'completed' and d.year = 2025 before grouping.
+
+explanation:
+  vi:
+    - Star schema cho phép lọc trực tiếp d.year = 2025 và gom nhóm theo d.month mà không cần gọi hàm trích xuất ngày trên timestamp.
+    - Lọc f.status = 'completed' loại bỏ đơn bị hủy (cancelled) và hoàn tiền (refunded) trước khi cộng dồn quantity và total_amount.
+  en:
+    - The pre-computed dim_dates dimension lets you filter year = 2025 and group by month cleanly without date functions.
+    - Filtering status = 'completed' excludes cancelled and refunded rows before summing quantity and total_amount.
+
+starter: |
+  SELECT *
+  FROM fact_orders;

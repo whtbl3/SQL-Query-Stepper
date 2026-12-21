@@ -1,0 +1,162 @@
+id: sc-click-pricing-funnel
+title:
+  vi: "PulseWeb: Phễu chuyển đổi từ trang bảng giá theo nhóm trang vào"
+  en: "PulseWeb: Pricing Page Conversion Funnel by Entry Category"
+difficulty: Medium
+minutes: 20
+topic: Joins
+reference:
+  provider: Chalkline
+  company: PulseWeb (Full-Loop Clickstream)
+  title: Pricing Page Conversion Funnel by Entry Category
+  url: ""
+
+prompt:
+  vi: >-
+    Từ lược đồ clickstream PulseWeb (pages, sessions, events, conversions), hãy tính số phiên
+    có xem trang thuộc nhóm 'pricing', số phiên trong đó có chuyển đổi và tỷ lệ chuyển đổi (%)
+    theo từng nhóm trang vào đầu tiên (entry_category).
+  en: >-
+    Using the PulseWeb clickstream schema (pages, sessions, events, conversions), compute how many
+    sessions viewed a 'pricing' page, how many of those sessions converted, and the conversion rate
+    (%) broken down by entry page category.
+
+brief:
+  vi:
+    goal:
+      - Đội Growth của PulseWeb cần đo hiệu quả phễu chuyển đổi từ trang bảng giá theo từng nhóm trang vào đầu tiên của phiên.
+    returns:
+      - column: entry_category
+        description: Nhóm trang vào đầu tiên (pages.category khớp với sessions.entry_page_id).
+      - column: pricing_sessions
+        description: Số phiên phân biệt có ít nhất 1 sự kiện xem trang category = 'pricing'.
+      - column: converted_sessions
+        description: Số phiên trong nhóm trên có ít nhất 1 dòng trong conversions.
+      - column: conversion_rate_pct
+        description: Tỷ lệ converted_sessions / pricing_sessions * 100, làm tròn 2 chữ số thập phân.
+    rules:
+      - Một phiên xem trang pricing nhiều lần hoặc có nhiều conversion chỉ được đếm đúng 1 lần (tránh join fanout).
+      - Chỉ tính những entry_category có ít nhất 1 pricing_sessions.
+      - Sắp xếp theo conversion_rate_pct giảm dần, sau đó entry_category tăng dần.
+  en:
+    goal:
+      - PulseWeb Growth wants to measure pricing-page conversion rates grouped by each session's entry page category.
+    returns:
+      - column: entry_category
+        description: Entry page category (pages.category matching sessions.entry_page_id).
+      - column: pricing_sessions
+        description: Distinct sessions with at least one event on a 'pricing' category page.
+      - column: converted_sessions
+        description: Distinct pricing sessions that have at least one row in conversions.
+      - column: conversion_rate_pct
+        description: Percentage (converted_sessions / pricing_sessions * 100) rounded to 2 decimals.
+    rules:
+      - Count each session at most once even if it visits pricing multiple times or records multiple conversions.
+      - Include only entry categories with at least 1 pricing session.
+      - Sort by conversion_rate_pct descending, then entry_category ascending.
+
+tables: [pages, sessions, events, conversions]
+
+data:
+  pages:
+    columns: [[page_id, INTEGER], [url, VARCHAR], [category, VARCHAR]]
+    rows:
+      - [1, /blog/sql-guide, blog]
+      - [2, /landing/de-loop, landing]
+      - [3, /pricing, pricing]
+      - [4, /pricing/team, pricing]
+      - [5, /checkout, checkout]
+  sessions:
+    columns: [[session_id, VARCHAR], [anonymous_id, VARCHAR], [entry_page_id, INTEGER], [started_at, TIMESTAMP]]
+    rows:
+      - [s1, anon_a, 1, "2025-03-01 09:00:00"]
+      - [s2, anon_b, 1, "2025-03-01 09:10:00"]
+      - [s3, anon_c, 2, "2025-03-01 10:00:00"]
+      - [s4, anon_d, 2, "2025-03-01 10:15:00"]
+      - [s5, anon_e, 2, "2025-03-01 10:30:00"]
+  events:
+    columns: [[event_id, INTEGER], [session_id, VARCHAR], [anonymous_id, VARCHAR], [page_id, INTEGER], [event_type, VARCHAR], [event_ts, TIMESTAMP]]
+    rows:
+      - [1, s1, anon_a, 1, page_view, "2025-03-01 09:00:00"]
+      - [2, s1, anon_a, 3, page_view, "2025-03-01 09:02:00"]
+      - [3, s1, anon_a, 4, page_view, "2025-03-01 09:03:00"]
+      - [4, s2, anon_b, 1, page_view, "2025-03-01 09:10:00"]
+      - [5, s2, anon_b, 3, page_view, "2025-03-01 09:12:00"]
+      - [6, s3, anon_c, 2, page_view, "2025-03-01 10:00:00"]
+      - [7, s3, anon_c, 3, page_view, "2025-03-01 10:01:00"]
+      - [8, s4, anon_d, 2, page_view, "2025-03-01 10:15:00"]
+      - [9, s4, anon_d, 5, page_view, "2025-03-01 10:16:00"]
+      - [10, s5, anon_e, 2, page_view, "2025-03-01 10:30:00"]
+      - [11, s5, anon_e, 4, page_view, "2025-03-01 10:32:00"]
+  conversions:
+    columns: [[conversion_id, INTEGER], [session_id, VARCHAR], [event_id, INTEGER], [conversion_type, VARCHAR], [amount, INTEGER]]
+    rows:
+      - [501, s1, 3, signup, 0]
+      - [502, s1, 3, upgrade, 49]
+      - [503, s3, 7, upgrade, 99]
+      - [504, s4, 9, signup, 0]
+
+solution: |
+  WITH pricing_sessions AS (
+    SELECT DISTINCT e.session_id
+    FROM events AS e
+    JOIN pages AS p ON e.page_id = p.page_id
+    WHERE p.category = 'pricing'
+  ),
+  converted AS (
+    SELECT DISTINCT session_id
+    FROM conversions
+  )
+  SELECT
+    ep.category AS entry_category,
+    COUNT(ps.session_id) AS pricing_sessions,
+    COUNT(c.session_id) AS converted_sessions,
+    ROUND(100.0 * COUNT(c.session_id) / COUNT(ps.session_id), 2) AS conversion_rate_pct
+  FROM pricing_sessions AS ps
+  JOIN sessions AS s ON ps.session_id = s.session_id
+  JOIN pages AS ep ON s.entry_page_id = ep.page_id
+  LEFT JOIN converted AS c ON ps.session_id = c.session_id
+  GROUP BY ep.category
+  ORDER BY conversion_rate_pct DESC, entry_category ASC
+
+ordered: true
+
+tests:
+  - name: zero conversions returns 0.00 rate
+    data:
+      pages:
+        columns: [[page_id, INTEGER], [url, VARCHAR], [category, VARCHAR]]
+        rows:
+          - [1, /blog/a, blog]
+          - [3, /pricing, pricing]
+      sessions:
+        columns: [[session_id, VARCHAR], [anonymous_id, VARCHAR], [entry_page_id, INTEGER], [started_at, TIMESTAMP]]
+        rows:
+          - [s1, anon_a, 1, "2025-03-01 09:00:00"]
+      events:
+        columns: [[event_id, INTEGER], [session_id, VARCHAR], [anonymous_id, VARCHAR], [page_id, INTEGER], [event_type, VARCHAR], [event_ts, TIMESTAMP]]
+        rows:
+          - [1, s1, anon_a, 3, page_view, "2025-03-01 09:02:00"]
+      conversions:
+        columns: [[conversion_id, INTEGER], [session_id, VARCHAR], [event_id, INTEGER], [conversion_type, VARCHAR], [amount, INTEGER]]
+        rows: []
+
+hints:
+  vi:
+    - Tách tập session_id duy nhất đã xem trang category = 'pricing' và tập session_id duy nhất có conversion trước khi JOIN.
+    - Nhớ nối sessions.entry_page_id với pages để lấy entry_category (không dùng page_id của sự kiện pricing).
+  en:
+    - Deduplicate pricing session_ids and converted session_ids into separate CTEs before joining.
+    - Join sessions.entry_page_id to pages for entry_category rather than the pricing event's page_id.
+
+explanation:
+  vi:
+    - Phiên s1 xem cả /pricing lẫn /pricing/team và có 2 dòng conversion (signup + upgrade); nếu join thẳng events và conversions sẽ bị nhân bản (fanout) làm sai mẫu số và tử số.
+    - Phiên s4 có conversion nhưng không xem trang pricing nên không nằm trong phễu pricing_sessions.
+  en:
+    - Session s1 visits two pricing URLs and triggers two conversions; deduplicating sessions in CTEs prevents join fanout.
+    - Session s4 converted without visiting pricing, so starting from pricing_sessions excludes it cleanly.
+
+starter: |
+  SELECT *
+  FROM sessions;

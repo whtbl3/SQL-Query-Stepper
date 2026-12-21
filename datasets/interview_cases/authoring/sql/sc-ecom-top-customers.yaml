@@ -1,0 +1,149 @@
+id: sc-ecom-top-customers
+title:
+  vi: "ShopFlow: Xếp hạng khách chi tiêu cao nhất mỗi thành phố"
+  en: "ShopFlow: Top Lifetime Spend Customers per City"
+difficulty: Medium
+minutes: 20
+topic: Window functions
+reference:
+  provider: Chalkline
+  company: ShopFlow (Full-Loop E-Commerce)
+  title: Top Lifetime Spend Customers per City
+  url: ""
+
+prompt:
+  vi: >-
+    Từ bảng fact_orders và dim_customers của ShopFlow, hãy tính tổng chi tiêu hợp lệ (completed)
+    của từng khách hàng và lấy top 2 bậc chi tiêu cao nhất trong mỗi thành phố (giữ tất cả khách
+    nếu hòa điểm).
+  en: >-
+    Using ShopFlow's fact_orders and dim_customers tables, compute each customer's completed
+    lifetime spend and return the top 2 spending ranks per city (keeping ties).
+
+brief:
+  vi:
+    goal:
+      - Đội VIP của ShopFlow muốn tìm nhóm khách hàng chi tiêu thuộc top 2 mức cao nhất tại từng thành phố để tặng ưu đãi.
+    returns:
+      - column: city
+        description: Thành phố trong dim_customers.
+      - column: customer_id
+        description: Mã khách hàng.
+      - column: name
+        description: Tên khách hàng.
+      - column: lifetime_spend
+        description: Tổng total_amount từ các dòng status = 'completed'.
+      - column: city_rank
+        description: Thứ hạng chi tiêu trong thành phố bằng DENSE_RANK() giảm dần.
+    rules:
+      - Chỉ tính các dòng có status = 'completed'; khách không có đơn completed không xuất hiện.
+      - Dùng DENSE_RANK() theo city giảm dần theo lifetime_spend; giữ các dòng có city_rank <= 2.
+      - Sắp xếp theo city tăng dần, city_rank tăng dần, customer_id tăng dần.
+  en:
+    goal:
+      - ShopFlow's VIP team wants the top 2 lifetime spending ranks per city for loyalty rewards.
+    returns:
+      - column: city
+        description: Customer city from dim_customers.
+      - column: customer_id
+        description: Customer identifier.
+      - column: name
+        description: Customer name.
+      - column: lifetime_spend
+        description: Sum of total_amount across completed orders.
+      - column: city_rank
+        description: Dense rank within each city ordered by lifetime_spend descending.
+    rules:
+      - Count only rows with status = 'completed'; exclude customers with no completed orders.
+      - Rank with DENSE_RANK() per city by lifetime_spend descending; keep city_rank <= 2.
+      - Sort by city ascending, city_rank ascending, customer_id ascending.
+
+tables: [fact_orders, dim_customers]
+
+data:
+  dim_customers:
+    columns: [[customer_id, INTEGER], [name, VARCHAR], [email, VARCHAR], [city, VARCHAR]]
+    rows:
+      - [1, An, an@shopflow.vn, Hanoi]
+      - [2, Binh, binh@shopflow.vn, Hanoi]
+      - [3, Chi, chi@shopflow.vn, Hanoi]
+      - [4, Dung, dung@shopflow.vn, HCMC]
+      - [5, Giang, giang@shopflow.vn, HCMC]
+      - [6, Hai, hai@shopflow.vn, HCMC]
+  fact_orders:
+    columns: [[order_id, INTEGER], [customer_id, INTEGER], [product_id, INTEGER], [date_id, INTEGER], [quantity, INTEGER], [total_amount, INTEGER], [status, VARCHAR]]
+    rows:
+      - [1001, 1, 10, 20250110, 2, 70, completed]
+      - [1002, 1, 11, 20250110, 1, 90, completed]
+      - [1003, 2, 12, 20250118, 3, 120, completed]
+      - [1004, 2, 11, 20250118, 1, 90, refunded]
+      - [1005, 3, 10, 20250205, 4, 120, completed]
+      - [1006, 4, 12, 20250205, 2, 80, completed]
+      - [1007, 5, 11, 20250205, 3, 270, completed]
+      - [1008, 6, 13, 20250205, 2, 30, cancelled]
+
+solution: |
+  WITH spend AS (
+    SELECT
+      c.city,
+      c.customer_id,
+      c.name,
+      SUM(f.total_amount) AS lifetime_spend
+    FROM fact_orders AS f
+    JOIN dim_customers AS c ON f.customer_id = c.customer_id
+    WHERE f.status = 'completed'
+    GROUP BY c.city, c.customer_id, c.name
+  ),
+  ranked AS (
+    SELECT
+      city,
+      customer_id,
+      name,
+      lifetime_spend,
+      DENSE_RANK() OVER (PARTITION BY city ORDER BY lifetime_spend DESC) AS city_rank
+    FROM spend
+  )
+  SELECT city, customer_id, name, lifetime_spend, city_rank
+  FROM ranked
+  WHERE city_rank <= 2
+  ORDER BY city ASC, city_rank ASC, customer_id ASC
+
+ordered: true
+
+tests:
+  - name: three-way tie for rank one keeps all three
+    data:
+      dim_customers:
+        columns: [[customer_id, INTEGER], [name, VARCHAR], [email, VARCHAR], [city, VARCHAR]]
+        rows:
+          - [1, An, an@shopflow.vn, Hanoi]
+          - [2, Binh, binh@shopflow.vn, Hanoi]
+          - [3, Chi, chi@shopflow.vn, Hanoi]
+          - [4, Duc, duc@shopflow.vn, Hanoi]
+      fact_orders:
+        columns: [[order_id, INTEGER], [customer_id, INTEGER], [product_id, INTEGER], [date_id, INTEGER], [quantity, INTEGER], [total_amount, INTEGER], [status, VARCHAR]]
+        rows:
+          - [1, 1, 10, 20250101, 1, 100, completed]
+          - [2, 2, 10, 20250101, 1, 100, completed]
+          - [3, 3, 10, 20250101, 1, 100, completed]
+          - [4, 4, 10, 20250101, 1, 50, completed]
+
+hints:
+  vi:
+    - Tính tổng lifetime_spend theo từng khách hàng trong CTE trước khi xếp hạng.
+    - Dùng DENSE_RANK() OVER (PARTITION BY city ORDER BY lifetime_spend DESC) rồi lọc city_rank <= 2.
+  en:
+    - Aggregate lifetime_spend per customer in a CTE first.
+    - Apply DENSE_RANK() OVER (PARTITION BY city ORDER BY lifetime_spend DESC) and keep city_rank <= 2.
+
+explanation:
+  vi:
+    - Lọc f.status = 'completed' ở bước gom nhóm giúp loại bỏ hoàn tiền và khách chỉ có đơn hủy (như khách 6).
+    - DENSE_RANK() đảm bảo hai khách hòa mức chi tiêu (như Binh và Chi cùng 120 ở Hanoi) đều nhận hạng 2 mà không bỏ sót ai.
+  en:
+    - Filtering status = 'completed' before grouping excludes refunds and customers with only cancelled orders.
+    - DENSE_RANK() preserves tied spenders at the same rank level without skipping ranks.
+
+starter: |
+  SELECT *
+  FROM fact_orders;

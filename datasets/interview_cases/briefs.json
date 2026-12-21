@@ -12328,6 +12328,380 @@
           "Any row order. Thứ tự dòng có thể tùy ý. Tên và thứ tự cột phải đúng như mô tả."
         ]
       }
+    },
+    "sc-ecom-category-revenue": {
+      "vi": {
+        "goal": [
+          "Đội kinh doanh ShopFlow cần báo cáo doanh thu ròng và số lượng bán theo từng danh mục sản phẩm mỗi tháng trong năm 2025."
+        ],
+        "returns": [
+          [
+            "month",
+            "Tháng trong dim_dates (1–12)."
+          ],
+          [
+            "category",
+            "Danh mục sản phẩm trong dim_products."
+          ],
+          [
+            "units_sold",
+            "Tổng số lượng (quantity) từ các đơn hợp lệ."
+          ],
+          [
+            "net_revenue",
+            "Tổng doanh thu (total_amount) từ các đơn hợp lệ."
+          ]
+        ],
+        "rules": [
+          "Chỉ tính các dòng có status = 'completed' và dim_dates.year = 2025.",
+          "Bỏ qua các dòng status là 'cancelled' hoặc 'refunded'.",
+          "Sắp xếp theo month tăng dần, net_revenue giảm dần, sau đó category tăng dần."
+        ]
+      },
+      "en": {
+        "goal": [
+          "ShopFlow analytics needs monthly units sold and net revenue per product category for 2025."
+        ],
+        "returns": [
+          [
+            "month",
+            "Calendar month from dim_dates (1–12)."
+          ],
+          [
+            "category",
+            "Product category from dim_products."
+          ],
+          [
+            "units_sold",
+            "Total quantity across valid orders."
+          ],
+          [
+            "net_revenue",
+            "Total net revenue (total_amount) across valid orders."
+          ]
+        ],
+        "rules": [
+          "Include only rows with status = 'completed' and dim_dates.year = 2025.",
+          "Exclude 'cancelled' and 'refunded' rows.",
+          "Sort by month ascending, net_revenue descending, then category ascending."
+        ]
+      }
+    },
+    "sc-ecom-top-customers": {
+      "vi": {
+        "goal": [
+          "Đội VIP của ShopFlow muốn tìm nhóm khách hàng chi tiêu thuộc top 2 mức cao nhất tại từng thành phố để tặng ưu đãi."
+        ],
+        "returns": [
+          [
+            "city",
+            "Thành phố trong dim_customers."
+          ],
+          [
+            "customer_id",
+            "Mã khách hàng."
+          ],
+          [
+            "name",
+            "Tên khách hàng."
+          ],
+          [
+            "lifetime_spend",
+            "Tổng total_amount từ các dòng status = 'completed'."
+          ],
+          [
+            "city_rank",
+            "Thứ hạng chi tiêu trong thành phố bằng DENSE_RANK() giảm dần."
+          ]
+        ],
+        "rules": [
+          "Chỉ tính các dòng có status = 'completed'; khách không có đơn completed không xuất hiện.",
+          "Dùng DENSE_RANK() theo city giảm dần theo lifetime_spend; giữ các dòng có city_rank <= 2.",
+          "Sắp xếp theo city tăng dần, city_rank tăng dần, customer_id tăng dần."
+        ]
+      },
+      "en": {
+        "goal": [
+          "ShopFlow's VIP team wants the top 2 lifetime spending ranks per city for loyalty rewards."
+        ],
+        "returns": [
+          [
+            "city",
+            "Customer city from dim_customers."
+          ],
+          [
+            "customer_id",
+            "Customer identifier."
+          ],
+          [
+            "name",
+            "Customer name."
+          ],
+          [
+            "lifetime_spend",
+            "Sum of total_amount across completed orders."
+          ],
+          [
+            "city_rank",
+            "Dense rank within each city ordered by lifetime_spend descending."
+          ]
+        ],
+        "rules": [
+          "Count only rows with status = 'completed'; exclude customers with no completed orders.",
+          "Rank with DENSE_RANK() per city by lifetime_spend descending; keep city_rank <= 2.",
+          "Sort by city ascending, city_rank ascending, customer_id ascending."
+        ]
+      }
+    },
+    "sc-click-pricing-funnel": {
+      "vi": {
+        "goal": [
+          "Đội Growth của PulseWeb cần đo hiệu quả phễu chuyển đổi từ trang bảng giá theo từng nhóm trang vào đầu tiên của phiên."
+        ],
+        "returns": [
+          [
+            "entry_category",
+            "Nhóm trang vào đầu tiên (pages.category khớp với sessions.entry_page_id)."
+          ],
+          [
+            "pricing_sessions",
+            "Số phiên phân biệt có ít nhất 1 sự kiện xem trang category = 'pricing'."
+          ],
+          [
+            "converted_sessions",
+            "Số phiên trong nhóm trên có ít nhất 1 dòng trong conversions."
+          ],
+          [
+            "conversion_rate_pct",
+            "Tỷ lệ converted_sessions / pricing_sessions * 100, làm tròn 2 chữ số thập phân."
+          ]
+        ],
+        "rules": [
+          "Một phiên xem trang pricing nhiều lần hoặc có nhiều conversion chỉ được đếm đúng 1 lần (tránh join fanout).",
+          "Chỉ tính những entry_category có ít nhất 1 pricing_sessions.",
+          "Sắp xếp theo conversion_rate_pct giảm dần, sau đó entry_category tăng dần."
+        ]
+      },
+      "en": {
+        "goal": [
+          "PulseWeb Growth wants to measure pricing-page conversion rates grouped by each session's entry page category."
+        ],
+        "returns": [
+          [
+            "entry_category",
+            "Entry page category (pages.category matching sessions.entry_page_id)."
+          ],
+          [
+            "pricing_sessions",
+            "Distinct sessions with at least one event on a 'pricing' category page."
+          ],
+          [
+            "converted_sessions",
+            "Distinct pricing sessions that have at least one row in conversions."
+          ],
+          [
+            "conversion_rate_pct",
+            "Percentage (converted_sessions / pricing_sessions * 100) rounded to 2 decimals."
+          ]
+        ],
+        "rules": [
+          "Count each session at most once even if it visits pricing multiple times or records multiple conversions.",
+          "Include only entry categories with at least 1 pricing session.",
+          "Sort by conversion_rate_pct descending, then entry_category ascending."
+        ]
+      }
+    },
+    "sc-click-session-windows": {
+      "vi": {
+        "goal": [
+          "Xây dựng bước biến đổi từ bảng raw events sang thống kê phiên theo đúng quy tắc 30 phút không hoạt động của PulseWeb."
+        ],
+        "returns": [
+          [
+            "anonymous_id",
+            "Mã định danh trình duyệt/thiết bị."
+          ],
+          [
+            "clean_events",
+            "Số sự kiện sau khi khử trùng theo event_id."
+          ],
+          [
+            "session_count",
+            "Số phiên được tách theo khoảng nghỉ > 30 phút (1800 giây)."
+          ]
+        ],
+        "rules": [
+          "Nếu một event_id xuất hiện nhiều lần, chỉ giữ đúng 1 bản ghi (giữ event_ts nhỏ nhất nếu có chênh lệch).",
+          "Một phiên mới bắt đầu khi đó là sự kiện đầu tiên của anonymous_id hoặc cách sự kiện liền trước đúng hơn 30 phút (> 1800 giây). Đúng bằng 30 phút vẫn thuộc cùng phiên.",
+          "Sắp xếp theo anonymous_id tăng dần."
+        ]
+      },
+      "en": {
+        "goal": [
+          "Transform raw PulseWeb events into clean per-visitor session counts using the 30-minute inactivity rule."
+        ],
+        "returns": [
+          [
+            "anonymous_id",
+            "Anonymous visitor identifier."
+          ],
+          [
+            "clean_events",
+            "Number of deduplicated events per visitor."
+          ],
+          [
+            "session_count",
+            "Number of sessions split on inactivity gaps > 30 minutes (1800 seconds)."
+          ]
+        ],
+        "rules": [
+          "Deduplicate repeated event_id rows (keep the earliest event_ts if timestamps differ).",
+          "Start a new session on the first event or when the gap from the previous event is strictly greater than 30 minutes (> 1800 seconds). Exactly 30 minutes stays in the same session.",
+          "Sort by anonymous_id ascending."
+        ]
+      }
+    },
+    "sc-ride-driver-performance": {
+      "vi": {
+        "goal": [
+          "Đội vận hành VeloRide cần bảng hiệu suất tài xế phục vụ thưởng chất lượng theo thành phố."
+        ],
+        "returns": [
+          [
+            "driver_id",
+            "Mã tài xế."
+          ],
+          [
+            "name",
+            "Tên tài xế."
+          ],
+          [
+            "city",
+            "Thành phố hoạt động của tài xế."
+          ],
+          [
+            "completed_trips",
+            "Số chuyến có status = 'completed'."
+          ],
+          [
+            "total_earnings",
+            "Tổng fare từ các chuyến completed."
+          ],
+          [
+            "avg_rider_rating",
+            "Điểm score trung bình từ hành khách (from_rider = true) trên các chuyến completed, làm tròn 2 chữ số thập phân (NULL nếu chưa có đánh giá từ hành khách)."
+          ]
+        ],
+        "rules": [
+          "Bỏ qua các chuyến bị hủy (status = 'cancelled').",
+          "Một chuyến có thể có cả đánh giá từ hành khách (from_rider = true) lẫn từ tài xế (from_rider = false); chỉ lấy from_rider = true và tránh nhân đôi tiền cước khi join.",
+          "Tài xế có chuyến completed nhưng chưa được hành khách chấm điểm vẫn phải xuất hiện với avg_rider_rating = NULL.",
+          "Sắp xếp theo city tăng dần, total_earnings giảm dần, driver_id tăng dần."
+        ]
+      },
+      "en": {
+        "goal": [
+          "VeloRide operations needs a driver scorecard by city combining earnings and rider feedback."
+        ],
+        "returns": [
+          [
+            "driver_id",
+            "Driver identifier."
+          ],
+          [
+            "name",
+            "Driver name."
+          ],
+          [
+            "city",
+            "Driver's home city."
+          ],
+          [
+            "completed_trips",
+            "Count of trips with status = 'completed'."
+          ],
+          [
+            "total_earnings",
+            "Sum of fare across completed trips."
+          ],
+          [
+            "avg_rider_rating",
+            "Average rider rating (from_rider = true) on completed trips rounded to 2 decimals (NULL if unrated)."
+          ]
+        ],
+        "rules": [
+          "Exclude cancelled trips.",
+          "A trip can have both rider-to-driver (from_rider = true) and driver-to-rider (from_rider = false) ratings; filter from_rider = true without double-counting fare.",
+          "Keep drivers who have completed trips even when they have no rider ratings yet (avg_rider_rating = NULL).",
+          "Sort by city ascending, total_earnings descending, driver_id ascending."
+        ]
+      }
+    },
+    "sc-ride-top-routes": {
+      "vi": {
+        "goal": [
+          "Đội điều phối VeloRide muốn biết cặp điểm đón → trả có mật độ chuyến cao nhất tại từng thành phố để phân bổ xe giờ cao điểm."
+        ],
+        "returns": [
+          [
+            "city",
+            "Thành phố của điểm đón (pickup.city)."
+          ],
+          [
+            "pickup_zone",
+            "Tên khu vực đón (pickup.zone_name)."
+          ],
+          [
+            "dropoff_zone",
+            "Tên khu vực trả (dropoff.zone_name)."
+          ],
+          [
+            "trip_count",
+            "Số chuyến status = 'completed' trên tuyến đó."
+          ],
+          [
+            "avg_fare",
+            "Cước phí trung bình của tuyến, làm tròn 2 chữ số thập phân."
+          ]
+        ],
+        "rules": [
+          "Chỉ tính các chuyến có status = 'completed'.",
+          "Xếp hạng tuyến trong từng thành phố theo trip_count giảm dần, sau đó avg_fare giảm dần; giữ tuyến đứng hạng 1 (nếu hòa cả trip_count lẫn avg_fare thì giữ tất cả).",
+          "Sắp xếp theo city tăng dần, pickup_zone tăng dần, dropoff_zone tăng dần."
+        ]
+      },
+      "en": {
+        "goal": [
+          "VeloRide dispatch wants the busiest pickup-to-dropoff route per city to pre-position drivers."
+        ],
+        "returns": [
+          [
+            "city",
+            "City of the pickup location."
+          ],
+          [
+            "pickup_zone",
+            "Pickup zone name."
+          ],
+          [
+            "dropoff_zone",
+            "Dropoff zone name."
+          ],
+          [
+            "trip_count",
+            "Completed trips along this directed route."
+          ],
+          [
+            "avg_fare",
+            "Average fare along this route rounded to 2 decimals."
+          ]
+        ],
+        "rules": [
+          "Count only trips with status = 'completed'.",
+          "Rank routes within each city by trip_count descending, then avg_fare descending; keep rank 1 (keeping ties).",
+          "Sort by city ascending, pickup_zone ascending, dropoff_zone ascending."
+        ]
+      }
     }
   }
 }

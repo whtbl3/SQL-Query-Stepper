@@ -52,12 +52,19 @@ describe("4-group interview sidebar navigation and data integrity", () => {
     expect(new Set(tieredIds)).toEqual(new Set(toolIds));
   });
 
-  it("defines 4-stage End-to-End Scenarios, Troubleshooting drills, and Compare pairs", () => {
-    expect(END_TO_END_SCENARIOS.length).toBeGreaterThanOrEqual(4);
+  it("defines unified 4-stage End-to-End Scenarios sharing tables across Modeling and SQL", () => {
+    expect(END_TO_END_SCENARIOS).toHaveLength(3);
     for (const sc of END_TO_END_SCENARIOS) {
-      expect(sc.stages.map((s) => s.id)).toEqual(["design", "modeling", "coding", "qa"]);
-      for (const stage of sc.stages) {
-        expect(stage.tasks.length).toBeGreaterThan(0);
+      expect(sc.sampleTables.length).toBeGreaterThanOrEqual(4);
+      expect(sc.designDecisions).toHaveLength(3);
+      expect(sc.modeling.slug).toBeTruthy();
+      expect(sc.queries).toHaveLength(2);
+      expect(sc.qa).toHaveLength(3);
+      const tableNames = new Set(sc.sampleTables.map((t) => t.name));
+      for (const q of sc.queries) {
+        for (const tbl of q.tablesUsed) {
+          expect(tableNames.has(tbl)).toBe(true);
+        }
       }
     }
     expect(INCIDENT_DRILLS.length).toBeGreaterThanOrEqual(5);

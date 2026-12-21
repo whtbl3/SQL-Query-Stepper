@@ -1,0 +1,164 @@
+id: sc-ride-driver-performance
+title:
+  vi: "VeloRide: Bảng hiệu suất tài xế theo thành phố"
+  en: "VeloRide: Driver Performance Scorecard by City"
+difficulty: Medium
+minutes: 20
+topic: Joins
+reference:
+  provider: Chalkline
+  company: VeloRide (Full-Loop Ride-Hailing)
+  title: Driver Performance Scorecard by City
+  url: ""
+
+prompt:
+  vi: >-
+    Từ lược đồ VeloRide (drivers, trips, ratings), hãy tính số chuyến hoàn thành, tổng thu nhập
+    (fare) và điểm đánh giá trung bình từ hành khách (from_rider = true) cho mỗi tài xế có ít
+    nhất 1 chuyến hoàn thành.
+  en: >-
+    Using VeloRide's drivers, trips, and ratings tables, compute completed trip count, total fare
+    earnings, and average rider rating (from_rider = true) for every driver with at least one
+    completed trip.
+
+brief:
+  vi:
+    goal:
+      - Đội vận hành VeloRide cần bảng hiệu suất tài xế phục vụ thưởng chất lượng theo thành phố.
+    returns:
+      - column: driver_id
+        description: Mã tài xế.
+      - column: name
+        description: Tên tài xế.
+      - column: city
+        description: Thành phố hoạt động của tài xế.
+      - column: completed_trips
+        description: Số chuyến có status = 'completed'.
+      - column: total_earnings
+        description: Tổng fare từ các chuyến completed.
+      - column: avg_rider_rating
+        description: Điểm score trung bình từ hành khách (from_rider = true) trên các chuyến completed, làm tròn 2 chữ số thập phân (NULL nếu chưa có đánh giá từ hành khách).
+    rules:
+      - Bỏ qua các chuyến bị hủy (status = 'cancelled').
+      - Một chuyến có thể có cả đánh giá từ hành khách (from_rider = true) lẫn từ tài xế (from_rider = false); chỉ lấy from_rider = true và tránh nhân đôi tiền cước khi join.
+      - Tài xế có chuyến completed nhưng chưa được hành khách chấm điểm vẫn phải xuất hiện với avg_rider_rating = NULL.
+      - Sắp xếp theo city tăng dần, total_earnings giảm dần, driver_id tăng dần.
+  en:
+    goal:
+      - VeloRide operations needs a driver scorecard by city combining earnings and rider feedback.
+    returns:
+      - column: driver_id
+        description: Driver identifier.
+      - column: name
+        description: Driver name.
+      - column: city
+        description: Driver's home city.
+      - column: completed_trips
+        description: Count of trips with status = 'completed'.
+      - column: total_earnings
+        description: Sum of fare across completed trips.
+      - column: avg_rider_rating
+        description: Average rider rating (from_rider = true) on completed trips rounded to 2 decimals (NULL if unrated).
+    rules:
+      - Exclude cancelled trips.
+      - A trip can have both rider-to-driver (from_rider = true) and driver-to-rider (from_rider = false) ratings; filter from_rider = true without double-counting fare.
+      - Keep drivers who have completed trips even when they have no rider ratings yet (avg_rider_rating = NULL).
+      - Sort by city ascending, total_earnings descending, driver_id ascending.
+
+tables: [drivers, trips, ratings]
+
+data:
+  drivers:
+    columns: [[driver_id, INTEGER], [name, VARCHAR], [vehicle_type, VARCHAR], [city, VARCHAR]]
+    rows:
+      - [1, Minh, Sedan, Hanoi]
+      - [2, Nam, Bike, Hanoi]
+      - [3, Linh, SUV, HCMC]
+      - [4, Khoa, Sedan, HCMC]
+  trips:
+    columns: [[trip_id, INTEGER], [rider_id, INTEGER], [driver_id, INTEGER], [pickup_location_id, INTEGER], [dropoff_location_id, INTEGER], [fare, INTEGER], [distance_km, DOUBLE], [status, VARCHAR]]
+    rows:
+      - [101, 50, 1, 1, 2, 120, 8.5, completed]
+      - [102, 51, 1, 2, 3, 180, 12.0, completed]
+      - [103, 52, 1, 1, 3, 90, 6.0, cancelled]
+      - [104, 53, 2, 1, 2, 60, 4.2, completed]
+      - [105, 54, 3, 4, 5, 250, 15.5, completed]
+      - [106, 55, 4, 4, 5, 110, 7.0, cancelled]
+  ratings:
+    columns: [[rating_id, INTEGER], [trip_id, INTEGER], [from_rider, BOOLEAN], [score, INTEGER]]
+    rows:
+      - [1, 101, true, 5]
+      - [2, 101, false, 4]
+      - [3, 102, true, 4]
+      - [4, 104, false, 5]
+      - [5, 105, true, 5]
+
+solution: |
+  WITH trip_stats AS (
+    SELECT
+      t.driver_id,
+      COUNT(t.trip_id) AS completed_trips,
+      SUM(t.fare) AS total_earnings
+    FROM trips AS t
+    WHERE t.status = 'completed'
+    GROUP BY t.driver_id
+  ),
+  rider_ratings AS (
+    SELECT
+      t.driver_id,
+      ROUND(AVG(r.score * 1.0), 2) AS avg_rider_rating
+    FROM trips AS t
+    JOIN ratings AS r ON t.trip_id = r.trip_id
+    WHERE t.status = 'completed'
+      AND r.from_rider = true
+    GROUP BY t.driver_id
+  )
+  SELECT
+    d.driver_id,
+    d.name,
+    d.city,
+    ts.completed_trips,
+    ts.total_earnings,
+    rr.avg_rider_rating
+  FROM trip_stats AS ts
+  JOIN drivers AS d ON ts.driver_id = d.driver_id
+  LEFT JOIN rider_ratings AS rr ON ts.driver_id = rr.driver_id
+  ORDER BY d.city ASC, ts.total_earnings DESC, d.driver_id ASC
+
+ordered: true
+
+tests:
+  - name: driver with multiple completed trips and no ratings
+    data:
+      drivers:
+        columns: [[driver_id, INTEGER], [name, VARCHAR], [vehicle_type, VARCHAR], [city, VARCHAR]]
+        rows:
+          - [1, Minh, Sedan, Hanoi]
+      trips:
+        columns: [[trip_id, INTEGER], [rider_id, INTEGER], [driver_id, INTEGER], [pickup_location_id, INTEGER], [dropoff_location_id, INTEGER], [fare, INTEGER], [distance_km, DOUBLE], [status, VARCHAR]]
+        rows:
+          - [101, 50, 1, 1, 2, 100, 5.0, completed]
+          - [102, 51, 1, 1, 2, 150, 8.0, completed]
+      ratings:
+        columns: [[rating_id, INTEGER], [trip_id, INTEGER], [from_rider, BOOLEAN], [score, INTEGER]]
+        rows: []
+
+hints:
+  vi:
+    - Tách việc cộng tổng chuyến/doanh thu (trips) và tính điểm đánh giá từ hành khách (ratings WHERE from_rider = true) thành 2 CTE để không bao giờ nhân đôi fare.
+    - Dùng LEFT JOIN từ trip_stats sang rider_ratings để giữ tài xế chưa có đánh giá (ví dụ Nam chỉ có đánh giá chiều ngược lại from_rider = false).
+  en:
+    - Aggregate trip earnings and rider ratings in separate CTEs so multiple ratings per trip never duplicate fare.
+    - LEFT JOIN rider_ratings onto trip_stats so drivers without rider ratings remain in the output with NULL.
+
+explanation:
+  vi:
+    - Chuyến 101 có 2 dòng rating (from_rider = true và false); nếu join trực tiếp trước khi SUM(fare) sẽ làm doanh thu của tài xế Minh tăng sai.
+    - Tài xế Nam có chuyến 104 hoàn thành nhưng chỉ có đánh giá from_rider = false, nên avg_rider_rating là NULL; tài xế Khoa chỉ có chuyến cancelled nên không xuất hiện.
+  en:
+    - Trip 101 has two ratings (both directions); aggregating trips and rider ratings separately prevents fare fanout.
+    - Driver Nam completed trip 104 with only a driver-to-rider rating, yielding NULL avg_rider_rating; Khoa has only a cancelled trip and is excluded.
+
+starter: |
+  SELECT *
+  FROM trips;
