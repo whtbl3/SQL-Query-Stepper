@@ -1,13 +1,15 @@
 import { type CSSProperties, type ReactNode, useEffect, useRef, useState } from "react";
 import { ReadOnlyCodeEditor } from "../../ReadOnlyCodeEditor";
+import { SampleRowsTable } from "../../content/ResultComparison";
 import { useContentLang } from "../../content/lang";
-import { EmbeddedModelingWorkspace } from "../ModelingExercise";
+import "../../content/practice-editor.css";
 import { PageActions } from "../PageActions";
 import { EmbeddedInterviewProblem } from "../interviews/InterviewPage";
 import { hrefOf } from "../router";
 import { LEVEL_CLASS } from "../system/Notes";
 import "../system/system.css";
 import { useUnifiedProgress } from "../unifiedProgress";
+import { ScenarioModelingStage } from "./ScenarioModelingStage";
 import {
   type ScenarioStageId,
   consumeScenarioStage,
@@ -16,9 +18,9 @@ import {
 import { END_TO_END_SCENARIOS, type EndToEndScenario, type SampleTable } from "./scenariosData";
 import "./scenarios.css";
 
-const PREFLIGHT_STORAGE_KEY = "chalkline.scenarioPreflight";
 const DEFENSE_STORAGE_KEY = "chalkline.scenarioDefense";
 const BRIEF_SHARE_STORAGE_KEY = "chalkline.scenarioBriefShare";
+const GUIDE_SEEN_KEY = "chalkline.scenarioGuideSeen";
 
 function readBriefShare(): number {
   try {
@@ -48,11 +50,27 @@ function writeJsonMap<T>(key: string, value: Record<string, T>): void {
   }
 }
 
-const SQL_STATEMENT =
-  /\b(SELECT|MERGE\s+INTO|INSERT\s+INTO|UPDATE|DELETE\s+FROM|CREATE|WITH|GROUP\s+BY|ORDER\s+BY|PARTITION\s+BY|COUNT\(|SUM\()\b/i;
+function hasSeenGuide(): boolean {
+  try {
+    return localStorage.getItem(GUIDE_SEEN_KEY) === "v1";
+  } catch {
+    return false;
+  }
+}
 
-/** Renders backticked prose cleanly: multi-word SQL statements open in a read-only CodeMirror
- *  editor, while short column/status/command identifiers render as crisp inline code spans. */
+function markGuideSeen(): void {
+  try {
+    localStorage.setItem(GUIDE_SEEN_KEY, "v1");
+  } catch {
+    // Ignore storage errors.
+  }
+}
+
+/** Only standalone full SQL statements open in a block CodeMirror editor; inline expressions
+ *  like `COUNT(DISTINCT order_id)` always stay inline monospace spans. */
+const SQL_STATEMENT =
+  /^\s*(SELECT|WITH|MERGE\s+INTO|INSERT\s+INTO|UPDATE|DELETE\s+FROM|CREATE\s+(TABLE|VIEW|INDEX))\b/i;
+
 function ScenarioRich({ text }: { text: string }) {
   const parts: ReactNode[] = [];
   const pattern = /`([^`]+)`/g;
@@ -60,7 +78,7 @@ function ScenarioRich({ text }: { text: string }) {
   for (let m = pattern.exec(text); m; m = pattern.exec(text)) {
     if (m.index > last) parts.push(text.slice(last, m.index));
     const snippet = m[1];
-    if (snippet.length >= 20 && SQL_STATEMENT.test(snippet)) {
+    if (snippet.trim().length >= 32 && SQL_STATEMENT.test(snippet)) {
       parts.push(
         <ReadOnlyCodeEditor key={m.index} code={snippet} language="sql" autoFormat compact />,
       );
@@ -75,56 +93,6 @@ function ScenarioRich({ text }: { text: string }) {
   }
   if (last < text.length) parts.push(text.slice(last));
   return <>{parts}</>;
-}
-
-/** Clean Midnight sample table (replaces mismatched SampleRowsTable with zero duplicate headers). */
-function ScenarioDataTable({
-  columns,
-  rows,
-}: {
-  columns: string[];
-  rows: SampleTable["rows"];
-}) {
-  const numericCols = columns.map(
-    (_, idx) =>
-      rows.length > 0 && rows.every((row) => row[idx] === null || typeof row[idx] === "number"),
-  );
-  return (
-    <div className="sc-table-scroll">
-      <table className="sc-data-table">
-        <thead>
-          <tr>
-            {columns.map((col, idx) => (
-              <th key={col} scope="col" className={numericCols[idx] ? "is-num" : undefined}>
-                {col}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((row, rIdx) => (
-            // biome-ignore lint/suspicious/noArrayIndexKey: static sample rows
-            <tr key={rIdx}>
-              {row.map((cell, cIdx) => {
-                const isNull = cell === null;
-                return (
-                  <td
-                    key={columns[cIdx]}
-                    className={
-                      `${numericCols[cIdx] ? "is-num" : ""}${isNull ? " is-null" : ""}`.trim() ||
-                      undefined
-                    }
-                  >
-                    {isNull ? "NULL" : String(cell)}
-                  </td>
-                );
-              })}
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  );
 }
 
 function SourceTablesAccordion({
@@ -147,9 +115,165 @@ function SourceTablesAccordion({
             </span>
           </summary>
           <p className="sc-table-role">{t.role[lang]}</p>
-          <ScenarioDataTable columns={t.columns} rows={t.rows} />
+          <SampleRowsTable title={t.name} columns={t.columns} rows={t.rows} />
         </details>
       ))}
+    </div>
+  );
+}
+
+function BeforeYouStartModal({
+  lang,
+  onClose,
+}: {
+  lang: "vi" | "en";
+  onClose: () => void;
+}) {
+  const [step, setStep] = useState<0 | 1>(0);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onClose]);
+
+  const finish = () => {
+    markGuideSeen();
+    onClose();
+  };
+
+  return (
+    <div
+      className="sc-modal-backdrop"
+      role="presentation"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) finish();
+      }}
+      onKeyDown={(e) => {
+        if (e.key === "Escape") finish();
+      }}
+    >
+      <dialog open className="sc-modal" aria-labelledby="sc-guide-title">
+        <header className="sc-modal-head">
+          <p className="sc-modal-kicker">BEFORE YOU START · {step + 1} / 2</p>
+          <h2 id="sc-guide-title">
+            {step === 0
+              ? lang === "vi"
+                ? "4 quyết định cốt lõi từ OLTP → Dashboard"
+                : "The 4 core decisions from OLTP to Dashboard"
+              : lang === "vi"
+                ? "Cách hệ thống chấm bài bằng dữ liệu thật"
+                : "How your decisions are checked on real data"}
+          </h2>
+        </header>
+
+        {step === 0 ? (
+          <ul className="sc-modal-list">
+            <li>
+              <strong>1. System Design</strong>
+              <span>
+                {lang === "vi"
+                  ? "Chốt 4 lớp pipeline: Ingestion/CDC → Partitioning & Skew → Idempotent MERGE/Late Data → Cổng kiểm định WAP."
+                  : "Lock 4 pipeline layers: Ingestion/CDC → Partitioning & Skew → Idempotent MERGE/Late Data → WAP quality gate."}
+              </span>
+            </li>
+            <li>
+              <strong>2. Data Modeling & Công thức Fact</strong>
+              <span>
+                {lang === "vi"
+                  ? "Tự chốt Business Process, kiểm tra Grain trên dòng thật, gắn Dim + SCD2 và tự viết công thức SQL cho từng Measure trên Fact."
+                  : "Declare Business Process, check Grain on real rows, map Dimensions + SCD2, and write real SQL formulas for each Fact measure."}
+              </span>
+            </li>
+            <li>
+              <strong>3. SQL / PySpark</strong>
+              <span>
+                {lang === "vi"
+                  ? "Truy vấn trực tiếp trên mô hình phân tích ngay trong IDE cùng dữ liệu nguồn xuyên suốt."
+                  : "Write analytical SQL/PySpark inside the inline IDE against the exact warehouse schema."}
+              </span>
+            </li>
+            <li>
+              <strong>4. Phản biện Production</strong>
+              <span>
+                {lang === "vi"
+                  ? "Đối mặt 3 tình huống sau 6 tháng Go-Live: nghẽn quy mô 10×, đổi nghiệp vụ và bắt bệnh sai số liệu ngầm từ bảng diff."
+                  : "Handle 3 post-launch curveballs: 10× scale bottleneck, schema evolution, and diagnosing a real OLTP-vs-BI diff."}
+              </span>
+            </li>
+          </ul>
+        ) : (
+          <div className="sc-modal-body">
+            <p className="sc-modal-lead">
+              {lang === "vi"
+                ? "Không chấm kiểu thuộc lòng đáp án cứng. Ở Chặng 2 (Data Modeling), mô hình và công thức của bạn được chạy thử trực tiếp trên dữ liệu mẫu OLTP và bản đột biến Time-2:"
+                : "There is no rote answer key. In Stage 2, your schema and SQL formulas are executed live against the raw OLTP export plus a Time-2 mutation snapshot:"}
+            </p>
+            <ul className="sc-modal-list is-compact">
+              <li>
+                <strong>Grain</strong>
+                <span>
+                  {lang === "vi"
+                    ? "Đếm dòng thật đối chiếu với dữ liệu gốc — phát hiện ngay dòng bị gộp thiếu hoặc nhân đôi."
+                    : "Counts real rows vs the export — surfacing colliding or duplicated rows immediately."}
+                </span>
+              </li>
+              <li>
+                <strong>Keys &amp; Joins</strong>
+                <span>
+                  {lang === "vi"
+                    ? "Đảm bảo Surrogate Key SCD2 chuẩn và nối 1:1 sạch, không NULL thưa hay fanout M:N."
+                    : "Checks SCD2 surrogate keys, sparse-NULL traps, and 1:1 FK join safety."}
+                </span>
+              </li>
+              <li>
+                <strong>Formulas</strong>
+                <span>
+                  {lang === "vi"
+                    ? "Chạy công thức Fact của bạn từng dòng để bắt lỗi lấy `list_price`, quên lọc `refunded`, `ELSE 0` hoặc cộng lặp `shipping_fee`."
+                    : "Evaluates your formula row-by-row to catch `list_price`, unfiltered refunds, `ELSE 0`, and `shipping_fee` double-counting."}
+                </span>
+              </li>
+              <li>
+                <strong>History (Time-2)</strong>
+                <span>
+                  {lang === "vi"
+                    ? "Giả lập Master Data đổi giá/danh mục tháng sau để kiểm chứng báo cáo tháng cũ đứng yên."
+                    : "Simulates next-month price/category mutations to prove closed historical reports never drift."}
+                </span>
+              </li>
+            </ul>
+          </div>
+        )}
+
+        <footer className="sc-modal-foot">
+          <button type="button" className="btn btn-quiet btn-small" onClick={finish}>
+            {lang === "vi" ? "Bỏ qua" : "Skip"}
+          </button>
+          <div className="sc-work-foot-end">
+            {step === 1 && (
+              <button type="button" className="btn btn-small" onClick={() => setStep(0)}>
+                ← {lang === "vi" ? "Quay lại" : "Back"}
+              </button>
+            )}
+            {step === 0 ? (
+              <button
+                type="button"
+                className="btn btn-primary btn-small"
+                onClick={() => setStep(1)}
+              >
+                {lang === "vi" ? "Cách chấm bài →" : "How checks work →"}
+              </button>
+            ) : (
+              <button type="button" className="btn btn-primary btn-small" onClick={finish}>
+                {lang === "vi" ? "Bắt đầu làm bài" : "Start Scenario"}
+              </button>
+            )}
+          </div>
+        </footer>
+      </dialog>
     </div>
   );
 }
@@ -212,8 +336,8 @@ export default function ScenariosPage({ scenarioId }: { scenarioId?: string }) {
           <h1>End-to-End Scenarios</h1>
           <p className="sc-lead">
             {lang === "vi"
-              ? "Luyện trọn vòng phỏng vấn từ dữ liệu nguồn OLTP / Master Data qua 4 chặng liền mạch ngay trên 1 màn hình: System Design, Schema Canvas, SQL/PySpark và Phản biện."
-              : "Practice a full interview loop across 4 inline stages in one workbench: System Design, live Schema Canvas, live SQL/PySpark IDE, and auto-graded Production Defense."}
+              ? "Luyện trọn vòng phỏng vấn từ dữ liệu nguồn OLTP / Master Data qua 4 chặng liền mạch trên 1 màn hình: 4 quyết định System Design, Modeling kiểm thử dữ liệu thật (kèm công thức Fact), SQL/PySpark và Phản biện sự cố."
+              : "Practice a full interview loop across 4 inline stages in one workbench: 4 pipeline decisions, live-data Grain/SCD/Formula modeling, inline SQL/PySpark IDE, and post-go-live Defense."}
           </p>
         </div>
         <PageActions />
@@ -288,7 +412,7 @@ export default function ScenariosPage({ scenarioId }: { scenarioId?: string }) {
 
 const STAGE_ORDER: ScenarioStageId[] = ["design", "modeling", "coding", "qa"];
 
-/** Full-viewport 100dvh 4-stage inline IDE workbench — zero spoiler stack, zero redirects. */
+/** Full-viewport 100dvh 4-stage inline IDE workbench. */
 function ScenarioWorkspace({
   scenario,
   isDone,
@@ -302,6 +426,7 @@ function ScenarioWorkspace({
   const [stage, setStage] = useState<ScenarioStageId>(
     () => consumeScenarioStage(scenario.id) ?? "design",
   );
+  const [guideOpen, setGuideOpen] = useState<boolean>(() => !hasSeenGuide());
   const splitRef = useRef<HTMLDivElement>(null);
   const [briefShare, setBriefShare] = useState<number>(readBriefShare);
   const resizeBrief = (value: number) => {
@@ -314,23 +439,18 @@ function ScenarioWorkspace({
     }
   };
 
-  // Stage 1: System Design
+  // Stage 1: System Design (4 sequential decisions)
   const [designAt, setDesignAt] = useState(0);
   const [designAnswers, setDesignAnswers] = useState<(number | null)[]>(() =>
     scenario.designDecisions.map(() => null),
   );
   const [designGraded, setDesignGraded] = useState(false);
 
-  // Stage 2: Kimball Pre-Flight Check (inside embedded Modeling brief)
-  const [preflightPicks, setPreflightPicks] = useState<Record<string, number>>(() =>
-    readJsonMap<number>(PREFLIGHT_STORAGE_KEY),
-  );
-
   // Stage 3: Active embedded SQL/PySpark problem
   const [activeQueryIdx, setActiveQueryIdx] = useState(0);
   const [showCodingContext, setShowCodingContext] = useState(false);
 
-  // Stage 4: Auto-graded multi-select Bar-Raiser Defense
+  // Stage 4: Auto-graded multi-select Bar-Raiser Production Defense
   const [qaAt, setQaAt] = useState(0);
   const [defensePicks, setDefensePicks] = useState<Record<string, number[]>>(() =>
     readJsonMap<number[]>(DEFENSE_STORAGE_KEY),
@@ -387,18 +507,6 @@ function ScenarioWorkspace({
     setDesignAt(0);
   };
 
-  // Stage 2 Pre-Flight handler
-  const pickPreflight = (qid: string, idx: number) => {
-    setPreflightPicks((prev) => {
-      const next = { ...prev, [qid]: idx };
-      writeJsonMap(PREFLIGHT_STORAGE_KEY, next);
-      return next;
-    });
-  };
-  const preflightDoneCount = scenario.modeling.preflight.filter(
-    (q) => preflightPicks[q.id] === q.correct,
-  ).length;
-
   // Stage 3 active problem
   const safeQueryIdx = Math.min(activeQueryIdx, Math.max(0, scenario.queries.length - 1));
   const activeQuery = scenario.queries[safeQueryIdx];
@@ -440,77 +548,11 @@ function ScenarioWorkspace({
     });
   };
 
-  const stage2ExtraBrief = (
-    <div className="sc-stage2-brief-top">
-      <section className="sc-preflight" aria-label="Kimball Pre-Flight Check">
-        <div className="sc-preflight-head">
-          <strong>
-            {lang === "vi" ? "Pre-Flight Check: Chốt tư duy trước khi vẽ" : "Pre-Flight Check"}
-          </strong>
-          <span>
-            {preflightDoneCount}/{scenario.modeling.preflight.length}{" "}
-            {lang === "vi" ? "chuẩn" : "passed"}
-          </span>
-        </div>
-        {scenario.modeling.preflight.map((q) => {
-          const picked = preflightPicks[q.id];
-          const answered = picked !== undefined;
-          const correct = picked === q.correct;
-          return (
-            <div key={q.id} className="sc-pf-card">
-              <p className="sc-pf-label">{q.label[lang]}</p>
-              <p className="sc-pf-prompt">
-                <ScenarioRich text={q.prompt[lang]} />
-              </p>
-              <div className="sc-pf-opts">
-                {q.options.map((opt, optIdx) => {
-                  const isPicked = picked === optIdx;
-                  const isRight = optIdx === q.correct;
-                  const cls = isPicked
-                    ? isRight
-                      ? "is-ok"
-                      : "is-bad"
-                    : answered && isRight
-                      ? "is-hint"
-                      : "";
-                  return (
-                    <button
-                      key={opt.text.en}
-                      type="button"
-                      className={`sc-pf-opt ${cls}`.trim()}
-                      aria-pressed={isPicked}
-                      onClick={() => pickPreflight(q.id, optIdx)}
-                    >
-                      <ScenarioRich text={opt.text[lang]} />
-                    </button>
-                  );
-                })}
-              </div>
-              {answered && (
-                <p className={`sc-pf-why ${correct ? "is-ok" : "is-bad"}`}>
-                  <strong>{correct ? "✓ " : "✕ "}</strong>
-                  <ScenarioRich text={q.options[picked].why[lang]} />
-                </p>
-              )}
-            </div>
-          );
-        })}
-      </section>
-
-      <details className="sc-preflight-sources">
-        <summary>
-          {lang === "vi"
-            ? `Xem ${scenario.sourceTables.length} bảng OLTP / Master nguồn`
-            : `Inspect ${scenario.sourceTables.length} raw OLTP / Master tables`}
-        </summary>
-        <SourceTablesAccordion tables={scenario.sourceTables} lang={lang} />
-      </details>
-    </div>
-  );
-
   return (
     <main className="ui sc-wb">
-      {/* Row 1: Compact 46px Header (zero spoiler stack tags) */}
+      {guideOpen && <BeforeYouStartModal lang={lang} onClose={() => setGuideOpen(false)} />}
+
+      {/* Row 1: Compact 46px Header */}
       <header className="sc-wb-top">
         <div className="sc-wb-top-start">
           <PageActions placement="toolbar" />
@@ -522,6 +564,9 @@ function ScenarioWorkspace({
           <h1 id="sc-ws-title">{scenario.title[lang]}</h1>
         </div>
         <div className="sc-wb-top-end">
+          <button type="button" className="sc-guide-btn" onClick={() => setGuideOpen(true)}>
+            {lang === "vi" ? "? Hướng dẫn" : "? Guide"}
+          </button>
           <div className="sc-sla-chips">
             {scenario.requirement.metrics.map((m) => (
               <span key={m.value} title={m.label[lang]}>
@@ -591,7 +636,7 @@ function ScenarioWorkspace({
         </div>
       </nav>
 
-      {/* Main Stage Body (100% remaining viewport height) */}
+      {/* Main Stage Body */}
       <div className="sc-wb-main">
         {stage === "design" && (
           <div
@@ -730,7 +775,7 @@ function ScenarioWorkspace({
                     const picked = designAnswers[designAt] === optIdx;
                     const isRight = optIdx === currentDecision.correct;
                     return (
-                      <li key={opt.en}>
+                      <li key={opt.text.en}>
                         <button
                           type="button"
                           className={`sys-option${picked ? " is-picked" : ""}${designGraded ? (isRight ? " is-answer" : picked ? " is-miss" : "") : ""}`}
@@ -744,7 +789,7 @@ function ScenarioWorkspace({
                         >
                           <span className="sys-cw-mark" aria-hidden="true" />
                           <span className="sys-option-text">
-                            <ScenarioRich text={opt[lang]} />
+                            <ScenarioRich text={opt.text[lang]} />
                           </span>
                         </button>
                         {designGraded && (picked || isRight) && (
@@ -755,13 +800,7 @@ function ScenarioWorkspace({
                               </span>
                             )}
                             <p>
-                              {isRight ? (
-                                <ScenarioRich text={currentDecision.explanation[lang]} />
-                              ) : lang === "vi" ? (
-                                "Phương án này không đáp ứng đúng SLA hoặc tính idempotent của bài toán."
-                              ) : (
-                                "This option does not satisfy the scenario's SLA or idempotency constraints."
-                              )}
+                              <ScenarioRich text={opt.why[lang]} />
                             </p>
                           </div>
                         )}
@@ -842,15 +881,18 @@ function ScenarioWorkspace({
           </div>
         )}
 
-        {/* Stage 2: Inline interactive Schema Canvas + Pre-Flight Check (ZERO redirect!) */}
+        {/* Stage 2: 4-step live-data Kimball Canvas + Formula Engine */}
         {stage === "modeling" && (
-          <EmbeddedModelingWorkspace
-            slug={scenario.modeling.slug}
-            extraBriefTop={stage2ExtraBrief}
+          <ScenarioModelingStage
+            scenario={scenario}
+            lang={lang}
+            passedAlready={isDone("modeling", scenario.modeling.slug)}
+            onPass={() => mark("modeling", scenario.modeling.slug)}
+            onNextStage={() => setStage("coding")}
           />
         )}
 
-        {/* Stage 3: Inline SQL / PySpark / pandas / DuckDB IDE (ZERO redirect!) */}
+        {/* Stage 3: Inline SQL / PySpark / pandas / DuckDB IDE */}
         {stage === "coding" && (
           <div className="sc-coding-stage">
             <div className="sc-query-tabs">
@@ -901,7 +943,7 @@ function ScenarioWorkspace({
           </div>
         )}
 
-        {/* Stage 4: Auto-Graded Multi-Select Bar-Raiser Production Defense */}
+        {/* Stage 4: Post-Go-Live Bar-Raiser Defense with Evidence & Side-by-Side Diffs */}
         {stage === "qa" && (
           <div
             className="sc-split-pane"
@@ -1007,6 +1049,44 @@ function ScenarioWorkspace({
                 <p className="sys-cw-question">
                   <ScenarioRich text={currentQa.question[lang]} />
                 </p>
+
+                {currentQa.evidence && (
+                  <div className="sc-evidence-box">
+                    <p className="sc-evidence-kicker">{currentQa.evidence.kicker[lang]}</p>
+                    {currentQa.evidence.metrics && (
+                      <dl className="sc-evidence-metrics">
+                        {currentQa.evidence.metrics.map((m) => (
+                          <div key={m.value}>
+                            <dt>{m.label[lang]}</dt>
+                            <dd>{m.value}</dd>
+                          </div>
+                        ))}
+                      </dl>
+                    )}
+                    {currentQa.evidence.sqlSnippet && (
+                      <div className="sc-evidence-sql">
+                        <ReadOnlyCodeEditor code={currentQa.evidence.sqlSnippet} language="sql" />
+                      </div>
+                    )}
+                    {currentQa.evidence.tables && currentQa.evidence.tables.length > 0 && (
+                      <div className="sc-evidence-tables">
+                        {currentQa.evidence.tables.map((tbl) => (
+                          <div key={tbl.name} className="sc-evidence-tbl-card sc-sample-item">
+                            <div className="sc-evidence-tbl-head">
+                              <code>{tbl.name}</code>
+                              <span>{tbl.role[lang]}</span>
+                            </div>
+                            <SampleRowsTable
+                              title={tbl.name}
+                              columns={tbl.columns}
+                              rows={tbl.rows}
+                            />
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                )}
 
                 <ul className="sc-defense-list">
                   {currentQa.defenseOptions.map((opt, optIdx) => {

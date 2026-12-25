@@ -951,3 +951,809 @@
     transition: none !important;
   }
 }
+
+/* ============================================================================
+ * Unified SampleRowsTable Scoping (100% SQL Practice parity across Stages 1–4)
+ * ============================================================================ */
+.sc-sample-item {
+  min-width: 0;
+}
+.sc-sample-item .exercise-expected {
+  margin: 0;
+  border-top: 1px solid var(--color-line);
+}
+:root .sc-sample-item .exercise-expected .comparison-pane {
+  border: 0;
+  border-radius: 0;
+  background: var(--color-bg);
+}
+.sc-sample-item .comparison-pane .result-head {
+  display: none;
+}
+.sc-sample-item .exercise-expected .result-scroll {
+  max-height: 18rem;
+  overflow: auto;
+}
+.sc-diag-table {
+  margin-top: 8px;
+  border: 1px solid var(--color-line);
+  border-radius: 6px;
+  overflow: hidden;
+  background: var(--color-bg);
+}
+.sc-diag-table .exercise-expected {
+  border-top: 0;
+}
+
+/* Keep trailing CodeMirror SQL snippet inside Stage 1 options neatly stacked */
+.sys-option-text .cm-readonly-wrap,
+.sys-option-text .code-block-read {
+  display: block;
+  margin-top: 8px;
+}
+
+/* ============================================================================
+ * Header Guide Button & 2-Step "Before You Start" Modal
+ * ============================================================================ */
+.ui .sc-guide-btn {
+  display: inline-flex;
+  align-items: center;
+  height: 26px;
+  padding: 0 9px;
+  border: 1px solid var(--color-line-2);
+  border-radius: 5px;
+  background: var(--color-surface);
+  color: var(--color-text-2);
+  font: 500 11.5px / 1 var(--font-body);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: border-color 140ms var(--ease-out, ease-out), color 140ms var(--ease-out, ease-out);
+}
+.ui .sc-guide-btn:hover {
+  border-color: var(--color-accent);
+  color: var(--color-text);
+}
+.sc-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: rgba(5, 8, 15, 0.72);
+  backdrop-filter: blur(4px);
+}
+.sc-modal {
+  width: min(560px, 100%);
+  border: 1px solid var(--color-line-2);
+  border-radius: 10px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
+  overflow: hidden;
+}
+.sc-modal-head {
+  padding: 20px 22px 12px;
+  border-bottom: 1px solid var(--color-line);
+}
+.sc-modal-kicker {
+  margin: 0 0 6px;
+  color: var(--color-accent);
+  font: 600 10.5px / 1.2 var(--font-code, monospace);
+  letter-spacing: 0.08em;
+}
+.sc-modal-head h2 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+.sc-modal-body {
+  padding: 16px 22px 6px;
+}
+.sc-modal-lead {
+  margin: 0 0 12px;
+  color: var(--color-text-2);
+  font-size: 13.5px;
+  line-height: 1.55;
+}
+.sc-modal-list {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 16px 22px;
+  list-style: none;
+}
+.sc-modal-body .sc-modal-list {
+  padding: 0 0 14px;
+}
+.sc-modal-list li {
+  display: grid;
+  gap: 3px;
+  padding: 10px 12px;
+  border: 1px solid var(--color-line);
+  border-radius: 6px;
+  background: var(--color-bg);
+}
+.sc-modal-list li strong {
+  color: var(--color-text);
+  font-size: 13px;
+}
+.sc-modal-list li span {
+  color: var(--color-text-2);
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+.sc-modal-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 22px;
+  border-top: 1px solid var(--color-line);
+  background: var(--color-bg);
+}
+
+/* ============================================================================
+ * Stage 2: 4-Step Live-Data Modeling Workbench
+ * ============================================================================ */
+.sc-mod-steps-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: -6px;
+}
+.sc-mod-steps-head h4 {
+  margin: 0;
+  color: var(--color-faint);
+  font: 600 10.5px / 1.3 var(--font-code, monospace);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.sc-mod-util {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.ui .sc-link-btn {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-muted);
+  font: 500 11.5px / 1.2 var(--font-body);
+  cursor: pointer;
+}
+.ui .sc-link-btn:hover {
+  color: var(--color-accent);
+}
+.ui .sc-link-btn.is-danger:hover {
+  color: var(--color-error, #fb7185);
+}
+.sc-mod-stepper {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ui .sc-mod-step-btn {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--color-text-2);
+  font: 500 12.5px / 1.2 var(--font-body);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 140ms var(--ease-out, ease-out), border-color 140ms
+    var(--ease-out, ease-out), color 140ms var(--ease-out, ease-out);
+}
+.ui .sc-mod-step-btn:hover {
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+.ui .sc-mod-step-btn.is-active {
+  border-color: var(--color-accent);
+  background: var(--color-accent-soft);
+  color: var(--color-text);
+  font-weight: 600;
+}
+.sc-mod-step-dot {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 19px;
+  height: 19px;
+  border: 1px solid var(--color-line-2);
+  border-radius: 50%;
+  font: 600 10.5px / 1 var(--font-code, monospace);
+  color: var(--color-muted);
+}
+.sc-mod-step-btn.is-active .sc-mod-step-dot {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+.sc-mod-step-btn.is-done .sc-mod-step-dot {
+  border-color: color-mix(in srgb, var(--color-success, #34d399) 60%, transparent);
+  background: var(--color-success-soft, rgba(52, 211, 153, 0.14));
+  color: var(--color-success, #34d399);
+}
+
+.sc-must-answer {
+  display: grid;
+  gap: 8px;
+  padding: 11px 12px;
+  border: 1px solid var(--color-line);
+  border-radius: 6px;
+  background: var(--color-surface);
+}
+.sc-must-answer h4 {
+  margin: 0;
+  color: var(--color-faint);
+  font: 600 10.5px / 1.2 var(--font-code, monospace);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.sc-must-answer ul {
+  display: grid;
+  gap: 7px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sc-must-answer li {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  color: var(--color-text-2);
+  font-size: 12px;
+  line-height: 1.45;
+}
+.sc-must-answer li.is-ok {
+  color: var(--color-text);
+}
+.sc-ma-mark {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  min-width: 22px;
+  height: 18px;
+  margin-top: 1px;
+  padding: 0 4px;
+  border: 1px solid var(--color-line-2);
+  border-radius: 4px;
+  color: var(--color-muted);
+  font: 600 10px / 1 var(--font-code, monospace);
+}
+.sc-must-answer li.is-ok .sc-ma-mark {
+  border-color: color-mix(in srgb, var(--color-success, #34d399) 55%, transparent);
+  background: var(--color-success-soft, rgba(52, 211, 153, 0.14));
+  color: var(--color-success, #34d399);
+}
+
+.sc-mod-work {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  background: var(--color-surface);
+}
+.sc-mod-canvas-wrap {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  height: 280px;
+  border-bottom: 1px solid var(--color-line);
+  background: var(--color-bg);
+}
+.sc-mod-canvas-wrap.is-collapsed {
+  height: auto;
+}
+.sc-mod-canvas-bar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  height: 36px;
+  padding: 0 16px;
+  border-bottom: 1px solid var(--color-line);
+  background: var(--color-surface);
+}
+.sc-mod-canvas-wrap.is-collapsed .sc-mod-canvas-bar {
+  border-bottom: 0;
+}
+.sc-mod-canvas-tabs {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.sc-mod-canvas-tabs button {
+  position: relative;
+  height: 36px;
+  padding: 0 2px;
+  border: 0;
+  background: transparent;
+  color: var(--color-muted);
+  font: 500 12px / 1 var(--font-code, monospace);
+  cursor: pointer;
+}
+.sc-mod-canvas-tabs button[aria-selected="true"] {
+  color: var(--color-text);
+}
+.sc-mod-canvas-tabs button[aria-selected="true"]::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 2px;
+  background: var(--color-accent);
+}
+.sc-mod-canvas-body {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow: hidden;
+}
+.sc-mod-ddl-scroll {
+  height: 100%;
+  padding: 12px 16px;
+  overflow: auto;
+}
+
+.sc-mod-panel {
+  display: grid;
+  gap: 14px;
+  max-width: 820px;
+}
+.sc-mod-title {
+  margin: -6px 0 0;
+  font-size: 16.5px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--color-text);
+}
+.sc-field-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 12.5px;
+  color: var(--color-text-2);
+}
+.sc-text-input {
+  min-width: 220px;
+  height: 34px;
+  padding: 0 10px;
+  border: 1px solid var(--color-line-2);
+  border-radius: 6px;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font: 500 13px / 1 var(--font-code, monospace);
+}
+.sc-text-input.is-compact {
+  min-width: 160px;
+  height: 28px;
+  font-size: 12px;
+}
+.sc-text-input:focus {
+  outline: none;
+  border-color: var(--color-accent);
+}
+.sc-sub-label {
+  margin: 0 0 6px;
+  color: var(--color-muted);
+  font-size: 12.5px;
+}
+.sc-grain-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.ui .sc-grain-chip {
+  display: grid;
+  gap: 2px;
+  padding: 8px 11px;
+  border: 1px solid var(--color-line-2);
+  border-radius: 6px;
+  background: var(--color-bg);
+  color: var(--color-text);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 140ms var(--ease-out, ease-out), background-color 140ms
+    var(--ease-out, ease-out);
+}
+.ui .sc-grain-chip code {
+  font: 600 12px / 1.2 var(--font-code, monospace);
+}
+.ui .sc-grain-chip small {
+  color: var(--color-muted);
+  font-size: 11px;
+}
+.ui .sc-grain-chip:hover {
+  border-color: var(--color-accent);
+}
+.ui .sc-grain-chip.is-selected {
+  border-color: var(--color-accent);
+  background: var(--color-accent-soft);
+}
+.sc-check-toggle {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 10px 12px;
+  border: 1px solid var(--color-line);
+  border-radius: 6px;
+  background: var(--color-bg);
+  cursor: pointer;
+}
+.sc-check-toggle input {
+  margin-top: 3px;
+}
+.sc-check-toggle span {
+  display: grid;
+  gap: 2px;
+  font-size: 12.5px;
+}
+.sc-check-toggle small {
+  color: var(--color-muted);
+  font-size: 12px;
+}
+
+.sc-check-banner {
+  display: grid;
+  gap: 6px;
+  padding: 11px 13px;
+  border: 1px solid var(--color-line);
+  border-radius: 6px;
+  background: var(--color-bg);
+}
+.sc-check-banner.is-ok {
+  border-color: color-mix(in srgb, var(--color-success, #34d399) 50%, transparent);
+  background: var(--color-success-soft, rgba(52, 211, 153, 0.08));
+}
+.sc-check-banner.is-bad {
+  border-color: color-mix(in srgb, var(--color-error, #fb7185) 50%, transparent);
+  background: var(--color-error-soft, rgba(251, 113, 133, 0.08));
+}
+.sc-check-msg {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--color-text);
+}
+.sc-check-meta {
+  margin: 0;
+  color: var(--color-muted);
+  font: 500 11.5px / 1.2 var(--font-code, monospace);
+}
+.sc-issue-list {
+  margin: 2px 0 0;
+  padding-left: 18px;
+  color: var(--color-text-2);
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+/* Step 3 Dimension cards */
+.sc-add-dim-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+}
+.sc-add-dim-row .sc-sub-label {
+  margin: 0 4px 0 0;
+}
+.ui .sc-feed-add-btn {
+  padding: 5px 9px;
+  border: 1px dashed var(--color-line-2);
+  border-radius: 5px;
+  background: var(--color-bg);
+  color: var(--color-text-2);
+  font: 500 11.5px / 1.2 var(--font-body);
+  cursor: pointer;
+}
+.ui .sc-feed-add-btn:hover:enabled {
+  border-style: solid;
+  border-color: var(--color-accent);
+  color: var(--color-text);
+}
+.ui .sc-feed-add-btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.sc-empty-hint {
+  margin: 0;
+  padding: 16px;
+  border: 1px dashed var(--color-line);
+  border-radius: 6px;
+  color: var(--color-muted);
+  font-size: 13px;
+}
+.sc-dim-grid {
+  display: grid;
+  gap: 10px;
+}
+.sc-dim-card {
+  display: grid;
+  gap: 8px;
+  padding: 11px 12px;
+  border: 1px solid var(--color-line);
+  border-radius: 6px;
+  background: var(--color-bg);
+}
+.sc-dim-card-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.sc-dim-card-head .sc-link-btn {
+  margin-inline-start: auto;
+}
+.sc-dim-badge {
+  padding: 2px 6px;
+  border: 1px solid var(--color-line-2);
+  border-radius: 4px;
+  color: var(--color-accent);
+  font: 600 10px / 1.2 var(--font-code, monospace);
+}
+.sc-dim-desc {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 12px;
+}
+.sc-dim-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  font-size: 12px;
+  color: var(--color-text-2);
+}
+.sc-dim-controls label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.sc-dim-controls select,
+.sc-measure-head select {
+  height: 28px;
+  padding: 0 8px;
+  border: 1px solid var(--color-line-2);
+  border-radius: 5px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: 500 12px / 1 var(--font-body);
+}
+.sc-role-pill {
+  padding: 3px 7px;
+  border-radius: 4px;
+  background: var(--color-surface-2);
+  color: var(--color-accent);
+  font: 500 11px / 1.2 var(--font-code, monospace);
+}
+
+/* Step 4 Formula Builder & 6-Check Scorecard */
+.sc-measure-goals {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 10px 12px;
+  list-style: none;
+  border: 1px solid var(--color-line);
+  border-left: 2px solid var(--color-accent);
+  border-radius: 6px;
+  background: var(--color-bg);
+}
+.sc-measure-goals li {
+  display: grid;
+  gap: 2px;
+  font-size: 12.5px;
+}
+.sc-measure-goals li span {
+  color: var(--color-muted);
+  font-size: 12px;
+}
+.sc-quick-tokens {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.sc-quick-tokens small {
+  color: var(--color-faint);
+  font-size: 11.5px;
+}
+.ui .sc-token-pill {
+  padding: 3px 7px;
+  border: 1px solid var(--color-line);
+  border-radius: 4px;
+  background: var(--color-bg);
+  color: var(--color-text-2);
+  font: 500 11px / 1.2 var(--font-code, monospace);
+  cursor: pointer;
+}
+.ui .sc-token-pill:hover {
+  border-color: var(--color-accent);
+  color: var(--color-text);
+}
+.sc-measure-list {
+  display: grid;
+  gap: 9px;
+}
+.sc-measure-card {
+  display: grid;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--color-line);
+  border-radius: 6px;
+  background: var(--color-bg);
+}
+.sc-measure-card.is-focused {
+  border-color: var(--color-accent);
+}
+.sc-measure-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.sc-measure-head .sc-link-btn {
+  margin-inline-start: auto;
+}
+.sc-formula-input {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--color-line-2);
+  border-radius: 5px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: 500 12.5px / 1.5 var(--font-code, monospace);
+  resize: vertical;
+}
+.sc-formula-input:focus {
+  outline: none;
+  border-color: var(--color-accent);
+}
+.sc-model-report {
+  display: grid;
+  gap: 12px;
+  margin-top: 4px;
+}
+.sc-6check-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.sc-6check-card {
+  display: grid;
+  gap: 4px;
+  padding: 9px 10px;
+  border: 1px solid var(--color-line);
+  border-radius: 6px;
+  background: var(--color-bg);
+}
+.sc-6check-card.is-ok {
+  border-color: color-mix(in srgb, var(--color-success, #34d399) 40%, transparent);
+}
+.sc-6check-card.is-bad {
+  border-color: color-mix(in srgb, var(--color-error, #fb7185) 45%, transparent);
+}
+.sc-6check-card strong {
+  font: 600 11.5px / 1.2 var(--font-code, monospace);
+}
+.sc-6check-card.is-ok strong {
+  color: var(--color-success, #34d399);
+}
+.sc-6check-card.is-bad strong {
+  color: var(--color-error, #fb7185);
+}
+.sc-6check-card p {
+  margin: 0;
+  color: var(--color-text-2);
+  font-size: 11.5px;
+  line-height: 1.4;
+}
+.sc-answers-grid {
+  display: grid;
+  gap: 12px;
+}
+.sc-answers-grid h3 {
+  margin: 4px 0 0;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--color-text);
+}
+.sc-answer-card {
+  display: grid;
+  gap: 6px;
+}
+.sc-answer-q {
+  margin: 0;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--color-text-2);
+}
+
+/* ============================================================================
+ * Stage 4: Evidence Box (Telemetry, Buggy SQL & Side-by-Side Diff Tables)
+ * ============================================================================ */
+.sc-evidence-box {
+  display: grid;
+  gap: 12px;
+  margin-bottom: 18px;
+  padding: 13px 14px;
+  border: 1px solid var(--color-line-2);
+  border-radius: 7px;
+  background: var(--color-bg);
+}
+.sc-evidence-kicker {
+  margin: 0;
+  color: var(--color-warning, #fbbf24);
+  font: 600 10.5px / 1.2 var(--font-code, monospace);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.sc-evidence-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0;
+}
+.sc-evidence-metrics > div {
+  padding: 8px 10px;
+  border: 1px solid var(--color-line);
+  border-radius: 5px;
+  background: var(--color-surface);
+}
+.sc-evidence-metrics dt {
+  color: var(--color-muted);
+  font-size: 11px;
+}
+.sc-evidence-metrics dd {
+  margin: 3px 0 0;
+  color: var(--color-text);
+  font: 600 13px / 1.2 var(--font-code, monospace);
+}
+.sc-evidence-sql {
+  border-radius: 6px;
+  overflow: hidden;
+}
+.sc-evidence-tables {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.sc-evidence-tbl-card {
+  border: 1px solid var(--color-line);
+  border-radius: 6px;
+  background: var(--color-surface);
+  overflow: hidden;
+}
+.sc-evidence-tbl-head {
+  display: grid;
+  gap: 2px;
+  padding: 7px 10px;
+  border-bottom: 1px solid var(--color-line);
+}
+.sc-evidence-tbl-head code {
+  color: var(--color-text);
+  font: 600 11.5px / 1.2 var(--font-code, monospace);
+}
+.sc-evidence-tbl-head span {
+  color: var(--color-muted);
+  font-size: 11px;
+}
+.sc-evidence-tbl-card .exercise-expected {
+  border-top: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sc-guide-btn,
+  .sc-mod-step-btn,
+  .sc-grain-chip {
+    transition: none !important;
+  }
+}
