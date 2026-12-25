@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect, useState } from "react";
+import { type PointerEvent, type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import { useMedia } from "../theme";
 import { AccountControls } from "./AccountControls";
 import { CommandPalette } from "./CommandPalette";
@@ -8,6 +8,7 @@ import type { Route } from "./router";
 import "./app-shell.css";
 
 const COLLAPSE_KEY = "chalkline.navCollapsed";
+const HOVER_DELAY_MS = 110;
 
 function readCollapsed(): boolean {
   try {
@@ -17,6 +18,10 @@ function readCollapsed(): boolean {
   }
 }
 
+/** Unified Pin-Push & Intent-Hover Expanding Rail shell:
+ *  - Library/Overview screens: pinned 240px push sidebar by default (unpin to 56px rail with `[`).
+ *  - Workspace screens: 56px rail slot; hovering (110ms intent delay) or pressing `[` floats
+ *    the 240px panel over the left edge with zero icon shift and no dark scrim. */
 export function AppShell({
   route,
   name,
@@ -34,7 +39,6 @@ export function AppShell({
   children: ReactNode;
 }) {
   const small = useMedia("(max-width: 860px)");
-  // Workspace screens lock the sidebar column to a slim 56px icon rail so editors get maximum width.
   const practiceProblem =
     route.name === "practice" &&
     (route.area === "interviews" || route.area === "modeling" || route.area === "scenarios") &&
@@ -47,14 +51,44 @@ export function AppShell({
   const workspace = studio || practiceProblem || route.name === "sandbox" || systemDetail;
 
   const [collapsed, setCollapsed] = useState<boolean>(readCollapsed);
-  const [overlayOpen, setOverlayOpen] = useState(false);
+  const [hoverOpen, setHoverOpen] = useState(false);
+  const [keyOpen, setKeyOpen] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
+  const hoverTimer = useRef<number | null>(null);
 
-  const toggleRail = () => {
+  const clearHoverTimer = useCallback(() => {
+    if (hoverTimer.current !== null) {
+      window.clearTimeout(hoverTimer.current);
+      hoverTimer.current = null;
+    }
+  }, []);
+
+  const collapseFloating = useCallback(() => {
+    clearHoverTimer();
+    setHoverOpen(false);
+    setKeyOpen(false);
+  }, [clearHoverTimer]);
+
+  useEffect(() => clearHoverTimer, [clearHoverTimer]);
+
+  // Collapse floating expansion on every route change.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: reset floating menu on navigation.
+  useEffect(() => {
+    collapseFloating();
+    setMobileOpen(false);
+  }, [route, collapseFloating]);
+
+  const pinned = !small && !workspace && !collapsed;
+  const expanded = pinned || hoverOpen || keyOpen;
+  const floating = !small && !pinned && expanded;
+
+  const togglePin = useCallback(() => {
     if (small || workspace) {
-      setOverlayOpen((open) => !open);
+      setKeyOpen((open) => !open);
       return;
     }
+    collapseFloating();
     setCollapsed((prev) => {
       const next = !prev;
       try {
@@ -64,26 +98,39 @@ export function AppShell({
       }
       return next;
     });
-  };
+  }, [small, workspace, collapseFloating]);
 
-  // Close overlays when navigating.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: close overlay on every route change.
-  useEffect(() => {
-    setOverlayOpen(false);
-  }, [route]);
+  const handlePointerEnter = useCallback(
+    (event: PointerEvent<HTMLElement>) => {
+      if (small || pinned || event.pointerType === "touch") return;
+      clearHoverTimer();
+      hoverTimer.current = window.setTimeout(() => {
+        setHoverOpen(true);
+        hoverTimer.current = null;
+      }, HOVER_DELAY_MS);
+    },
+    [small, pinned, clearHoverTimer],
+  );
 
-  // Global keyboard shortcuts: Ctrl/Cmd+K for quick jump, "[" to toggle sidebar rail.
+  const handlePointerLeave = useCallback(() => {
+    clearHoverTimer();
+    setHoverOpen(false);
+  }, [clearHoverTimer]);
+
+  // Global keyboard shortcuts: Ctrl/Cmd+K for Quick Jump, "[" to toggle/peek sidebar, Esc to close.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
-        setOverlayOpen(false);
+        collapseFloating();
+        setMobileOpen(false);
         setPaletteOpen((open) => !open);
         return;
       }
-      if (e.key === "Escape" && overlayOpen) {
+      if (e.key === "Escape" && (keyOpen || mobileOpen)) {
         e.preventDefault();
-        setOverlayOpen(false);
+        collapseFloating();
+        setMobileOpen(false);
         return;
       }
       if (e.key !== "[" || e.ctrlKey || e.metaKey || e.altKey) return;
@@ -92,33 +139,23 @@ export function AppShell({
         return;
       }
       e.preventDefault();
-      if (small || workspace) {
-        setOverlayOpen((open) => !open);
+      if (small) {
+        setMobileOpen((open) => !open);
       } else {
-        setCollapsed((prev) => {
-          const next = !prev;
-          try {
-            localStorage.setItem(COLLAPSE_KEY, next ? "1" : "0");
-          } catch {
-            // ignore
-          }
-          return next;
-        });
+        togglePin();
       }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [overlayOpen, small, workspace]);
-
-  const showRail = !small && (workspace || collapsed);
+  }, [keyOpen, mobileOpen, small, togglePin, collapseFloating]);
 
   const headerMenu = small && !studio && (
     <button
       type="button"
       className="shell-menu-button"
       aria-label="Open menu"
-      aria-expanded={overlayOpen}
-      onClick={() => setOverlayOpen(true)}
+      aria-expanded={mobileOpen}
+      onClick={() => setMobileOpen(true)}
     >
       <svg
         viewBox="0 0 16 16"
@@ -147,33 +184,41 @@ export function AppShell({
   return (
     <div
       className="learn app-shell"
-      data-rail={showRail || undefined}
+      data-rail={!small && !pinned ? "" : undefined}
       data-workspace={workspace || undefined}
     >
       {!small && (
-        <SideNav
-          route={route}
-          signedIn={name !== null}
-          rail={showRail}
-          onToggleRail={toggleRail}
-          onOpenPalette={() => setPaletteOpen(true)}
-        />
+        <div className="side-rail-slot" data-pinned={pinned ? "" : undefined}>
+          <SideNav
+            route={route}
+            signedIn={name !== null}
+            expanded={expanded}
+            pinned={pinned}
+            floating={floating}
+            onTogglePin={!workspace ? togglePin : undefined}
+            onNavigate={collapseFloating}
+            onOpenPalette={() => setPaletteOpen(true)}
+            onPointerEnter={handlePointerEnter}
+            onPointerLeave={handlePointerLeave}
+          />
+        </div>
       )}
 
-      {overlayOpen && (
+      {small && mobileOpen && (
         <div className="side-overlay-root">
           <button
             type="button"
             className="side-overlay-scrim"
             tabIndex={-1}
             aria-hidden="true"
-            onClick={() => setOverlayOpen(false)}
+            onClick={() => setMobileOpen(false)}
           />
           <SideNav
             route={route}
             signedIn={name !== null}
-            overlay
-            onClose={() => setOverlayOpen(false)}
+            expanded
+            mobile
+            onClose={() => setMobileOpen(false)}
             onOpenPalette={() => setPaletteOpen(true)}
           />
         </div>

@@ -1,9 +1,10 @@
-/* Hybrid Desktop Navigation Shell:
- * - Library / Overview: push sidebar toggling between 248px expanded and 56px icon rail.
- * - Workspace screens: locked 56px icon rail; expanding floats a 248px overlay sidebar.
- * - Compact windows (<= 860px): overlay drawer from compact header trigger. */
+/* Unified Pin-Push & Intent-Hover Expanding Rail Sidebar (Supabase Studio / Linear pattern).
+ * Zero (X, Y) icon shift invariant:
+ * - Outer track padding-inline stays constant at 10px (56 - 20 = 36px inner track when collapsed).
+ * - Links and search button keep constant padding-inline: 9px with 18px flex:none icons.
+ * - Group headers keep constant height: 22px, crossfading a 18px divider line and group label. */
 .app-shell {
-  --shell-sidebar-width: 248px;
+  --shell-sidebar-width: 240px;
   --shell-gutter: 28px;
   display: grid;
   grid-template-columns: var(--shell-sidebar-width) minmax(0, 1fr);
@@ -18,6 +19,7 @@
   --home-gutter: var(--shell-gutter);
   min-width: 0;
 }
+
 .shell-title-row {
   display: flex;
   align-items: flex-start;
@@ -59,8 +61,7 @@
 
 .ui .shell-sign-in,
 .ui .shell-menu-button,
-.ui .side-icon-toggle,
-.ui .side-rail-expand {
+.ui .side-icon-toggle {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -76,56 +77,73 @@
   transition: background-color 140ms var(--ease-out, ease-out), color 140ms
     var(--ease-out, ease-out), border-color 140ms var(--ease-out, ease-out);
 }
-.ui :is(.shell-sign-in, .shell-menu-button, .side-icon-toggle, .side-rail-expand):hover {
+.ui :is(.shell-sign-in, .shell-menu-button, .side-icon-toggle):hover {
   background: var(--color-surface-2);
   border-color: var(--color-line-2);
   color: var(--color-text);
 }
 .ui .shell-menu-button,
-.ui .side-icon-toggle,
-.ui .side-rail-expand {
-  width: 30px;
+.ui .side-icon-toggle {
+  width: 28px;
+  min-height: 28px;
   padding: 0;
   border-color: transparent;
   color: var(--color-muted);
 }
 
-/* ---------- Sidebar Base ---------- */
-.side-nav.ui {
+/* ---------- Sticky Rail Slot ---------- */
+.side-rail-slot {
   position: sticky;
   top: 0;
-  z-index: 20;
+  z-index: 90;
+  width: 56px;
+  height: 100dvh;
+}
+.side-rail-slot[data-pinned] {
+  width: 240px;
+}
+
+/* ---------- Unified Sidebar Surface ---------- */
+.side-nav.ui {
+  position: absolute;
+  inset: 0 auto 0 0;
   display: flex;
   flex-direction: column;
-  width: 248px;
+  width: 240px;
   height: 100dvh;
+  overflow: hidden;
   border-inline-end: 1px solid var(--color-line);
   background: var(--color-bg);
+  transition: width 165ms var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1)), background-color 165ms
+    var(--ease-out, ease-out), border-color 165ms var(--ease-out, ease-out), box-shadow 165ms
+    var(--ease-out, ease-out);
 }
-.side-nav.is-rail {
+.side-nav.ui[data-collapsed] {
   width: 56px;
-  align-items: center;
 }
-.side-nav.is-overlay {
-  position: fixed;
-  inset: 0 auto 0 0;
-  z-index: 130;
-  width: 256px;
+.side-nav.ui[data-floating] {
+  border-inline-end-color: var(--color-line-2);
   background: var(--color-surface);
-  box-shadow: 0 24px 64px -16px rgba(0, 0, 0, 0.78);
-  animation: side-slide-in 180ms var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1));
+  box-shadow: 18px 0 48px -12px rgba(0, 0, 0, 0.78);
 }
-@keyframes side-slide-in {
-  from {
-    opacity: 0.6;
-    transform: translateX(-14px);
-  }
+.side-nav.ui[data-mobile] {
+  position: fixed;
+  z-index: 130;
+  width: 248px;
+  border-inline-end-color: var(--color-line-2);
+  background: var(--color-surface);
+  box-shadow: 24px 0 64px -16px rgba(0, 0, 0, 0.8);
 }
 @media (prefers-reduced-motion: reduce) {
-  .side-nav.is-overlay {
-    animation: none;
+  .side-nav.ui,
+  .side-nav.ui .side-row-label,
+  .side-nav.ui .side-search-rest,
+  .side-nav.ui .side-group-head span,
+  .side-nav.ui .side-group-head::before {
+    transition: none !important;
   }
 }
+
 .side-overlay-root {
   position: fixed;
   inset: 0;
@@ -141,6 +159,7 @@
   cursor: default;
 }
 
+/* ---------- Brand Header (c. <-> chalkline, no square logo icon) ---------- */
 .side-brand {
   display: flex;
   flex: none;
@@ -148,19 +167,29 @@
   justify-content: space-between;
   width: 100%;
   height: 48px;
-  padding: 0 12px 0 14px;
-}
-.side-nav.is-rail .side-brand {
-  justify-content: center;
-  padding: 0;
+  padding-inline: 10px;
 }
 .side-brand-link {
   display: inline-flex;
   align-items: center;
-  gap: 9px;
-  min-height: 32px;
+  min-width: 36px;
+  height: 32px;
+  padding-inline-start: 9px;
   color: var(--color-text);
   text-decoration: none;
+  white-space: nowrap;
+}
+.side-nav.ui[data-collapsed] .side-brand-link {
+  justify-content: center;
+  padding-inline-start: 0;
+}
+.side-brand-mono {
+  font: 800 19px / 1 var(--font-body);
+  letter-spacing: -0.04em;
+  color: var(--color-text);
+}
+.side-brand-dot {
+  color: var(--color-accent);
 }
 
 /* ---------- Quick Jump Trigger ---------- */
@@ -169,37 +198,55 @@
   width: 100%;
   padding: 2px 10px 8px;
 }
-.side-nav.is-rail .side-search-wrap {
-  display: flex;
-  justify-content: center;
-  padding: 2px 0 8px;
-}
 .side-search-btn {
-  position: relative;
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
   width: 100%;
-  height: 32px;
-  padding: 0 8px 0 9px;
+  height: 34px;
+  padding-inline: 9px;
+  overflow: hidden;
   border: 1px solid var(--color-line);
   border-radius: 6px;
   background: var(--color-surface);
   color: var(--color-muted);
   font: 400 12.5px / 1 var(--font-body);
+  white-space: nowrap;
   cursor: pointer;
   transition: background-color 140ms var(--ease-out, ease-out), border-color 140ms
     var(--ease-out, ease-out), color 140ms var(--ease-out, ease-out);
+}
+.side-nav.ui[data-collapsed] .side-search-btn {
+  border-color: transparent;
+  background: transparent;
 }
 .side-search-btn:hover {
   border-color: var(--color-line-2);
   background: var(--color-surface-2);
   color: var(--color-text);
 }
+.side-search-btn svg {
+  flex: none;
+}
+.side-search-rest {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  opacity: 1;
+  transition: opacity 120ms var(--ease-out, ease-out);
+}
+.side-nav.ui[data-collapsed] .side-search-rest {
+  opacity: 0;
+  pointer-events: none;
+}
 .side-search-label {
   flex: 1;
   min-width: 0;
+  overflow: hidden;
   text-align: start;
+  text-overflow: ellipsis;
 }
 .side-kbd {
   flex: none;
@@ -210,36 +257,17 @@
   color: var(--color-faint);
   font: 500 10px / 1.1 var(--font-code);
 }
-.side-nav.is-rail .side-search-btn {
-  justify-content: center;
-  width: 36px;
-  height: 34px;
-  padding: 0;
-  border-color: transparent;
-  background: transparent;
-}
-.side-nav.is-rail .side-search-btn:hover {
-  border-color: var(--color-line);
-  background: var(--color-surface-2);
-}
 
-/* ---------- Navigation Groups & Two-Level Accordions ---------- */
+/* ---------- Flat 4-Group Directory (Constant Vertical Geometry) ---------- */
 .side-links {
   flex: 1;
   width: 100%;
   min-height: 0;
   overflow-y: auto;
+  overflow-x: hidden;
   overscroll-behavior: contain;
   padding: 4px 10px 14px;
   scrollbar-width: thin;
-}
-/* In rail mode allow crisp unclipped hover tooltips on desktop. */
-.side-nav.is-rail .side-links {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  overflow: visible;
-  padding: 4px 0 12px;
 }
 .side-nav nav {
   display: grid;
@@ -247,94 +275,61 @@
   width: 100%;
 }
 .side-nav nav + nav {
-  margin-top: 14px;
+  margin-top: 10px;
 }
-.side-nav.is-rail nav {
-  justify-items: center;
-  gap: 4px;
-}
-.side-nav.is-rail nav + nav {
-  margin-top: 8px;
-  padding-top: 8px;
-  position: relative;
-}
-.side-nav.is-rail nav + nav::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 14px;
-  right: 14px;
-  height: 1px;
-  background: var(--color-line);
-}
-.side-nav .side-nav-label {
-  margin: 0 0 4px;
-  padding-inline: 9px;
-  color: var(--color-faint);
-  font: 500 11px / 1.4 var(--font-body);
-  letter-spacing: 0.01em;
-}
-.side-item-row {
+
+/* Fixed 22px header slot: crossfades label <-> centered 18px divider line without vertical jump */
+.side-group-head {
   position: relative;
   display: flex;
   align-items: center;
-  gap: 2px;
-  width: 100%;
-}
-.side-nav.is-rail .side-item-row {
-  justify-content: center;
-}
-.side-item-row > a {
-  flex: 1;
-  min-width: 0;
-}
-.side-acc-btn {
-  display: inline-grid;
-  place-items: center;
-  flex: none;
-  width: 24px;
-  height: 28px;
-  border: 0;
-  border-radius: 5px;
-  background: transparent;
+  height: 22px;
+  margin: 0 0 2px;
+  padding-inline: 9px;
   color: var(--color-faint);
-  cursor: pointer;
-  transition: color 140ms var(--ease-out, ease-out), background-color 140ms
-    var(--ease-out, ease-out);
+  font: 500 11px / 1 var(--font-body);
+  letter-spacing: 0.01em;
+  white-space: nowrap;
 }
-.side-acc-btn:hover {
-  background: var(--color-surface-2);
-  color: var(--color-text);
+.side-group-head span {
+  opacity: 1;
+  transition: opacity 120ms var(--ease-out, ease-out);
 }
-.side-acc-btn svg {
-  transition: transform 140ms var(--ease-out, ease-out);
+.side-group-head::before {
+  content: "";
+  position: absolute;
+  left: 9px;
+  top: 50%;
+  width: 18px;
+  height: 1px;
+  transform: translateY(-50%);
+  background: var(--color-line);
+  opacity: 0;
+  transition: opacity 120ms var(--ease-out, ease-out);
 }
-.side-acc-btn[aria-expanded="true"] svg {
-  transform: rotate(90deg);
+.side-nav.ui[data-collapsed] .side-group-head span {
+  opacity: 0;
+  pointer-events: none;
+}
+.side-nav.ui[data-collapsed] .side-group-head::before {
+  opacity: 1;
 }
 
 .side-links a {
   position: relative;
   display: flex;
   align-items: center;
-  gap: 9px;
-  min-height: 31px;
-  padding: 5px 9px;
+  gap: 10px;
+  height: 34px;
+  padding-inline: 9px;
+  overflow: hidden;
   border-radius: 6px;
   color: var(--color-text-2);
   font: 500 13px / 1.35 var(--font-body);
   text-decoration: none;
+  white-space: nowrap;
   transition: background-color 140ms var(--ease-out, ease-out), color 140ms
     var(--ease-out, ease-out);
-}
-.side-nav.is-rail .side-links a {
-  justify-content: center;
-  flex: none;
-  width: 36px;
-  height: 36px;
-  min-height: 36px;
-  padding: 0;
-  border-radius: 7px;
 }
 .side-links a.side-featured-link {
   color: var(--color-text);
@@ -364,59 +359,18 @@
 .side-links a[aria-current="page"] svg {
   color: var(--color-accent);
 }
-.side-links a.is-within {
-  color: var(--color-text);
-}
 .side-row-label {
   flex: 1;
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  opacity: 1;
+  transition: opacity 120ms var(--ease-out, ease-out);
 }
-.side-sub {
-  display: grid;
-  gap: 1px;
-  margin: 2px 0 4px 17px;
-  padding: 0 0 0 9px;
-  border-inline-start: 1px solid var(--color-line);
-  list-style: none;
-}
-.side-sub a {
-  min-height: 28px;
-  padding: 4px 8px;
-  color: var(--color-muted);
-  font-size: 12.5px;
-  font-weight: 400;
-}
-.side-sub a:hover,
-.side-sub a[aria-current="page"] {
-  color: var(--color-text);
-}
-.side-sub a[aria-current="page"]::before {
-  display: none;
-}
-
-/* ---------- Rail Hover Tooltips (instant, zero-delay) ---------- */
-@media (hover: hover) and (pointer: fine) {
-  .side-nav.is-rail [data-tip]:hover::after,
-  .side-nav.is-rail [data-tip]:focus-visible::after {
-    content: attr(data-tip);
-    position: absolute;
-    left: calc(100% + 10px);
-    top: 50%;
-    transform: translateY(-50%);
-    z-index: 200;
-    padding: 5px 9px;
-    border: 1px solid var(--color-line-2);
-    border-radius: 6px;
-    background: var(--color-surface-2);
-    color: var(--color-text);
-    font: 500 12px / 1.2 var(--font-body);
-    white-space: nowrap;
-    box-shadow: 0 8px 24px -8px rgba(0, 0, 0, 0.75);
-    pointer-events: none;
-  }
+.side-nav.ui[data-collapsed] .side-row-label {
+  opacity: 0;
+  pointer-events: none;
 }
 
 /* ---------- Sidebar Footer ---------- */
@@ -430,21 +384,11 @@
   padding: 10px;
   border-top: 1px solid var(--color-line);
 }
-.side-nav.is-rail .side-footer {
-  align-items: center;
-  padding: 10px 0;
-}
-.side-nav.is-rail .side-footer:empty {
-  display: none;
-}
 .side-footer .premium-link {
   margin: 0;
 }
-.side-rail-expand {
-  position: relative;
-}
 
-/* ---------- Narrow Viewport Fallback ---------- */
+/* ---------- Compact Fallback ---------- */
 @media (max-width: 860px) {
   .app-shell,
   .app-shell[data-rail] {
@@ -452,7 +396,6 @@
   }
 }
 
-/* Ensure workspaces without sidebar titles keep clean gutter spacing. */
 .workspace-title-row {
   display: flex;
   flex-basis: 100%;
