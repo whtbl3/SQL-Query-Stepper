@@ -22,14 +22,7 @@ import {
   pick,
   useCatalog,
 } from "./content";
-import {
-  SECTION_TEXT,
-  type SystemSection,
-  TOOL_TIERS,
-  itemsOf,
-  prefixOf,
-  sectionOf,
-} from "./sections";
+import { SECTION_TEXT, type SystemSection, itemsOf, prefixOf, sectionOf } from "./sections";
 import "./system.css";
 
 const words = (lang: ContentLang) =>
@@ -157,10 +150,9 @@ export function SystemPage({
 
   // The top of Patterns: the Overview article, or the library at #/system/pattern/library.
   if (section === "roadmap" && !item) return <RoadmapPage />;
+  if (section === "tool") return <RoadmapPage />;
   if (section === "pattern" && (!item || item === "library"))
     return <PatternsHome view={item ? "library" : "overview"} />;
-  // Three-tier Tools hub: Storage & Warehouse / Streaming & CDC / Compute & Orchestration.
-  if (section === "tool" && !item) return <ToolsHub catalog={catalog} lang={lang} />;
   // Cases live in the area:cases group; its pages sit under the roadmap.
   const casesNode = catalog?.nodes.find((n) => n.id === "area:cases");
   if (section === "cases" && !item && catalog && casesNode)
@@ -222,77 +214,6 @@ export function SystemPage({
           })}
         </ul>
       )}
-    </main>
-  );
-}
-
-function ToolsHub({ catalog, lang }: { catalog: Catalog | null; lang: ContentLang }) {
-  const w = words(lang);
-  const about = SECTION_TEXT.tool;
-  const toolItems = itemsOf("tool");
-  const nodeById = (id: string) => catalog?.nodes.find((n) => n.id === `tool:${id}`);
-  return (
-    <main className="ui page sys-page sx-page">
-      <Crumbs>
-        <span>System Design</span>
-        <span aria-hidden="true">/</span>
-        <span aria-current="page">{about.label[lang]}</span>
-      </Crumbs>
-      <header className="sx-hero">
-        <div>
-          <p className="sx-eyebrow is-accent">{w.tool}</p>
-          <h1>{about.label[lang]}</h1>
-          <p className="sx-lead">{about.lead[lang]}</p>
-        </div>
-      </header>
-      <div className="sx-tool-tiers">
-        {TOOL_TIERS.map((tier, idx) => {
-          const members = tier.toolIds
-            .map((id) => toolItems.find((item) => item.id === id))
-            .filter((item): item is NonNullable<typeof item> => Boolean(item));
-          return (
-            <section key={tier.id} className="sx-tool-tier">
-              <div className="sx-tool-tier-head">
-                <span className="sx-tier-num">{String(idx + 1).padStart(2, "0")}</span>
-                <div>
-                  <h2>{tier.label[lang]}</h2>
-                  <p>{tier.detail[lang]}</p>
-                </div>
-              </div>
-              <ul className="sys-grid">
-                {members.map((tool) => {
-                  const node = nodeById(tool.id);
-                  const topicsCount = node?.topics?.length ?? 0;
-                  const qaCount = reportedQuestions.filter((q) =>
-                    destinations[q.id]?.tools?.includes(tool.id),
-                  ).length;
-                  return (
-                    <li key={tool.id}>
-                      <a
-                        className="sys-card"
-                        href={hrefOf({ name: "system", section: "tool", item: tool.id })}
-                      >
-                        <strong>{tool.label[lang]}</strong>
-                        <small>{tool.detail[lang]}</small>
-                        <span className={`sys-card-foot${node ? " is-live" : ""}`}>
-                          {node
-                            ? [
-                                topicsCount ? w.nTopics(topicsCount) : "",
-                                qaCount ? `${qaCount} Q&A` : "",
-                              ]
-                                .filter(Boolean)
-                                .join(" · ") || w.overview
-                            : w.soon}
-                        </span>
-                      </a>
-                    </li>
-                  );
-                })}
-              </ul>
-            </section>
-          );
-        })}
-      </div>
     </main>
   );
 }

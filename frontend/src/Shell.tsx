@@ -86,10 +86,8 @@ const PricingPage = lazy(() => import("./learn/premium/PricingPage"));
 const DeTrackPage = lazy(() =>
   import("./learn/detrack/DeTrackPage").then((m) => ({ default: m.DeTrackPage })),
 );
-const InterviewReports = lazy(() => import("./learn/interviews/InterviewReports"));
 const ScenariosPage = lazy(() => import("./learn/scenarios/ScenariosPage"));
 const TroubleshootingPage = lazy(() => import("./learn/troubleshooting/TroubleshootingPage"));
-const ComparePage = lazy(() => import("./learn/compare/ComparePage"));
 const InterviewPage = lazy(() =>
   import("./learn/interviews/InterviewPage").then((m) => ({ default: m.InterviewPage })),
 );
@@ -224,17 +222,13 @@ export function Shell() {
             <Suspense fallback={<CatalogSkeleton cards={4} />}>
               <TroubleshootingPage />
             </Suspense>
-          ) : route.area === "compare" ? (
-            <Suspense fallback={<LibrarySkeleton rows={8} />}>
-              <ComparePage />
+          ) : route.area === "compare" || route.area === "interview-reports" ? (
+            <Suspense fallback={<CatalogSkeleton />}>
+              <SystemPage section="roadmap" />
             </Suspense>
           ) : route.area === "data-engineer" ? (
             <Suspense fallback={<LibrarySkeleton />}>
               <DeTrackPage itemId={route.item} />
-            </Suspense>
-          ) : route.area === "interview-reports" ? (
-            <Suspense fallback={<LibrarySkeleton />}>
-              <InterviewReports />
             </Suspense>
           ) : route.area === "interviews" ? (
             <Suspense fallback={route.item ? <WorkspaceSkeleton /> : <LibrarySkeleton />}>

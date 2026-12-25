@@ -1,13 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { COMPARE_PAIRS } from "./compare/compareData";
 import { parseRoute } from "./router";
 import { matchScenarioStep } from "./scenarios/scenarioContext";
 import { END_TO_END_SCENARIOS } from "./scenarios/scenariosData";
-import { PATTERN_GROUPS, TOOLS, TOOL_TIERS } from "./system/sections";
+import { DE_MILESTONES, DE_STAGES, milestoneDeepHref } from "./system/roadmapData";
+import { PATTERN_GROUPS } from "./system/sections";
 import { INCIDENT_DRILLS, LINKED_SYS_DRILLS } from "./troubleshooting/troubleshootingData";
 
-describe("4-group interview sidebar navigation and data integrity", () => {
-  it("parses new Full-Loop, Troubleshooting, and Compare routes", () => {
+describe("Data Engineer Roadmap, 4-stage scenarios, and navigation integrity", () => {
+  it("parses Full-Loop, Troubleshooting, and Roadmap routes", () => {
     expect(parseRoute("#/practice/scenarios")).toEqual({ name: "practice", area: "scenarios" });
     expect(parseRoute("#/practice/scenarios/ecommerce-platform")).toEqual({
       name: "practice",
@@ -18,7 +18,10 @@ describe("4-group interview sidebar navigation and data integrity", () => {
       name: "practice",
       area: "troubleshooting",
     });
-    expect(parseRoute("#/practice/compare")).toEqual({ name: "practice", area: "compare" });
+    expect(parseRoute("#/system/roadmap")).toEqual({
+      name: "system",
+      section: "roadmap",
+    });
   });
 
   it("redirects legacy Data Quality and Governance tool URLs into Patterns & Principles", () => {
@@ -39,18 +42,26 @@ describe("4-group interview sidebar navigation and data integrity", () => {
       section: "pattern",
       item: "governance",
     });
-  });
-
-  it("keeps Tools free of Data Quality and Governance and covers every tool in 3 tiers", () => {
-    const toolIds = TOOLS.map((t) => t.id);
-    expect(toolIds).not.toContain("quality");
-    expect(toolIds).not.toContain("governance");
     expect(PATTERN_GROUPS.map((g) => g.id)).toContain("data-quality");
     expect(PATTERN_GROUPS.map((g) => g.id)).toContain("governance");
+  });
 
-    const tieredIds = TOOL_TIERS.flatMap((tier) => tier.toolIds);
-    expect(TOOL_TIERS).toHaveLength(3);
-    expect(new Set(tieredIds)).toEqual(new Set(toolIds));
+  it("defines 8 Data Engineer Roadmap stages and 39 unique bilingual milestones", () => {
+    expect(DE_STAGES).toHaveLength(8);
+    expect(DE_MILESTONES).toHaveLength(39);
+
+    const stageIds = new Set(DE_STAGES.map((s) => s.id));
+    const ids = new Set<string>();
+    for (const m of DE_MILESTONES) {
+      expect(ids.has(m.id)).toBe(false);
+      ids.add(m.id);
+      expect(stageIds.has(m.stageId)).toBe(true);
+      expect(m.nodeId).toMatch(/^(area|pattern):/);
+      expect(m.title.vi.length).toBeGreaterThan(0);
+      expect(m.title.en.length).toBeGreaterThan(0);
+      expect(m.contrast).toHaveLength(2);
+      expect(milestoneDeepHref(m.nodeId)).toMatch(/^\/#\/system\/(roadmap|pattern)\//);
+    }
   });
 
   it("defines unified 4-stage End-to-End Scenarios from raw Source/Master data through open-ended modeling and SQL", () => {
@@ -63,7 +74,6 @@ describe("4-group interview sidebar navigation and data integrity", () => {
       expect(sc.modeling.constraints.vi).toHaveLength(3);
       expect(sc.queries).toHaveLength(2);
       expect(sc.qa).toHaveLength(3);
-      // Target warehouse tables modeled in Stage 2 must match the tables queried in Stage 3.
       const modeledEntities = new Set(sc.modeling.entities);
       for (const q of sc.queries) {
         for (const tbl of q.tablesUsed) {
@@ -73,7 +83,6 @@ describe("4-group interview sidebar navigation and data integrity", () => {
     }
     expect(INCIDENT_DRILLS.length).toBeGreaterThanOrEqual(5);
     expect(LINKED_SYS_DRILLS.length).toBeGreaterThanOrEqual(10);
-    expect(COMPARE_PAIRS.length).toBeGreaterThanOrEqual(8);
   });
 
   it("provides continuous Full-Loop return and next-stage navigation without dead ends", () => {

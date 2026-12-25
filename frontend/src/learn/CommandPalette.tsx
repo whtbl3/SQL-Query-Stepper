@@ -5,7 +5,7 @@ import "./command-palette.css";
 
 interface PaletteItem {
   id: string;
-  group: "Core" | "Scenarios" | "Architecture" | "Tools";
+  group: "Core" | "Scenarios" | "Architecture" | "Roadmap";
   label: { vi: string; en: string };
   meta: { vi: string; en: string };
   href: string;
@@ -13,6 +13,14 @@ interface PaletteItem {
 }
 
 const ITEMS: PaletteItem[] = [
+  {
+    id: "roadmap",
+    group: "Core",
+    label: { vi: "Data Engineer Roadmap", en: "Data Engineer Roadmap" },
+    meta: { vi: "8 chặng · 39 cột mốc", en: "8 stages · 39 milestones" },
+    href: hrefOf({ name: "system", section: "roadmap" }),
+    keywords: "roadmap data engineer path learning spark sql kafka dbt airflow lakehouse",
+  },
   {
     id: "scenarios",
     group: "Core",
@@ -54,44 +62,12 @@ const ITEMS: PaletteItem[] = [
     keywords: "sandbox playground stepper duckdb query",
   },
   {
-    id: "roadmap",
-    group: "Core",
-    label: { vi: "System Design Roadmap", en: "System Design Roadmap" },
-    meta: { vi: "Từ Ingestion đến Serving", en: "Ingestion to Serving" },
-    href: hrefOf({ name: "system", section: "roadmap" }),
-    keywords: "roadmap system design architecture",
-  },
-  {
     id: "patterns",
     group: "Core",
     label: { vi: "Patterns & Principles", en: "Patterns & Principles" },
     meta: { vi: "Idempotency, CDC, Quality", en: "Idempotency, CDC, Quality" },
     href: hrefOf({ name: "system", section: "pattern" }),
     keywords: "patterns principles cdc idempotency quality governance",
-  },
-  {
-    id: "tools",
-    group: "Core",
-    label: { vi: "Tools Directory", en: "Tools Directory" },
-    meta: { vi: "Storage, Streaming, Compute", en: "Storage, Streaming, Compute" },
-    href: hrefOf({ name: "system", section: "tool" }),
-    keywords: "tools stack storage streaming compute",
-  },
-  {
-    id: "qa",
-    group: "Core",
-    label: { vi: "Interview Q&A", en: "Interview Q&A" },
-    meta: { vi: "Ngân hàng câu hỏi phỏng vấn", en: "Concept & scenario bank" },
-    href: hrefOf({ name: "practice", area: "interview-reports" }),
-    keywords: "interview qa questions bank",
-  },
-  {
-    id: "compare",
-    group: "Core",
-    label: { vi: "Compare & Trade-offs", en: "Compare & Trade-offs" },
-    meta: { vi: "So sánh nhanh cặp công nghệ", en: "Tech trade-off sheets" },
-    href: hrefOf({ name: "practice", area: "compare" }),
-    keywords: "compare tradeoff vs kafka rabbitmq iceberg delta batch streaming",
   },
   ...(!INTERVIEWS_ONLY
     ? [
@@ -170,52 +146,57 @@ const ITEMS: PaletteItem[] = [
     keywords: "governance catalog lineage pii access",
   },
   {
-    id: "t-lakehouse",
-    group: "Tools",
-    label: { vi: "Iceberg / Delta", en: "Iceberg / Delta" },
-    meta: { vi: "Storage · Lakehouse", en: "Storage · Lakehouse" },
-    href: hrefOf({ name: "system", section: "tool", item: "lakehouse" }),
-    keywords: "iceberg delta lakehouse storage table format",
+    id: "rm-sql",
+    group: "Roadmap",
+    label: { vi: "SQL for Data Engineers", en: "SQL for Data Engineers" },
+    meta: { vi: "01 · Foundations", en: "01 · Foundations" },
+    href: hrefOf({ name: "system", section: "roadmap", item: "foundations", sub: "sql-for-de" }),
+    keywords: "sql window cte explain join dedup",
   },
   {
-    id: "t-kafka",
-    group: "Tools",
-    label: { vi: "Kafka", en: "Kafka" },
-    meta: { vi: "Streaming · Event Log", en: "Streaming · Event Log" },
-    href: hrefOf({ name: "system", section: "tool", item: "kafka" }),
-    keywords: "kafka streaming topics partitions lag",
+    id: "rm-star",
+    group: "Roadmap",
+    label: { vi: "Star Schema & SCD", en: "Star Schema & SCD" },
+    meta: { vi: "02 · Data Modeling", en: "02 · Data Modeling" },
+    href: hrefOf({ name: "system", section: "roadmap", item: "modeling", sub: "star-schema" }),
+    keywords: "star schema snowflake fact dim scd",
   },
   {
-    id: "t-spark",
-    group: "Tools",
-    label: { vi: "Spark", en: "Spark" },
-    meta: { vi: "Compute · Batch", en: "Compute · Batch" },
-    href: hrefOf({ name: "system", section: "tool", item: "spark" }),
-    keywords: "spark pyspark shuffle oom skew batch",
+    id: "rm-formats",
+    group: "Roadmap",
+    label: { vi: "Parquet, ORC & Avro", en: "Parquet, ORC & Avro" },
+    meta: { vi: "03 · Storage & Lakehouse", en: "03 · Storage & Lakehouse" },
+    href: hrefOf({ name: "system", section: "roadmap", item: "batch", sub: "file-formats" }),
+    keywords: "parquet orc avro columnar storage format",
   },
   {
-    id: "t-dbt",
-    group: "Tools",
-    label: { vi: "dbt", en: "dbt" },
-    meta: { vi: "Compute · Transform", en: "Compute · Transform" },
-    href: hrefOf({ name: "system", section: "tool", item: "dbt" }),
-    keywords: "dbt transform sql models tests",
+    id: "rm-shuffle",
+    group: "Roadmap",
+    label: { vi: "Spark Shuffle & Partition", en: "Spark Shuffle & Partition" },
+    meta: { vi: "05 · Batch & Spark", en: "05 · Batch & Spark" },
+    href: hrefOf({ name: "system", section: "roadmap", item: "batch", sub: "shuffle-partition" }),
+    keywords: "spark narrow wide shuffle skew partition broadcast",
   },
   {
-    id: "t-airflow",
-    group: "Tools",
-    label: { vi: "Airflow", en: "Airflow" },
-    meta: { vi: "Orchestration · DAG", en: "Orchestration · DAG" },
-    href: hrefOf({ name: "system", section: "tool", item: "airflow" }),
-    keywords: "airflow orchestration dag schedule backfill",
+    id: "rm-trino",
+    group: "Roadmap",
+    label: { vi: "Trino, DuckDB & dbt Engines", en: "Trino, DuckDB & dbt Engines" },
+    meta: { vi: "05 · Batch & Spark", en: "05 · Batch & Spark" },
+    href: hrefOf({ name: "system", section: "roadmap", item: "batch", sub: "trino-duckdb" }),
+    keywords: "trino duckdb dbt sql engine transformation",
   },
   {
-    id: "t-warehouse",
-    group: "Tools",
-    label: { vi: "Snowflake / BigQuery", en: "Snowflake / BigQuery" },
-    meta: { vi: "Storage · Warehouse", en: "Storage · Warehouse" },
-    href: hrefOf({ name: "system", section: "tool", item: "warehouse" }),
-    keywords: "snowflake bigquery warehouse olap",
+    id: "rm-stream",
+    group: "Roadmap",
+    label: { vi: "Batch vs Streaming", en: "Batch vs Streaming" },
+    meta: { vi: "07 · Streaming & Real-Time", en: "07 · Streaming & Real-Time" },
+    href: hrefOf({
+      name: "system",
+      section: "roadmap",
+      item: "batch",
+      sub: "batch-vs-streaming",
+    }),
+    keywords: "batch streaming micro-batch kafka flink latency",
   },
 ];
 
@@ -223,7 +204,7 @@ const GROUP_LABELS: Record<PaletteItem["group"], { vi: string; en: string }> = {
   Core: { vi: "Điều hướng nhanh", en: "Core tracks" },
   Scenarios: { vi: "End-to-End Scenarios", en: "End-to-End Scenarios" },
   Architecture: { vi: "Patterns & Principles", en: "Patterns & Principles" },
-  Tools: { vi: "Công cụ", en: "Tools" },
+  Roadmap: { vi: "Lộ trình Data Engineer", en: "Data Engineer Roadmap" },
 };
 
 const fold = (s: string) =>
@@ -263,7 +244,7 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
   const grouped: { group: PaletteItem["group"]; items: { item: PaletteItem; index: number }[] }[] =
     [];
   let cursor = 0;
-  for (const g of ["Core", "Scenarios", "Architecture", "Tools"] as const) {
+  for (const g of ["Core", "Scenarios", "Architecture", "Roadmap"] as const) {
     const matches = filtered.filter((item) => item.group === g);
     if (!matches.length) continue;
     grouped.push({
@@ -308,8 +289,8 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
             value={query}
             placeholder={
               lang === "vi"
-                ? "Đi tới bài học, scenario, pattern hoặc công cụ…"
-                : "Jump to a track, scenario, pattern, or tool…"
+                ? "Đi tới roadmap, scenario, pattern hoặc bài luyện…"
+                : "Jump to roadmap, scenario, pattern, or practice…"
             }
             onChange={(e) => {
               setQuery(e.target.value);

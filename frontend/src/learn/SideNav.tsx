@@ -248,40 +248,6 @@ export function SideNav({
             <Icon d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z" />
             <span className="side-row-label">Patterns &amp; Principles</span>
           </a>
-          <a
-            href={hrefOf({ name: "system", section: "tool" })}
-            aria-current={hereSystem?.section === "tool" ? "page" : undefined}
-            onClick={navClick}
-          >
-            <Icon d="M14.5 5.5a4 4 0 0 0-5 5L4 16v4h4l5.5-5.5a4 4 0 0 0 5-5l-2.5 2.5-3-3z" />
-            <span className="side-row-label">Tools</span>
-          </a>
-        </nav>
-
-        <nav aria-label="Interview Hub">
-          <p className="side-group-head">
-            <span>Interview Hub</span>
-          </p>
-          <a
-            href={hrefOf({ name: "practice", area: "interview-reports" })}
-            aria-current={
-              route.name === "practice" && route.area === "interview-reports" ? "page" : undefined
-            }
-            onClick={navClick}
-          >
-            <Icon d="M4 4h12l4 4v12H4zM8 10h8M8 14h8" />
-            <span className="side-row-label">Interview Q&amp;A</span>
-          </a>
-          <a
-            href={hrefOf({ name: "practice", area: "compare" })}
-            aria-current={
-              route.name === "practice" && route.area === "compare" ? "page" : undefined
-            }
-            onClick={navClick}
-          >
-            <Icon d="M8 6H4v12h4M16 6h4v12h-4M12 4v16" />
-            <span className="side-row-label">Compare &amp; Trade-offs</span>
-          </a>
         </nav>
       </div>
 
