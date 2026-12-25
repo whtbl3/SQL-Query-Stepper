@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { parseRoute } from "./router";
 import { matchScenarioStep } from "./scenarios/scenarioContext";
 import { END_TO_END_SCENARIOS } from "./scenarios/scenariosData";
-import { DE_MILESTONES, DE_STAGES, milestoneDeepHref } from "./system/roadmapData";
+import { DE_MILESTONES, DE_STAGES } from "./system/roadmapData";
 import { PATTERN_GROUPS } from "./system/sections";
 import { INCIDENT_DRILLS, LINKED_SYS_DRILLS } from "./troubleshooting/troubleshootingData";
 
@@ -46,21 +46,33 @@ describe("Data Engineer Roadmap, 4-stage scenarios, and navigation integrity", (
     expect(PATTERN_GROUPS.map((g) => g.id)).toContain("governance");
   });
 
-  it("defines 8 Data Engineer Roadmap stages and 39 unique bilingual milestones", () => {
-    expect(DE_STAGES).toHaveLength(8);
-    expect(DE_MILESTONES).toHaveLength(39);
+  it("defines 10 Data Engineer Roadmap stages and 45 unique bilingual topics", () => {
+    expect(DE_STAGES).toHaveLength(10);
+    expect(DE_MILESTONES).toHaveLength(45);
 
-    const stageIds = new Set(DE_STAGES.map((s) => s.id));
-    const ids = new Set<string>();
-    for (const m of DE_MILESTONES) {
-      expect(ids.has(m.id)).toBe(false);
-      ids.add(m.id);
-      expect(stageIds.has(m.stageId)).toBe(true);
-      expect(m.nodeId).toMatch(/^(area|pattern):/);
-      expect(m.title.vi.length).toBeGreaterThan(0);
-      expect(m.title.en.length).toBeGreaterThan(0);
-      expect(m.contrast).toHaveLength(2);
-      expect(milestoneDeepHref(m.nodeId)).toMatch(/^\/#\/system\/(roadmap|pattern)\//);
+    const stageIds = new Set<string>();
+    for (const stage of DE_STAGES) {
+      expect(stageIds.has(stage.id)).toBe(false);
+      stageIds.add(stage.id);
+      expect(stage.title.vi.length).toBeGreaterThan(0);
+      expect(stage.title.en.length).toBeGreaterThan(0);
+      expect(stage.takeawayTitle.vi.length).toBeGreaterThan(0);
+      expect(stage.takeawayTitle.en.length).toBeGreaterThan(0);
+      expect(stage.summary.vi.length).toBeGreaterThan(0);
+      expect(stage.summary.en.length).toBeGreaterThan(0);
+      expect(stage.hudCaption.vi.length).toBeGreaterThan(0);
+      expect(stage.hudCaption.en.length).toBeGreaterThan(0);
+      expect(stage.flow).toHaveLength(4);
+    }
+
+    const topicIds = new Set<string>();
+    for (const topic of DE_MILESTONES) {
+      expect(topicIds.has(topic.id)).toBe(false);
+      topicIds.add(topic.id);
+      expect(stageIds.has(topic.stageId)).toBe(true);
+      expect(topic.title.vi.length).toBeGreaterThan(0);
+      expect(topic.title.en.length).toBeGreaterThan(0);
+      expect(topic.tools.length).toBeGreaterThanOrEqual(2);
     }
   });
 

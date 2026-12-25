@@ -1,91 +1,156 @@
-import { useMemo, useRef, useState } from "react";
-import { type ContentLang, useContentLang } from "../../content/lang";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useContentLang } from "../../content/lang";
 import { PageActions } from "../PageActions";
-import { hrefOf } from "../router";
 import { useUnifiedProgress } from "../unifiedProgress";
-import { Rich, type SysNode, pick, useCatalog } from "./content";
-import { ReadingFigure } from "./readingFigures";
-import {
-  DE_MILESTONES,
-  DE_STAGES,
-  type RoadmapMilestone,
-  type RoadmapStage,
-  milestoneDeepHref,
-} from "./roadmapData";
-import "./overview.css";
+import { DE_MILESTONES, DE_STAGES, type RoadmapStage, type RoadmapTopic } from "./roadmapData";
 import "./roadmap.css";
 
-interface ParsedTab {
-  label: string;
-  body: string;
-  figName: string | null;
+interface Point {
+  x: number;
+  y: number;
 }
 
-const ROAD_WIDTH = 620;
-const ROAD_CENTER = 310;
-const ROAD_AMP = 128;
-const ROAD_PERIOD = 152;
-const START_Y = 64;
-const STAGE_HEADER_GAP = 72;
-const MILESTONE_GAP = 92;
-const STAGE_END_GAP = 54;
-
-const roadX = (y: number) => ROAD_CENTER + ROAD_AMP * Math.sin((y - 60) / ROAD_PERIOD);
-
-/** Renders inline backtick spans inside short contrast titles/bodies cleanly. */
-function InlineMini({ text }: { text: string }) {
-  const parts = text.split(/(`[^`]+`)/g);
-  return (
-    <>
-      {parts.map((part, i) =>
-        part.startsWith("`") && part.endsWith("`") ? (
-          // biome-ignore lint/suspicious/noArrayIndexKey: static inline segments
-          <code key={i} className="rm2-code">
-            {part.slice(1, -1)}
-          </code>
-        ) : (
-          part
-        ),
-      )}
-    </>
-  );
+interface CubicSeg {
+  p0: Point;
+  p1: Point;
+  p2: Point;
+  p3: Point;
 }
 
-/** Splits a SysNode markdown reading on `## ` headings into up to 5 crisp tabs. */
-function parseReadingTabs(reading: string, lang: ContentLang): ParsedTab[] {
-  const trimmed = reading.trim();
-  if (!trimmed) {
-    return [
-      {
-        label: lang === "vi" ? "Tổng quan" : "Overview",
-        body: "",
-        figName: null,
-      },
-    ];
+interface PlacedDot {
+  topic: RoadmapTopic;
+  stageIdx: number;
+  globalIdx: number;
+  x: number;
+  y: number;
+}
+
+interface PlacedStop {
+  stage: RoadmapStage;
+  stageIdx: number;
+  x: number;
+  y: number;
+  cumulativeTopics: number;
+}
+
+const PLANE_W = 900;
+const PLANE_H = 6200;
+const STOP_STEP = 560;
+const ANCHOR_Y = 5560;
+const STOP_X = [345, 555, 332, 568, 338, 562, 342, 558, 358, 450];
+const HANDLE_DY = 260;
+
+const DWELL_HALF = 0.34;
+const EXIT_HALF = 0.86;
+const LERP_FACTOR = 0.16;
+const EPSILON = 0.0006;
+
+function clamp(v: number, lo: number, hi: number): number {
+  return Math.max(lo, Math.min(hi, v));
+}
+
+function evalCubic(seg: CubicSeg, u: number): Point {
+  const mu = 1 - u;
+  const mu2 = mu * mu;
+  const mu3 = mu2 * mu;
+  const u2 = u * u;
+  const u3 = u2 * u;
+  return {
+    x: mu3 * seg.p0.x + 3 * mu2 * u * seg.p1.x + 3 * mu * u2 * seg.p2.x + u3 * seg.p3.x,
+    y: mu3 * seg.p0.y + 3 * mu2 * u * seg.p1.y + 3 * mu * u2 * seg.p2.y + u3 * seg.p3.y,
+  };
+}
+
+function computeRoadGeometry() {
+  const topicsByStage = new Map<string, RoadmapTopic[]>();
+  for (const stage of DE_STAGES) {
+    topicsByStage.set(
+      stage.id,
+      DE_MILESTONES.filter((t) => t.stageId === stage.id),
+    );
   }
-  const sections: { label: string; raw: string }[] = [];
-  const parts = trimmed.split(/(?=^##\s+)/m);
-  for (const part of parts) {
-    const clean = part.trim();
-    if (!clean) continue;
-    const match = /^##\s+([^\n]+)\n*([\s\S]*)$/.exec(clean);
-    if (match) {
-      sections.push({ label: match[1].trim(), raw: match[2].trim() });
-    } else {
-      sections.push({ label: lang === "vi" ? "Tổng quan" : "Overview", raw: clean });
-    }
-  }
-  const capped = sections.slice(0, 5);
-  return capped.map((sec) => {
-    const hasTable = /^\|.+\|$/m.test(sec.raw);
-    const figs = [...sec.raw.matchAll(/^::fig\s+([a-z0-9-]+)\s*$/gm)];
-    if (!hasTable && figs.length === 1) {
-      const figName = figs[0][1];
-      const body = sec.raw.replace(/^::fig\s+[a-z0-9-]+\s*$/gm, "").trim();
-      return { label: sec.label, body, figName };
-    }
-    return { label: sec.label, body: sec.raw, figName: null };
+
+  let runningTopics = 0;
+  const stops: PlacedStop[] = DE_STAGES.map((stage, i) => {
+    runningTopics += (topicsByStage.get(stage.id) ?? []).length;
+    return {
+      stage,
+      stageIdx: i,
+      x: STOP_X[i] ?? 450,
+      y: ANCHOR_Y - i * STOP_STEP,
+      cumulativeTopics: runningTopics,
+    };
   });
+
+  const entrySeg: CubicSeg = {
+    p0: { x: 450, y: 5840 },
+    p1: { x: 450, y: 5700 },
+    p2: { x: stops[0].x, y: 5700 },
+    p3: { x: stops[0].x, y: stops[0].y },
+  };
+
+  const segments: CubicSeg[] = [];
+  for (let i = 0; i < stops.length - 1; i += 1) {
+    const a = stops[i];
+    const b = stops[i + 1];
+    segments.push({
+      p0: { x: a.x, y: a.y },
+      p1: { x: a.x, y: a.y - HANDLE_DY },
+      p2: { x: b.x, y: b.y + HANDLE_DY },
+      p3: { x: b.x, y: b.y },
+    });
+  }
+
+  const last = stops[stops.length - 1];
+  const tailSeg: CubicSeg = {
+    p0: { x: last.x, y: last.y },
+    p1: { x: 450, y: 320 },
+    p2: { x: 450, y: 220 },
+    p3: { x: 450, y: 60 },
+  };
+
+  const pathParts: string[] = [
+    "M 450 6180 L 450 5840",
+    `C ${entrySeg.p1.x} ${entrySeg.p1.y}, ${entrySeg.p2.x} ${entrySeg.p2.y}, ${entrySeg.p3.x} ${entrySeg.p3.y}`,
+  ];
+  for (const seg of segments) {
+    pathParts.push(`C ${seg.p1.x} ${seg.p1.y}, ${seg.p2.x} ${seg.p2.y}, ${seg.p3.x} ${seg.p3.y}`);
+  }
+  pathParts.push(
+    `C ${tailSeg.p1.x} ${tailSeg.p1.y}, ${tailSeg.p2.x} ${tailSeg.p2.y}, ${tailSeg.p3.x} ${tailSeg.p3.y}`,
+  );
+
+  // Place all 45 roadmap.sh topics as dots along their corresponding curve segments.
+  const dots: PlacedDot[] = [];
+  let globalIdx = 0;
+  for (let i = 0; i < DE_STAGES.length; i += 1) {
+    const list = topicsByStage.get(DE_STAGES[i].id) ?? [];
+    if (i === 0) {
+      const us = [0.22, 0.46, 0.7, 0.92];
+      for (let k = 0; k < list.length; k += 1) {
+        const pt = evalCubic(entrySeg, us[k] ?? (k + 1) / (list.length + 1));
+        dots.push({ topic: list[k], stageIdx: i, globalIdx, x: pt.x, y: pt.y });
+        globalIdx += 1;
+      }
+    } else {
+      const seg = segments[i - 1];
+      for (let k = 0; k < list.length; k += 1) {
+        const u = (k + 1) / (list.length + 1);
+        const pt = evalCubic(seg, u);
+        dots.push({ topic: list[k], stageIdx: i, globalIdx, x: pt.x, y: pt.y });
+        globalIdx += 1;
+      }
+    }
+  }
+
+  return {
+    stops,
+    segments,
+    entrySeg,
+    dots,
+    pathD: pathParts.join(" "),
+    topicsByStage,
+  };
 }
 
 function StageIcon({ d, size = 16 }: { d: string; size?: number }) {
@@ -103,541 +168,548 @@ function StageIcon({ d, size = 16 }: { d: string; size?: number }) {
   );
 }
 
-interface PlacedStage {
-  stage: RoadmapStage;
-  y: number;
-  x: number;
-}
-
-interface PlacedMilestone {
-  milestone: RoadmapMilestone;
-  globalIdx: number;
-  y: number;
-  x: number;
-  side: "left" | "right";
-}
-
-function computeLayout() {
-  const placedStages: PlacedStage[] = [];
-  const placedMilestones: PlacedMilestone[] = [];
-  let y = START_Y;
-  let globalIdx = 0;
-
-  for (const stage of DE_STAGES) {
-    placedStages.push({ stage, y, x: roadX(y) });
-    y += STAGE_HEADER_GAP;
-    const list = DE_MILESTONES.filter((m) => m.stageId === stage.id);
-    for (const m of list) {
-      const x = roadX(y);
-      placedMilestones.push({
-        milestone: m,
-        globalIdx,
-        y,
-        x,
-        side: x < ROAD_CENTER ? "right" : "left",
-      });
-      globalIdx += 1;
-      y += MILESTONE_GAP;
-    }
-    y += STAGE_END_GAP;
-  }
-
-  const totalHeight = y + 36;
-  const step = 12;
-  const points: string[] = [];
-  for (let py = 0; py <= totalHeight; py += step) {
-    points.push(`${py === 0 ? "M" : "L"} ${roadX(py).toFixed(1)} ${py}`);
-  }
-  return { placedStages, placedMilestones, totalHeight, pathD: points.join(" ") };
-}
-
-function buildProgressPath(upToY: number): string {
-  if (upToY <= 0) return "";
-  const step = 12;
-  const points: string[] = [];
-  for (let py = 0; py <= upToY; py += step) {
-    points.push(`${py === 0 ? "M" : "L"} ${roadX(py).toFixed(1)} ${py}`);
-  }
-  points.push(`L ${roadX(upToY).toFixed(1)} ${upToY.toFixed(1)}`);
-  return points.join(" ");
-}
-
-/** Interactive Winding Data Engineer Roadmap (`ldeff.io` visual rhythm × `roadmap.sh/data-engineer`). */
+/** 3D Scroll-Camera Data Engineer Roadmap (`ldeff.io` scroll mechanics × `roadmap.sh/data-engineer`). */
 export function RoadmapPage() {
   const [lang] = useContentLang();
-  const { catalog } = useCatalog();
-  const { isDone, toggle } = useUnifiedProgress(catalog?.solved);
-  const [selectedId, setSelectedId] = useState<string>(DE_MILESTONES[0].id);
-  const [view, setView] = useState<"road" | "card">("road");
-  const [tabIdx, setTabIdx] = useState(0);
-  const stageRefs = useRef<Map<string, HTMLDivElement>>(new Map());
-  const cardTopRef = useRef<HTMLDivElement>(null);
+  const { isDone, toggle } = useUnifiedProgress();
 
-  const layout = useMemo(() => computeLayout(), []);
-  const nodeMap = useMemo(() => {
-    const map = new Map<string, SysNode>();
-    for (const node of catalog?.nodes ?? []) map.set(node.id, node);
-    return map;
-  }, [catalog]);
+  const geometry = useMemo(() => computeRoadGeometry(), []);
+  const totalStops = geometry.stops.length;
 
-  const selectedIdx = Math.max(
-    0,
-    DE_MILESTONES.findIndex((m) => m.id === selectedId),
-  );
-  const selected = DE_MILESTONES[selectedIdx];
-  const activeStage = DE_STAGES.find((s) => s.id === selected.stageId) ?? DE_STAGES[0];
-  const sysNode = nodeMap.get(selected.nodeId);
+  const sceneRef = useRef<HTMLElement>(null);
+  const planeRef = useRef<HTMLDivElement>(null);
+  const peekRefs = useRef<(HTMLElement | null)[]>([]);
+  const curSRef = useRef(0);
+  const targetSRef = useRef(0);
+  const rafRef = useRef<number | null>(null);
+  const lastStopRef = useRef(0);
+  const lastTopicCountRef = useRef(geometry.stops[0].cumulativeTopics);
 
-  const questionCount = useMemo(() => {
-    if (!catalog) return 0;
-    return catalog.items.filter(
-      (item) => item.node === selected.nodeId || item.node.startsWith(`${selected.nodeId}/`),
-    ).length;
-  }, [catalog, selected.nodeId]);
+  const [activeStopIdx, setActiveStopIdx] = useState(0);
+  const [activeTopicCount, setActiveTopicCount] = useState(geometry.stops[0].cumulativeTopics);
 
   const stageProgress = useMemo(() => {
     const map = new Map<string, { done: number; total: number }>();
     for (const stage of DE_STAGES) {
-      const items = DE_MILESTONES.filter((m) => m.stageId === stage.id);
-      const done = items.filter((m) => isDone("roadmap", m.id)).length;
+      const items = geometry.topicsByStage.get(stage.id) ?? [];
+      const done = items.filter((t) => isDone("roadmap", t.id)).length;
       map.set(stage.id, { done, total: items.length });
     }
     return map;
-  }, [isDone]);
+  }, [geometry.topicsByStage, isDone]);
 
   const totalDone = useMemo(
-    () => DE_MILESTONES.filter((m) => isDone("roadmap", m.id)).length,
+    () => DE_MILESTONES.filter((t) => isDone("roadmap", t.id)).length,
     [isDone],
   );
 
-  const furthestDoneY = useMemo(() => {
-    let maxY = 0;
-    for (const pm of layout.placedMilestones) {
-      if (isDone("roadmap", pm.milestone.id)) maxY = Math.max(maxY, pm.y);
-    }
-    return maxY;
-  }, [layout.placedMilestones, isDone]);
+  const camPos = useCallback(
+    (s: number): Point => {
+      const clamped = clamp(s, 0, totalStops - 1);
+      const idx = Math.min(Math.floor(clamped), totalStops - 2);
+      const u = clamped - idx;
+      return evalCubic(geometry.segments[idx], u);
+    },
+    [geometry.segments, totalStops],
+  );
 
-  const progressPathD = useMemo(() => buildProgressPath(furthestDoneY), [furthestDoneY]);
+  const applyFrame = useCallback(
+    (s: number) => {
+      // 1. Move tilted 3D road plane to keep the active bend centered in the middle bay.
+      const plane = planeRef.current;
+      if (plane) {
+        const cam = camPos(s);
+        const tx = (450 - cam.x) * 0.68;
+        const ty = ANCHOR_Y - cam.y;
+        plane.style.transform = `rotateX(52deg) translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, 0px)`;
+      }
 
-  const tabs = useMemo(() => parseReadingTabs(pick(sysNode?.reading, lang), lang), [sysNode, lang]);
-  const safeTabIdx = Math.min(tabIdx, Math.max(0, tabs.length - 1));
-  const currentTab = tabs[safeTabIdx];
+      // 2. Drive the 10 pre-mounted 3D hinged Peek Cards with dwell plateau.
+      for (let i = 0; i < totalStops; i += 1) {
+        const card = peekRefs.current[i];
+        if (!card) continue;
+        const diff = i - s;
+        const dist = Math.abs(diff);
 
-  const selectMilestone = (id: string, openCard = true) => {
-    setSelectedId(id);
-    setTabIdx(0);
-    if (openCard) {
-      setView("card");
-      window.setTimeout(
-        () => cardTopRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }),
-        30,
+        if (dist >= EXIT_HALF) {
+          const dir = diff > 0 ? 1 : -1;
+          card.style.opacity = "0";
+          card.style.visibility = "hidden";
+          card.style.pointerEvents = "none";
+          card.style.transform = `translate3d(0, ${dir * 52}px, 0) rotateX(${-dir * 30}deg) scale(0.83)`;
+        } else if (dist <= DWELL_HALF) {
+          card.style.opacity = "1";
+          card.style.visibility = "visible";
+          card.style.pointerEvents = "auto";
+          card.style.transform = "translate3d(0, 0, 0) rotateX(0deg) scale(1)";
+        } else {
+          const raw = (dist - DWELL_HALF) / (EXIT_HALF - DWELL_HALF);
+          const t = raw * raw * (3 - 2 * raw);
+          const dir = diff > 0 ? 1 : -1;
+          card.style.opacity = (1 - t).toFixed(3);
+          card.style.visibility = "visible";
+          card.style.pointerEvents = t < 0.5 ? "auto" : "none";
+          card.style.transform = `translate3d(0, ${(dir * 52 * t).toFixed(1)}px, 0) rotateX(${(-dir * 30 * t).toFixed(2)}deg) scale(${(1 - 0.17 * t).toFixed(3)})`;
+        }
+      }
+
+      // 3. Only notify React when integer milestone or topic count changes.
+      const nextStop = clamp(Math.round(s), 0, totalStops - 1);
+      if (nextStop !== lastStopRef.current) {
+        lastStopRef.current = nextStop;
+        setActiveStopIdx(nextStop);
+      }
+
+      const baseIdx = Math.min(Math.floor(clamp(s, 0, totalStops - 1)), totalStops - 2);
+      const frac = clamp(s - baseIdx, 0, 1);
+      const startCount = geometry.stops[baseIdx].cumulativeTopics;
+      const endCount = geometry.stops[baseIdx + 1].cumulativeTopics;
+      const interpolated = clamp(
+        Math.round(startCount + (endCount - startCount) * frac),
+        1,
+        DE_MILESTONES.length,
       );
+      if (interpolated !== lastTopicCountRef.current) {
+        lastTopicCountRef.current = interpolated;
+        setActiveTopicCount(interpolated);
+      }
+    },
+    [camPos, geometry.stops, totalStops],
+  );
+
+  const scrollToStop = useCallback(
+    (idx: number) => {
+      const scene = sceneRef.current;
+      if (!scene) return;
+      const targetIdx = clamp(idx, 0, totalStops - 1);
+      const sceneTop = window.scrollY + scene.getBoundingClientRect().top;
+      const scrollable = Math.max(0, scene.offsetHeight - window.innerHeight);
+      const top = sceneTop + (targetIdx / (totalStops - 1)) * scrollable;
+      const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
+      window.scrollTo({ top, behavior: reduce ? "auto" : "smooth" });
+    },
+    [totalStops],
+  );
+
+  useEffect(() => {
+    const reduceMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
+
+    const readTarget = () => {
+      const scene = sceneRef.current;
+      if (!scene) return 0;
+      const rect = scene.getBoundingClientRect();
+      const scrollable = Math.max(1, rect.height - window.innerHeight);
+      const scrolled = clamp(-rect.top, 0, scrollable);
+      return (scrolled / scrollable) * (totalStops - 1);
+    };
+
+    const tick = () => {
+      const target = targetSRef.current;
+      const current = curSRef.current;
+      const delta = target - current;
+
+      if (reduceMotion || Math.abs(delta) < EPSILON) {
+        curSRef.current = target;
+        applyFrame(target);
+        rafRef.current = null;
+        return;
+      }
+
+      const next = current + delta * LERP_FACTOR;
+      curSRef.current = next;
+      applyFrame(next);
+      rafRef.current = window.requestAnimationFrame(tick);
+    };
+
+    const schedule = () => {
+      targetSRef.current = readTarget();
+      if (reduceMotion) {
+        curSRef.current = targetSRef.current;
+        applyFrame(targetSRef.current);
+        return;
+      }
+      if (rafRef.current === null) {
+        rafRef.current = window.requestAnimationFrame(tick);
+      }
+    };
+
+    // Initial paint aligned with current scroll offset.
+    const initial = readTarget();
+    curSRef.current = initial;
+    targetSRef.current = initial;
+    applyFrame(initial);
+
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
+      if (rafRef.current !== null) {
+        window.cancelAnimationFrame(rafRef.current);
+        rafRef.current = null;
+      }
+    };
+  }, [applyFrame, totalStops]);
+
+  // Keyboard stepping between milestones (ArrowDown / ArrowUp).
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      const target = e.target as HTMLElement | null;
+      if (target?.closest("input, textarea, select, dialog, [contenteditable]")) return;
+      if (e.key === "ArrowDown") {
+        e.preventDefault();
+        scrollToStop(lastStopRef.current + 1);
+      } else if (e.key === "ArrowUp") {
+        e.preventDefault();
+        scrollToStop(lastStopRef.current - 1);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [scrollToStop]);
+
+  const toggleStage = (stageId: string) => {
+    const items = geometry.topicsByStage.get(stageId) ?? [];
+    if (items.length === 0) return;
+    const allDone = items.every((t) => isDone("roadmap", t.id));
+    for (const item of items) {
+      if (isDone("roadmap", item.id) === allDone) {
+        toggle("roadmap", item.id);
+      }
     }
   };
 
-  const focusStage = (stageId: string) => {
-    const items = DE_MILESTONES.filter((m) => m.stageId === stageId);
-    const next = items.find((m) => !isDone("roadmap", m.id)) ?? items[0];
-    if (next) {
-      setSelectedId(next.id);
-      setTabIdx(0);
+  // Highlighted progress ribbon along the SVG highway up to the active stop.
+  const progressPathD = useMemo(() => {
+    const parts: string[] = [
+      "M 450 6180 L 450 5840",
+      `C ${geometry.entrySeg.p1.x} ${geometry.entrySeg.p1.y}, ${geometry.entrySeg.p2.x} ${geometry.entrySeg.p2.y}, ${geometry.entrySeg.p3.x} ${geometry.entrySeg.p3.y}`,
+    ];
+    for (let i = 0; i < activeStopIdx; i += 1) {
+      const seg = geometry.segments[i];
+      parts.push(`C ${seg.p1.x} ${seg.p1.y}, ${seg.p2.x} ${seg.p2.y}, ${seg.p3.x} ${seg.p3.y}`);
     }
-    if (view === "road") {
-      stageRefs.current.get(stageId)?.scrollIntoView({ behavior: "smooth", block: "center" });
-    }
-  };
-
-  const selectedDone = isDone("roadmap", selected.id);
-  const prevMilestone = selectedIdx > 0 ? DE_MILESTONES[selectedIdx - 1] : null;
-  const nextMilestone =
-    selectedIdx < DE_MILESTONES.length - 1 ? DE_MILESTONES[selectedIdx + 1] : null;
+    return parts.join(" ");
+  }, [activeStopIdx, geometry.entrySeg, geometry.segments]);
 
   return (
-    <main className="ui rm2-page">
-      <div className="rm2-topbar">
-        <nav className="sx-crumbs" aria-label="Breadcrumb">
-          <span>System Design</span>
-          <span aria-hidden="true">/</span>
-          <span aria-current="page">Data Engineer Roadmap</span>
-        </nav>
-        <PageActions placement="account" />
-      </div>
-
-      {/* Horizontal 8-Stage Pill Selector (ldeff.io top pill bar) */}
-      <nav className="rm2-stage-pills" aria-label="Roadmap stages">
-        {DE_STAGES.map((stage) => {
-          const prog = stageProgress.get(stage.id) ?? { done: 0, total: 0 };
-          const active = stage.id === activeStage.id;
-          const complete = prog.total > 0 && prog.done === prog.total;
-          return (
-            <button
-              key={stage.id}
-              type="button"
-              className={`rm2-pill${active ? " is-active" : ""}${complete ? " is-complete" : ""}`}
-              aria-pressed={active}
-              onClick={() => focusStage(stage.id)}
-            >
-              <StageIcon d={stage.iconPath} size={14} />
-              <span>
-                {stage.no} · {stage.shortLabel[lang]}
-              </span>
-              <small>{complete ? "✓" : `${prog.done}/${prog.total}`}</small>
-            </button>
-          );
-        })}
-      </nav>
-
-      {/* Two-Column Workbench: Sticky Mission Control + Dot-Matrix Road Canvas */}
-      <div className="rm2-grid">
-        <aside className="rm2-mission">
-          <h1 className="rm2-title">
-            {lang === "vi" ? "Lộ trình Data Engineer" : "Data Engineer Roadmap"}
-          </h1>
-          <p className="rm2-subtitle">
-            {lang === "vi"
-              ? "Từ nền tảng SQL, Modeling, Lakehouse đến Spark, Streaming & Serving — bấm vào từng trạm để đọc lý thuyết và hình minh hoạ."
-              : "From SQL, Modeling, and Lakehouse to Spark, Streaming, and Serving. Click any station for notes and architecture diagrams."}
-          </p>
-
-          <button
-            type="button"
-            className="btn btn-primary rm2-cta"
-            onClick={() => setView(view === "road" ? "card" : "road")}
-          >
-            {view === "road"
-              ? lang === "vi"
-                ? "Mở bài học đang chọn →"
-                : "Open Selected Lesson →"
-              : lang === "vi"
-                ? "← Xem bản đồ đường đi"
-                : "← Back to Winding Road"}
-          </button>
-
-          <div className="rm2-counter">
-            <span className="rm2-counter-label">{lang === "vi" ? "Cột mốc" : "Milestone"}</span>
-            <strong className="rm2-counter-num">{selectedIdx + 1}</strong>
-            <div className="rm2-counter-meta">
-              <span>
-                {lang === "vi" ? `trên ${DE_MILESTONES.length}` : `of ${DE_MILESTONES.length}`}
-              </span>
-              <span>
-                {lang === "vi"
-                  ? `8 chặng · ${totalDone}/${DE_MILESTONES.length} xong`
-                  : `8 stages · ${totalDone}/${DE_MILESTONES.length} done`}
-              </span>
+    <main className="ui rm3-page">
+      <section className="rm3-scene" ref={sceneRef} aria-label="Data Engineer 3D Roadmap">
+        <div className="rm3-pin">
+          {/* Top Chrome: Breadcrumbs + 10-Stage Quick-Jump Pills */}
+          <header className="rm3-chrome">
+            <div className="rm3-topbar">
+              <nav className="sx-crumbs" aria-label="Breadcrumb">
+                <span>System Design</span>
+                <span aria-hidden="true">/</span>
+                <span aria-current="page">Data Engineer Roadmap</span>
+              </nav>
+              <div className="rm3-topbar-right">
+                <span className="rm3-status-chip">
+                  <i />
+                  {lang === "vi" ? "Khung roadmap.sh · Đang chờ bài học" : "roadmap.sh blueprint"}
+                </span>
+                <PageActions placement="account" />
+              </div>
             </div>
-          </div>
 
-          <div className="rm2-outline">
-            {DE_STAGES.map((stage) => {
-              const prog = stageProgress.get(stage.id) ?? { done: 0, total: 0 };
-              const active = stage.id === activeStage.id;
-              return (
-                <button
-                  key={stage.id}
-                  type="button"
-                  className={`rm2-outline-row${active ? " is-active" : ""}`}
-                  onClick={() => focusStage(stage.id)}
-                >
-                  <StageIcon d={stage.iconPath} size={15} />
-                  <span className="rm2-outline-name">{stage.title[lang]}</span>
-                  <span className="rm2-outline-count">
-                    {prog.done}/{prog.total}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-
-          <div className="rm2-practice-links">
-            <a href={hrefOf({ name: "practice", area: "interviews" })}>
-              <span>SQL &amp; PySpark Workbench</span>
-              <small>251 {lang === "vi" ? "bài" : "problems"}</small>
-            </a>
-            <a href={hrefOf({ name: "practice", area: "modeling" })}>
-              <span>Data Modeling Canvas</span>
-              <small>66 labs</small>
-            </a>
-            <a href={hrefOf({ name: "practice", area: "scenarios" })}>
-              <span>Full-Loop Capstones</span>
-              <small>3 scenarios</small>
-            </a>
-          </div>
-
-          <p className="rm2-caption">
-            <strong>{selected.title[lang]}</strong> · {selected.minutes}{" "}
-            {lang === "vi" ? "phút đọc" : "min read"}. {activeStage.summary[lang]}
-          </p>
-        </aside>
-
-        {/* Right Dot-Matrix Canvas */}
-        <section className="rm2-canvas" ref={cardTopRef} aria-label="Interactive roadmap canvas">
-          <div className="rm2-view-bar">
-            <div className="rm2-view-switch" role="tablist" aria-label="Roadmap view mode">
-              <button
-                type="button"
-                role="tab"
-                aria-selected={view === "road"}
-                onClick={() => setView("road")}
-              >
-                {lang === "vi" ? "Bản đồ" : "Road Map"}
-              </button>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={view === "card"}
-                onClick={() => setView("card")}
-              >
-                {lang === "vi" ? "Thẻ bài học" : "Lesson Card"}
-              </button>
-            </div>
-          </div>
-
-          {view === "road" ? (
-            <div className="rm2-road-stage" style={{ height: layout.totalHeight }}>
-              <svg
-                className="rm2-road-svg"
-                viewBox={`0 0 ${ROAD_WIDTH} ${layout.totalHeight}`}
-                width={ROAD_WIDTH}
-                height={layout.totalHeight}
-                aria-hidden="true"
-              >
-                <path d={layout.pathD} className="rm2-road-curb" />
-                <path d={layout.pathD} className="rm2-road-bed" />
-                <path d={layout.pathD} className="rm2-road-dash" />
-                {progressPathD && <path d={progressPathD} className="rm2-road-progress" />}
-              </svg>
-
-              {/* 8 Stage Hub Medallions */}
-              {layout.placedStages.map(({ stage, x, y }) => {
+            <nav className="rm3-pills" aria-label="Roadmap stages">
+              {DE_STAGES.map((stage, idx) => {
                 const prog = stageProgress.get(stage.id) ?? { done: 0, total: 0 };
-                const active = stage.id === activeStage.id;
+                const active = idx === activeStopIdx;
+                const complete = prog.total > 0 && prog.done === prog.total;
                 return (
-                  <div
+                  <button
+                    key={stage.id}
+                    type="button"
+                    className={`rm3-pill${active ? " is-active" : ""}${complete ? " is-complete" : ""}`}
+                    aria-pressed={active}
+                    onClick={() => scrollToStop(idx)}
+                  >
+                    <StageIcon d={stage.iconPath} size={13} />
+                    <span>
+                      {stage.no} · {stage.shortLabel[lang]}
+                    </span>
+                    <small>{complete ? "✓" : `${prog.done}/${prog.total}`}</small>
+                  </button>
+                );
+              })}
+            </nav>
+          </header>
+
+          {/* Main Pinned 3-Zone Stage */}
+          <div className="rm3-stage">
+            {/* 1. Center 3D Tilted Winding Road World */}
+            <div className="rm3-world">
+              <div className="rm3-plane" ref={planeRef}>
+                <svg
+                  className="rm3-road-svg"
+                  viewBox={`0 0 ${PLANE_W} ${PLANE_H}`}
+                  width={PLANE_W}
+                  height={PLANE_H}
+                  aria-hidden="true"
+                >
+                  <path d={geometry.pathD} className="rm3-road-edge" />
+                  <path d={geometry.pathD} className="rm3-road-curb" />
+                  <path d={geometry.pathD} className="rm3-road-bed" />
+                  <path d={geometry.pathD} className="rm3-road-dash" />
+                  <path d={progressPathD} className="rm3-road-progress" />
+
+                  {geometry.dots.map((dot) => {
+                    const done = isDone("roadmap", dot.topic.id);
+                    const reached = dot.stageIdx <= activeStopIdx;
+                    return (
+                      <circle
+                        key={dot.topic.id}
+                        cx={dot.x}
+                        cy={dot.y}
+                        r={dot.stageIdx === activeStopIdx ? 12 : 10}
+                        className={`rm3-dot-halo${done ? " is-done" : reached ? " is-reached" : ""}`}
+                      />
+                    );
+                  })}
+                </svg>
+
+                {/* 10 Upright 3D Signposts */}
+                {geometry.stops.map((stop) => {
+                  const prog = stageProgress.get(stop.stage.id) ?? { done: 0, total: 0 };
+                  const complete = prog.total > 0 && prog.done === prog.total;
+                  const active = stop.stageIdx === activeStopIdx;
+                  const reached = stop.stageIdx <= activeStopIdx;
+                  return (
+                    <div
+                      key={stop.stage.id}
+                      className={`rm3-post${active ? " is-active" : ""}${reached ? " is-reached" : ""}${complete ? " is-done" : ""}`}
+                      style={{ left: stop.x, top: stop.y }}
+                    >
+                      <div className="rm3-post-pad" aria-hidden="true" />
+                      <button
+                        type="button"
+                        className="rm3-post-up"
+                        aria-label={`${stop.stage.no} ${stop.stage.title[lang]}`}
+                        onClick={() => scrollToStop(stop.stageIdx)}
+                      >
+                        <span className="rm3-post-crest">
+                          <StageIcon d={stop.stage.iconPath} size={24} />
+                        </span>
+                        <span className="rm3-post-stem" aria-hidden="true" />
+                        <span className="rm3-post-lbl">
+                          <em>{stop.stage.no}</em>
+                          <span>{stop.stage.shortLabel[lang]}</span>
+                        </span>
+                      </button>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* 2. Left Sticky Mission Control HUD */}
+            <aside className="rm3-hud">
+              <h1 className="rm3-title">
+                {lang === "vi" ? "Lộ trình Data Engineer" : "Data Engineer Roadmap"}
+              </h1>
+              <p className="rm3-subtitle">
+                {lang === "vi"
+                  ? "Cuộn lên xuống để chạy dọc 10 chặng theo roadmap.sh/data-engineer."
+                  : "Scroll to glide across 10 milestones mapped to roadmap.sh/data-engineer."}
+              </p>
+
+              <div className="rm3-counter">
+                <span className="rm3-counter-label">{lang === "vi" ? "Chủ đề" : "Topic"}</span>
+                <strong className="rm3-counter-num">{activeTopicCount}</strong>
+                <div className="rm3-counter-meta">
+                  <span>
+                    {lang === "vi" ? `trên ${DE_MILESTONES.length}` : `of ${DE_MILESTONES.length}`}
+                  </span>
+                  <span>
+                    {totalDone}/{DE_MILESTONES.length} {lang === "vi" ? "đã xong" : "checked"}
+                  </span>
+                </div>
+              </div>
+
+              <div className="rm3-outline">
+                {DE_STAGES.map((stage, idx) => {
+                  const prog = stageProgress.get(stage.id) ?? { done: 0, total: 0 };
+                  const active = idx === activeStopIdx;
+                  const complete = prog.total > 0 && prog.done === prog.total;
+                  return (
+                    <button
+                      key={stage.id}
+                      type="button"
+                      className={`rm3-stop-btn${complete ? " is-done" : ""}`}
+                      aria-current={active ? "step" : undefined}
+                      onClick={() => scrollToStop(idx)}
+                    >
+                      <StageIcon d={stage.iconPath} size={14} />
+                      <span className="rm3-stop-name">{stage.shortLabel[lang]}</span>
+                      <span className="rm3-stop-count">
+                        {complete ? "✓" : `${prog.done}/${prog.total}`}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* Rolling 58px Summary Caption Window */}
+              <div className="rm3-roll" aria-live="polite">
+                <div
+                  className="rm3-caps"
+                  style={{ transform: `translate3d(0, -${activeStopIdx * 58}px, 0)` }}
+                >
+                  {DE_STAGES.map((stage) => (
+                    <p key={stage.id}>{stage.hudCaption[lang]}</p>
+                  ))}
+                </div>
+              </div>
+            </aside>
+
+            {/* Bottom Scroll Cue at Stop 0 */}
+            <div className={`rm3-guide${activeStopIdx > 0 ? " is-hidden" : ""}`} aria-hidden="true">
+              {lang === "vi" ? "Cuộn xuống để khám phá ↓" : "Scroll to Explore ↓"}
+            </div>
+
+            {/* 3. Right Pre-Mounted 3D Hinged Milestone Peek Cards */}
+            <div className="rm3-peeks" aria-label="Milestone preview cards">
+              {DE_STAGES.map((stage, idx) => {
+                const items = geometry.topicsByStage.get(stage.id) ?? [];
+                const prog = stageProgress.get(stage.id) ?? { done: 0, total: 0 };
+                const complete = prog.total > 0 && prog.done === prog.total;
+                const prevIdx = idx > 0 ? idx - 1 : null;
+                const nextIdx = idx < totalStops - 1 ? idx + 1 : null;
+
+                return (
+                  <article
                     key={stage.id}
                     ref={(el) => {
-                      if (el) stageRefs.current.set(stage.id, el);
+                      peekRefs.current[idx] = el;
                     }}
-                    className={`rm2-stage-hub${active ? " is-active" : ""}`}
-                    style={{ left: x, top: y }}
+                    className="rm3-peek"
                   >
-                    <button
-                      type="button"
-                      className="rm2-medallion"
-                      aria-label={`${stage.no} ${stage.title[lang]}`}
-                      onClick={() => focusStage(stage.id)}
-                    >
-                      <StageIcon d={stage.iconPath} size={18} />
-                    </button>
-                    <span className="rm2-stage-banner">
-                      {stage.no} · {stage.title[lang]}{" "}
-                      <em>
-                        {prog.done}/{prog.total}
-                      </em>
-                    </span>
-                  </div>
-                );
-              })}
-
-              {/* 39 Clickable Milestone Stations + Alternating Callouts */}
-              {layout.placedMilestones.map(({ milestone: m, globalIdx, x, y, side }) => {
-                const done = isDone("roadmap", m.id);
-                const isSelected = m.id === selected.id;
-                return (
-                  <div
-                    key={m.id}
-                    className={`rm2-station rm2-side-${side}${isSelected ? " is-selected" : ""}${done ? " is-done" : ""}`}
-                    style={{ left: x, top: y }}
-                  >
-                    <button
-                      type="button"
-                      className="rm2-dot"
-                      aria-label={`${globalIdx + 1}. ${m.title[lang]}`}
-                      onClick={() => selectMilestone(m.id, true)}
-                    >
-                      {done ? "✓" : null}
-                    </button>
-                    <button
-                      type="button"
-                      className="rm2-callout"
-                      onClick={() => selectMilestone(m.id, true)}
-                    >
-                      <span className="rm2-callout-head">
-                        <span className="rm2-callout-no">
-                          {String(globalIdx + 1).padStart(2, "0")}
+                    <header className="rm3-peek-head">
+                      <div className="rm3-peek-kicker-row">
+                        <span className="rm3-peek-kicker">
+                          Stage {stage.no}/{totalStops} · {items.length}{" "}
+                          {lang === "vi" ? "chủ đề" : "topics"} · {stage.duration[lang]}
                         </span>
-                        <strong>{m.title[lang]}</strong>
-                      </span>
-                      <span className="rm2-callout-skills">
-                        {m.skills.map((sk) => (
-                          <span key={sk}>{sk}</span>
-                        ))}
-                      </span>
-                      <span className="rm2-callout-foot">
-                        {m.minutes} {lang === "vi" ? "phút" : "min"} ·{" "}
-                        {done
+                        <span className="rm3-soon-tag">
+                          {lang === "vi" ? "Nội dung: sắp cập nhật" : "Lessons: soon"}
+                        </span>
+                      </div>
+                      <h2>{stage.title[lang]}</h2>
+                    </header>
+
+                    <div className="rm3-peek-body">
+                      <div className="rm3-takeaway">
+                        <span className="rm3-step-num" aria-hidden="true">
+                          1
+                        </span>
+                        <strong>{stage.takeawayTitle[lang]}</strong>
+                      </div>
+                      <p className="rm3-summary">{stage.summary[lang]}</p>
+
+                      {/* 4-Step Architecture Flow Schematic */}
+                      <div className="rm3-flow-box" aria-hidden="true">
+                        <div className="rm3-flow">
+                          {stage.flow.map((step, sIdx) => (
+                            <div key={step.label} style={{ display: "contents" }}>
+                              {sIdx > 0 && <span className="rm3-flow-arrow">→</span>}
+                              <div className={`rm3-flow-node${step.accent ? " is-accent" : ""}`}>
+                                <strong>{step.label}</strong>
+                                <span>{step.sub}</span>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+
+                      {/* Checkable roadmap.sh Topics */}
+                      <div className="rm3-topics-wrap">
+                        <div className="rm3-topics-label">
+                          <span>roadmap.sh checklist</span>
+                          <span>
+                            {prog.done}/{prog.total}
+                          </span>
+                        </div>
+                        <ul className="rm3-topics">
+                          {items.map((topic) => {
+                            const done = isDone("roadmap", topic.id);
+                            return (
+                              <li key={topic.id}>
+                                <button
+                                  type="button"
+                                  className={`rm3-topic-btn${done ? " is-done" : ""}`}
+                                  aria-pressed={done}
+                                  onClick={() => toggle("roadmap", topic.id)}
+                                >
+                                  <span className="rm3-check" aria-hidden="true">
+                                    {done ? "✓" : null}
+                                  </span>
+                                  <span className="rm3-topic-main">
+                                    <span className="rm3-topic-title">{topic.title[lang]}</span>
+                                    <span className="rm3-tools">
+                                      {topic.tools.map((tool) => (
+                                        <span key={tool}>{tool}</span>
+                                      ))}
+                                    </span>
+                                  </span>
+                                </button>
+                              </li>
+                            );
+                          })}
+                        </ul>
+                      </div>
+
+                      {stage.lab && (
+                        <a className="rm3-lab-link" href={stage.lab.href}>
+                          <span>{stage.lab.label[lang]}</span>
+                          <span aria-hidden="true">→</span>
+                        </a>
+                      )}
+                    </div>
+
+                    <footer className="rm3-peek-foot">
+                      <button
+                        type="button"
+                        className={`btn btn-small${complete ? " rm3-btn-done" : " btn-primary"}`}
+                        onClick={() => toggleStage(stage.id)}
+                      >
+                        {complete
                           ? lang === "vi"
-                            ? "Đã hoàn thành"
-                            : "Completed"
+                            ? "✓ Hoàn thành chặng"
+                            : "✓ Stage complete"
                           : lang === "vi"
-                            ? "Đọc →"
-                            : "Read →"}
-                      </span>
-                    </button>
-                  </div>
+                            ? "Đánh dấu cả chặng"
+                            : "Complete stage"}
+                      </button>
+
+                      <div className="rm3-pager">
+                        <button
+                          type="button"
+                          className="btn btn-quiet btn-small"
+                          disabled={prevIdx === null}
+                          onClick={() => prevIdx !== null && scrollToStop(prevIdx)}
+                        >
+                          ← {lang === "vi" ? "Trước" : "Prev"}
+                        </button>
+                        <button
+                          type="button"
+                          className="btn btn-quiet btn-small"
+                          disabled={nextIdx === null}
+                          onClick={() => nextIdx !== null && scrollToStop(nextIdx)}
+                        >
+                          {lang === "vi" ? "Tiếp" : "Next"} →
+                        </button>
+                      </div>
+                    </footer>
+                  </article>
                 );
               })}
             </div>
-          ) : (
-            <div className="rm2-card-mode">
-              {/* Road peeking above the Lesson Card */}
-              <svg
-                className="rm2-peek-svg"
-                viewBox="0 0 620 84"
-                width="620"
-                height="84"
-                aria-hidden="true"
-              >
-                <path d="M 215 -6 C 245 34, 305 42, 310 88" className="rm2-road-curb" />
-                <path d="M 215 -6 C 245 34, 305 42, 310 88" className="rm2-road-bed" />
-                <path d="M 215 -6 C 245 34, 305 42, 310 88" className="rm2-road-dash" />
-                <circle cx="268" cy="36" r="7" className="rm2-peek-dot" />
-              </svg>
-
-              {/* Inline Multi-Tab Lesson & Diagram Card */}
-              <article className="rm2-lesson-card">
-                <header className="rm2-card-tabs">
-                  <span className="rm2-part-label">
-                    {lang === "vi"
-                      ? `Phần ${safeTabIdx + 1}/${tabs.length}`
-                      : `Part ${safeTabIdx + 1} of ${tabs.length}`}
-                  </span>
-                  <div className="rm2-tab-list" role="tablist" aria-label="Lesson sections">
-                    {tabs.map((t, i) => (
-                      <button
-                        key={t.label}
-                        type="button"
-                        role="tab"
-                        aria-selected={i === safeTabIdx}
-                        onClick={() => setTabIdx(i)}
-                      >
-                        {t.label}
-                      </button>
-                    ))}
-                  </div>
-                  <button type="button" className="rm2-card-close" onClick={() => setView("road")}>
-                    × {lang === "vi" ? "Bản đồ" : "Map"}
-                  </button>
-                </header>
-
-                <div className="rm2-card-body">
-                  <p className="rm2-card-kicker">
-                    {activeStage.no} · {activeStage.title[lang]} · Milestone {selectedIdx + 1} ·{" "}
-                    {selected.minutes} min
-                  </p>
-                  <h2>{selected.title[lang]}</h2>
-
-                  {/* Signature 2-column ① / ② Core Mental Model Box */}
-                  <div className="rm2-contrast-box">
-                    {selected.contrast.map((item, idx) => (
-                      <div key={item.title.en} className="rm2-contrast-col">
-                        <div className="rm2-contrast-head">
-                          <span className="rm2-step-badge">{idx + 1}</span>
-                          <strong>{item.title[lang]}</strong>
-                        </div>
-                        <p>
-                          <InlineMini text={item.body[lang]} />
-                        </p>
-                      </div>
-                    ))}
-                  </div>
-
-                  {/* Prose + Optional Inline Architectural Diagram (2-column like Screenshot 1) */}
-                  {!catalog ? (
-                    <p className="meta">
-                      {lang === "vi" ? "Đang tải nội dung bài học…" : "Loading lesson content…"}
-                    </p>
-                  ) : currentTab?.figName ? (
-                    <div className="rm2-split-body">
-                      <Rich text={currentTab.body} className="rm2-rich" />
-                      <div className="rm2-fig-pane">
-                        <ReadingFigure name={currentTab.figName} n={1} />
-                      </div>
-                    </div>
-                  ) : (
-                    <Rich text={currentTab?.body ?? ""} className="rm2-rich" />
-                  )}
-                </div>
-
-                <footer className="rm2-card-foot">
-                  <button
-                    type="button"
-                    className={`btn btn-small${selectedDone ? " rm2-btn-done" : " btn-primary"}`}
-                    onClick={() => toggle("roadmap", selected.id)}
-                  >
-                    {selectedDone
-                      ? lang === "vi"
-                        ? "✓ Đã hoàn thành"
-                        : "✓ Completed"
-                      : lang === "vi"
-                        ? "Đánh dấu hoàn thành"
-                        : "Mark Complete"}
-                  </button>
-                  <a
-                    className="btn btn-small"
-                    href={milestoneDeepHref(selected.nodeId, questionCount > 0)}
-                  >
-                    {questionCount > 0
-                      ? lang === "vi"
-                        ? `Luyện câu hỏi (${questionCount}) →`
-                        : `Full Lesson & Quiz (${questionCount}) →`
-                      : lang === "vi"
-                        ? "Đọc bài đầy đủ →"
-                        : "Full Lesson →"}
-                  </a>
-                  {selected.lab && (
-                    <a className="btn btn-quiet btn-small" href={selected.lab.href}>
-                      {selected.lab.label[lang]} →
-                    </a>
-                  )}
-                  <div className="rm2-pager">
-                    <button
-                      type="button"
-                      className="btn btn-quiet btn-small"
-                      disabled={!prevMilestone}
-                      onClick={() => prevMilestone && selectMilestone(prevMilestone.id, true)}
-                    >
-                      ← {lang === "vi" ? "Trước" : "Prev"}
-                    </button>
-                    <button
-                      type="button"
-                      className="btn btn-quiet btn-small"
-                      disabled={!nextMilestone}
-                      onClick={() => nextMilestone && selectMilestone(nextMilestone.id, true)}
-                    >
-                      {lang === "vi" ? "Tiếp" : "Next"} →
-                    </button>
-                  </div>
-                </footer>
-              </article>
-
-              {/* Road exiting cleanly below the Lesson Card */}
-              <svg
-                className="rm2-peek-svg"
-                viewBox="0 0 620 76"
-                width="620"
-                height="76"
-                aria-hidden="true"
-              >
-                <path d="M 310 -4 L 310 80" className="rm2-road-curb" />
-                <path d="M 310 -4 L 310 80" className="rm2-road-bed" />
-                <path d="M 310 -4 L 310 80" className="rm2-road-dash" />
-              </svg>
-            </div>
-          )}
-        </section>
-      </div>
+          </div>
+        </div>
+      </section>
     </main>
   );
 }
