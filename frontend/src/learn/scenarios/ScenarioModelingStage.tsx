@@ -3,6 +3,7 @@ import { ReadOnlyCodeEditor } from "../../ReadOnlyCodeEditor";
 import { SampleRowsTable } from "../../content/ResultComparison";
 import { SchemaCanvas, layout } from "../modeling/SchemaCanvas";
 import { generateSqlDdl } from "../modeling/ddl";
+import "../practice.css";
 import {
   type DimensionCheckResult,
   type FullModelCheckResult,
@@ -67,16 +68,21 @@ function saveDraft(scenarioId: string, draft: ScenarioModelDraft): void {
 
 function RichInline({ text }: { text: string }) {
   const parts: ReactNode[] = [];
-  const pattern = /`([^`]+)`/g;
+  const pattern = /(`[^`]+`|\*\*[^*]+\*\*)/g;
   let last = 0;
   for (let m = pattern.exec(text); m; m = pattern.exec(text)) {
     if (m.index > last) parts.push(text.slice(last, m.index));
-    parts.push(
-      <code key={m.index} className="sql-code sys-code">
-        {m[1]}
-      </code>,
-    );
-    last = m.index + m[0].length;
+    const token = m[0];
+    if (token.startsWith("**")) {
+      parts.push(<strong key={m.index}>{token.slice(2, -2)}</strong>);
+    } else {
+      parts.push(
+        <code key={m.index} className="sql-code sys-code">
+          {token.slice(1, -1)}
+        </code>,
+      );
+    }
+    last = m.index + token.length;
   }
   if (last < text.length) parts.push(text.slice(last));
   return <>{parts}</>;

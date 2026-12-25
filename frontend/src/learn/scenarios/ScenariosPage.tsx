@@ -73,23 +73,28 @@ const SQL_STATEMENT =
 
 function ScenarioRich({ text }: { text: string }) {
   const parts: ReactNode[] = [];
-  const pattern = /`([^`]+)`/g;
+  const pattern = /(`[^`]+`|\*\*[^*]+\*\*)/g;
   let last = 0;
   for (let m = pattern.exec(text); m; m = pattern.exec(text)) {
     if (m.index > last) parts.push(text.slice(last, m.index));
-    const snippet = m[1];
-    if (snippet.trim().length >= 32 && SQL_STATEMENT.test(snippet)) {
-      parts.push(
-        <ReadOnlyCodeEditor key={m.index} code={snippet} language="sql" autoFormat compact />,
-      );
+    const token = m[0];
+    if (token.startsWith("**")) {
+      parts.push(<strong key={m.index}>{token.slice(2, -2)}</strong>);
     } else {
-      parts.push(
-        <code key={m.index} className="sql-code sys-code">
-          {snippet}
-        </code>,
-      );
+      const snippet = token.slice(1, -1);
+      if (snippet.trim().length >= 32 && SQL_STATEMENT.test(snippet)) {
+        parts.push(
+          <ReadOnlyCodeEditor key={m.index} code={snippet} language="sql" autoFormat compact />,
+        );
+      } else {
+        parts.push(
+          <code key={m.index} className="sql-code sys-code">
+            {snippet}
+          </code>,
+        );
+      }
     }
-    last = m.index + m[0].length;
+    last = m.index + token.length;
   }
   if (last < text.length) parts.push(text.slice(last));
   return <>{parts}</>;
@@ -231,9 +236,13 @@ function BeforeYouStartModal({
               <li>
                 <strong>Formulas</strong>
                 <span>
-                  {lang === "vi"
-                    ? "Chạy công thức Fact của bạn từng dòng để bắt lỗi lấy `list_price`, quên lọc `refunded`, `ELSE 0` hoặc cộng lặp `shipping_fee`."
-                    : "Evaluates your formula row-by-row to catch `list_price`, unfiltered refunds, `ELSE 0`, and `shipping_fee` double-counting."}
+                  <ScenarioRich
+                    text={
+                      lang === "vi"
+                        ? "Chạy công thức Fact của bạn từng dòng để bắt lỗi lấy `list_price`, quên lọc `refunded`, `ELSE 0` hoặc cộng lặp `shipping_fee`."
+                        : "Evaluates your formula row-by-row to catch `list_price`, unfiltered refunds, `ELSE 0`, and `shipping_fee` double-counting."
+                    }
+                  />
                 </span>
               </li>
               <li>
