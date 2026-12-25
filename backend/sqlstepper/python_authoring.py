@@ -55,6 +55,66 @@ class Source(BaseModel):
     yaml: str = Field(min_length=1, max_length=131_072)
 
 
+class CodeSource(BaseModel):
+    yaml: str = Field(min_length=1, max_length=131_072)
+    code: str = Field(min_length=1, max_length=20_000)
+
+
+def _driver(draft: Draft) -> str:
+    """Trusted driver that decodes JSON args, calls the configured function, and prints JSON."""
+    return (
+        "import json, sys\n"
+        f"value = {draft.function}(*json.loads(sys.stdin.readline()))\n"
+        'sys.stdout.write(json.dumps(value, sort_keys=True, allow_nan=False) + "\\n")\n'
+    )
+
+
+def _validate_meta(draft: Draft) -> None:
+    names = [draft.function, *draft.parameters]
+    if any(not name.isidentifier() or keyword.iskeyword(name) for name in names):
+        raise _fail("function and parameters must be Python identifiers")
+    if len(set(draft.parameters)) != len(draft.parameters):
+        raise _fail("parameters must be unique")
+    if len({test.name for test in draft.tests}) != len(draft.tests):
+        raise _fail("test names must be unique")
+    for test in draft.tests:
+        if len(test.args) != len(draft.parameters):
+            raise _fail(f"{test.name}: expected {len(draft.parameters)} arguments")
+        try:
+            _json(test.args)
+            _json(test.expected)
+        except (TypeError, ValueError) as error:
+            raise _fail(f"{test.name}: arguments and expected result must be valid JSON") from error
+
+
+def _run_code(draft: Draft, code: str) -> list[dict]:
+    _validate_meta(draft)
+    _signature(draft, code, "solution")
+    driver = _driver(draft)
+    program = python_driver.program(code, driver, draft.function)
+    reports = []
+    for test in draft.tests:
+        stdin, stdout = _json(test.args) + "\n", _json(test.expected) + "\n"
+        try:
+            result = python_runner.run_python(program, stdin)
+            call, stderr = python_driver.report(result.stderr)
+        except python_runner.SandboxUnavailable as error:
+            raise HTTPException(503, {"problems": ["Python runner is unavailable."]}) from error
+        passed = result.status == "ok" and result.stdout == stdout and call is not None
+        report: dict = {"name": test.name, "passed": passed}
+        if not passed:
+            reason = python_interviews._problem_line(stderr) or (
+                result.status
+                if result.status != "ok"
+                else (
+                    f"got {result.stdout.strip() or '<empty>'}, expected {stdout.strip()}"
+                )
+            )
+            report["error"] = reason
+        reports.append(report)
+    return reports
+
+
 def _fail(message, **extra):
     return HTTPException(422, {"problems": [message], **extra})
 
@@ -92,32 +152,16 @@ def _signature(draft, code, field):
 
 
 def _prepare(draft):
-    names = [draft.function, *draft.parameters]
-    if any(not name.isidentifier() or keyword.iskeyword(name) for name in names):
-        raise _fail("function and parameters must be Python identifiers")
-    if len(set(draft.parameters)) != len(draft.parameters):
-        raise _fail("parameters must be unique")
-    if len({test.name for test in draft.tests}) != len(draft.tests):
-        raise _fail("test names must be unique")
+    _validate_meta(draft)
     _signature(draft, draft.starter, "starter")
     _signature(draft, draft.solution, "solution")
-    # The trusted driver only decodes JSON, calls the configured function, and encodes its return.
-    driver = (
-        "import json, sys\n"
-        f"value = {draft.function}(*json.loads(sys.stdin.readline()))\n"
-        'sys.stdout.write(json.dumps(value, sort_keys=True, allow_nan=False) + "\\n")\n'
-    )
+    driver = _driver(draft)
     program = python_driver.program(draft.solution, driver, draft.function)
     starter = python_driver.program(draft.starter, driver, draft.function)
     calls, cases, reports = [], [], []
     starter_passes = True
     for test in draft.tests:
-        if len(test.args) != len(draft.parameters):
-            raise _fail(f"{test.name}: expected {len(draft.parameters)} arguments")
-        try:
-            stdin, stdout = _json(test.args) + "\n", _json(test.expected) + "\n"
-        except (TypeError, ValueError) as error:
-            raise _fail(f"{test.name}: arguments and expected result must be valid JSON") from error
+        stdin, stdout = _json(test.args) + "\n", _json(test.expected) + "\n"
         try:
             result = python_runner.run_python(program, stdin)
             call, stderr = python_driver.report(result.stderr)
@@ -240,6 +284,76 @@ def _write(draft, text, driver, calls, cases):
 def template(request: Request):
     _author(request)
     return {"yaml": TEMPLATE.read_text(encoding="utf-8")}
+
+
+@router.post("/parse")
+def parse(body: Source, request: Request):
+    _author(request)
+    draft = _read(body.yaml)
+    return {
+        "id": draft.id,
+        "title": draft.title.vi,
+        "description": draft.description.vi,
+        "topic": draft.topic,
+        "difficulty": draft.difficulty,
+        "minutes": draft.minutes,
+        "function": draft.function,
+        "parameters": draft.parameters,
+        "starter": draft.starter,
+        "solution": draft.solution,
+        "tests": [
+            {"name": test.name, "args": test.args, "expected": test.expected}
+            for test in draft.tests
+        ],
+    }
+
+
+@router.post("/run")
+def run(body: CodeSource, request: Request):
+    _author(request)
+    draft = _read(body.yaml)
+    reports = _run_code(draft, body.code)
+    return {"passed_all": all(report["passed"] for report in reports), "tests": reports}
+
+
+@router.post("/solution")
+def replace_solution(body: CodeSource, request: Request):
+    _author(request)
+    original = _read(body.yaml)
+    _signature(original, body.code, "solution")
+    code_clean = body.code.strip()
+    root = yaml.compose(body.yaml)
+    if isinstance(root, yaml.MappingNode):
+        for key, value in root.value:
+            if key.value == "solution":
+                start, end = value.start_mark.index, value.end_mark.index
+                old = body.yaml[start:end]
+                suffix = "\n" if old.endswith("\n") else ""
+                quoted = json.dumps(code_clean, ensure_ascii=False) + suffix
+                candidates = [quoted]
+                if value.style in ("|", ">"):
+                    header = "|" if body.code.endswith("\n") else "|-"
+                    comment = old.split("\n", 1)[0].partition("#")[2]
+                    if comment:
+                        header += " #" + comment
+                    literal = (
+                        header
+                        + "\n"
+                        + "".join(
+                            ("  " + line if line else "") + "\n"
+                            for line in code_clean.splitlines()
+                        )
+                    )
+                    candidates.insert(0, literal)
+                for replacement in candidates:
+                    updated = body.yaml[:start] + replacement + body.yaml[end:]
+                    parsed = _read(updated)
+                    if (
+                        parsed.solution == code_clean
+                        and parsed.model_copy(update={"solution": original.solution}) == original
+                    ):
+                        return {"yaml": updated}
+    raise _fail("Edit this solution directly in YAML")
 
 
 @router.post("/check")

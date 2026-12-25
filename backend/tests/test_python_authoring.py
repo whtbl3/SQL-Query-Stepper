@@ -23,6 +23,42 @@ async def _exercise(studio, monkeypatch):
         owner = auth.google_user("sub-owner", "owner@example.com", "Owner")
         client.cookies.set(auth.COOKIE, auth.open_session("Owner", owner))
         assert (await client.get("/api/authoring/python/template")).json()["yaml"] == studio
+
+        parsed = await client.post("/api/authoring/python/parse", json={"yaml": studio})
+        assert parsed.status_code == 200, parsed.text
+        parsed_data = parsed.json()
+        assert parsed_data["function"] == "count_even"
+        assert len(parsed_data["tests"]) == 4
+
+        ok_run = await client.post(
+            "/api/authoring/python/run",
+            json={"yaml": studio, "code": parsed_data["solution"]},
+        )
+        assert ok_run.status_code == 200, ok_run.text
+        assert ok_run.json()["passed_all"] is True
+        assert all(test["passed"] for test in ok_run.json()["tests"])
+
+        bad_code = "def count_even(nums):\n    return 0"
+        bad_run = await client.post(
+            "/api/authoring/python/run",
+            json={"yaml": studio, "code": bad_code},
+        )
+        assert bad_run.status_code == 200, bad_run.text
+        assert bad_run.json()["passed_all"] is False
+        assert any(not test["passed"] and test.get("error") for test in bad_run.json()["tests"])
+
+        replaced = await client.post(
+            "/api/authoring/python/solution",
+            json={"yaml": studio, "code": bad_code},
+        )
+        assert replaced.status_code == 200, replaced.text
+        reparsed = await client.post(
+            "/api/authoring/python/parse",
+            json={"yaml": replaced.json()["yaml"]},
+        )
+        assert reparsed.status_code == 200, reparsed.text
+        assert reparsed.json()["solution"] == bad_code
+
         broken = studio.replace("    expected: 2\n", "    expected: 99\n", 1)
         check = await client.post("/api/authoring/python/check", json={"yaml": broken})
         assert check.status_code == 422, check.text

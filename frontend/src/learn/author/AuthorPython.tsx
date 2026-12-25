@@ -1,6 +1,7 @@
 import type { EditorView } from "@codemirror/view";
 import { type CSSProperties, useEffect, useRef, useState } from "react";
 import { Dialog } from "../../Dialog";
+import { PythonEditor } from "../../PythonEditor";
 import { TOPICS_VI } from "../interviews/topicsVi";
 import { hrefOf } from "../router";
 import { AuthorHeader } from "./AuthorHeader";
@@ -10,8 +11,23 @@ import "../code-surface.css";
 import "./AuthorSql.css";
 
 const DRAFT_KEY = "chalkline.author.python.yaml";
+const LEVELS: Record<string, string> = { Easy: "Dễ", Medium: "Trung bình", Hard: "Khó" };
 
-type TestReport = { name: string; passed: boolean };
+type TestReport = { name: string; passed: boolean; error?: string };
+type TestCase = { name: string; args: unknown[]; expected: unknown };
+type ParsedPythonDraft = {
+  id: string;
+  title: string;
+  description: string;
+  topic: string;
+  difficulty: string;
+  minutes: number;
+  function: string;
+  parameters: string[];
+  starter: string;
+  solution: string;
+  tests: TestCase[];
+};
 type Checked = { title: string; description: string; topic: string; tests: TestReport[] };
 type Published = { id: string; topic: string };
 type Failure = { problems?: string[]; tests?: TestReport[] };
@@ -26,11 +42,11 @@ class StudioError extends Error {
   }
 }
 
-async function request<T>(endpoint: string, yaml?: string, signal?: AbortSignal): Promise<T> {
+async function request<T>(endpoint: string, body?: object, signal?: AbortSignal): Promise<T> {
   const response = await fetch(`/api/authoring/python/${endpoint}`, {
-    method: yaml === undefined ? "GET" : "POST",
-    headers: yaml === undefined ? undefined : { "Content-Type": "application/json" },
-    body: yaml === undefined ? undefined : JSON.stringify({ yaml }),
+    method: body === undefined ? "GET" : "POST",
+    headers: body === undefined ? undefined : { "Content-Type": "application/json" },
+    body: body === undefined ? undefined : JSON.stringify(body),
     signal,
   });
   const data = await response.json().catch(() => ({}));
@@ -58,19 +74,30 @@ export function AuthorPython() {
   const [yaml, setYaml] = useState(saved);
   const [name, setName] = useState(() => readDraft(`${DRAFT_KEY}.name`));
   const [template, setTemplate] = useState("");
-  const [panel, setPanel] = useState<"editor" | "preview">("editor");
+  const [preview, setPreview] = useState<{ draft: ParsedPythonDraft; source: string } | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [panel, setPanel] = useState<"editor" | "preview" | "testing">("editor");
+  const [testing, setTesting] = useState(false);
+  const [learner, setLearner] = useState(false);
+  const [code, setCode] = useState("");
+  const [learnerCode, setLearnerCode] = useState("");
   const [checked, setChecked] = useState<Checked | null>(null);
   const [published, setPublished] = useState<Published | null>(null);
   const [reports, setReports] = useState<TestReport[]>([]);
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
   const [denied, setDenied] = useState(false);
-  const [pending, setPending] = useState<"check" | "save" | "open" | null>(null);
+  const [pending, setPending] = useState<"check" | "run" | "solution" | "save" | "open" | null>(
+    null,
+  );
   const [confirm, setConfirm] = useState(false);
-  const [share, setShare] = useState(38);
+  const [share, setShare] = useState(40);
   const editor = useRef<EditorView | null>(null);
   const file = useRef<HTMLInputElement>(null);
   const split = useRef<HTMLDivElement>(null);
+
+  const draft = preview?.draft;
+  const valid = !!yaml.trim() && preview?.source === yaml && !loading;
 
   useEffect(() => {
     const controller = new AbortController();
@@ -85,6 +112,41 @@ export function AuthorPython() {
     return () => controller.abort();
   }, []);
 
+  useEffect(() => {
+    if (!yaml.trim()) {
+      setLoading(false);
+      setPreview(null);
+      setCode("");
+      return;
+    }
+    const controller = new AbortController();
+    setLoading(true);
+    const timer = window.setTimeout(() => {
+      request<ParsedPythonDraft>("parse", { yaml }, controller.signal)
+        .then((data) => {
+          if (controller.signal.aborted) return;
+          setPreview({ draft: data, source: yaml });
+          setCode(data.solution);
+          setError("");
+        })
+        .catch((reason: unknown) => {
+          if (controller.signal.aborted) return;
+          if (reason instanceof StudioError && reason.status === 403) {
+            setDenied(true);
+            return;
+          }
+          setError(reason instanceof Error ? reason.message : "YAML không hợp lệ.");
+        })
+        .finally(() => {
+          if (!controller.signal.aborted) setLoading(false);
+        });
+    }, 300);
+    return () => {
+      window.clearTimeout(timer);
+      controller.abort();
+    };
+  }, [yaml]);
+
   function edit(value: string) {
     setYaml(value);
     setChecked(null);
@@ -92,6 +154,7 @@ export function AuthorPython() {
     setReports([]);
     setNotice("");
     setError("");
+    setLoading(!!value.trim());
   }
 
   function saveDraft() {
@@ -118,6 +181,7 @@ export function AuthorPython() {
     try {
       edit(await selected.text());
       setName(selected.name);
+      setLearner(false);
       setPanel("editor");
     } catch {
       setError("Không đọc được tệp YAML.");
@@ -126,22 +190,41 @@ export function AuthorPython() {
     }
   }
 
-  async function run(action: "check" | "save") {
-    if (pending || published || !yaml.trim() || (action === "save" && !checked)) return;
+  async function run(action: "check" | "save" | "run" | "solution") {
+    if (pending || !yaml.trim()) return;
+    if (action === "save" && (!checked || published)) return;
+    if ((action === "run" || action === "solution") && !valid) return;
     setPending(action);
     setError("");
     setNotice("");
-    setPanel("preview");
+    if (action === "check") setPanel("preview");
     try {
       if (action === "check") {
         setChecked(null);
         setReports([]);
-        const result = await request<Checked>("check", yaml);
+        const result = await request<Checked>("check", { yaml });
         setChecked(result);
         setReports(result.tests);
         setNotice("Lời giải đã qua tất cả bộ kiểm thử.");
+      } else if (action === "run") {
+        setReports([]);
+        const activeCode = learner ? learnerCode : code;
+        const result = await request<{ passed_all: boolean; tests: TestReport[] }>("run", {
+          yaml,
+          code: activeCode,
+        });
+        setReports(result.tests);
+        setNotice(
+          result.passed_all
+            ? "Tất cả kiểm thử đều đạt."
+            : "Một số kiểm thử chưa đạt. Xem chi tiết bên dưới.",
+        );
+      } else if (action === "solution") {
+        const result = await request<{ yaml: string }>("solution", { yaml, code });
+        edit(result.yaml);
+        setNotice("Đã cập nhật lời giải trong YAML.");
       } else {
-        const result = await request<Published>("save", yaml);
+        const result = await request<Published>("save", { yaml });
         setPublished(result);
         setNotice("Xuất bản thành công.");
       }
@@ -161,8 +244,24 @@ export function AuthorPython() {
     if (yaml.trim() && !window.confirm("Thay nội dung đang soạn bằng đề mẫu?")) return;
     edit(template);
     setName("TEMPLATE.yaml");
+    setLearner(false);
     setPanel("editor");
     editor.current?.focus();
+  }
+
+  function simulate() {
+    if (!learner && draft) setLearnerCode(draft.starter);
+    setLearner((prev) => !prev);
+    setReports([]);
+    setNotice("");
+    setError("");
+    setPanel("preview");
+  }
+
+  function showTests() {
+    setTesting(true);
+    setPanel("testing");
+    setLearner(false);
   }
 
   const badgeState = published
@@ -172,14 +271,29 @@ export function AuthorPython() {
       : yaml !== saved
         ? "dirty"
         : "draft";
-  const statusTone = pending ? "busy" : error ? "error" : published || checked ? "ok" : "idle";
+  const statusTone =
+    pending || loading ? "busy" : error ? "error" : published || checked || valid ? "ok" : "idle";
+  const reportsList = reports.length > 0 && (
+    <ul className="studio-reports">
+      {reports.map((report) => (
+        <li key={report.name}>
+          <b data-pass={report.passed}>{report.passed ? "Passed" : "Failed"}</b>{" "}
+          <span>
+            {report.name}
+            {!report.passed && report.error ? ` · ${report.error}` : ""}
+          </span>
+        </li>
+      ))}
+    </ul>
+  );
 
   return (
-    <main className="studio studio-python ui" data-tab={panel}>
+    <main className="studio studio-python ui" data-tab={panel} data-learner={learner}>
       <AuthorHeader language="python" />
       {!denied && (
         <AuthorToolbar
           showSteps
+          highlightCheck
           checking={pending === "check"}
           checked={!!checked || !!published}
           openTemplate={template && !pending ? openTemplate : undefined}
@@ -194,11 +308,14 @@ export function AuthorPython() {
         </div>
       ) : (
         <div className="studio-body">
-          <div className="studio-mobile">
+          <nav className="studio-mobile" aria-label="Khung làm việc Python">
             <button
               type="button"
               aria-pressed={panel === "editor"}
-              onClick={() => setPanel("editor")}
+              onClick={() => {
+                setPanel("editor");
+                setLearner(false);
+              }}
             >
               Soạn YAML
             </button>
@@ -207,9 +324,12 @@ export function AuthorPython() {
               aria-pressed={panel === "preview"}
               onClick={() => setPanel("preview")}
             >
-              Kết quả
+              Xem trước
             </button>
-          </div>
+            <button type="button" aria-pressed={panel === "testing"} onClick={() => showTests()}>
+              Kiểm thử
+            </button>
+          </nav>
           <div
             className="studio-work studio-python-work"
             ref={split}
@@ -217,17 +337,87 @@ export function AuthorPython() {
           >
             <section className="studio-preview">
               <div className="studio-panehead">
-                <h2>Thông tin đề và kiểm thử</h2>
+                <h2>{learner ? "Chế độ học viên" : "Thông tin đề và kiểm thử"}</h2>
+                <button
+                  type="button"
+                  disabled={(!valid && !learner) || !!pending}
+                  onClick={simulate}
+                >
+                  {learner ? "Về Studio" : "Thử làm bài"}
+                </button>
               </div>
               <div className="studio-reader">
-                {checked ? (
+                {draft ? (
                   <>
-                    <h3>{checked.title}</h3>
-                    <p>{TOPICS_VI[checked.topic] ?? checked.topic}</p>
-                    <p>{checked.description}</p>
+                    <article className="studio-description">
+                      <div className="studio-meta">
+                        <span>{LEVELS[draft.difficulty] ?? draft.difficulty}</span>
+                        {TOPICS_VI[draft.topic] ?? draft.topic} · {draft.minutes} phút
+                      </div>
+                      <h3>{draft.title}</h3>
+                      {preview?.source !== yaml && (
+                        <p className="studio-warning">Đang hiển thị bản hợp lệ gần nhất.</p>
+                      )}
+                      <p>{draft.description}</p>
+                      <div className="studio-py-sig">
+                        <code>{`def ${draft.function}(${draft.parameters.join(", ")}):`}</code>
+                      </div>
+                      <div className="studio-py-cases">
+                        <table>
+                          <thead>
+                            <tr>
+                              <th>Test</th>
+                              <th>Args</th>
+                              <th>Expected</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {draft.tests.map((test, idx) => (
+                              <tr key={test.name}>
+                                <td>
+                                  {test.name}
+                                  {idx >= 3 ? " (ẩn)" : ""}
+                                </td>
+                                <td>
+                                  <code>{JSON.stringify(test.args)}</code>
+                                </td>
+                                <td>
+                                  <code>{JSON.stringify(test.expected)}</code>
+                                </td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                      {!learner && !testing && reportsList}
+                    </article>
+                    {learner && (
+                      <div className="studio-learner-sql">
+                        <h4>Code Python của bạn</h4>
+                        <PythonEditor
+                          label="Code Python học viên"
+                          value={learnerCode}
+                          onChange={(value) => {
+                            setLearnerCode(value);
+                            setReports([]);
+                          }}
+                          wrap
+                        />
+                        <div className="studio-tools">
+                          <button
+                            type="button"
+                            disabled={!valid || !!pending}
+                            onClick={() => void run("run")}
+                          >
+                            Nộp thử
+                          </button>
+                        </div>
+                        {reportsList}
+                      </div>
+                    )}
                   </>
                 ) : (
-                  <div className="studio-empty">
+                  <div className="studio-empty" data-tone={error ? "error" : undefined}>
                     <div className="studio-empty-icon" aria-hidden="true">
                       <svg
                         viewBox="0 0 24 24"
@@ -243,45 +433,28 @@ export function AuthorPython() {
                         <path d="M8 7 3 12l5 5M16 7l5 5-5 5M13 5l-2 14" />
                       </svg>
                     </div>
-                    <strong>Bắt đầu soạn đề Python</strong>
+                    <strong>
+                      {loading
+                        ? "Đang đọc YAML…"
+                        : error
+                          ? "YAML có lỗi cần sửa"
+                          : "Bắt đầu soạn đề Python"}
+                    </strong>
                     <p>
-                      Mở đề mẫu hoặc nhập YAML. Ba test đầu hiển thị cho học viên, các test còn lại
-                      dùng khi chấm bài.
+                      {loading
+                        ? "Hệ thống đang kiểm tra cấu trúc và dựng bản xem trước."
+                        : error
+                          ? "Xem thông báo lỗi bên dưới để sửa trực tiếp trong trình soạn YAML."
+                          : "Bấm Mở đề mẫu trên thanh công cụ, bấm Mở YAML hoặc kéo thả tệp .yaml vào khung bên phải."}
                     </p>
-                    <div className="studio-empty-actions">
-                      <button
-                        type="button"
-                        className="btn btn-primary btn-small"
-                        disabled={!template || !!pending}
-                        onClick={openTemplate}
-                      >
-                        Mở đề mẫu
-                      </button>
-                      <button
-                        type="button"
-                        className="btn btn-small"
-                        disabled={!!pending}
-                        onClick={() => file.current?.click()}
-                      >
-                        Tải tệp YAML
-                      </button>
-                    </div>
-                    <div className="studio-schema-chips">
-                      <code>id · title · entry</code>
-                      <code>starter · solution</code>
-                      <code>tests</code>
-                    </div>
+                    {!loading && !error && (
+                      <div className="studio-schema-chips">
+                        <code>id · title · function</code>
+                        <code>starter · solution</code>
+                        <code>tests</code>
+                      </div>
+                    )}
                   </div>
-                )}
-                {!!reports.length && (
-                  <ul className="studio-reports">
-                    {reports.map((report) => (
-                      <li key={report.name}>
-                        <b data-pass={report.passed}>{report.passed ? "Passed" : "Failed"}</b>{" "}
-                        {report.name}
-                      </li>
-                    ))}
-                  </ul>
                 )}
               </div>
             </section>
@@ -346,15 +519,6 @@ export function AuthorPython() {
                   </button>
                 </div>
               </div>
-              {template && !yaml.trim() && (
-                <details className="studio-example" open>
-                  <summary>Gợi ý mẫu</summary>
-                  <p>Xem cách khai báo hàm, đối số và kết quả mong đợi cho từng test.</p>
-                  <button type="button" disabled={!!pending} onClick={openTemplate}>
-                    Mở đề YAML mẫu
-                  </button>
-                </details>
-              )}
               <YamlEditor
                 value={yaml}
                 onEdit={edit}
@@ -364,6 +528,56 @@ export function AuthorPython() {
               />
             </section>
           </div>
+          {!learner && (
+            <section className="studio-testing">
+              <div className="studio-panehead" data-open={testing ? "true" : undefined}>
+                <button
+                  type="button"
+                  aria-expanded={testing}
+                  onClick={() => {
+                    const next = !testing;
+                    setTesting(next);
+                    setPanel(next ? "testing" : "editor");
+                  }}
+                >
+                  <span aria-hidden="true">{testing ? "▾" : "▸"}</span> Thử lời giải
+                </button>
+                <small>Python · Sandbox</small>
+              </div>
+              {testing && (
+                <div className="studio-testbody">
+                  <PythonEditor
+                    label="Lời giải Python"
+                    value={code}
+                    onChange={(value) => {
+                      setCode(value);
+                      setReports([]);
+                    }}
+                    wrap
+                  />
+                  <div className="studio-tools">
+                    <button
+                      type="button"
+                      disabled={!valid || !!pending}
+                      onClick={() => void run("run")}
+                    >
+                      Chạy tất cả kiểm thử
+                    </button>
+                    <button
+                      type="button"
+                      disabled={
+                        !valid || !!pending || code.trim() === (draft?.solution.trim() ?? "")
+                      }
+                      onClick={() => void run("solution")}
+                    >
+                      Cập nhật YAML
+                    </button>
+                  </div>
+                  {reportsList}
+                </div>
+              )}
+            </section>
+          )}
           {error && (
             <p className="studio-errors" role="alert">
               {error}
@@ -377,11 +591,17 @@ export function AuthorPython() {
             ? "Đang mở YAML…"
             : pending === "check"
               ? "Đang chạy kiểm thử…"
-              : pending === "save"
-                ? "Đang xuất bản…"
-                : error
-                  ? "Cần xử lý lỗi"
-                  : notice || "Chờ nội dung YAML"}
+              : pending === "run"
+                ? "Đang chạy code…"
+                : pending === "solution"
+                  ? "Đang cập nhật…"
+                  : pending === "save"
+                    ? "Đang xuất bản…"
+                    : loading
+                      ? "Đang đọc YAML…"
+                      : error
+                        ? "Cần xử lý lỗi"
+                        : notice || (valid ? "YAML hợp lệ" : "Chờ nội dung YAML")}
           {published && (
             <a href={hrefOf({ name: "practice", area: "interviews", item: published.id })}>
               Mở đề vừa xuất bản →

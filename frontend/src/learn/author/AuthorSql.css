@@ -736,14 +736,6 @@
   line-height: 1.5;
 }
 
-.studio-empty-actions {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 8px;
-  margin-top: 2px;
-}
-
 .studio-schema-chips {
   display: flex;
   flex-wrap: wrap;
@@ -764,53 +756,29 @@
   font: 400 10.5px / 1.2 var(--font-code, monospace);
 }
 
-/* ---------- Collapsible Example Callout inside Source Pane ---------- */
-.studio-example {
-  flex: none;
-  margin: 10px 12px 6px;
-  padding: 8px 12px;
+/* Python Preview Signature & Test Table */
+.studio-py-sig {
+  margin: 14px 0;
+  padding: 10px 12px;
   border: 1px solid var(--studio-edge);
-  border-left: 2px solid var(--studio-accent);
   border-radius: 6px;
-  background: var(--color-surface);
-  color: var(--studio-muted);
-  font-size: 12.5px;
-  max-height: 38%;
-  overflow: auto;
+  background: var(--color-bg);
+  overflow-x: auto;
 }
 
-.studio-example summary {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  color: var(--studio-accent);
-  font-weight: 600;
-  cursor: pointer;
+.studio-py-sig code {
+  color: var(--color-accent);
+  font: 500 13px / 1.4 var(--font-code, monospace);
 }
 
-.studio-example p {
-  margin: 8px 0 6px;
+.studio-py-cases {
+  margin-top: 12px;
+  overflow-x: auto;
+}
+
+.studio-py-cases code {
+  font: 400 12px / 1.3 var(--font-code, monospace);
   color: var(--color-text-2);
-}
-
-.studio-example ul {
-  margin: 0 0 10px;
-  padding-left: 18px;
-  line-height: 1.5;
-}
-
-.studio-example button {
-  padding: 4px 10px;
-  border: 1px solid var(--studio-edge-2);
-  border-radius: 6px;
-  background: var(--color-surface-2);
-  color: var(--studio-ink);
-  font-size: 12px;
-  font-weight: 500;
-}
-
-.studio-example button:hover:enabled {
-  border-color: var(--studio-accent);
 }
 
 /* ---------- Bottom Test Drawer ---------- */
@@ -864,6 +832,19 @@
 }
 
 .studio-testbody .cm-scroller {
+  max-height: 240px;
+}
+
+.studio-testbody .python-editor,
+.studio-learner-sql .python-editor {
+  border: 1px solid var(--studio-edge);
+  border-radius: 6px;
+  background: var(--color-bg);
+  overflow: hidden;
+}
+
+.studio-testbody .python-editor .cm-scroller {
+  min-height: 120px;
   max-height: 240px;
 }
 
@@ -1085,9 +1066,6 @@
     border-radius: 6px;
     background: var(--color-surface);
   }
-  .studio-python .studio-mobile {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
   .studio-mobile button {
     min-height: 36px;
     padding-inline: 6px;
@@ -1106,10 +1084,10 @@
   .studio[data-tab="editor"] .studio-preview,
   .studio[data-tab="preview"] .studio-source,
   .studio[data-tab="testing"] .studio-work,
-  .studio-sql:not([data-tab="testing"]) .studio-testing {
+  .studio:not([data-tab="testing"]) .studio-testing {
     display: none;
   }
-  .studio-sql[data-tab="testing"] .studio-testing {
+  .studio[data-tab="testing"] .studio-testing {
     flex: 1 1 auto;
     min-height: 240px;
     max-height: none;

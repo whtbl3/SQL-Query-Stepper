@@ -92,7 +92,6 @@ export function AuthorSql() {
   const [template, setTemplate] = useState<{ yaml: string; title: string; hints: string[] } | null>(
     null,
   );
-  const [showExample, setShowExample] = useState(!saved.trim());
   const [tables, setTables] = useState<Record<string, ProblemTable>>({});
   const [issues, setIssues] = useState<Issue[]>([]);
   const [notice, setNotice] = useState("");
@@ -156,7 +155,6 @@ export function AuthorSql() {
     current.current = value;
     op.current++;
     setText(value);
-    setShowExample(!value.trim());
     setPending("");
     setIssues([]);
     setNotice("");
@@ -255,7 +253,6 @@ export function AuthorSql() {
       return;
     edit(template.yaml);
     setName("TEMPLATE.yaml");
-    setShowExample(false);
     setLearner(false);
     setTab("editor");
   }
@@ -580,34 +577,14 @@ export function AuthorSql() {
                       ? "Hệ thống đang kiểm tra cú pháp và dựng bản xem trước."
                       : issues.length
                         ? "Chọn dòng lỗi ở bên dưới để nhảy thẳng tới vị trí cần sửa trong trình soạn."
-                        : "Mở đề mẫu, tải tệp .yaml hoặc dán nội dung vào khung bên phải để xem trước đề như học viên."}
+                        : "Bấm Mở đề mẫu trên thanh công cụ, bấm Mở YAML hoặc kéo thả tệp .yaml vào khung bên phải."}
                   </p>
                   {!loading && !issues.length && (
-                    <>
-                      <div className="studio-empty-actions">
-                        <button
-                          type="button"
-                          className="btn btn-primary btn-small"
-                          disabled={!template || !!pending}
-                          onClick={openTemplate}
-                        >
-                          Mở đề mẫu
-                        </button>
-                        <button
-                          type="button"
-                          className="btn btn-small"
-                          disabled={!!pending}
-                          onClick={() => file.current?.click()}
-                        >
-                          Tải tệp YAML
-                        </button>
-                      </div>
-                      <div className="studio-schema-chips">
-                        <code>id · title · brief</code>
-                        <code>tables · data</code>
-                        <code>solution · tests</code>
-                      </div>
-                    </>
+                    <div className="studio-schema-chips">
+                      <code>id · title · brief</code>
+                      <code>tables · data</code>
+                      <code>solution · tests</code>
+                    </div>
                   )}
                 </div>
               )}
@@ -672,24 +649,6 @@ export function AuthorSql() {
                 </button>
               </div>
             </div>
-            {template && (
-              <details
-                className="studio-example"
-                open={showExample}
-                onToggle={(e) => setShowExample(e.currentTarget.open)}
-              >
-                <summary>Gợi ý mẫu</summary>
-                <p>Ví dụ cho đề “{template.title}”</p>
-                <ul>
-                  {template.hints.map((hint) => (
-                    <li key={hint}>{hint}</li>
-                  ))}
-                </ul>
-                <button type="button" disabled={!!pending} onClick={openTemplate}>
-                  Mở đề YAML mẫu
-                </button>
-              </details>
-            )}
             <YamlEditor
               locked={pending === "save"}
               value={text}
