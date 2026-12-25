@@ -79,7 +79,7 @@
   display: flex;
   flex-wrap: nowrap;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
   padding: 0 var(--gutter, 28px) 10px;
   overflow-x: auto;
   scrollbar-width: none;
@@ -89,14 +89,14 @@
   display: inline-flex;
   flex: none;
   align-items: center;
-  gap: 6px;
-  height: 29px;
-  padding: 0 10px;
+  gap: 5px;
+  height: 28px;
+  padding: 0 8px;
   border: 1px solid var(--color-line);
   border-radius: 6px;
   background: var(--color-surface);
   color: var(--color-text-2);
-  font: 500 12px / 1 var(--font-body);
+  font: 500 11.5px / 1 var(--font-body);
   white-space: nowrap;
   cursor: pointer;
   transition: border-color var(--dur-fast, 140ms) var(--ease-out, ease-out), background-color
@@ -543,11 +543,11 @@
 /* ---------- Right 3D Hinged Peek Cards ---------- */
 .rm3-peeks {
   position: absolute;
-  top: 22px;
+  top: 16px;
   right: var(--gutter, 28px);
-  bottom: 22px;
+  bottom: 16px;
   z-index: 7;
-  width: clamp(368px, 35.5%, 452px);
+  width: clamp(390px, 37%, 476px);
   perspective: 1300px;
   pointer-events: none;
 }
@@ -557,7 +557,7 @@
   inset: 0;
   display: flex;
   flex-direction: column;
-  max-height: 604px;
+  max-height: 644px;
   margin-block: auto;
   border: 1px solid var(--color-line-2);
   border-radius: 10px;
@@ -572,7 +572,7 @@
 }
 
 .rm3-peek-head {
-  padding: 18px 20px 14px;
+  padding: 15px 18px 12px;
   border-bottom: 1px solid var(--color-line);
   background: var(--color-bg);
 }
@@ -613,10 +613,10 @@
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: 15px 20px;
+  padding: 12px 18px;
   display: flex;
   flex-direction: column;
-  gap: 13px;
+  gap: 10px;
   scrollbar-width: thin;
 }
 
@@ -671,7 +671,7 @@
   flex-direction: column;
   justify-content: center;
   gap: 2px;
-  padding: 7px 6px;
+  padding: 7px 4px;
   border: 1px solid var(--color-line-2);
   border-radius: 6px;
   background: var(--color-surface);
@@ -685,18 +685,12 @@
 
 .rm3-flow-node strong {
   color: var(--color-text);
-  font: 600 11px / 1.2 var(--font-body);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  font: 600 11px / 1.18 var(--font-body);
 }
 
 .rm3-flow-node span {
   color: var(--color-muted);
   font: 400 9.5px / 1.2 var(--font-code);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .rm3-flow-node.is-accent span {
@@ -742,7 +736,7 @@
   align-items: flex-start;
   gap: 9px;
   width: 100%;
-  padding: 8px 10px;
+  padding: 6px 9px;
   border: 1px solid var(--color-line);
   border-radius: 6px;
   background: var(--color-bg);

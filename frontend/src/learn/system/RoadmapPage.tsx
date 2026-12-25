@@ -40,8 +40,8 @@ const ANCHOR_Y = 5560;
 const STOP_X = [345, 555, 332, 568, 338, 562, 342, 558, 358, 450];
 const HANDLE_DY = 260;
 
-const DWELL_HALF = 0.34;
-const EXIT_HALF = 0.86;
+const DWELL_HALF = 0.28;
+const EXIT_HALF = 0.56;
 const LERP_FACTOR = 0.16;
 const EPSILON = 0.0006;
 
@@ -427,11 +427,11 @@ export function RoadmapPage() {
                     aria-pressed={active}
                     onClick={() => scrollToStop(idx)}
                   >
-                    <StageIcon d={stage.iconPath} size={13} />
+                    <StageIcon d={stage.iconPath} size={12} />
                     <span>
                       {stage.no} · {stage.shortLabel[lang]}
                     </span>
-                    <small>{complete ? "✓" : `${prog.done}/${prog.total}`}</small>
+                    {complete && <small>✓</small>}
                   </button>
                 );
               })}
