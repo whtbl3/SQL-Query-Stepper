@@ -617,6 +617,82 @@ function LanguageSwitch({ value, onChange }: { value: Language; onChange: (l: La
   );
 }
 
+/** Embeddable SQL / PySpark / pandas / DuckDB problem runner for inline End-to-End Scenarios. */
+export function EmbeddedInterviewProblem({ caseId }: { caseId: string }) {
+  const [contentLang] = useContentLang();
+  const [catalog, setCatalog] = useState<Catalog | null>(null);
+  const [error, setError] = useState("");
+  const [revision, setRevision] = useState(0);
+  const [passed, setPassed] = useState(savedPasses);
+  useEffect(() => {
+    const reread = () => setPassed(savedPasses());
+    window.addEventListener(PROGRESS_SYNCED, reread);
+    return () => window.removeEventListener(PROGRESS_SYNCED, reread);
+  }, []);
+  useEffect(() => {
+    let live = true;
+    setError("");
+    library(revision > 0).then(
+      (value) => {
+        if (live) setCatalog(value);
+      },
+      (reason: unknown) => {
+        if (live) setError(reason instanceof Error ? reason.message : String(reason));
+      },
+    );
+    return () => {
+      live = false;
+    };
+  }, [revision]);
+
+  if (!catalog) {
+    if (!error) return <WorkspaceSkeleton />;
+    return (
+      <div className="sc-embed-state">
+        <p role="alert">{error}</p>
+        <button className="btn btn-small" type="button" onClick={() => setRevision(revision + 1)}>
+          Retry
+        </button>
+      </div>
+    );
+  }
+  const selected = catalog.cases.find((item) => item.id === caseId);
+  if (!selected) {
+    return (
+      <div className="sc-embed-state">
+        <p>Problem not found.</p>
+      </div>
+    );
+  }
+  if (selected.locked) {
+    return (
+      <div className="sc-embed-state">
+        <PremiumGate what="problem" />
+      </div>
+    );
+  }
+  return (
+    <InterviewWorkspace
+      embedded
+      key={caseId}
+      exercise={selected}
+      catalog={catalog}
+      lang={contentLang}
+      passed={passed.includes(caseId)}
+      onPass={() => {
+        setPassed((before) => {
+          const next = [...new Set([...before, caseId])];
+          if (keepsProgress()) {
+            save("chalkline.interviews.passed", JSON.stringify(next));
+            progressChanged();
+          }
+          return next;
+        });
+      }}
+    />
+  );
+}
+
 export function InterviewPage({
   caseId,
   initialEngine,
@@ -1046,6 +1122,7 @@ function InterviewWorkspace({
   lang,
   passed,
   onPass,
+  embedded = false,
 }: {
   exercise: Case;
   catalog: Catalog;
@@ -1054,6 +1131,7 @@ function InterviewWorkspace({
   onPass: () => void;
   initialEngine?: string;
   topicContext?: string;
+  embedded?: boolean;
 }) {
   const engines = (
     catalog.engines ?? [{ name: "duckdb", label: "DuckDB", available: true }]
@@ -1307,59 +1385,65 @@ function InterviewWorkspace({
       : [];
   // The case view already shows your output, so it has no separate whole-result view.
   const showCases = caseList.length > 0;
+  const Wrapper = embedded ? "div" : "main";
   return (
-    <main className="unit step-practice file-lesson iv-unit" lang={lang}>
-      <header className="unit-head ui">
-        <div className="unit-title">
-          <nav className="crumbs" aria-label={copy.back}>
-            {scenarioLoop ? (
-              <>
-                <a
-                  href={scenarioLoop.backHref}
-                  onClick={() =>
-                    rememberScenarioStage(scenarioLoop.scenario.id, scenarioLoop.backStage)
-                  }
-                >
-                  {scenarioLoop.scenario.company}
-                </a>
-                <span aria-hidden="true">/</span>
-                <span>{scenarioLoop.stageLabel[contentLang]}</span>
-              </>
-            ) : (
-              <>
-                <a href={hrefOf({ name: "practice", area: "interviews", topic: topicContext })}>
-                  {copy.crumb}
-                </a>
-                <span aria-hidden="true">/</span>
-                <span>{topicOf(exercise.topic, contentLang)}</span>
-              </>
-            )}
-          </nav>
-          <div className="workspace-title-row">
-            <PageActions placement="toolbar" />
-            {scenarioLoop ? (
-              <h1 id="unit-title">{titleOf(exercise, contentLang)}</h1>
-            ) : (
-              <ProblemPicker exercise={exercise} catalog={catalog} lang={lang} />
-            )}
+    <Wrapper
+      className={`unit step-practice file-lesson iv-unit${embedded ? " sc-embedded-iv" : ""}`}
+      lang={lang}
+    >
+      {!embedded && (
+        <header className="unit-head ui">
+          <div className="unit-title">
+            <nav className="crumbs" aria-label={copy.back}>
+              {scenarioLoop ? (
+                <>
+                  <a
+                    href={scenarioLoop.backHref}
+                    onClick={() =>
+                      rememberScenarioStage(scenarioLoop.scenario.id, scenarioLoop.backStage)
+                    }
+                  >
+                    {scenarioLoop.scenario.company}
+                  </a>
+                  <span aria-hidden="true">/</span>
+                  <span>{scenarioLoop.stageLabel[contentLang]}</span>
+                </>
+              ) : (
+                <>
+                  <a href={hrefOf({ name: "practice", area: "interviews", topic: topicContext })}>
+                    {copy.crumb}
+                  </a>
+                  <span aria-hidden="true">/</span>
+                  <span>{topicOf(exercise.topic, contentLang)}</span>
+                </>
+              )}
+            </nav>
+            <div className="workspace-title-row">
+              <PageActions placement="toolbar" />
+              {scenarioLoop ? (
+                <h1 id="unit-title">{titleOf(exercise, contentLang)}</h1>
+              ) : (
+                <ProblemPicker exercise={exercise} catalog={catalog} lang={lang} />
+              )}
+            </div>
           </div>
-        </div>
-        <div className="shell-heading-end">
-          <nav className="unit-back" aria-label={copy.back}>
-            {scenarioLoop ? (
-              <ScenarioHeaderLinks match={scenarioLoop} />
-            ) : (
-              <a
-                className="btn btn-quiet btn-small"
-                href={hrefOf({ name: "practice", area: "interviews", topic: topicContext })}
-              >
-                ← {copy.back}
-              </a>
-            )}
-          </nav>
-          <PageActions placement="account" />
-        </div>
-      </header>
+          <div className="shell-heading-end">
+            <nav className="unit-back" aria-label={copy.back}>
+              {scenarioLoop ? (
+                <ScenarioHeaderLinks match={scenarioLoop} />
+              ) : (
+                <a
+                  className="btn btn-quiet btn-small"
+                  href={hrefOf({ name: "practice", area: "interviews", topic: topicContext })}
+                >
+                  ← {copy.back}
+                </a>
+              )}
+            </nav>
+            <PageActions placement="account" />
+          </div>
+        </header>
+      )}
       <div className="unit-body">
         <section className="unit-column ui" aria-labelledby="unit-title">
           <div className="learn-body" data-content-system="v1" data-mode="practice">
@@ -1748,6 +1832,6 @@ function InterviewWorkspace({
           </div>
         </section>
       </div>
-    </main>
+    </Wrapper>
   );
 }

@@ -84,8 +84,19 @@ describe("Data Engineer Roadmap, 4-stage scenarios, and navigation integrity", (
       expect(sc.modeling.slug).toBeTruthy();
       expect(sc.modeling.businessQuestions.vi).toHaveLength(3);
       expect(sc.modeling.constraints.vi).toHaveLength(3);
+      expect(sc.modeling.preflight).toHaveLength(2);
+      for (const pf of sc.modeling.preflight) {
+        expect(pf.options.length).toBeGreaterThanOrEqual(3);
+        expect(pf.correct).toBeGreaterThanOrEqual(0);
+        expect(pf.correct).toBeLessThan(pf.options.length);
+      }
       expect(sc.queries).toHaveLength(2);
       expect(sc.qa).toHaveLength(3);
+      for (const q of sc.qa) {
+        expect(q.defenseOptions).toHaveLength(4);
+        expect(q.defenseOptions.some((o) => o.valid)).toBe(true);
+        expect(q.defenseOptions.some((o) => !o.valid)).toBe(true);
+      }
       const modeledEntities = new Set(sc.modeling.entities);
       for (const q of sc.queries) {
         for (const tbl of q.tablesUsed) {

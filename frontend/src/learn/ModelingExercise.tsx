@@ -180,19 +180,6 @@ const WORDS = {
 
 const MODEL_SCORE_KEY = (slug: string) => `chalkline_modeling_score_${slug}`;
 
-function readStage2Notes(scenarioId: string): { grain: string; tables: string } | null {
-  try {
-    const raw = localStorage.getItem("chalkline.scenarioModelDraft");
-    if (!raw) return null;
-    const all = JSON.parse(raw) as Record<string, { grain?: string; tables?: string }>;
-    const found = all[scenarioId];
-    if (!found || (!found.grain?.trim() && !found.tables?.trim())) return null;
-    return { grain: found.grain?.trim() ?? "", tables: found.tables?.trim() ?? "" };
-  } catch {
-    return null;
-  }
-}
-
 function saveRubricScore(
   slug: string,
   payload: {
@@ -211,18 +198,68 @@ function saveRubricScore(
   }
 }
 
+/** Embeddable Data Modeling Canvas + 100-point rubric for inline End-to-End Scenarios. */
+export function EmbeddedModelingWorkspace({
+  slug,
+  extraBriefTop,
+}: {
+  slug: string;
+  extraBriefTop?: ReactNode;
+}) {
+  const [exercise, setExercise] = useState<Exercise | "premium" | null | undefined>(undefined);
+  const [lang] = useContentLang();
+  useEffect(() => {
+    let live = true;
+    load(slug)
+      .then((ex) => live && setExercise(ex))
+      .catch(() => live && setExercise(null));
+    return () => {
+      live = false;
+    };
+  }, [slug]);
+  if (exercise === undefined) return <WorkspaceSkeleton />;
+  if (exercise === "premium") {
+    return (
+      <div className="sc-embed-state">
+        <PremiumGate what="exercise" />
+      </div>
+    );
+  }
+  if (exercise === null) {
+    return (
+      <div className="sc-embed-state">
+        <p>Exercise not found.</p>
+      </div>
+    );
+  }
+  return (
+    <div className="modeling-page page sc-embedded-mw">
+      <Workspace
+        exercise={exercise}
+        lang={lang}
+        key={exercise.slug}
+        extraBriefTop={extraBriefTop}
+        onUnlocked={() => {
+          invalidateCache(`/api/premium/modeling/${encodeURIComponent(slug)}`);
+          void load(slug, true).then((ex) => ex && setExercise(ex));
+        }}
+      />
+    </div>
+  );
+}
+
 /** The brief, in the SQL exercises' manner (labelled parts, folded hints and answer), in
  *  Vietnamese or in LeetData's English. */
 function Brief({
   exercise,
   lang,
   onUnlocked,
-  stage2Notes,
+  extraBriefTop,
 }: {
   exercise: Exercise;
   lang: Lang;
   onUnlocked: () => void;
-  stage2Notes?: { grain: string; tables: string } | null;
+  extraBriefTop?: ReactNode;
 }) {
   const en = lang === "en" ? exercise.en : undefined;
   const w = WORDS[en ? "en" : "vi"];
@@ -234,19 +271,7 @@ function Brief({
   const alternatives = en?.alternatives ?? exercise.alternatives ?? [];
   return (
     <article className="mw-brief-body" lang={en ? "en" : "vi"}>
-      {stage2Notes && (
-        <section className="mw-stage2-notes">
-          <strong className="exercise-label">
-            {lang === "vi" ? "Nháp Chặng 2 của bạn" : "Your Stage 2 notes"}:
-          </strong>
-          {stage2Notes.grain && (
-            <p>
-              <b>Grain:</b> {stage2Notes.grain}
-            </p>
-          )}
-          {stage2Notes.tables && <p className="mw-stage2-pre">{stage2Notes.tables}</p>}
-        </section>
-      )}
+      {extraBriefTop}
       <section className="exercise-instructions">
         <strong className="exercise-label">{w.context}:</strong>
         <Markdown text={scenario} />
@@ -419,10 +444,12 @@ function Workspace({
   exercise,
   lang,
   onUnlocked,
+  extraBriefTop,
 }: {
   exercise: Exercise;
   lang: Lang;
   onUnlocked: () => void;
+  extraBriefTop?: ReactNode;
 }) {
   const [tables, setTables] = useState<PlacedTable[]>(() => readDraft(exercise.slug));
   const [message, setMessage] = useState("");
@@ -434,8 +461,6 @@ function Workspace({
     () => (checked ? { report: grade(worded, checked), tables: checked } : null),
     [worded, checked],
   );
-  const scenarioLoop = useScenarioLoop();
-  const stage2Notes = scenarioLoop ? readStage2Notes(scenarioLoop.scenario.id) : null;
   const [open, setOpen] = useState(true);
   const [resultTab, setResultTab] = useState<"rubric" | "ddl">("rubric");
   const [ddlCopied, setDdlCopied] = useState(false);
@@ -551,7 +576,7 @@ function Workspace({
             exercise={exercise}
             lang={lang}
             onUnlocked={onUnlocked}
-            stage2Notes={stage2Notes}
+            extraBriefTop={extraBriefTop}
           />
         </div>
         {briefOpen && (

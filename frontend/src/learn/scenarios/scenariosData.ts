@@ -17,6 +17,23 @@ export interface DesignDecision {
   tradeoff: { vi: string; en: string };
 }
 
+export interface ModelingPreflightQuestion {
+  id: string;
+  label: { vi: string; en: string };
+  prompt: { vi: string; en: string };
+  options: {
+    text: { vi: string; en: string };
+    why: { vi: string; en: string };
+  }[];
+  correct: number;
+}
+
+export interface QaDefenseOption {
+  text: { vi: string; en: string };
+  valid: boolean;
+  why: { vi: string; en: string };
+}
+
 export interface ScenarioModelingTask {
   slug: string;
   title: { vi: string; en: string };
@@ -28,6 +45,8 @@ export interface ScenarioModelingTask {
   businessQuestions: { vi: string[]; en: string[] };
   /** Real-world data constraints observable in sourceTables (no schema spoilers). */
   constraints: { vi: string[]; en: string[] };
+  /** 2-question auto-graded Kimball pre-flight check rendered inside Stage 2 brief. */
+  preflight: [ModelingPreflightQuestion, ModelingPreflightQuestion];
 }
 
 export interface ScenarioQueryTask {
@@ -45,6 +64,8 @@ export interface ScenarioQaItem {
   question: { vi: string; en: string };
   answer: { vi: string[]; en: string[] };
   keyPoints: { vi: string[]; en: string[] };
+  /** 4 concrete production defense claims (2 valid + 2 traps) for auto-graded Stage 4. */
+  defenseOptions: QaDefenseOption[];
 }
 
 export interface EndToEndScenario {
@@ -323,6 +344,90 @@ export const END_TO_END_SCENARIOS: EndToEndScenario[] = [
           "BI slices frequently by day, month, quarter, and weekend without running date functions over hundreds of millions of rows.",
         ],
       },
+      preflight: [
+        {
+          id: "ecom-pf-grain",
+          label: { vi: "Bước 1 · Chốt Grain", en: "Step 1 · Declare Grain" },
+          prompt: {
+            vi: "Để trả lời cả doanh thu theo danh mục sản phẩm lẫn xếp hạng khách VIP, 1 dòng của bảng Fact nên đại diện cho gì?",
+            en: "To support both category revenue and VIP customer ranking, what should one Fact row represent?",
+          },
+          options: [
+            {
+              text: { vi: "1 dòng = 1 đơn hàng (`order_id`)", en: "1 row = 1 order (`order_id`)" },
+              why: {
+                vi: "Một đơn (như 1001) gồm nhiều sản phẩm khác nhau — gộp ở cấp đơn sẽ không cắt được theo danh mục `category`.",
+                en: "One order (like 1001) holds multiple items across categories; order grain loses product-level slicing.",
+              },
+            },
+            {
+              text: {
+                vi: "1 dòng = 1 dòng hàng trong đơn (`order_item_id`)",
+                en: "1 row = 1 order line item (`order_item_id`)",
+              },
+              why: {
+                vi: "Chuẩn xác: atomic grain giữ trọn `product_id`, `customer_id`, `date_id`, `quantity` và `line_amount`, tổng hợp được lên mọi chiều.",
+                en: "Correct: atomic grain preserves `product_id`, `customer_id`, `date_id`, `quantity`, and transacted amount for any rollup.",
+              },
+            },
+            {
+              text: {
+                vi: "1 dòng = tổng doanh thu theo danh mục mỗi ngày",
+                en: "1 row = daily total revenue per category",
+              },
+              why: {
+                vi: "Mất hoàn toàn `customer_id`, không thể xếp hạng Top khách hàng chi tiêu theo thành phố.",
+                en: "Drops `customer_id` entirely, making per-city VIP customer ranking impossible.",
+              },
+            },
+          ],
+          correct: 1,
+        },
+        {
+          id: "ecom-pf-history",
+          label: {
+            vi: "Bước 2 · Lịch sử giá & danh mục",
+            en: "Step 2 · Historical Price & Category",
+          },
+          prompt: {
+            vi: "Khi `master_products` đổi `list_price` hoặc `category` giữa quý, cách thiết kế nào bảo vệ số liệu lịch sử?",
+            en: "When `master_products` changes `list_price` or `category` mid-quarter, which design keeps historical revenue exact?",
+          },
+          options: [
+            {
+              text: {
+                vi: "Chỉ lưu `quantity` trên Fact và luôn nhân với `dim_products.list_price` lúc BI truy vấn",
+                en: "Store only `quantity` on the Fact and multiply by `dim_products.list_price` at query time",
+              },
+              why: {
+                vi: "Sai nghiêm trọng: mỗi khi đổi giá niêm yết, toàn bộ doanh thu các quý trước sẽ bị tính lại sai lệch.",
+                en: "Critical bug: changing a list price retroactively mutates historical revenue across past quarters.",
+              },
+            },
+            {
+              text: {
+                vi: "Lưu giá/tiền thực bán ngay trên Fact + áp dụng SCD Type 2 cho `dim_products` (và tách `dim_dates`)",
+                en: "Store transacted amount directly on the Fact + SCD Type 2 on `dim_products` (with a dedicated `dim_dates`)",
+              },
+              why: {
+                vi: "Chuẩn xác: doanh thu đóng băng tại thời điểm mua, còn SCD Type 2 giữ nguyên danh mục sản phẩm đúng theo ngày đặt đơn.",
+                en: "Correct: transacted revenue stays immutable on the Fact while SCD2 preserves as-was product categories.",
+              },
+            },
+            {
+              text: {
+                vi: "Giữ nguyên 4 bảng OLTP 3NF và dùng `DATE_TRUNC` trên mọi dashboard",
+                en: "Keep the 4 raw OLTP 3NF tables and call `DATE_TRUNC` on every dashboard",
+              },
+              why: {
+                vi: "Gây chậm trên hàng trăm triệu dòng và khiến các báo cáo định nghĩa tuần/quý/ngày lễ lệch nhau.",
+                en: "Scans and computes date logic repeatedly on hundreds of millions of rows and fragments calendar definitions.",
+              },
+            },
+          ],
+          correct: 1,
+        },
+      ],
     },
     queries: [
       {
@@ -385,6 +490,52 @@ export const END_TO_END_SCENARIOS: EndToEndScenario[] = [
             "Integer `YYYYMMDD` `date_id` keys stay compact, readable, and partition-friendly.",
           ],
         },
+        defenseOptions: [
+          {
+            text: {
+              vi: "Đặt grain ở cấp dòng hàng (`order_item_id`) để cắt được doanh thu theo từng `product_id` và `category` mà không bị nhân đôi.",
+              en: "Use order-line grain (`order_item_id`) so revenue slices cleanly by `product_id` and `category` without join fanout.",
+            },
+            valid: true,
+            why: {
+              vi: "Đúng: đơn hàng 1001 có nhiều dòng thuộc nhiều SKU; atomic grain cho phép rollup mọi chiều an toàn.",
+              en: "Correct: order 1001 holds multiple SKUs; atomic grain rolls up safely to every dimension.",
+            },
+          },
+          {
+            text: {
+              vi: "Lưu `dim_dates` với khóa `date_id` dạng `YYYYMMDD` (INT 4 byte) tính sẵn thứ/quý/ngày lễ để đồng nhất lịch BI và dễ partition.",
+              en: "Use a pre-computed `dim_dates` table with compact `YYYYMMDD` integer keys for consistent BI calendars and clean partitioning.",
+            },
+            valid: true,
+            why: {
+              vi: "Đúng: tránh lệch múi giờ và không phải lặp hàm ngày giờ phức tạp trên hàng trăm triệu dòng.",
+              en: "Correct: eliminates timezone drift and repeated date expressions on huge fact tables.",
+            },
+          },
+          {
+            text: {
+              vi: "Gộp `fact_orders` về 1 dòng / `order_id` rồi join với `oltp_order_items` mỗi lần BI mở báo cáo danh mục.",
+              en: "Keep `fact_orders` at 1 row per `order_id` and join to `oltp_order_items` on every category dashboard load.",
+            },
+            valid: false,
+            why: {
+              vi: "Bẫy fanout: join thẳng 1:N ở BI vừa làm chậm truy vấn vừa cực dễ cộng lặp các cột cấp đơn (phí ship, giảm giá).",
+              en: "Fanout trap: BI-time 1:N joins slow dashboards and easily double-count order-level measures.",
+            },
+          },
+          {
+            text: {
+              vi: "Lưu ngày dưới dạng chuỗi `'Mon, Jan 10'` trong Fact để BI đỡ phải join bảng `dim_dates`.",
+              en: "Store formatted strings like `'Mon, Jan 10'` inside the Fact to avoid joining `dim_dates`.",
+            },
+            valid: false,
+            why: {
+              vi: "Bẫy hiệu năng & sắp xếp: chuỗi tốn dung lượng, sắp xếp theo bảng chữ cái sai thứ tự thời gian và phá partition pruning.",
+              en: "Storage & sort trap: string dates bloat facts, sort alphabetically instead of chronologically, and hurt pruning.",
+            },
+          },
+        ],
       },
       {
         id: "sc-ecom-qa-2",
@@ -413,6 +564,52 @@ export const END_TO_END_SCENARIOS: EndToEndScenario[] = [
             "Clarify as-was (SCD2) vs as-is (SCD1/6) stakeholder needs upfront.",
           ],
         },
+        defenseOptions: [
+          {
+            text: {
+              vi: "Đóng băng giá thực thu (`unit_price` / `total_amount`) ngay trong `fact_orders` tại lúc giao dịch xảy ra.",
+              en: "Freeze transacted `unit_price` / `total_amount` directly on `fact_orders` at purchase time.",
+            },
+            valid: true,
+            why: {
+              vi: "Đúng: giá thực bán là số đo sự kiện (fact), không bao giờ phụ thuộc giá niêm yết hiện tại của bảng dimension.",
+              en: "Correct: transacted price is an immutable fact measure, never pulled retroactively from a mutable dimension.",
+            },
+          },
+          {
+            text: {
+              vi: "Dùng SCD Type 2 (`product_sk`, `valid_from`, `valid_to`, `is_current`) trên `dim_products` để giữ đúng danh mục as-was lúc khách mua.",
+              en: "Apply SCD Type 2 (`product_sk`, `valid_from`, `valid_to`, `is_current`) on `dim_products` for accurate as-was category attribution.",
+            },
+            valid: true,
+            why: {
+              vi: "Đúng: giữ lịch sử thay đổi thuộc tính dimension giúp đối soát báo cáo các quý cũ hoàn toàn chính xác.",
+              en: "Correct: versioned dimension rows let historical quarterly reports reconcile accurately.",
+            },
+          },
+          {
+            text: {
+              vi: "Chạy `UPDATE` ghi đè `category` và `list_price` (SCD Type 1) rồi tính `quantity * dim_products.list_price`.",
+              en: "Overwrite `category` and `list_price` in place (SCD Type 1) and compute `quantity * dim_products.list_price`.",
+            },
+            valid: false,
+            why: {
+              vi: "Bẫy sai số tài chính: làm thay đổi ngược toàn bộ doanh thu các tháng đã chốt sổ kế toán.",
+              en: "Accounting bug: silently rewrites closed-period revenue whenever a product price changes.",
+            },
+          },
+          {
+            text: {
+              vi: "Chạy `DELETE + INSERT` toàn bộ bảng `fact_orders` mỗi lần có 1 sản phẩm đổi danh mục.",
+              en: "Run a full `DELETE + INSERT` rewrite of `fact_orders` whenever one product changes category.",
+            },
+            valid: false,
+            why: {
+              vi: "Bẫy chi phí & mất lịch sử: tốn kém vô ích trên 500 GB/ngày và làm mất thông tin danh mục tại thời điểm bán.",
+              en: "Cost & history trap: massively expensive at 500 GB/day and destroys point-in-time attribution.",
+            },
+          },
+        ],
       },
       {
         id: "sc-ecom-qa-3",
@@ -444,6 +641,52 @@ export const END_TO_END_SCENARIOS: EndToEndScenario[] = [
             "Pin both sides to the same watermark cutoff to avoid moving-target false alarms.",
           ],
         },
+        defenseOptions: [
+          {
+            text: {
+              vi: "Neo cả PostgreSQL và Iceberg vào cùng một mốc watermark `updated_at <= T` rồi đối soát cả `COUNT(*)`, `COUNT(DISTINCT order_id)` lẫn `SUM(total_amount)` theo `status`.",
+              en: "Pin both PostgreSQL and Iceberg to a shared watermark `updated_at <= T`, comparing `COUNT(*)`, distinct keys, and `SUM(total_amount)` by `status`.",
+            },
+            valid: true,
+            why: {
+              vi: "Đúng: neo watermark tránh lệch giả do đơn mới đến liên tục, còn đối soát tổng tiền bắt được sai lệch giá trị ngầm.",
+              en: "Correct: pinning the watermark stops moving-target noise while sum checks catch silent value corruption.",
+            },
+          },
+          {
+            text: {
+              vi: "Ghi kết quả đối soát vào bảng audit và chỉ fast-forward WAP branch sang production khi chênh lệch = 0.",
+              en: "Persist reconciliation metrics to an audit table and fast-forward the WAP branch only when discrepancy is zero.",
+            },
+            valid: true,
+            why: {
+              vi: "Đúng: biến kiểm soát chất lượng thành cổng chặn tự động trước khi người dùng BI thấy dữ liệu lỗi.",
+              en: "Correct: turns reconciliation into an automated gate before BI dashboards expose bad data.",
+            },
+          },
+          {
+            text: {
+              vi: "Chỉ cần kiểm tra `SELECT COUNT(*) > 0` trên bảng Iceberg production mỗi giờ.",
+              en: "Only check `SELECT COUNT(*) > 0` on the production Iceberg table each hour.",
+            },
+            valid: false,
+            why: {
+              vi: "Bẫy kiểm thử hời hợt: không phát hiện được đơn bị nhân đôi, thiếu đơn `refunded`, hay lệch tiền tệ.",
+              en: "False-confidence trap: misses duplicate orders, dropped refunds, and corrupted totals completely.",
+            },
+          },
+          {
+            text: {
+              vi: "So sánh `COUNT(*)` live trên primary PostgreSQL lúc hiện tại với snapshot Iceberg của 40 phút trước rồi báo động mỗi khi lệch.",
+              en: "Compare live `COUNT(*)` on primary PostgreSQL right now against an Iceberg snapshot from 40 minutes ago and page on any diff.",
+            },
+            valid: false,
+            why: {
+              vi: "Bẫy alert giả (moving target): hai mốc thời gian khác nhau nên lúc nào cũng lệch, khiến đội trực lờ đi cảnh báo thật.",
+              en: "Moving-target trap: comparing mismatched cutoffs floods on-call with false positives.",
+            },
+          },
+        ],
       },
     ],
   },
@@ -683,6 +926,93 @@ export const END_TO_END_SCENARIOS: EndToEndScenario[] = [
           "One session can trigger 0, 1, or multiple conversions (`app_conversions`) — avoid fanout when counting sessions and summing value.",
         ],
       },
+      preflight: [
+        {
+          id: "click-pf-grain",
+          label: { vi: "Bước 1 · Kiến trúc đa mức Grain", en: "Step 1 · Multi-Grain Architecture" },
+          prompt: {
+            vi: "Để đo cả sự kiện click chi tiết, phễu theo phiên 30 phút lẫn dashboard 90 ngày dưới 1 giây, nên chọn mô hình bảng nào?",
+            en: "To support raw click events, 30-min session funnels, and sub-second 90-day dashboards, which table design works best?",
+          },
+          options: [
+            {
+              text: {
+                vi: "Gộp tất cả vào duy nhất 1 bảng `sessions` rồi vứt bỏ log sự kiện gốc",
+                en: "Store everything in a single `sessions` table and discard raw events",
+              },
+              why: {
+                vi: "Không thể tính lại phễu mới hay thay đổi quy tắc phiên 30 phút → 60 phút nếu mất bảng `events` gốc.",
+                en: "Loses raw `events`, making new funnel rules or session-timeout changes impossible.",
+              },
+            },
+            {
+              text: {
+                vi: "Giữ tầng atomic `events` bất biến, tách `sessions` (30 phút), `conversions`, `pages` và bảng tổng hợp `daily_aggregates`",
+                en: "Keep immutable atomic `events`, plus `sessions`, `conversions`, `pages`, and pre-aggregated `daily_aggregates`",
+              },
+              why: {
+                vi: "Chuẩn xác: mỗi tầng phục vụ đúng SLA và câu hỏi nghiệp vụ mà không tốn scan thừa.",
+                en: "Correct: each grain matches a distinct query latency SLA without redundant scans.",
+              },
+            },
+            {
+              text: {
+                vi: "Lưu lặp nguyên chuỗi `page_url` và `category` trên mọi dòng `events` không cần bảng `pages`",
+                en: "Repeat raw `page_url` and `category` strings on every `events` row with no `pages` dimension",
+              },
+              why: {
+                vi: "Phình dung lượng gấp nhiều lần và phải sửa lại hàng tỷ dòng mỗi khi đội Growth đổi phân nhóm URL.",
+                en: "Bloats storage massively and forces huge backfills whenever page categories change.",
+              },
+            },
+          ],
+          correct: 1,
+        },
+        {
+          id: "click-pf-stitch",
+          label: {
+            vi: "Bước 2 · Hành trình ẩn danh & Fanout",
+            en: "Step 2 · Anonymous Stitching & Fanout",
+          },
+          prompt: {
+            vi: "Khách xem `/pricing` khi `user_id` còn NULL rồi mới đăng ký. Xử lý danh tính và join `conversions` thế nào cho đúng?",
+            en: "Visitors view `/pricing` with NULL `user_id` before signing up. How should identity stitching and `conversions` joins work?",
+          },
+          options: [
+            {
+              text: {
+                vi: "Lọc bỏ toàn bộ dòng `events` có `user_id IS NULL` trước khi nạp vào kho",
+                en: "Drop all `events` rows where `user_id IS NULL` before loading",
+              },
+              why: {
+                vi: "Làm mất sạch điểm chạm đầu phễu (`blog`, `landing`, `/pricing`) — sai hoàn toàn báo cáo chuyển đổi.",
+                en: "Erases top-of-funnel attribution (`blog`, `landing`, `/pricing`) completely.",
+              },
+            },
+            {
+              text: {
+                vi: "Giữ `anonymous_id` trên `events` bất biến, ánh xạ sang `users` khi đọc và gom grain theo `session_id` trước khi join `conversions`",
+                en: "Keep `anonymous_id` on immutable `events`, stitch via `users` at read time, and pre-aggregate to `session_id` before joining `conversions`",
+              },
+              why: {
+                vi: "Chuẩn xác: bảo toàn 100% hành trình ẩn danh và chặn hoàn toàn lỗi nhân dòng (fanout).",
+                en: "Correct: preserves pre-signup attribution and prevents Cartesian join fanout.",
+              },
+            },
+            {
+              text: {
+                vi: "Ghi đè `user_id` ngược vào mọi partition Parquet cũ mỗi lần có người đăng ký mới",
+                en: "Overwrite `user_id` into every historical Parquet partition on each new signup",
+              },
+              why: {
+                vi: "Cực chậm và tốn chi phí I/O trên 50.000 sự kiện/giây vì liên tục tạo file Parquet nhỏ.",
+                en: "Prohibitively expensive at 50k events/sec and causes severe small-file churn.",
+              },
+            },
+          ],
+          correct: 1,
+        },
+      ],
     },
     queries: [
       {
@@ -742,6 +1072,52 @@ export const END_TO_END_SCENARIOS: EndToEndScenario[] = [
             "Avoid expensive historical back-updates on raw event partitions.",
           ],
         },
+        defenseOptions: [
+          {
+            text: {
+              vi: "Giữ nguyên bảng `events` bất biến (append-only) chứa `anonymous_id` làm định danh gốc của thiết bị/trình duyệt.",
+              en: "Keep raw `events` immutable (append-only) with `anonymous_id` as the durable pre-login identifier.",
+            },
+            valid: true,
+            why: {
+              vi: "Đúng: bảo toàn nguyên vẹn hành trình đầu phễu và tránh chi phí rewrite partition lớn.",
+              en: "Correct: preserves top-of-funnel attribution without rewriting historical partitions.",
+            },
+          },
+          {
+            text: {
+              vi: "Ghi sự kiện `identify(anonymous_id, user_id)` vào bảng ánh xạ `users` và nối danh tính ở tầng Silver/Gold.",
+              en: "Persist `identify(anonymous_id, user_id)` mappings in `users` and stitch identities in Silver/Gold queries.",
+            },
+            valid: true,
+            why: {
+              vi: "Đúng: tách riêng mapping giúp query lại lịch sử chính xác bất cứ lúc nào khi có thêm người đăng ký.",
+              en: "Correct: decoupling the mapping table makes historical stitching repeatable and fast.",
+            },
+          },
+          {
+            text: {
+              vi: "Xóa bỏ mọi sự kiện chưa đăng nhập (`user_id IS NULL`) trong Flink để giảm tải cho Iceberg.",
+              en: "Drop anonymous events (`user_id IS NULL`) inside Flink to shrink Iceberg storage.",
+            },
+            valid: false,
+            why: {
+              vi: "Bẫy sai nghiệp vụ: làm mất 100% lượt xem blog và `/pricing` trước khi khách bấm đăng ký.",
+              en: "Business-logic bug: destroys every blog and `/pricing` touchpoint before signup.",
+            },
+          },
+          {
+            text: {
+              vi: "Mỗi khi 1 user đăng ký, chạy `UPDATE events SET user_id = ...` thẳng trên bảng Parquet 50k events/s.",
+              en: "Run `UPDATE events SET user_id = ...` directly on the 50k/sec Parquet table for every signup.",
+            },
+            valid: false,
+            why: {
+              vi: "Bẫy I/O: gây bão write-amplification và xung đột commit trên lakehouse.",
+              en: "Write-amplification trap: causes severe commit contention and tiny-file explosions.",
+            },
+          },
+        ],
       },
       {
         id: "sc-click-qa-2",
@@ -770,6 +1146,52 @@ export const END_TO_END_SCENARIOS: EndToEndScenario[] = [
             "Session funnels must operate at 1 row per `session_id`.",
           ],
         },
+        defenseOptions: [
+          {
+            text: {
+              vi: "1 phiên xem 2 trang pricing và có 2 conversions sẽ nhân thành 2 × 2 = 4 dòng (M:N fanout), làm sai lệch số phiên lẫn tổng tiền.",
+              en: "A session with 2 pricing views and 2 conversions fans out into 2 × 2 = 4 rows, corrupting both counts and sums.",
+            },
+            valid: true,
+            why: {
+              vi: "Đúng: đây là nguyên nhân kinh điển khiến tỷ lệ chuyển đổi và doanh thu phễu bị đội lên vô lý.",
+              en: "Correct: classic M:N join fanout inflates conversion totals and revenue silently.",
+            },
+          },
+          {
+            text: {
+              vi: "Khử trùng/tổng hợp từng vế về đúng grain `1 dòng / session_id` trong CTE riêng rồi mới `LEFT JOIN`.",
+              en: "Pre-aggregate each branch to exactly 1 row per `session_id` in separate CTEs before `LEFT JOIN`ing.",
+            },
+            valid: true,
+            why: {
+              vi: "Đúng: khóa chặt grain 1:1 giữa hai CTE trước khi tính tỷ lệ chuyển đổi.",
+              en: "Correct: guarantees a clean 1:1 join at session grain.",
+            },
+          },
+          {
+            text: {
+              vi: "Dùng `INNER JOIN` thay vì `LEFT JOIN` để loại bớt dòng thừa và không cần CTE.",
+              en: "Switch `LEFT JOIN` to `INNER JOIN` to drop extra rows without pre-aggregating.",
+            },
+            valid: false,
+            why: {
+              vi: "Bẫy kép: vừa vẫn bị nhân dòng M:N vừa xóa sạch các phiên xem `/pricing` nhưng không chuyển đổi (tỷ lệ thành 100%).",
+              en: "Double trap: still fans out matching rows AND deletes non-converting sessions (falsely yielding 100%).",
+            },
+          },
+          {
+            text: {
+              vi: "Chạy `SUM(DISTINCT amount)` sau khi join trực tiếp là đủ chính xác.",
+              en: "Using `SUM(DISTINCT amount)` after the direct join solves all inflation bugs.",
+            },
+            valid: false,
+            why: {
+              vi: "Bẫy số liệu: nếu 2 đơn hàng hợp lệ cùng trị giá `$49`, `SUM(DISTINCT)` sẽ vô tình xóa mất 1 đơn thật.",
+              en: "Silent data-loss trap: collapses two legitimate `$49` upgrades into a single `$49`.",
+            },
+          },
+        ],
       },
       {
         id: "sc-click-qa-3",
@@ -801,6 +1223,52 @@ export const END_TO_END_SCENARIOS: EndToEndScenario[] = [
             "Requires clear daily recompute/backfill ownership.",
           ],
         },
+        defenseOptions: [
+          {
+            text: {
+              vi: "Đánh đổi chuẩn hóa để dashboard 90–365 ngày đọc bảng tổng hợp nhỏ gọn dưới 1 giây với chi phí ổn định.",
+              en: "Trades normalization for predictable sub-second 90–365 day dashboards at low compute cost.",
+            },
+            valid: true,
+            why: {
+              vi: "Đúng: đây là mẫu serving rollup tiêu chuẩn khi bảng atomic `events` có hàng tỷ dòng.",
+              en: "Correct: standard serving-layer rollup pattern over multi-billion-row event tables.",
+            },
+          },
+          {
+            text: {
+              vi: "Chấp nhận trách nhiệm vận hành pipeline backfill idempotent theo ngày mỗi khi có late data hoặc đổi định nghĩa phiên.",
+              en: "Accepts owning idempotent daily recompute/backfills whenever late events arrive or session rules evolve.",
+            },
+            valid: true,
+            why: {
+              vi: "Đúng: không có sự tối ưu nào miễn phí — cần chủ động kế hoạch đồng bộ với tầng gốc.",
+              en: "Correct: names the exact operational trade-off and keeps the rollup faithful to source facts.",
+            },
+          },
+          {
+            text: {
+              vi: "Cộng trực tiếp cột `daily_dau` của 30 ngày liên tiếp để tính số người dùng hoạt động hàng tháng (MAU).",
+              en: "Sum `daily_dau` across 30 days to report Monthly Active Users (MAU).",
+            },
+            valid: false,
+            why: {
+              vi: "Bẫy chỉ số không cộng được (non-additive): một khách ghé 10 ngày sẽ bị đếm thành 10 người trong MAU.",
+              en: "Non-additive trap: double-counts returning users across days (must use HLL/Theta sketch or atomic distinct).",
+            },
+          },
+          {
+            text: {
+              vi: "Xóa luôn bảng `events` sau khi `daily_aggregates` chạy xong vì dashboard không còn cần đến.",
+              en: "Delete raw `events` once `daily_aggregates` finishes because dashboards no longer read it.",
+            },
+            valid: false,
+            why: {
+              vi: "Bẫy không thể phục hồi: mất dữ liệu gốc sẽ không bao giờ backfill lại được khi phát hiện bug.",
+              en: "Irreversible trap: destroys your ability to recompute metrics or debug logic bugs.",
+            },
+          },
+        ],
       },
     ],
   },
@@ -1039,6 +1507,93 @@ export const END_TO_END_SCENARIOS: EndToEndScenario[] = [
           "Feedback (`oltp_trip_feedback`) generates 0, 1, or 2 rows per trip (rider rating driver & vice versa) arriving 1–3 days late.",
         ],
       },
+      preflight: [
+        {
+          id: "ride-pf-entities",
+          label: {
+            vi: "Bước 1 · Tách thực thể & Role-Playing Dim",
+            en: "Step 1 · Entities & Role-Playing Dim",
+          },
+          prompt: {
+            vi: "Từ `master_accounts` và 2 chuỗi `pickup_zone` / `dropoff_zone`, cách tổ chức bảng nào chuẩn nhất?",
+            en: "Given sparse `master_accounts` and repeated `pickup_zone` / `dropoff_zone` strings, which schema structure is cleanest?",
+          },
+          options: [
+            {
+              text: {
+                vi: "Giữ 1 bảng `accounts` nhiều cột NULL và lưu thẳng chuỗi tên vùng trong `trips`",
+                en: "Keep one sparse `accounts` table and embed zone strings directly in `trips`",
+              },
+              why: {
+                vi: "Dễ lệch chính tả tên vùng và mất ràng buộc toàn vẹn phân biệt `rider_id` với `driver_id`.",
+                en: "Invites zone naming drift and weakens FK clarity between riders and drivers.",
+              },
+            },
+            {
+              text: {
+                vi: "Tách riêng `riders` & `drivers`, kèm 1 bảng `locations` duy nhất dùng làm Role-Playing Dim (2 FK trên `trips`)",
+                en: "Split `riders` & `drivers`, and keep one Role-Playing `locations` dimension (two FKs from `trips`)",
+              },
+              why: {
+                vi: "Chuẩn xác: tránh NULL thưa, single source of truth cho địa điểm và truy vấn tuyến đón→trả bằng 2 alias.",
+                en: "Correct: eliminates sparse NULLs and keeps one authoritative `locations` table joined twice with aliases.",
+              },
+            },
+            {
+              text: {
+                vi: "Tạo 2 bảng vật lý trùng nhau `pickup_locations` và `dropoff_locations`",
+                en: "Maintain two duplicate physical tables: `pickup_locations` and `dropoff_locations`",
+              },
+              why: {
+                vi: "Nhân đôi pipeline ETL và dễ lệch tên khu vực giữa hai bảng.",
+                en: "Duplicates ETL maintenance and causes inconsistent zone metadata between pickup and dropoff.",
+              },
+            },
+          ],
+          correct: 1,
+        },
+        {
+          id: "ride-pf-ratings",
+          label: { vi: "Bước 2 · Grain đánh giá 2 chiều", en: "Step 2 · Two-Way Delayed Ratings" },
+          prompt: {
+            vi: "Hành khách và tài xế có thể chấm điểm nhau trễ 1–3 ngày sau chuyến đi. Thiết kế thế nào?",
+            en: "Riders and drivers submit ratings up to 3 days post-trip. How should ratings be modeled?",
+          },
+          options: [
+            {
+              text: {
+                vi: "Chèn thêm cột `score` vào `trips` và bỏ qua đánh giá gửi sau 1 giờ",
+                en: "Embed a `score` column inside `trips` and drop ratings arriving after 1 hour",
+              },
+              why: {
+                vi: "Không lưu được đánh giá 2 chiều (1 chuyến có thể có 2 điểm) và mất dữ liệu chấm điểm thực tế.",
+                en: "Cannot hold two directional scores and discards valid post-trip feedback.",
+              },
+            },
+            {
+              text: {
+                vi: "Tách bảng `ratings` riêng (1 dòng = 1 lượt đánh giá, FK `trip_id`) độc lập với grain của `trips`",
+                en: "Store a separate `ratings` table (1 row per review, FK `trip_id`) decoupled from `trips`",
+              },
+              why: {
+                vi: "Chuẩn xác: có ngay doanh thu `trips` trong ngày, còn đánh giá trễ bổ sung vào `ratings` mà không ghi đè Fact chính.",
+                en: "Correct: delivers same-day trip revenue while absorbing late two-way ratings cleanly.",
+              },
+            },
+            {
+              text: {
+                vi: "Chờ đủ 7 ngày mới nạp `trips` vào kho dữ liệu để đủ cả `ratings`",
+                en: "Hold loading `trips` for 7 days until all `ratings` settle",
+              },
+              why: {
+                vi: "Phá vỡ hoàn toàn nhu cầu điều phối xe và theo dõi doanh thu hằng ngày của đội vận hành.",
+                en: "Breaks daily fleet dispatch and revenue visibility completely.",
+              },
+            },
+          ],
+          correct: 1,
+        },
+      ],
     },
     queries: [
       {
@@ -1101,6 +1656,52 @@ export const END_TO_END_SCENARIOS: EndToEndScenario[] = [
             "BI layers can expose lightweight views (`dim_pickup_location`, `dim_dropoff_location`) over the same physical table.",
           ],
         },
+        defenseOptions: [
+          {
+            text: {
+              vi: "Dùng duy nhất 1 bảng `locations` với 2 khóa ngoại (`pickup_location_id`, `dropoff_location_id`) trên `trips` để giữ single source of truth.",
+              en: "Keep one `locations` table referenced by two FKs (`pickup_location_id`, `dropoff_location_id`) on `trips` as a single source of truth.",
+            },
+            valid: true,
+            why: {
+              vi: "Đúng: mọi địa điểm (như Nội Bài) chỉ cập nhật tên, thành phố, tọa độ tại 1 nơi duy nhất.",
+              en: "Correct: updates to zone names, cities, or coordinates happen in one authoritative place.",
+            },
+          },
+          {
+            text: {
+              vi: "Join `locations` hai lần với alias rõ ràng (`pu`, `do_loc`) hoặc tạo semantic view alias cho BI.",
+              en: "Join `locations` twice using clear aliases (`pu`, `do_loc`) or expose lightweight BI view aliases.",
+            },
+            valid: true,
+            why: {
+              vi: "Đúng: vẫn rất dễ đọc cho analyst mà không phải nhân đôi dữ liệu vật lý.",
+              en: "Correct: preserves analyst ergonomics without duplicating storage or ETL.",
+            },
+          },
+          {
+            text: {
+              vi: "Nhân đôi dữ liệu sang 2 bảng vật lý `pickup_locations` và `dropoff_locations` với 2 job ETL khác nhau.",
+              en: "Duplicate data into physical `pickup_locations` and `dropoff_locations` tables with separate ETL jobs.",
+            },
+            valid: false,
+            why: {
+              vi: "Bẫy bảo trì: hai job ETL dễ lệch dữ liệu khi thêm khu vực mới hoặc đổi tên quận/huyện.",
+              en: "Drift trap: separate ETL pipelines inevitably fall out of sync on new or renamed zones.",
+            },
+          },
+          {
+            text: {
+              vi: "Gom 2 đầu thành 1 cột chuỗi `'Noi Bai -> Hoan Kiem'` duy nhất trên `trips`.",
+              en: "Concatenate both zones into a single `'Noi Bai -> Hoan Kiem'` string column on `trips`.",
+            },
+            valid: false,
+            why: {
+              vi: "Bẫy truy vấn: mất khả năng lọc riêng tất cả chuyến đón tại sân bay hoặc trả tại Hoàn Kiếm.",
+              en: "Query trap: breaks indexing and filtering by pickup or dropoff zone independently.",
+            },
+          },
+        ],
       },
       {
         id: "sc-ride-qa-2",
@@ -1132,6 +1733,52 @@ export const END_TO_END_SCENARIOS: EndToEndScenario[] = [
             "Pre-aggregate 1:N child tables in CTEs before joining.",
           ],
         },
+        defenseOptions: [
+          {
+            text: {
+              vi: "Lọc `r.from_rider = true` trong `WHERE` biến `LEFT JOIN` thành `INNER JOIN`, làm biến mất mọi tài xế chưa có đánh giá.",
+              en: "Filtering `r.from_rider = true` in `WHERE` collapses the `LEFT JOIN` into an `INNER JOIN`, dropping unrated drivers.",
+            },
+            valid: true,
+            why: {
+              vi: "Đúng: các dòng không khớp có `r.from_rider IS NULL` nên bị mệnh đề `WHERE` loại bỏ.",
+              en: "Correct: unmatched NULL rows fail the `WHERE` predicate and vanish from earnings totals.",
+            },
+          },
+          {
+            text: {
+              vi: "Nếu 1 chuyến có nhiều dòng `ratings`, `SUM(t.fare)` sẽ bị nhân đôi — phải tách CTE tổng hợp riêng rồi mới `LEFT JOIN`.",
+              en: "Multiple `ratings` per trip double-count `SUM(t.fare)` — pre-aggregate each side in CTEs before `LEFT JOIN`ing.",
+            },
+            valid: true,
+            why: {
+              vi: "Đúng: cách này triệt tiêu đồng thời lỗi mất dòng lẫn lỗi fanout doanh thu.",
+              en: "Correct: cleanly eliminates both dropped drivers and fare fanout at once.",
+            },
+          },
+          {
+            text: {
+              vi: "Đổi thành `RIGHT JOIN ratings` để không bị mất tài xế mới.",
+              en: "Switch to `RIGHT JOIN ratings` to retain newly onboarded drivers.",
+            },
+            valid: false,
+            why: {
+              vi: "Bẫy đảo chiều: càng mất sạch toàn bộ tài xế và chuyến đi chưa có đánh giá.",
+              en: "Reversed-join trap: discards every trip and driver without a rating row.",
+            },
+          },
+          {
+            text: {
+              vi: "Gán mặc định `COALESCE(r.score, 0)` trước khi tính `AVG` để tránh lỗi NULL.",
+              en: "Replace missing scores with `COALESCE(r.score, 0)` before averaging to avoid NULLs.",
+            },
+            valid: false,
+            why: {
+              vi: "Bẫy thống kê: biến tài xế chưa được chấm thành bị chấm 0 sao, kéo tụt điểm trung bình sai thực tế.",
+              en: "Statistical trap: treats unrated trips as 0-star reviews, dragging down average ratings unfairly.",
+            },
+          },
+        ],
       },
       {
         id: "sc-ride-qa-3",
@@ -1160,6 +1807,52 @@ export const END_TO_END_SCENARIOS: EndToEndScenario[] = [
             "Still supports linking dual-role accounts via an optional shared `account_id`.",
           ],
         },
+        defenseOptions: [
+          {
+            text: {
+              vi: "Thuộc tính của tài xế (`vehicle_type`, `license_no`) và hành khách khác biệt rõ — tách riêng tránh bảng phình cột NULL thưa thớt.",
+              en: "Driver attributes (`vehicle_type`, `license_no`) diverge sharply from rider attributes — splitting avoids sparse NULLs.",
+            },
+            valid: true,
+            why: {
+              vi: "Đúng: bảng gọn gàng hơn, dễ đặt ràng buộc `NOT NULL` đúng với từng vai trò.",
+              en: "Correct: cleaner schema with meaningful `NOT NULL` constraints per entity.",
+            },
+          },
+          {
+            text: {
+              vi: "Khóa ngoại `trips.rider_id` và `trips.driver_id` rõ nghĩa hơn, vẫn có thể liên kết chéo người dùng kiêm 2 vai trò qua `account_id`.",
+              en: "Gives `trips.rider_id` and `trips.driver_id` crisp FK integrity while optionally linking dual-role people via `account_id`.",
+            },
+            valid: true,
+            why: {
+              vi: "Đúng: vừa đảm bảo toàn vẹn khóa ngoại vừa không đánh mất mối liên hệ tài khoản thật.",
+              en: "Correct: preserves both referential clarity and cross-role identity analysis.",
+            },
+          },
+          {
+            text: {
+              vi: "Một tài xế trong thực tế không bao giờ được phép làm hành khách đặt xe.",
+              en: "Drivers are physically forbidden from ever booking rides as riders.",
+            },
+            valid: false,
+            why: {
+              vi: "Bẫy giả định sai: người dùng hoàn toàn có thể có cả hai vai trò trên ứng dụng gọi xe.",
+              en: "False assumption: real users frequently act as both drivers and riders.",
+            },
+          },
+          {
+            text: {
+              vi: "Tách bảng chỉ để giảm số dòng mỗi bảng vì database không join nổi bảng lớn hơn 10.000 dòng.",
+              en: "Split tables purely because databases cannot join tables over 10,000 rows.",
+            },
+            valid: false,
+            why: {
+              vi: "Bẫy hiểu sai bản chất: lý do là thiết kế dữ liệu/toàn vẹn & giảm cột NULL, không phải giới hạn 10.000 dòng.",
+              en: "Misconception: the motivation is schema cleanliness and integrity, not a 10k-row engine limit.",
+            },
+          },
+        ],
       },
     ],
   },
