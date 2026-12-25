@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { googleSignInHref, googleSignInReady } from "../api";
 import { useContentLang } from "../content/lang";
-import { BrandMark } from "./Brand";
 import "./sign-in.css";
 
 /** Google-only sign-in modal/page: clean single action with Continue with Google.
@@ -80,7 +79,6 @@ export function SignIn({
         </button>
       )}
       <div className="sign-in-brand">
-        <BrandMark size={38} />
         <h1 id="sign-in-title">{title}</h1>
         <p className="sign-in-reason">{subtitle}</p>
       </div>

@@ -434,6 +434,9 @@
   align-items: center;
   padding: 10px 0;
 }
+.side-nav.is-rail .side-footer:empty {
+  display: none;
+}
 .side-footer .premium-link {
   margin: 0;
 }

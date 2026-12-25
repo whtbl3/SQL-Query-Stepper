@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useContentLang } from "../content/lang";
 import { PremiumLink } from "./AccountControls";
-import { BrandLockup, BrandMark } from "./Brand";
+import { BrandLockup } from "./Brand";
 import { INTERVIEWS_ONLY, type Route, hrefOf } from "./router";
 
 function Icon({ d, size = 17 }: { d: string; size?: number }) {
@@ -88,28 +88,43 @@ export function SideNav({
       aria-label="Primary navigation"
     >
       <div className="side-brand">
-        <a
-          href={hrefOf({ name: "home" })}
-          className="side-brand-link"
-          aria-label="Chalkline, home"
-          onClick={navLinkClick}
-        >
-          <BrandMark size={rail ? 24 : 22} />
-          {!rail && <BrandLockup height={20} onDark />}
-        </a>
-        {!rail && (onClose || onToggleRail) && (
-          <button
-            type="button"
-            className="side-icon-toggle"
-            aria-label={toggleLabel}
-            title={toggleLabel}
-            onClick={overlay && onClose ? onClose : onToggleRail}
-          >
-            <Icon
-              d={overlay ? "M6 6l12 12M18 6 6 18" : "M4 5h16v14H4zM9 5v14m6-9-2 2 2 2"}
-              size={16}
-            />
-          </button>
+        {rail ? (
+          onToggleRail && (
+            <button
+              type="button"
+              className="side-rail-expand"
+              data-tip={toggleLabel}
+              aria-label={toggleLabel}
+              onClick={onToggleRail}
+            >
+              <Icon d="M4 5h16v14H4zM9 5v14m4-5 2-2-2-2" size={16} />
+            </button>
+          )
+        ) : (
+          <>
+            <a
+              href={hrefOf({ name: "home" })}
+              className="side-brand-link"
+              aria-label="Chalkline, home"
+              onClick={navLinkClick}
+            >
+              <BrandLockup height={24} onDark />
+            </a>
+            {(onClose || onToggleRail) && (
+              <button
+                type="button"
+                className="side-icon-toggle"
+                aria-label={toggleLabel}
+                title={toggleLabel}
+                onClick={overlay && onClose ? onClose : onToggleRail}
+              >
+                <Icon
+                  d={overlay ? "M6 6l12 12M18 6 6 18" : "M4 5h16v14H4zM9 5v14m6-9-2 2 2 2"}
+                  size={16}
+                />
+              </button>
+            )}
+          </>
         )}
       </div>
 
@@ -358,17 +373,6 @@ export function SideNav({
 
       <div className="side-footer">
         {!INTERVIEWS_ONLY && !rail && <PremiumLink current={route.name === "pricing"} />}
-        {rail && onToggleRail && (
-          <button
-            type="button"
-            className="side-rail-expand"
-            data-tip={toggleLabel}
-            aria-label={toggleLabel}
-            onClick={onToggleRail}
-          >
-            <Icon d="M4 5h16v14H4zM9 5v14m4-5 2-2-2-2" size={16} />
-          </button>
-        )}
       </div>
     </aside>
   );
