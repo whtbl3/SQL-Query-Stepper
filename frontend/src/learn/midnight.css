@@ -32,47 +32,54 @@
 :root[data-theme="dark"],
 :root[data-theme="dark"] .unit.learning-workspace {
   --color-bg: #070d19;
-  --color-surface: #111c30;
-  --color-surface-2: #1a273e;
-  --color-surface-3: #23324b;
-  --color-line: #243149;
-  --color-line-2: #6b7a94;
-  --color-text: #f8fafc;
-  --color-text-2: #dce7f8;
-  --color-muted: #9ba9bf;
-  --color-faint: #8d9bb2;
+  --color-surface: #0d1526;
+  --color-surface-2: #142038;
+  --color-surface-3: #1c2b47;
+  --color-line: #1f2d46;
+  --color-line-2: #334563;
+  --color-text: #f1f5f9;
+  --color-text-2: #d4e0f2;
+  --color-muted: #93a3bc;
+  --color-faint: #7c8da8;
   --color-accent: #3bc8ff;
-  --color-accent-strong: #16a6ef;
+  --color-accent-strong: #1fa8e6;
   --color-accent-ink: #021626;
-  --color-accent-soft: #3bc8ff24;
+  --color-accent-soft: #3bc8ff1f;
   --color-focus: #3bc8ff;
   --color-nav: #070d19;
   --color-lime: #3bc8ff;
-  --color-lime-soft: #3bc8ff1f;
-  /* Passed, solved and correct stay green; the neon blue is the accent only (2026-12-02). */
+  --color-lime-soft: #3bc8ff1c;
+  /* Passed, solved and correct stay green; cyan is the accent only. */
   --color-success: #34d399;
-  --color-success-soft: #34d3991f;
+  --color-success-soft: #34d3991c;
   --color-warning: #fbbf24;
   --color-error: #fb7185;
-  --color-error-soft: #fb71851f;
+  --color-error-soft: #fb71851c;
   --color-trace: #22d3ee;
   --color-on-strong: #070d19;
   --color-shadow: #00000080;
   --color-scrim: #000000b3;
-  --color-grid: #f8fafc0a;
-  --color-glow: #60a5fa14;
+  --color-grid: #f8fafc08;
+  --color-glow: #60a5fa10;
   --color-coin: #fcd34d;
   --level-basic: #34d399;
   --level-intermediate: #a5b4fc;
   --level-advanced: #fb923c;
-  --active-line: #f8fafc08;
-  --selection: #60a5fa33;
+  --active-line: #f8fafc07;
+  --selection: #60a5fa2e;
 
   --syntax-keyword: #9dc6fa;
   --syntax-fn: #d2b2ff;
   --syntax-string: #a6d6ae;
   --syntax-number: #efb17d;
   --syntax-punct: #8092b2;
+
+  /* Emil Kowalski craft motion & desktop layout tokens */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --dur-fast: 140ms;
+  --desktop-max: 1320px;
+  --desktop-gutter: 28px;
 }
 
 /* A lesson, an interview problem and a modeling exercise: the same ground as the page, so
@@ -227,15 +234,32 @@
   background: transparent;
 }
 
-/* Neon (2026-12-02): the accent is an electric blue in place of the emerald, and what carries
-   it (the primary button) glows softly, like a lit
-   tube on the ink ground. */
+/* Refined desktop surfaces: crisp 1px inner top highlight instead of heavy neon glow. */
 :root[data-theme="dark"] {
-  --color-neon-glow: #3bc8ff66;
+  --color-neon-glow: #3bc8ff28;
 }
 :root[data-theme="dark"] .btn-primary {
-  box-shadow: 0 0 14px var(--color-neon-glow), inset 0 1px 0 #ffffff2e;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 1px 2px rgba(0, 0, 0, 0.35);
 }
 :root[data-theme="dark"] .btn-primary:hover {
-  box-shadow: 0 0 20px var(--color-neon-glow), inset 0 1px 0 #ffffff2e;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 2px 8px rgba(0, 0, 0, 0.4);
+}
+:root[data-theme="dark"] .ui :is(button, a) {
+  transition-timing-function: var(--ease-out);
+}
+:root[data-theme="dark"]
+  .ui
+  :is(.btn, .side-links a, .cmp-card-head, .tr-drill-head):active:not(:disabled) {
+  transform: scale(0.985);
+}
+:root[data-theme="dark"]
+  :is(.iv-num-cell, .iv-progress-summary strong, .sc-meta, .tr-progress strong, .sys-rubric-pts) {
+  font-variant-numeric: tabular-nums;
+}
+@media (prefers-reduced-motion: reduce) {
+  :root[data-theme="dark"]
+    .ui
+    :is(.btn, .side-links a, .cmp-card-head, .tr-drill-head):active:not(:disabled) {
+    transform: none;
+  }
 }

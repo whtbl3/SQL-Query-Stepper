@@ -1,9 +1,11 @@
 """HTTP API. Run with `make dev`; serves the built frontend from ../frontend/dist."""
 
 import json
+import logging
 import math
 import os
 import threading
+import time
 from collections.abc import Callable
 from dataclasses import asdict
 from functools import cache
@@ -12,6 +14,7 @@ from typing import Any, Literal
 
 import duckdb
 from fastapi import FastAPI, HTTPException, Request
+from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
@@ -46,6 +49,20 @@ FRONTEND_DIST = Path(
 MAX_BYTES = 1_000_000
 
 app = FastAPI(title="Chalkline Sandbox")
+app.add_middleware(GZipMiddleware, minimum_size=500)
+_perf_log = logging.getLogger("chalkline.perf")
+
+
+@app.middleware("http")
+async def _server_timing(request: Request, call_next):
+    """Attach Server-Timing duration header and warn on slow backend requests (>300ms)."""
+    started = time.perf_counter()
+    response = await call_next(request)
+    elapsed_ms = (time.perf_counter() - started) * 1000.0
+    response.headers["Server-Timing"] = f"app;dur={elapsed_ms:.1f}"
+    if elapsed_ms > 300.0 and request.url.path.startswith("/api/"):
+        _perf_log.warning("slow request %s %s took %.1fms", request.method, request.url.path, elapsed_ms)
+    return response
 app.include_router(pg_router)
 app.include_router(quiz_router)
 app.include_router(python_router)

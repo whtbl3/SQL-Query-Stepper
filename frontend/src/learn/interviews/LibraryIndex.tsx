@@ -1,4 +1,4 @@
-import { type ReactNode, useLayoutEffect, useRef, useState } from "react";
+import { type ReactNode, memo, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { PracticeStatusIcon } from "../../content/PracticeStatusIcon";
 import { PageActions } from "../PageActions";
 
@@ -77,6 +77,26 @@ export function LibraryTable<T>({
   const resultsRef = useRef<HTMLDivElement>(null);
   const tableRef = useRef<HTMLTableElement>(null);
   const [pageSize, setPageSize] = useState<number | null>(null);
+  // Press "/" anywhere outside an input to jump straight to the library search box.
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== "/" || event.ctrlKey || event.metaKey || event.altKey) return;
+      const target = event.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.isContentEditable)
+      ) {
+        return;
+      }
+      const input = document.querySelector<HTMLInputElement>(".iv-search input[type='search']");
+      if (!input) return;
+      event.preventDefault();
+      input.focus();
+      input.select();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
   useLayoutEffect(() => {
     const results = resultsRef.current;
     if (!results) return;
@@ -327,7 +347,7 @@ function StatusMark({ status, lang }: { status: Status; lang: UiLang }) {
   );
 }
 
-export function ProblemRow({
+export const ProblemRow = memo(function ProblemRow({
   href,
   title,
   topic,
@@ -380,7 +400,7 @@ export function ProblemRow({
       </td>
     </tr>
   );
-}
+});
 
 function ProgressFilters({
   counts,

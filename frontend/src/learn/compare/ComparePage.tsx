@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useContentLang } from "../../content/lang";
 import { PageActions } from "../PageActions";
+import { useDebouncedValue } from "../useDebouncedValue";
 import { COMPARE_CATEGORIES, COMPARE_PAIRS, type CompareCategory } from "./compareData";
 import "./compare.css";
 
@@ -11,9 +12,10 @@ export default function ComparePage() {
   const [lang] = useContentLang();
   const [category, setCategory] = useState<CompareCategory | "all">("all");
   const [query, setQuery] = useState("");
+  const debouncedQuery = useDebouncedValue(query, 150);
   const [openId, setOpenId] = useState<string>(COMPARE_PAIRS[0].id);
 
-  const needle = fold(query.trim());
+  const needle = fold(debouncedQuery.trim());
   const visible = COMPARE_PAIRS.filter((pair) => {
     if (category !== "all" && pair.category !== category) return false;
     if (!needle) return true;

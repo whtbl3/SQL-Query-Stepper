@@ -1172,6 +1172,7 @@ export function MarkdownRenderer({
             title={attrs?.title}
             alt={plainText(node.children ?? [])}
             loading="lazy"
+            decoding="async"
             style={{ maxWidth: "100%" }}
           />
         );

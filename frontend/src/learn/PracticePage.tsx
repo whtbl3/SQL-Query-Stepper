@@ -5,6 +5,7 @@ import { PracticeHero } from "./PracticeHero";
 import data from "./practice-data.json";
 import { installReveal } from "./reveal";
 import { hrefOf } from "./router";
+import { useDebouncedValue } from "./useDebouncedValue";
 import "./practice.css";
 
 export type PracticeArea = "modeling" | "interviews";
@@ -76,6 +77,7 @@ export function PracticePage({ area }: { area: PracticeArea }) {
   const [chosenTopics, setTopics] = useState<string[]>([]);
   const [level, setLevel] = useState<string | null>(null);
   const [query, setQuery] = useState("");
+  const debouncedQuery = useDebouncedValue(query, 150);
   const [opened, setOpened] = useState<number | null>(null);
   const page = useRef<HTMLElement>(null);
   useEffect(() => (page.current ? installReveal(page.current) : undefined), []);
@@ -84,7 +86,7 @@ export function PracticePage({ area }: { area: PracticeArea }) {
   const titleOf = (e: Exercise) => (lang === "en" && e.title_en) || e.title;
   const summaryOf = (e: Exercise) => (lang === "en" && e.summary_en) || e.summary;
 
-  const needle = query.trim().toLowerCase();
+  const needle = debouncedQuery.trim().toLowerCase();
   const shown = exercises
     .map((exercise, i) => ({ exercise, i }))
     .filter(

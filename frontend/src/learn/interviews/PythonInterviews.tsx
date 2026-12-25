@@ -1,10 +1,12 @@
-import { type ReactNode, useCallback, useEffect, useState } from "react";
-import { LoadingScreen } from "../../LoadingScreen";
+import { type ReactNode, useCallback, useEffect, useMemo, useState } from "react";
 import type { PythonSolution } from "../../content/adapters";
 import type { PythonExercise } from "../../content/contract";
 import { type ContentLang, useContentLang } from "../../content/lang";
 import { PageActions, PageTitleRow } from "../PageActions";
+import { LibrarySkeleton, WorkspaceSkeleton } from "../Skeleton";
+import { fetchJsonCached } from "../apiCache";
 import { PremiumGate } from "../premium/Premium";
+import { useDebouncedValue } from "../useDebouncedValue";
 import "../../content/practice-editor.css";
 import { FilterSelect } from "../FilterSelect";
 import { PASSED_KEY, PROGRESS_SYNCED, keepsProgress, progressChanged } from "../cloud";
@@ -56,10 +58,10 @@ const titleOf = (p: PythonProblem, lang: ContentLang) => (lang === "vi" && p.tit
 const topicOf = (topic: string, lang: ContentLang) =>
   (lang === "vi" && (TOPICS_VI as Record<string, string>)[topic]) || topic;
 
-async function problems(): Promise<PythonProblem[]> {
-  const response = await fetch("/api/python-interviews", { credentials: "same-origin" });
-  if (!response.ok) throw new Error("Unable to load the Python problems.");
-  const value = (await response.json()) as { problems: PythonProblem[] };
+async function problems(fresh = false): Promise<PythonProblem[]> {
+  const value = await fetchJsonCached<{ problems: PythonProblem[] }>("/api/python-interviews", {
+    fresh,
+  });
   return value.problems;
 }
 
@@ -115,11 +117,10 @@ function useProblems() {
   const [list, setList] = useState<PythonProblem[] | null>(null);
   const [error, setError] = useState("");
   const [revision, setRevision] = useState(0);
-  // biome-ignore lint/correctness/useExhaustiveDependencies: revision explicitly retries a failed request.
   useEffect(() => {
     let live = true;
     setError("");
-    problems().then(
+    problems(revision > 0).then(
       (value) => live && setList(value),
       (reason: unknown) =>
         live && setError(reason instanceof Error ? reason.message : String(reason)),
@@ -131,9 +132,13 @@ function useProblems() {
   return { list, error, retry: () => setRevision((r) => r + 1) };
 }
 
-function Loading({ error, retry }: { error: string; retry: () => void }) {
+function Loading({
+  error,
+  retry,
+  workspace = false,
+}: { error: string; retry: () => void; workspace?: boolean }) {
   const [lang] = useContentLang();
-  if (!error) return <LoadingScreen />;
+  if (!error) return workspace ? <WorkspaceSkeleton /> : <LibrarySkeleton />;
   return (
     <main className="ui page iv-page">
       <PageTitleRow>
@@ -170,29 +175,36 @@ export function PythonInterviewLibrary({
     pageOffset,
     setPageOffset,
   } = useLibraryFilters(topicContext);
-  if (!list) return <Loading error={error} retry={retry} />;
+  const debouncedQuery = useDebouncedValue(query, 150);
   const statusOf = (p: { id: string }): Status =>
     // A Python draft is not kept, so a problem is solved or not started (2026-12-02).
     passed.includes(p.id) ? "solved" : "todo";
-  const needle = fold(query.trim());
-  const { recent, newIds, ordered } = orderNewProblems(list);
-  const shown = ordered.filter(
-    (p) =>
-      (!topic || p.topic === topic) &&
-      (!difficulty || p.difficulty === difficulty) &&
-      (!status || statusOf(p) === status) &&
-      fold(
-        [
-          p.title,
-          p.title_vi ?? "",
-          p.topic,
-          topicOf(p.topic, "vi"),
-          p.pattern,
-          p.pattern_vi ?? "",
-        ].join(" "),
-      ).includes(needle),
+  const needle = fold(debouncedQuery.trim());
+  const { recent, newIds, ordered } = useMemo(() => orderNewProblems(list ?? []), [list]);
+  const shown = useMemo(
+    () =>
+      ordered.filter((p) => {
+        const pStatus: Status = passed.includes(p.id) ? "solved" : "todo";
+        return (
+          (!topic || p.topic === topic) &&
+          (!difficulty || p.difficulty === difficulty) &&
+          (!status || pStatus === status) &&
+          fold(
+            [
+              p.title,
+              p.title_vi ?? "",
+              p.topic,
+              topicOf(p.topic, "vi"),
+              p.pattern,
+              p.pattern_vi ?? "",
+            ].join(" "),
+          ).includes(needle)
+        );
+      }),
+    [ordered, topic, difficulty, status, needle, passed],
   );
-  const topics = [...new Set(list.map((p) => p.topic))];
+  const topics = useMemo(() => [...new Set((list ?? []).map((p) => p.topic))], [list]);
+  if (!list) return <Loading error={error} retry={retry} />;
   const ui = contentLang;
   const words = LIBRARY_WORDS[ui];
   return (
@@ -303,7 +315,7 @@ export function PythonInterviewProblem({
     () => post<PythonSolution>("/api/python-interviews/solution", { id }),
     [id],
   );
-  if (!list) return <Loading error={error} retry={retry} />;
+  if (!list) return <Loading error={error} retry={retry} workspace />;
   const at = list.findIndex((p) => p.id === id);
   const problem = list[at];
   const library = hrefOf({ name: "practice", area: "interviews", topic: topicContext });

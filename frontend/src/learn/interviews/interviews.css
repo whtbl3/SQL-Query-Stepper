@@ -4,9 +4,9 @@
   font-family: var(--font-body);
 }
 .iv-page {
-  width: min(1280px, 100%);
+  width: min(var(--desktop-max, 1320px), 100%);
   margin: auto;
-  padding: 38px var(--gutter) 40px;
+  padding: 28px var(--gutter) 40px;
 }
 /* The VI / EN switch of a Modeling brief (.mw-lang in practice.css), in the same place:
    the top right of the brief. */
@@ -1499,36 +1499,31 @@
     white-space: normal;
   }
 }
-/* Panels stand off the ink ground by light (2026-12-02, the owner's ask): a lit hairline all
-   round (#26344d, the owner's pick, the top a shade brighter), the fill a step up, lit from
-   its top edge and fading down, and a faint glow of the accent beneath. Solved or not, the
-   frame is the same. */
+/* Refined desktop library panel (Jakub Krehel & Emil Kowalski craft):
+   clean elevated dark surface, crisp 1px hairline border, tabular numbers, zero heavy glow. */
 :root[data-theme="dark"] {
-  --panel-light: linear-gradient(180deg, #ffffff0d 0, #ffffff03 140px, #ffffff00 320px);
-  --panel-glow: 0 28px 70px -30px #3bc8ff2e, 0 2px 24px -6px #00000080;
+  --panel-light: linear-gradient(180deg, rgba(255, 255, 255, 0.03) 0, rgba(255, 255, 255, 0) 120px);
+  --panel-glow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 12px 32px -18px rgba(0, 0, 0, 0.55);
 }
 :root[data-theme="dark"] :is(.iv-unit .exercise, .iv-unit .exercise[data-solved]) {
-  border: 1px solid #26344d;
-  border-top-color: #33445f;
+  border: 1px solid var(--color-line);
+  border-top-color: var(--color-line-2);
   background: var(--panel-light), var(--color-surface);
   box-shadow: var(--panel-glow);
 }
 
-/* Library index, refined table (2026-12-02, the owner's pick "A"): the list sits in the same lit
-   panel as the exercises, numbered rows, topic chips, difficulty pills, a segmented status
-   control. The panel's 2px of border is folded into --iv-table-head-height so the fit-to-page
-   row count still holds. */
 .iv-index {
-  --iv-row-height: 50px;
-  --iv-table-head-height: 42px;
-  max-width: 1320px;
+  --iv-row-height: 48px;
+  --iv-table-head-height: 40px;
+  max-width: var(--desktop-max, 1320px);
 }
 .iv-results {
-  border: 1px solid #26344d;
-  border-top-color: #33445f;
-  border-radius: 12px;
+  border: 1px solid var(--color-line);
+  border-top-color: color-mix(in srgb, var(--color-line-2) 65%, var(--color-line));
+  border-radius: 10px;
   background: var(--panel-light, none), var(--color-surface);
   box-shadow: var(--panel-glow, none);
+  overscroll-behavior: contain;
 }
 .iv-results:has(.iv-empty) {
   align-self: start;
@@ -1926,10 +1921,7 @@
   color: var(--color-text-2);
   cursor: pointer;
   list-style: none;
-  transition:
-    background-color 0.15s ease,
-    border-color 0.15s ease,
-    color 0.15s ease;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
 }
 .iv-notifications summary::-webkit-details-marker {
   display: none;
@@ -2007,10 +1999,7 @@
   font: 600 11px / 1 var(--font-body);
   white-space: nowrap;
   cursor: pointer;
-  transition:
-    background-color 0.15s ease,
-    border-color 0.15s ease,
-    color 0.15s ease;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
 }
 .iv-notifications-read-all:hover {
   border-color: color-mix(in srgb, var(--color-accent) 50%, var(--color-line));

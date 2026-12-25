@@ -1,7 +1,7 @@
 .tr-page {
-  width: min(1160px, calc(100% - 2 * var(--gutter, 22px)));
+  width: min(var(--desktop-max, 1320px), calc(100% - 2 * var(--gutter, 28px)));
   margin-inline: auto;
-  padding: 22px 0 48px;
+  padding: 28px 0 48px;
 }
 .tr-top {
   display: flex;

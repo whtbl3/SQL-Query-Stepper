@@ -3,6 +3,7 @@ import { FilterSelect } from "../FilterSelect";
 import { PageActions } from "../PageActions";
 import { PATTERN_GROUPS, TOOLS } from "../system/sections";
 import { useUnifiedProgress } from "../unifiedProgress";
+import { useDebouncedValue } from "../useDebouncedValue";
 import { ReportAnswer } from "./ReportAnswer";
 import copy from "./interview-qa.vi.json";
 import { destinations, patternInterviewHref, toolInterviewHref } from "./reportDestinations";
@@ -22,9 +23,10 @@ export default function InterviewReports() {
   const [company, setCompany] = useState<string | null>(null);
   const [topic, setTopic] = useState("");
   const [query, setQuery] = useState("");
+  const debouncedQuery = useDebouncedValue(query, 150);
   const [opened, setOpened] = useState<string | null>(null);
   const { isDone } = useUnifiedProgress();
-  const needle = fold(query.trim());
+  const needle = fold(debouncedQuery.trim());
   const visible = questions.filter(
     (q) =>
       (!company || q.company === company) &&

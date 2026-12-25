@@ -1,7 +1,6 @@
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { Dialog } from "../../Dialog";
 import { ErrorNote } from "../../ErrorNote";
-import { LoadingScreen } from "../../LoadingScreen";
 import { PythonEditor } from "../../PythonEditor";
 import { ReadOnlyCodeEditor } from "../../ReadOnlyCodeEditor";
 import { SqlEditor, type SqlSchema } from "../../SqlEditor";
@@ -20,7 +19,10 @@ import { Celebrate } from "../Celebrate";
 import { ChalkGate } from "../ChalkGate";
 import { ChalkIcon } from "../Dashboard";
 import { PageActions, PageTitleRow } from "../PageActions";
+import { LibrarySkeleton, WorkspaceSkeleton } from "../Skeleton";
+import { fetchJsonCached } from "../apiCache";
 import { type Earned, earnedText, rewardsChanged } from "../rewards";
+import { useDebouncedValue } from "../useDebouncedValue";
 import { ProblemData } from "./ProblemData";
 import "../../content/practice-editor.css";
 import "../code-surface.css";
@@ -491,8 +493,8 @@ const titleOf = (item: Case, lang: ContentLang) =>
   (lang === "vi" && item.title.vi) || item.title.en;
 const topicOf = (topic: string, lang: ContentLang) => (lang === "vi" && TOPIC_VI[topic]) || topic;
 
-function library() {
-  return json<Catalog>("/api/interviews");
+function library(fresh = false) {
+  return fetchJsonCached<Catalog>("/api/interviews", { fresh });
 }
 function stored(key: string, fallback: string) {
   try {
@@ -637,6 +639,7 @@ export function InterviewPage({
     pageOffset,
     setPageOffset,
   } = useLibraryFilters(topicContext);
+  const debouncedQuery = useDebouncedValue(query, 150);
   const [passed, setPassed] = useState(savedPasses);
   // A Google account's passes merged in (spec 059).
   useEffect(() => {
@@ -653,11 +656,10 @@ export function InterviewPage({
     setLanguage(next);
   };
   const switcher = <LanguageSwitch value={language} onChange={choose} />;
-  // biome-ignore lint/correctness/useExhaustiveDependencies: revision explicitly retries a failed library request.
   useEffect(() => {
     let live = true;
     setError("");
-    library().then(
+    library(revision > 0).then(
       (value) => {
         if (live) setCatalog(value);
       },
@@ -669,6 +671,45 @@ export function InterviewPage({
       live = false;
     };
   }, [revision]);
+  const libraryCases = useMemo(
+    () => (catalog ? catalog.cases.filter((item) => !item.id.startsWith("sc-")) : []),
+    [catalog],
+  );
+  const statusOf = (item: { id: string }): Status =>
+    passed.includes(item.id) ? "solved" : startedSql(item.id) ? "started" : "todo";
+  const needle = fold(debouncedQuery.trim());
+  const { recent, newIds, ordered } = useMemo(() => orderNewProblems(libraryCases), [libraryCases]);
+  const shown = useMemo(
+    () =>
+      ordered.filter((item) => {
+        const itemStatus: Status = passed.includes(item.id)
+          ? "solved"
+          : startedSql(item.id)
+            ? "started"
+            : "todo";
+        return (
+          (!topic || item.topic === topic) &&
+          (!difficulty || item.difficulty === difficulty) &&
+          (!status || itemStatus === status) &&
+          fold(
+            [
+              item.title.vi,
+              item.title.en,
+              item.prompt?.[lang] ?? "",
+              item.topic,
+              item.pattern ?? "",
+              item.pattern_vi ?? "",
+              topicOf(item.topic, "vi"),
+            ].join(" "),
+          ).includes(needle)
+        );
+      }),
+    [ordered, topic, difficulty, status, needle, passed],
+  );
+  const topics = useMemo(
+    () => [...new Set(libraryCases.map((item) => item.topic))],
+    [libraryCases],
+  );
   if (caseId && isPythonProblem(caseId))
     return <PythonInterviewProblem id={caseId} topicContext={topicContext} />;
   if (!caseId && language === "python")
@@ -680,7 +721,7 @@ export function InterviewPage({
       />
     );
   if (!catalog) {
-    if (!error) return <LoadingScreen />;
+    if (!error) return caseId ? <WorkspaceSkeleton /> : <LibrarySkeleton />;
     return (
       <main className="ui page iv-page">
         <PageTitleRow>
@@ -744,30 +785,6 @@ export function InterviewPage({
         </a>
       </main>
     );
-  const isScenarioCase = (item: { id: string }) => item.id.startsWith("sc-");
-  const libraryCases = catalog.cases.filter((item) => !isScenarioCase(item));
-  const statusOf = (item: { id: string }): Status =>
-    passed.includes(item.id) ? "solved" : startedSql(item.id) ? "started" : "todo";
-  const needle = fold(query.trim());
-  const { recent, newIds, ordered } = orderNewProblems(libraryCases);
-  const shown = ordered.filter(
-    (item) =>
-      (!topic || item.topic === topic) &&
-      (!difficulty || item.difficulty === difficulty) &&
-      (!status || statusOf(item) === status) &&
-      fold(
-        [
-          item.title.vi,
-          item.title.en,
-          item.prompt?.[lang] ?? "",
-          item.topic,
-          item.pattern ?? "",
-          item.pattern_vi ?? "",
-          topicOf(item.topic, "vi"),
-        ].join(" "),
-      ).includes(needle),
-  );
-  const topics = [...new Set(libraryCases.map((item) => item.topic))];
   const ui = contentLang;
   const words = LIBRARY_WORDS[ui];
   return (
@@ -875,22 +892,34 @@ function ProblemPicker({
   const [contentLang] = useContentLang();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
+  const debouncedQuery = useDebouncedValue(query, 120);
   const root = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   const search = useRef<HTMLInputElement>(null);
   const menuId = useId();
-  const needle = fold(query.trim());
-  const pickerCases = catalog.cases.filter((item) => !item.id.startsWith("sc-"));
-  const groups = [...new Set(pickerCases.map((item) => item.topic))]
-    .map((topic) => ({
-      topic,
-      cases: pickerCases.filter(
-        (item) =>
-          item.topic === topic &&
-          fold(`${item.title.vi} ${item.title.en} ${item.topic}`).includes(needle),
-      ),
-    }))
-    .filter((group) => group.cases.length > 0);
+  const needle = fold(debouncedQuery.trim());
+  const pickerCases = useMemo(
+    () => catalog.cases.filter((item) => !item.id.startsWith("sc-")),
+    [catalog.cases],
+  );
+  // Cap initial dropdown mount when search is empty so opening never mounts 245+ links at once.
+  const groups = useMemo(() => {
+    const matchedTopics = [...new Set(pickerCases.map((item) => item.topic))];
+    let remaining = needle ? Number.POSITIVE_INFINITY : 60;
+    return matchedTopics
+      .map((topic) => {
+        const list = pickerCases.filter(
+          (item) =>
+            item.topic === topic &&
+            fold(`${item.title.vi} ${item.title.en} ${item.topic}`).includes(needle),
+        );
+        const sliced =
+          topic === exercise.topic || needle ? list : list.slice(0, Math.max(0, remaining));
+        if (topic !== exercise.topic && !needle) remaining -= sliced.length;
+        return { topic, cases: sliced };
+      })
+      .filter((group) => group.cases.length > 0);
+  }, [pickerCases, exercise.topic, needle]);
   useEffect(() => {
     if (!open) return;
     search.current?.focus();

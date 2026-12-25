@@ -1,10 +1,11 @@
 import { type CSSProperties, type ReactNode, useEffect, useMemo, useRef, useState } from "react";
-import { LoadingScreen } from "../LoadingScreen";
 import { PracticeStatusIcon } from "../content/PracticeStatusIcon";
 import { Verdict } from "../content/Verdict";
 import { useContentLang } from "../content/lang";
 import { ChalkGate } from "./ChalkGate";
 import { PageActions, PageTitleRow } from "./PageActions";
+import { WorkspaceSkeleton } from "./Skeleton";
+import { fetchJsonCached, invalidateCache } from "./apiCache";
 import { Inline } from "./bits";
 import { type CanvasApi, type PlacedTable, SchemaCanvas, layout } from "./modeling/SchemaCanvas";
 import {
@@ -28,12 +29,14 @@ import "./practice.css";
 
 /** Each exercise comes from the API when its page opens: modeling is Premium (spec 063), so
  *  the build carries none of it. 402: the viewer has no Premium; 404: no such exercise. */
-const load = async (slug: string): Promise<Exercise | "premium" | null> => {
-  const response = await fetch(`/api/premium/modeling/${encodeURIComponent(slug)}`, {
-    credentials: "same-origin",
-  });
-  if (response.status === 402) return "premium";
-  return response.ok ? ((await response.json()) as Exercise) : null;
+const load = async (slug: string, fresh = false): Promise<Exercise | "premium" | null> => {
+  const url = `/api/premium/modeling/${encodeURIComponent(slug)}`;
+  try {
+    return await fetchJsonCached<Exercise>(url, { fresh });
+  } catch (err) {
+    if ((err as { status?: number })?.status === 402) return "premium";
+    return null;
+  }
 };
 
 const LEVEL_NAMES: Record<string, string> = { Easy: "Easy", Medium: "Medium", Hard: "Hard" };
@@ -60,7 +63,7 @@ export function ModelingExercise({ slug }: { slug: string }) {
       document.title = `Chalkline | ${(lang === "en" && exercise.en?.title) || exercise.title}`;
   }, [exercise, lang]);
 
-  if (exercise === undefined) return <LoadingScreen />;
+  if (exercise === undefined) return <WorkspaceSkeleton />;
   if (exercise === "premium") {
     return (
       <main className="ui page modeling-page">
@@ -133,7 +136,10 @@ export function ModelingExercise({ slug }: { slug: string }) {
         exercise={exercise}
         lang={lang}
         key={exercise.slug}
-        onUnlocked={() => void load(slug).then((ex) => ex && setExercise(ex))}
+        onUnlocked={() => {
+          invalidateCache(`/api/premium/modeling/${encodeURIComponent(slug)}`);
+          void load(slug, true).then((ex) => ex && setExercise(ex));
+        }}
       />
     </main>
   );

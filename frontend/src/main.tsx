@@ -12,9 +12,11 @@ import "./learn/level.css";
 import "./learn/verdict.css";
 import "./learn/lesson-layout.css";
 import "./learn/midnight.css";
+import { installPerfMonitor } from "./learn/perf";
 import { applyTheme, readTheme } from "./theme";
 
 applyTheme(readTheme(), false);
+installPerfMonitor();
 
 /** The stylesheet loads beside the splash (vite.config.ts); the app waits for it, so it is
  *  never drawn unstyled. A sheet that fails to load does not hold the app back. */

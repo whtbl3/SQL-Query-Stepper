@@ -7,26 +7,36 @@ import "@fontsource/geist-mono/500.css";
 import "@fontsource/geist-mono/600.css";
 import "@fontsource/jetbrains-mono/400.css";
 import "@fontsource/jetbrains-mono/500.css";
-import "@fontsource/jetbrains-mono/700.css";
 import "@fontsource/newsreader/400.css";
-import "@fontsource/newsreader/500.css";
 import "./learn/learn.css";
 import { Suspense, lazy, useEffect, useState } from "react";
 import { LoadingScreen } from "./LoadingScreen";
 import { AppShell } from "./learn/AppShell";
-import { CoursePage } from "./learn/CoursePage";
-import { EarnedToast, ProfilePage } from "./learn/Dashboard";
-import { Home } from "./learn/Home";
-import { PracticePage } from "./learn/PracticePage";
+import { EarnedToast } from "./learn/Dashboard";
 import { ScreenError } from "./learn/ScreenError";
 import { SignIn } from "./learn/SignIn";
+import { CatalogSkeleton, LibrarySkeleton, WorkspaceSkeleton } from "./learn/Skeleton";
 
 import { needsSignIn, unitById } from "./learn/curriculum";
 import { emptyProgress, useProgress } from "./learn/progress";
 import { courseHref, useRoute } from "./learn/router";
 import { useSession } from "./learn/session";
-import { SystemPage } from "./learn/system/SystemPage";
 import { applyMotion, readMotion } from "./theme";
+
+// Split every major route into its own JS chunk so initial load stays lean.
+const Home = lazy(() => import("./learn/Home").then((m) => ({ default: m.Home })));
+const CoursePage = lazy(() =>
+  import("./learn/CoursePage").then((m) => ({ default: m.CoursePage })),
+);
+const PracticePage = lazy(() =>
+  import("./learn/PracticePage").then((m) => ({ default: m.PracticePage })),
+);
+const ProfilePage = lazy(() =>
+  import("./learn/Dashboard").then((m) => ({ default: m.ProfilePage })),
+);
+const SystemPage = lazy(() =>
+  import("./learn/system/SystemPage").then((m) => ({ default: m.SystemPage })),
+);
 
 // The Stepper (with the code editor) and the lessons that embed it are loaded when a screen
 // needs them: Home's other parts, the course and Practice pages do not wait for them.
@@ -73,9 +83,7 @@ const DraftPreview = lazy(() =>
   import("./content/DraftPreview").then((m) => ({ default: m.DraftPreview })),
 );
 const UnitPage = lazy(() => import("./learn/UnitPage").then((m) => ({ default: m.UnitPage })));
-const PricingPage = lazy(() =>
-  import("./learn/premium/Premium").then((m) => ({ default: m.PricingPage })),
-);
+const PricingPage = lazy(() => import("./learn/premium/PricingPage"));
 const DeTrackPage = lazy(() =>
   import("./learn/detrack/DeTrackPage").then((m) => ({ default: m.DeTrackPage })),
 );
@@ -168,7 +176,9 @@ export function Shell() {
       <AppShell {...shell}>
         {/* The lesson's course behind, the sign-in box over it, as from the bar; closing it
             stays on the course (2026-11-13). */}
-        <CoursePage courseId={unit.course} tab="outline" progress={progress} signedIn={false} />
+        <Suspense fallback={<CatalogSkeleton />}>
+          <CoursePage courseId={unit.course} tab="outline" progress={progress} signedIn={false} />
+        </Suspense>
         <SignIn
           onSignIn={enter}
           googleFailed={googleFailed}
@@ -198,36 +208,38 @@ export function Shell() {
         )}
         {route.name === "author" && <AuthorWorkspace language={route.language ?? "sql"} />}
         {route.name === "home" && (
-          <Home
-            progress={progress}
-            name={signedIn ? session.name : null}
-            personal={signedIn && Boolean(session.personal)}
-            onSignIn={() => setAsked(true)}
-          />
+          <Suspense fallback={<CatalogSkeleton />}>
+            <Home
+              progress={progress}
+              name={signedIn ? session.name : null}
+              personal={signedIn && Boolean(session.personal)}
+              onSignIn={() => setAsked(true)}
+            />
+          </Suspense>
         )}
         {route.name === "practice" &&
           (route.area === "scenarios" ? (
-            <Suspense fallback={<LoadingScreen />}>
+            <Suspense fallback={route.item ? <WorkspaceSkeleton /> : <CatalogSkeleton cards={3} />}>
               <ScenariosPage scenarioId={route.item} />
             </Suspense>
           ) : route.area === "troubleshooting" ? (
-            <Suspense fallback={<LoadingScreen />}>
+            <Suspense fallback={<CatalogSkeleton cards={4} />}>
               <TroubleshootingPage />
             </Suspense>
           ) : route.area === "compare" ? (
-            <Suspense fallback={<LoadingScreen />}>
+            <Suspense fallback={<LibrarySkeleton rows={8} />}>
               <ComparePage />
             </Suspense>
           ) : route.area === "data-engineer" ? (
-            <Suspense fallback={<LoadingScreen />}>
+            <Suspense fallback={<LibrarySkeleton />}>
               <DeTrackPage itemId={route.item} />
             </Suspense>
           ) : route.area === "interview-reports" ? (
-            <Suspense fallback={<LoadingScreen />}>
+            <Suspense fallback={<LibrarySkeleton />}>
               <InterviewReports />
             </Suspense>
           ) : route.area === "interviews" ? (
-            <Suspense fallback={<LoadingScreen />}>
+            <Suspense fallback={route.item ? <WorkspaceSkeleton /> : <LibrarySkeleton />}>
               <InterviewPage
                 caseId={route.item}
                 initialEngine={route.engine}
@@ -236,30 +248,36 @@ export function Shell() {
               />
             </Suspense>
           ) : route.item ? (
-            <Suspense fallback={<LoadingScreen />}>
+            <Suspense fallback={<WorkspaceSkeleton />}>
               <ModelingExercise slug={route.item} />
             </Suspense>
           ) : (
-            <PracticePage area={route.area} />
+            <Suspense fallback={<CatalogSkeleton />}>
+              <PracticePage area={route.area} />
+            </Suspense>
           ))}
         {route.name === "system" && (
-          <SystemPage
-            section={route.section}
-            item={route.item}
-            sub={route.sub}
-            tab={route.tab}
-            q={route.q}
-          />
+          <Suspense fallback={route.q ? <WorkspaceSkeleton /> : <CatalogSkeleton />}>
+            <SystemPage
+              section={route.section}
+              item={route.item}
+              sub={route.sub}
+              tab={route.tab}
+              q={route.q}
+            />
+          </Suspense>
         )}
         {route.name === "profile" && (
-          <ProfilePage
-            progress={progress}
-            name={signedIn ? session.name : null}
-            onSignIn={() => setAsked(true)}
-          />
+          <Suspense fallback={<CatalogSkeleton cards={4} />}>
+            <ProfilePage
+              progress={progress}
+              name={signedIn ? session.name : null}
+              onSignIn={() => setAsked(true)}
+            />
+          </Suspense>
         )}
         {route.name === "pricing" && (
-          <Suspense fallback={<LoadingScreen />}>
+          <Suspense fallback={<CatalogSkeleton cards={2} />}>
             <PricingPage />
           </Suspense>
         )}
@@ -269,12 +287,14 @@ export function Shell() {
           </Suspense>
         )}
         {route.name === "course" && (
-          <CoursePage
-            courseId={route.course}
-            tab={route.tab}
-            progress={progress}
-            signedIn={signedIn}
-          />
+          <Suspense fallback={<CatalogSkeleton />}>
+            <CoursePage
+              courseId={route.course}
+              tab={route.tab}
+              progress={progress}
+              signedIn={signedIn}
+            />
+          </Suspense>
         )}
         {route.name === "unit" && (
           <Suspense fallback={<LoadingScreen />}>

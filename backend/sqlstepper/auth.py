@@ -90,6 +90,8 @@ def _connect() -> sqlite3.Connection:
                   name TEXT NOT NULL,
                   expires_at INTEGER NOT NULL
                 );
+                CREATE INDEX IF NOT EXISTS sessions_user_expires
+                  ON sessions (user_id, expires_at);
                 CREATE TABLE IF NOT EXISTS progress (
                   user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
                   data TEXT NOT NULL,
@@ -138,6 +140,8 @@ def _connect() -> sqlite3.Connection:
                   chalk INTEGER NOT NULL,
                   PRIMARY KEY (user_id, kind, item)
                 );
+                CREATE INDEX IF NOT EXISTS reward_events_user_at
+                  ON reward_events (user_id, at);
                 CREATE TABLE IF NOT EXISTS reward_unlocks (
                   user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
                   item TEXT NOT NULL,

@@ -1,8 +1,8 @@
 /* ---- End-to-End Scenarios Index (/practice/scenarios) ---- */
 .sc-page {
-  width: min(1040px, calc(100% - 2 * var(--gutter, 22px)));
+  width: min(var(--desktop-max, 1320px), calc(100% - 2 * var(--gutter, 28px)));
   margin-inline: auto;
-  padding: 24px 0 48px;
+  padding: 28px 0 48px;
 }
 .sc-top {
   display: flex;

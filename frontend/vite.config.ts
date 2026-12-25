@@ -90,6 +90,8 @@ export default defineConfig(({ mode }) => ({
             "@codemirror/lang-sql",
             "@lezer/highlight",
           ],
+          xyflow: ["@xyflow/react"],
+          sqlFormatter: ["sql-formatter"],
         },
       },
     },
