@@ -160,20 +160,6 @@ def _hash(token: str) -> str:
     return hashlib.sha256(token.encode()).hexdigest()
 
 
-def _account() -> tuple[str, str]:
-    return os.environ.get("STEPWISE_USER") or "admin", os.environ.get(
-        "STEPWISE_PASSWORD"
-    ) or "admin"
-
-
-def check(name: str, password: str) -> bool:
-    """Whether the name and password are the shared account's; both are compared in full."""
-    user, word = _account()
-    same_name = secrets.compare_digest(name.encode(), user.encode())
-    same_word = secrets.compare_digest(password.encode(), word.encode())
-    return same_name and same_word
-
-
 def open_session(name: str, user_id: int | None = None) -> str:
     token = secrets.token_urlsafe(32)
     now = int(time.time())

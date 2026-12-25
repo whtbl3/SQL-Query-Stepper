@@ -29,12 +29,9 @@ MINUTES = range(5, 61)
 
 
 def is_author(account: auth.Account | None) -> bool:
-    """The shared account (signed in as admin) or an owner's Google account (the emails in
-    CHALKLINE_OWNER_EMAILS). The same rule as Premium's `always()`."""
-    if account is None:
+    """An owner's Google account (the emails in CHALKLINE_OWNER_EMAILS)."""
+    if account is None or account.user_id is None:
         return False
-    if account.user_id is None:
-        return True
     owners = premium._owner_emails()
     return bool(owners) and premium._email_of(account.user_id) in owners
 

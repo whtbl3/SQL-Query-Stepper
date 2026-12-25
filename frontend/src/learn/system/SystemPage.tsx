@@ -609,9 +609,20 @@ function GroupView({
           <aside className="sx-callout">
             <div>
               <h2>
-                <span className="fx-note-icon" aria-hidden="true">
-                  💡
-                </span>
+                <svg
+                  className="fx-note-icon"
+                  viewBox="0 0 24 24"
+                  width="16"
+                  height="16"
+                  aria-hidden="true"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.75"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.7.6 1 1.4 1 2.3h6c0-.9.3-1.7 1-2.3A7 7 0 0 0 12 2z" />
+                </svg>
                 {w.why(title)}
               </h2>
               <Rich text={first} />

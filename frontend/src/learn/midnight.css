@@ -31,24 +31,24 @@
 
 :root[data-theme="dark"],
 :root[data-theme="dark"] .unit.learning-workspace {
-  --color-bg: #070d19;
-  --color-surface: #0d1526;
-  --color-surface-2: #142038;
-  --color-surface-3: #1c2b47;
-  --color-line: #1f2d46;
-  --color-line-2: #334563;
+  --color-bg: #060b14;
+  --color-surface: #0c1424;
+  --color-surface-2: #131f35;
+  --color-surface-3: #1b2a46;
+  --color-line: #1c2a42;
+  --color-line-2: #2c3f61;
   --color-text: #f1f5f9;
   --color-text-2: #d4e0f2;
   --color-muted: #93a3bc;
   --color-faint: #7c8da8;
-  --color-accent: #3bc8ff;
-  --color-accent-strong: #1fa8e6;
+  --color-accent: #38bdf8;
+  --color-accent-strong: #0ea5e9;
   --color-accent-ink: #021626;
-  --color-accent-soft: #3bc8ff1f;
-  --color-focus: #3bc8ff;
-  --color-nav: #070d19;
-  --color-lime: #3bc8ff;
-  --color-lime-soft: #3bc8ff1c;
+  --color-accent-soft: #38bdf81f;
+  --color-focus: #38bdf8;
+  --color-nav: #060b14;
+  --color-lime: #38bdf8;
+  --color-lime-soft: #38bdf81c;
   /* Passed, solved and correct stay green; cyan is the accent only. */
   --color-success: #34d399;
   --color-success-soft: #34d3991c;
@@ -212,13 +212,13 @@
    the top of the window and falls back to ink about 300px down. The bar carries the top of
    that fall, so it reads as one light with the page under it. */
 :root[data-theme="dark"] {
-  --color-sky-top: #131e33;
-  --color-sky-bar: #0c1626;
+  --color-sky-top: #101a2e;
+  --color-sky-bar: #0a1220;
   --ground-light: linear-gradient(
     180deg,
     var(--color-sky-bar) 0,
-    #0a1220 60px,
-    #070d19 140px,
+    #08101c 60px,
+    #060b14 140px,
     var(--color-bg) 230px
   );
 }
@@ -262,4 +262,76 @@
     :is(.btn, .side-links a, .cmp-card-head, .tr-drill-head):active:not(:disabled) {
     transform: none;
   }
+}
+
+/* ---------- Precision desktop polish & Home 4-track workbench ---------- */
+:root[data-theme="dark"] .avatar-panel {
+  border: 1px solid var(--color-line-2);
+  border-radius: 10px;
+  transform-origin: top right;
+  box-shadow: 0 20px 48px -16px rgba(0, 0, 0, 0.72);
+  overscroll-behavior: contain;
+}
+:root[data-theme="dark"] :is(.tr-eyebrow, .cmp-eyebrow) {
+  text-transform: none;
+  letter-spacing: 0;
+  font-weight: 500;
+}
+.home-tracks {
+  max-width: var(--desktop-max, 1320px);
+  margin: 0 auto 28px;
+  padding-inline: var(--gutter, 28px);
+}
+.home-tracks-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.home-track-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  height: 100%;
+  padding: 16px 18px;
+  border: 1px solid var(--color-line);
+  border-radius: 10px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  text-decoration: none;
+  transition: border-color var(--dur-fast, 140ms) var(--ease-out, ease-out), background-color
+    var(--dur-fast, 140ms) var(--ease-out, ease-out);
+}
+.home-track-card:hover {
+  border-color: var(--color-line-2);
+  background: var(--color-surface-2);
+}
+.home-track-kicker {
+  color: var(--color-accent);
+  font: 500 12px / 1.2 var(--font-code);
+}
+.home-track-title {
+  color: var(--color-text);
+  font: 600 15px / 1.3 var(--font-body);
+  letter-spacing: -0.015em;
+}
+.home-track-desc {
+  color: var(--color-muted);
+  font: 400 13px / 1.5 var(--font-body);
+}
+@media (max-width: 1024px) {
+  .home-tracks-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+/* Clean header bar spacing on public Home (no absolute overlap) */
+.home-landing-content .home-top-actions {
+  display: flex;
+  justify-content: flex-end;
+  padding: 18px var(--gutter, 28px) 0;
+}
+.home-landing-content .shell-page-actions {
+  position: static;
 }

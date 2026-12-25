@@ -1,10 +1,21 @@
-import { type ReactNode, useEffect, useRef } from "react";
+import { type ReactNode, useEffect, useState } from "react";
 import { useMedia } from "../theme";
 import { AccountControls } from "./AccountControls";
+import { CommandPalette } from "./CommandPalette";
 import { PageActionsContext } from "./PageActions";
 import { SideNav } from "./SideNav";
 import type { Route } from "./router";
 import "./app-shell.css";
+
+const COLLAPSE_KEY = "chalkline.navCollapsed";
+
+function readCollapsed(): boolean {
+  try {
+    return localStorage.getItem(COLLAPSE_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
 
 export function AppShell({
   route,
@@ -22,8 +33,8 @@ export function AppShell({
   onSignOut: () => void;
   children: ReactNode;
 }) {
-  const small = useMedia("(max-width: 900px)");
-  // Keep the sidebar on library and overview pages. Detail pages use the full-width shell.
+  const small = useMedia("(max-width: 860px)");
+  // Workspace screens lock the sidebar column to a slim 56px icon rail so editors get maximum width.
   const practiceProblem =
     route.name === "practice" &&
     (route.area === "interviews" || route.area === "modeling" || route.area === "scenarios") &&
@@ -34,27 +45,80 @@ export function AppShell({
     Boolean(route.item || route.q) &&
     !(route.section === "pattern" && route.item === "library");
   const workspace = studio || practiceProblem || route.name === "sandbox" || systemDetail;
-  const narrow = small || workspace;
-  const drawer = useRef<HTMLDialogElement>(null);
-  const closeDrawer = () => drawer.current?.close();
-  // biome-ignore lint/correctness/useExhaustiveDependencies: the drawer closes on navigation.
-  useEffect(() => drawer.current?.close(), [route]);
 
-  const navigation = (
-    <SideNav
-      route={route}
-      signedIn={name !== null}
-      onClose={narrow ? closeDrawer : undefined}
-      workspaceMenu={workspace}
-    />
-  );
-  const headerMenu = narrow && !studio && (
+  const [collapsed, setCollapsed] = useState<boolean>(readCollapsed);
+  const [overlayOpen, setOverlayOpen] = useState(false);
+  const [paletteOpen, setPaletteOpen] = useState(false);
+
+  const toggleRail = () => {
+    if (small || workspace) {
+      setOverlayOpen((open) => !open);
+      return;
+    }
+    setCollapsed((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem(COLLAPSE_KEY, next ? "1" : "0");
+      } catch {
+        // ignore storage errors
+      }
+      return next;
+    });
+  };
+
+  // Close overlays when navigating.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: close overlay on every route change.
+  useEffect(() => {
+    setOverlayOpen(false);
+  }, [route]);
+
+  // Global keyboard shortcuts: Ctrl/Cmd+K for quick jump, "[" to toggle sidebar rail.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setOverlayOpen(false);
+        setPaletteOpen((open) => !open);
+        return;
+      }
+      if (e.key === "Escape" && overlayOpen) {
+        e.preventDefault();
+        setOverlayOpen(false);
+        return;
+      }
+      if (e.key !== "[" || e.ctrlKey || e.metaKey || e.altKey) return;
+      const target = e.target as HTMLElement | null;
+      if (target?.closest("input, textarea, select, dialog, .cm-editor, [contenteditable]")) {
+        return;
+      }
+      e.preventDefault();
+      if (small || workspace) {
+        setOverlayOpen((open) => !open);
+      } else {
+        setCollapsed((prev) => {
+          const next = !prev;
+          try {
+            localStorage.setItem(COLLAPSE_KEY, next ? "1" : "0");
+          } catch {
+            // ignore
+          }
+          return next;
+        });
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [overlayOpen, small, workspace]);
+
+  const showRail = !small && (workspace || collapsed);
+
+  const headerMenu = small && !studio && (
     <button
       type="button"
       className="shell-menu-button"
-      aria-haspopup="dialog"
-      aria-controls="shell-navigation"
-      onClick={() => drawer.current?.showModal()}
+      aria-label="Open menu"
+      aria-expanded={overlayOpen}
+      onClick={() => setOverlayOpen(true)}
     >
       <svg
         viewBox="0 0 16 16"
@@ -67,9 +131,9 @@ export function AppShell({
       >
         <path d="M2 4h12M2 8h12M2 12h12" />
       </svg>
-      <span className="visually-hidden">Menu</span>
     </button>
   );
+
   const account = (
     <AccountControls
       route={route}
@@ -79,53 +143,49 @@ export function AppShell({
       onSignOut={onSignOut}
     />
   );
-  const toolbar = workspace ? (
-    <button
-      type="button"
-      className="workspace-menu-toggle workspace-menu-tab"
-      aria-haspopup="dialog"
-      aria-controls="shell-navigation"
-      onClick={() => drawer.current?.showModal()}
-    >
-      <svg
-        viewBox="0 0 16 16"
-        width="16"
-        height="16"
-        aria-hidden="true"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      >
-        <path d="m6 4 4 4-4 4" />
-      </svg>
-      Menu
-    </button>
-  ) : null;
 
   return (
-    <div className="learn app-shell" data-workspace={workspace || undefined}>
-      {narrow ? (
-        <dialog
-          className="shell-drawer"
-          id="shell-navigation"
-          aria-label="Main navigation"
-          ref={drawer}
-          onPointerDown={(event) => {
-            if (event.target === drawer.current) closeDrawer();
-          }}
-        >
-          {navigation}
-        </dialog>
-      ) : (
-        navigation
+    <div
+      className="learn app-shell"
+      data-rail={showRail || undefined}
+      data-workspace={workspace || undefined}
+    >
+      {!small && (
+        <SideNav
+          route={route}
+          signedIn={name !== null}
+          rail={showRail}
+          onToggleRail={toggleRail}
+          onOpenPalette={() => setPaletteOpen(true)}
+        />
       )}
+
+      {overlayOpen && (
+        <div className="side-overlay-root">
+          <button
+            type="button"
+            className="side-overlay-scrim"
+            tabIndex={-1}
+            aria-hidden="true"
+            onClick={() => setOverlayOpen(false)}
+          />
+          <SideNav
+            route={route}
+            signedIn={name !== null}
+            overlay
+            onClose={() => setOverlayOpen(false)}
+            onOpenPalette={() => setPaletteOpen(true)}
+          />
+        </div>
+      )}
+
       <div className="app-shell-main">
-        <PageActionsContext.Provider value={{ headerMenu, toolbar, account }}>
+        <PageActionsContext.Provider value={{ headerMenu, toolbar: null, account }}>
           {children}
         </PageActionsContext.Provider>
       </div>
+
+      <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} />
     </div>
   );
 }

@@ -160,11 +160,6 @@ class CheckIn(BaseModel):
     names: list[str] | None = None
 
 
-class SessionIn(BaseModel):
-    name: str
-    password: str
-
-
 class ProgressIn(BaseModel):
     # The browser's progress keys (spec 059); others are dropped, the whole kept small.
     data: dict[str, str]
@@ -350,21 +345,6 @@ def check(body: CheckIn, request: Request):
     except duckdb.Error as e:
         return _error("duckdb", str(e))
     return _finite(asdict(result))
-
-
-@app.post("/api/session")
-def sign_in(body: SessionIn):
-    if not auth.check(body.name, body.password):
-        return JSONResponse({"error": "Wrong name or password", "kind": "auth"}, status_code=401)
-    token = auth.open_session(body.name)
-    account = auth.account_of(token)
-    response = JSONResponse(
-        {"name": body.name, "personal": False, "author": authoring.is_author(account)}
-    )
-    # No max-age: the cookie lasts as long as the browser session.
-    response.set_cookie(auth.COOKIE, token, httponly=True, samesite="lax", path="/")
-    response.set_cookie(auth.HINT, body.name, samesite="lax", path="/")
-    return response
 
 
 @app.get("/api/session")

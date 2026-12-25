@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useState } from "react";
-import { SIGNED_OUT, currentSession, signIn, signOut } from "../api";
+import { SIGNED_OUT, currentSession, signOut } from "../api";
 import { setKeepsProgress, startSync, stopSync } from "./cloud";
 
-/** Who is signed in (spec 043): checking while the server is asked, then out or in. */
+/** Who is signed in (Google-only sessions): checking while the server is asked, then out or in. */
 export type Session =
   | { state: "checking" }
   | { state: "out" }
@@ -54,11 +54,6 @@ export function useSession() {
     };
   }, []);
 
-  const enter = useCallback(async (name: string, password: string) => {
-    const signed = await signIn(name, password);
-    setSession({ state: "in", ...signed });
-  }, []);
-
   const leave = useCallback(async () => {
     try {
       await stopSync();
@@ -68,5 +63,5 @@ export function useSession() {
     }
   }, []);
 
-  return { session, enter, leave };
+  return { session, leave };
 }

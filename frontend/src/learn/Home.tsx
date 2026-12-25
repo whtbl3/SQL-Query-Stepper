@@ -2,7 +2,7 @@ import { type CSSProperties, Suspense, lazy, useEffect, useRef, useState } from 
 import { unitTitleIn, useContentLang } from "../content/lang";
 import { ChalkPlot } from "./Brand";
 import { StatTiles, useRewards } from "./Dashboard";
-import { PageTitleRow } from "./PageActions";
+import { PageActions, PageTitleRow } from "./PageActions";
 import { AreaIcon, SubjectIcon } from "./SubjectIcon";
 import { Lock, ProgressBar } from "./bits";
 import {
@@ -70,21 +70,16 @@ const active = (rewards: Rewards | null | undefined) =>
   Boolean(rewards?.events.some((event) => event.kind !== "welcome"));
 
 /** Public catalog, a first-course invitation, or the learner's actual next step. */
-/** Where progress is kept (spec 059): a Google account keeps it too; the shared one does not. */
-const savedWhere = (personal: boolean) =>
-  personal
-    ? "Your progress is saved to your Google account."
-    : "Your progress is saved in this browser.";
+/** Where progress is kept (Google-only accounts). */
+const savedWhere = () => "Your progress is synced to your Google account.";
 
 function Hero({
   progress,
   name,
-  personal,
   rewards,
 }: {
   progress: Progress;
   name: string | null;
-  personal: boolean;
   rewards: Rewards | null | undefined;
 }) {
   const [lang] = useContentLang();
@@ -94,15 +89,16 @@ function Hero({
   if (!name)
     return (
       <div className="home-landing-content">
+        <div className="home-top-actions">
+          <PageActions />
+        </div>
         <ChalkPlot points={HERO_LINE} cell={68} lit={3} />
         <section className="home-introduction" aria-labelledby="home-title">
-          <PageTitleRow>
-            <h1 id="home-title">
-              Learn data.
-              <br />
-              See how it <span>works.</span>
-            </h1>
-          </PageTitleRow>
+          <h1 id="home-title">
+            Learn data.
+            <br />
+            See how it works.
+          </h1>
           <p className="lead">
             Learn SQL, Python, Spark and other data tools step by step. Practice data modeling and
             work through real-world problems.
@@ -146,7 +142,7 @@ function Hero({
           <a className="btn btn-primary btn-large" href={courseHref("basic")}>
             Start with Basic
           </a>
-          <p className="meta welcome-note">{savedWhere(personal)}</p>
+          <p className="meta welcome-note">{savedWhere()}</p>
         </div>
         <div className="first-course-note">
           <span className="subject-tag">SQL Basic</span>
@@ -175,7 +171,7 @@ function Hero({
         <PageTitleRow>
           <h1 id="continue-title">Continue learning</h1>
         </PageTitleRow>
-        <p className="meta">{savedWhere(personal)}</p>
+        <p className="meta">{savedWhere()}</p>
       </div>
       <div className="continue-row">
         <div className="continue-card">
@@ -316,8 +312,8 @@ function useInterviewCount() {
 export function Home({
   progress,
   name,
-  personal = false,
 }: { progress: Progress; name: string | null; personal?: boolean; onSignIn: () => void }) {
+  const [lang] = useContentLang();
   const page = useRef<HTMLElement>(null);
   const interviewCount = useInterviewCount();
   const rewards = useRewards();
@@ -334,12 +330,65 @@ export function Home({
 
   return (
     <main className={`ui page home ${name ? "home-member" : "home-public"}`} ref={page}>
-      <Hero progress={progress} name={name} personal={personal} rewards={rewards} />
+      <Hero progress={progress} name={name} rewards={rewards} />
+      <section className="home-tracks" aria-label="Core Data Engineering tracks">
+        <ul className="home-tracks-grid">
+          <li>
+            <a className="home-track-card" href={hrefOf({ name: "practice", area: "scenarios" })}>
+              <span className="home-track-kicker">Full-Loop</span>
+              <span className="home-track-title">End-to-End Scenarios</span>
+              <span className="home-track-desc">
+                {lang === "vi"
+                  ? "ShopFlow, PulseWeb, VeloRide qua đủ 4 chặng."
+                  : "4-stage interview loops across real domains."}
+              </span>
+            </a>
+          </li>
+          <li>
+            <a className="home-track-card" href={hrefOf({ name: "practice", area: "interviews" })}>
+              <span className="home-track-kicker">Practice</span>
+              <span className="home-track-title">SQL &amp; Python / Spark</span>
+              <span className="home-track-desc">
+                {interviewCount === null
+                  ? lang === "vi"
+                    ? "Kho bài tập chạy trên PostgreSQL & DuckDB."
+                    : "Graded live on PostgreSQL, DuckDB & PySpark."
+                  : lang === "vi"
+                    ? `${interviewCount} bài chấm live kèm query plan.`
+                    : `${interviewCount} live-graded problems with query plans.`}
+              </span>
+            </a>
+          </li>
+          <li>
+            <a className="home-track-card" href={hrefOf({ name: "practice", area: "modeling" })}>
+              <span className="home-track-kicker">Schema</span>
+              <span className="home-track-title">Data Modeling</span>
+              <span className="home-track-desc">
+                {lang === "vi"
+                  ? `${practiceData.modeling.length} bài thiết kế Star Schema, grain và SCD.`
+                  : `${practiceData.modeling.length} hands-on ERD, Star Schema & SCD labs.`}
+              </span>
+            </a>
+          </li>
+          <li>
+            <a
+              className="home-track-card"
+              href={hrefOf({ name: "practice", area: "troubleshooting" })}
+            >
+              <span className="home-track-kicker">Production</span>
+              <span className="home-track-title">Troubleshooting</span>
+              <span className="home-track-desc">
+                {lang === "vi"
+                  ? "Xử lý Spark OOM, Data Skew, Kafka Lag."
+                  : "Diagnose Spark OOM, skew, and Kafka lag."}
+              </span>
+            </a>
+          </li>
+        </ul>
+      </section>
       <section className="explore-areas" aria-labelledby="areas-title" data-reveal>
         <div className="area-heading">
-          <h2 id="areas-title">
-            Learn with a path. <span className="accent">Practice with a goal.</span>
-          </h2>
+          <h2 id="areas-title">Learn with a path. Practice with a goal.</h2>
           <p>
             The SQL, Python and Spark courses share one library. Data modeling and Interviews are
             where you apply what you learn.

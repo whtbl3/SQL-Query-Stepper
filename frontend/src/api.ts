@@ -217,11 +217,6 @@ export interface SessionInfo {
   author: boolean;
 }
 
-/** Signs in with the shared account; throws ApiError ("Wrong name or password") if wrong. */
-export function signIn(name: string, password: string): Promise<SessionInfo> {
-  return request("POST", "/api/session", { name, password });
-}
-
 /** Whether "Continue with Google" can be offered (spec 059). */
 export async function googleSignInReady(): Promise<boolean> {
   try {

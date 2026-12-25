@@ -91,7 +91,11 @@ def reference(engine: Engine) -> duckdb.DuckDBPyConnection:
 
 
 def signed_in(client):
-    """Signs a test client in with the default account (spec 043): the API needs a session."""
-    r = client.post("/api/session", json={"name": "admin", "password": "admin"})
-    assert r.status_code == 200, r.text
+    """Signs a test client in with a Google learner account (Google-only sign-in)."""
+    from sqlstepper import auth
+
+    uid = auth.google_user("test-google-sub", "learner@example.com", "Learner")
+    token = auth.open_session("Learner", uid)
+    client.cookies.set(auth.COOKIE, token)
+    client.cookies.set(auth.HINT, "Learner")
     return client

@@ -35,7 +35,7 @@ export default function TroubleshootingPage() {
     <main className="ui page tr-page">
       <header className="tr-top">
         <div className="tr-title-wrap">
-          <p className="tr-eyebrow">PRACTICE / TROUBLESHOOTING</p>
+          <p className="tr-eyebrow">Practice / Troubleshooting</p>
           <h1>{lang === "vi" ? "Troubleshooting thực chiến" : "Production Troubleshooting"}</h1>
           <p className="tr-lead">
             {lang === "vi"

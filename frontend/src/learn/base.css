@@ -39,10 +39,10 @@ body {
 .ui :is(h1, h2, h3) {
   margin: 0;
   font-family: var(--font-display);
-  font-weight: 400;
+  font-weight: 600;
   font-synthesis: none;
-  letter-spacing: -0.015em;
-  line-height: 1.1;
+  letter-spacing: -0.025em;
+  line-height: 1.2;
   overflow-wrap: break-word;
   min-width: 0;
   text-wrap: balance;

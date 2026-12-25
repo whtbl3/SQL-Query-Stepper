@@ -3,6 +3,7 @@
 import asyncio
 import copy
 import json
+import os
 import shutil
 from datetime import datetime
 
@@ -34,7 +35,9 @@ def call(method, path, cookies=None, **kwargs):
 
 
 def shared():
-    return {auth.COOKIE: auth.open_session("admin")}
+    os.environ["CHALKLINE_OWNER_EMAILS"] = "owner@example.com"
+    owner = auth.google_user("sub-owner", "owner@example.com", "Owner")
+    return {auth.COOKIE: auth.open_session("Owner", owner)}
 
 
 def learner(monkeypatch):
@@ -132,7 +135,7 @@ def test_an_id_already_used_is_refused():
 
 
 def test_only_authors_are_authors(monkeypatch):
-    assert authoring.is_author(auth.Account("admin", None)) is True
+    assert authoring.is_author(auth.Account("admin", None)) is False
     monkeypatch.setenv("CHALKLINE_OWNER_EMAILS", "owner@example.com")
     owner = auth.google_user("sub-owner", "owner@example.com", "Owner")
     other = auth.google_user("sub-other", "other@example.com", "Other")

@@ -1,30 +1,26 @@
-import { type FormEvent, useEffect, useRef, useState } from "react";
-import { ApiError, googleSignInHref, googleSignInReady } from "../api";
+import { useEffect, useRef, useState } from "react";
+import { googleSignInHref, googleSignInReady } from "../api";
+import { useContentLang } from "../content/lang";
+import { BrandMark } from "./Brand";
 import "./sign-in.css";
 
-/** The sign-in box (spec 043, spec 059; redesigned 2026-11-13): the brand, the shared
- *  account's name and password, then "or continue with" Google. Asked for from the bar, it
- *  opens over the page as a dialog (closed by ×, Escape or a click outside); in front of a
- *  locked lesson it stands on its own. */
+/** Google-only sign-in modal/page: clean single action with Continue with Google.
+ *  Asked for from the bar, it opens over the page as a dialog (closed by ×, Escape or a click
+ *  outside); in front of a locked lesson it stands on its own. */
 export function SignIn({
-  onSignIn,
   reason = null,
   onCancel = null,
   googleFailed = false,
 }: {
-  onSignIn: (name: string, password: string) => Promise<void>;
   reason?: string | null;
   /** Given, the box is a dialog over the page, and this closes it. */
   onCancel?: (() => void) | null;
   /** Google sent the learner back without a sign-in. */
   googleFailed?: boolean;
 }) {
-  const [name, setName] = useState("");
-  const [password, setPassword] = useState("");
-  const [error, setError] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
-  const [google, setGoogle] = useState(false);
-  const first = useRef<HTMLInputElement>(null);
+  const [lang] = useContentLang();
+  const [google, setGoogle] = useState<boolean | null>(null);
+  const googleBtnRef = useRef<HTMLAnchorElement>(null);
 
   useEffect(() => {
     let live = true;
@@ -36,10 +32,10 @@ export function SignIn({
     };
   }, []);
 
-  // A dialog: focus its first field, close on Escape, keep the page behind from scrolling.
+  // A dialog: focus the Google button, close on Escape, keep the page behind from scrolling.
   useEffect(() => {
     if (!onCancel) return;
-    first.current?.focus();
+    googleBtnRef.current?.focus();
     const key = (e: KeyboardEvent) => {
       if (e.key === "Escape") onCancel();
     };
@@ -52,17 +48,12 @@ export function SignIn({
     };
   }, [onCancel]);
 
-  async function submit(event: FormEvent) {
-    event.preventDefault();
-    setBusy(true);
-    setError(null);
-    try {
-      await onSignIn(name, password);
-    } catch (e) {
-      setError(e instanceof ApiError ? e.message : "Could not reach the server. Try again.");
-      setBusy(false);
-    }
-  }
+  const title = lang === "vi" ? "Đăng nhập Chalkline" : "Sign in to Chalkline";
+  const subtitle =
+    reason ??
+    (lang === "vi"
+      ? "Đồng bộ tiến độ bài giải, sơ đồ Data Modeling, streak và chalk trên mọi thiết bị."
+      : "Sync your solved problems, schema drafts, streak, and chalk across every device.");
 
   const box = (
     <section
@@ -71,8 +62,13 @@ export function SignIn({
       {...(onCancel ? { role: "dialog", "aria-modal": true } : {})}
     >
       {onCancel && (
-        <button type="button" className="sign-in-close" aria-label="Close" onClick={onCancel}>
-          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+        <button
+          type="button"
+          className="sign-in-close"
+          aria-label={lang === "vi" ? "Đóng" : "Close"}
+          onClick={onCancel}
+        >
+          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
             <path
               d="M6 6l12 12M18 6 6 18"
               fill="none"
@@ -84,76 +80,41 @@ export function SignIn({
         </button>
       )}
       <div className="sign-in-brand">
-        <h1 id="sign-in-title">Sign in to Chalkline</h1>
-        {reason && <p className="sign-in-reason">{reason}</p>}
+        <BrandMark size={38} />
+        <h1 id="sign-in-title">{title}</h1>
+        <p className="sign-in-reason">{subtitle}</p>
       </div>
 
       {googleFailed && (
         <p className="sign-in-notice" role="alert">
-          Google sign-in did not finish. Try again.
+          {lang === "vi"
+            ? "Đăng nhập bằng Google chưa hoàn tất. Vui lòng thử lại."
+            : "Google sign-in did not finish. Please try again."}
         </p>
       )}
 
-      <form onSubmit={submit} className="sign-in-form">
-        <label className="field">
-          <span className="visually-hidden">Name</span>
-          <input
-            ref={first}
-            id="sign-in-name"
-            name="name"
-            placeholder="Name"
-            autoComplete="username"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            required
-          />
-        </label>
-        <label className="field">
-          <span className="visually-hidden">Password</span>
-          <input
-            id="sign-in-password"
-            name="password"
-            type="password"
-            placeholder="Password"
-            autoComplete="current-password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            required
-          />
-        </label>
-        <p className="sign-in-error" role="alert">
-          {error}
+      <a
+        ref={googleBtnRef}
+        className="sign-in-google"
+        href={googleSignInHref(window.location.pathname + window.location.hash)}
+      >
+        <GoogleMark />
+        <span>{lang === "vi" ? "Tiếp tục với Google" : "Continue with Google"}</span>
+      </a>
+
+      {google === false && (
+        <p className="sign-in-fine">
+          {lang === "vi"
+            ? "Google OAuth chưa được cấu hình trên server local này."
+            : "Google OAuth is not configured on this local server."}
         </p>
-        <button type="submit" className="btn btn-primary sign-in-submit" disabled={busy}>
-          {busy ? "Signing in" : "Sign in"}
-        </button>
-      </form>
-
-      {google && (
-        <div className="sign-in-other">
-          <p>or continue with</p>
-          <a
-            className="sign-in-google"
-            href={googleSignInHref(window.location.pathname + window.location.hash)}
-          >
-            <GoogleMark />
-            <span>Continue with Google</span>
-          </a>
-        </div>
       )}
-
-      <p className="sign-in-fine">
-        {google
-          ? "With Google, your progress follows you to every device."
-          : "Progress is kept in this browser."}
-      </p>
     </section>
   );
 
   if (!onCancel) return <main className="ui sign-in-page">{box}</main>;
   return (
     <div className="ui sign-in-backdrop">
-      {/* A click on the dim page behind closes the box; the keyboard has × and Escape. */}
       <button
         type="button"
         className="sign-in-scrim"

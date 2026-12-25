@@ -19,7 +19,9 @@ async def _exercise(studio, monkeypatch):
     transport = httpx.ASGITransport(app=app)
     async with httpx.AsyncClient(transport=transport, base_url="http://test") as client:
         assert (await client.get("/api/authoring/python/template")).status_code == 403
-        client.cookies.set(auth.COOKIE, auth.open_session("admin"))
+        monkeypatch.setenv("CHALKLINE_OWNER_EMAILS", "owner@example.com")
+        owner = auth.google_user("sub-owner", "owner@example.com", "Owner")
+        client.cookies.set(auth.COOKIE, auth.open_session("Owner", owner))
         assert (await client.get("/api/authoring/python/template")).json()["yaml"] == studio
         broken = studio.replace("    expected: 2\n", "    expected: 99\n", 1)
         check = await client.post("/api/authoring/python/check", json={"yaml": broken})

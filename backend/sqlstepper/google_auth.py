@@ -97,7 +97,7 @@ def _failed(public: str) -> RedirectResponse:
 
 @router.get("/api/auth/providers")
 def providers():
-    return {"password": True, "google": enabled()}
+    return {"password": False, "google": enabled()}
 
 
 @router.get("/api/auth/google/start")

@@ -37,7 +37,7 @@ export default function ComparePage() {
     <main className="ui page cmp-page">
       <header className="cmp-top">
         <div className="cmp-title-wrap">
-          <p className="cmp-eyebrow">INTERVIEW HUB / COMPARE &amp; TRADE-OFFS</p>
+          <p className="cmp-eyebrow">Interview Hub / Compare &amp; Trade-offs</p>
           <h1>{lang === "vi" ? "Compare & Trade-offs" : "Compare & Trade-offs"}</h1>
           <p className="cmp-lead">
             {lang === "vi"

@@ -7,7 +7,6 @@ import "@fontsource/geist-mono/500.css";
 import "@fontsource/geist-mono/600.css";
 import "@fontsource/jetbrains-mono/400.css";
 import "@fontsource/jetbrains-mono/500.css";
-import "@fontsource/newsreader/400.css";
 import "./learn/learn.css";
 import { Suspense, lazy, useEffect, useState } from "react";
 import { LoadingScreen } from "./LoadingScreen";
@@ -111,7 +110,7 @@ const NO_PROGRESS = emptyProgress();
  *  Intermediate and Advanced lessons ask to sign in (spec 043, changed 2026-11-04). */
 export function Shell() {
   const route = useRoute();
-  const { session, enter, leave } = useSession();
+  const { session, leave } = useSession();
   const signedIn = session.state === "in";
   // Progress is kept only for someone signed in (2026-11-13): signed out, lessons still
   // open and work, but nothing is marked done, saved or shown as done.
@@ -180,7 +179,6 @@ export function Shell() {
           <CoursePage courseId={unit.course} tab="outline" progress={progress} signedIn={false} />
         </Suspense>
         <SignIn
-          onSignIn={enter}
           googleFailed={googleFailed}
           reason="Sign in to open the Intermediate and Advanced lessons."
           onCancel={() => window.location.assign(courseHref(unit.course))}
@@ -309,7 +307,7 @@ export function Shell() {
         )}
       </ScreenError>
       {asked && !signedIn && session.state !== "checking" && (
-        <SignIn onSignIn={enter} googleFailed={googleFailed} onCancel={() => setAsked(false)} />
+        <SignIn googleFailed={googleFailed} onCancel={() => setAsked(false)} />
       )}
     </AppShell>
   );

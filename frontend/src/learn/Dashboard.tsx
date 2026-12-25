@@ -460,7 +460,6 @@ export function ProfilePage({
           <p className="meta">
             {profile?.email && <span>{profile.email}</span>}
             {profile?.since ? <span>Learning since {memberSince(profile.since)}</span> : null}
-            {!rewards?.personal && <span>The shared account keeps no chalk.</span>}
           </p>
         </div>
         <span className="profile-balance" title="Chalk">

@@ -66,9 +66,9 @@ def _finish(client, monkeypatch, token=None, state=None, seen=None):
 
 
 def test_providers_say_whether_google_is_set_up(client, monkeypatch):
-    assert client.get("/api/auth/providers").json() == {"password": True, "google": True}
+    assert client.get("/api/auth/providers").json() == {"password": False, "google": True}
     monkeypatch.delenv("CHALKLINE_GOOGLE_CLIENT_SECRET")
-    assert client.get("/api/auth/providers").json() == {"password": True, "google": False}
+    assert client.get("/api/auth/providers").json() == {"password": False, "google": False}
     assert client.get("/api/auth/google/start", follow_redirects=False).status_code == 404
 
 
@@ -149,19 +149,19 @@ def test_next_stays_on_this_site(given, kept):
     assert google_auth.safe_next(given) == kept
 
 
-def test_sessions_outlive_the_process_memory(client):
+def test_sessions_outlive_the_process_memory(client, monkeypatch):
     """A restart keeps sessions: they are read from the file, not from memory."""
-    r = client.post("/api/session", json={"name": "admin", "password": "admin"})
-    token = r.cookies[auth.COOKIE]
+    _finish(client, monkeypatch)
+    token = client.cookies[auth.COOKIE]
     auth._ready.clear()  # as a new process would
-    assert auth.name_of(token) == "admin"
+    assert auth.name_of(token) == "Lan Learner"
     client.delete("/api/session")
     assert auth.name_of(token) is None
 
 
-def test_the_session_token_is_stored_hashed(client):
-    r = client.post("/api/session", json={"name": "admin", "password": "admin"})
-    token = r.cookies[auth.COOKIE]
+def test_the_session_token_is_stored_hashed(client, monkeypatch):
+    _finish(client, monkeypatch)
+    token = client.cookies[auth.COOKIE]
     with auth._db() as db:
         stored = [row[0] for row in db.execute("SELECT token_hash FROM sessions")]
     assert token not in stored and len(stored) == 1
@@ -169,7 +169,8 @@ def test_the_session_token_is_stored_hashed(client):
 
 def test_progress_is_for_a_personal_account_only(client, monkeypatch):
     assert client.get("/api/progress").status_code == 401
-    client.post("/api/session", json={"name": "admin", "password": "admin"})
+    legacy_token = auth.open_session("legacy", None)
+    client.cookies.set(auth.COOKIE, legacy_token)
     assert client.get("/api/progress").status_code == 403
     assert client.put("/api/progress", json={"data": {}}).status_code == 403
 
