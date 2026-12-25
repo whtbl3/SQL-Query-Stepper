@@ -260,7 +260,6 @@ export function ResultComparison({
   actual,
   expected,
   action,
-  stale = false,
 }: {
   actual: QueryResult;
   expected?: ExpectedOutput | null;
@@ -284,9 +283,6 @@ export function ResultComparison({
         }
       }}
     >
-      {stale && (
-        <p className="comparison-stale">Previous results. Run your query again to refresh.</p>
-      )}
       <ResultPane
         side="actual"
         columns={actual.columns}

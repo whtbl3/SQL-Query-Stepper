@@ -1644,11 +1644,6 @@ function InterviewWorkspace({
                       )}
                       {error ? (
                         <div className="iv-error">
-                          {errorEdited && (
-                            <p className="comparison-stale">
-                              From your last run. Run again to check the edited code.
-                            </p>
-                          )}
                           {error.line && !errorEdited && (
                             <p className="iv-error-line">Error on line {error.line}</p>
                           )}
@@ -1661,11 +1656,6 @@ function InterviewWorkspace({
                               <summary>Printed output</summary>
                               <pre>{result.stdout}</pre>
                             </details>
-                          )}
-                          {showCases && !current && (
-                            <p className="comparison-stale">
-                              From your last run. Run again to check the edited code.
-                            </p>
                           )}
                           {showCases ? (
                             <CaseResults
@@ -1681,8 +1671,6 @@ function InterviewWorkspace({
                           ) : (
                             <ResultComparison
                               actual={result}
-                              // Plain rows: the comparison with the expected is in the cases.
-                              stale={!current}
                               action={
                                 <>
                                   {/* Query steps read SQL; a dataframe answer has none. */}
