@@ -1,10 +1,10 @@
 import type { EditorView } from "@codemirror/view";
-import { useEffect, useRef, useState } from "react";
+import { type CSSProperties, useEffect, useRef, useState } from "react";
 import { Dialog } from "../../Dialog";
 import { TOPICS_VI } from "../interviews/topicsVi";
 import { hrefOf } from "../router";
 import { AuthorHeader } from "./AuthorHeader";
-import { AuthorSteps, AuthorToolbar } from "./AuthorWorkflow";
+import { AuthorToolbar } from "./AuthorWorkflow";
 import { YamlEditor } from "./YamlEditor";
 import "../code-surface.css";
 import "./AuthorSql.css";
@@ -67,8 +67,10 @@ export function AuthorPython() {
   const [denied, setDenied] = useState(false);
   const [pending, setPending] = useState<"check" | "save" | "open" | null>(null);
   const [confirm, setConfirm] = useState(false);
+  const [share, setShare] = useState(38);
   const editor = useRef<EditorView | null>(null);
   const file = useRef<HTMLInputElement>(null);
+  const split = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -163,11 +165,23 @@ export function AuthorPython() {
     editor.current?.focus();
   }
 
+  const badgeState = published
+    ? "published"
+    : checked
+      ? "checked"
+      : yaml !== saved
+        ? "dirty"
+        : "draft";
+  const statusTone = pending ? "busy" : error ? "error" : published || checked ? "ok" : "idle";
+
   return (
-    <main className="studio ui" data-tab={panel}>
+    <main className="studio studio-python ui" data-tab={panel}>
       <AuthorHeader language="python" />
       {!denied && (
         <AuthorToolbar
+          showSteps
+          checking={pending === "check"}
+          checked={!!checked || !!published}
           openTemplate={template && !pending ? openTemplate : undefined}
           saveDraft={yaml.trim() && !pending ? saveDraft : undefined}
           check={yaml.trim() && !pending && !published ? () => void run("check") : undefined}
@@ -175,10 +189,11 @@ export function AuthorPython() {
         />
       )}
       {denied ? (
-        <p>Đăng nhập tài khoản tác giả để mở Studio.</p>
+        <div className="studio-denied">
+          <p>Đăng nhập tài khoản tác giả để mở Studio.</p>
+        </div>
       ) : (
-        <>
-          <AuthorSteps checking={pending === "check"} checked={!!checked || !!published} />
+        <div className="studio-body">
           <div className="studio-mobile">
             <button
               type="button"
@@ -195,7 +210,11 @@ export function AuthorPython() {
               Kết quả
             </button>
           </div>
-          <div className="studio-work studio-python-work">
+          <div
+            className="studio-work studio-python-work"
+            ref={split}
+            style={{ "--share": `${share}%` } as CSSProperties}
+          >
             <section className="studio-preview">
               <div className="studio-panehead">
                 <h2>Thông tin đề và kiểm thử</h2>
@@ -208,10 +227,51 @@ export function AuthorPython() {
                     <p>{checked.description}</p>
                   </>
                 ) : (
-                  <p>
-                    Mở đề mẫu hoặc nhập YAML. Ba test đầu hiển thị cho học viên, các test còn lại
-                    dùng khi chấm bài.
-                  </p>
+                  <div className="studio-empty">
+                    <div className="studio-empty-icon" aria-hidden="true">
+                      <svg
+                        viewBox="0 0 24 24"
+                        width="20"
+                        height="20"
+                        aria-hidden="true"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="1.7"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      >
+                        <path d="M8 7 3 12l5 5M16 7l5 5-5 5M13 5l-2 14" />
+                      </svg>
+                    </div>
+                    <strong>Bắt đầu soạn đề Python</strong>
+                    <p>
+                      Mở đề mẫu hoặc nhập YAML. Ba test đầu hiển thị cho học viên, các test còn lại
+                      dùng khi chấm bài.
+                    </p>
+                    <div className="studio-empty-actions">
+                      <button
+                        type="button"
+                        className="btn btn-primary btn-small"
+                        disabled={!template || !!pending}
+                        onClick={openTemplate}
+                      >
+                        Mở đề mẫu
+                      </button>
+                      <button
+                        type="button"
+                        className="btn btn-small"
+                        disabled={!!pending}
+                        onClick={() => file.current?.click()}
+                      >
+                        Tải tệp YAML
+                      </button>
+                    </div>
+                    <div className="studio-schema-chips">
+                      <code>id · title · entry</code>
+                      <code>starter · solution</code>
+                      <code>tests</code>
+                    </div>
+                  </div>
                 )}
                 {!!reports.length && (
                   <ul className="studio-reports">
@@ -225,7 +285,25 @@ export function AuthorPython() {
                 )}
               </div>
             </section>
-            <div className="studio-divider" aria-hidden="true" />
+            <input
+              className="studio-divider"
+              type="range"
+              aria-label="Tỷ lệ chiều rộng khung xem trước"
+              min="30"
+              max="65"
+              value={share}
+              onChange={(e) => setShare(+e.target.value)}
+              onPointerDown={(e) => {
+                e.preventDefault();
+                e.currentTarget.setPointerCapture(e.pointerId);
+              }}
+              onPointerMove={(e) => {
+                if (e.currentTarget.hasPointerCapture(e.pointerId) && split.current) {
+                  const box = split.current.getBoundingClientRect();
+                  setShare(Math.max(30, Math.min(65, ((e.clientX - box.left) * 100) / box.width)));
+                }
+              }}
+            />
             <section
               className="studio-source"
               onDragOver={(event) => {
@@ -244,8 +322,14 @@ export function AuthorPython() {
                   <span aria-hidden="true">YAML</span> <code>{name || "de-python.yaml"}</code>
                 </h2>
                 <div className="studio-file-tools">
-                  <span className="studio-badge">
-                    {published ? "Đã xuất bản" : checked ? "Đã xác nhận" : "Bản nháp"}
+                  <span className="studio-badge" data-state={badgeState}>
+                    {published
+                      ? "Đã xuất bản"
+                      : checked
+                        ? "Đã xác nhận"
+                        : yaml !== saved
+                          ? "Chưa lưu"
+                          : "Bản nháp"}
                   </span>
                   <input
                     ref={file}
@@ -280,29 +364,32 @@ export function AuthorPython() {
               />
             </section>
           </div>
-        </>
+          {error && (
+            <p className="studio-errors" role="alert">
+              {error}
+            </p>
+          )}
+        </div>
       )}
-      <div className="studio-python-feedback">
-        <output className="studio-status">
+      <footer className="studio-statusbar">
+        <output className="studio-status" data-tone={statusTone}>
           {pending === "open"
             ? "Đang mở YAML…"
             : pending === "check"
               ? "Đang chạy kiểm thử…"
               : pending === "save"
                 ? "Đang xuất bản…"
-                : notice}
+                : error
+                  ? "Cần xử lý lỗi"
+                  : notice || "Chờ nội dung YAML"}
           {published && (
             <a href={hrefOf({ name: "practice", area: "interviews", item: published.id })}>
               Mở đề vừa xuất bản →
             </a>
           )}
         </output>
-        {error && (
-          <p className="studio-errors" role="alert">
-            {error}
-          </p>
-        )}
-      </div>
+        <span className="studio-statusbar-hint">Kéo thả .yaml · Tab thụt dòng</span>
+      </footer>
       <Dialog open={confirm} title="Xuất bản đề Python?" onClose={() => setConfirm(false)}>
         <p>{checked?.title} sẽ xuất hiện trong thư viện Python Interview.</p>
         <div className="studio-tools">

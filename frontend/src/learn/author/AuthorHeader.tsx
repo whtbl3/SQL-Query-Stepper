@@ -3,12 +3,14 @@ import { hrefOf } from "../router";
 
 export function AuthorHeader({ language }: { language: "sql" | "python" }) {
   return (
-    <>
-      <nav className="studio-crumb" aria-label="Đường dẫn">
-        <a href={hrefOf({ name: "practice", area: "interviews" })}>Practice</a>
-        <span aria-hidden="true">/</span> Studio
-      </nav>
-      <header className="studio-header">
+    <header className="studio-header">
+      <div className="studio-header-start">
+        <nav className="studio-crumb" aria-label="Đường dẫn">
+          <a href={hrefOf({ name: "practice", area: "interviews" })}>Practice</a>
+          <span aria-hidden="true">/</span>
+          <span>Studio</span>
+        </nav>
+        <span className="studio-sep" aria-hidden="true" />
         <div className="studio-title-row">
           <h1>Tạo đề</h1>
           <nav className="studio-language" aria-label="Loại đề">
@@ -26,10 +28,10 @@ export function AuthorHeader({ language }: { language: "sql" | "python" }) {
             </a>
           </nav>
         </div>
-        <div className="shell-heading-end">
-          <PageActions />
-        </div>
-      </header>
-    </>
+      </div>
+      <div className="shell-heading-end">
+        <PageActions />
+      </div>
+    </header>
   );
 }

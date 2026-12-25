@@ -10,7 +10,7 @@ import { ProblemData, type ProblemTable } from "../interviews/ProblemData";
 import { TOPICS_VI } from "../interviews/topicsVi";
 import { hrefOf } from "../router";
 import { AuthorHeader } from "./AuthorHeader";
-import { AuthorSteps, AuthorToolbar } from "./AuthorWorkflow";
+import { AuthorToolbar } from "./AuthorWorkflow";
 import { type Issue, YamlEditor } from "./YamlEditor";
 import "../code-surface.css";
 import "./AuthorSql.css";
@@ -117,7 +117,7 @@ export function AuthorSql() {
   const [learner, setLearner] = useState(false);
   const [confirm, setConfirm] = useState(false);
   const [tab, setTab] = useState("editor");
-  const [share, setShare] = useState(34);
+  const [share, setShare] = useState(40);
   const file = useRef<HTMLInputElement>(null);
   const editor = useRef<EditorView | null>(null);
   const current = useRef(text);
@@ -406,24 +406,38 @@ export function AuthorSql() {
   );
   if (denied)
     return (
-      <main className="studio">
+      <main className="studio ui">
         <AuthorHeader language="sql" />
-        <p>Đăng nhập tài khoản tác giả để mở Studio.</p>
         <div className="studio-toolbar studio-panehead">
           <PageActions placement="toolbar" />
         </div>
+        <div className="studio-denied">
+          <p>Đăng nhập tài khoản tác giả để mở Studio.</p>
+        </div>
       </main>
     );
+  const badgeState = isPublished ? "published" : checked ? "checked" : dirty ? "dirty" : "draft";
+  const statusTone =
+    pending || loading
+      ? "busy"
+      : issues.length > 0
+        ? "error"
+        : isPublished || checked || valid
+          ? "ok"
+          : "idle";
   return (
-    <main className="studio ui" data-tab={tab} data-learner={learner}>
+    <main className="studio studio-sql ui" data-tab={tab} data-learner={learner}>
       <AuthorHeader language="sql" />
       <AuthorToolbar
+        highlightCheck
+        showSteps
+        checking={pending === "check"}
+        checked={checked || isPublished}
         openTemplate={template && !pending ? openTemplate : undefined}
         saveDraft={text && !pending ? saveDraft : undefined}
         check={valid && !pending && !isPublished ? () => void action("check") : undefined}
         publish={checked && !isPublished && !pending ? () => setConfirm(true) : undefined}
       />
-      <AuthorSteps checking={pending === "check"} checked={checked || isPublished} />
       <div className="studio-feedback" aria-live="polite" aria-atomic="true">
         {pending === "save" ? (
           <div className="studio-result">
@@ -441,276 +455,343 @@ export function AuthorSql() {
           </div>
         ) : null}
       </div>
-      <div className="studio-mobile">
-        {[
-          ["editor", "Soạn YAML"],
-          ["preview", "Xem trước"],
-          ["testing", "Kiểm thử"],
-        ].map(([key, label]) => (
-          <button
-            type="button"
-            key={key}
-            aria-pressed={tab === key}
-            onClick={() => {
-              setTab(key);
-              if (key === "testing") showTests();
-              if (key === "editor") setLearner(false);
-            }}
-          >
-            {label}
-          </button>
-        ))}
-      </div>
-      <div className="studio-work" ref={split} style={{ "--share": `${share}%` } as CSSProperties}>
-        <section className="studio-preview">
-          <div className="studio-panehead">
-            <h2>
-              <span aria-hidden="true">▤</span> {learner ? "Chế độ học viên" : "Bản xem trước"}
-            </h2>
-            <button type="button" disabled={!draft || !!pending} onClick={simulate}>
-              {learner ? "Về Studio" : "Thử làm bài"}
-            </button>
-          </div>
-          <div className="studio-reader">
-            {draft ? (
-              <>
-                <article className="studio-description">
-                  <div className="studio-meta">
-                    <span>{levels[draft.difficulty]}</span>
-                    {draft.topic} · {draft.minutes} phút
-                  </div>
-                  <h3>{draft.title.vi}</h3>
-                  {!learner &&
-                    draft.entry &&
-                    (draft.solutions?.pandas || draft.solutions?.pyspark) && (
-                      <p>
-                        Hàm nộp bài pandas / PySpark <code>{draft.entry}</code>
-                      </p>
-                    )}
-                  {preview?.source !== text && (
-                    <p className="studio-warning">Đang hiển thị bản hợp lệ gần nhất.</p>
-                  )}
-                  <BriefView brief={draft.brief} language="vi" />
-                  <ProblemData
-                    exercise={draft}
-                    lang="vi"
-                    tableOf={(n) => draft.data?.[n] ?? tables[n] ?? { columns: [], rows: [] }}
-                    copy={copy}
-                    expected={expected}
-                  />
-                </article>
-                {learner && (
-                  <div className="studio-learner-sql">
-                    <h4>SQL của bạn</h4>
-                    <SqlEditor
-                      schema={schema}
-                      lineNumbers
-                      readOnly={!!pending}
-                      initialValue={learnerSql}
-                      value={learnerSql}
-                      onChange={(v) => {
-                        setLearnerSql(v);
-                        clearOutput();
-                      }}
-                    />
-                    <div className="studio-tools">
-                      <button
-                        type="button"
-                        disabled={!valid || !!pending}
-                        onClick={() => action("run")}
-                      >
-                        Chạy SQL
-                      </button>
-                      <button
-                        type="button"
-                        disabled={!valid || !!pending}
-                        onClick={() => action("test")}
-                      >
-                        Nộp thử
-                      </button>
-                    </div>
-                    {output}
-                  </div>
-                )}
-              </>
-            ) : (
-              <div className="studio-empty">
-                <p>Mở tệp hoặc dán YAML vào trình soạn để xem đề như học viên.</p>
-              </div>
-            )}
-          </div>
-        </section>
-        <input
-          className="studio-divider"
-          type="range"
-          aria-label="Tỷ lệ chiều rộng bản xem trước"
-          min="30"
-          max="65"
-          value={share}
-          onChange={(e) => setShare(+e.target.value)}
-          onPointerDown={(e) => {
-            e.preventDefault();
-            e.currentTarget.setPointerCapture(e.pointerId);
-          }}
-          onPointerMove={(e) => {
-            if (e.currentTarget.hasPointerCapture(e.pointerId) && split.current) {
-              const box = split.current.getBoundingClientRect();
-              setShare(Math.max(30, Math.min(65, ((e.clientX - box.left) * 100) / box.width)));
-            }
-          }}
-        />
-        <section
-          className="studio-source"
-          onDragOver={(e) => e.preventDefault()}
-          onDropCapture={(e) => {
-            if (e.dataTransfer.files.length) {
-              e.preventDefault();
-              e.stopPropagation();
-              void open(e.dataTransfer.files[0]);
-            }
-          }}
-        >
-          <div className="studio-panehead studio-file">
-            <h2 className="studio-filetab">
-              <span aria-hidden="true">YAML</span> <code>{filename}</code>
-            </h2>
-            <div className="studio-file-tools">
-              <input
-                ref={file}
-                type="file"
-                hidden
-                accept=".yaml,.yml"
-                onChange={(e) => {
-                  void open(e.target.files?.[0]);
-                  e.target.value = "";
-                }}
-              />
-              <span className="studio-badge">
-                {isPublished
-                  ? "Đã xuất bản"
-                  : checked
-                    ? "Đã xác nhận"
-                    : dirty
-                      ? "Chưa lưu"
-                      : "Bản nháp"}
-              </span>
-              <button type="button" disabled={!!pending} onClick={() => file.current?.click()}>
-                Mở YAML
-              </button>
-            </div>
-          </div>
-          {template && (
-            <details
-              className="studio-example"
-              open={showExample}
-              onToggle={(e) => setShowExample(e.currentTarget.open)}
-            >
-              <summary>Gợi ý mẫu</summary>
-              <p>Ví dụ cho đề “{template.title}”</p>
-              <ul>
-                {template.hints.map((hint) => (
-                  <li key={hint}>{hint}</li>
-                ))}
-              </ul>
-              <button type="button" disabled={!!pending} onClick={openTemplate}>
-                Mở đề YAML mẫu
-              </button>
-            </details>
-          )}
-          <YamlEditor
-            locked={pending === "save"}
-            value={text}
-            onEdit={edit}
-            editor={editor}
-            issues={issues}
-          />
-        </section>
-      </div>
-      {!learner && (
-        <section className="studio-testing">
-          <div className="studio-panehead">
+      <div className="studio-body">
+        <nav className="studio-mobile" aria-label="Khung làm việc SQL">
+          {[
+            ["editor", "Soạn YAML"],
+            ["preview", "Xem trước"],
+            ["testing", "Kiểm thử"],
+          ].map(([key, label]) => (
             <button
               type="button"
-              aria-expanded={testing}
+              key={key}
+              aria-pressed={tab === key}
               onClick={() => {
-                setTesting(!testing);
-                setTab(testing ? "editor" : "testing");
+                setTab(key);
+                if (key === "testing") showTests();
+                if (key === "editor") setLearner(false);
               }}
             >
-              <span aria-hidden="true">{testing ? "▾" : "▸"}</span> Thử lời giải
+              {label}
             </button>
-            <small>SQL · DuckDB</small>
-          </div>
-          {testing && (
-            <div className="studio-testbody">
-              <SqlEditor
-                schema={schema}
-                lineNumbers
-                readOnly={!!pending}
-                initialValue={sql}
-                value={sql}
-                onChange={(v) => {
-                  setSql(v);
-                  clearOutput();
-                }}
-              />
-              <div className="studio-tools">
-                <button
-                  type="button"
-                  disabled={!canEditSolution || !!pending}
-                  onClick={() => action("run")}
-                >
-                  Chạy dữ liệu mẫu
-                </button>
-                <button type="button" disabled={!valid || !!pending} onClick={() => action("test")}>
-                  Chạy tất cả kiểm thử
-                </button>
-                <button
-                  type="button"
-                  disabled={!canEditSolution || !!pending || sql === reference?.value.solution}
-                  onClick={() => action("solution")}
-                >
-                  Cập nhật YAML
+          ))}
+        </nav>
+        <div
+          className="studio-work"
+          ref={split}
+          style={{ "--share": `${share}%` } as CSSProperties}
+        >
+          <section className="studio-preview">
+            <div className="studio-panehead">
+              <h2>{learner ? "Chế độ học viên" : "Bản xem trước"}</h2>
+              <button type="button" disabled={(!valid && !learner) || !!pending} onClick={simulate}>
+                {learner ? "Về Studio" : "Thử làm bài"}
+              </button>
+            </div>
+            <div className="studio-reader">
+              {draft ? (
+                <>
+                  <article className="studio-description">
+                    <div className="studio-meta">
+                      <span>{levels[draft.difficulty]}</span>
+                      {draft.topic} · {draft.minutes} phút
+                    </div>
+                    <h3>{draft.title.vi}</h3>
+                    {!learner &&
+                      draft.entry &&
+                      (draft.solutions?.pandas || draft.solutions?.pyspark) && (
+                        <p>
+                          Hàm nộp bài pandas / PySpark <code>{draft.entry}</code>
+                        </p>
+                      )}
+                    {preview?.source !== text && (
+                      <p className="studio-warning">Đang hiển thị bản hợp lệ gần nhất.</p>
+                    )}
+                    <BriefView brief={draft.brief} language="vi" />
+                    <ProblemData
+                      exercise={draft}
+                      lang="vi"
+                      tableOf={(n) => draft.data?.[n] ?? tables[n] ?? { columns: [], rows: [] }}
+                      copy={copy}
+                      expected={expected}
+                    />
+                  </article>
+                  {learner && (
+                    <div className="studio-learner-sql">
+                      <h4>SQL của bạn</h4>
+                      <SqlEditor
+                        schema={schema}
+                        lineNumbers
+                        readOnly={!!pending}
+                        initialValue={learnerSql}
+                        value={learnerSql}
+                        onChange={(v) => {
+                          setLearnerSql(v);
+                          clearOutput();
+                        }}
+                      />
+                      <div className="studio-tools">
+                        <button
+                          type="button"
+                          disabled={!valid || !!pending}
+                          onClick={() => action("run")}
+                        >
+                          Chạy SQL
+                        </button>
+                        <button
+                          type="button"
+                          disabled={!valid || !!pending}
+                          onClick={() => action("test")}
+                        >
+                          Nộp thử
+                        </button>
+                      </div>
+                      {output}
+                    </div>
+                  )}
+                </>
+              ) : (
+                <div className="studio-empty" data-tone={issues.length ? "error" : undefined}>
+                  <div className="studio-empty-icon" aria-hidden="true">
+                    <svg
+                      viewBox="0 0 24 24"
+                      width="20"
+                      height="20"
+                      aria-hidden="true"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.7"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    >
+                      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                      <path d="M14 2v6h6M8 13h8M8 17h5" />
+                    </svg>
+                  </div>
+                  <strong>
+                    {loading
+                      ? "Đang đọc YAML…"
+                      : issues.length
+                        ? "YAML có lỗi cần sửa"
+                        : "Bắt đầu soạn đề SQL"}
+                  </strong>
+                  <p>
+                    {loading
+                      ? "Hệ thống đang kiểm tra cú pháp và dựng bản xem trước."
+                      : issues.length
+                        ? "Chọn dòng lỗi ở bên dưới để nhảy thẳng tới vị trí cần sửa trong trình soạn."
+                        : "Mở đề mẫu, tải tệp .yaml hoặc dán nội dung vào khung bên phải để xem trước đề như học viên."}
+                  </p>
+                  {!loading && !issues.length && (
+                    <>
+                      <div className="studio-empty-actions">
+                        <button
+                          type="button"
+                          className="btn btn-primary btn-small"
+                          disabled={!template || !!pending}
+                          onClick={openTemplate}
+                        >
+                          Mở đề mẫu
+                        </button>
+                        <button
+                          type="button"
+                          className="btn btn-small"
+                          disabled={!!pending}
+                          onClick={() => file.current?.click()}
+                        >
+                          Tải tệp YAML
+                        </button>
+                      </div>
+                      <div className="studio-schema-chips">
+                        <code>id · title · brief</code>
+                        <code>tables · data</code>
+                        <code>solution · tests</code>
+                      </div>
+                    </>
+                  )}
+                </div>
+              )}
+            </div>
+          </section>
+          <input
+            className="studio-divider"
+            type="range"
+            aria-label="Tỷ lệ chiều rộng bản xem trước"
+            min="30"
+            max="65"
+            value={share}
+            onChange={(e) => setShare(+e.target.value)}
+            onPointerDown={(e) => {
+              e.preventDefault();
+              e.currentTarget.setPointerCapture(e.pointerId);
+            }}
+            onPointerMove={(e) => {
+              if (e.currentTarget.hasPointerCapture(e.pointerId) && split.current) {
+                const box = split.current.getBoundingClientRect();
+                setShare(Math.max(30, Math.min(65, ((e.clientX - box.left) * 100) / box.width)));
+              }
+            }}
+          />
+          <section
+            className="studio-source"
+            onDragOver={(e) => e.preventDefault()}
+            onDropCapture={(e) => {
+              if (e.dataTransfer.files.length) {
+                e.preventDefault();
+                e.stopPropagation();
+                void open(e.dataTransfer.files[0]);
+              }
+            }}
+          >
+            <div className="studio-panehead studio-file">
+              <h2 className="studio-filetab">
+                <span aria-hidden="true">YAML</span> <code title={filename}>{filename}</code>
+              </h2>
+              <div className="studio-file-tools">
+                <input
+                  ref={file}
+                  type="file"
+                  hidden
+                  accept=".yaml,.yml"
+                  onChange={(e) => {
+                    void open(e.target.files?.[0]);
+                    e.target.value = "";
+                  }}
+                />
+                <span className="studio-badge" data-state={badgeState}>
+                  {isPublished
+                    ? "Đã xuất bản"
+                    : checked
+                      ? "Đã xác nhận"
+                      : dirty
+                        ? "Chưa lưu"
+                        : "Bản nháp"}
+                </span>
+                <button type="button" disabled={!!pending} onClick={() => file.current?.click()}>
+                  Mở YAML
                 </button>
               </div>
-              {output}
             </div>
-          )}
-        </section>
-      )}
-      <output className="studio-status">
-        {pending
-          ? {
-              check: "Đang kiểm tra…",
-              test: "Đang chấm…",
-              save: "Đang xuất bản…",
-              solution: "Đang cập nhật…",
-              run: "Đang chạy SQL…",
-            }[pending]
-          : loading
-            ? "Đang đọc YAML…"
-            : notice ||
-              (issues.length ? "Cần xử lý lỗi" : valid ? "YAML hợp lệ" : "Chờ nội dung YAML")}
-      </output>
-      {!!issues.length && (
-        <ul className="studio-errors" role="alert">
-          {issues.map((i) => (
-            <li key={i.message}>
-              <button type="button" onClick={() => jump(i)}>
-                {i.kind === "syntax"
-                  ? "Cú pháp YAML · "
-                  : i.kind === "schema"
-                    ? "Cấu trúc · "
-                    : i.kind === "semantic"
-                      ? "Nội dung · "
-                      : ""}
-                {i.line ? `Dòng ${i.line}${i.column ? `, cột ${i.column}` : ""} · ` : ""}
-                {i.message}
+            {template && (
+              <details
+                className="studio-example"
+                open={showExample}
+                onToggle={(e) => setShowExample(e.currentTarget.open)}
+              >
+                <summary>Gợi ý mẫu</summary>
+                <p>Ví dụ cho đề “{template.title}”</p>
+                <ul>
+                  {template.hints.map((hint) => (
+                    <li key={hint}>{hint}</li>
+                  ))}
+                </ul>
+                <button type="button" disabled={!!pending} onClick={openTemplate}>
+                  Mở đề YAML mẫu
+                </button>
+              </details>
+            )}
+            <YamlEditor
+              locked={pending === "save"}
+              value={text}
+              onEdit={edit}
+              editor={editor}
+              issues={issues}
+            />
+          </section>
+        </div>
+        {!learner && (
+          <section className="studio-testing">
+            <div className="studio-panehead" data-open={testing ? "true" : undefined}>
+              <button
+                type="button"
+                aria-expanded={testing}
+                onClick={() => {
+                  setTesting(!testing);
+                  setTab(testing ? "editor" : "testing");
+                }}
+              >
+                <span aria-hidden="true">{testing ? "▾" : "▸"}</span> Thử lời giải
               </button>
-            </li>
-          ))}
-        </ul>
-      )}
+              <small>SQL · DuckDB</small>
+            </div>
+            {testing && (
+              <div className="studio-testbody">
+                <SqlEditor
+                  schema={schema}
+                  lineNumbers
+                  readOnly={!!pending}
+                  initialValue={sql}
+                  value={sql}
+                  onChange={(v) => {
+                    setSql(v);
+                    clearOutput();
+                  }}
+                />
+                <div className="studio-tools">
+                  <button
+                    type="button"
+                    disabled={!canEditSolution || !!pending}
+                    onClick={() => action("run")}
+                  >
+                    Chạy dữ liệu mẫu
+                  </button>
+                  <button
+                    type="button"
+                    disabled={!valid || !!pending}
+                    onClick={() => action("test")}
+                  >
+                    Chạy tất cả kiểm thử
+                  </button>
+                  <button
+                    type="button"
+                    disabled={!canEditSolution || !!pending || sql === reference?.value.solution}
+                    onClick={() => action("solution")}
+                  >
+                    Cập nhật YAML
+                  </button>
+                </div>
+                {output}
+              </div>
+            )}
+          </section>
+        )}
+        {!!issues.length && (
+          <ul className="studio-errors" role="alert">
+            {issues.map((i) => (
+              <li key={i.message}>
+                <button type="button" onClick={() => jump(i)}>
+                  {i.kind === "syntax"
+                    ? "Cú pháp YAML · "
+                    : i.kind === "schema"
+                      ? "Cấu trúc · "
+                      : i.kind === "semantic"
+                        ? "Nội dung · "
+                        : ""}
+                  {i.line ? `Dòng ${i.line}${i.column ? `, cột ${i.column}` : ""} · ` : ""}
+                  {i.message}
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+      <footer className="studio-statusbar">
+        <output className="studio-status" data-tone={statusTone}>
+          {pending
+            ? {
+                check: "Đang kiểm tra…",
+                test: "Đang chấm…",
+                save: "Đang xuất bản…",
+                solution: "Đang cập nhật…",
+                run: "Đang chạy SQL…",
+              }[pending]
+            : loading
+              ? "Đang đọc YAML…"
+              : notice ||
+                (issues.length ? "Cần xử lý lỗi" : valid ? "YAML hợp lệ" : "Chờ nội dung YAML")}
+        </output>
+        <span className="studio-statusbar-hint">Kéo thả .yaml · Tab thụt dòng</span>
+      </footer>
       <Dialog open={confirm} title="Xuất bản đề SQL?" onClose={() => setConfirm(false)}>
         <h3>{draft?.title.vi}</h3>
         <code>{draft?.id}</code>

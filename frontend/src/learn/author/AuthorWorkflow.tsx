@@ -5,15 +5,26 @@ export function AuthorToolbar({
   saveDraft,
   check,
   publish,
+  highlightCheck = false,
+  checking = false,
+  checked = false,
+  showSteps = false,
 }: {
   openTemplate?: () => void;
   saveDraft?: () => void;
   check?: () => void;
   publish?: () => void;
+  highlightCheck?: boolean;
+  checking?: boolean;
+  checked?: boolean;
+  showSteps?: boolean;
 }) {
   return (
     <div className="studio-toolbar studio-panehead">
-      <PageActions placement="toolbar" />
+      <div className="studio-toolbar-start">
+        <PageActions placement="toolbar" />
+        {showSteps && <AuthorSteps checking={checking} checked={checked} />}
+      </div>
       <div className="studio-tools">
         <button
           className="btn btn-small"
@@ -26,11 +37,18 @@ export function AuthorToolbar({
         <button className="btn btn-small" type="button" disabled={!saveDraft} onClick={saveDraft}>
           Lưu nháp
         </button>
-        <button className="btn btn-small" type="button" disabled={!check} onClick={check}>
+        <button
+          className={
+            highlightCheck && check && !publish ? "btn btn-primary btn-small" : "btn btn-small"
+          }
+          type="button"
+          disabled={!check}
+          onClick={check}
+        >
           Kiểm tra
         </button>
         <button
-          className="btn btn-primary btn-small"
+          className={publish ? "btn btn-primary btn-small" : "btn btn-small"}
           type="button"
           disabled={!publish}
           onClick={publish}
@@ -47,8 +65,12 @@ export function AuthorSteps({ checking, checked }: { checking: boolean; checked:
   return (
     <ol className="studio-steps" aria-label="Các bước tạo đề">
       {["Soạn đề", "Kiểm tra", "Xuất bản"].map((label, index) => (
-        <li key={label} aria-current={index === active ? "step" : undefined}>
-          <span aria-hidden="true">{index + 1}</span>
+        <li
+          key={label}
+          data-done={index < active ? "true" : undefined}
+          aria-current={index === active ? "step" : undefined}
+        >
+          <span aria-hidden="true">{index < active ? "✓" : index + 1}</span>
           {label}
         </li>
       ))}
