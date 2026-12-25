@@ -1,4 +1,5 @@
 import { type CSSProperties, type ReactNode, useEffect, useMemo, useRef, useState } from "react";
+import { ReadOnlyCodeEditor } from "../ReadOnlyCodeEditor";
 import { PracticeStatusIcon } from "../content/PracticeStatusIcon";
 import { Verdict } from "../content/Verdict";
 import { useContentLang } from "../content/lang";
@@ -8,13 +9,13 @@ import { WorkspaceSkeleton } from "./Skeleton";
 import { fetchJsonCached, invalidateCache } from "./apiCache";
 import { Inline } from "./bits";
 import { type CanvasApi, type PlacedTable, SchemaCanvas, layout } from "./modeling/SchemaCanvas";
+import { generateSqlDdl } from "./modeling/ddl";
 import {
   type ModelingExercise as Exercise,
   type Report,
   grade,
   inLanguage,
   referenceTables,
-  score,
 } from "./modeling/grade";
 import { modeled } from "./rewards";
 import { hrefOf } from "./router";
@@ -177,16 +178,51 @@ const WORDS = {
   },
 } as const;
 
+const MODEL_SCORE_KEY = (slug: string) => `chalkline_modeling_score_${slug}`;
+
+function readStage2Notes(scenarioId: string): { grain: string; tables: string } | null {
+  try {
+    const raw = localStorage.getItem("chalkline.scenarioModelDraft");
+    if (!raw) return null;
+    const all = JSON.parse(raw) as Record<string, { grain?: string; tables?: string }>;
+    const found = all[scenarioId];
+    if (!found || (!found.grain?.trim() && !found.tables?.trim())) return null;
+    return { grain: found.grain?.trim() ?? "", tables: found.tables?.trim() ?? "" };
+  } catch {
+    return null;
+  }
+}
+
+function saveRubricScore(
+  slug: string,
+  payload: {
+    score: number;
+    bonusEarned: number;
+    passed: boolean;
+    tables: number;
+    links: number;
+  } | null,
+) {
+  try {
+    if (payload) localStorage.setItem(MODEL_SCORE_KEY(slug), JSON.stringify(payload));
+    else localStorage.removeItem(MODEL_SCORE_KEY(slug));
+  } catch {
+    // Ignore storage errors.
+  }
+}
+
 /** The brief, in the SQL exercises' manner (labelled parts, folded hints and answer), in
  *  Vietnamese or in LeetData's English. */
 function Brief({
   exercise,
   lang,
   onUnlocked,
+  stage2Notes,
 }: {
   exercise: Exercise;
   lang: Lang;
   onUnlocked: () => void;
+  stage2Notes?: { grain: string; tables: string } | null;
 }) {
   const en = lang === "en" ? exercise.en : undefined;
   const w = WORDS[en ? "en" : "vi"];
@@ -198,6 +234,19 @@ function Brief({
   const alternatives = en?.alternatives ?? exercise.alternatives ?? [];
   return (
     <article className="mw-brief-body" lang={en ? "en" : "vi"}>
+      {stage2Notes && (
+        <section className="mw-stage2-notes">
+          <strong className="exercise-label">
+            {lang === "vi" ? "Nháp Chặng 2 của bạn" : "Your Stage 2 notes"}:
+          </strong>
+          {stage2Notes.grain && (
+            <p>
+              <b>Grain:</b> {stage2Notes.grain}
+            </p>
+          )}
+          {stage2Notes.tables && <p className="mw-stage2-pre">{stage2Notes.tables}</p>}
+        </section>
+      )}
       <section className="exercise-instructions">
         <strong className="exercise-label">{w.context}:</strong>
         <Markdown text={scenario} />
@@ -385,7 +434,11 @@ function Workspace({
     () => (checked ? { report: grade(worded, checked), tables: checked } : null),
     [worded, checked],
   );
+  const scenarioLoop = useScenarioLoop();
+  const stage2Notes = scenarioLoop ? readStage2Notes(scenarioLoop.scenario.id) : null;
   const [open, setOpen] = useState(true);
+  const [resultTab, setResultTab] = useState<"rubric" | "ddl">("rubric");
+  const [ddlCopied, setDdlCopied] = useState(false);
   const [briefOpen, setBriefOpen] = useState(true);
   const api = useRef<CanvasApi | null>(null);
   const body = useRef<HTMLDivElement>(null);
@@ -417,26 +470,37 @@ function Workspace({
     return marks;
   }, [report, stale]);
 
+  const links = tables.reduce((n, t) => n + t.columns.filter((c) => c.ref).length, 0);
+  const rubric = report ? report.report.rubric : null;
+  const ddlText = useMemo(() => generateSqlDdl(tables), [tables]);
+
   function check() {
     setChecked(tables);
     setOpen(true);
+    setResultTab("rubric");
+    const nextReport = grade(worded, tables);
+    saveRubricScore(exercise.slug, {
+      score: nextReport.rubric.score,
+      bonusEarned: nextReport.rubric.bonusEarned,
+      passed: nextReport.rubric.passed,
+      tables: tables.length,
+      links,
+    });
   }
   function clearAll() {
     if (tables.length && !window.confirm("Delete every table of this draft?")) return;
     change([], "The draft is empty.");
     setChecked(null);
+    saveRubricScore(exercise.slug, null);
   }
-  const passed = report ? score(report.report) : null;
-  // A draft that passes every check counts towards Data modeling (spec 065), once a page.
+  // A draft that passes the 100-point rubric (>= 80, all entities matched, valid PKs/FKs) counts once.
   const told = useRef(false);
   useEffect(() => {
-    if (told.current || !passed || stale || passed.total === 0 || passed.passed < passed.total)
-      return;
+    if (told.current || !rubric || stale || !rubric.passed) return;
     told.current = true;
     markPassedItem(`modeling:${exercise.slug}`);
     void modeled(exercise.slug);
-  }, [passed, stale, exercise.slug]);
-  const links = tables.reduce((n, t) => n + t.columns.filter((c) => c.ref).length, 0);
+  }, [rubric, stale, exercise.slug]);
 
   return (
     <section className={`mw${briefOpen ? "" : " brief-closed"}`} aria-labelledby="mw-title">
@@ -483,7 +547,12 @@ function Workspace({
         style={{ "--brief-share": `${briefShare * 100}%` } as CSSProperties}
       >
         <div className="mw-brief" hidden={!briefOpen}>
-          <Brief exercise={exercise} lang={lang} onUnlocked={onUnlocked} />
+          <Brief
+            exercise={exercise}
+            lang={lang}
+            onUnlocked={onUnlocked}
+            stage2Notes={stage2Notes}
+          />
         </div>
         {briefOpen && (
           <div
@@ -541,23 +610,80 @@ function Workspace({
               Check
             </button>
           </div>
-          {report && passed && (
+          {report && rubric && (
             <section className={`mw-results${open ? " open" : ""}`} aria-label="Results">
-              <button
-                type="button"
-                className="mw-results-head"
-                aria-expanded={open}
-                onClick={() => setOpen(!open)}
-              >
-                <span>Results</span>
-                <Verdict
-                  status={passed.passed === passed.total ? "correct" : "incorrect"}
-                  label={`${passed.passed}/${passed.total} passed`}
-                />
-                {stale && <em>The diagram changed. Check again.</em>}
-                <span className="mw-results-toggle">{open ? "Hide" : "Show"}</span>
-              </button>
-              {open && <ReportView report={report.report} stale={stale} />}
+              <div className="mw-results-head">
+                <button
+                  type="button"
+                  className="mw-results-summary"
+                  aria-expanded={open}
+                  onClick={() => setOpen(!open)}
+                >
+                  <span>Results</span>
+                  <Verdict
+                    status={rubric.passed ? "correct" : "incorrect"}
+                    label={
+                      rubric.passed
+                        ? `Passed · ${rubric.score}/100`
+                        : `${rubric.score}/100 · Pass ≥ ${rubric.passScore}`
+                    }
+                  />
+                  {rubric.bonusEarned > 0 && (
+                    <span className="mw-bonus-pill">+{rubric.bonusEarned} bonus</span>
+                  )}
+                  {stale && <em>The diagram changed. Check again.</em>}
+                </button>
+                {open && (
+                  <div className="mw-results-tabs" role="tablist" aria-label="Report views">
+                    <button
+                      type="button"
+                      role="tab"
+                      aria-selected={resultTab === "rubric"}
+                      onClick={() => setResultTab("rubric")}
+                    >
+                      {lang === "vi" ? "Bảng điểm" : "Rubric"}
+                    </button>
+                    <button
+                      type="button"
+                      role="tab"
+                      aria-selected={resultTab === "ddl"}
+                      onClick={() => setResultTab("ddl")}
+                    >
+                      SQL DDL ({tables.length})
+                    </button>
+                  </div>
+                )}
+                <button type="button" className="mw-results-toggle" onClick={() => setOpen(!open)}>
+                  {open ? "Hide" : "Show"}
+                </button>
+              </div>
+              {open &&
+                (resultTab === "rubric" ? (
+                  <ReportView report={report.report} stale={stale} lang={lang} />
+                ) : (
+                  <div className="mw-ddl-view">
+                    <div className="mw-ddl-bar">
+                      <span className="meta">
+                        {lang === "vi"
+                          ? "DDL tự sinh theo thứ tự khóa ngoại (Dim trước Fact)."
+                          : "Generated topologically (referenced tables before facts/links)."}
+                      </span>
+                      <button
+                        type="button"
+                        className="btn btn-small"
+                        onClick={() => {
+                          void navigator.clipboard?.writeText(ddlText).then(() => {
+                            setDdlCopied(true);
+                            window.setTimeout(() => setDdlCopied(false), 1800);
+                          });
+                        }}
+                      >
+                        {ddlCopied ? "Copied" : "Copy DDL"}
+                      </button>
+                    </div>
+                    <ReadOnlyCodeEditor code={ddlText} language="sql" />
+                  </div>
+                ))}
             </section>
           )}
         </div>
@@ -581,9 +707,34 @@ function Mark({ status }: { status: keyof typeof STATUS }) {
   );
 }
 
-function ReportView({ report, stale }: { report: Report; stale: boolean }) {
-  const { passed, total } = score(report);
+const RUBRIC_LABELS = {
+  vi: {
+    entities: "Bảng & cột cốt lõi",
+    relationships: "Khóa chính & quan hệ FK",
+    queries: "Đường nối câu hỏi nghiệp vụ",
+    hygiene: "Kiểu dữ liệu & Anti-pattern",
+  },
+  en: {
+    entities: "Entities & columns",
+    relationships: "Keys & FK relationships",
+    queries: "Business query join-paths",
+    hygiene: "Data types & anti-patterns",
+  },
+} as const;
+
+function ReportView({
+  report,
+  stale,
+  lang,
+}: {
+  report: Report;
+  stale: boolean;
+  lang: Lang;
+}) {
+  const { rubric } = report;
   const [ticked, setTicked] = useState<Set<string>>(new Set());
+  const autoBonuses = report.bonus.filter((b) => b.auto);
+  const labels = RUBRIC_LABELS[lang];
   const checks = (title: string, items: Report["relationships"]) =>
     items.length > 0 && (
       <section>
@@ -603,10 +754,26 @@ function ReportView({ report, stale }: { report: Report; stale: boolean }) {
     );
   return (
     <div className={`modeling-report${stale ? " stale" : ""}`}>
-      <p className="modeling-score" aria-live="polite">
-        {passed}/{total} automatic checks passed
-        {stale && <span> · The draft changed. Check again.</span>}
-      </p>
+      <table className="mw-rubric-table" aria-label="Rubric breakdown">
+        <tbody>
+          {rubric.breakdown.map((row) => (
+            <tr key={row.id}>
+              <th scope="row">{labels[row.id]}</th>
+              <td className="mw-rubric-track-cell">
+                <span className="mw-rubric-track">
+                  <span
+                    className={`mw-rubric-fill${row.earned === row.max ? " is-full" : ""}`}
+                    style={{ width: `${row.max ? (100 * row.earned) / row.max : 0}%` }}
+                  />
+                </span>
+              </td>
+              <td className="mw-rubric-pts">
+                {row.earned}/{row.max}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
       <section>
         <h3>Expected tables</h3>
         <ul>
@@ -631,10 +798,41 @@ function ReportView({ report, stale }: { report: Report; stale: boolean }) {
       </section>
       {checks("Relationships", report.relationships)}
       {checks("Business questions", report.questions)}
-      {checks("Structure", report.automatic)}
+      {checks("Structure & Anti-patterns", report.automatic)}
+      {rubric.typeWarnings.length > 0 && (
+        <section>
+          <h3>Data type warnings</h3>
+          <ul>
+            {rubric.typeWarnings.map((w) => (
+              <li key={w}>
+                <Mark status="partial" />
+                <span>{w}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+      {autoBonuses.length > 0 && (
+        <section>
+          <h3>Bonus points ({rubric.bonusEarned} earned)</h3>
+          <ul>
+            {autoBonuses.map((b) => (
+              <li key={b.id}>
+                <Mark status={b.earned ? "ok" : "partial"} />
+                <span>
+                  <Inline text={b.text} />
+                  <small>
+                    {b.earned ? `+${b.points} pts earned` : `Optional (+${b.points} pts)`}
+                  </small>
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
       {report.selfCheck.length > 0 && (
         <fieldset className="modeling-self">
-          <legend>Self-check (not graded automatically)</legend>
+          <legend>Self-check (manual review)</legend>
           {report.selfCheck.map((s) => (
             <label key={s.id}>
               <input

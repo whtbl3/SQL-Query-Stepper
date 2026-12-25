@@ -33,6 +33,25 @@ interface ModelDraft {
   tables: string;
 }
 
+interface SavedModelRubric {
+  score: number;
+  bonusEarned: number;
+  passed: boolean;
+  tables: number;
+  links: number;
+}
+
+function readSavedModelRubric(slug: string): SavedModelRubric | null {
+  try {
+    const raw = localStorage.getItem(`chalkline_modeling_score_${slug}`);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as SavedModelRubric;
+    return typeof parsed?.score === "number" ? parsed : null;
+  } catch {
+    return null;
+  }
+}
+
 const SQL_STATEMENT =
   /\b(SELECT|MERGE\s+INTO|INSERT\s+INTO|UPDATE|DELETE\s+FROM|CREATE|WITH|GROUP\s+BY|ORDER\s+BY|PARTITION\s+BY|COUNT\(|SUM\()\b/i;
 
@@ -328,6 +347,7 @@ function ScenarioWorkspace({
 
   const currentDecision = scenario.designDecisions[designAt];
   const modelingPassed = isDone("modeling", scenario.modeling.slug);
+  const modelingRubric = readSavedModelRubric(scenario.modeling.slug);
 
   const currentQa = scenario.qa[qaAt];
   const currentQaChecked = rubricScores[currentQa.id] ?? [];
@@ -765,11 +785,13 @@ function ScenarioWorkspace({
                         : "Open blank Schema Canvas →"}
                   </a>
                   <span className="sc-action-hint">
-                    {modelingPassed
-                      ? `${lang === "vi" ? "Đã đạt:" : "Verified:"} ${scenario.modeling.entities.join(", ")}`
-                      : lang === "vi"
-                        ? "Tự tạo bảng, cột, PK/FK — hệ thống chấm cấu trúc & anti-pattern."
-                        : "Create tables, columns & FKs freely — auto-graded for structure and anti-patterns."}
+                    {modelingRubric
+                      ? `Smart Rubric: ${modelingRubric.score}/100${modelingRubric.bonusEarned > 0 ? ` (+${modelingRubric.bonusEarned} bonus)` : ""} · ${modelingRubric.tables} ${modelingRubric.tables === 1 ? "table" : "tables"}, ${modelingRubric.links} ${modelingRubric.links === 1 ? "link" : "links"}`
+                      : modelingPassed
+                        ? `${lang === "vi" ? "Đã đạt:" : "Verified:"} ${scenario.modeling.entities.join(", ")}`
+                        : lang === "vi"
+                          ? "Tự tạo bảng, cột, PK/FK — chấm tự động theo Rubric 100đ."
+                          : "Create tables, columns & FKs freely — auto-graded with a 100-point rubric."}
                   </span>
                 </div>
               </div>
