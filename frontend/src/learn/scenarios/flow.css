@@ -594,3 +594,20 @@
   font-size: 16px;
   letter-spacing: -0.01em;
 }
+
+.flow-top:not(.modeling-head) .sc-wb-top-start {
+  flex: none;
+}
+.ui .flow-top .sc-stage-btn {
+  padding: 0 clamp(6px, 0.9vw, 15px);
+  font-size: 13.5px;
+}
+.sc-mod-canvas-body .react-flow__controls {
+  left: auto;
+  right: 8px;
+  bottom: 8px;
+  margin: 0;
+}
+.sc-mod-canvas-body:has(.grain-example) .react-flow__controls {
+  display: none;
+}
