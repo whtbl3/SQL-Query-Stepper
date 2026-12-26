@@ -61,8 +61,12 @@ async def _server_timing(request: Request, call_next):
     elapsed_ms = (time.perf_counter() - started) * 1000.0
     response.headers["Server-Timing"] = f"app;dur={elapsed_ms:.1f}"
     if elapsed_ms > 300.0 and request.url.path.startswith("/api/"):
-        _perf_log.warning("slow request %s %s took %.1fms", request.method, request.url.path, elapsed_ms)
+        _perf_log.warning(
+            "slow request %s %s took %.1fms", request.method, request.url.path, elapsed_ms
+        )
     return response
+
+
 app.include_router(pg_router)
 app.include_router(quiz_router)
 app.include_router(python_router)

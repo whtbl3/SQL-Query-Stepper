@@ -8,7 +8,9 @@ export interface BriefText {
   returns: [string, string][];
   rules: string[];
 }
-export type Brief = Partial<Record<"vi" | "en", BriefText>>;
+export type Brief = Partial<Record<"vi" | "en", BriefText>> & {
+  output_explain?: Partial<Record<"vi" | "en", string[]>>;
+};
 
 const COPY = {
   en: {

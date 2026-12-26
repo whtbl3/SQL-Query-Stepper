@@ -106,9 +106,7 @@ def _run_code(draft: Draft, code: str) -> list[dict]:
             reason = python_interviews._problem_line(stderr) or (
                 result.status
                 if result.status != "ok"
-                else (
-                    f"got {result.stdout.strip() or '<empty>'}, expected {stdout.strip()}"
-                )
+                else (f"got {result.stdout.strip() or '<empty>'}, expected {stdout.strip()}")
             )
             report["error"] = reason
         reports.append(report)
@@ -340,8 +338,7 @@ def replace_solution(body: CodeSource, request: Request):
                         header
                         + "\n"
                         + "".join(
-                            ("  " + line if line else "") + "\n"
-                            for line in code_clean.splitlines()
+                            ("  " + line if line else "") + "\n" for line in code_clean.splitlines()
                         )
                     )
                     candidates.insert(0, literal)

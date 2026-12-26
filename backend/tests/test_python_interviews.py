@@ -54,7 +54,7 @@ def test_the_catalogue_shows_no_answer_or_hidden_case():
     keys = python_interviews.keys()
     for p in response.json()["problems"]:
         # A long hidden input (the large tests) never appears in what the browser gets.
-        for case in keys[p["id"]].exercises[p["id"]].cases[python_interviews.SHOWN:]:
+        for case in keys[p["id"]].exercises[p["id"]].cases[python_interviews.SHOWN :]:
             if len(case.stdin) > 40:
                 assert json.dumps(case.stdin)[1:-1] not in text, p["id"]
         reference = python_interviews.solution(p["id"])["code"]

@@ -6,6 +6,7 @@ export interface Column {
   name: string;
   type: string;
   pk?: boolean;
+  notNull?: boolean;
   /** The column this one points at, as `table.column`; set makes it a foreign key. */
   ref?: string;
 }

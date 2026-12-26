@@ -1,5 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { SCENARIO_MODELING_LABS, evaluateMeasureFormula } from "./scenarioModelingLab";
+import { generateSqlDdl } from "../modeling/ddl";
+import {
+  SCENARIO_MODELING_LABS,
+  createEmptyModelDraft,
+  evaluateMeasureFormula,
+  evaluateScenarioModel,
+  measureRows,
+  modelStepStatus,
+  previewCanvasTables,
+} from "./scenarioModelingLab";
+import { END_TO_END_SCENARIOS } from "./scenariosData";
 
 describe("evaluateMeasureFormula", () => {
   const row = {
@@ -52,6 +62,87 @@ describe("evaluateMeasureFormula", () => {
 });
 
 describe("SCENARIO_MODELING_LABS", () => {
+  it("uses source line numbers and the matching product master SKU on every ShopFlow line", () => {
+    const sc = END_TO_END_SCENARIOS.find((item) => item.id === "ecommerce-platform");
+    const items = sc?.sourceTables.find((t) => t.name === "oltp_order_items");
+    const products = sc?.sourceTables.find((t) => t.name === "master_products");
+    if (!sc || !items || !products) throw new Error("Missing ShopFlow source data");
+    const rows = measureRows(sc.id);
+    expect(rows).toHaveLength(items.rows.length);
+    const keys = new Set<string>();
+    for (const item of items.rows) {
+      const order = item[items.columns.indexOf("order_id")];
+      const line = item[items.columns.indexOf("line_no")];
+      const productId = item[items.columns.indexOf("product_id")];
+      const product = products.rows.find(
+        (row) => row[products.columns.indexOf("product_id")] === productId,
+      );
+      const sku = product?.[products.columns.indexOf("product_sku")];
+      expect(typeof sku).toBe("string");
+      expect(typeof line).toBe("number");
+      keys.add(`${order}:${line}`);
+      const orderItem = item[items.columns.indexOf("order_item_id")];
+      expect(rows.find((r) => r["oltp_order_items.order_item_id"] === orderItem)).toMatchObject({
+        "oltp_order_items.order_id": order,
+        "oltp_order_items.line_no": line,
+        "oltp_order_items.product_id": productId,
+        "master_products.product_sku": sku,
+      });
+    }
+    expect(keys.size).toBe(rows.length);
+  });
+
+  it("accepts either minimal line key and maps the SKU independently of the product FK", () => {
+    const spec = SCENARIO_MODELING_LABS["ecommerce-platform"];
+    const pair = ["oltp_order_items.order_id", "oltp_order_items.line_no"];
+    const draft = { ...spec.sampleSolution, grainCols: pair, includeProductSku: true };
+    const report = evaluateScenarioModel(spec, draft);
+    expect(report.passed).toBe(true);
+    const tables = previewCanvasTables(spec, draft);
+    expect(report.canvasTables).toEqual(tables);
+    const fact = tables[0];
+    expect(fact.columns.filter((c) => c.pk).map((c) => c.name)).toEqual(["order_id", "line_no"]);
+    expect(fact.columns.filter((c) => c.name === "order_id")).toHaveLength(1);
+    expect(fact.columns.find((c) => c.name === "product_sku")).toEqual({
+      name: "product_sku",
+      type: "STRING",
+    });
+    expect(fact.columns.find((c) => c.name === "product_sk")?.ref).toBe("dim_products.product_sk");
+    expect(
+      tables.find((t) => t.name === "dim_products")?.columns.some((c) => c.name === "product_sku"),
+    ).toBe(true);
+    expect(generateSqlDdl(tables)).toContain("PRIMARY KEY (order_id, line_no)");
+    expect(
+      previewCanvasTables(spec, { ...draft, includeProductSku: false })[0].columns.some(
+        (c) => c.name === "product_sku",
+      ),
+    ).toBe(false);
+    const collision = {
+      ...draft,
+      measures: draft.measures.map((m, i) => (i === 0 ? { ...m, name: "product_sku" } : m)),
+    };
+    expect(evaluateScenarioModel(spec, collision).passed).toBe(false);
+    expect(
+      spec.grainStep.evaluateGrain(
+        [...pair, ...spec.sampleSolution.grainCols],
+        false,
+        draft.factName,
+      ).status,
+    ).toBe("redundant");
+    expect(spec.grainStep.evaluateGrain([pair[1]], false, draft.factName).ok).toBe(false);
+    expect(
+      spec.grainStep.evaluateGrain([pair[0], "master_products.product_sku"], false, draft.factName)
+        .ok,
+    ).toBe(false);
+    expect(
+      spec.grainStep.evaluateGrain(
+        ["oltp_orders.order_id", "oltp_order_items.product_id"],
+        false,
+        draft.factName,
+      ).ok,
+    ).toBe(false);
+  });
+
   it("ShopFlow catches coarse grain, SCD1 mutations, list_price, unfiltered refunds, and shipping fanout", () => {
     const lab = SCENARIO_MODELING_LABS["ecommerce-platform"];
 
@@ -219,4 +310,69 @@ describe("SCENARIO_MODELING_LABS", () => {
     expect(pass.passed).toBe(true);
     expect(pass.answerPreviews).toHaveLength(2);
   });
+});
+
+describe("scenario modeling decisions", () => {
+  it.each(Object.keys(SCENARIO_MODELING_LABS))("%s has a valid worked example", (id) => {
+    const lab = SCENARIO_MODELING_LABS[id];
+    const draft = {
+      ...lab.sampleSolution,
+      factPlacement: "separate",
+      missingPolicy: "unknown",
+    } as const;
+    expect(evaluateScenarioModel(lab, draft).passed).toBe(true);
+    expect(evaluateScenarioModel(lab, { ...draft, factPlacement: "mixed" }).passed).toBe(false);
+    expect(evaluateScenarioModel(lab, { ...draft, missingPolicy: "null" }).passed).toBe(false);
+  });
+
+  it("updates the star schema from mapped attributes, keys, and relationship choices", () => {
+    const lab = SCENARIO_MODELING_LABS["clickstream-analytics"];
+    const draft = {
+      ...lab.sampleSolution,
+      factPlacement: "separate",
+      missingPolicy: "unknown",
+    } as const;
+    const [fact, pages, users, conversion] = previewCanvasTables(lab, draft);
+    expect(conversion.columns.filter((column) => column.pk).map((column) => column.name)).toEqual([
+      "conversion_id",
+    ]);
+    expect(pages.columns.map((column) => column.name)).toContain("valid_from");
+    expect(users.columns[0].type).toBe("STRING");
+    expect(fact.columns).toContainEqual({
+      name: "anonymous_id",
+      type: "STRING",
+      ref: "dim_users.anonymous_id",
+      notNull: true,
+    });
+
+    const edited = {
+      ...draft,
+      dimensions: draft.dimensions.map((dim) => ({
+        ...dim,
+        selectedColumns: [],
+        lookup: null,
+      })),
+    };
+    const [editedFact, editedPages] = previewCanvasTables(lab, edited);
+    expect(editedFact.columns.every((column) => !column.ref)).toBe(true);
+    expect(editedPages.columns.map((column) => column.name)).not.toContain("category");
+    expect(evaluateScenarioModel(lab, edited).passed).toBe(false);
+  });
+});
+
+describe("Nine modeling steps", () => {
+  for (const spec of Object.values(SCENARIO_MODELING_LABS)) {
+    it(`tracks the empty draft and complete solution for ${spec.scenarioId}`, () => {
+      expect(modelStepStatus(spec, createEmptyModelDraft(spec))).toEqual(Array(9).fill(false));
+      expect(modelStepStatus(spec, spec.sampleSolution)).toEqual(Array(9).fill(true));
+      const incomplete = {
+        ...spec.sampleSolution,
+        dimensions: spec.sampleSolution.dimensions.map((d) => ({ ...d, lookup: null })),
+      };
+      const steps = modelStepStatus(spec, incomplete);
+      expect(steps[6]).toBe(false);
+      expect(steps[8]).toBe(false);
+      expect(evaluateScenarioModel(spec, incomplete).passed).toBe(false);
+    });
+  }
 });

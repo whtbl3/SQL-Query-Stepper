@@ -4,6 +4,19 @@ import { END_TO_END_SCENARIOS, type EndToEndScenario } from "./scenariosData";
 
 export type ScenarioStageId = "design" | "modeling" | "coding" | "qa";
 
+export const DESIGN_STORAGE_KEY = "chalkline.scenarioDesign";
+
+export function readJsonMap<T>(key: string): Record<string, T> {
+  try {
+    const raw = localStorage.getItem(key);
+    if (!raw) return {};
+    const parsed: unknown = JSON.parse(raw);
+    return parsed && typeof parsed === "object" ? (parsed as Record<string, T>) : {};
+  } catch {
+    return {};
+  }
+}
+
 const ACTIVE_KEY = "chalkline.activeScenario";
 const STAGE_KEY = "chalkline.scenarioStage";
 
@@ -23,7 +36,9 @@ export function readActiveScenario(): string | null {
   }
 }
 
-export function rememberScenarioStage(scenarioId: string, stage: ScenarioStageId): void {
+type ScenarioDestination = ScenarioStageId | "history";
+
+export function rememberScenarioStage(scenarioId: string, stage: ScenarioDestination): void {
   try {
     sessionStorage.setItem(STAGE_KEY, JSON.stringify({ scenarioId, stage }));
   } catch {
@@ -31,11 +46,11 @@ export function rememberScenarioStage(scenarioId: string, stage: ScenarioStageId
   }
 }
 
-export function consumeScenarioStage(scenarioId: string): ScenarioStageId | null {
+export function consumeScenarioStage(scenarioId: string): ScenarioDestination | null {
   try {
     const raw = sessionStorage.getItem(STAGE_KEY);
     if (!raw) return null;
-    const parsed = JSON.parse(raw) as { scenarioId?: string; stage?: ScenarioStageId };
+    const parsed = JSON.parse(raw) as { scenarioId?: string; stage?: ScenarioDestination };
     if (parsed.scenarioId !== scenarioId) return null;
     sessionStorage.removeItem(STAGE_KEY);
     return parsed.stage ?? null;
@@ -144,4 +159,19 @@ export function matchScenarioStep(route: Route, activeId: string | null): LoopSt
   }
 
   return null;
+}
+
+export const DESIGN_DRAFT_KEY = "chalkline.designDraft";
+export function designPicks(scenario: EndToEndScenario, key = DESIGN_DRAFT_KEY) {
+  const answers = readJsonMap<(number | null)[]>(key)[scenario.id];
+  return scenario.designDecisions.map((d, i) => {
+    const n = answers?.[i];
+    return n != null && Number.isInteger(n) && d.options[n] ? n : null;
+  });
+}
+export function loadDesign(scenario: EndToEndScenario) {
+  const submitted = designPicks(scenario, DESIGN_STORAGE_KEY);
+  const graded = submitted.every((p) => p !== null);
+  const partial = designPicks(scenario);
+  return { graded, answers: graded || !partial.some((p) => p !== null) ? submitted : partial };
 }

@@ -1499,6 +1499,7 @@ function InterviewWorkspace({
                         exercise={exercise}
                         tableOf={tableOf}
                         lang={lang}
+                        contentLang={contentLang}
                         copy={copy}
                         types={exercise.engine_types?.[engine]}
                         expected={expected}

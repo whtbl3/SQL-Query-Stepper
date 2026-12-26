@@ -80,7 +80,8 @@ describe("Data Engineer Roadmap, 4-stage scenarios, and navigation integrity", (
     expect(END_TO_END_SCENARIOS).toHaveLength(3);
     for (const sc of END_TO_END_SCENARIOS) {
       expect(sc.sourceTables.length).toBeGreaterThanOrEqual(3);
-      expect(sc.designDecisions).toHaveLength(4);
+      expect(sc.designDecisions).toHaveLength(5);
+      expect(sc.designDecisions.at(-1)?.id).toBe(`${sc.id}-warehouse-history`);
       for (const dd of sc.designDecisions) {
         expect(dd.options.length).toBeGreaterThanOrEqual(3);
         for (const opt of dd.options) {

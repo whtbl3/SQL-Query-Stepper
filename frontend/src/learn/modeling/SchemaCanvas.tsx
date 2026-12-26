@@ -20,7 +20,9 @@ import {
   ReactFlowProvider,
   applyNodeChanges,
   getSmoothStepPath,
+  useNodesInitialized,
   useReactFlow,
+  useStore,
   useUpdateNodeInternals,
 } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
@@ -418,7 +420,14 @@ function TypePicker({
 
 /* ---------- The table card ---------- */
 
-interface Actions {
+interface ColumnInspection {
+  /** In a guided read-only diagram, inspect a column without entering edit mode. */
+  onInspectColumn?: (table: string, column: string) => void;
+  /** Fully qualified name, e.g. fact_order_items.order_id. */
+  selectedColumn?: string;
+}
+
+interface Actions extends ColumnInspection {
   readOnly: boolean;
   renameTable: (from: string, to: string) => string | null;
   removeTable: (name: string) => void;
@@ -628,7 +637,18 @@ function TableNode({ data, selected }: NodeProps<Node<TableNodeData>>) {
                 className="er-handle"
               />
               <span className="er-row">
-                {actions.readOnly ? (
+                {actions.readOnly && actions.onInspectColumn ? (
+                  <button
+                    type="button"
+                    className={`er-col-name er-inspect nodrag${actions.selectedColumn === self ? " is-selected" : ""}`}
+                    aria-label={self}
+                    aria-pressed={actions.selectedColumn === self}
+                    title={self}
+                    onClick={() => actions.onInspectColumn?.(table.name, c.name)}
+                  >
+                    {c.name}
+                  </button>
+                ) : actions.readOnly ? (
                   <span className="er-col-name">{c.name}</span>
                 ) : editing ? (
                   // The name is edited where it stands: Enter or a click away keeps it.
@@ -798,19 +818,39 @@ function edgesOf(tables: PlacedTable[], selected: string | null): Edge[] {
 export interface CanvasApi {
   addTable: () => void;
   arrange: () => void;
+  fitView: () => void;
 }
 
-interface CanvasProps {
+interface CanvasProps extends ColumnInspection {
   tables: PlacedTable[];
   onChange?: (tables: PlacedTable[], message?: string) => void;
   status?: Map<string, "ok" | "partial">;
   readOnly?: boolean;
+  fitOnMeasure?: boolean;
   /** Filled with the canvas's actions, for a toolbar outside it. */
   api?: MutableRefObject<CanvasApi | null>;
 }
 
-function Canvas({ tables, onChange = () => {}, status, readOnly = false, api }: CanvasProps) {
+function Canvas({
+  tables,
+  onChange = () => {},
+  status,
+  readOnly = false,
+  fitOnMeasure = false,
+  onInspectColumn,
+  selectedColumn,
+  api,
+}: CanvasProps) {
   const flow = useReactFlow();
+  const nodesMeasured = useNodesInitialized();
+  // A guided diagram can shrink when its inspector opens or the divider moves.
+  const paneSize = useStore((state) => (fitOnMeasure ? `${state.width}x${state.height}` : ""));
+  const fittedSize = useRef("");
+  useEffect(() => {
+    if (!nodesMeasured || !paneSize || fittedSize.current === paneSize) return;
+    fittedSize.current = paneSize;
+    void flow.fitView({ padding: 0.1, maxZoom: 1 });
+  }, [paneSize, nodesMeasured, flow]);
   // Each canvas its own id: React Flow names its background patterns by it, and a second
   // canvas (the reference schema, folded away) would otherwise lend its hidden pattern.
   const flowId = `er-${useId().replace(/:/g, "")}`;
@@ -860,6 +900,8 @@ function Canvas({ tables, onChange = () => {}, status, readOnly = false, api }: 
 
   const actions: Actions = {
     readOnly,
+    onInspectColumn,
+    selectedColumn,
     keys: tables.flatMap((t) =>
       t.columns
         .filter((c) => c.pk)
@@ -1016,13 +1058,24 @@ function Canvas({ tables, onChange = () => {}, status, readOnly = false, api }: 
     if (first && !at) window.setTimeout(() => flow.setCenter(WIDTH / 2, 80, { zoom: 1 }), 30);
   }
 
-  function arrange() {
-    onChange(layout(tables, true));
-    setNodes([]);
-    window.setTimeout(() => flow.fitView({ padding: 0.15, maxZoom: 1, duration: 250 }), 50);
+  function fitView() {
+    void flow.fitView({ padding: 0.15, maxZoom: 1, duration: 250 });
   }
 
-  if (api) api.current = { addTable: () => addTable(), arrange };
+  function arrange() {
+    const next = layout(tables, true);
+    onChange(next);
+    // Guided diagrams may have no external position store. In that case the
+    // canvas itself must apply the new layout rather than wait for a prop change.
+    if (readOnly && onInspectColumn) {
+      setNodes(next.map((t) => toNode(t, status?.get(t.name) ?? null)));
+    } else {
+      setNodes([]);
+    }
+    window.setTimeout(fitView, 50);
+  }
+
+  if (api) api.current = { addTable: () => addTable(), arrange, fitView };
 
   /** A drag that ends off a dot still connects: on a column row, to that column; anywhere
    *  else on a table, to its primary key. */
@@ -1076,7 +1129,7 @@ function Canvas({ tables, onChange = () => {}, status, readOnly = false, api }: 
     }
     setNodes((ns) => applyNodeChanges(changes, ns));
     const dropped = changes.some((c) => c.type === "position" && c.dragging === false);
-    if (dropped && !readOnly) {
+    if (dropped && (!readOnly || onInspectColumn)) {
       const next = applyNodeChanges(changes, nodes);
       onChange(
         tables.map((t) => {
@@ -1125,7 +1178,7 @@ function Canvas({ tables, onChange = () => {}, status, readOnly = false, api }: 
           deleteKeyCode={readOnly ? null : ["Delete", "Backspace"]}
           fitView
           fitViewOptions={{ padding: 0.2, maxZoom: 1 }}
-          minZoom={0.3}
+          minZoom={fitOnMeasure ? 0.15 : 0.3}
           maxZoom={1.6}
           proOptions={{ hideAttribution: true }}
         >

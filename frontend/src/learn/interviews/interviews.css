@@ -62,6 +62,34 @@
 .iv-unit .exercise-expected .result-scroll {
   max-height: 10rem;
 }
+.iv-output-explain {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  padding-block: 2px;
+  padding-inline-start: 12px;
+  border-inline-start: 2px solid var(--color-line-2);
+  color: var(--color-text-2);
+  font-size: var(--text-sm);
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.iv-output-explain :is(h4, p) {
+  margin: 0;
+}
+.iv-output-explain h4 {
+  color: var(--color-text);
+  font-size: inherit;
+  font-weight: 650;
+}
+.iv-output-explain code {
+  padding: 1px 4px;
+  border-radius: 4px;
+  background: var(--color-surface-2);
+  color: var(--color-text);
+  font-size: 0.92em;
+  white-space: normal;
+}
 .iv-query-error {
   padding: 18px;
   color: var(--color-muted);

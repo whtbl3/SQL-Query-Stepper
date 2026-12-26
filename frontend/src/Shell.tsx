@@ -241,7 +241,7 @@ export function Shell() {
             </Suspense>
           ) : route.item ? (
             <Suspense fallback={<WorkspaceSkeleton />}>
-              <ModelingExercise slug={route.item} />
+              <ModelingExercise key={route.item} slug={route.item} />
             </Suspense>
           ) : (
             <Suspense fallback={<CatalogSkeleton />}>

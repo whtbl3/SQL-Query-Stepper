@@ -55,9 +55,7 @@ export function NewProblemNotifications<
   const [markedRead, setMarkedRead] = useState(false);
   const label = lang === "vi" ? "Thông báo đề mới" : "New problem notifications";
   const unread = new Set(
-    items
-      .filter((item) => Date.parse(item.published_at ?? "") > readAt)
-      .map((item) => item.id),
+    items.filter((item) => Date.parse(item.published_at ?? "") > readAt).map((item) => item.id),
   );
   const unreadCount = unread.size;
 
@@ -123,7 +121,7 @@ export function NewProblemNotifications<
           </span>
         )}
       </summary>
-      <div className="iv-notifications-panel" id={panelId} role="region" aria-label={label}>
+      <section className="iv-notifications-panel" id={panelId} aria-label={label}>
         <header className="iv-notifications-panel-head">
           <h2>{label}</h2>
           {unreadCount > 0 && (
@@ -152,7 +150,7 @@ export function NewProblemNotifications<
             </button>
           )}
           {unreadCount === 0 && markedRead && (
-            <span className="iv-notifications-read-status" role="status">
+            <output className="iv-notifications-read-status">
               <svg
                 viewBox="0 0 16 16"
                 width="14"
@@ -167,7 +165,7 @@ export function NewProblemNotifications<
                 <path d="m3.2 8.1 2.7 2.7 6.9-6.5" />
               </svg>
               {lang === "vi" ? "Đã đọc hết" : "All caught up"}
-            </span>
+            </output>
           )}
         </header>
         <ul>
@@ -194,7 +192,7 @@ export function NewProblemNotifications<
             </li>
           ))}
         </ul>
-      </div>
+      </section>
     </details>
   );
 }

@@ -60,6 +60,7 @@ export function generateSqlDdl(tables: Table[]): string {
         const sqlType = SQL_TYPE_MAP[c.type.toUpperCase()] ?? c.type.toUpperCase();
         const parts = [`  ${c.name} ${sqlType}`];
         if (!compositePk && c.pk) parts.push("PRIMARY KEY");
+        if (c.notNull && !c.pk) parts.push("NOT NULL");
         if (c.ref) {
           const target = tableMap.get(refTable(c.ref));
           const targetName = target?.name ?? c.ref.split(".")[0];

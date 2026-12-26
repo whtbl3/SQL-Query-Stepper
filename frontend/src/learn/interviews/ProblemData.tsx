@@ -1,6 +1,8 @@
+import { Coded } from "../../content/Instructions";
 import { ExpectedOutputTable, SampleRowsTable } from "../../content/ResultComparison";
 import type { Cell, ExpectedOutput } from "../../content/adapters";
 import type { MarkdownNode } from "../../content/contract";
+import type { Brief } from "./Brief";
 import { Md } from "./Md";
 
 export interface ProblemTable {
@@ -12,14 +14,31 @@ interface Props {
     tables: string[];
     hints: Record<"vi" | "en", string[]>;
     hint_blocks?: MarkdownNode[][];
+    brief?: Brief;
   };
   tableOf: (name: string) => ProblemTable;
   lang: "vi" | "en";
+  contentLang?: "vi" | "en";
   copy: Record<"table" | "column" | "type" | "sample" | "hint", string>;
   types?: Record<string, string[]>;
   expected?: ExpectedOutput;
 }
-export function ProblemData({ exercise, tableOf, lang, copy, types, expected }: Props) {
+export function ProblemData({
+  exercise,
+  tableOf,
+  lang,
+  contentLang = lang,
+  copy,
+  types,
+  expected,
+}: Props) {
+  const explanation = exercise.brief?.output_explain;
+  const explanationLang = explanation?.[contentLang]?.length
+    ? contentLang
+    : contentLang === "vi"
+      ? "en"
+      : "vi";
+  const notes = explanation?.[explanationLang];
   return (
     <>
       {exercise.tables.length > 0 && (
@@ -75,8 +94,21 @@ export function ProblemData({ exercise, tableOf, lang, copy, types, expected }: 
         ))}
       </div>
       {expected && expected.columns.length > 0 && (
-        // The brief's table never changes with a run: the comparison is in the cases.
-        <ExpectedOutputTable expected={expected} />
+        <>
+          <ExpectedOutputTable expected={expected} />
+          {!!notes?.length && (
+            <div className="iv-output-explain" lang={explanationLang}>
+              <h4>
+                {explanationLang === "vi" ? "Giải thích kết quả mẫu" : "Sample output explained"}
+              </h4>
+              {notes.map((text) => (
+                <p key={text}>
+                  <Coded text={text} />
+                </p>
+              ))}
+            </div>
+          )}
+        </>
       )}
       <div className="exercise-hints">
         {exercise.hint_blocks

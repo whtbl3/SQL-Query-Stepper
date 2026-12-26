@@ -179,7 +179,10 @@ def spark_session(tables):
     for name, table in tables.items():
         schema = ", ".join(f"`{column}` {spark_type(kind)}" for column, kind in table["columns"])
         kinds = [kind for _, kind in table["columns"]]
-        rows = [tuple(spark_value(v, k) for v, k in zip(row, kinds)) for row in table["rows"]]
+        rows = [
+            tuple(spark_value(v, k) for v, k in zip(row, kinds, strict=False))
+            for row in table["rows"]
+        ]
         frame = spark.createDataFrame(rows, schema)
         frame.createOrReplaceTempView(name)
         names[name] = spark.table(name)

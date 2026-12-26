@@ -1,3 +1,4 @@
+@import "./flow.css";
 /* ---- End-to-End Scenarios Index (/practice/scenarios) ---- */
 .sc-page {
   width: min(var(--desktop-max, 1320px), calc(100% - 2 * var(--gutter, 28px)));
@@ -1094,9 +1095,7 @@
   background: var(--color-bg);
 }
 
-/* ============================================================================
- * Stage 2: 4-Step Live-Data Modeling Workbench
- * ============================================================================ */
+/* Dimensional modeling workbench */
 .sc-mod-steps-head {
   display: flex;
   align-items: center;
@@ -1480,10 +1479,6 @@
   color: var(--color-muted);
   font-size: 13px;
 }
-.sc-dim-grid {
-  display: grid;
-  gap: 10px;
-}
 .sc-dim-card {
   display: grid;
   gap: 8px;
@@ -1500,32 +1495,6 @@
 .sc-dim-card-head .sc-link-btn {
   margin-inline-start: auto;
 }
-.sc-dim-badge {
-  padding: 2px 6px;
-  border: 1px solid var(--color-line-2);
-  border-radius: 4px;
-  color: var(--color-accent);
-  font: 600 10px / 1.2 var(--font-code, monospace);
-}
-.sc-dim-desc {
-  margin: 0;
-  color: var(--color-muted);
-  font-size: 12px;
-}
-.sc-dim-controls {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 14px;
-  font-size: 12px;
-  color: var(--color-text-2);
-}
-.sc-dim-controls label {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-.sc-dim-controls select,
 .sc-measure-head select {
   height: 28px;
   padding: 0 8px;
@@ -1535,15 +1504,6 @@
   color: var(--color-text);
   font: 500 12px / 1 var(--font-body);
 }
-.sc-role-pill {
-  padding: 3px 7px;
-  border-radius: 4px;
-  background: var(--color-surface-2);
-  color: var(--color-accent);
-  font: 500 11px / 1.2 var(--font-code, monospace);
-}
-
-/* Step 4 Formula Builder & 6-Check Scorecard */
 .sc-measure-goals {
   display: grid;
   gap: 6px;
@@ -1773,4 +1733,751 @@
   .sc-grain-chip {
     transition: none !important;
   }
+}
+
+.sc-model-note,
+.sc-lookup-example {
+  margin: 0;
+  color: var(--color-text-2);
+  font-size: 13px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.sc-model-options {
+  display: grid;
+  gap: 5px;
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.sc-model-options legend {
+  padding: 0;
+  margin-block-end: 5px;
+  color: var(--color-muted);
+  font-size: 12px;
+}
+.sc-model-options label {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 8px;
+  border: 1px solid var(--color-line);
+  border-radius: 5px;
+  color: var(--color-text);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.sc-model-options input {
+  flex: none;
+  accent-color: var(--color-accent);
+}
+.sc-model-options:not(.sc-mapping-options) label:has(input:checked) {
+  border-color: var(--color-accent);
+}
+.sc-mapping-options label {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto minmax(0, 0.55fr);
+}
+.sc-mapping-options code,
+.sc-lineage code,
+.sc-lookup-example code {
+  font-size: 0.92em;
+}
+.sc-model-select {
+  display: grid;
+  gap: 6px;
+  max-width: 100%;
+  color: var(--color-text-2);
+  font-size: 13px;
+}
+.sc-model-select select,
+.sc-preview-sample select {
+  min-width: 0;
+  padding: 7px 9px;
+  border: 1px solid var(--color-line-2);
+  border-radius: 5px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+}
+.sc-decision-card h3,
+.sc-preview-links h4 {
+  margin: 0;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.sc-design-handoff {
+  display: grid;
+  justify-items: start;
+  gap: 5px;
+  padding: 10px 12px;
+  border-inline-start: 2px solid var(--color-accent);
+  background: var(--color-bg);
+  color: var(--color-text-2);
+  font-size: 13px;
+}
+.sc-model-preview {
+  display: flex;
+  flex-direction: column;
+  border-inline-start: 1px solid var(--color-line);
+}
+.sc-preview-head {
+  display: grid;
+  gap: 8px;
+  padding: 15px 13px 0;
+  border-bottom: 1px solid var(--color-line);
+}
+.sc-preview-tabs {
+  display: flex;
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  flex-wrap: wrap;
+  gap: 2px 13px;
+}
+.sc-preview-tabs button {
+  padding: 8px 1px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--color-text-2);
+  cursor: pointer;
+  font: 500 12px / 1.2 var(--font-body);
+}
+.sc-preview-tabs button[aria-pressed="true"] {
+  border-color: var(--color-accent);
+  color: var(--color-text);
+}
+.sc-preview-body {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow: auto;
+}
+.sc-preview-body > .sc-model-note,
+.sc-preview-links,
+.sc-preview-sample {
+  padding: 13px;
+}
+.sc-preview-links p {
+  margin: 6px 0;
+  color: var(--color-text-2);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+.sc-lineage {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+.sc-lineage th,
+.sc-lineage td {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--color-line);
+  text-align: start;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+.sc-lineage th {
+  color: var(--color-text-2);
+  font-weight: 550;
+}
+.sc-lineage td + td {
+  border-inline-start: 1px solid var(--color-line);
+}
+.sc-preview-graph {
+  position: relative;
+  height: clamp(270px, 57vh, 570px);
+}
+.sc-preview-graph .er-canvas {
+  position: absolute;
+  inset: 0;
+}
+.sc-preview-sample label {
+  display: grid;
+  gap: 7px;
+  margin-block-end: 10px;
+  color: var(--color-text-2);
+  font-size: 12px;
+}
+.sc-table-picker,
+.sc-policies,
+.sc-change,
+.sc-preview-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.sc-preview-title {
+  justify-content: space-between;
+}
+.sc-table-picker {
+  border-bottom: 1px solid var(--color-line);
+  gap: 4px 24px;
+}
+.sc-table-picker button,
+.sc-policies button,
+.sc-source-list button {
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  color: var(--color-text-2);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+  padding: 12px 0;
+  transition: background-color 150ms ease-out, color 150ms ease-out;
+}
+.sc-table-picker button {
+  border-bottom: 2px solid transparent;
+  font-family: var(--font-code);
+}
+.sc-table-picker button[aria-pressed="true"] {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+.sc-source-list {
+  display: grid;
+}
+.sc-source-list button {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 16px;
+  text-align: start;
+  padding: 20px 14px;
+  border-bottom: 1px solid var(--color-line);
+}
+.sc-source-list button strong {
+  color: var(--color-accent);
+}
+.sc-mod-split .sc-dim-card-head {
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.sc-dim-card-head strong {
+  font: 500 15px var(--font-code);
+}
+.sc-dim-card-head .sc-text-input {
+  min-width: 0;
+  max-width: 46%;
+}
+.sc-field-head,
+.sc-mod-split .sc-mapping-options label {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr) minmax(0, 1fr);
+  gap: 16px;
+  align-items: center;
+  padding: 12px 18px;
+}
+.sc-field-head {
+  color: var(--color-muted);
+  background: var(--color-bg);
+  font-size: 13px;
+  border-radius: 8px 8px 0 0;
+  margin-bottom: -16px;
+}
+.sc-mod-split .sc-mapping-options {
+  gap: 0;
+}
+.sc-mapping-options legend {
+  position: absolute;
+  clip-path: inset(50%);
+}
+.sc-mod-split .sc-mapping-options label {
+  position: relative;
+  min-height: 54px;
+  border: 0;
+  border-bottom: 1px solid var(--color-line);
+  border-radius: 0;
+  cursor: pointer;
+  font-size: 15px;
+}
+.sc-mapping-options input {
+  position: absolute;
+  inset-inline-start: 15px;
+  width: 16px;
+  height: 16px;
+}
+.sc-mapping-options .sc-example {
+  font-size: 14px;
+  color: var(--color-muted);
+}
+.sc-mod-split .sc-mapping-options code,
+.sc-mod-split .sc-change code,
+.sc-mod-split .sc-business-goals code {
+  padding: 0;
+  background: transparent;
+  border: 0;
+  color: inherit;
+}
+.sc-mod-split .sc-mapping-options code:first-of-type {
+  padding-inline-start: 26px;
+}
+.sc-mod-split .sc-mapping-options .sc-field-target {
+  color: var(--color-accent);
+}
+.sc-table-summary {
+  margin: 0;
+  font-size: 13px;
+  color: var(--color-muted);
+}
+.sc-mod-split .sc-design-handoff {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  align-items: center;
+  font-size: 14px;
+  padding: 14px 18px;
+}
+.sc-design-handoff button {
+  margin-inline-start: auto;
+}
+.sc-change {
+  padding-block: 8px;
+  font-size: 16px;
+  overflow-wrap: anywhere;
+}
+.sc-change code {
+  margin-inline-end: auto;
+}
+.sc-change strong {
+  color: var(--color-success);
+}
+.sc-policies button {
+  flex: 1 1 150px;
+  background: var(--color-bg);
+  border: 1px solid var(--color-line-2);
+  padding: 14px;
+  border-radius: 8px;
+}
+.sc-policies button[aria-pressed="true"] {
+  color: var(--color-accent);
+  border-color: currentColor;
+  background: var(--color-accent-soft);
+}
+.sc-business-goals {
+  display: grid;
+  gap: 9px;
+  padding-inline-start: 18px;
+  border-inline-start: 2px solid var(--color-accent);
+  font-size: 15px;
+  color: var(--color-text-2);
+}
+.sc-business-goals p {
+  margin: 0;
+}
+.sc-preview-dialog {
+  width: min(1240px, 96%);
+  height: 90dvh;
+  max-height: 95dvh;
+  padding: 0;
+  background: var(--color-surface);
+  color: var(--color-text);
+  border: 1px solid var(--color-line-2);
+  border-radius: 12px;
+}
+.sc-preview-dialog::backdrop {
+  background: color-mix(in srgb, var(--color-bg) 75%, transparent);
+}
+.sc-preview-dialog .sc-model-preview {
+  height: 100%;
+  border: 0;
+}
+.sc-preview-dialog .sc-preview-head {
+  padding: 16px 22px 0;
+}
+.sc-preview-dialog .sc-preview-tabs button {
+  font-size: 14px;
+  padding-block: 12px;
+}
+.sc-preview-dialog .sc-preview-graph {
+  height: 100%;
+  min-height: 300px;
+}
+.sc-preview-dialog .sc-preview-graph:has(+ .sc-preview-sample) {
+  height: 63%;
+}
+.sc-preview-dialog .sc-lineage {
+  font-size: 14px;
+  line-height: 1.5;
+}
+.sc-lineage th:last-child {
+  width: 24%;
+}
+.sc-lineage details {
+  color: var(--color-text-2);
+  font-size: 13px;
+}
+.sc-lineage summary {
+  cursor: pointer;
+  color: var(--color-accent);
+}
+.sc-lineage details[open] summary {
+  margin-bottom: 6px;
+}
+.sc-mod-split .sc-model-select select {
+  min-height: 44px;
+  font-size: 15px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .sc-table-picker button:hover,
+  .sc-preview-tabs button:hover {
+    color: var(--color-accent);
+  }
+  .sc-source-list button:hover,
+  .sc-mapping-options label:hover,
+  .sc-policies button:hover {
+    background: var(--color-surface-2);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sc-table-picker button,
+  .sc-policies button,
+  .sc-source-list button {
+    transition: none;
+  }
+}
+.sc-mod-split .sc-model-nav {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  padding: 10px 20px;
+  gap: 20px;
+  border-bottom: 1px solid var(--color-line);
+}
+.sc-model-nav .sc-step-select {
+  display: block;
+  font: 600 14px var(--font-body);
+  padding: 8px;
+  color: var(--color-text);
+  background: var(--color-surface);
+  border: 1px solid var(--color-line-2);
+  border-radius: 6px;
+}
+.sc-model-nav progress {
+  width: min(22%, 250px);
+  height: 6px;
+  accent-color: var(--color-accent);
+}
+.sc-mod-util {
+  margin-inline-start: auto;
+}
+.sc-mod-panel details {
+  min-width: 0;
+  font-size: 14px;
+}
+.sc-mod-panel summary {
+  cursor: pointer;
+  color: var(--color-text-2);
+}
+.sc-mod-panel pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 13px;
+}
+.sc-mod-panel .sc-measure-list {
+  margin-top: 12px;
+}
+.sc-mod-panel .sc-measure-head,
+.sc-mod-work .sc-work-foot-end {
+  flex-wrap: wrap;
+}
+
+/* Classic split workspace. Source rows stay visible while editing the model. */
+.sc-mod-split .sc-context-pane > * {
+  flex: none;
+}
+.sc-mod-split .sc-mod-stepper {
+  gap: 2px;
+}
+.sc-mod-split .sc-mod-step-btn {
+  padding: 6px 10px;
+}
+.sc-mod-split .sc-mod-canvas-wrap:not(.is-collapsed) {
+  height: auto;
+}
+.sc-mod-split .sc-mod-canvas-body {
+  flex: none;
+  height: clamp(176px, calc(36vh - 92px), 320px);
+}
+.sc-mod-canvas-body:has(.grain-example) .er-canvas {
+  width: 56%;
+}
+.grain-example {
+  position: absolute;
+  inset: 0 0 0 56%;
+  display: grid;
+  align-items: center;
+  padding: 10px 20px;
+  border-left: 1px solid var(--color-line);
+  overflow: auto;
+}
+.grain-example table {
+  border-collapse: collapse;
+  width: 100%;
+  font: 13px var(--font-code);
+}
+.grain-example caption {
+  color: var(--color-text);
+  text-align: left;
+  margin-bottom: 10px;
+  font: 500 14px var(--font-body);
+}
+.grain-example :is(td, th) {
+  text-align: left;
+  padding: 7px 8px;
+  border-bottom: 1px solid var(--color-line);
+}
+.grain-example td {
+  color: var(--color-text-2);
+}
+.grain-example th {
+  background: var(--color-surface);
+}
+.grain-example button {
+  font: inherit;
+  color: var(--color-accent);
+  border: 0;
+  background: none;
+  padding: 0;
+  cursor: pointer;
+}
+.grain-example button:hover {
+  text-decoration: underline;
+}
+.grain-example [data-active="true"] {
+  background: var(--color-accent-soft);
+  color: var(--color-accent);
+}
+.grain-sku {
+  font: 14px / 1.5 var(--font-body);
+  color: var(--color-text-2);
+  cursor: pointer;
+}
+.grain-sku input {
+  margin: 0 8px 0 2px;
+  vertical-align: middle;
+}
+.grain-sku code {
+  color: var(--color-text);
+  font: 13px var(--font-code);
+}
+.sc-mod-split .sc-mod-panel {
+  max-width: none;
+  grid-template-columns: minmax(0, 1fr);
+}
+.sc-mod-split .sc-mod-title {
+  font-size: clamp(19px, 1.55vw, 24px);
+  font-weight: 500;
+  letter-spacing: -.02em;
+}
+.sc-mod-split .sc-mod-builder .sys-cw-kicker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 14px;
+}
+.sc-mod-split .sc-mod-builder .sys-cw-kicker button {
+  margin-left: auto;
+  text-transform: none;
+  letter-spacing: 0;
+}
+.sc-mod-split .sys-option {
+  padding: 10px 14px;
+}
+.sc-mod-split .sc-option-sources,
+.sc-feed-options small,
+.sc-column-options small {
+  display: block;
+  color: var(--color-muted);
+  margin-top: 3px;
+  font: 12px / 1.5 var(--font-code);
+}
+.sc-mod-split .sc-design-link {
+  align-self: start;
+}
+.sc-mod-split .sc-table-picker {
+  gap: 6px 18px;
+}
+.sc-mod-split .sc-table-picker .btn {
+  padding: 7px 12px;
+  font: 600 13px var(--font-body);
+  border: 1px solid var(--color-line-2);
+  background: var(--color-surface-2);
+  margin-bottom: 6px;
+}
+.sc-mod-split .sc-feed-options {
+  display: grid;
+  gap: 8px;
+}
+.sc-mod-split .sc-feed-options small {
+  font: 13px / 1.5 var(--font-body);
+}
+.sc-mod-split .sc-dim-card {
+  min-width: 0;
+  gap: 14px;
+}
+.sc-mod-split .sc-dim-card-head {
+  flex-wrap: wrap;
+}
+.sc-mod-split .sc-column-options label {
+  display: grid;
+  grid-template-columns: auto minmax(100px, 24%) minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  padding: 9px 4px;
+  border-bottom: 1px solid var(--color-line);
+  cursor: pointer;
+}
+.sc-mod-split .sc-column-options label:has(input:checked) code {
+  color: var(--color-accent);
+}
+.sc-mod-split .sc-column-options label span {
+  font-size: 13px;
+  color: var(--color-text-2);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.sc-mod-split input {
+  accent-color: var(--color-accent);
+}
+.sc-mod-split .sc-design-handoff {
+  background: var(--color-bg);
+  border-radius: 6px;
+  line-height: 1.45;
+}
+.sc-mod-split .sc-model-options label {
+  padding: 10px 14px;
+}
+.sc-mod-split .sc-mod-work .sc-work-foot {
+  min-height: 52px;
+}
+.sc-mod-split .sc-work-foot-end {
+  gap: 16px;
+}
+.sc-mod-split .flow-handoff {
+  padding: 0;
+}
+.sc-mod-split .flow-handoff h2 {
+  font-size: 20px;
+}
+.sc-mod-split .sc-check-banner {
+  display: block;
+}
+.sc-mod-split .sc-mod-builder .sc-text-input {
+  max-width: 380px;
+}
+.sc-mod-split .er-canvas button.er-col-name.er-inspect {
+  cursor: pointer;
+}
+.sc-mod-split .er-canvas button.er-inspect:is(:hover, .is-selected, :focus-visible) {
+  color: var(--color-accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.sc-mod-split .er-canvas li:has(.er-inspect.is-selected) {
+  background: var(--color-accent-soft);
+}
+.sc-origin {
+  border-top: 1px solid var(--color-line);
+  padding: 8px 18px;
+  font: 13px / 1.5 var(--font-body);
+  color: var(--color-muted);
+  overflow: auto;
+  max-height: 104px;
+  overflow-wrap: anywhere;
+}
+.sc-origin strong {
+  color: var(--color-accent);
+  margin-right: 9px;
+}
+.sc-origin code {
+  color: var(--color-text);
+  font: 12px var(--font-code);
+}
+.sc-origin p {
+  margin: 3px 0 0;
+  color: var(--color-text-2);
+}
+.sc-mod-split .sc-origin button {
+  float: right;
+  font-size: 18px;
+  padding: 0 5px;
+}
+.sc-mod-split .grain-options {
+  border: 0;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.grain-options legend {
+  font-size: 15px;
+  margin-bottom: 8px;
+  padding: 0;
+}
+.grain-options label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  border: 1px solid var(--color-line-2);
+  border-radius: 6px;
+  padding: 10px 13px;
+  font-size: 14px;
+  line-height: 1.4;
+}
+.grain-options input {
+  margin: 0;
+}
+.grain-options label:has(input:checked) {
+  border-color: var(--color-accent);
+  background: var(--color-accent-soft);
+}
+.grain-options label:hover {
+  color: var(--color-accent);
+}
+.grain-fields button {
+  display: grid;
+  grid-template-columns: minmax(120px, 23%) minmax(0, 1fr);
+  gap: 12px;
+  width: 100%;
+  background: transparent;
+  border: 0;
+  border-top: 1px solid var(--color-line);
+  color: var(--color-text-2);
+  text-align: start;
+  padding: 10px 6px;
+  cursor: pointer;
+  font: 13px / 1.5 var(--font-body);
+}
+.grain-fields button:hover {
+  background: var(--color-surface-2);
+}
+.grain-fields code {
+  display: block;
+  color: var(--color-text);
+  font: 13px / 1.6 var(--font-code);
+  overflow-wrap: anywhere;
+}
+.grain-fields small {
+  display: block;
+  color: var(--color-accent);
+  font: 12px var(--font-body);
+}
+.sc-mod-split .sc-metric-source {
+  font-size: 13px;
+  overflow-wrap: anywhere;
+  line-height: 1.6;
+}
+.sc-mod-split .mc-measures > .btn {
+  justify-self: start;
+}
+.sc-mod-split .mc-measures .mc-calc {
+  max-width: 720px;
 }

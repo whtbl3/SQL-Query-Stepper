@@ -310,10 +310,10 @@ export function Overview({ lang, libraryHref }: { lang: ContentLang; libraryHref
                   at: "02:37",
                   tone: "risk",
                   what: L(
-                    <>
+                    <span>
                       Airflow cho chạy lại tác vụ. Lần chạy thứ hai tính ra cùng số tiền rồi ghi
                       thêm một dòng doanh thu cho ngày 15/11.
-                    </>,
+                    </span>,
                     <>
                       Airflow retries. The second run computes the same number and <em>appends</em>{" "}
                       it again.

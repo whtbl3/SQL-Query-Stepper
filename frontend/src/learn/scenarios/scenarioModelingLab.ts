@@ -1,4 +1,5 @@
 import type { Column, Table } from "../modeling/grade";
+import { MODELING_DESIGNS } from "./scenarioModelingDesign";
 import type { BiText, SampleTable } from "./scenariosData";
 
 /* ============================================================================
@@ -190,7 +191,7 @@ function resolveIdentifier(raw: string, row: RowData, referenced: Set<string>): 
 function equalsVal(a: EvalVal, b: EvalVal): boolean {
   if (a === null || b === null) return false;
   if (typeof a === "number" && typeof b === "number") return Math.abs(a - b) < 1e-9;
-  return String(a).toLowerCase() === String(b).toLowerCase();
+  return String(a) === String(b);
 }
 
 export function evaluateMeasureFormula(expr: string, row: RowData): FormulaResult {
@@ -232,7 +233,7 @@ export function evaluateMeasureFormula(expr: string, row: RowData): FormulaResul
     while (isKeyword("OR")) {
       next();
       const right = parseAnd();
-      left = Boolean(left) || Boolean(right);
+      left = left || right ? true : left === null || right === null ? null : false;
     }
     return left;
   }
@@ -242,7 +243,12 @@ export function evaluateMeasureFormula(expr: string, row: RowData): FormulaResul
     while (isKeyword("AND")) {
       next();
       const right = parseNot();
-      left = Boolean(left) && Boolean(right);
+      left =
+        (left !== null && !left) || (right !== null && !right)
+          ? false
+          : left === null || right === null
+            ? null
+            : true;
     }
     return left;
   }
@@ -250,7 +256,8 @@ export function evaluateMeasureFormula(expr: string, row: RowData): FormulaResul
   function parseNot(): EvalVal {
     if (isKeyword("NOT")) {
       next();
-      return !parseNot();
+      const value = parseNot();
+      return value === null ? null : !value;
     }
     return parseComparison();
   }
@@ -281,12 +288,15 @@ export function evaluateMeasureFormula(expr: string, row: RowData): FormulaResul
       }
       next();
       const list: EvalVal[] = [];
-      if (peek().kind !== "rparen") {
+      if (peek().kind === "rparen")
+        throw new ParseError({
+          vi: "Danh sách IN cần ít nhất một giá trị.",
+          en: "IN requires at least one value.",
+        });
+      list.push(parseAddSub());
+      while (peek().kind === "comma") {
+        next();
         list.push(parseAddSub());
-        while (peek().kind === "comma") {
-          next();
-          list.push(parseAddSub());
-        }
       }
       if (peek().kind !== "rparen") {
         throw new ParseError({
@@ -295,8 +305,9 @@ export function evaluateMeasureFormula(expr: string, row: RowData): FormulaResul
         });
       }
       next();
-      if (left === null) return false;
+      if (left === null) return null;
       const found = list.some((item) => equalsVal(left, item));
+      if (!found && list.includes(null)) return null;
       return notIn ? !found : found;
     }
 
@@ -304,7 +315,7 @@ export function evaluateMeasureFormula(expr: string, row: RowData): FormulaResul
     if (tok.kind === "op" && ["=", "!=", "<>", "<", "<=", ">", ">="].includes(tok.value)) {
       const op = next().value;
       const right = parseAddSub();
-      if (left === null || right === null) return false;
+      if (left === null || right === null) return null;
       if (op === "=") return equalsVal(left, right);
       if (op === "!=" || op === "<>") return !equalsVal(left, right);
       const ln = asNumber(left);
@@ -411,12 +422,15 @@ export function evaluateMeasureFormula(expr: string, row: RowData): FormulaResul
         }
         next();
         const args: EvalVal[] = [];
-        if (peek().kind !== "rparen") {
+        if (peek().kind === "rparen")
+          throw new ParseError({
+            vi: "COALESCE cần ít nhất một giá trị.",
+            en: "COALESCE requires at least one value.",
+          });
+        args.push(parseOr());
+        while (peek().kind === "comma") {
+          next();
           args.push(parseOr());
-          while (peek().kind === "comma") {
-            next();
-            args.push(parseOr());
-          }
         }
         if (peek().kind !== "rparen") {
           throw new ParseError({
@@ -432,6 +446,11 @@ export function evaluateMeasureFormula(expr: string, row: RowData): FormulaResul
       }
       if (upper === "CASE") {
         next();
+        if (!isKeyword("WHEN"))
+          throw new ParseError({
+            vi: "CASE cần điều kiện WHEN.",
+            en: "CASE requires a WHEN condition.",
+          });
         let matched = false;
         let result: EvalVal = null;
         while (isKeyword("WHEN")) {
@@ -514,7 +533,9 @@ export function evaluateMeasureFormula(expr: string, row: RowData): FormulaResul
  * ============================================================================ */
 
 export type HistoryPolicy = "scd1" | "scd2" | "static";
-export type MeasureAdditivity = "additive" | "semi_additive";
+export type MeasureAdditivity = "additive" | "semi_additive" | "non_additive";
+export type FactPlacement = "separate" | "mixed" | "exclude";
+export type MissingPolicy = "unknown" | "null" | "drop";
 
 export interface ModelDimensionDraft {
   id: string;
@@ -522,6 +543,8 @@ export interface ModelDimensionDraft {
   feedId: string;
   history: HistoryPolicy;
   useSurrogateKey: boolean;
+  selectedColumns?: string[];
+  lookup?: "key" | "as-of" | null;
   /** True when the learner wires two role-playing FKs (e.g. pickup + dropoff) */
   dualFk?: boolean;
 }
@@ -537,8 +560,12 @@ export interface ModelMeasureDraft {
 
 export interface ScenarioModelDraft {
   processPick: number | null;
+  factPlacement?: FactPlacement;
+  missingPolicy?: MissingPolicy;
   factName: string;
   grainCols: string[];
+  /** Keep a copy of the product SKU on the ShopFlow line fact, independently of the product FK. */
+  includeProductSku?: boolean;
   dedupeRetries: boolean;
   dimensions: ModelDimensionDraft[];
   measures: ModelMeasureDraft[];
@@ -583,7 +610,18 @@ export interface DimensionCheckResult {
 }
 
 export interface ModelCheckItem {
-  id: "grain" | "keys" | "joins" | "formulas" | "history" | "answers";
+  id:
+    | "grain"
+    | "keys"
+    | "joins"
+    | "formulas"
+    | "history"
+    | "answers"
+    | "process"
+    | "fact-tables"
+    | "mapping"
+    | "lookups"
+    | "missing";
   label: BiText;
   ok: boolean;
   detail: BiText;
@@ -659,10 +697,31 @@ function buildCanvasTables(spec: ScenarioModelingLabSpec, draft: ScenarioModelDr
     if (!factCols.some((c) => c.name === colName)) {
       factCols.push({
         name: colName,
-        type: colName.endsWith("_ts") ? "TIMESTAMP" : "BIGINT",
+        type: colName.endsWith("_ts")
+          ? "TIMESTAMP"
+          : ["anonymous_id", "page_url", "product_sku"].includes(colName)
+            ? "STRING"
+            : "BIGINT",
         pk: true,
       });
     }
+  }
+
+  // Preserve the order identifier for shipping reconciliation without changing item grain.
+  if (
+    spec.scenarioId === "ecommerce-platform" &&
+    draft.factPlacement === "separate" &&
+    !factCols.some((col) => col.name === "order_id")
+  ) {
+    factCols.push({ name: "order_id", type: "BIGINT" });
+  }
+
+  if (
+    spec.scenarioId === "ecommerce-platform" &&
+    draft.includeProductSku &&
+    !factCols.some((col) => col.name === "product_sku")
+  ) {
+    factCols.push({ name: "product_sku", type: "STRING" });
   }
 
   // Dimensions + FKs back from Fact
@@ -676,7 +735,9 @@ function buildCanvasTables(spec: ScenarioModelingLabSpec, draft: ScenarioModelDr
     }
     seenNames.add(dimName.toLowerCase());
 
-    const baseCols: Column[] = feed.columns.map((c) => ({ ...c }));
+    const baseCols = feed.columns.filter(
+      (c) => c.pk || dim.selectedColumns === undefined || dim.selectedColumns.includes(c.name),
+    );
     const pkColName = dim.useSurrogateKey
       ? `${dimName.replace(/^dim_/, "").replace(/s$/, "")}_sk`
       : (baseCols.find((c) => c.pk)?.name ?? `${dimName}_id`);
@@ -691,10 +752,10 @@ function buildCanvasTables(spec: ScenarioModelingLabSpec, draft: ScenarioModelDr
 
     if (dim.history === "scd2") {
       if (!finalDimCols.some((c) => c.name === "valid_from")) {
-        finalDimCols.push({ name: "valid_from", type: "DATE" });
+        finalDimCols.push({ name: "valid_from", type: "TIMESTAMP" });
       }
       if (!finalDimCols.some((c) => c.name === "valid_to")) {
-        finalDimCols.push({ name: "valid_to", type: "DATE" });
+        finalDimCols.push({ name: "valid_to", type: "TIMESTAMP" });
       }
       if (!finalDimCols.some((c) => c.name === "is_current")) {
         finalDimCols.push({ name: "is_current", type: "BOOLEAN" });
@@ -703,38 +764,96 @@ function buildCanvasTables(spec: ScenarioModelingLabSpec, draft: ScenarioModelDr
 
     tables.push({ name: dimName, columns: finalDimCols });
 
-    const fkName = dim.useSurrogateKey ? pkColName : feed.fkName;
-    if (!factCols.some((c) => c.name === fkName)) {
-      factCols.push({ name: fkName, type: "BIGINT", ref: `${dimName}.${pkColName}` });
-    }
-    if (feed.secondaryFkName && (dim.dualFk || feed.roleKey === "locations")) {
-      const fk2 = dim.useSurrogateKey ? `dropoff_${pkColName}` : feed.secondaryFkName;
-      if (!factCols.some((c) => c.name === fk2)) {
-        factCols.push({ name: fk2, type: "BIGINT", ref: `${dimName}.${pkColName}` });
-      }
+    if (dim.lookup === null) continue;
+    const fkType = finalDimCols.find((c) => c.pk)?.type ?? "BIGINT";
+    const dk = `${dimName}.${pkColName}`;
+    const fkName = dim.useSurrogateKey
+      ? feed.secondaryFkName
+        ? `pickup_${pkColName}`
+        : pkColName
+      : feed.fkName;
+    addReference(fkName, fkType, dk);
+    if (feed.secondaryFkName && dim.dualFk !== false) {
+      addReference(dim.useSurrogateKey ? `dropoff_${pkColName}` : feed.secondaryFkName, fkType, dk);
     }
   }
 
-  // Fact measures
+  // Preview only columns that the learner has mapped to a row-level expression.
   for (const m of draft.measures) {
     const colName = cleanTableName(m.name, "measure");
-    if (!factCols.some((c) => c.name === colName)) {
+    if (m.formula.trim() && !factCols.some((c) => c.name === colName)) {
       factCols.push({ name: colName, type: "DECIMAL" });
     }
   }
 
-  return [{ name: factName, columns: factCols }, ...tables];
+  const other = MODELING_DESIGNS[spec.scenarioId].otherFact;
+  if (draft.factPlacement === "mixed" && !factCols.some((c) => c.name === other.measure)) {
+    factCols.push({ name: other.measure, type: other.type });
+  }
+  const result = [{ name: factName, columns: factCols }, ...tables];
+  if (draft.factPlacement === "separate") {
+    // These source identifiers carry context across grains. They aren't FKs to the
+    // main fact: conversions and feedback can arrive before their event or trip.
+    const context: Column[] =
+      spec.scenarioId === "clickstream-analytics"
+        ? [
+            { name: "trigger_event_id", type: "BIGINT" },
+            { name: "conversion_type", type: "STRING" },
+          ]
+        : spec.scenarioId === "ride-hailing"
+          ? [
+              { name: "trip_id", type: "BIGINT" },
+              { name: "author_role", type: "STRING" },
+            ]
+          : [];
+    result.push({
+      name: other.name,
+      columns: [
+        { name: other.key, type: "BIGINT", pk: true },
+        ...context,
+        { name: other.measure, type: other.type },
+      ],
+    });
+  }
+  return result;
+
+  function addReference(name: string, type: string, ref: string) {
+    const existing = factCols.find((c) => c.name === name);
+    if (existing && !existing.ref) {
+      existing.ref = ref;
+      existing.type = type;
+      existing.notNull = draft.missingPolicy === "unknown";
+    } else if (!existing) {
+      factCols.push({ name, type, ref, notNull: draft.missingPolicy === "unknown" });
+    }
+  }
 }
 
 function sameSet(a: string[], b: string[]): boolean {
   if (a.length !== b.length) return false;
   const setB = new Set(b);
-  return a.every((x) => setB.has(x));
+  return new Set(a).size === a.length && a.every((x) => setB.has(x));
 }
 
 function isSuperset(selected: string[], minimal: string[]): boolean {
   const setSel = new Set(selected);
   return minimal.every((m) => setSel.has(m)) && selected.length > minimal.length;
+}
+
+function validateAggregation(
+  measure: ModelMeasureDraft,
+  expected: MeasureAdditivity,
+): BiText | null {
+  if (measure.additivity === expected) return null;
+  return expected === "additive"
+    ? {
+        vi: `Có thể cộng các giá trị của \`${measure.name}\` trên mọi dòng. Chọn Additive (SUM).`,
+        en: `Values of \`${measure.name}\` can be summed across rows. Choose Additive (SUM).`,
+      }
+    : {
+        vi: `Điểm \`${measure.name}\` cần tính trung bình trên các lượt khách đã chấm. Chọn Non-additive.`,
+        en: `Average \`${measure.name}\` over rated trips only. Choose Non-additive.`,
+      };
 }
 
 function round2(n: number): number {
@@ -748,6 +867,7 @@ function round2(n: number): number {
 interface ShopFlowJoinedRow extends RowData {
   "oltp_order_items.order_item_id": number;
   "oltp_order_items.order_id": number;
+  "oltp_order_items.line_no": number;
   "oltp_order_items.product_id": number;
   "oltp_order_items.quantity": number;
   "oltp_order_items.unit_price": number;
@@ -756,6 +876,7 @@ interface ShopFlowJoinedRow extends RowData {
   "oltp_orders.order_ts": string;
   "oltp_orders.status": string;
   "oltp_orders.shipping_fee": number;
+  "master_products.product_sku": string;
   "master_products.product_name": string;
   "master_products.category": string;
   "master_products.list_price": number;
@@ -768,6 +889,7 @@ const SHOPFLOW_T1: ShopFlowJoinedRow[] = [
   {
     "oltp_order_items.order_item_id": 501,
     "oltp_order_items.order_id": 1001,
+    "oltp_order_items.line_no": 1,
     "oltp_order_items.product_id": 10,
     "oltp_order_items.quantity": 2,
     "oltp_order_items.unit_price": 35,
@@ -776,6 +898,7 @@ const SHOPFLOW_T1: ShopFlowJoinedRow[] = [
     "oltp_orders.order_ts": "2025-01-10 09:15:00",
     "oltp_orders.status": "completed",
     "oltp_orders.shipping_fee": 20,
+    "master_products.product_sku": "MOUSE-10",
     "master_products.product_name": "Wireless Mouse",
     "master_products.category": "Electronics",
     "master_products.list_price": 35,
@@ -786,6 +909,7 @@ const SHOPFLOW_T1: ShopFlowJoinedRow[] = [
   {
     "oltp_order_items.order_item_id": 502,
     "oltp_order_items.order_id": 1001,
+    "oltp_order_items.line_no": 2,
     "oltp_order_items.product_id": 11,
     "oltp_order_items.quantity": 1,
     "oltp_order_items.unit_price": 90,
@@ -794,6 +918,7 @@ const SHOPFLOW_T1: ShopFlowJoinedRow[] = [
     "oltp_orders.order_ts": "2025-01-10 09:15:00",
     "oltp_orders.status": "completed",
     "oltp_orders.shipping_fee": 20,
+    "master_products.product_sku": "KEYBOARD-11",
     "master_products.product_name": "Mechanical Keyboard",
     "master_products.category": "Electronics",
     "master_products.list_price": 90,
@@ -804,6 +929,7 @@ const SHOPFLOW_T1: ShopFlowJoinedRow[] = [
   {
     "oltp_order_items.order_item_id": 503,
     "oltp_order_items.order_id": 1003,
+    "oltp_order_items.line_no": 1,
     "oltp_order_items.product_id": 12,
     "oltp_order_items.quantity": 3,
     "oltp_order_items.unit_price": 40,
@@ -812,6 +938,7 @@ const SHOPFLOW_T1: ShopFlowJoinedRow[] = [
     "oltp_orders.order_ts": "2025-01-18 14:20:00",
     "oltp_orders.status": "completed",
     "oltp_orders.shipping_fee": 15,
+    "master_products.product_sku": "MAT-12",
     "master_products.product_name": "Standing Desk Mat",
     "master_products.category": "Office",
     "master_products.list_price": 40,
@@ -822,6 +949,7 @@ const SHOPFLOW_T1: ShopFlowJoinedRow[] = [
   {
     "oltp_order_items.order_item_id": 504,
     "oltp_order_items.order_id": 1004,
+    "oltp_order_items.line_no": 1,
     "oltp_order_items.product_id": 11,
     "oltp_order_items.quantity": 1,
     "oltp_order_items.unit_price": 90,
@@ -830,6 +958,7 @@ const SHOPFLOW_T1: ShopFlowJoinedRow[] = [
     "oltp_orders.order_ts": "2025-01-18 15:00:00",
     "oltp_orders.status": "refunded",
     "oltp_orders.shipping_fee": 15,
+    "master_products.product_sku": "KEYBOARD-11",
     "master_products.product_name": "Mechanical Keyboard",
     "master_products.category": "Electronics",
     "master_products.list_price": 90,
@@ -840,6 +969,7 @@ const SHOPFLOW_T1: ShopFlowJoinedRow[] = [
   {
     "oltp_order_items.order_item_id": 505,
     "oltp_order_items.order_id": 1005,
+    "oltp_order_items.line_no": 1,
     "oltp_order_items.product_id": 10,
     "oltp_order_items.quantity": 4,
     "oltp_order_items.unit_price": 35,
@@ -848,6 +978,7 @@ const SHOPFLOW_T1: ShopFlowJoinedRow[] = [
     "oltp_orders.order_ts": "2025-02-05 11:05:00",
     "oltp_orders.status": "completed",
     "oltp_orders.shipping_fee": 25,
+    "master_products.product_sku": "MOUSE-10",
     "master_products.product_name": "Wireless Mouse",
     "master_products.category": "Electronics",
     "master_products.list_price": 35,
@@ -858,6 +989,7 @@ const SHOPFLOW_T1: ShopFlowJoinedRow[] = [
   {
     "oltp_order_items.order_item_id": 506,
     "oltp_order_items.order_id": 1006,
+    "oltp_order_items.line_no": 1,
     "oltp_order_items.product_id": 13,
     "oltp_order_items.quantity": 2,
     "oltp_order_items.unit_price": 15,
@@ -866,6 +998,7 @@ const SHOPFLOW_T1: ShopFlowJoinedRow[] = [
     "oltp_orders.order_ts": "2025-02-05 16:40:00",
     "oltp_orders.status": "cancelled",
     "oltp_orders.shipping_fee": 0,
+    "master_products.product_sku": "MUG-13",
     "master_products.product_name": "Ceramic Mug",
     "master_products.category": "Home",
     "master_products.list_price": 15,
@@ -896,8 +1029,8 @@ const SHOPFLOW_LAB: ScenarioModelingLabSpec = {
   scenarioId: "ecommerce-platform",
   processStep: {
     prompt: {
-      vi: "4 câu hỏi phân tích của ban giám đốc ShopFlow đều đo lường quy trình nghiệp vụ (Business Process) nào?",
-      en: "Which core business process do ShopFlow's analytical questions measure?",
+      vi: "ShopFlow cần đo hoạt động nào để tính doanh thu theo sản phẩm và khách hàng?",
+      en: "Which activity drives ShopFlow’s revenue by product and customer?",
     },
     options: [
       {
@@ -908,8 +1041,8 @@ const SHOPFLOW_LAB: ScenarioModelingLabSpec = {
         shortTag: { vi: "Ordering / Sales", en: "Ordering / Sales" },
         valid: true,
         why: {
-          vi: "Chuẩn xác: doanh thu theo danh mục, sản lượng SKU và khách VIP đều bắt nguồn trực tiếp từ giao dịch mua hàng.",
-          en: "Correct: category revenue, SKU units, and VIP customer totals all originate from ordering lines.",
+          vi: "Mỗi dòng trong `oltp_order_items` ghi số lượng và đơn giá. Tra trạng thái đơn từ `oltp_orders`, danh mục từ `master_products` và thành phố từ `master_customers`.",
+          en: "Each `oltp_order_items` row records quantity and selling price. Look up order status in `oltp_orders`, category in `master_products` and city in `master_customers`.",
         },
       },
       {
@@ -958,7 +1091,19 @@ const SHOPFLOW_LAB: ScenarioModelingLabSpec = {
         id: "oltp_order_items.order_item_id",
         label: "oltp_order_items.order_item_id",
         table: "oltp_order_items",
-        note: { vi: "Mã dòng hàng trong đơn", en: "Line-item PK" },
+        note: { vi: "Mã duy nhất của dòng hàng trên mọi đơn", en: "Globally unique line-item ID" },
+      },
+      {
+        id: "oltp_order_items.order_id",
+        label: "oltp_order_items.order_id",
+        table: "oltp_order_items",
+        note: { vi: "Mã đơn chứa dòng hàng", en: "Order containing this line" },
+      },
+      {
+        id: "oltp_order_items.line_no",
+        label: "oltp_order_items.line_no",
+        table: "oltp_order_items",
+        note: { vi: "Số dòng, duy nhất trong từng đơn", en: "Line number, unique within an order" },
       },
       {
         id: "oltp_orders.order_id",
@@ -1003,10 +1148,9 @@ const SHOPFLOW_LAB: ScenarioModelingLabSpec = {
           },
         };
       }
-      if (
-        sameSet(selectedCols, ["oltp_order_items.order_item_id"]) ||
-        sameSet(selectedCols, ["oltp_orders.order_id", "oltp_order_items.product_id"])
-      ) {
+      const lineId = ["oltp_order_items.order_item_id"];
+      const lineWithinOrder = ["oltp_order_items.order_id", "oltp_order_items.line_no"];
+      if (sameSet(selectedCols, lineId) || sameSet(selectedCols, lineWithinOrder)) {
         return {
           ok: true,
           status: "exact",
@@ -1022,10 +1166,7 @@ const SHOPFLOW_LAB: ScenarioModelingLabSpec = {
           },
         };
       }
-      if (
-        isSuperset(selectedCols, ["oltp_order_items.order_item_id"]) ||
-        isSuperset(selectedCols, ["oltp_orders.order_id", "oltp_order_items.product_id"])
-      ) {
+      if (isSuperset(selectedCols, lineId) || isSuperset(selectedCols, lineWithinOrder)) {
         return {
           ok: false,
           status: "redundant",
@@ -1036,8 +1177,8 @@ const SHOPFLOW_LAB: ScenarioModelingLabSpec = {
             en: `Grain includes redundant columns (${selectedCols.join(" + ")}).`,
           },
           message: {
-            vi: "Cột `order_item_id` đã xác định duy nhất 1 dòng hàng rồi — bỏ bớt các cột phụ như `customer_id`/`order_ts` để khóa Grain tối giản nhất.",
-            en: "`order_item_id` already uniquely identifies each order line — remove redundant descriptive columns to keep the minimal grain key.",
+            vi: "Chọn riêng `order_item_id` hoặc cặp `order_id` và `line_no`. Mỗi cách đều đủ để xác định một dòng hàng.",
+            en: "Use either `order_item_id` alone or the pair `order_id` and `line_no`. Each identifies a line without extra columns.",
           },
         };
       }
@@ -1054,42 +1195,54 @@ const SHOPFLOW_LAB: ScenarioModelingLabSpec = {
         .flat()
         .slice(0, 6);
 
+      const sampleOnly = groups.size === SHOPFLOW_T1.length;
       return {
         ok: false,
         status: "coarse",
         rowCount: groups.size,
-        expectedCount: 6,
+        expectedCount: SHOPFLOW_T1.length,
         grainSentence: {
-          vi: `1 dòng theo \`${selectedCols.join(" + ")}\` gộp 6 dòng hàng thành ${groups.size} dòng.`,
-          en: `Grouping by \`${selectedCols.join(" + ")}\` collapses 6 order lines into ${groups.size} rows.`,
+          vi: `Có ${groups.size} giá trị khác nhau cho \`${selectedCols.join(" + ")}\` trong 6 dòng mẫu.`,
+          en: `The 6 sample lines contain ${groups.size} distinct values for \`${selectedCols.join(" + ")}\`.`,
         },
-        message: {
-          vi: `✕ Grain quá thô: chỉ còn ${groups.size}/6 dòng! Đơn \`order_id = 1001\` gồm cả Mouse (10) lẫn Keyboard (11) bị gộp mất chi tiết sản phẩm.`,
-          en: `✕ Grain too coarse: collapses 6 lines into ${groups.size} rows! Order \`1001\` holds both Mouse (10) and Keyboard (11), losing line-level slicing.`,
-        },
-        sampleTable: {
-          name: "colliding_rows",
-          role: {
-            vi: "Các dòng bị gộp trùng khi dùng Grain vừa chọn",
-            en: "Rows that collide under the selected grain",
-          },
-          columns: [
-            "order_item_id",
-            "order_id",
-            "product_id",
-            "category",
-            "quantity",
-            "unit_price",
-          ],
-          rows: collidingRows.map((r) => [
-            r["oltp_order_items.order_item_id"],
-            r["oltp_order_items.order_id"],
-            r["oltp_order_items.product_id"],
-            r["master_products.category"],
-            r["oltp_order_items.quantity"],
-            r["oltp_order_items.unit_price"],
-          ]),
-        },
+        message: sampleOnly
+          ? {
+              vi: "Các giá trị chỉ tình cờ khác nhau trong mẫu. Một đơn có thể có hai dòng cùng SKU. Hãy dùng mã dòng hàng hoặc số dòng trong đơn.",
+              en: "These values happen to be unique in this sample. One order can have two lines for the same SKU. Use the line ID or the line number within the order.",
+            }
+          : {
+              vi: `Chỉ còn ${groups.size}/6 dòng. Đối chiếu \`order_id\` và \`line_no\` của các dòng bị gộp bên dưới.`,
+              en: `Only ${groups.size}/6 lines remain. Compare \`order_id\` and \`line_no\` in the colliding rows below.`,
+            },
+        sampleTable: sampleOnly
+          ? undefined
+          : {
+              name: "colliding_rows",
+              role: {
+                vi: "Các dòng bị gộp trùng khi dùng Grain vừa chọn",
+                en: "Rows that collide under the selected grain",
+              },
+              columns: [
+                "order_item_id",
+                "order_id",
+                "line_no",
+                "product_sku",
+                "product_id",
+                "category",
+                "quantity",
+                "unit_price",
+              ],
+              rows: collidingRows.map((r) => [
+                r["oltp_order_items.order_item_id"],
+                r["oltp_order_items.order_id"],
+                r["oltp_order_items.line_no"],
+                r["master_products.product_sku"],
+                r["oltp_order_items.product_id"],
+                r["master_products.category"],
+                r["oltp_order_items.quantity"],
+                r["oltp_order_items.unit_price"],
+              ]),
+            },
       };
     },
   },
@@ -1110,6 +1263,7 @@ const SHOPFLOW_LAB: ScenarioModelingLabSpec = {
         },
         columns: [
           { name: "product_id", type: "BIGINT", pk: true },
+          { name: "product_sku", type: "STRING" },
           { name: "product_name", type: "STRING" },
           { name: "category", type: "STRING" },
           { name: "list_price", type: "DECIMAL" },
@@ -1195,7 +1349,7 @@ const SHOPFLOW_LAB: ScenarioModelingLabSpec = {
             };
           }
         }
-        if (feed.requiresHistory === "scd2" && d.history === "scd2" && !d.useSurrogateKey) {
+        if ((feed.requiresHistory === "scd2" || d.history === "scd2") && !d.useSurrogateKey) {
           keysOk = false;
           issues.push({
             vi: `\`${d.name || feed.defaultName}\` bật SCD2 nhưng chưa bật Surrogate Key (\`_sk\`) — không lưu được 2 phiên bản cho cùng 1 natural key \`${feed.fkName}\`.`,
@@ -1239,7 +1393,7 @@ const SHOPFLOW_LAB: ScenarioModelingLabSpec = {
     requiredMeasures: [
       {
         id: "units",
-        label: { vi: "Số lượng bán (`units_sold`)", en: "Units sold (`units_sold`)" },
+        label: { vi: "Số lượng đặt (`units_sold`)", en: "Units ordered (`units_sold`)" },
         hint: {
           vi: "Lấy trực tiếp số lượng dòng hàng từ `oltp_order_items` (cộng được theo mọi chiều).",
           en: "Line-level quantity from `oltp_order_items` (additive across all dimensions).",
@@ -1340,10 +1494,11 @@ const SHOPFLOW_LAB: ScenarioModelingLabSpec = {
         const matchesRevT1 = SHOPFLOW_EXPECTED_NET_REV.every((exp, i) => t1Vals[i] === exp);
         const matchesRevT2 = SHOPFLOW_EXPECTED_NET_REV.every((exp, i) => t2Vals[i] === exp);
 
-        if (matchesUnits) {
-          hasUnits = true;
-        } else if (matchesRevT1 && matchesRevT2) {
-          hasNetRev = true;
+        if (matchesUnits || (matchesRevT1 && matchesRevT2)) {
+          formulaErr = validateAggregation(m, "additive");
+          if (formulaErr) break;
+          if (matchesUnits) hasUnits = true;
+          else hasNetRev = true;
         } else if (matchesRevT1 && !matchesRevT2) {
           formulaErr = {
             vi: `✕ Lỗi Time-2 ở \`${m.name}\`: công thức đang tham chiếu \`master_products.list_price\`! Khi bàn phím đổi giá \`90 → 110\` ngày 15/02, doanh thu tháng 01 bị nhảy sai từ \`160 → 180\`.`,
@@ -1430,8 +1585,8 @@ const SHOPFLOW_LAB: ScenarioModelingLabSpec = {
           ok: dims.joinsOk,
           detail: dims.joinsOk
             ? {
-                vi: "Mọi dòng Fact nối 1:1 tới đủ 3 bảng Dim.",
-                en: "Every fact row matches 1:1 across all 3 dimensions.",
+                vi: "Mỗi dòng fact tra đúng một dòng trong từng dimension (N:1).",
+                en: "Each fact row matches one row in each dimension (N:1).",
               }
             : {
                 vi: "Thiếu bảng Dim cần thiết để nối câu hỏi nghiệp vụ.",
@@ -1580,6 +1735,8 @@ const SHOPFLOW_LAB: ScenarioModelingLabSpec = {
   },
   sampleSolution: {
     processPick: 0,
+    factPlacement: "separate",
+    missingPolicy: "unknown",
     factName: "fact_order_items",
     grainCols: ["oltp_order_items.order_item_id"],
     dedupeRetries: false,
@@ -1970,7 +2127,7 @@ const CLICKSTREAM_LAB: ScenarioModelingLabSpec = {
             rows: [["/pricing/team", "2025-03-01", "pricing", "enterprise (CORRUPTED)"]],
           };
         }
-        if (feed.requiresHistory === "scd2" && d.history === "scd2" && !d.useSurrogateKey) {
+        if ((feed.requiresHistory === "scd2" || d.history === "scd2") && !d.useSurrogateKey) {
           keysOk = false;
           issues.push({
             vi: `\`${d.name || feed.defaultName}\` dùng SCD2 cần bật Surrogate Key (\`_sk\`).`,
@@ -2012,8 +2169,8 @@ const CLICKSTREAM_LAB: ScenarioModelingLabSpec = {
       {
         id: "pricing_flag",
         label: {
-          vi: "Cờ xem trang pricing (`is_pricing_view`)",
-          en: "Pricing view indicator (`is_pricing_view`)",
+          vi: "Sự kiện trong nhóm trang pricing (`is_pricing_view`)",
+          en: "Pricing event indicator (`is_pricing_view`)",
         },
         hint: {
           vi: "Trả về `1` khi `app_page_catalog.category = 'pricing'`, ngược lại `0`.",
@@ -2068,9 +2225,13 @@ const CLICKSTREAM_LAB: ScenarioModelingLabSpec = {
           vals.push(res.value);
         }
         if (formulaErr) break;
-        if (CLICK_EXP_PRICING.every((exp, i) => vals[i] === exp)) hasPricing = true;
-        else if (CLICK_EXP_REV.every((exp, i) => vals[i] === exp)) hasRev = true;
-        else if (vals.some((v) => v === null) && m.formula.toLowerCase().includes("amount")) {
+        const pricing = CLICK_EXP_PRICING.every((exp, i) => vals[i] === exp);
+        if (pricing || CLICK_EXP_REV.every((exp, i) => vals[i] === exp)) {
+          formulaErr = validateAggregation(m, "additive");
+          if (formulaErr) break;
+          if (pricing) hasPricing = true;
+          else hasRev = true;
+        } else if (vals.some((v) => v === null) && m.formula.toLowerCase().includes("amount")) {
           formulaErr = {
             vi: `✕ Công thức \`${m.name}\` trả về \`NULL\` cho các dòng chưa mua hàng — bọc thêm \`COALESCE(..., 0)\` hoặc \`ELSE 0 END\`!`,
             en: `✕ Formula \`${m.name}\` yields \`NULL\` on non-converting events — wrap with \`COALESCE(..., 0)\` or \`ELSE 0 END\`!`,
@@ -2169,8 +2330,8 @@ const CLICKSTREAM_LAB: ScenarioModelingLabSpec = {
       const answerPreviews: AnswerPreviewItem[] = [
         {
           question: {
-            vi: "Q1 · Đếm lượt xem `/pricing` sau khi khử trùng",
-            en: "Q1 · Deduplicated `/pricing` views",
+            vi: "Q1 · Đếm sự kiện thuộc nhóm trang `pricing` sau khi khử trùng",
+            en: "Q1 · Deduplicated events in the `pricing` category",
           },
           ok: passed,
           table: {
@@ -2179,7 +2340,7 @@ const CLICKSTREAM_LAB: ScenarioModelingLabSpec = {
               vi: "4 sự kiện duy nhất (đã loại retry 101)",
               en: "4 unique events (retry 101 removed)",
             },
-            columns: ["anonymous_id", "total_events", "pricing_views"],
+            columns: ["anonymous_id", "total_events", "pricing_events"],
             rows: [
               ["anon_a", 3, 2],
               ["anon_b", 1, 1],
@@ -2224,6 +2385,8 @@ const CLICKSTREAM_LAB: ScenarioModelingLabSpec = {
   },
   sampleSolution: {
     processPick: 0,
+    factPlacement: "separate",
+    missingPolicy: "unknown",
     factName: "fact_click_events",
     grainCols: ["raw_clickstream_events.event_id"],
     dedupeRetries: true,
@@ -2619,7 +2782,7 @@ const VELORIDE_LAB: ScenarioModelingLabSpec = {
             rows: [[104, "Nam", "Bike", "Sedan (CORRUPTED)"]],
           };
         }
-        if (feed.requiresHistory === "scd2" && d.history === "scd2" && !d.useSurrogateKey) {
+        if ((feed.requiresHistory === "scd2" || d.history === "scd2") && !d.useSurrogateKey) {
           keysOk = false;
           issues.push({
             vi: `\`${d.name || feed.defaultName}\` bật SCD2 cần Surrogate Key (\`_sk\`).`,
@@ -2731,10 +2894,16 @@ const VELORIDE_LAB: ScenarioModelingLabSpec = {
           vals.push(res.value);
         }
         if (formulaErr) break;
-        if (VELO_EXP_COMPLETED.every((exp, i) => vals[i] === exp)) hasFlag = true;
-        else if (VELO_EXP_FARE.every((exp, i) => vals[i] === exp)) hasFare = true;
-        else if (VELO_EXP_RIDER_SCORE.every((exp, i) => vals[i] === exp)) hasRating = true;
-        else if (vals[3] === 0 && vals[0] === 5 && vals[1] === 4) {
+        const flag = VELO_EXP_COMPLETED.every((exp, i) => vals[i] === exp);
+        const fare = VELO_EXP_FARE.every((exp, i) => vals[i] === exp);
+        const rating = VELO_EXP_RIDER_SCORE.every((exp, i) => vals[i] === exp);
+        if (flag || fare || rating) {
+          formulaErr = validateAggregation(m, rating ? "non_additive" : "additive");
+          if (formulaErr) break;
+          if (flag) hasFlag = true;
+          if (fare) hasFare = true;
+          if (rating) hasRating = true;
+        } else if (vals[3] === 0 && vals[0] === 5 && vals[1] === 4) {
           formulaErr = {
             vi: `✕ Bẫy \`ELSE 0\` ở \`${m.name}\`: biến chuyến chưa có đánh giá từ khách (\`Nam\`, chuyến 104) thành **0 sao**, kéo tụt điểm trung bình oan! Hãy đổi thành \`ELSE NULL END\`.`,
             en: `✕ \`ELSE 0\` trap in \`${m.name}\`: turns unrated trip \`104\` (\`Nam\`) into a **0-star review**! Use \`ELSE NULL END\`.`,
@@ -2892,6 +3061,8 @@ const VELORIDE_LAB: ScenarioModelingLabSpec = {
   },
   sampleSolution: {
     processPick: 0,
+    factPlacement: "separate",
+    missingPolicy: "unknown",
     factName: "fact_trips",
     grainCols: ["oltp_trip_bookings.trip_id"],
     dedupeRetries: false,
@@ -2940,7 +3111,7 @@ const VELORIDE_LAB: ScenarioModelingLabSpec = {
         name: "rider_rating",
         formula:
           "CASE WHEN oltp_trip_feedback.author_role = 'rider' THEN oltp_trip_feedback.score ELSE NULL END",
-        additivity: "semi_additive",
+        additivity: "non_additive",
         purpose: "rating",
       },
     ],
@@ -2977,4 +3148,247 @@ export function previewCanvasTables(
   draft: ScenarioModelDraft,
 ): Table[] {
   return buildCanvasTables(spec, draft);
+}
+
+const REPORT_COLUMNS: Record<string, string[]> = {
+  "sf-products": ["category", "product_name"],
+  "sf-customers": ["city", "name"],
+  "sf-dates": ["year_month", "quarter"],
+  "cw-pages": ["url", "category"],
+  "cw-users": ["user_id"],
+  "vr-drivers": ["name", "vehicle_type"],
+  "vr-riders": ["name"],
+  "vr-locations": ["city", "zone_name"],
+};
+
+function uniqueNames(names: string[]) {
+  return (
+    names.every((name) => VALID_IDENT.test(name.trim())) &&
+    new Set(names.map((name) => name.trim().toLowerCase())).size === names.length
+  );
+}
+
+export function evaluateScenarioModel(
+  spec: ScenarioModelingLabSpec,
+  draft: ScenarioModelDraft,
+): FullModelCheckResult {
+  const report = spec.factsStep.evaluateModel(draft);
+  const { otherFact } = MODELING_DESIGNS[spec.scenarioId];
+  const { dimensions, measures } = draft;
+  const roles = spec.dimensionStep.feeds.filter((feed) =>
+    spec.dimensionStep.requiredRoleKeys.includes(feed.roleKey),
+  );
+  const complete =
+    dimensions.length === roles.length &&
+    roles.every((feed) => dimensions.some((dim) => dim.feedId === feed.id));
+  const tableNames = [draft.factName, ...dimensions.map((d) => d.name)];
+  if (draft.factPlacement === "separate") tableNames.push(otherFact.name);
+  const validTableNames = uniqueNames(tableNames);
+  const missingColumns: string[] = [];
+  const missingLookups: string[] = [];
+  const missingKeys: string[] = [];
+  const missingHistory: string[] = [];
+  for (const feed of roles) {
+    const dim = dimensions.find((d) => d.feedId === feed.id);
+    if (!dim) {
+      missingColumns.push(feed.defaultName);
+      continue;
+    }
+    // Legacy drafts with no column list or lookup mode included all attributes
+    // and inferred the join from history. New drafts start with [] and null.
+    for (const column of REPORT_COLUMNS[dim.feedId] ?? []) {
+      if (dim.selectedColumns && !dim.selectedColumns.includes(column))
+        missingColumns.push(`${dim.name}.${column}`);
+    }
+    const needsHistory = feed.requiresHistory === "scd2";
+    const versioned = needsHistory || dim.history === "scd2";
+    if (versioned && !dim.useSurrogateKey) missingKeys.push(dim.name);
+    if (needsHistory && dim.history !== "scd2") missingHistory.push(dim.name);
+    const lookup =
+      dim.lookup === undefined ? (dim.history === "scd2" ? "as-of" : "key") : dim.lookup;
+    if (
+      lookup !== (versioned ? "as-of" : "key") ||
+      (feed.secondaryFkName && dim.dualFk === false)
+    ) {
+      missingLookups.push(dim.name);
+    }
+  }
+  const mappingOk = complete && validTableNames && !missingColumns.length;
+  const connected = complete && !missingLookups.length;
+  // A measure with the name of an existing key would silently disappear in the DDL.
+  const reserved = report.canvasTables[0].columns
+    .filter((col) => col.pk || col.ref)
+    .map((col) => col.name);
+  if (
+    draft.factPlacement === "separate" &&
+    spec.scenarioId === "ecommerce-platform" &&
+    !reserved.includes("order_id")
+  ) {
+    reserved.push("order_id");
+  }
+  if (
+    spec.scenarioId === "ecommerce-platform" &&
+    draft.includeProductSku &&
+    !reserved.includes("product_sku")
+  ) {
+    reserved.push("product_sku");
+  }
+  const validMeasureNames = uniqueNames([...reserved, ...measures.map((m) => m.name)]);
+  const named = (names: string[]) => names.map((name) => `\`${name}\``).join(", ");
+  const designChecks: ModelCheckItem[] = [
+    {
+      id: "process",
+      label: { vi: "Quy trình nghiệp vụ", en: "Business process" },
+      ok: draft.processPick !== null && Boolean(spec.processStep.options[draft.processPick]?.valid),
+      detail: {
+        vi: "Chọn hoạt động mà fact đo lường.",
+        en: "Choose the activity the fact measures.",
+      },
+    },
+    {
+      id: "fact-tables",
+      label: { vi: "Bảng fact theo grain", en: "Fact tables by grain" },
+      ok: draft.factPlacement === "separate" || draft.factPlacement === "exclude",
+      detail: otherFact.risk,
+    },
+    {
+      id: "mapping",
+      label: { vi: "Ánh xạ thuộc tính", en: "Attribute mapping" },
+      ok: mappingOk,
+      detail: !validTableNames
+        ? {
+            vi: "Mỗi bảng cần một tên riêng, bắt đầu bằng chữ hoặc dấu gạch dưới, chỉ chứa chữ, số và dấu gạch dưới.",
+            en: "Use distinct table names. Begin with a letter or underscore and use letters, numbers and underscores only.",
+          }
+        : missingColumns.length
+          ? {
+              vi: `Bổ sung các bảng hoặc cột cần cho báo cáo ${named(missingColumns)}.`,
+              en: `Map the missing reporting tables or columns ${named(missingColumns)}.`,
+            }
+          : {
+              vi: "Mỗi vai trò trong báo cáo cần một dimension riêng với đủ thuộc tính để lọc và nhóm.",
+              en: "Give each reporting role one dimension with the attributes needed to filter and group.",
+            },
+    },
+    {
+      id: "lookups",
+      label: { vi: "Tra đúng một dimension", en: "Resolve exactly one dimension row" },
+      ok: connected,
+      detail: {
+        vi: `${missingLookups.length ? `Kiểm tra ${named(missingLookups)}. ` : ""}Tra theo khóa và thời điểm cho SCD2, theo khóa cho các bảng khác.`,
+        en: `${missingLookups.length ? `Check ${named(missingLookups)}. ` : ""}Use an as-of lookup for SCD2 and a key lookup for other dimensions.`,
+      },
+    },
+    {
+      id: "missing",
+      label: { vi: "Khóa thiếu", en: "Missing keys" },
+      ok: draft.missingPolicy === "unknown" && connected,
+      detail: {
+        vi: "Nối các khóa ngoại và dùng dòng Unknown khi tra không thấy để giữ đủ số liệu.",
+        en: "Connect the fact keys and route unmatched lookups to Unknown to keep every fact in the totals.",
+      },
+    },
+  ];
+  const checks = [...designChecks, ...report.checks];
+  const reject = (id: ModelCheckItem["id"], vi: string, en: string) => {
+    const check = checks.find((item) => item.id === id);
+    if (check) {
+      check.ok = false;
+      check.detail = { vi, en };
+    }
+  };
+  if (!VALID_IDENT.test(draft.factName.trim())) {
+    reject("grain", "Nhập tên bảng fact hợp lệ.", "Enter a valid fact table name.");
+  }
+  if (!validMeasureNames) {
+    reject(
+      "formulas",
+      "Mỗi số đo cần tên cột hợp lệ, khác tên khóa và các số đo còn lại.",
+      "Give each measure a valid name distinct from all keys and other measures.",
+    );
+  }
+  if (!complete) {
+    for (const id of ["keys", "joins", "history"] as const) {
+      reject(
+        id,
+        "Tạo đủ dimension trước khi kiểm tra bước này.",
+        "Create one dimension for each required role before checking this step.",
+      );
+    }
+  } else {
+    if (missingKeys.length) {
+      reject(
+        "keys",
+        `Cấp surrogate key cho từng phiên bản của ${named(missingKeys)}.`,
+        `Assign a surrogate key per version in ${named(missingKeys)}.`,
+      );
+    }
+    if (!connected) {
+      reject(
+        "joins",
+        "Nối đủ các vai trò theo quan hệ N:1. Điểm đón và điểm trả cần hai khóa riêng.",
+        "Connect each role with a many-to-one join. Pickup and drop-off need separate keys.",
+      );
+    }
+    if (missingHistory.length) {
+      reject(
+        "history",
+        `Dùng SCD2 để giữ lịch sử thay đổi của ${named(missingHistory)}.`,
+        `Use SCD2 to retain the history of ${named(missingHistory)}.`,
+      );
+    }
+  }
+  const passed = report.passed && checks.every((check) => check.ok);
+  if (!passed)
+    reject(
+      "answers",
+      "Sửa các bước chưa đạt để xem kết quả báo cáo.",
+      "Resolve the failed checks to see the report results.",
+    );
+  return {
+    ...report,
+    passed,
+    checks,
+    answerPreviews: passed ? report.answerPreviews : [],
+    summary: passed
+      ? report.summary
+      : {
+          vi: "Mô hình còn quyết định cần sửa. Xem các kiểm tra bên dưới.",
+          en: "Review the failed checks below before moving on.",
+        },
+  };
+}
+
+/** Follow the nine decisions in ScenarioModelingStage, using the same checks as submission. */
+export function modelStepStatus(
+  spec: ScenarioModelingLabSpec,
+  draft: ScenarioModelDraft,
+): boolean[] {
+  const { checks } = evaluateScenarioModel(spec, draft);
+  const passed = (id: ModelCheckItem["id"]) => checks.some((check) => check.id === id && check.ok);
+  return [
+    passed("process"),
+    passed("grain"),
+    passed("formulas"),
+    passed("fact-tables"),
+    passed("mapping"),
+    passed("keys"),
+    passed("joins") && passed("lookups"),
+    passed("history"),
+    passed("missing"),
+  ];
+}
+
+/** The same joined, grain-safe rows used by the scenario checks. */
+export function measureRows(scenarioId: string): RowData[] {
+  switch (scenarioId) {
+    case "ecommerce-platform":
+      return SHOPFLOW_T1;
+    case "ride-hailing":
+      return VELORIDE_T1;
+    case "clickstream-analytics":
+      return CLICK_DEDUPED_T1;
+    default:
+      return [];
+  }
 }

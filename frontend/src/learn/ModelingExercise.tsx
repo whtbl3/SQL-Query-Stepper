@@ -18,13 +18,19 @@ import {
   referenceTables,
 } from "./modeling/grade";
 import { modeled } from "./rewards";
-import { hrefOf } from "./router";
+import { hrefOf, navigate } from "./router";
+import { ScenarioModelingStage } from "./scenarios/ScenarioModelingStage";
 import { ScenarioHeaderLinks, useScenarioLoop } from "./scenarios/ScenarioRibbon";
-import { rememberScenarioStage } from "./scenarios/scenarioContext";
-import { markPassedItem } from "./unifiedProgress";
+
+import { END_TO_END_SCENARIOS, type EndToEndScenario } from "./scenarios/scenariosData";
+import "./system/system.css";
+import "./scenarios/scenarios.css";
+import { loadDesign, rememberScenarioStage } from "./scenarios/scenarioContext";
+import { markPassedItem, useUnifiedProgress } from "./unifiedProgress";
 // The resize bar between the brief and the diagram is styled with the lessons' one; a
 // lesson's CSS loads only with a lesson, so the page brings it itself.
 import "../content/practice-editor.css";
+import practiceCatalog from "./practice-data.json";
 import { PremiumGate } from "./premium/Premium";
 import "./practice.css";
 
@@ -50,6 +56,17 @@ export function ModelingExercise({ slug }: { slug: string }) {
   // The same choice as the lessons' VI | EN (spec 060).
   const [lang] = useContentLang();
   const scenarioLoop = useScenarioLoop();
+  const scenario = END_TO_END_SCENARIOS.find((item) => item.modeling.slug === slug);
+  const catalogItem = practiceCatalog.modeling.find((item) => item.slug === slug);
+  const [freeDesign, setFreeDesign] = useState(false);
+  const guided = Boolean(scenario && !freeDesign);
+  const loadedExercise = exercise && exercise !== "premium" ? exercise : null;
+  const pageTitle = loadedExercise
+    ? (lang === "en" && loadedExercise.en?.title) || loadedExercise.title
+    : (lang === "en" ? catalogItem?.title_en || catalogItem?.title : catalogItem?.title) ||
+      scenario?.modeling.title[lang] ||
+      "Data modeling";
+  const pageTopic = loadedExercise?.topic ?? catalogItem?.topic ?? scenario?.domain.en ?? "";
   useEffect(() => {
     let live = true;
     load(slug)
@@ -60,22 +77,32 @@ export function ModelingExercise({ slug }: { slug: string }) {
     };
   }, [slug]);
   useEffect(() => {
-    if (exercise && exercise !== "premium")
-      document.title = `Chalkline | ${(lang === "en" && exercise.en?.title) || exercise.title}`;
-  }, [exercise, lang]);
+    if (loadedExercise || guided) {
+      document.title = `Chalkline | ${pageTitle}`;
+    }
+  }, [loadedExercise, guided, pageTitle]);
 
-  if (exercise === undefined) return <WorkspaceSkeleton />;
-  if (exercise === "premium") {
+  if (exercise === undefined && !guided) return <WorkspaceSkeleton />;
+  if (exercise === "premium" && !guided) {
     return (
       <main className="ui page modeling-page">
         <PageTitleRow>
           <h1>Data modeling</h1>
+          {scenario && (
+            <button
+              type="button"
+              className="btn btn-small btn-quiet"
+              onClick={() => setFreeDesign(false)}
+            >
+              {lang === "vi" ? "Canvas 9 bước" : "Guided canvas"}
+            </button>
+          )}
         </PageTitleRow>
         <PremiumGate what="exercise" />
       </main>
     );
   }
-  if (exercise === null) {
+  if (exercise === null && !guided) {
     return (
       <main className="ui page modeling-page">
         <div className="modeling-missing">
@@ -88,11 +115,16 @@ export function ModelingExercise({ slug }: { slug: string }) {
     );
   }
   return (
-    <main className="ui page modeling-page">
+    <main
+      className={guided ? "ui page modeling-page sc-wb" : "ui page modeling-page"}
+      data-stage={guided ? "modeling" : undefined}
+    >
       {/* The head of a lesson's practice (and an interview problem): crumbs and title on
           the left; the brief's language and the way back on the right. */}
-      <header className="unit-head ui modeling-head">
-        <div className="unit-title">
+      <header
+        className={guided ? "sc-wb-top flow-top ui modeling-head" : "unit-head ui modeling-head"}
+      >
+        <div className={guided ? "sc-wb-top-start" : "unit-title"}>
           <nav className="crumbs" aria-label="Breadcrumb">
             {scenarioLoop ? (
               <>
@@ -111,18 +143,33 @@ export function ModelingExercise({ slug }: { slug: string }) {
               <>
                 <a href={library}>Data modeling</a>
                 <span aria-hidden="true">/</span>
-                <span>{exercise.topic}</span>
+                <span>{pageTopic}</span>
               </>
             )}
           </nav>
           <div className="workspace-title-row">
             <PageActions placement="toolbar" />
-            <h1>{(lang === "en" && exercise.en?.title) || exercise.title}</h1>
+            <h1>{pageTitle}</h1>
           </div>
         </div>
-        <div className="shell-heading-end">
+        <div className={guided ? "sc-wb-top-end" : "shell-heading-end"}>
           <nav className="unit-back" aria-label="Library">
-            {scenarioLoop ? (
+            {scenario && (
+              <button
+                type="button"
+                className="btn btn-small btn-quiet"
+                onClick={() => setFreeDesign(!freeDesign)}
+              >
+                {freeDesign
+                  ? lang === "vi"
+                    ? "Canvas 9 bước"
+                    : "Guided canvas"
+                  : lang === "vi"
+                    ? "Tự thiết kế"
+                    : "Free design"}
+              </button>
+            )}
+            {scenarioLoop && !guided ? (
               <ScenarioHeaderLinks match={scenarioLoop} />
             ) : (
               <a className="btn btn-quiet btn-small" href={library}>
@@ -133,16 +180,44 @@ export function ModelingExercise({ slug }: { slug: string }) {
           <PageActions placement="account" />
         </div>
       </header>
-      <Workspace
-        exercise={exercise}
-        lang={lang}
-        key={exercise.slug}
-        onUnlocked={() => {
-          invalidateCache(`/api/premium/modeling/${encodeURIComponent(slug)}`);
-          void load(slug, true).then((ex) => ex && setExercise(ex));
-        }}
-      />
+      {guided && scenario ? (
+        <GuidedWorkspace scenario={scenario} lang={lang} />
+      ) : loadedExercise ? (
+        <Workspace
+          exercise={loadedExercise}
+          lang={lang}
+          key={loadedExercise.slug}
+          onUnlocked={() => {
+            invalidateCache(`/api/premium/modeling/${encodeURIComponent(slug)}`);
+            void load(slug, true).then((ex) => ex && setExercise(ex));
+          }}
+        />
+      ) : (
+        <WorkspaceSkeleton />
+      )}
     </main>
+  );
+}
+
+function GuidedWorkspace({ scenario, lang }: { scenario: EndToEndScenario; lang: Lang }) {
+  const { mark, isDone } = useUnifiedProgress();
+  const [design] = useState(() => loadDesign(scenario));
+  const openStage = (stage: "history" | "coding") => {
+    rememberScenarioStage(scenario.id, stage);
+    navigate(hrefOf({ name: "practice", area: "scenarios", item: scenario.id }));
+  };
+  return (
+    <div className="sc-wb-main">
+      <ScenarioModelingStage
+        scenario={scenario}
+        lang={lang}
+        passedAlready={isDone("modeling", scenario.modeling.slug)}
+        designAnswers={design.answers}
+        onOpenDesignHistory={() => openStage("history")}
+        onPass={() => mark("modeling", scenario.modeling.slug)}
+        onNextStage={() => openStage("coding")}
+      />
+    </div>
   );
 }
 

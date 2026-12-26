@@ -479,7 +479,8 @@
 .ui a.practice-card {
   text-decoration: none;
 }
-.modeling-page.page {
+.modeling-page.page,
+.er-canvas {
   --mw-ok: var(--color-success);
   --mw-bad: var(--color-error);
   --mw-card: var(--color-surface);
@@ -494,6 +495,8 @@
     color-mix(in srgb, var(--color-accent) 14%, transparent)
   );
   --mw-shadow: var(--color-shadow);
+}
+.modeling-page.page {
   max-width: none;
   padding: 0 var(--gutter) 32px;
   color: var(--mw-ink);
@@ -1696,4 +1699,13 @@
     grid-template-columns: minmax(0, 1fr);
     gap: 2px;
   }
+}
+
+.modeling-page.page.sc-wb {
+  padding: 0;
+}
+.modeling-page.sc-wb .modeling-head {
+  flex: none;
+  padding: 8px 18px;
+  border-bottom: 1px solid var(--color-line);
 }

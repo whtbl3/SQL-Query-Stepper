@@ -94,6 +94,10 @@ def test_public_api_lists_cases_without_solutions_and_returns_real_results():
     assert len(cases) == total
     assert client.get("/api/interviews/count").json() == {"count": total}
     assert all(not {"solution", "solutions", "explanation"} & case.keys() for case in cases)
+    paid_revenue = next(case for case in cases if case["id"] == "paid-revenue")
+    output_explain = paid_revenue["brief"]["output_explain"]
+    assert set(output_explain) == {"vi", "en"}
+    assert all(2 <= len(notes) <= 3 for notes in output_explain.values())
     assert client.get("/api/interviews/second-salary/solution").status_code == 402
     solution = client.get("/api/interviews/second-salary/solution", cookies=shared()).json()
     result = client.post(

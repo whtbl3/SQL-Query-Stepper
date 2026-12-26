@@ -1,6 +1,12 @@
+import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
 
 test.use({ storageState: { cookies: [], origins: [] } });
+
+async function signInShared(page: import("@playwright/test").Page) {
+  const authState = JSON.parse(readFileSync("e2e/.auth.json", "utf-8"));
+  await page.context().addCookies(authState.cookies);
+}
 
 test("Practice is an app page: open it from the nav, filter, search and open an exercise on its own page", async ({
   page,
@@ -8,10 +14,10 @@ test("Practice is an app page: open it from the nav, filter, search and open an 
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
   const practiceNav = page.getByRole("navigation", { name: "Practice", exact: true });
-  await practiceNav.getByRole("link", { name: "Data modeling", exact: true }).click();
+  await practiceNav.getByRole("link", { name: "Data Modeling", exact: true }).click();
   await expect(page).toHaveURL(/#\/practice\/modeling$/);
-  await expect(page).toHaveTitle("Chalkline | Data modeling");
-  await expect(practiceNav.getByRole("link", { name: "Data modeling" })).toHaveAttribute(
+  await expect(page).toHaveTitle("Chalkline | Data Modeling");
+  await expect(practiceNav.getByRole("link", { name: "Data Modeling" })).toHaveAttribute(
     "aria-current",
     "page",
   );
@@ -33,12 +39,15 @@ test("Practice is an app page: open it from the nav, filter, search and open an 
 
   // Spec 052: an exercise has a page of its own, its brief beside its schema draft. Modeling
   // is Premium (spec 063): the shared account, which always has it, opens it.
-  await page.request.post("/api/session", { data: { name: "admin", password: "admin" } });
+  await signInShared(page);
   await cards.first().click();
   await expect(page).toHaveURL(/#\/practice\/modeling\/ecommerce-star$/);
   // The brief and its title are in English unless VI is picked.
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("E-Commerce Star Schema");
   await expect(page).toHaveTitle(/E-Commerce Star Schema/);
+  await expect(page.locator(".sc-mod-stepper button")).toHaveCount(9);
+  await page.locator(".sc-mod-stepper button").nth(2).click();
+  await page.getByRole("button", { name: "Free design" }).click();
   await expect(page.getByRole("heading", { name: "Requirements" })).toBeVisible();
   const hint = page.locator(".mw-brief .exercise-hints details", { hasText: "Hint 1" });
   await hint.locator("summary").click();
@@ -82,7 +91,7 @@ test("Practice is an app page: open it from the nav, filter, search and open an 
   );
 
   await work.getByRole("button", { name: "Check" }).click();
-  await expect(work.locator(".mw-results-head")).toContainText(/\d+\/\d+ passed/);
+  await expect(work.locator(".mw-results-head")).toContainText(/\d+\/100/);
   const facts = work.locator(".modeling-report li", { hasText: "fact_orders" }).first();
   await expect(facts).toContainText("Missing");
   await expect(facts).toContainText("quantity");
@@ -95,6 +104,11 @@ test("Practice is an app page: open it from the nav, filter, search and open an 
 
   // The draft is kept in this browser.
   await page.reload();
+  await expect(page.locator(".sc-mod-stepper button").nth(2)).toHaveAttribute(
+    "aria-current",
+    "step",
+  );
+  await page.getByRole("button", { name: "Tự thiết kế" }).click();
   await expect(page.locator(".mw-canvas .er-table")).toHaveCount(2);
   await expect(page.locator(".mw-canvas .react-flow__edge")).toHaveCount(1);
   await page
@@ -114,13 +128,13 @@ test("Interviews: a filterable library, real SQL, a kept draft and a passed mark
   page,
 }) => {
   // A pass is progress, kept only for someone signed in (2026-11-13).
-  await page.request.post("/api/session", { data: { name: "admin", password: "admin" } });
+  await signInShared(page);
   await page.addInitScript(() => {
     localStorage.setItem("chalkline.interviews.sql.paid-revenue", "SELECT 1");
   });
   await page.goto("/#/practice/interviews");
   const library = await (await page.request.get("/api/interviews")).json();
-  const topics = library.cases.map((entry: {topic: string}) => entry.topic);
+  const topics = library.cases.map((entry: { topic: string }) => entry.topic);
   const total = topics.length;
   const rows = page.locator(".iv-rows tr");
   const paging = page.getByRole("navigation", { name: "Change result page", exact: true });
@@ -130,7 +144,9 @@ test("Interviews: a filterable library, real SQL, a kept draft and a passed mark
     "aria-pressed",
     "true",
   );
-  await expect(status.getByRole("button", { name: `To do ${total - 1}`, exact: true })).toBeVisible();
+  await expect(
+    status.getByRole("button", { name: `To do ${total - 1}`, exact: true }),
+  ).toBeVisible();
   await expect(paging).toBeInViewport();
   const perPage = await rows.count();
   expect(perPage).toBeGreaterThan(0);
@@ -209,6 +225,22 @@ test("Interviews: a filterable library, real SQL, a kept draft and a passed mark
   await expect(page).toHaveURL(/\/second-salary$/);
 });
 
+test("SQL sample output explains the expected table in the selected content language", async ({
+  page,
+}) => {
+  await page.goto("/#/practice/interviews/paid-revenue");
+  const notes = page.locator(".exercise-task-panel > [data-expected-output] + .iv-output-explain");
+  const language = page.getByRole("group", { name: "Content language" });
+  await language.getByRole("button", { name: "EN", exact: true }).click();
+  await expect(notes.getByRole("heading")).toHaveText("Sample output explained");
+  await expect(notes.locator("code").filter({ hasText: /^status$/ })).toBeVisible();
+  await expect(notes).toHaveAttribute("lang", "en");
+  await language.getByRole("button", { name: "VI", exact: true }).click();
+  await expect(notes.getByRole("heading")).toHaveText("Giải thích kết quả mẫu");
+  await expect(notes).toContainText("Bỏ đơn 13 và 22");
+  await expect(notes).toHaveAttribute("lang", "vi");
+});
+
 test("Interview: a missing problem and the small-screen layout", async ({ page }) => {
   await page.goto("/#/practice/interviews/missing");
   await expect(page.getByRole("heading", { name: "Problem not found." })).toBeVisible();
@@ -240,9 +272,168 @@ test("A modeling exercise opened directly shows its brief beside the diagram", a
   // Regression (2026-11-13): opened without a lesson first, the page lacked the lessons' CSS
   // for the resize bar, which then took the brief's column and left the brief 8px wide.
   // Modeling is Premium (spec 063): the shared account has it.
-  await page.request.post("/api/session", { data: { name: "admin", password: "admin" } });
+  await signInShared(page);
   await page.goto("/#/practice/modeling/ecommerce-star");
+  await page.getByRole("button", { name: "Free design" }).click();
   const brief = page.locator(".mw-brief");
   await expect(brief).toContainText("star schema");
   expect((await brief.boundingBox())?.width ?? 0).toBeGreaterThan(250);
 });
+
+test("Data Modeling and ShopFlow share the current step and fact mapping", async ({ page }) => {
+  await signInShared(page);
+  await page.addInitScript(() => localStorage.setItem("chalkline.scenarioGuideSeen", "v1"));
+  await page.goto("/#/practice/modeling/ecommerce-star");
+  const step = page.locator(".sc-mod-stepper button");
+  await page.locator(".sc-mod-panel .sys-option").first().click();
+  await step.nth(1).click();
+  await expect(page.locator("input[name=grain]")).toHaveCount(0);
+  await page.getByRole("button", { name: "Add table", exact: true }).click();
+  await page.locator("input[name=grain]").first().check();
+  const field = (name: string) =>
+    page.locator(`.er-inspect[aria-label="fact_order_items.${name}"]`);
+  await expect(page.locator(".grain-example tbody tr")).toHaveCount(2);
+  await expect(page.locator(".grain-example")).toContainText("KEYBOARD-11");
+  await field("product_sku").click();
+  await expect(page.locator(".sc-origin")).toContainText("master_products.product_sku");
+  await expect(page.locator(".sc-origin")).toContainText("MOUSE-10");
+  await field("line_no").click();
+  await expect(page.locator(".sc-origin")).toContainText("oltp_order_items.line_no");
+  await page.locator("input[name=line-key]").last().check();
+  await expect(field("order_item_id")).toBeVisible();
+  await expect(field("line_no")).toHaveCount(0);
+  await page.locator("input[name=line-key]").first().check();
+  await page.locator(".grain-sku input").uncheck();
+  await expect(field("product_sku")).toHaveCount(0);
+  await page.locator(".grain-sku input").check();
+  await page.getByRole("tab", { name: "SQL DDL" }).click();
+  await expect(page.locator(".sc-mod-ddl-scroll")).toContainText("PRIMARY KEY (order_id, line_no)");
+  await page.getByRole("tab", { name: /ER Canvas/ }).click();
+  await step.nth(2).click();
+  await page.locator(".mc-metrics button").nth(1).click();
+  await page.locator(".mc-measures > .btn").click();
+  await expect(field("net_revenue")).toBeVisible();
+  await page.goto("/#/practice/scenarios/ecommerce-platform");
+  await page.locator(".sc-stage-btn").nth(1).click();
+  await expect(step.nth(2)).toHaveAttribute("aria-current", "step");
+  await expect(field("net_revenue")).toBeVisible();
+  await expect(field("line_no")).toBeVisible();
+  await step.nth(7).click();
+  await page.goto("/#/practice/modeling/ecommerce-star");
+  await expect(page.locator(".modeling-head")).toBeVisible();
+  await expect(step.nth(7)).toHaveAttribute("aria-current", "step");
+  await page.locator(".sc-design-handoff button").click();
+  await expect(page.locator(".flow-network [role=tab]").last()).toHaveAttribute(
+    "aria-selected",
+    "true",
+  );
+});
+
+test("ShopFlow builds a warehouse from source fields and a design decision", async ({ page }) => {
+  await page.goto("/#/practice/scenarios/ecommerce-platform");
+  for (const choice of [1, 0, 1, 0, 0]) {
+    await page.locator(".flow-answers button").nth(choice).click();
+    await page.locator(".flow-inspector footer .btn-primary").click();
+  }
+  await expect(page.locator(".flow-position")).toContainText("100/100");
+  await page.locator(".flow-inspector footer .btn-primary").click();
+  const step = (n: number) =>
+    page
+      .locator(".sc-mod-stepper button")
+      .nth(n - 1)
+      .click();
+  const target = (name: string) =>
+    page
+      .locator(".sc-column-options label")
+      .filter({ has: page.locator("code", { hasText: new RegExp(`^${name}$`) }) })
+      .locator("input")
+      .check();
+  const dim = (name: string) => page.locator(".sc-table-picker button", { hasText: name }).click();
+  const addDim = async (name: string) => {
+    await dim("Add table");
+    await page.locator(".sc-feed-options button", { hasText: name }).click();
+  };
+  await expect(page.locator(".sc-mod-canvas-body .react-flow__edge")).toHaveCount(1);
+  await page.locator(".sc-mod-panel .sys-option").first().click();
+  await page.locator(".sc-work-foot .btn-primary").click();
+  await page.getByRole("button", { name: "Add table", exact: true }).click();
+  await page.getByLabel("One row per order line").check();
+  await step(3);
+  await page.locator(".mc-measures > .btn").click();
+  await page.locator(".mc-metrics button").nth(1).click();
+  await page.locator(".mc-measures > .btn").click();
+  await expect(page.locator(".mc-total")).toContainText("420");
+  await step(4);
+  await page.locator('input[name="fact-placement"]').first().check();
+  await step(5);
+  await addDim("dim_products");
+  await target("category");
+  await target("product_name");
+  await addDim("dim_customers");
+  await target("city");
+  await target("name");
+  await addDim("dim_dates");
+  await target("year_month");
+  await target("quarter");
+  await step(6);
+  await dim("dim_products");
+  await page.locator('[name="key-kind"]').last().check();
+  await expect(page.locator(".flow-reference")).toContainText("dim_products.product_sk");
+  await expect(page.locator(".sc-origin")).toContainText("Surrogate key");
+  await expect(page.locator(".sc-origin")).toContainText("master_products.product_id");
+  await step(7);
+  await page.locator('[name="lookup-kind"]').last().check();
+  await expect(page.locator(".sc-origin")).toContainText("dim_products.product_sk");
+  await dim("dim_dates");
+  await page.locator('[name="lookup-kind"]').first().check();
+  await step(8);
+  await dim("dim_products");
+  await page.locator(".sc-design-handoff .btn").click();
+  await page.getByRole("button", { name: "All tables", exact: true }).click();
+  await expect(page.locator(".sc-mod-canvas-body .react-flow__edge")).toHaveCount(3);
+  await page.getByRole("button", { name: "Expand", exact: true }).click();
+  const preview = page.getByRole("dialog");
+  await preview.getByRole("button", { name: "Mapping" }).click();
+  await expect(
+    preview
+      .locator(".sc-lineage tr", { hasText: "dim_products.product_sk" })
+      .filter({ hasText: "Surrogate key" }),
+  ).toContainText("master_products.product_id");
+  await expect(preview.locator(".sc-lineage")).toContainText("dim_products.valid_from");
+  await preview.getByRole("button", { name: "Close", exact: true }).click();
+  await expect(page.locator(".sc-history-lookup")).toContainText("41");
+  await page.locator(".sc-history-dates button").last().click();
+  await expect(page.locator(".sc-history-lookup")).toContainText("42");
+  await step(9);
+  await page.locator('input[name="missing-policy"]').first().check();
+  await page.locator(".sc-work-foot .btn-primary").click();
+  await expect(page.locator(".sc-mod-stepper [data-done=true]")).toHaveCount(9);
+  await expect(page.locator(".sc-model-report > section")).toHaveCount(3);
+});
+
+for (const [slug, pk] of [
+  ["event-tracking", "fact_click_events.event_id"],
+  ["ride-sharing", "fact_trips.trip_id"],
+]) {
+  test(`Guided modeling builds the grain from the source in ${slug}`, async ({ page }) => {
+    await page.goto(`/#/practice/modeling/${slug}`);
+    const next = page.locator(".sc-work-foot .btn-primary");
+    await page.locator(".sc-mod-panel .sys-option").first().click();
+    await next.click();
+    await page.getByRole("button", { name: "Add table", exact: true }).click();
+    await page.locator("input[name=grain]").first().check();
+    if (slug === "event-tracking") {
+      await expect(next).toBeDisabled();
+      await page.locator(".sc-check-toggle input").check();
+    }
+    await page.getByRole("button", { name: pk, exact: true }).click();
+    await expect(page.locator(".sc-origin")).toContainText("Primary key");
+    await next.click();
+    await page.locator(".mc-measures > .btn").click();
+    await page.getByRole("button", { name: "Sample", exact: true }).click();
+    await page.getByRole("button", { name: "Confirm", exact: true }).click();
+    await expect(page.locator(".sc-mod-stepper [data-done=true]")).toHaveCount(9);
+    await page.getByRole("button", { name: "Restore draft", exact: true }).click();
+    await expect(page.locator(".sc-mod-stepper [data-done=true]")).toHaveCount(2);
+  });
+}

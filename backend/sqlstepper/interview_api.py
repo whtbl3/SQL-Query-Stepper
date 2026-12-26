@@ -110,7 +110,7 @@ FUNCTIONS = frozenset(
 def load(
     local_stamps, briefs_stamp=None, expected_stamp=None, titles_stamp=None, catalog_stamp=None
 ):
-    data = json.loads(CATALOG.read_text())
+    data = json.loads(CATALOG.read_text(encoding="utf-8"))
     for path, stamp in local_stamps:
         if stamp is None:
             continue

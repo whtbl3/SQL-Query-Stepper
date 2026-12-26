@@ -1,4 +1,5 @@
 import { hrefOf } from "../router";
+import { historyDecision } from "./scenarioModelingDesign";
 
 export interface BiText {
   vi: string;
@@ -104,10 +105,10 @@ export interface EndToEndScenario {
   };
   /** Raw OLTP / Master Data tables shown upfront (never spoiling the target Star/Event schema). */
   sourceTables: SampleTable[];
-  /** Stage 1: 4 sequential pipeline design decisions tailored strictly to this scenario. */
+  /** Stage 1: Pipeline and warehouse design decisions tailored strictly to this scenario. */
   designDecisions: DesignDecision[];
   deepDesignLink?: { href: string; label: BiText };
-  /** Stage 2: 4-step live-data interactive Data Modeling workbench. */
+  /** Stage 2: Decision-driven interactive Data Modeling workbench. */
   modeling: ScenarioModelingTask;
   /** Stage 3: Dedicated SQL/PySpark problems running on the modeled tables. */
   queries: ScenarioQueryTask[];
@@ -115,7 +116,7 @@ export interface EndToEndScenario {
   qa: ScenarioQaItem[];
 }
 
-export const END_TO_END_SCENARIOS: EndToEndScenario[] = [
+const SCENARIOS: EndToEndScenario[] = [
   {
     id: "ecommerce-platform",
     company: "ShopFlow",
@@ -127,8 +128,8 @@ export const END_TO_END_SCENARIOS: EndToEndScenario[] = [
       en: "ShopFlow: E-Commerce Order & Revenue Platform",
     },
     summary: {
-      vi: "Một bài toán xuyên suốt 4 chặng cho sàn bán lẻ ShopFlow: bắt đầu từ dữ liệu OLTP & Master Data thô → 4 quyết định pipeline → tự thiết kế Grain, SCD & công thức Fact → viết SQL trên Star Schema → Phản biện sự cố.",
-      en: "One cohesive 4-stage loop for ShopFlow retail: raw OLTP & Master Data → 4 pipeline decisions → live Grain, SCD & Fact formula modeling → Star Schema SQL → post-go-live defense.",
+      vi: "Một bài toán xuyên suốt 4 chặng cho sàn bán lẻ ShopFlow: bắt đầu từ dữ liệu OLTP & Master Data thô → quyết định pipeline và lịch sử → tự thiết kế Grain, SCD & công thức Fact → viết SQL trên Star Schema → Phản biện sự cố.",
+      en: "One cohesive 4-stage loop for ShopFlow retail: raw OLTP & Master Data → pipeline and history decisions → live Grain, SCD & Fact formula modeling → Star Schema SQL → post-go-live defense.",
     },
     stack: ["PostgreSQL CDC", "Iceberg", "Star Schema", "SQL / PySpark"],
     requirement: {
@@ -173,31 +174,31 @@ export const END_TO_END_SCENARIOS: EndToEndScenario[] = [
       {
         name: "oltp_order_items",
         role: {
-          vi: "Chi tiết dòng hàng OLTP (1 đơn có nhiều sản phẩm)",
-          en: "OLTP line items (multiple items per order)",
+          vi: "Mỗi đơn có nhiều dòng. Số dòng line_no cố định trong từng đơn, cùng một sản phẩm có thể xuất hiện trên nhiều dòng.",
+          en: "Order lines have stable line numbers within each order. The same product may appear on several lines.",
         },
-        columns: ["order_item_id", "order_id", "product_id", "quantity", "unit_price"],
+        columns: ["order_item_id", "order_id", "line_no", "product_id", "quantity", "unit_price"],
         rows: [
-          [501, 1001, 10, 2, 35],
-          [502, 1001, 11, 1, 90],
-          [503, 1003, 12, 3, 40],
-          [504, 1004, 11, 1, 90],
-          [505, 1005, 10, 4, 35],
-          [506, 1006, 13, 2, 15],
+          [501, 1001, 1, 10, 2, 35],
+          [502, 1001, 2, 11, 1, 90],
+          [503, 1003, 1, 12, 3, 40],
+          [504, 1004, 1, 11, 1, 90],
+          [505, 1005, 1, 10, 4, 35],
+          [506, 1006, 1, 13, 2, 15],
         ],
       },
       {
         name: "master_products",
         role: {
-          vi: "Master Data sản phẩm (giá & danh mục có thể đổi theo thời gian)",
-          en: "Product master data (mutable price & category)",
+          vi: "Mỗi sản phẩm có một mã SKU ổn định. Giá niêm yết và danh mục có thể thay đổi.",
+          en: "Each product has a stable SKU. Its list price and category can change.",
         },
-        columns: ["product_id", "product_name", "category", "list_price"],
+        columns: ["product_id", "product_sku", "product_name", "category", "list_price"],
         rows: [
-          [10, "Wireless Mouse", "Electronics", 35],
-          [11, "Mechanical Keyboard", "Electronics", 90],
-          [12, "Standing Desk Mat", "Office", 40],
-          [13, "Ceramic Mug", "Home", 15],
+          [10, "MOUSE-10", "Wireless Mouse", "Electronics", 35],
+          [11, "KEYBOARD-11", "Mechanical Keyboard", "Electronics", 90],
+          [12, "MAT-12", "Standing Desk Mat", "Office", 40],
+          [13, "MUG-13", "Ceramic Mug", "Home", 15],
         ],
       },
       {
@@ -400,8 +401,8 @@ export const END_TO_END_SCENARIOS: EndToEndScenario[] = [
               en: "Publish straight to production and alert only if `COUNT(*) = 0`.",
             },
             why: {
-              vi: "Bỏ lọt 100% lỗi sai nghiêm trọng: bảng bị nhân đôi doanh thu từ 280 lên 560 hoặc thiếu đơn hoàn tiền `1004` vẫn có `COUNT(*) > 0`.",
-              en: "Misses every real corruption: a doubled revenue table (280 → 560) or missing refund `1004` still passes `COUNT(*) > 0`.",
+              vi: "Bỏ lọt 100% lỗi sai nghiêm trọng: bảng bị nhân đôi doanh thu từ 420 lên 840 hoặc thiếu đơn hoàn tiền `1004` vẫn có `COUNT(*) > 0`.",
+              en: "Misses every real corruption: a doubled revenue table (420 → 840) or missing refund `1004` still passes `COUNT(*) > 0`.",
             },
           },
           {
@@ -446,8 +447,8 @@ export const END_TO_END_SCENARIOS: EndToEndScenario[] = [
         en: "Design ShopFlow's Analytical Schema from Scratch",
       },
       note: {
-        vi: "Thiết kế qua 4 bước kiểm thử trên dữ liệu thật: chọn Business Process → chốt Grain → gắn Dim & SCD2 → viết công thức tính Fact → xem bảng đáp án Q1–Q3 thật.",
-        en: "Build through 4 live-verified steps: Business Process → Check Grain → Dimensions & SCD2 → Fact formulas → preview real Q1–Q3 answers.",
+        vi: "Chọn quy trình, grain và số đo, rồi ánh xạ dữ liệu nguồn vào fact và dimension. Kiểm tra khóa, lịch sử và dữ liệu thiếu trước khi chạy thử.",
+        en: "Choose the process, grain and measures, then map source data to facts and dimensions. Check keys, history and missing values before running the model.",
       },
       href: hrefOf({ name: "practice", area: "modeling", item: "ecommerce-star" }),
       entities: ["fact_orders", "dim_products", "dim_customers", "dim_dates"],
@@ -493,8 +494,8 @@ export const END_TO_END_SCENARIOS: EndToEndScenario[] = [
             },
             {
               text: {
-                vi: "1 dòng = 1 dòng hàng trong đơn (`order_item_id`)",
-                en: "1 row = 1 order line item (`order_item_id`)",
+                vi: "1 dòng = 1 dòng hàng trong đơn (`order_item_id` hoặc `order_id` + `line_no`)",
+                en: "1 row = 1 order line item (`order_item_id` or `order_id` + `line_no`)",
               },
               why: {
                 vi: "Chuẩn xác: atomic grain giữ trọn `product_id`, `customer_id`, `date_id`, `quantity` và `line_amount`, tổng hợp được lên mọi chiều.",
@@ -887,8 +888,8 @@ GROUP BY p.category;`,
       en: "PulseWeb: Real-Time Clickstream & Conversion Funnel",
     },
     summary: {
-      vi: "Một bài toán liền mạch cho PulseWeb: từ log sự kiện thô có retry lặp (`event_id = 101`) → 4 quyết định Kafka/Flink/Iceberg → tự thiết kế mô hình đa grain & công thức phễu → viết SQL sessionization → Phản biện sự cố.",
-      en: "One continuous loop for PulseWeb: raw retried clickstream logs (`event_id = 101`) → 4 Kafka/Flink/Iceberg decisions → live schema & funnel formula modeling → sessionization SQL → post-go-live defense.",
+      vi: "Một bài toán liền mạch cho PulseWeb: từ log sự kiện thô có retry lặp (`event_id = 101`) → quyết định Kafka/Flink/Iceberg và lịch sử → tự thiết kế mô hình đa grain & công thức phễu → viết SQL sessionization → Phản biện sự cố.",
+      en: "One continuous loop for PulseWeb: raw retried clickstream logs (`event_id = 101`) → Kafka/Flink/Iceberg and history decisions → live schema & funnel formula modeling → sessionization SQL → post-go-live defense.",
     },
     stack: ["Kafka", "Flink", "Iceberg", "Event Model", "Window SQL"],
     requirement: {
@@ -1196,12 +1197,12 @@ GROUP BY p.category;`,
       entities: ["users", "pages", "events", "sessions", "conversions", "daily_aggregates"],
       businessQuestions: {
         vi: [
-          "Đếm đúng số lượt xem trang `/pricing` sau khi khử trùng sự kiện retry (`event_id = 101`)?",
+          "Đếm số sự kiện thuộc nhóm trang `pricing` sau khi khử trùng sự kiện retry (`event_id = 101`)?",
           "Tổng giá trị nâng cấp (`upgrade`) của khách `anon_a` chính xác là `49` (không bị nhân đôi vì `event_id = 103` có 2 dòng `signup` + `upgrade`)?",
           "Giữ nguyên báo cáo chuyển đổi theo danh mục trang (`as-was`) nếu `/pricing/team` đổi phân nhóm sau này?",
         ],
         en: [
-          "Count accurate `/pricing` views after deduplicating SDK retry `event_id = 101`?",
+          "Count pricing-category events after deduplicating SDK retry `event_id = 101`?",
           "Total upgrade revenue attributed to `anon_a` equals `49` (no M:N fanout from `signup` + `upgrade` on event `103`)?",
           "Preserve historical category attribution (`as-was`) if `/pricing/team` is recategorized later?",
         ],
@@ -1636,8 +1637,8 @@ GROUP BY e.anonymous_id;`,
       en: "VeloRide: Ride-Hailing Trips, Drivers & Routes Analytics",
     },
     summary: {
-      vi: "Một bài toán liền mạch cho ứng dụng gọi xe VeloRide: từ bảng đặt xe OLTP & tài khoản gộp → 4 quyết định Spark/Skew/Serving → tự thiết kế Dual-FK `locations` & công thức điểm tài xế → SQL hiệu suất & tuyến nóng → Phản biện sự cố.",
-      en: "One unified loop for VeloRide: operational bookings & unified accounts → 4 Spark/Skew/Serving decisions → Dual-FK `locations` & rating formulas → driver scorecard & route SQL → post-go-live defense.",
+      vi: "Một bài toán liền mạch cho ứng dụng gọi xe VeloRide: từ bảng đặt xe OLTP & tài khoản gộp → quyết định Spark/Skew/Serving và lịch sử → tự thiết kế Dual-FK `locations` & công thức điểm tài xế → SQL hiệu suất & tuyến nóng → Phản biện sự cố.",
+      en: "One unified loop for VeloRide: operational bookings & unified accounts → Spark/Skew/Serving and history decisions → Dual-FK `locations` & rating formulas → driver scorecard & route SQL → post-go-live defense.",
     },
     stack: ["Kafka", "Spark / PySpark", "Dual-FK Modeling", "Role-Playing Dim", "SQL"],
     requirement: {
@@ -2373,3 +2374,8 @@ GROUP BY d.name;`,
     ],
   },
 ];
+
+export const END_TO_END_SCENARIOS = SCENARIOS.map((scenario) => ({
+  ...scenario,
+  designDecisions: [...scenario.designDecisions, historyDecision(scenario.id)],
+}));

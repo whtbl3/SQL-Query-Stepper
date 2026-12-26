@@ -1,0 +1,62 @@
+.mc-measures {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+.mc-measures p {
+  margin: 0;
+  color: var(--color-text-2);
+  font-size: 14px;
+  line-height: 1.55;
+}
+.mc-metrics {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.mc-metrics button {
+  padding: 7px 10px;
+  font: 500 13px var(--font-body);
+  color: var(--color-text-2);
+  border: 1px solid var(--color-line-2);
+  background: transparent;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.mc-metrics button:hover,
+.mc-metrics button[aria-pressed="true"] {
+  color: var(--color-accent);
+  background: var(--color-accent-soft);
+  border-color: var(--color-accent);
+}
+.mc-calc {
+  overflow: auto;
+}
+.mc-calc table {
+  border-collapse: collapse;
+  width: 100%;
+  font: 12px var(--font-code);
+  font-variant-numeric: tabular-nums;
+}
+.mc-calc :is(td, th) {
+  border-bottom: 1px solid var(--color-line);
+  padding: 7px 6px;
+  text-align: right;
+}
+.mc-calc :is(td, th):nth-child(-n + 2) {
+  text-align: left;
+}
+.mc-calc th {
+  color: var(--color-muted);
+  font: 500 12px var(--font-body);
+}
+.mc-calc tbody tr:hover {
+  background: var(--color-accent-soft);
+}
+.mc-total {
+  display: flex;
+  justify-content: space-between;
+  font-size: 14px;
+  padding: 10px 6px;
+  background: var(--color-surface-2);
+}

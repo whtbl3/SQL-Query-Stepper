@@ -373,7 +373,9 @@ def test_a_query_plan_is_a_tree_of_named_steps(engine):
 
     found = plan("paid-revenue", PLAN_SQL, engine)
     assert found["engine"] == engine and found["nodes"]
-    assert any("orders" in name.lower() or "scan" in name.lower() for name in _names(found["nodes"]))
+    assert any(
+        "orders" in name.lower() or "scan" in name.lower() for name in _names(found["nodes"])
+    )
 
 
 def test_a_query_plan_is_for_sql_engines_and_reports_query_errors():

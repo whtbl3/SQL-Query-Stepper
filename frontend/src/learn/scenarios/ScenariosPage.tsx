@@ -9,10 +9,16 @@ import { hrefOf } from "../router";
 import { LEVEL_CLASS } from "../system/Notes";
 import "../system/system.css";
 import { useUnifiedProgress } from "../unifiedProgress";
+import { DesignCanvas } from "./DesignCanvas";
 import { ScenarioModelingStage } from "./ScenarioModelingStage";
+import { decisionView } from "./designFlow";
 import {
+  DESIGN_DRAFT_KEY,
+  DESIGN_STORAGE_KEY,
   type ScenarioStageId,
   consumeScenarioStage,
+  loadDesign,
+  readJsonMap,
   rememberActiveScenario,
 } from "./scenarioContext";
 import { END_TO_END_SCENARIOS, type EndToEndScenario, type SampleTable } from "./scenariosData";
@@ -20,7 +26,6 @@ import "./scenarios.css";
 
 const DEFENSE_STORAGE_KEY = "chalkline.scenarioDefense";
 const BRIEF_SHARE_STORAGE_KEY = "chalkline.scenarioBriefShare";
-const GUIDE_SEEN_KEY = "chalkline.scenarioGuideSeen";
 
 function readBriefShare(): number {
   try {
@@ -28,17 +33,6 @@ function readBriefShare(): number {
     return v >= 0.24 && v <= 0.56 ? v : 0.36;
   } catch {
     return 0.36;
-  }
-}
-
-function readJsonMap<T>(key: string): Record<string, T> {
-  try {
-    const raw = localStorage.getItem(key);
-    if (!raw) return {};
-    const parsed: unknown = JSON.parse(raw);
-    return parsed && typeof parsed === "object" ? (parsed as Record<string, T>) : {};
-  } catch {
-    return {};
   }
 }
 
@@ -50,28 +44,12 @@ function writeJsonMap<T>(key: string, value: Record<string, T>): void {
   }
 }
 
-function hasSeenGuide(): boolean {
-  try {
-    return localStorage.getItem(GUIDE_SEEN_KEY) === "v1";
-  } catch {
-    return false;
-  }
-}
-
-function markGuideSeen(): void {
-  try {
-    localStorage.setItem(GUIDE_SEEN_KEY, "v1");
-  } catch {
-    // Ignore storage errors.
-  }
-}
-
 /** Only standalone full SQL statements open in a block CodeMirror editor; inline expressions
  *  like `COUNT(DISTINCT order_id)` always stay inline monospace spans. */
 const SQL_STATEMENT =
   /^\s*(SELECT|WITH|MERGE\s+INTO|INSERT\s+INTO|UPDATE|DELETE\s+FROM|CREATE\s+(TABLE|VIEW|INDEX))\b/i;
 
-function ScenarioRich({ text }: { text: string }) {
+function ScenarioRich({ text, inline = false }: { text: string; inline?: boolean }) {
   const parts: ReactNode[] = [];
   const pattern = /(`[^`]+`|\*\*[^*]+\*\*)/g;
   let last = 0;
@@ -82,7 +60,7 @@ function ScenarioRich({ text }: { text: string }) {
       parts.push(<strong key={m.index}>{token.slice(2, -2)}</strong>);
     } else {
       const snippet = token.slice(1, -1);
-      if (snippet.trim().length >= 32 && SQL_STATEMENT.test(snippet)) {
+      if (!inline && snippet.trim().length >= 32 && SQL_STATEMENT.test(snippet)) {
         parts.push(
           <ReadOnlyCodeEditor key={m.index} code={snippet} language="sql" autoFormat compact />,
         );
@@ -145,7 +123,6 @@ function BeforeYouStartModal({
   }, [onClose]);
 
   const finish = () => {
-    markGuideSeen();
     onClose();
   };
 
@@ -166,8 +143,8 @@ function BeforeYouStartModal({
           <h2 id="sc-guide-title">
             {step === 0
               ? lang === "vi"
-                ? "4 quyết định cốt lõi từ OLTP → Dashboard"
-                : "The 4 core decisions from OLTP to Dashboard"
+                ? "Quyết định pipeline và lịch sử warehouse"
+                : "Pipeline and warehouse history decisions"
               : lang === "vi"
                 ? "Cách hệ thống chấm bài bằng dữ liệu thật"
                 : "How your decisions are checked on real data"}
@@ -180,24 +157,24 @@ function BeforeYouStartModal({
               <strong>1. System Design</strong>
               <span>
                 {lang === "vi"
-                  ? "Chốt 4 lớp pipeline: Ingestion/CDC → Partitioning & Skew → Idempotent MERGE/Late Data → Cổng kiểm định WAP."
-                  : "Lock 4 pipeline layers: Ingestion/CDC → Partitioning & Skew → Idempotent MERGE/Late Data → WAP quality gate."}
+                  ? "Chọn từng nút trên sơ đồ để xử lý dữ liệu nguồn, kiểm tra đầu ra và quyết định cách lưu lịch sử."
+                  : "Select each node to plan ingestion, processing, output checks and warehouse history."}
               </span>
             </li>
             <li>
-              <strong>2. Data Modeling & Công thức Fact</strong>
+              <strong>2. Data Modeling</strong>
               <span>
                 {lang === "vi"
-                  ? "Tự chốt Business Process, kiểm tra Grain trên dòng thật, gắn Dim + SCD2 và tự viết công thức SQL cho từng Measure trên Fact."
-                  : "Declare Business Process, check Grain on real rows, map Dimensions + SCD2, and write real SQL formulas for each Fact measure."}
+                  ? "Chọn nghiệp vụ từ các bảng nguồn. Ở bước Grain, bấm Add table rồi chọn ý nghĩa của một dòng. Chọn từng cột trên sơ đồ để xem nguồn và vai trò của khóa."
+                  : "Choose the business process from the source tables. At Grain, click Add table and decide what a row represents. Select a column on the diagram to inspect its source and key role."}
               </span>
             </li>
             <li>
               <strong>3. SQL / PySpark</strong>
               <span>
                 {lang === "vi"
-                  ? "Truy vấn trực tiếp trên mô hình phân tích ngay trong IDE cùng dữ liệu nguồn xuyên suốt."
-                  : "Write analytical SQL/PySpark inside the inline IDE against the exact warehouse schema."}
+                  ? "Viết SQL/PySpark trong IDE trên bộ bảng tham chiếu của bài tập."
+                  : "Write analytical SQL/PySpark against the exercise’s reference tables."}
               </span>
             </li>
             <li>
@@ -213,8 +190,8 @@ function BeforeYouStartModal({
           <div className="sc-modal-body">
             <p className="sc-modal-lead">
               {lang === "vi"
-                ? "Không chấm kiểu thuộc lòng đáp án cứng. Ở Chặng 2 (Data Modeling), mô hình và công thức của bạn được chạy thử trực tiếp trên dữ liệu mẫu OLTP và bản đột biến Time-2:"
-                : "There is no rote answer key. In Stage 2, your schema and SQL formulas are executed live against the raw OLTP export plus a Time-2 mutation snapshot:"}
+                ? "Bộ kiểm tra dùng dữ liệu mẫu và mô phỏng thay đổi theo thời gian để đánh giá mô hình và công thức."
+                : "The checks evaluate your model and formulas against sample data and simulated changes over time."}
             </p>
             <ul className="sc-modal-list is-compact">
               <li>
@@ -229,8 +206,8 @@ function BeforeYouStartModal({
                 <strong>Keys &amp; Joins</strong>
                 <span>
                   {lang === "vi"
-                    ? "Đảm bảo Surrogate Key SCD2 chuẩn và nối 1:1 sạch, không NULL thưa hay fanout M:N."
-                    : "Checks SCD2 surrogate keys, sparse-NULL traps, and 1:1 FK join safety."}
+                    ? "Với SCD2, dùng khóa thay thế để mỗi dòng fact nối đúng một phiên bản dimension theo quan hệ N:1."
+                    : "Checks SCD2 surrogate keys and verifies that each fact row joins to exactly one dimension version."}
                 </span>
               </li>
               <li>
@@ -321,7 +298,7 @@ export default function ScenariosPage({ scenarioId }: { scenarioId?: string }) {
   const selected = scenarioId ? END_TO_END_SCENARIOS.find((s) => s.id === scenarioId) : null;
 
   if (selected) {
-    return <ScenarioWorkspace scenario={selected} isDone={isDone} mark={mark} />;
+    return <ScenarioWorkspace key={selected.id} scenario={selected} isDone={isDone} mark={mark} />;
   }
 
   const allStats = END_TO_END_SCENARIOS.map((s) => ({
@@ -345,8 +322,8 @@ export default function ScenariosPage({ scenarioId }: { scenarioId?: string }) {
           <h1>End-to-End Scenarios</h1>
           <p className="sc-lead">
             {lang === "vi"
-              ? "Luyện trọn vòng phỏng vấn từ dữ liệu nguồn OLTP / Master Data qua 4 chặng liền mạch trên 1 màn hình: 4 quyết định System Design, Modeling kiểm thử dữ liệu thật (kèm công thức Fact), SQL/PySpark và Phản biện sự cố."
-              : "Practice a full interview loop across 4 inline stages in one workbench: 4 pipeline decisions, live-data Grain/SCD/Formula modeling, inline SQL/PySpark IDE, and post-go-live Defense."}
+              ? "Luyện trọn vòng phỏng vấn từ dữ liệu nguồn OLTP / Master Data qua 4 chặng liền mạch trên 1 màn hình: System Design, thiết kế mô hình từ ERD nguồn, SQL/PySpark và Phản biện sự cố."
+              : "Practice a full interview loop across 4 inline stages in one workbench: pipeline and history decisions, dimensional modeling from source data, inline SQL/PySpark IDE, and post-go-live Defense."}
           </p>
         </div>
         <PageActions />
@@ -419,8 +396,6 @@ export default function ScenariosPage({ scenarioId }: { scenarioId?: string }) {
   );
 }
 
-const STAGE_ORDER: ScenarioStageId[] = ["design", "modeling", "coding", "qa"];
-
 /** Full-viewport 100dvh 4-stage inline IDE workbench. */
 function ScenarioWorkspace({
   scenario,
@@ -432,10 +407,8 @@ function ScenarioWorkspace({
   mark: ReturnType<typeof useUnifiedProgress>["mark"];
 }) {
   const [lang] = useContentLang();
-  const [stage, setStage] = useState<ScenarioStageId>(
-    () => consumeScenarioStage(scenario.id) ?? "design",
-  );
-  const [guideOpen, setGuideOpen] = useState<boolean>(() => !hasSeenGuide());
+  const [stage, setStage] = useState<ScenarioStageId>("design");
+  const [guideOpen, setGuideOpen] = useState(false);
   const splitRef = useRef<HTMLDivElement>(null);
   const [briefShare, setBriefShare] = useState<number>(readBriefShare);
   const resizeBrief = (value: number) => {
@@ -448,12 +421,16 @@ function ScenarioWorkspace({
     }
   };
 
-  // Stage 1: System Design (4 sequential decisions)
-  const [designAt, setDesignAt] = useState(0);
-  const [designAnswers, setDesignAnswers] = useState<(number | null)[]>(() =>
-    scenario.designDecisions.map(() => null),
+  const [initial] = useState(() => loadDesign(scenario));
+  const [designAt, setDesignAt] = useState(() =>
+    Math.max(
+      0,
+      initial.answers.findIndex((v) => v === null),
+    ),
   );
-  const [designGraded, setDesignGraded] = useState(false);
+  const [designAnswers, setDesignAnswers] = useState<(number | null)[]>(initial.answers);
+  const [designGraded, setDesignGraded] = useState(initial.graded);
+  const [returnedFromModel, setReturnedFromModel] = useState(false);
 
   // Stage 3: Active embedded SQL/PySpark problem
   const [activeQueryIdx, setActiveQueryIdx] = useState(0);
@@ -469,23 +446,16 @@ function ScenarioWorkspace({
   useEffect(() => {
     rememberActiveScenario(scenario.id);
     const staged = consumeScenarioStage(scenario.id);
-    if (staged) setStage(staged);
-    setDesignAt(0);
-    setDesignAnswers(scenario.designDecisions.map(() => null));
-    setDesignGraded(false);
-    setActiveQueryIdx(0);
-    setShowCodingContext(false);
-    setQaAt(0);
-    setDefenseGraded({});
+    if (staged) {
+      setStage(staged === "history" ? "design" : staged);
+      setDesignAt(staged === "history" ? scenario.designDecisions.length - 1 : 0);
+    }
+    if (staged === "history") setReturnedFromModel(true);
   }, [scenario.id, scenario.designDecisions]);
 
   const stats = scenarioStats(scenario, isDone);
   const scenarioIndex = END_TO_END_SCENARIOS.findIndex((s) => s.id === scenario.id);
   const nextScenario = END_TO_END_SCENARIOS[(scenarioIndex + 1) % END_TO_END_SCENARIOS.length];
-  const stageIdx = STAGE_ORDER.indexOf(stage);
-  const prevStage = stageIdx > 0 ? STAGE_ORDER[stageIdx - 1] : null;
-  const nextStage = stageIdx < STAGE_ORDER.length - 1 ? STAGE_ORDER[stageIdx + 1] : null;
-
   const stageItems: { id: ScenarioStageId; label: string }[] = [
     { id: "design", label: "System Design" },
     { id: "modeling", label: "Data Modeling" },
@@ -501,21 +471,36 @@ function ScenarioWorkspace({
     (100 * designCorrectCount) / Math.max(1, scenario.designDecisions.length),
   );
   const currentDecision = scenario.designDecisions[designAt];
+  const view = decisionView(scenario, designAt);
+  const pick = designAnswers[designAt];
+  const firstBlank = designAnswers.findIndex((v) => v == null);
+  const selectOption = (idx: number) => {
+    if (pick === idx) return;
+    const next = designAnswers.map((v, i) => (i === designAt ? idx : v));
+    setDesignAnswers(next);
+    writeJsonMap(DESIGN_DRAFT_KEY, {
+      ...readJsonMap<(number | null)[]>(DESIGN_DRAFT_KEY),
+      [scenario.id]: next,
+    });
+    if (designGraded) {
+      const saved = readJsonMap<number[]>(DESIGN_STORAGE_KEY);
+      delete saved[scenario.id];
+      writeJsonMap(DESIGN_STORAGE_KEY, saved);
+      setDesignGraded(false);
+    }
+  };
   const submitDesign = () => {
+    const picks = designAnswers.filter((pick) => pick !== null);
+    if (picks.length !== scenario.designDecisions.length) return;
+    const saved = readJsonMap<number[]>(DESIGN_STORAGE_KEY);
+    writeJsonMap(DESIGN_STORAGE_KEY, { ...saved, [scenario.id]: picks });
     setDesignGraded(true);
-    setDesignAt(0);
     for (let i = 0; i < scenario.designDecisions.length; i++) {
       if (designAnswers[i] === scenario.designDecisions[i].correct) {
         mark("scenario-design", scenario.designDecisions[i].id);
       }
     }
   };
-  const resetDesign = () => {
-    setDesignGraded(false);
-    setDesignAnswers(scenario.designDecisions.map(() => null));
-    setDesignAt(0);
-  };
-
   // Stage 3 active problem
   const safeQueryIdx = Math.min(activeQueryIdx, Math.max(0, scenario.queries.length - 1));
   const activeQuery = scenario.queries[safeQueryIdx];
@@ -558,344 +543,220 @@ function ScenarioWorkspace({
   };
 
   return (
-    <main className="ui sc-wb">
+    <main className="ui sc-wb" data-stage={stage}>
       {guideOpen && <BeforeYouStartModal lang={lang} onClose={() => setGuideOpen(false)} />}
 
-      {/* Row 1: Compact 46px Header */}
-      <header className="sc-wb-top">
+      <header className="sc-wb-top flow-top">
         <div className="sc-wb-top-start">
           <PageActions placement="toolbar" />
           <a className="sc-wb-back" href={hrefOf({ name: "practice", area: "scenarios" })}>
-            <span aria-hidden="true">‹</span> Scenarios
+            ‹ Scenarios
           </a>
           <span className="sc-wb-sep" aria-hidden="true" />
-          <span className={`sys-ws-level ${LEVEL_CLASS[scenario.level]}`}>{scenario.level}</span>
-          <h1 id="sc-ws-title">{scenario.title[lang]}</h1>
+          <h1 id="sc-ws-title" title={scenario.title[lang]}>
+            {scenario.company}
+          </h1>
         </div>
+        <nav aria-label="Scenario stages">
+          <ol className="sc-stage-bar">
+            {stageItems.map((st, idx) => {
+              const stStat = stats.stages[idx];
+              const complete = stStat.total > 0 && stStat.done === stStat.total;
+              const current = st.id === stage;
+              return (
+                <li key={st.id}>
+                  <button
+                    type="button"
+                    className={`sc-stage-btn${current ? " is-current" : ""}${complete ? " is-done" : ""}`}
+                    aria-current={current ? "step" : undefined}
+                    onClick={() => setStage(st.id)}
+                  >
+                    <span className="sc-stage-num" aria-hidden="true">
+                      {complete ? "✓" : idx + 1}
+                    </span>
+                    <span>{st.label}</span>
+                    <small>
+                      {stStat.done}/{stStat.total}
+                    </small>
+                  </button>
+                </li>
+              );
+            })}
+          </ol>
+        </nav>
         <div className="sc-wb-top-end">
           <button type="button" className="sc-guide-btn" onClick={() => setGuideOpen(true)}>
-            {lang === "vi" ? "? Hướng dẫn" : "? Guide"}
+            {lang === "vi" ? "Hướng dẫn" : "Guide"}
           </button>
-          <div className="sc-sla-chips">
-            {scenario.requirement.metrics.map((m) => (
-              <span key={m.value} title={m.label[lang]}>
-                {m.value}
-              </span>
-            ))}
-          </div>
-          <span className="sc-wb-progress">
-            {stats.done}/{stats.total} {lang === "vi" ? "xong" : "done"}
-          </span>
           <PageActions placement="account" />
         </div>
       </header>
-
-      {/* Row 2: Compact 44px Stage Switcher Bar */}
-      <nav className="sc-wb-stages" aria-label="Scenario stages">
-        <ol className="sc-stage-bar">
-          {stageItems.map((st, idx) => {
-            const stStat = stats.stages[idx];
-            const complete = stStat.total > 0 && stStat.done === stStat.total;
-            const current = st.id === stage;
-            return (
-              <li key={st.id}>
-                <button
-                  type="button"
-                  className={`sc-stage-btn${current ? " is-current" : ""}${complete ? " is-done" : ""}`}
-                  aria-current={current ? "step" : undefined}
-                  onClick={() => setStage(st.id)}
-                >
-                  <span className="sc-stage-num" aria-hidden="true">
-                    {complete ? "✓" : idx + 1}
-                  </span>
-                  <span>{st.label}</span>
-                  <small>
-                    {stStat.done}/{stStat.total}
-                  </small>
-                </button>
-              </li>
-            );
-          })}
-        </ol>
-        <div className="sc-stage-nav-btns">
-          {prevStage && (
-            <button
-              type="button"
-              className="btn btn-quiet btn-small"
-              onClick={() => setStage(prevStage)}
-            >
-              ← {stageItems[stageIdx - 1].label}
-            </button>
-          )}
-          {nextStage ? (
-            <button type="button" className="btn btn-small" onClick={() => setStage(nextStage)}>
-              {stageItems[stageIdx + 1].label} →
-            </button>
-          ) : (
-            <a
-              className="btn btn-small"
-              href={hrefOf({ name: "practice", area: "scenarios", item: nextScenario.id })}
-              onClick={() => rememberActiveScenario(nextScenario.id)}
-            >
-              {lang === "vi"
-                ? `Bài tiếp: ${nextScenario.company} →`
-                : `Next: ${nextScenario.company} →`}
-            </a>
-          )}
-        </div>
-      </nav>
-
-      {/* Main Stage Body */}
       <div className="sc-wb-main">
         {stage === "design" && (
-          <div
-            className="sc-split-pane"
-            ref={splitRef}
-            style={{ "--sc-brief-share": `${briefShare * 100}%` } as CSSProperties}
-          >
-            <aside className="sc-context-pane">
-              <h4>{lang === "vi" ? "Bối cảnh bài toán" : "Business context"}</h4>
-              <p className="sc-context-copy">{scenario.requirement.context[lang]}</p>
-
-              <h4>{lang === "vi" ? "Yêu cầu & SLA" : "Requirements & SLA"}</h4>
-              <dl className="sys-cw-reqs">
-                {scenario.requirement.metrics.map((m) => (
-                  <div key={m.value}>
-                    <dt>{m.label[lang]}</dt>
-                    <dd>{m.value}</dd>
-                  </div>
-                ))}
-              </dl>
-
-              <h4>
-                {lang === "vi"
-                  ? `Dữ liệu nguồn OLTP / Master (${scenario.sourceTables.length})`
-                  : `Raw OLTP / Master Data (${scenario.sourceTables.length})`}
-              </h4>
-              <SourceTablesAccordion tables={scenario.sourceTables} lang={lang} defaultOpenFirst />
-
-              {designGraded && (
-                <div className="sys-explained sc-side-score" aria-live="polite">
-                  <p
-                    className={`sys-verdict ${designCorrectCount === scenario.designDecisions.length ? "is-right" : "is-partly"}`}
-                  >
-                    <strong>
-                      {designCorrectCount === scenario.designDecisions.length
-                        ? lang === "vi"
-                          ? "Đạt"
-                          : "Passed"
-                        : lang === "vi"
-                          ? "Xem lại câu sai"
-                          : "Review misses"}
-                    </strong>
-                    <span>{designScorePct}/100</span>
-                  </p>
-                  <table className="sys-rubric">
-                    <tbody>
-                      {scenario.designDecisions.map((d, i) => {
-                        const ok = designAnswers[i] === d.correct;
-                        return (
-                          <tr key={d.id}>
-                            <th scope="row">{d.stepLabel[lang]}</th>
-                            <td>
-                              <span
-                                className="sys-rubric-bar"
-                                style={{ width: ok ? "100%" : "0%" }}
-                              />
-                            </td>
-                            <td className="sys-rubric-pts">{ok ? "1/1" : "0/1"}</td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
-                </div>
-              )}
-            </aside>
-
-            <div
-              className="sc-width-split"
-              role="separator"
-              aria-orientation="vertical"
-              aria-label={lang === "vi" ? "Kéo chỉnh độ rộng cột trái" : "Resize brief panel"}
-              aria-valuemin={24}
-              aria-valuemax={56}
-              aria-valuenow={Math.round(briefShare * 100)}
-              tabIndex={0}
-              onPointerDown={(e) => {
-                e.preventDefault();
-                e.currentTarget.setPointerCapture(e.pointerId);
-                e.currentTarget.dataset.dragging = "true";
-              }}
-              onLostPointerCapture={(e) => delete e.currentTarget.dataset.dragging}
-              onPointerMove={(e) => {
-                const box = splitRef.current?.getBoundingClientRect();
-                if (!box || !e.currentTarget.hasPointerCapture(e.pointerId)) return;
-                resizeBrief((e.clientX - box.left) / box.width);
-              }}
-              onKeyDown={(e) => {
-                if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
-                  e.preventDefault();
-                  resizeBrief(briefShare + (e.key === "ArrowLeft" ? -0.03 : 0.03));
-                }
-              }}
+          <div className="flow-layout">
+            <DesignCanvas
+              scenario={scenario}
+              lang={lang}
+              at={designAt}
+              picks={designAnswers}
+              select={setDesignAt}
+              graded={designGraded}
             />
-
-            <section className="sc-work-pane" aria-live="polite">
-              <div className="sc-work-scroll">
-                <div className="sc-inline-nav" role="tablist" aria-label="Decisions">
-                  {scenario.designDecisions.map((d, idx) => {
-                    const ok = designGraded && designAnswers[idx] === d.correct;
-                    const miss = designGraded && designAnswers[idx] !== d.correct;
-                    return (
-                      <button
-                        key={d.id}
-                        type="button"
-                        role="tab"
-                        aria-selected={idx === designAt}
-                        className={ok ? "is-ok" : miss ? "is-miss" : undefined}
-                        onClick={() => setDesignAt(idx)}
-                      >
-                        {lang === "vi" ? `Quyết định ${idx + 1}` : `Decision ${idx + 1}`}
-                      </button>
-                    );
-                  })}
-                  {scenario.deepDesignLink && (
-                    <a
-                      className="sc-inline-ext"
-                      href={scenario.deepDesignLink.href}
-                      onClick={() => rememberActiveScenario(scenario.id)}
-                    >
-                      {lang === "vi" ? "Case 5 bước mở rộng ↗" : "5-step deep case ↗"}
-                    </a>
-                  )}
+            <section className="sc-work-pane flow-inspector">
+              <div className="sc-work-scroll" key={designAt}>
+                <div className="flow-position">
+                  <span>
+                    {lang === "vi" ? "Quyết định" : "Decision"} {designAt + 1} /{" "}
+                    {scenario.designDecisions.length}
+                  </span>
+                  <span>
+                    {designGraded
+                      ? `${designScorePct}/100`
+                      : `${designAnswers.filter((x) => x !== null).length} / ${designAnswers.length}${lang === "vi" ? " đã chọn" : " chosen"}`}
+                  </span>
                 </div>
-
-                <p className="sys-cw-kicker">
-                  {currentDecision.stepLabel[lang]}
-                  <span>{lang === "vi" ? "CHỌN MỘT PHƯƠNG ÁN" : "PICK ONE"}</span>
-                </p>
-                <p className="sys-cw-question">
+                <h2>{view.title[lang]}</h2>
+                <p>
                   <ScenarioRich text={currentDecision.prompt[lang]} />
                 </p>
-
-                <ul className="sys-options">
-                  {currentDecision.options.map((opt, optIdx) => {
-                    const picked = designAnswers[designAt] === optIdx;
-                    const isRight = optIdx === currentDecision.correct;
-                    return (
-                      <li key={opt.text.en}>
-                        <button
-                          type="button"
-                          className={`sys-option${picked ? " is-picked" : ""}${designGraded ? (isRight ? " is-answer" : picked ? " is-miss" : "") : ""}`}
-                          aria-pressed={picked}
-                          disabled={designGraded}
-                          onClick={() =>
-                            setDesignAnswers((prev) =>
-                              prev.map((v, i) => (i === designAt ? optIdx : v)),
-                            )
-                          }
-                        >
-                          <span className="sys-cw-mark" aria-hidden="true" />
-                          <span className="sys-option-text">
-                            <ScenarioRich text={opt.text[lang]} />
-                          </span>
-                        </button>
-                        {designGraded && (picked || isRight) && (
-                          <div className={`sys-why${isRight ? " is-answer" : ""}`}>
-                            {picked && (
-                              <span className="sys-why-pick">
-                                {lang === "vi" ? "LỰA CHỌN CỦA BẠN" : "YOUR PICK"}
-                              </span>
-                            )}
-                            <p>
-                              <ScenarioRich text={opt.why[lang]} />
-                            </p>
+                <div className="flow-answers">
+                  {currentDecision.options.map((opt, i) => (
+                    <button
+                      type="button"
+                      key={opt.text.en}
+                      aria-pressed={pick === i}
+                      data-result={
+                        designGraded
+                          ? i === currentDecision.correct
+                            ? "pass"
+                            : pick === i
+                              ? "miss"
+                              : undefined
+                          : undefined
+                      }
+                      onClick={() => selectOption(i)}
+                    >
+                      <span>{String.fromCharCode(65 + i)}</span>
+                      <div>
+                        <strong>{view.choices[i][lang]}</strong>
+                        {designAt !== scenario.designDecisions.length - 1 && (
+                          <div>
+                            <ScenarioRich text={opt.text[lang]} inline />
                           </div>
                         )}
-                      </li>
-                    );
-                  })}
-                </ul>
-
+                      </div>
+                    </button>
+                  ))}
+                </div>
                 {designGraded && (
-                  <div className="sc-tradeoff-box">
-                    <strong>Trade-off</strong>
-                    <p>
+                  <div className="flow-feedback">
+                    <strong>
+                      {pick === currentDecision.correct
+                        ? lang === "vi"
+                          ? "Chính xác"
+                          : "Correct"
+                        : lang === "vi"
+                          ? "Cần xem lại"
+                          : "Review this choice"}
+                    </strong>
+                    {pick != null && (
+                      <p>
+                        <ScenarioRich text={currentDecision.options[pick].why[lang]} />
+                      </p>
+                    )}
+                    {pick !== currentDecision.correct && (
+                      <p>
+                        <ScenarioRich text={currentDecision.explanation[lang]} />
+                      </p>
+                    )}
+                    <details>
+                      <summary>{lang === "vi" ? "Đánh đổi" : "Trade-off"}</summary>
                       <ScenarioRich text={currentDecision.tradeoff[lang]} />
-                    </p>
+                    </details>
                   </div>
                 )}
               </div>
-
               <footer className="sc-work-foot">
+                {returnedFromModel ? (
+                  <button
+                    type="button"
+                    className="btn btn-quiet btn-small"
+                    onClick={() => setStage("modeling")}
+                  >
+                    {lang === "vi" ? "Về mô hình" : "Back to model"}
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    className="btn btn-quiet btn-small"
+                    disabled={designAt === 0}
+                    onClick={() => setDesignAt(designAt - 1)}
+                  >
+                    {lang === "vi" ? "Quay lại" : "Previous"}
+                  </button>
+                )}
                 {designGraded ? (
                   <>
-                    <button type="button" className="btn btn-quiet btn-small" onClick={resetDesign}>
-                      {lang === "vi" ? "Làm lại Chặng 1" : "Try again"}
-                    </button>
-                    {designAt < scenario.designDecisions.length - 1 ? (
+                    {designCorrectCount < designAnswers.length && (
                       <button
+                        className="sc-link-btn"
                         type="button"
-                        className="btn btn-primary btn-small"
-                        onClick={() => setDesignAt(designAt + 1)}
+                        onClick={() =>
+                          setDesignAt(
+                            scenario.designDecisions.findIndex(
+                              (d, i) => designAnswers[i] !== d.correct,
+                            ),
+                          )
+                        }
                       >
-                        {lang === "vi"
-                          ? `Quyết định ${designAt + 2}/${scenario.designDecisions.length} →`
-                          : `Decision ${designAt + 2}/${scenario.designDecisions.length} →`}
-                      </button>
-                    ) : (
-                      <button
-                        type="button"
-                        className="btn btn-primary btn-small"
-                        onClick={() => setStage("modeling")}
-                      >
-                        {lang === "vi" ? "Sang Data Modeling →" : "Next: Data Modeling →"}
+                        {lang === "vi" ? "Xem câu sai" : "Review errors"}
                       </button>
                     )}
-                  </>
-                ) : (
-                  <>
                     <button
+                      className="btn btn-primary btn-small"
                       type="button"
-                      className="btn btn-quiet btn-small"
-                      disabled={designAt === 0}
-                      onClick={() => setDesignAt(designAt - 1)}
+                      onClick={() => setStage("modeling")}
                     >
-                      ← {lang === "vi" ? "Quay lại" : "Back"}
+                      Data Modeling →
                     </button>
-                    {designAt < scenario.designDecisions.length - 1 ? (
-                      <button
-                        type="button"
-                        className="btn btn-primary btn-small"
-                        disabled={designAnswers[designAt] === null}
-                        onClick={() => setDesignAt(designAt + 1)}
-                      >
-                        {lang === "vi" ? "Tiếp tục →" : "Continue →"}
-                      </button>
-                    ) : (
-                      <button
-                        type="button"
-                        className="btn btn-primary btn-small"
-                        disabled={designAnswers.some((v) => v === null)}
-                        onClick={submitDesign}
-                      >
-                        {lang === "vi" ? "Nộp Chặng 1" : "Submit Stage 1"}
-                      </button>
-                    )}
                   </>
+                ) : firstBlank === -1 ? (
+                  <button
+                    className="btn btn-primary btn-small"
+                    type="button"
+                    onClick={submitDesign}
+                  >
+                    {lang === "vi" ? "Kiểm tra thiết kế" : "Check design"}
+                  </button>
+                ) : (
+                  <button
+                    className="btn btn-primary btn-small"
+                    type="button"
+                    disabled={pick == null}
+                    onClick={() =>
+                      setDesignAt(designAt + 1 < designAnswers.length ? designAt + 1 : firstBlank)
+                    }
+                  >
+                    {lang === "vi" ? "Tiếp tục" : "Continue"} →
+                  </button>
                 )}
               </footer>
             </section>
           </div>
         )}
-
-        {/* Stage 2: 4-step live-data Kimball Canvas + Formula Engine */}
+        {/* Stage 2: Dimensional modeling workbench */}
         {stage === "modeling" && (
           <ScenarioModelingStage
+            key={scenario.id}
             scenario={scenario}
             lang={lang}
             passedAlready={isDone("modeling", scenario.modeling.slug)}
+            designAnswers={designAnswers}
+            onOpenDesignHistory={() => {
+              setReturnedFromModel(true);
+              setDesignAt(scenario.designDecisions.length - 1);
+              setStage("design");
+            }}
             onPass={() => mark("modeling", scenario.modeling.slug)}
             onNextStage={() => setStage("coding")}
           />
